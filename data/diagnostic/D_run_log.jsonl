@@ -20,3 +20,5 @@
 {"label": "e grammar detail", "seconds": 228.8, "peak_alloc_gib": 5.67, "peak_reserved_gib": 7.53, "t": "2026-12-05 09:24:35"}
 {"label": "e control t2i", "seconds": 410.7, "peak_alloc_gib": 5.63, "peak_reserved_gib": 7.04, "t": "2026-12-05 09:31:25"}
 {"label": "e control detail", "seconds": 153.9, "peak_alloc_gib": 5.67, "peak_reserved_gib": 7.53, "t": "2026-12-05 09:34:01"}
+{"label": "k3 t2i pnp+sherlock+alice n=90", "seconds": 2380.9, "peak_alloc_gib": 5.52, "peak_reserved_gib": 7.26, "t": "2026-12-05 13:19:40"}
+{"label": "k3 t2i dracula+wotw n=60", "seconds": 1587.9, "peak_alloc_gib": 5.52, "peak_reserved_gib": 7.26, "t": "2026-12-05 13:57:03"}
