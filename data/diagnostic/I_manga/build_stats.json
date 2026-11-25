@@ -1,0 +1,16 @@
+[
+ {
+  "page": 1,
+  "panels": 5,
+  "seconds": 0.98,
+  "screentone_seconds": 0.3,
+  "bubbles": 3
+ },
+ {
+  "page": 2,
+  "panels": 6,
+  "seconds": 0.87,
+  "screentone_seconds": 0.15,
+  "bubbles": 6
+ }
+]
