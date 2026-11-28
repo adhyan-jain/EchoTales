@@ -82,8 +82,13 @@ def novel_root(novel_id: str, *, data_root: Path | str = DATA_ROOT) -> Path:
 
 
 def db_path(novel_id: str | None = None) -> Path:
-    """`data/db/<novel-id>.db`, or the default database when no novel is named."""
-    return DB_DIR / f"{novel_id}.db" if novel_id else DEFAULT_DB
+    """`data/db/<novel-id>.db`, or scratch/kb/<novel-id>.db when present, or the default database."""
+    if novel_id:
+        scratch = SCRATCH_DIR / "kb" / f"{novel_id}.db"
+        if scratch.exists():
+            return scratch
+        return DB_DIR / f"{novel_id}.db"
+    return DEFAULT_DB
 
 
 def asset_dir(novel_id: str, kind: str, *, data_root: Path | str = DATA_ROOT) -> Path:

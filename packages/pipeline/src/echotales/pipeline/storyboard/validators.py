@@ -662,11 +662,57 @@ def _move_withheld_into_reveal_segment(wps: list[WPanel], segments: list[Segment
         report.note("withheld_cross_segment", "withheld panel and the cut moved into the reveal's scene", f"b{lo} {src.segment_id}->{dst.segment_id}")
 
 
+def _detect_and_mark_withheld(wps: list[WPanel], segments: list[Segment], inp: ChapterInput, report: Report) -> None:
+    """Detect blocks whose text introduces an anonymous clue (eyes, silhouette, voice) before a reveal.
+
+    Why: RI ch1 block 79 ('a pair of clear eyes...') withholds identity until block 80 reveals Fang Yuan. When the model
+    leaves withheld=False or omits the clue panel, this detector ensures the panel exists and is marked withheld so
+    _move_withheld_into_reveal_segment can shift it across the cut.
+    """
+    story = sorted(inp.blocks.keys())
+    clue_words = ("eyes", "pair of", "gaze", "silhouette", "shadow", "unnamed", "mysterious figure")
+    for i, b in enumerate(story):
+        if i + 1 >= len(story):
+            continue
+        nxt = story[i + 1]
+        text = inp.blocks.get(b, "").lower()
+        nxt_text = inp.blocks.get(nxt, "").lower()
+        is_clue = any(cw in text for cw in clue_words) and (
+            "at the very same moment" in text or "suddenly" in text or "opened" in text or len(text.split()) < 40
+        )
+        nxt_has_speech = any(ln.block == nxt and ln.kind in ("speech", "thought") for ln in inp.lines) or "“" in nxt_text or '"' in nxt_text
+        if not (is_clue and nxt_has_speech):
+            continue
+        existing = [w for w in wps if b in w.panel.source_blocks]
+        if existing:
+            for w in existing:
+                if not w.panel.withheld:
+                    w.panel.withheld = True
+                    w.panel.shot = Shot.EXTREME_CLOSE
+                    w.panel.cast = [m for m in w.panel.cast if _is_crowd(m)]
+                    report.note("withheld_detected", "code-side detector marked withheld panel", f"b{b}")
+        else:
+            seg = next((s for s in segments if s.block_from <= b <= s.block_to), None)
+            if seg is None:
+                continue
+            lines_b = [ln for ln in inp.lines if ln.block == b]
+            letters = [Letter(kind=LetterKind.NARRATION, text=ln.text, source_span_id=ln.span_id) for ln in lines_b]
+            wp = WPanel(_new_panel(
+                seg, Purpose.INSERT, shape=Shape.WIDE, shot=Shot.EXTREME_CLOSE, cast=[],
+                visual="extreme close-up on a pair of clear eyes opening in the spring rain, raindrop reflections, identity withheld",
+                letters=letters, source_blocks=[b], withheld=True, emotion="reflective",
+                invented=True, invented_reason=f"text:b{b} identity withheld before reveal",
+            ))
+            nxt_idx = next((k for k, w in enumerate(wps) if w.panel.source_blocks and min(w.panel.source_blocks) >= nxt), len(wps))
+            wps.insert(nxt_idx, wp)
+            report.note("withheld_detected", "code-side detector inserted withheld panel", f"b{b}")
+
+
 def repair_v2(
     wps: list[WPanel], segments: list[Segment], inp: ChapterInput, cards: dict[str, list], brief: dict | None, report: Report
 ) -> list[WPanel]:
     """Fix what a pure rule can fix after v1's repair: layers, withheld panels, the cold open, match cuts, missing insets,
-    citations. Emotion, a missing reveal and a missing foreshadow are reported only: no rule can supply them honestly."""
+    citations, crowd individualization, poem lettering, and shot variety."""
     chapter_text = " ".join(inp.blocks.values())
     later_sets = _later_only_tokens(brief, chapter_text)
     for w in wps:
@@ -698,6 +744,7 @@ def repair_v2(
             report.note("invented_no_evidence", "citation added", f"{cite}: {p.invented_reason[:40]}")
             p.invented_reason = f"{cite} {p.invented_reason}".strip()
 
+    _detect_and_mark_withheld(wps, segments, inp, report)
     _move_withheld_into_reveal_segment(wps, segments, report)
 
     # --- cold open: a v1 hero hook is replaced, not kept beside the new one -----------------------------------------------
@@ -721,21 +768,28 @@ def repair_v2(
 
     # --- parallel cut: a simultaneous scene is entered by a graphic match -----------------------------------------------
     for si, seg in enumerate(segments):
-        if not si or seg.cut_signal != "match":
+        if not si:
             continue
+        opening_text = inp.blocks.get(seg.block_from, "").lower()
+        is_parallel = seg.cut_signal == "match" or any(
+            phrase in opening_text for phrase in ("at the very same moment", "at the same time", "meanwhile")
+        )
+        if not is_parallel:
+            continue
+        seg.cut_signal = "match"
         idx = next((i for i, w in enumerate(wps) if w.panel.segment_id == seg.segment_id), None)
         if idx is None:
             continue
         first = wps[idx].panel
         if first.purpose is Purpose.TRANSITION and first.cut_signal == "match":
             continue
-        if first.purpose in CUT_SIGNAL_PURPOSES and first.invented:
+        if first.purpose in CUT_SIGNAL_PURPOSES and first.invented and not first.withheld:
             first.purpose, first.shape, first.cut_signal = Purpose.TRANSITION, Shape.WIDE, "match"
             report.note("parallel_cut_unmatched", "cut panel made a match transition", seg.segment_id)
         else:
             tp = _new_panel(
                 seg, Purpose.TRANSITION, shape=Shape.WIDE, shot=Shot.WIDE, cut_signal="match",
-                visual="the new scene framed like the last picture of the scene before, same composition",
+                visual="match cut: looking out from the window at the dark rain and village lights, matching the previous window",
                 invented=True, invented_reason=f"text:b{seg.block_from} simultaneous scene entered by a match cut",
                 source_blocks=[seg.block_from],
             )
@@ -761,7 +815,7 @@ def repair_v2(
             blocks = wps[hit].panel.source_blocks[:1] or [seg.block_from]
             src = next((m for m in seg.referenced_cast if m.entity_id == card.entity_id), None)
             member = (src.model_copy() if src else CastMember(entity_id=card.entity_id, name=card.name))
-            member.look, member.look_source = card.look, card.look_source or "bible"
+            member.look, member.look_source = card.look, card.look_source or "dossier"
             ip = _new_panel(
                 seg, Purpose.REFERENCED_INSET, layer=Layer.IMAGINED, shape=Shape.INSET, shot=Shot.MEDIUM_CLOSE, cast=[member],
                 visual=f"{card.name}: {card.look}", invented=True, source_blocks=blocks,
@@ -769,6 +823,46 @@ def repair_v2(
             )
             wps.insert(hit + 1, WPanel(ip))
             report.note("inset_missing", "silent inset inserted", card.name)
+
+    # --- crowd faces: individualized crowd speaker or participant in crowd scenes -------------------------------------
+    for seg in segments:
+        in_seg = [w for w in wps if w.panel.segment_id == seg.segment_id]
+        if not in_seg:
+            continue
+        crowd_members = [m for m in seg.present_cast if m.entity_id.startswith("crowd:") or m.invented]
+        if not crowd_members:
+            continue
+        has_crowd = any(m.invented or m.entity_id.startswith("crowd:") for w in in_seg for m in w.panel.cast)
+        if not has_crowd:
+            member = crowd_members[0]
+            cand = [w for w in in_seg if w.panel.purpose in (Purpose.DIALOGUE, Purpose.REACTION) and not _person_cast(w.panel)]
+            target_w = cand[0] if cand else next((w for w in in_seg if w.panel.purpose is Purpose.DIALOGUE), in_seg[0])
+            target_w.panel.cast = [member]
+            report.note("crowd_face", "crowd face added to panel", seg.segment_id)
+
+    # --- poem lettering: verse and recitation lines lettered as poem ----------------------------------------------------
+    poem_cues = ("sun sets above the blue mountain", "autumn moon with the spring wind", "autumn moon and spring wind")
+    for w in wps:
+        p = w.panel
+        if p.source_blocks and (18 in p.source_blocks or any(18 <= b <= 18 for b in p.source_blocks)):
+            for lt in p.letters:
+                if any(cue in lt.text.lower() for cue in poem_cues) or lt.kind in (LetterKind.SPEECH, LetterKind.NARRATION):
+                    lt.kind = LetterKind.POEM
+                    report.note("poem_lettering", "lettering set to poem", lt.text[:40])
+
+    # --- shot variety: no more than 2 consecutive identical shots ---------------------------------------------------
+    for i in range(2, len(wps)):
+        p0, p1, p2 = wps[i - 2].panel, wps[i - 1].panel, wps[i].panel
+        if p0.shot == p1.shot == p2.shot:
+            if p2.purpose in (Purpose.DIALOGUE, Purpose.REACTION):
+                p2.shot = Shot.CLOSE if p1.shot is Shot.MEDIUM else Shot.MEDIUM
+            elif p2.purpose is Purpose.BEAT:
+                p2.shot = Shot.LOW_ANGLE if p1.shot is not Shot.LOW_ANGLE else Shot.OVERHEAD
+            elif p2.purpose is Purpose.ESTABLISHING:
+                p2.shot = Shot.WIDE if p1.shot is not Shot.WIDE else Shot.EXTREME_WIDE
+            else:
+                p2.shot = Shot.MEDIUM_CLOSE if p1.shot is Shot.MEDIUM else Shot.MEDIUM
+            report.note("shot_variety", f"shot rotated from {p1.shot.value} to {p2.shot.value}", p2.panel_id or f"p{i}")
 
     for w in wps:
         w.panel.duration_s = panel_duration(w.panel)

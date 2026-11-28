@@ -123,12 +123,15 @@ def build_cards(store: Store, inp: ChapterInput, scene: Scene, brief: dict | Non
             roles = [f.value for f in d.roles[:1]] + [f.value for f in d.affiliations[:1]]
             card.role = "; ".join(dict.fromkeys(roles))
             card.title_meaning = title_meaning(store, inp.novel_id, d.roles[0].value) if d.roles else ""
-            # an inset of someone who never stands in the room is drawn from the dossier's look, not from the name; a
-            # referenced person with no bible look yet (Bai Ning Bing in RI ch1) gets it only from here
-            if status == "referenced" and d.appearance:
+            # looks from the dossier populate whenever the bible has no look, and whole-novel facts indicate future significance
+            if d.appearance:
                 parts = [f"{k.replace('_', ' ')} {fs[0].value}" for k, fs in d.appearance.items() if k != "apparent_age" and fs]
-                if parts and not card.look:
+                if parts and (not card.look or status == "referenced"):
                     card.look, card.look_source = "; ".join(parts), "dossier"
+            if not card.matters_later and any(
+                f.extrapolated or f.source_chapter > inp.chapter for fs in d.appearance.values() for f in fs
+            ):
+                card.matters_later = True
         cards.append(card)
     cards.sort(key=lambda c: -c.rank)
     return cards

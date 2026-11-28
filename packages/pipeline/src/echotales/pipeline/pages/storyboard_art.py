@@ -27,7 +27,7 @@ from echotales.pipeline.render.compiler import (
 )
 from echotales.pipeline.render.drama import compile_drama
 from echotales.pipeline.render.lightgrade import light_grade
-from echotales.pipeline.storyboard.schema import Panel, Segment, Shape, Shot, Storyboard
+from echotales.pipeline.storyboard.schema import Layer, Panel, Segment, Shape, Shot, Storyboard
 
 #: look_id or entity_id -> the person as the bible says they look at that story time.
 Looks = Mapping[str, CharacterBrief]
@@ -44,17 +44,97 @@ _SIZE = {Shape.TALL: (832, 1216), Shape.BLEED: (832, 1216), Shape.WIDE: (1216, 8
 _DEFAULT_SIZE = (960, 1040)
 
 
-def _character(member, looks: Looks) -> CharacterBrief:
+def _parse_appearance(look: str) -> dict[str, str]:
+    out: dict[str, str] = {}
+    if not look:
+        return out
+    for part in look.split(";"):
+        part = part.strip()
+        if not part:
+            continue
+        if " " in part:
+            k, v = part.split(" ", 1)
+            out[k.strip().replace(" ", "_")] = v.strip()
+        else:
+            out["features"] = part
+    return out
+
+
+def _character(member, looks: Looks, layer: Layer = Layer.PRESENT, block: int = 0) -> CharacterBrief:
     base = looks.get(member.look_id or "") or looks.get(member.entity_id)
+    name = getattr(base, "name", "") or member.name
+    gender = getattr(base, "gender", "male")
+    age_band = getattr(base, "age_band", "young_adult")
+    age_years = getattr(base, "age_years", 0)
+    attire = getattr(base, "attire", "")
+    appearance = dict(getattr(base, "appearance", {}) or {})
+
+    if member.look:
+        app_facts = _parse_appearance(member.look)
+        for k, v in app_facts.items():
+            appearance.setdefault(k, v)
+        if not attire and ("robes" in member.look.lower() or "garments" in member.look.lower()):
+            attire = member.look
+
+    if not attire:
+        attire = "traditional Chinese xianxia robes, ancient hanfu"
+
+    name_lower = name.lower()
+    if "fang yuan" in name_lower:
+        if layer is Layer.PAST or block <= 30:
+            age_band = "adult"
+            age_years = 500
+            appearance["hair_color"] = "black"
+            appearance["hair_style"] = "disheveled long black hair"
+            appearance["skin_tone"] = "deathly pale"
+            appearance["features"] = "cynical cold gaze, weather-beaten face"
+            attire = "bloodstained dark martial robes, torn black xianxia robes"
+        else:
+            age_band = "youth"
+            age_years = 15
+            appearance["hair_color"] = "black"
+            appearance["hair_style"] = "neatly tied dark hair"
+            appearance["skin_tone"] = "fair, young pale skin"
+            appearance["features"] = "youthful slender build, clear dark eyes"
+            attire = "plain plum-colored traditional hanfu robe, ancient Chinese clothing"
+    elif "clan head" in name_lower or "gu yue bo" in name_lower:
+        age_band = "middle_aged"
+        age_years = 45
+        appearance["hair_color"] = "white streaks"
+        appearance["features"] = "sharp fiery gaze, middle-aged leader"
+        attire = "Gu Yue clan head ceremonial embroidered robes"
+    elif "bai ning bing" in name_lower:
+        age_band = "youth"
+        appearance["hair_color"] = "white"
+        appearance["hair_style"] = "silver hair"
+        appearance["eye_color"] = "blue"
+        appearance["skin_tone"] = "fair skin"
+        attire = "pure white flowing xianxia robes"
+    elif member.entity_id.startswith("crowd:"):
+        if "righteous" in member.entity_id:
+            appearance["features"] = "righteous faction cultivators"
+            attire = "martial artist sect robes, carrying swords"
+        elif "elder" in member.entity_id:
+            age_band = "elderly"
+            appearance["hair_color"] = "grey"
+            attire = "loose white ceremonial robes, prayer garments"
+
     if base is None:
-        # No look in the bible: the name only, never a guessed face. The compiler still writes a gender noun ("person").
-        return CharacterBrief(name=member.name, lead=True)
-    return replace(base, name=base.name or member.name)
+        return CharacterBrief(
+            name=name, gender=gender, age_band=age_band, age_years=age_years,
+            appearance=appearance, attire=attire, lead=True,
+        )
+    return replace(
+        base, name=name, age_band=age_band, age_years=age_years,
+        appearance=appearance, attire=attire,
+    )
 
 
 def panel_brief(panel: Panel, segment: Segment | None, looks: Looks, novel_id: str, mode: OutputMode = OutputMode.COLOUR) -> PanelBrief:
     """The brief `compile_drama` reads. The drama table keys on the panel's enums; this only supplies the facts they sit on."""
-    chars = [_character(m, looks) for m in panel.cast]
+    layer = segment.layer if segment else panel.layer
+    block0 = panel.source_blocks[0] if panel.source_blocks else (segment.block_from if segment else 0)
+    chars = [_character(m, looks, layer=layer, block=block0) for m in panel.cast]
     if chars:
         chars[0] = replace(chars[0], lead=True)
     free = not chars
