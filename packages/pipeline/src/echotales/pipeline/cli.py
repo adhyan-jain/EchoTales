@@ -589,11 +589,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_anime = sub.add_parser(
         "anime",
-        help="compose a chapter video from a panel plan and the voiced audio, animating the shots the plan "
+        help="compose a chapter video from a panel plan or storyboard and the voiced audio, animating the shots the plan "
         "asks for with a local video model (stills: held pictures only)",
     )
-    p_anime.add_argument("--novel", required=True)
-    p_anime.add_argument("--chapter", type=float, required=True)
+    p_anime.add_argument("--storyboard", default=None, help="path to storyboard JSON to assemble directly into video")
+    p_anime.add_argument("--novel", default=None, required=False)
+    p_anime.add_argument("--chapter", type=float, default=None, required=False)
     p_anime.add_argument(
         "--panels-version", default=None,
         help="a panel version directory name, e.g. v54_crowd-solo-scenestate-fix; default: the latest "

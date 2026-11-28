@@ -1305,6 +1305,32 @@ def _query_attributes(args: argparse.Namespace) -> int:
 
 def cmd_anime(args: argparse.Namespace) -> int:
     """Compose one chapter from its panel plan and audio, animating what the shot plan asks for."""
+    if getattr(args, "storyboard", None):
+        from echotales.pipeline.render import storyboard_video
+
+        try:
+            res = storyboard_video.compose_storyboard_video(
+                args.storyboard,
+                out_dir=getattr(args, "out", None),
+                audio_dir=getattr(args, "audio_dir", None),
+                max_panels=getattr(args, "max_clips", None),
+            )
+        except Exception as exc:
+            print(f"refusing: {exc}", file=sys.stderr)
+            return 2
+        if getattr(args, "json", False):
+            print(json.dumps(res.to_dict(), indent=2))
+        else:
+            print(
+                f"{res.output_video_path}\n  {res.num_shots} shots, {res.duration_s:.1f} s, "
+                f"{res.width}x{res.height} @ {res.fps}fps"
+            )
+        return 0
+
+    if not args.novel or args.chapter is None:
+        print("refusing: --novel and --chapter are required when --storyboard is not specified", file=sys.stderr)
+        return 2
+
     from echotales.pipeline.render import anime
     from echotales.pipeline.video.local import VideoEnvError
 
