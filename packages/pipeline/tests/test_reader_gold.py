@@ -98,3 +98,19 @@ def test_a_role_slot_does_not_match_a_character_without_those_role_words(tmp_pat
     store = _store({0: "n:title:elder", 1: "Tom"})
     score = g.score_speakers(_gold(tmp_path), store)
     assert score.correct == 1  # Alice is not an elder
+
+
+def test_ri_ch1_3_gold_speaker_annotations_integrity() -> None:
+    gold_path = Path("data/gold/reader/ri_ch1_3_gold.jsonl")
+    assert gold_path.exists(), "ri_ch1_3_gold.jsonl must exist"
+    lines = [json.loads(line) for line in gold_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert len(lines) == 57
+    chapters = {rec["chapter"] for rec in lines}
+    assert chapters == {1, 2, 3}
+    for rec in lines:
+        assert rec["novel_id"] == "reverend-insanity"
+        assert rec["speaker_id"] in {"fang_yuan", "clan_head", "fang_zheng", "shen_cui", "_anon"}
+        assert rec["confirmed"] is True
+        assert rec["review_depth"] == "per_record"
+        assert len(rec["quote_text"]) > 0
+
