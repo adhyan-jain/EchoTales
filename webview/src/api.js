@@ -539,6 +539,9 @@ export const api = {
       body: JSON.stringify({ note }),
     }),
 
+  listLocations: (novelId) =>
+    request(`/api/novels/${enc(novelId)}/locations`),
+
   listLocationPlates: (novelId, locId) =>
     request(`/api/novels/${enc(novelId)}/locations/${enc(locId)}/plates`),
 

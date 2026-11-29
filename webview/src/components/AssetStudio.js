@@ -26,15 +26,28 @@ export default function AssetStudio({ novelId }) {
   const [characters, setCharacters] = useState([]);
   const [selectedCharId, setSelectedCharId] = useState(null);
   const [turnarounds, setTurnarounds] = useState([]);
-  const [locations] = useState([
-    { id: 'loc:study', label: 'Victorian Study / Baker Street' },
-    { id: 'loc:moor', label: 'Dartmoor Moorlands' },
-    { id: 'loc:hall', label: 'Baskerville Hall' },
-  ]);
-  const [selectedLocId, setSelectedLocId] = useState('loc:study');
+  const [locations, setLocations] = useState([]);
+  const [selectedLocId, setSelectedLocId] = useState(null);
   const [locationPlates, setLocationPlates] = useState([]);
   const [reviewItems, setReviewItems] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  const loadLocations = useCallback(async () => {
+    try {
+      const data = await api.listLocations(novelId);
+      const list = (data && data.locations) || [];
+      setLocations(list);
+      if (list.length > 0 && !selectedLocId) {
+        setSelectedLocId(list[0].id);
+      }
+    } catch {
+      const fallback = [
+        { id: 'loc:study', label: 'Primary Interior' },
+      ];
+      setLocations(fallback);
+      if (!selectedLocId) setSelectedLocId(fallback[0].id);
+    }
+  }, [novelId, selectedLocId]);
 
   // Load cast characters
   const loadCharacters = useCallback(async () => {
@@ -106,7 +119,8 @@ export default function AssetStudio({ novelId }) {
 
   useEffect(() => {
     loadCharacters();
-  }, [loadCharacters]);
+    loadLocations();
+  }, [loadCharacters, loadLocations]);
 
   useEffect(() => {
     if (subTab === 'characters' && selectedCharId) {

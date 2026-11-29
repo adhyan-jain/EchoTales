@@ -1762,6 +1762,36 @@ def make_handler(
                         })
                     return self._json(200, result)
 
+                if len(parts) == 4 and parts[:2] == ["api", "novels"] and parts[3] == "locations":
+                    novel_id = parts[2]
+                    handle = registry.handles.get(novel_id)
+                    if handle is None:
+                        return self._json(404, {"error": f"unknown novel {novel_id!r}"})
+                    rows = handle.store.conn.execute(
+                        "SELECT id, canonical_label, first_chapter, prominence, notes "
+                        "FROM self_entity WHERE novel_id=? AND kind='LOCATION' ORDER BY first_chapter, canonical_label",
+                        (novel_id,),
+                    ).fetchall()
+                    out_locs = []
+                    for r in rows:
+                        attrs = handle.store.conn.execute(
+                            "SELECT key, value FROM attribute WHERE novel_id=? AND target_id=?",
+                            (novel_id, r["id"]),
+                        ).fetchall()
+                        amap = {a["key"]: a["value"] for a in attrs}
+                        out_locs.append({
+                            "id": r["id"],
+                            "label": r["canonical_label"],
+                            "canonical_label": r["canonical_label"],
+                            "first_chapter": r["first_chapter"],
+                            "prominence": r["prominence"],
+                            "scale": amap.get("location_scale", ""),
+                            "parent_location": amap.get("parent_location", ""),
+                            "description": amap.get("location_description", r["notes"] or ""),
+                            "lighting": amap.get("location_lighting", ""),
+                        })
+                    return self._json(200, {"locations": out_locs})
+
                 if len(parts) == 6 and parts[:2] == ["api", "novels"] and parts[3] == "locations" and parts[5] == "plates":
                     novel_id = parts[2]
                     loc_id = parts[4]

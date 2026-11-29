@@ -118,6 +118,50 @@ _VOID = {layer: f"a pure empty black void lit only by a soft {glow} glow, with n
          for layer, glow in _GLOW.items()}
 _TEXTURE_LAYERS = frozenset({Layer.PAST, Layer.LORE, Layer.MEMORY, Layer.DREAM})
 
+#: Emotion -> (physical character expression/posture cue, atmospheric backdrop/lighting shift).
+_EMOTION_VISUALS: tuple[tuple[tuple[str, ...], str, str], ...] = (
+    (
+        ("dread", "terror", "fear", "panic"),
+        "wide dilated eyes, beads of cold sweat on the temple, tense furrowed brow, hard shadow across the upper face, rigid trembling posture",
+        "the background plunges into cold bruised slate-indigo darkness with oppressive vertical shadow",
+    ),
+    (
+        ("fury", "rage", "bloodlust", "wrath", "hatred"),
+        "glaring fierce eyes, clenched jaw, snarling bared teeth, taut neck cords, wind-whipped hair",
+        "crimson-lit haze and stark black chiaroscuro shadows behind the figure",
+    ),
+    (
+        ("sorrow", "despair", "grief", "anguish", "melancholy"),
+        "bowed head, half-shadowed downcast eyes, glistening tear streaks, slumped heavy shoulders",
+        "a cool muted violet-blue wash with drifting particles and fading background detail",
+    ),
+    (
+        ("shock", "surprise", "startled", "stunned"),
+        "sharp wide eyes, parted lips, sudden recoil in the shoulders",
+        "stark high-contrast rim light cutting the figure out from a darkened backdrop",
+    ),
+    (
+        ("tense", "suspicion", "hostile", "grim", "menace"),
+        "narrowed intense gaze, stern unsmiling mouth, hard shadow across the brow, guarded tense stance",
+        "overcast desaturated atmospheric haze with deep dramatic shadows",
+    ),
+    (
+        ("cold", "calm", "indifferent", "stoic", "reflective", "contempt", "mock"),
+        "half-lidded unblinking cold eyes, composed unsmiling expression, still upright posture",
+        "cool desaturated ambient lighting with crisp rim light separating the silhouette",
+    ),
+)
+
+
+def _emotion_cues(emotion: str) -> tuple[str, str]:
+    low = (emotion or "").lower()
+    if not low:
+        return "", ""
+    for keys, expr, bg in _EMOTION_VISUALS:
+        if any(k in low for k in keys):
+            return expr, bg
+    return "", ""
+
 
 @dataclass(frozen=True, slots=True)
 class DramaSpec:
@@ -217,6 +261,13 @@ def drama_spec(panel: Panel, *, text: str = "", brief: PanelBrief | None = None)
     eyes_near = panel.shot in (Shot.EXTREME_CLOSE, Shot.CLOSE, Shot.MEDIUM_CLOSE) and not isolated
     iris = (" The accent light never tints the irises: they stay plain natural dark irises." if free
             else " The accent light never tints the eyes: the irises keep their own colour.") if eyes_near else ""
+    expr_cue, bg_cue = _emotion_cues(panel.emotion)
+    if expr_cue and not free:
+        bits.append(f"Expression and posture: {expr_cue}.")
+    if bg_cue:
+        bits.append(f"Atmosphere shift: {bg_cue}.")
+    if not free and not isolated and panel.shot in (Shot.EXTREME_WIDE, Shot.WIDE) and panel.purpose in (Purpose.ESTABLISHING, Purpose.COLD_OPEN):
+        bits.append("Expansive environmental negative space (60% sky, mist, or architecture) dwarfing the figures, with drifting dust motes.")
     if isolated:
         bits.append(f"A dark palette with one intensely saturated {_ACCENT[panel.layer]} glow around the subject.")
     elif peak:

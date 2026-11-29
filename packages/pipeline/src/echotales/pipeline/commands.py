@@ -17,7 +17,7 @@ import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from echotales.core.enums import OBSERVER_READER, TargetKind
 from echotales.core.models import StageStatus
@@ -1443,7 +1443,10 @@ def _pages_from_storyboard(args: argparse.Namespace) -> int:
             from echotales.pipeline.render.compiled_route import set_worker
             from echotales.pipeline.render.compiler import CharacterBrief
 
-            looks = {k: CharacterBrief(**v) for k, v in json.loads(Path(args.looks).read_text()).items()} if args.looks else {}
+            if args.looks:
+                looks = {k: CharacterBrief(**v) for k, v in json.loads(Path(args.looks).read_text()).items()}
+            else:
+                looks = _storyboard_looks_from_store(args, sb)
             if args.draw == "stub":
                 set_worker("z-image-turbo", StubZImageWorker())
             images = {**images, **draw_storyboard(sb, out / "art", looks).images}
@@ -1459,6 +1462,43 @@ def _pages_from_storyboard(args: argparse.Namespace) -> int:
     return 0
 
 
+def _storyboard_looks_from_store(args: argparse.Namespace, sb: Any) -> dict[str, Any]:
+    """Build epoch-aware `CharacterBrief`s for every cast member in `sb` from the novel's `Store`."""
+    from echotales.core.models import DiscoursePosition
+    from echotales.core.store import Store
+    from echotales.pipeline import paths
+    from echotales.pipeline.render.compiler import brief_for_entity
+
+    novel_id = getattr(args, "novel", None) or sb.novel_id
+    if not novel_id:
+        return {}
+    db = getattr(args, "db", None)
+    db_file = Path(db) if db else paths.db_path(novel_id)
+    if not db_file.exists():
+        return {}
+    store = Store(db_file)
+    try:
+        out: dict[str, Any] = {}
+        seg_by_id = {s.segment_id: s for s in sb.segments}
+        for p in sb.panels:
+            seg = seg_by_id.get(p.segment_id)
+            block = p.source_blocks[0] if p.source_blocks else (seg.block_from if seg else 0)
+            pos = DiscoursePosition(chapter=int(sb.chapter), offset=round(block / 100.0, 4))
+            for m in p.cast:
+                key = m.look_id or m.entity_id
+                if key in out or m.entity_id.startswith(("crowd:", "extra:", "ref:", "unresolved:")):
+                    continue
+                if store.get_self(m.entity_id) is None:
+                    continue
+                try:
+                    out[key] = brief_for_entity(store, novel_id, m.entity_id, position=pos)
+                except Exception:
+                    continue
+        return out
+    finally:
+        store.close()
+
+
 def cmd_pages(args: argparse.Namespace) -> int:
     """Manga, comic or webtoon pages from each chapter's latest rendered panels."""
     from echotales.pipeline.pages.build import build_pages, parse_exports, resolve_format
@@ -1466,6 +1506,9 @@ def cmd_pages(args: argparse.Namespace) -> int:
 
     if getattr(args, "storyboard", None):
         return _pages_from_storyboard(args)
+    if not getattr(args, "novel", None):
+        print("error: --novel is required unless --storyboard is specified", file=sys.stderr)
+        return 2
     store = _open_store(args)
     try:
         look = getattr(args, "look", "colour")
@@ -1666,14 +1709,29 @@ def cmd_storyboard(args: argparse.Namespace) -> int:
 
 
 def cmd_knowledge(args: argparse.Namespace) -> int:
-    """`knowledge build`: dossiers (model, GPU), glossary (model), briefs (deterministic, spaCy)."""
+    """`knowledge build` / `knowledge locations`: dossiers, world glossary, chapter briefs, and locations."""
     from echotales.pipeline.knowledge.common import parse_range
 
     store = _open_store(args)
+    sub = getattr(args, "knowledge_command", "build")
+    if sub == "locations":
+        client = _build_client(store)
+        if client is None:
+            print("error: location extraction needs a model backend (set ECHOTALES_MODEL_BACKEND=ollama).", file=sys.stderr)
+            return 2
+        from echotales.pipeline.knowledge import extract_volume_locations
+
+        chapters = parse_range(getattr(args, "chapters", None), store.chapter_numbers(args.novel))
+        rep = extract_volume_locations(store, client, args.novel, chapters, force=bool(getattr(args, "force", False)))
+        print(f"locations: {rep.chapters} chapters ({rep.skipped} skipped), +{rep.new_locations} new locations "
+              f"({rep.accepted} quotes accepted, {rep.rejected_quote} rejected); {rep.seconds:.0f}s")
+        store.close()
+        return 0
+
     stages = {s.strip() for s in args.stages.split(",") if s.strip()}
     chapters = parse_range(getattr(args, "chapters", None), store.chapter_numbers(args.novel))
     client = None
-    if stages & {"dossier", "glossary"}:
+    if stages & {"dossier", "glossary", "locations"}:
         client = _build_client(store)
         if client is None:
             print("error: the knowledge build needs a model backend (set ECHOTALES_MODEL_BACKEND=ollama).", file=sys.stderr)
@@ -1688,6 +1746,11 @@ def cmd_knowledge(args: argparse.Namespace) -> int:
         r = build_dossiers(store, client, args.novel, chapters, only_entities=args.only_entities)
         print(f"dossier: {r.chapters} chapters ({r.skipped} already done), {r.accepted} facts accepted of {r.proposed} proposed, "
               f"rejected {r.rejected_quote} quote, {r.rejected_subject} subject, {r.rejected_not_present} not present; {r.seconds:.0f}s")
+    if "locations" in stages:
+        from echotales.pipeline.knowledge import extract_volume_locations
+
+        lr = extract_volume_locations(store, client, args.novel, chapters)
+        print(f"locations: {lr.chapters} chapters ({lr.skipped} skipped), +{lr.new_locations} new locations")
     if "glossary" in stages:
         from echotales.pipeline.knowledge import build_glossary
 
@@ -1700,6 +1763,51 @@ def cmd_knowledge(args: argparse.Namespace) -> int:
         build_briefs(store, args.novel, wanted)
     store.close()
     return 0
+
+
+def cmd_assets(args: argparse.Namespace) -> int:
+    """`assets locations`: generate and register master location plates."""
+    from echotales.pipeline import paths
+    from echotales.pipeline.assets.location import generate_novel_location_plates
+
+    store = _open_store(args)
+    try:
+        unload_ollama_models()
+        out_dir = Path(args.out) if getattr(args, "out", None) else paths.asset_dir(args.novel, "locations")
+        plates = generate_novel_location_plates(store, args.novel, out_dir, engine=args.engine)
+        print(f"assets locations: {len(plates)} master location plate(s) registered in {out_dir}")
+        for pl in plates:
+            print(f"  {pl.canonical_name:<32} -> {pl.master_plate_path}")
+    finally:
+        store.close()
+    return 0
+
+
+def cmd_volume(args: argparse.Namespace) -> int:
+    """`volume list` / `volume add`: incremental multi-volume ingestion and processing."""
+    from echotales.pipeline.ingest.volumes import add_volume, list_volumes
+
+    store = _open_store(args)
+    try:
+        sub = getattr(args, "volume_command", "list")
+        if sub == "list":
+            info = list_volumes(store, args.novel)
+            print(json.dumps(info, indent=2))
+            return 0
+        client = None if getattr(args, "no_knowledge", False) else _build_client(store)
+        rep = add_volume(
+            store,
+            args.novel,
+            args.chapters,
+            source_path=getattr(args, "source", None),
+            adapter_name=getattr(args, "adapter", None),
+            client=client,
+            run_knowledge=not getattr(args, "no_knowledge", False),
+        )
+        print(json.dumps(rep.to_dict(), indent=2))
+        return 0
+    finally:
+        store.close()
 
 
 def render_panels_directed(  # type: ignore[no-untyped-def]
@@ -2299,6 +2407,8 @@ _DISPATCH = {
     "reader": cmd_reader,
     "storyboard": cmd_storyboard,
     "knowledge": cmd_knowledge,
+    "assets": cmd_assets,
+    "volume": cmd_volume,
     "persona": cmd_persona,
     "voice": cmd_voice,
     "render": cmd_render,

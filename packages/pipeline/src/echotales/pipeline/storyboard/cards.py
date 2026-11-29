@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass, field
+from typing import Any
 
 from echotales.core.store import Store
 from echotales.pipeline.storyboard.inputs import ChapterInput, RosterEntry, Scene, look_for
@@ -97,6 +98,36 @@ def _brief_entity(brief: dict | None, eid: str) -> dict:
     return next((e for e in (brief or {}).get("entities", []) if e.get("entity_id") == eid), {})
 
 
+def format_dossier_appearance(d: Any, *, innate_only: bool = False) -> str:
+    """Format a `Dossier`'s appearance facts into a semicolon-separated look string."""
+    if d is None or not getattr(d, "appearance", None):
+        return ""
+    from echotales.pipeline.knowledge.dossier import INNATE
+
+    parts = [
+        f"{k.replace('_', ' ')} {fs[0].value}"
+        for k, fs in d.appearance.items()
+        if k != "apparent_age" and fs and (not innate_only or k in INNATE)
+    ]
+    return "; ".join(parts)
+
+
+def dossier_look_for(store: Store, novel_id: str, entity_id: str, chapter: float, *, referenced: bool = False) -> tuple[str, str]:
+    """Epoch-safe dossier look lookup: present cast use chapter-local state; referenced cast use innate future facts."""
+    try:
+        from echotales.pipeline.knowledge.dossier import dossier_at
+
+        d = dossier_at(store, novel_id, entity_id, chapter, whole_novel=referenced)
+    except Exception:
+        return "", ""
+    if d is None:
+        return "", ""
+    desc = format_dossier_appearance(d, innate_only=referenced)
+    if not desc and referenced:
+        desc = format_dossier_appearance(d, innate_only=False)
+    return (desc, "dossier") if desc else ("", "")
+
+
 def build_cards(store: Store, inp: ChapterInput, scene: Scene, brief: dict | None) -> list[Card]:
     """One card per roster person in the scene, present or only talked about; crowds and unknown ids get none."""
     from echotales.pipeline.knowledge.dossier import dossier_at
@@ -114,24 +145,27 @@ def build_cards(store: Store, inp: ChapterInput, scene: Scene, brief: dict | Non
         card = Card(eid, r.name, status, bool(_brief_entity(brief, eid).get("matters_later")), look=desc,
                     look_source="bible" if desc else "")
         try:
-            d = dossier_at(store, inp.novel_id, eid, inp.chapter, whole_novel=True)
+            d_local = dossier_at(store, inp.novel_id, eid, inp.chapter, whole_novel=False)
+            d_future = dossier_at(store, inp.novel_id, eid, inp.chapter, whole_novel=True)
         except Exception:  # no knowledge pass has run for this novel: the card is just thinner
-            d = None
-        if d is not None:
-            ages = d.appearance.get("apparent_age", [])
+            d_local, d_future = None, None
+        d_use = d_future if status == "referenced" else (d_local or d_future)
+        if d_use is not None:
+            ages = d_use.appearance.get("apparent_age", [])
             card.age = ages[0].value if ages else ""
-            roles = [f.value for f in d.roles[:1]] + [f.value for f in d.affiliations[:1]]
+            roles = [f.value for f in d_use.roles[:1]] + [f.value for f in d_use.affiliations[:1]]
             card.role = "; ".join(dict.fromkeys(roles))
-            card.title_meaning = title_meaning(store, inp.novel_id, d.roles[0].value) if d.roles else ""
-            # looks from the dossier populate whenever the bible has no look, and whole-novel facts indicate future significance
-            if d.appearance:
-                parts = [f"{k.replace('_', ' ')} {fs[0].value}" for k, fs in d.appearance.items() if k != "apparent_age" and fs]
-                if parts and (not card.look or status == "referenced"):
-                    card.look, card.look_source = "; ".join(parts), "dossier"
-            if not card.matters_later and any(
-                f.extrapolated or f.source_chapter > inp.chapter for fs in d.appearance.values() for f in fs
-            ):
-                card.matters_later = True
+            card.title_meaning = title_meaning(store, inp.novel_id, d_use.roles[0].value) if d_use.roles else ""
+            # Present cast keep epoch-local traits; referenced cast prefer innate traits from their first appearance.
+            look_str = format_dossier_appearance(d_use, innate_only=(status == "referenced"))
+            if not look_str and status == "referenced":
+                look_str = format_dossier_appearance(d_use, innate_only=False)
+            if look_str and (not card.look or status == "referenced"):
+                card.look, card.look_source = look_str, "dossier"
+        if d_future is not None and not card.matters_later and any(
+            f.extrapolated or f.source_chapter > inp.chapter for fs in d_future.appearance.values() for f in fs
+        ):
+            card.matters_later = True
         cards.append(card)
     cards.sort(key=lambda c: -c.rank)
     return cards

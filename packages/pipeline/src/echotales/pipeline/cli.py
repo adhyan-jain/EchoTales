@@ -646,7 +646,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="lay a chapter's latest rendered panels out as manga, comic or webtoon pages with lettering, "
         "and export PNG, PDF and CBZ (CPU only; no model)",
     )
-    p_pages.add_argument("--novel", required=True)
+    p_pages.add_argument("--novel", default=None, required=False)
     p_pages.add_argument("--chapters", help="range, e.g. 1-3; default: every chapter that has rendered panels")
     p_pages.add_argument(
         "--format", default=None, choices=["manga", "comic", "webtoon"],
@@ -777,6 +777,28 @@ def build_parser() -> argparse.ArgumentParser:
     k_build.add_argument("--stages", default="dossier,glossary,brief", help="comma-separated subset of dossier,glossary,brief,link (link is opt-in: exact-name links for unbound mentions)")
     k_build.add_argument("--brief-chapters", help="range for briefs (default: --chapters)")
     k_build.add_argument("--contrast-db", nargs="*", default=[], help="other novels' databases: a term rare there is world-specific")
+    k_locs = k_sub.add_parser("locations", help="extract all major & minor locations across chapters (resumable)")
+    k_locs.add_argument("--novel", required=True)
+    k_locs.add_argument("--chapters", help="range, e.g. 1-199; default: all")
+    k_locs.add_argument("--force", action="store_true")
+
+    p_assets = sub.add_parser("assets", help="generate master character & location design assets")
+    a_sub = p_assets.add_subparsers(dest="assets_command", required=True)
+    a_locs = a_sub.add_parser("locations", help="generate master location plates for all extracted LOCATION entities")
+    a_locs.add_argument("--novel", required=True)
+    a_locs.add_argument("--engine", default="z-image-turbo", help="z-image-turbo or stub")
+    a_locs.add_argument("--out", default=None, help="default: data/novels/<CODE>/locations")
+
+    p_vol = sub.add_parser("volume", help="incremental multi-volume ingestion and processing")
+    v_sub = p_vol.add_subparsers(dest="volume_command", required=True)
+    v_list = v_sub.add_parser("list", help="show ingested chapters, characters, locations, and design counts")
+    v_list.add_argument("--novel", required=True)
+    v_add = v_sub.add_parser("add", help="append a new chapter range / volume without wiping earlier volumes")
+    v_add.add_argument("--novel", required=True)
+    v_add.add_argument("--chapters", required=True, help="chapter range to append, e.g. 200-405")
+    v_add.add_argument("--source", default=None, help="optional path to EPUB file (defaults to sources.toml)")
+    v_add.add_argument("--adapter", default=None, help="optional adapter name (defaults to sources.toml)")
+    v_add.add_argument("--no-knowledge", action="store_true", help="skip dossier & location extraction on new chapters")
 
     p_persona = sub.add_parser("persona", help="persona-level operations")
     pe_sub = p_persona.add_subparsers(dest="persona_command", required=True)

@@ -8,14 +8,17 @@ every fact carries a verbatim quote and block, and every term is learned from th
 from echotales.pipeline.knowledge.dossier import Dossier, DossierFact, build_dossiers, dossier_at
 from echotales.pipeline.knowledge.future_brief import build_brief, build_briefs
 from echotales.pipeline.knowledge.glossary import build_glossary, load_glossary
+from echotales.pipeline.knowledge.location_extract import LocationExtractReport, extract_volume_locations
 
 __all__ = [
     "Dossier",
     "DossierFact",
+    "LocationExtractReport",
     "build_brief",
     "build_briefs",
     "build_dossiers",
     "build_glossary",
     "dossier_at",
+    "extract_volume_locations",
     "load_glossary",
 ]

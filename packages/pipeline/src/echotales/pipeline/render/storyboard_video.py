@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import textwrap
 import wave
 from pathlib import Path
 from typing import Any
@@ -66,11 +67,12 @@ def shot_to_camera_move(shot: str | Shot, purpose: str | Purpose) -> CameraMove:
     return CameraMove.STATIC
 
 
-def _find_panel_art(panel_id: str, sb_path: Path) -> Path | None:
+def _find_panel_art(panel_id: str, sb_path: Path, chapter: float = 1.0) -> Path | None:
     """Locate on-disk panel art across storyboard directories and sibling runs."""
     safe_id = panel_id.replace(":", "_")
+    ch_dir = f"ch{int(chapter)}_storyboard"
     candidates = [
-        sb_path.parent / "ch1_storyboard" / "art" / f"{panel_id}.png",
+        sb_path.parent / ch_dir / "art" / f"{panel_id}.png",
         sb_path.parent / "art" / f"{panel_id}.png",
         sb_path.parent / f"{panel_id}.png",
         sb_path.parent / f"{safe_id}.png",
@@ -84,7 +86,7 @@ def _find_panel_art(panel_id: str, sb_path: Path) -> Path | None:
     if parent_dir.exists():
         for sib in sorted(parent_dir.glob("v*"), reverse=True):
             sib_candidates = [
-                sib / "ch1_storyboard" / "art" / f"{panel_id}.png",
+                sib / ch_dir / "art" / f"{panel_id}.png",
                 sib / "art" / f"{panel_id}.png",
                 sib / f"{panel_id}.png",
                 sib / f"{safe_id}.png",
@@ -102,13 +104,16 @@ def _resolve_panel_keyframe(
     prepared_dir: Path,
     target_w: int = 1080,
     target_h: int = 1920,
+    chapter: float = 1.0,
 ) -> str:
     """Resolve panel art or generate a stylized 9:16 fallback keyframe."""
     panel_id = str(panel.get("panel_id", "unknown_panel"))
     safe_id = panel_id.replace(":", "_")
     out_keyframe = prepared_dir / f"kf_{safe_id}.png"
+    if out_keyframe.exists():
+        return str(out_keyframe)
 
-    art_file = _find_panel_art(panel_id, sb_path)
+    art_file = _find_panel_art(panel_id, sb_path, chapter=chapter)
     if art_file and art_file.exists():
         with Image.open(art_file) as img:
             fitted = fit_image(img, target_w, target_h)
@@ -131,7 +136,7 @@ def _resolve_panel_keyframe(
     visual = panel.get("visual", "")
     info_text = f"[{panel_id}]\n{shot.upper()} • {purpose.upper()}"
     if visual:
-        info_text += f"\n\n{visual[:160]}"
+        info_text += "\n\n" + textwrap.fill(visual[:180], width=42)
 
     draw.text(
         (target_w // 2, target_h // 2),
@@ -190,8 +195,10 @@ def compose_storyboard_video(
     if not panels:
         raise ValueError(f"Storyboard has no panels: {sb_path}")
 
-    if max_panels is not None and max_panels > 0:
-        panels = panels[:max_panels]
+    if max_panels is not None:
+        panels = panels[:max(0, max_panels)]
+    if not panels:
+        raise ValueError(f"No panels selected to render from {sb_path}")
 
     # Resolve output directory & destination MP4
     if out_dir is not None:
@@ -249,6 +256,7 @@ def compose_storyboard_video(
             prepared_dir,
             target_w=width,
             target_h=height,
+            chapter=float(sb_data.get("chapter", 1.0)),
         )
 
         dialogue_path = _resolve_dialogue_audio(panel, audio_dirs)

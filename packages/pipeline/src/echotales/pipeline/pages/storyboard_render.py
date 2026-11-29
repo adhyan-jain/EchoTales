@@ -260,7 +260,7 @@ def render_storyboard_strip(
             rect = (0, cursor, w, cursor + h)
             cursor += h
             gap_rec = (gap_y0, rect[1]) if g else None
-        geoms.append({"panel": p, "rect": rect, "m": ms, "layer": layer, "prev": prev, "gap": gap_rec, "meas_w": meas_w})
+        geoms.append({"panel": p, "rect": rect, "m": ms, "layer": layer, "prev": prev, "gap": gap_rec, "meas_w": meas_w, "g": g})
         prev = p
     total_h = cursor + s(320)
 
@@ -368,10 +368,33 @@ def render_storyboard_strip(
         if p.shape == Shape.INSET:
             # Letters of an inset stay inside it; the frame, not the neighbour, bounds them.
             pass
+        gutter_placed: list[tuple[gl.Measured, gl.Box, tuple[int, int] | None]] = []
+        remaining_ms = ms
+        prev_was_inset = k > 0 and geoms[k - 1]["panel"].shape == Shape.INSET
+        if (
+            p.shape not in (Shape.INSET, Shape.BLEED, Shape.DIAGONAL, Shape.TEXT_ONLY)
+            and not prev_was_inset
+            and gm.get("gap") is not None
+        ):
+            first_tailed = next((m for m in ms if m.kind in gl.TAILED), None)
+            if first_tailed is not None and gm["g"] >= first_tailed.size[1] + s(28):
+                bx_w, bx_h = first_tailed.size
+                bx_x0 = rect[0] + max(s(36), (width - bx_w) // 2)
+                bx_y1 = rect[1] - s(14)
+                bx = (bx_x0, bx_y1 - bx_h, bx_x0 + bx_w, bx_y1)
+                f_map = face_px.get(p.panel_id, {})
+                tip = gl.tail_target(
+                    bx, f_map, first_tailed.letter.speaker_id, list(f_map.values()),
+                    centroids.get(p.panel_id), s(24),
+                )
+                gutter_placed.append((first_tailed, bx, tip))
+                remaining_ms = [m for m in ms if m is not first_tailed]
+
         res, over = gl.place_panel(
-            p.panel_id, rect, ms, style=style, layer=layer, weight=weights.get(p.panel_id),
+            p.panel_id, rect, remaining_ms, style=style, layer=layer, weight=weights.get(p.panel_id),
             faces=face_px.get(p.panel_id, {}), obstacles=obstacles, centroid=centroids.get(p.panel_id), redo=redo,
         )
+        res = [*gutter_placed, *res]
         overflow.extend(over)
         res.sort(key=lambda t: (t[0].kind == LetterKind.SFX, t[1][1], t[1][0]))
         for m, bx, tip in res:

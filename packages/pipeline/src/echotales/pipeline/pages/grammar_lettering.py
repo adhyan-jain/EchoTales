@@ -502,7 +502,7 @@ class CostMap:
             cost += np.asarray(im.resize((self.cols, self.rows), Image.Resampling.BILINEAR), dtype=np.float32) / 255.0
         for f in faces:
             r0, r1, c0, c1 = self._cells(f, cell * 1.5)
-            cost[r0:r1, c0:c1] += 8.0
+            cost[r0:r1, c0:c1] += 24.0
         self.cost = cost
         self.occ = np.zeros((self.rows, self.cols), dtype=np.float32)
         for ob in obstacles:

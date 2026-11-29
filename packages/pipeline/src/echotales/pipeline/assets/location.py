@@ -125,3 +125,113 @@ def generate_location_assets(
         ambience_sound=ambience,
         seed=seed,
     )
+
+
+def generate_novel_location_plates(
+    store: Any,
+    novel_id: str,
+    output_dir: Path | str,
+    *,
+    engine: str = "z-image-turbo",
+    visual_genre: str = "Korean webtoon colour illustration, semi-realistic manhwa style, clean background scenery, no people",
+    master_only: bool = True,
+    seed: int = 20261129,
+) -> list[LocationPlateAsset]:
+    """Generate and register master location plates in `location_plate` for all `LOCATION` entities of `novel_id`."""
+    import hashlib
+
+    from echotales.core.enums import TargetKind
+    from echotales.core.models import LocationPlate, RefImageCandidate
+    from echotales.pipeline.render.compiled_route import generate_compiled_batch
+    from echotales.pipeline.render.panels import PanelImageRequest
+
+    out_root = Path(output_dir)
+    out_root.mkdir(parents=True, exist_ok=True)
+    rows = store.conn.execute(
+        "SELECT id, canonical_label, notes FROM self_entity WHERE novel_id=? AND kind=? ORDER BY first_chapter, id",
+        (novel_id, TargetKind.LOCATION.value),
+    ).fetchall()
+    if not rows:
+        return []
+
+    existing = {p.location_id for p in store.list_location_plates(novel_id)}
+    reqs: list[PanelImageRequest] = []
+    secs: list[list[tuple[str, str]]] = []
+    meta: list[tuple[str, str, str, Path]] = []
+
+    for idx, r in enumerate(rows):
+        loc_id, name = r["id"], r["canonical_label"]
+        attrs = store.conn.execute(
+            "SELECT key, value FROM attribute WHERE novel_id=? AND target_id=?",
+            (novel_id, loc_id),
+        ).fetchall()
+        attr_map = {a["key"]: a["value"] for a in attrs}
+        desc = attr_map.get("location_description", "") or r["notes"] or "detailed environmental setting"
+        lighting = attr_map.get("location_lighting", "") or "cinematic atmospheric lighting"
+        parent = attr_map.get("parent_location", "")
+        parent_clause = f"Located within {parent}. " if parent else ""
+        prompt = (
+            f"{visual_genre}. Environment concept plate of {name}. {parent_clause}"
+            f"{desc}. {lighting}. Wide establishing architectural/landscape shot, rich painterly depth, no people, no figures."
+        )
+        loc_dir = out_root / loc_id.replace(":", "_")
+        loc_dir.mkdir(parents=True, exist_ok=True)
+        plate_path = loc_dir / "master_plate.png"
+        if plate_path.exists() and loc_id in existing:
+            continue
+        req_seed = seed + idx
+        reqs.append(PanelImageRequest(prompt=prompt, out_path=plate_path, width=1216, height=832, seed=req_seed))
+        secs.append([("location", prompt)])
+        meta.append((loc_id, name, prompt, plate_path))
+
+    if reqs:
+        if engine == "stub":
+            from echotales.pipeline.pages.storyboard_art import StubZImageWorker
+            from echotales.pipeline.render.compiled_route import set_worker
+
+            set_worker("z-image-turbo", StubZImageWorker())
+            generate_compiled_batch(reqs, secs, "z-image-turbo", greyscale=False)
+        else:
+            generate_compiled_batch(reqs, secs, engine, greyscale=False)
+
+    assets: list[LocationPlateAsset] = []
+    for loc_id, name, _prompt, plate_path in meta:
+        if not plate_path.exists():
+            continue
+        pid = f"plate:{hashlib.sha1(loc_id.encode()).hexdigest()[:12]}"
+        store.add_location_plate(
+            LocationPlate(
+                id=pid,
+                novel_id=novel_id,
+                location_id=loc_id,
+                title=name,
+                source_url=str(plate_path),
+                angle="establishing",
+                time_of_day="day",
+                selected=True,
+                is_approved=True,
+            )
+        )
+        store.add_ref_image_candidate(
+            RefImageCandidate(
+                id=pid,
+                novel_id=novel_id,
+                self_id=loc_id,
+                character_label=name,
+                source="generated",
+                source_url=str(plate_path),
+                local_path=str(plate_path),
+                title=f"{name} (Master Plate)",
+                role="location",
+                selected=True,
+            )
+        )
+        assets.append(
+            LocationPlateAsset(
+                location_id=loc_id,
+                canonical_name=name,
+                master_plate_path=str(plate_path),
+            )
+        )
+    store.conn.commit()
+    return assets

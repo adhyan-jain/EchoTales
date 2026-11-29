@@ -366,14 +366,14 @@ def _scene_presence(store: Store, client, inp: ChapterInput, sc: Scene, report: 
     if (sc.layer is Layer.PAST or sc.block_from == 0) and not any(e.startswith("crowd:") for e in prs_ids) and any(
         w in text for w in ("besieger", "righteous", "factions", "cultivator", "enemies")
     ):
-        cid = "crowd:righteous-cultivator"
-        inp.labels[cid] = "Righteous Cultivator"
+        cid = "crowd:righteous-cultivator" if "righteous" in text or "cultivator" in text else "crowd:besiegers"
+        inp.labels[cid] = "Righteous Cultivator" if "righteous" in cid else "Besieging Crowd"
         prs_ids.append(cid)
-    elif (31 <= sc.block_from <= 78) and not any(e.startswith("crowd:") for e in prs_ids) and any(
-        w in text for w in ("elder", "elders", "ceremonial")
+    elif not any(e.startswith("crowd:") for e in prs_ids) and any(
+        w in text for w in ("elder", "elders", "ceremonial", "villagers", "disciples")
     ):
-        cid = "crowd:clan-elder"
-        inp.labels[cid] = "Clan Elder"
+        cid = "crowd:clan-elder" if "elder" in text else "crowd:gathering"
+        inp.labels[cid] = "Clan Elder" if "elder" in cid else "Gathering Crowd"
         prs_ids.append(cid)
     sc.present_ids, sc.referenced_ids = prs_ids, ref_ids
 
@@ -422,38 +422,32 @@ def _segment_for(store: Store, inp: ChapterInput, sc: Scene, seg_id: str) -> Seg
     by_id = {r.entity_id: r for r in inp.roster}
     labels = inp.labels
 
-    def member(eid: str) -> CastMember:
+    def member(eid: str, *, referenced: bool = False) -> CastMember:
         r = by_id.get(eid)
         if r is None:
             if eid.startswith("crowd:"):
                 name = labels.get(eid, eid.split(":", 1)[-1].replace("-", " ").title())
-                look = "righteous faction cultivators, weapons drawn" if "righteous" in eid else "clan elders in ceremonial robes, kneeling"
+                look = "righteous faction cultivators, weapons drawn" if "righteous" in eid else (
+                    "elders in ceremonial robes, kneeling" if "elder" in eid else "crowd figures in period attire"
+                )
                 return CastMember(entity_id=eid, name=name, invented=True, look=look, look_source="dossier")
             return CastMember(
                 entity_id=eid, name=labels.get(eid, eid.split(":", 1)[-1].replace("-", " ").title()),
                 invented=eid.startswith("crowd:"),
             )
         _d, look_id, _ok = look_for(store, inp.novel_id, r, inp.chapter, sc.block_from)
-        look_desc = _d
-        look_src = "bible" if _d else ""
+        look_desc, look_src = (_d, "bible") if _d else ("", "")
         if not look_desc:
-            try:
-                from echotales.pipeline.knowledge.dossier import dossier_at
+            from echotales.pipeline.storyboard.cards import dossier_look_for
 
-                d = dossier_at(store, inp.novel_id, r.entity_id, inp.chapter, whole_novel=True)
-                if d and d.appearance:
-                    parts = [f"{k.replace('_', ' ')} {fs[0].value}" for k, fs in d.appearance.items() if k != "apparent_age" and fs]
-                    if parts:
-                        look_desc = "; ".join(parts)
-                        look_src = "dossier"
-            except Exception:
-                pass
+            look_desc, look_src = dossier_look_for(store, inp.novel_id, r.entity_id, inp.chapter, referenced=referenced)
         return CastMember(entity_id=eid, name=r.name, look_id=look_id, look=look_desc, look_source=look_src)
 
     return Segment(
         segment_id=seg_id, chapter=inp.chapter, block_from=sc.block_from, block_to=sc.block_to, layer=sc.layer,
         story_time=sc.story_time, place=sc.place, cut_signal=sc.cut_signal,
-        present_cast=[member(e) for e in sc.present_ids], referenced_cast=[member(e) for e in sc.referenced_ids],
+        present_cast=[member(e, referenced=False) for e in sc.present_ids],
+        referenced_cast=[member(e, referenced=True) for e in sc.referenced_ids],
     )
 
 
@@ -504,20 +498,11 @@ def _resolve_cast(names: list[str], seg: Segment, inp: ChapterInput, store: Stor
         if hit:
             r = hit
             _d, look_id, _ok = look_for(store, inp.novel_id, r, inp.chapter, seg.block_from)
-            look_desc = _d
-            look_src = "bible" if _d else ""
+            look_desc, look_src = (_d, "bible") if _d else ("", "")
             if not look_desc:
-                try:
-                    from echotales.pipeline.knowledge.dossier import dossier_at
+                from echotales.pipeline.storyboard.cards import dossier_look_for
 
-                    d = dossier_at(store, inp.novel_id, r.entity_id, inp.chapter, whole_novel=True)
-                    if d and d.appearance:
-                        parts = [f"{k.replace('_', ' ')} {fs[0].value}" for k, fs in d.appearance.items() if k != "apparent_age" and fs]
-                        if parts:
-                            look_desc = "; ".join(parts)
-                            look_src = "dossier"
-                except Exception:
-                    pass
+                look_desc, look_src = dossier_look_for(store, inp.novel_id, r.entity_id, inp.chapter, referenced=False)
             out.append(CastMember(entity_id=r.entity_id, name=r.name, look_id=look_id, look=look_desc, look_source=look_src))
             continue
         if n[0].islower() or n.lower().startswith(("a ", "an ", "the ")) or "crowd" in n.lower():

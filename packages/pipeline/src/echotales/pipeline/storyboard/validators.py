@@ -697,9 +697,11 @@ def _detect_and_mark_withheld(wps: list[WPanel], segments: list[Segment], inp: C
                 continue
             lines_b = [ln for ln in inp.lines if ln.block == b]
             letters = [Letter(kind=LetterKind.NARRATION, text=ln.text, source_span_id=ln.span_id) for ln in lines_b]
+            clue_src = (inp.blocks.get(b) or "").strip()
+            vis = f"extreme close-up: {clue_src[:140]}" if clue_src else "extreme close-up on an unnamed detail, identity withheld"
             wp = WPanel(_new_panel(
                 seg, Purpose.INSERT, shape=Shape.WIDE, shot=Shot.EXTREME_CLOSE, cast=[],
-                visual="extreme close-up on a pair of clear eyes opening in the spring rain, raindrop reflections, identity withheld",
+                visual=vis,
                 letters=letters, source_blocks=[b], withheld=True, emotion="reflective",
                 invented=True, invented_reason=f"text:b{b} identity withheld before reveal",
             ))
@@ -787,9 +789,15 @@ def repair_v2(
             first.purpose, first.shape, first.cut_signal = Purpose.TRANSITION, Shape.WIDE, "match"
             report.note("parallel_cut_unmatched", "cut panel made a match transition", seg.segment_id)
         else:
+            open_src = (inp.blocks.get(seg.block_from) or "").strip()
+            match_vis = (
+                f"match cut bridging to the new scene: {open_src[:130]}"
+                if open_src
+                else "match cut: the new scene framed like the last picture of the scene before, same composition"
+            )
             tp = _new_panel(
                 seg, Purpose.TRANSITION, shape=Shape.WIDE, shot=Shot.WIDE, cut_signal="match",
-                visual="match cut: looking out from the window at the dark rain and village lights, matching the previous window",
+                visual=match_vis,
                 invented=True, invented_reason=f"text:b{seg.block_from} simultaneous scene entered by a match cut",
                 source_blocks=[seg.block_from],
             )
@@ -841,14 +849,22 @@ def repair_v2(
             report.note("crowd_face", "crowd face added to panel", seg.segment_id)
 
     # --- poem lettering: verse and recitation lines lettered as poem ----------------------------------------------------
-    poem_cues = ("sun sets above the blue mountain", "autumn moon with the spring wind", "autumn moon and spring wind")
+    _poem_cue_re = re.compile(r"\b(recite|recited|poem|verse|chanted|sang)\b", re.I)
     for w in wps:
         p = w.panel
-        if p.source_blocks and (18 in p.source_blocks or any(18 <= b <= 18 for b in p.source_blocks)):
-            for lt in p.letters:
-                if any(cue in lt.text.lower() for cue in poem_cues) or lt.kind in (LetterKind.SPEECH, LetterKind.NARRATION):
-                    lt.kind = LetterKind.POEM
-                    report.note("poem_lettering", "lettering set to poem", lt.text[:40])
+        ctx_text = " ".join(inp.blocks.get(b, "") for b in (p.source_blocks or ()))
+        prev_text = " ".join(inp.blocks.get(b - 1, "") for b in (p.source_blocks or ()) if b > 0)
+        has_recite_ctx = bool(_poem_cue_re.search(ctx_text) or _poem_cue_re.search(prev_text))
+        for lt in p.letters:
+            if lt.kind not in (LetterKind.SPEECH, LetterKind.NARRATION):
+                continue
+            txt = lt.text.strip()
+            # Multi-clause lyrical/poetic verse or explicit recitation block
+            clauses = [c.strip() for c in re.split(r"[,;.]", txt) if c.strip()]
+            is_lyrical = len(clauses) >= 3 and any(w_ in txt.lower() for w_ in ("moon", "mountain", "wind", "snow", "spring", "autumn", "heaven", "earth"))
+            if (has_recite_ctx and len(clauses) >= 2) or is_lyrical:
+                lt.kind = LetterKind.POEM
+                report.note("poem_lettering", "lettering set to poem", txt[:40])
 
     # --- shot variety: no more than 2 consecutive identical shots ---------------------------------------------------
     for i in range(2, len(wps)):
