@@ -270,10 +270,10 @@ export default function AssetStudio({ novelId }) {
       </div>
 
       {subTab === 'characters' && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
-          <div className="rounded-3xl border border-border bg-surface p-4 lg:col-span-1">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-4 lg:items-start">
+          <div className="rounded-3xl border border-border bg-surface p-4 lg:col-span-1 lg:sticky lg:top-6">
             <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">Characters</h3>
-            <div className="space-y-1">
+            <div className="max-h-[60vh] space-y-1 overflow-y-auto overscroll-contain pr-1" data-testid="asset-studio-char-list">
               {characters.map((c) => {
                 const charId = c.self_id || c.id;
                 const charLabel = c.label || c.canonical_label || c.name || charId;
@@ -390,10 +390,10 @@ export default function AssetStudio({ novelId }) {
       )}
 
       {subTab === 'locations' && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
-          <div className="rounded-3xl border border-border bg-surface p-4 lg:col-span-1">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-4 lg:items-start">
+          <div className="rounded-3xl border border-border bg-surface p-4 lg:col-span-1 lg:sticky lg:top-6">
             <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">Master Locations</h3>
-            <div className="space-y-1">
+            <div className="max-h-[60vh] space-y-1 overflow-y-auto overscroll-contain pr-1" data-testid="asset-studio-loc-list">
               {locations.map((loc) => (
                 <button
                   key={loc.id}

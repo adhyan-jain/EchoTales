@@ -310,6 +310,42 @@ def _demographics(
             if inferred_age:
                 age_band = inferred_age
 
+    # Consult ALL extracted apparent_age and hair/feature cues across the persona's
+    # chapters when age_band is still "adult" (a single later action/expression row
+    # in appearance_of must not erase an earlier "white hair all over" / "old").
+    if age_band == "adult":
+        all_attrs = [
+            a for a in store.get_attributes(TargetKind.PERSONA, persona_id)
+            if a.value and (position is None or a.interval.from_lb <= position)
+        ]
+        app_ages = " ".join(a.value.casefold() for a in all_attrs if a.key == "apparent_age")
+        hair_feats = " ".join(
+            a.value.casefold() for a in all_attrs if a.key in ("hair_color", "distinguishing_features")
+        )
+        if any(w in app_ages for w in ("old", "elder", "aged", "senior", "ancient")) or any(
+            w in hair_feats for w in ("white hair", "grizzled", "grey hair", "gray hair", "wrinkled", "white beard")
+        ):
+            age_band = "elder"
+        elif "middle" in app_ages:
+            age_band = "middle_aged"
+        elif any(w in app_ages for w in ("teen", "youth", "adolescent", "boy", "girl")):
+            age_band = "youth"
+        elif any(w in app_ages for w in ("child", "kid", "infant")):
+            age_band = "child"
+
+    ent = store.get_self(entity_id) if entity_id else None
+    cname = (ent.canonical_label if ent is not None else "").casefold()
+    if age_band == "adult" and cname:
+        if any(w in cname for w in ("old ", "elder", "grandma", "grandpa", "ancestor", "patriarch")):
+            age_band = "elder"
+        elif any(w in cname for w in ("young master", "young lady", "little ")):
+            age_band = "youth"
+    if gender == "unknown" and cname:
+        if any(w in cname for w in ("lady ", "miss ", "sister ", "aunt", "mother ", "grandma", "matriarch")):
+            gender = "female"
+        elif any(w in cname for w in ("lord ", "sir ", "brother ", "uncle", "father ", "grandpa", "young master", "monk")):
+            gender = "male"
+
     return gender, age_band
 
 
@@ -554,6 +590,7 @@ def generate_references(
     # (`data/references`) needed the extra level, `data/novels/<CODE>/references` does not.
     out_dir = Path(out_dir) if out_dir is not None else paths.asset_dir(novel_id, "references")
     report = ReferenceReport(novel_id=novel_id, engine=getattr(engine, "name", "?"))
+    prune_invalid_characters(store, novel_id)
 
     people = [e for e in store.all_selves(novel_id) if e.kind.is_person]
     ranked = sorted(
@@ -681,6 +718,92 @@ def _run_img2img_subprocess(
         )
 
 
+_NON_CHARACTER_LABELS = frozenset({
+    "january", "february", "march", "april", "may", "june", "july", "august",
+    "september", "october", "november", "december", "hehehe", "hahaha", "great immortal",
+})
+
+
+def prune_invalid_characters(store: Store, novel_id: str) -> list[str]:
+    """Remove noise/month/onomatopoeia SELF entities and near-duplicate typo aliases from `store`."""
+    from difflib import SequenceMatcher
+
+    rows = store.conn.execute(
+        "SELECT id, canonical_label, prominence FROM self_entity WHERE novel_id=? AND kind='SELF'",
+        (novel_id,),
+    ).fetchall()
+    rank = {"PRINCIPAL": 3, "RECURRING": 2, "INCIDENTAL": 1}
+    ordered = sorted(rows, key=lambda r: (-rank.get(r["prominence"], 0), len(r["canonical_label"])))
+    kept: list[tuple[str, str]] = []
+    to_remove: list[tuple[str, str]] = []
+    for r in ordered:
+        sid, name = r["id"], r["canonical_label"]
+        norm_name = " ".join(name.casefold().split())
+        if norm_name in _NON_CHARACTER_LABELS or len(norm_name) < 2:
+            to_remove.append((sid, name))
+            continue
+        # Detect typo duplicates (e.g. "Flower Wink Monk" vs "Flower Wine Monk", "Tie Leng Xue" vs "Tie Xue Leng")
+        is_dup = False
+        tokens = sorted(norm_name.split())
+        for _, kname in kept:
+            knorm = " ".join(kname.casefold().split())
+            if len(tokens) >= 2 and tokens == sorted(knorm.split()):
+                is_dup = True
+                break
+            if len(norm_name) >= 10 and SequenceMatcher(None, norm_name, knorm).ratio() >= 0.90:
+                is_dup = True
+                break
+        if is_dup:
+            to_remove.append((sid, name))
+        else:
+            kept.append((sid, name))
+
+    for sid, _ in to_remove:
+        pids = [x[0] for x in store.conn.execute("SELECT persona_id FROM self_persona_binding WHERE self_id=?", (sid,)).fetchall()]
+        for pid in pids:
+            store.conn.execute("DELETE FROM attribute WHERE target_id=?", (pid,))
+            store.conn.execute("DELETE FROM persona WHERE id=?", (pid,))
+        store.conn.execute("DELETE FROM self_persona_binding WHERE self_id=?", (sid,))
+        store.conn.execute("DELETE FROM ref_image_candidate WHERE self_id=?", (sid,))
+        store.conn.execute("DELETE FROM alias_binding WHERE target_id=?", (sid,))
+        store.conn.execute("DELETE FROM self_entity WHERE id=?", (sid,))
+    if to_remove:
+        store.conn.commit()
+    return [name for _, name in to_remove]
+
+
+def _fill_distinct_defaults(
+    entity_id: str, appearance: dict[str, str], gender: str, age_band: str
+) -> dict[str, str]:
+    """Deterministically vary unstated hair/eye/attire traits per character ID so sparse cast don't look like clones."""
+    import hashlib
+
+    out = dict(appearance)
+    h = int(hashlib.sha1(entity_id.encode("utf-8")).hexdigest()[:8], 16)
+    if not out.get("hair"):
+        if age_band == "elder":
+            styles = ("silver-streaked topknot", "long grey hair", "white hair tied back", "thinning white hair")
+        elif gender == "female":
+            styles = ("long dark hair in twin braids", "high ponytail with hairpins", "shoulder-length black hair", "half-up flowing hair")
+        else:
+            styles = ("short cropped black hair", "shoulder-length dark hair", "neatly tied topknot", "messy dark bangs")
+        out["hair"] = styles[h % len(styles)]
+    if not out.get("eyes"):
+        eyes = ("sharp dark eyes", "calm amber eyes", "narrow brown eyes", "intense black eyes", "cool grey eyes")
+        out["eyes"] = eyes[(h >> 4) % len(eyes)]
+    if not out.get("typical_attire"):
+        robes = (
+            "dark indigo clan robes with leather bracers",
+            "slate-grey martial tunic and sash",
+            "deep crimson-trimmed scholar robes",
+            "forest-green cultivation robes",
+            "ash-brown coarse linen robes",
+            "charcoal-black robe with silver clasp",
+        )
+        out["typical_attire"] = robes[(h >> 8) % len(robes)]
+    return out
+
+
 def _generate_one(
     store: Store,
     novel_id: str,
@@ -716,15 +839,15 @@ def _generate_one(
         appearance,
         persona_id,
     )
-    if not appearance:
-        report.skipped_no_appearance += 1
-        return None
-
     gender, age_band = _demographics(
         store, persona_id, novel_id=novel_id, entity_id=str(entity.id)  # type: ignore[attr-defined]
     )
-    # Genre defaults for whatever neither states.
+    if not appearance and gender == "unknown" and age_band == "adult":
+        report.skipped_no_appearance += 1
+        return None
+    # Genre defaults + deterministic per-character variation for unstated traits so sparse cast stay distinct.
     appearance = resolve_appearance(novel_id, appearance)
+    appearance = _fill_distinct_defaults(str(entity.id), appearance, gender, age_band)  # type: ignore[attr-defined]
     prompt = build_reference_prompt(
         entity.canonical_label,  # type: ignore[attr-defined]
         appearance,

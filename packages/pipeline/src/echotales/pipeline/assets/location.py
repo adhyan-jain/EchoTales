@@ -127,6 +127,54 @@ def generate_location_assets(
     )
 
 
+def _aggregate_location_attrs(attrs: list[Any]) -> tuple[str, str, str, str]:
+    """Combine all unique descriptions and lighting cues across chapters without overwriting."""
+    import re
+
+    scales: list[str] = []
+    parents: list[str] = []
+    descs: list[str] = []
+    lights: list[str] = []
+    seen_d: set[str] = set()
+    seen_l: set[str] = set()
+    for a in attrs:
+        k, v = a["key"], (a["value"] or "").strip()
+        if not v:
+            continue
+        if k == "location_scale":
+            scales.append(v)
+        elif k == "parent_location":
+            parents.append(v)
+        elif k == "location_description":
+            # Strip comparative size clauses like "larger than the village" that make T2I draw houses.
+            cleaned = re.sub(r"\b(?:larger|bigger|smaller|wider)\s+than\s+(?:a|an|the)?\s*\w+", "", v, flags=re.I)
+            cleaned = re.sub(r"\s*,\s*,+", ",", cleaned).strip(" ,.;")
+            norm_v = cleaned.lower()
+            if cleaned and norm_v not in seen_d:
+                seen_d.add(norm_v)
+                descs.append(cleaned)
+        elif k == "location_lighting":
+            norm_v = v.lower()
+            if norm_v not in seen_l:
+                seen_l.add(norm_v)
+                lights.append(v)
+    scale = scales[-1] if scales else "landmark"
+    parent = parents[-1] if parents else ""
+    desc_text = "; ".join(descs[:5])[:420]
+    light_text = "; ".join(lights[:3])[:180]
+    return scale, parent, desc_text, light_text
+
+
+def _scale_framing(scale: str) -> str:
+    return {
+        "chamber_or_cave": "Deep subterranean cavern or enclosed interior, rugged rock walls, dramatic enclosed atmosphere, no sky, no houses, no village",
+        "building": "Detailed architectural interior or clan structure, traditional Chinese wuxia woodwork and stone",
+        "settlement": "Panoramic establishing view of traditional mountain clan settlement, tiered bamboo and timber roofs",
+        "region": "Sweeping panoramic landscape establishing shot, vast terrain, mist and atmospheric depth",
+        "landmark": "Dramatic wide establishing shot of iconic natural landmark, grand scale, atmospheric depth",
+    }.get(scale, "Wide establishing architectural/landscape shot, rich painterly depth")
+
+
 def generate_novel_location_plates(
     store: Any,
     novel_id: str,
@@ -135,6 +183,7 @@ def generate_novel_location_plates(
     engine: str = "z-image-turbo",
     visual_genre: str = "Korean webtoon colour illustration, semi-realistic manhwa style, clean background scenery, no people",
     master_only: bool = True,
+    force_regen: bool = False,
     seed: int = 20261129,
 ) -> list[LocationPlateAsset]:
     """Generate and register master location plates in `location_plate` for all `LOCATION` entities of `novel_id`."""
@@ -142,8 +191,11 @@ def generate_novel_location_plates(
 
     from echotales.core.enums import TargetKind
     from echotales.core.models import LocationPlate, RefImageCandidate
+    from echotales.pipeline.knowledge.location_extract import prune_invalid_locations
     from echotales.pipeline.render.compiled_route import generate_compiled_batch
     from echotales.pipeline.render.panels import PanelImageRequest
+
+    prune_invalid_locations(store, novel_id)
 
     out_root = Path(output_dir)
     out_root.mkdir(parents=True, exist_ok=True)
@@ -165,19 +217,19 @@ def generate_novel_location_plates(
             "SELECT key, value FROM attribute WHERE novel_id=? AND target_id=?",
             (novel_id, loc_id),
         ).fetchall()
-        attr_map = {a["key"]: a["value"] for a in attrs}
-        desc = attr_map.get("location_description", "") or r["notes"] or "detailed environmental setting"
-        lighting = attr_map.get("location_lighting", "") or "cinematic atmospheric lighting"
-        parent = attr_map.get("parent_location", "")
-        parent_clause = f"Located within {parent}. " if parent else ""
+        scale, parent, desc, lighting = _aggregate_location_attrs(attrs)
+        desc = desc or r["notes"] or "detailed environmental setting"
+        lighting = lighting or "cinematic atmospheric lighting"
+        parent_clause = f"Located within {parent}. " if (parent and scale != "chamber_or_cave") else ""
+        framing = _scale_framing(scale)
         prompt = (
             f"{visual_genre}. Environment concept plate of {name}. {parent_clause}"
-            f"{desc}. {lighting}. Wide establishing architectural/landscape shot, rich painterly depth, no people, no figures."
+            f"{desc}. Lighting: {lighting}. {framing}, no people, no figures."
         )
         loc_dir = out_root / loc_id.replace(":", "_")
         loc_dir.mkdir(parents=True, exist_ok=True)
         plate_path = loc_dir / "master_plate.png"
-        if plate_path.exists() and loc_id in existing:
+        if plate_path.exists() and loc_id in existing and not force_regen:
             continue
         req_seed = seed + idx
         reqs.append(PanelImageRequest(prompt=prompt, out_path=plate_path, width=1216, height=832, seed=req_seed))

@@ -86,7 +86,7 @@ def _save_location_attr(
     key: str,
     value: str,
     chapter_num: float,
-    offset: float,
+    offset: int,
     evidence: str,
 ) -> None:
     if not value.strip():
@@ -120,12 +120,74 @@ def _save_location_attr(
     )
 
 
+_GENERIC_PLACES = frozenset({
+    "room", "hall", "hallway", "corridor", "window", "window sill", "outside the window",
+    "door", "doorway", "floor", "second floor", "first floor", "ground floor", "downstairs",
+    "upstairs", "stairs", "staircase", "sky", "earth", "ground", "mountain", "mountains",
+    "river", "rivers", "riverbank", "forest", "woods", "village", "town", "city", "house",
+    "building", "cave", "chamber", "cage", "opposite bank", "side", "corner", "courtyard",
+    "path", "road", "wall", "roof", "bed", "square", "world", "clan", "classroom",
+    "dining hall", "study room", "great hall", "pavilion", "bamboo grove",
+    "mountain fog", "poor mountain", "blue mountain", "high pillar houses",
+    "predicaments", "abdomen", "primeval sea", "may",
+})
+
+_NON_LOCATION_SUBSTRINGS = (
+    "meeting", "ceremony", "tournament", "competition", "banquet",
+    "'s body", "'s side", "devil lair", "moon orchids",
+)
+
+
+def _non_location_names(store: Store, novel_id: str) -> set[str]:
+    rows = store.conn.execute(
+        "SELECT canonical_label FROM self_entity WHERE novel_id=? AND kind!=?",
+        (novel_id, TargetKind.LOCATION.value),
+    ).fetchall()
+    return {norm(r["canonical_label"]) for r in rows}
+
+
+def _is_valid_location_name(name: str, non_locs: set[str]) -> bool:
+    key = norm(name)
+    if len(key) < 3 or key in _GENERIC_PLACES or key in non_locs:
+        return False
+    if any(sub in key for sub in _NON_LOCATION_SUBSTRINGS):
+        return False
+    # Reject single generic nouns or month/abstract words
+    words = key.split()
+    if len(words) == 1 and key in _GENERIC_PLACES:
+        return False
+    return True
+
+
+def prune_invalid_locations(store: Store, novel_id: str) -> list[str]:
+    """Remove false-positive LOCATION entities and their plates/candidates from `store`."""
+    non_locs = _non_location_names(store, novel_id)
+    rows = store.conn.execute(
+        "SELECT id, canonical_label FROM self_entity WHERE novel_id=? AND UPPER(kind)=?",
+        (novel_id, TargetKind.LOCATION.value),
+    ).fetchall()
+    removed: list[str] = []
+    for r in rows:
+        loc_id, name = r["id"], r["canonical_label"]
+        if _is_valid_location_name(name, non_locs):
+            continue
+        store.conn.execute("DELETE FROM attribute WHERE novel_id=? AND target_id=?", (novel_id, loc_id))
+        store.conn.execute("DELETE FROM location_plate WHERE novel_id=? AND location_id=?", (novel_id, loc_id))
+        store.conn.execute("DELETE FROM ref_image_candidate WHERE novel_id=? AND self_id=?", (novel_id, loc_id))
+        store.conn.execute("DELETE FROM self_entity WHERE id=?", (loc_id,))
+        removed.append(name)
+    if removed:
+        store.conn.commit()
+    return removed
+
+
 def _extract_chapter_locations(
     store: Store,
     client: Any,
     novel_id: str,
     chapter: Chapter,
     known: dict[str, Self],
+    non_locs: set[str],
     model: str,
     windows_fn: Any,
 ) -> LocationExtractReport:
@@ -142,10 +204,11 @@ def _extract_chapter_locations(
         if not raw_text.strip():
             continue
         prompt = (
-            "Extract EVERY physical location, setting, region, village, building, room, hall, "
-            "cliff, forest, river, cave, or secret chamber mentioned or visited in this passage.\n"
-            "Do not skip minor or unnamed special caves/chambers if described (e.g. 'Flower Wine Monk cave', "
-            "'Spirit Spring cave', 'clan academy hall').\n"
+            "Extract ONLY named or distinct specific physical locations, settlements, landmarks, buildings, "
+            "and special caves/chambers mentioned or visited in this passage (e.g. 'Qing Mao Mountain', "
+            "'Gu Yue Village', 'Flower Wine Monk's Secret Cave', 'Spirit Spring Cave', 'Clan Academy Hall', 'Clan Head's Garret').\n"
+            "Do NOT extract generic single words ('room', 'sky', 'window', 'hall', 'downstairs', 'mountain', 'river'), "
+            "and do NOT extract people, clans/organizations, or items/Gu worms.\n"
             "For each location return:\n"
             "- name: clear canonical name\n"
             "- scale: one of region, settlement, building, chamber_or_cave, landmark\n"
@@ -162,11 +225,11 @@ def _extract_chapter_locations(
         except Exception:
             continue
 
-        offset = round(start_b / max(n_blocks, 1), 4)
+        offset = start_b
         for item in out.locations:
             rep.proposed += 1
             name = item.name.strip()
-            if len(name) < 2:
+            if not _is_valid_location_name(name, non_locs):
                 continue
             if not quote_in(item.quote, raw_text):
                 rep.rejected_quote += 1
@@ -211,6 +274,7 @@ def extract_volume_locations(
 
     model = model_id_of(client)
     known = _existing_locations(store, novel_id)
+    non_locs = _non_location_names(store, novel_id)
     report = LocationExtractReport()
     for number in chapters if chapters is not None else store.chapter_numbers(novel_id):
         art = artifact_id("location-map", novel_id, f"{number:g}", model)
@@ -221,7 +285,7 @@ def extract_volume_locations(
         if ch is None:
             continue
         t0 = time.perf_counter()
-        one = _extract_chapter_locations(store, client, novel_id, ch, known, model, windows)
+        one = _extract_chapter_locations(store, client, novel_id, ch, known, non_locs, model, windows)
         one.seconds = time.perf_counter() - t0
         put_artifact(
             store,
