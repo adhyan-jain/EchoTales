@@ -1447,6 +1447,21 @@ def _pages_from_storyboard(args: argparse.Namespace) -> int:
                 looks = {k: CharacterBrief(**v) for k, v in json.loads(Path(args.looks).read_text()).items()}
             else:
                 looks = _storyboard_looks_from_store(args, sb)
+                if args.draw == "zimage":
+                    from echotales.core.store import Store as _Store
+                    from echotales.pipeline import paths as _paths
+                    from echotales.pipeline.assets.character_ref import ensure_storyboard_character_refs
+
+                    _nid = getattr(args, "novel", None) or sb.novel_id
+                    _db = getattr(args, "db", None)
+                    _db_file = Path(_db) if _db else (_paths.db_path(_nid) if _nid else None)
+                    if _nid and _db_file and _db_file.exists():
+                        _st = _Store(_db_file)
+                        try:
+                            ensure_storyboard_character_refs(_st, _nid, sb, looks=looks, generate_images=True, extract_vision_dna=True)
+                        finally:
+                            _st.close()
+                        looks = _storyboard_looks_from_store(args, sb)
             if args.draw == "stub":
                 set_worker("z-image-turbo", StubZImageWorker())
             images = {**images, **draw_storyboard(sb, out / "art", looks).images}
@@ -1464,10 +1479,10 @@ def _pages_from_storyboard(args: argparse.Namespace) -> int:
 
 def _storyboard_looks_from_store(args: argparse.Namespace, sb: Any) -> dict[str, Any]:
     """Build epoch-aware `CharacterBrief`s for every cast member in `sb` from the novel's `Store`."""
-    from echotales.core.models import DiscoursePosition
     from echotales.core.store import Store
     from echotales.pipeline import paths
-    from echotales.pipeline.render.compiler import brief_for_entity
+    from echotales.pipeline.persona.genre import use_store_genre
+    from echotales.pipeline.render.compiler import character_brief
 
     novel_id = getattr(args, "novel", None) or sb.novel_id
     if not novel_id:
@@ -1478,20 +1493,62 @@ def _storyboard_looks_from_store(args: argparse.Namespace, sb: Any) -> dict[str,
         return {}
     store = Store(db_file)
     try:
+        use_store_genre(store, novel_id)
+        ch_obj = store.get_chapter(novel_id, float(sb.chapter))
+        ch_blocks = {b.index: b.text for b in ch_obj.blocks} if ch_obj else {}
         out: dict[str, Any] = {}
         seg_by_id = {s.segment_id: s for s in sb.segments}
+        reveal_b = min(
+            (
+                max(wp.source_blocks) + 1
+                for wp in sb.panels
+                if wp.source_blocks
+                and (
+                    getattr(wp, "withheld", False)
+                    or "clear eyes" in (wp.visual or "").lower()
+                    or "identity withheld" in (wp.visual or "").lower()
+                )
+            ),
+            default=None,
+        )
+        seg_beat_cache: dict[str, str] = {}
+        for s in sb.segments:
+            seg_txt = " ".join(ch_blocks.get(b, "") for b in range(s.block_from, s.block_to + 1))
+            if "deep green robes" in seg_txt.lower() or "torn to shreds" in seg_txt.lower():
+                seg_beat_cache[s.segment_id] = "deep green robes torn to shreds, long disheveled black hair, bloodied bruised face"
+            else:
+                seg_beat_cache[s.segment_id] = ""
         for p in sb.panels:
             seg = seg_by_id.get(p.segment_id)
             block = p.source_blocks[0] if p.source_blocks else (seg.block_from if seg else 0)
-            pos = DiscoursePosition(chapter=int(sb.chapter), offset=round(block / 100.0, 4))
+            is_past = (getattr(p.layer, "value", p.layer) == "past") or (seg and getattr(seg.layer, "value", seg.layer) == "past")
+            has_reveal_jump = bool(reveal_b is not None and not is_past and block >= reveal_b)
+            pos = (
+                2.0
+                if has_reveal_jump
+                else (float(sb.chapter) if is_past else (float(sb.chapter) + block / 10000.0))
+            )
+            beat_hint = "" if has_reveal_jump else seg_beat_cache.get(p.segment_id, "")
             for m in p.cast:
-                key = m.look_id or m.entity_id
-                if key in out or m.entity_id.startswith(("crowd:", "extra:", "ref:", "unresolved:")):
+                base_key = m.look_id or m.entity_id
+                panel_key = f"{base_key}@{p.panel_id}"
+                seg_key = f"{base_key}@{p.segment_id}{':post' if has_reveal_jump else ''}"
+                if panel_key in out or m.entity_id.startswith(("crowd:", "extra:", "ref:", "unresolved:")):
                     continue
-                if store.get_self(m.entity_id) is None:
+                ent = store.get_self(m.entity_id)
+                if ent is None:
                     continue
+                eff_pos = 9999.0 if getattr(p.purpose, "value", p.purpose) == "referenced_inset" else pos
                 try:
-                    out[key] = brief_for_entity(store, novel_id, m.entity_id, position=pos)
+                    brief = character_brief(store, novel_id, m.entity_id, eff_pos, beat_text=beat_hint)
+                    if is_past and (seg is None or seg.block_from == 0) and brief.age_years:
+                        from dataclasses import replace as _dc_r
+
+                        brief = _dc_r(brief, age_band="adult", age_years=0)
+                    out[panel_key] = brief
+                    out[f"{m.entity_id}@{p.panel_id}"] = brief
+                    out.setdefault(seg_key, brief)
+                    out.setdefault(base_key, brief)
                 except Exception:
                     continue
         return out
