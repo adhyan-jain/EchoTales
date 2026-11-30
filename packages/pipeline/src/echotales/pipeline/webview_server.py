@@ -1823,8 +1823,11 @@ def make_handler(
                     if handle is None:
                         return self._json(404, {"error": f"unknown novel {novel_id!r}"})
                     cand = handle.store.get_ref_image_candidate(cand_id)
-                    if cand and cand.source_url.startswith("file://"):
-                        fpath = Path(cand.source_url.removeprefix("file://"))
+                    if cand and cand.source_url and not cand.source_url.startswith(("http://", "https://")):
+                        raw_path = cand.source_url.removeprefix("file://")
+                        fpath = Path(raw_path)
+                        if not fpath.is_file() and not fpath.is_absolute():
+                            fpath = Path.cwd() / fpath
                         if fpath.is_file():
                             return self._serve_file(fpath)
                     # No fallback to another panel: the UI showed an unrelated picture as if it were this candidate.
@@ -1856,6 +1859,17 @@ def make_handler(
                     if result is None:
                         return self._json(404, {"error": "unknown character"})
                     return self._json(200, result)
+                if len(parts) == 6 and parts[:2] == ["api", "novels"] and parts[3] == "characters" and parts[5] == "checkpoints":
+                    handle = registry.handles.get(parts[2])
+                    if handle is None:
+                        return self._json(404, {"error": f"unknown novel {parts[2]!r}"})
+                    ent = handle.store.get_self(parts[4])
+                    if ent is None:
+                        return self._json(404, {"error": "unknown character"})
+                    from echotales.pipeline.knowledge import character_checkpoints
+
+                    cps = [cp.to_dict() for cp in character_checkpoints(handle.store, parts[2], parts[4])]
+                    return self._json(200, {"self_id": parts[4], "checkpoints": cps})
                 if len(parts) == 4 and parts[:2] == ["api", "novels"] and parts[3] == "bible":
                     handle = registry.handles.get(parts[2])
                     if handle is None:

@@ -186,6 +186,8 @@ export const api = {
     ),
   characterTimeline: (novelId, selfId) =>
     request(`/api/novels/${enc(novelId)}/characters/${enc(selfId)}/timeline`),
+  characterCheckpoints: (novelId, selfId) =>
+    request(`/api/novels/${enc(novelId)}/characters/${enc(selfId)}/checkpoints`),
   getBible: (novelId) => request(`/api/novels/${enc(novelId)}/bible`),
   lockBible: (novelId, note) =>
     request(`/api/novels/${enc(novelId)}/bible/lock`, {

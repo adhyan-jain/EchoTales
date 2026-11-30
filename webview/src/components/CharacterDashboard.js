@@ -12,6 +12,7 @@ import DossierHeader from './ui/DossierHeader';
 import GenderControl from './GenderControl';
 import LineAudition from './LineAudition';
 import TimelineRail from './ui/TimelineRail';
+import CheckpointTimeline from './ui/CheckpointTimeline';
 import { EmptyState, LoadingState } from './ui/EmptyState';
 import { useToast } from './ui/Toast';
 import { describeError } from '../lib/errors';
@@ -316,6 +317,24 @@ function CharacterDetail({ novelId, character, busy, readOnly, onBack, onSetVoic
   const [voiceDraft, setVoiceDraft] = useState('');
   const [auditionOpen, setAuditionOpen] = useState(false);
   const [selectedEpochId, setSelectedEpochId] = useState(null);
+  const [checkpoints, setCheckpoints] = useState([]);
+
+  useEffect(() => {
+    let alive = true;
+    setCheckpoints([]);
+    if (!novelId || !character?.self_id || typeof api.characterCheckpoints !== 'function') {
+      return () => { alive = false; };
+    }
+    api
+      .characterCheckpoints(novelId, character.self_id)
+      .then((res) => {
+        if (alive && res && Array.isArray(res.checkpoints)) {
+          setCheckpoints(res.checkpoints);
+        }
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [novelId, character?.self_id]);
 
   const submitVoice = () => {
     onSetVoice(voiceDraft).then(() => {
@@ -516,6 +535,9 @@ function CharacterDetail({ novelId, character, busy, readOnly, onBack, onSetVoic
           })}
         </div>
       )}
+
+      <Divider label="Transformation & clone timeline" className="mb-6 mt-10" />
+      <CheckpointTimeline checkpoints={checkpoints} characterLabel={label} />
 
       <Divider label="State history" className="mb-6 mt-10" />
       <TimelineRail
