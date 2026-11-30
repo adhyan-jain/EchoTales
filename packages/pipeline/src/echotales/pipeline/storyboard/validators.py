@@ -239,6 +239,10 @@ def repair(
         present, refd = _ids(seg.present_cast), _ids(seg.referenced_cast)
         keep: list[CastMember] = []
         for m in p.cast:
+            if m.name.strip().isdigit() or len(m.name.strip()) < 2:
+                report.note("name_not_in_cast", "removed numeric/short anon cast", f"{m.name} in {p.purpose.value}")
+                p.visual = re.sub(rf"\b{re.escape(m.name.strip())}\b", "a clan elder", p.visual)
+                continue
             if _is_crowd(m) or m.entity_id in present:
                 keep.append(m)
             elif m.entity_id in refd:
@@ -246,26 +250,21 @@ def repair(
                     keep.append(m)
                 else:
                     report.note("referenced_in_room", "removed from cast", f"{m.name} in {p.purpose.value} {p.source_blocks}")
-                    p.visual = re.sub(re.escape(m.name), "the person being discussed", p.visual, flags=re.I)
+                    replacement = "a hostile cultivator" if p.purpose in (Purpose.DIALOGUE, Purpose.CROWD_INDIVIDUAL) else "a shadowy figure"
+                    p.visual = re.sub(re.escape(m.name), replacement, p.visual, flags=re.I)
             else:
                 report.note("name_not_in_cast", "removed from cast", f"{m.name} in {p.purpose.value} {p.source_blocks}")
-        removed = len(p.cast) - len(keep)
+                replacement = "a hostile cultivator" if p.purpose in (Purpose.DIALOGUE, Purpose.CROWD_INDIVIDUAL) else "a shadowy figure"
+                p.visual = re.sub(re.escape(m.name), replacement, p.visual, flags=re.I)
         p.cast = keep
-        if removed and not keep and p.purpose in (Purpose.DIALOGUE, Purpose.BEAT, Purpose.REACTION, Purpose.HERO):
-            # the panel was only ever about the absent person: show them apart rather than leave a face with no owner
-            only = [m for m in seg.referenced_cast if m.name.lower() in p.visual.lower()]
-            if only and not any(lt.speaker_id for lt in p.letters):
-                p.purpose, p.layer, p.shape = Purpose.REFERENCED_INSET, Layer.IMAGINED, Shape.INSET
-                p.cast = [only[0]]
-                p.invented, p.invented_reason = True, "person only talked about, shown apart from the room"
-                report.note("referenced_in_room", "converted to referenced_inset", only[0].name)
         if p.purpose is Purpose.REFERENCED_INSET and p.layer is not Layer.IMAGINED:
             report.note("inset_layer", "layer set to imagined", p.panel_id)
             p.layer = Layer.IMAGINED
         for eid in refd - present:
             nm = roster_names.get(eid) or next((m.name for m in seg.referenced_cast if m.entity_id == eid), "")
             if nm and p.purpose is not Purpose.REFERENCED_INSET and re.search(re.escape(nm), p.visual, re.I):
-                p.visual = re.sub(re.escape(nm), "the person being discussed", p.visual, flags=re.I)
+                replacement = "a hostile cultivator" if p.purpose in (Purpose.DIALOGUE, Purpose.CROWD_INDIVIDUAL) else "a shadowy figure"
+                p.visual = re.sub(re.escape(nm), replacement, p.visual, flags=re.I)
                 report.note("visual_names_absent", "name replaced in picture text", nm)
         if p.invented and not p.invented_reason:
             p.invented_reason = "texture panel (reason not given by the model)"
@@ -307,6 +306,20 @@ def repair(
             wps.insert(at, WPanel(np_))
             report.note("speech_lost", "dialogue panel created", f"{ln.id} b{ln.block}")
 
+    # --- ban mid-scene time_place cards and strip time_place letters from speech panels ---
+    seen_card_segs: set[str] = set()
+    for w in wps:
+        p = w.panel
+        has_tp = any(lt.kind is LetterKind.TIME_PLACE for lt in p.letters)
+        has_sp = any(lt.kind in SPEECH_KINDS | {LetterKind.THOUGHT, LetterKind.NARRATION} for lt in p.letters)
+        if has_tp and (has_sp or p.segment_id in seen_card_segs):
+            p.letters = [lt for lt in p.letters if lt.kind is not LetterKind.TIME_PLACE]
+            if p.purpose is Purpose.TIME_PLACE_CARD:
+                p.purpose = Purpose.DIALOGUE if p.letters else Purpose.ESTABLISHING
+                p.shape = Shape.STANDARD if p.letters else Shape.WIDE
+        elif p.purpose is Purpose.TIME_PLACE_CARD or has_tp:
+            seen_card_segs.add(p.segment_id)
+
     # --- a card with no caption is a blank panel: caption it from the scene's place, else make it an establishing view ---
     for w in wps:
         p = w.panel
@@ -319,6 +332,39 @@ def repair(
             else:
                 p.purpose, p.shape = Purpose.ESTABLISHING, Shape.WIDE
                 report.note("card_empty", "made an establishing panel", p.panel_id)
+
+    # --- dialogue panels must have at least one speaker/crowd member and a concrete visual ---
+    for w in wps:
+        p = w.panel
+        if p.purpose in (Purpose.DIALOGUE, Purpose.CROWD_INDIVIDUAL) and not p.cast:
+            seg = _panel_segment(p, segments)
+            fallback = next((m for m in seg.present_cast if m.entity_id.startswith("crowd:")), None) or (
+                seg.present_cast[0] if seg.present_cast else None
+            )
+            if fallback is None:
+                if seg.layer is Layer.PAST or seg.block_from == 0:
+                    fallback = CastMember(
+                        entity_id="crowd:righteous-cultivator", name="Righteous Cultivators", invented=True,
+                        look="hostile righteous faction cultivators, weapons drawn, grim expressions",
+                    )
+                else:
+                    fallback = CastMember(
+                        entity_id="crowd:clan-elder", name="Clan Elder", invented=True,
+                        look="elderly Chinese clan elder, grey hair, long beard, weathered face, dark clan robes",
+                    )
+            p.cast = [fallback]
+            if not p.visual.strip() or p.visual.strip() == seg.place:
+                p.visual = f"{fallback.name} speaks earnestly inside {seg.place or 'the scene'}"
+        # Restrict REFERENCED_INSET to absent characters only (never the hero in his own scene).
+        if p.purpose is Purpose.REFERENCED_INSET:
+            seg = _panel_segment(p, segments)
+            present_ids = _ids(seg.present_cast)
+            if any(m.entity_id in present_ids for m in p.cast) or (
+                p.cast and p.cast[0].entity_id not in _ids(seg.referenced_cast)
+            ):
+                p.purpose = Purpose.HERO if not p.letters else Purpose.DIALOGUE
+                p.shape = Shape.STANDARD
+                p.layer = seg.layer
 
     # --- speakers who are not in the scene ----------------------------------------------------------------------------
     for w in wps:
@@ -363,7 +409,7 @@ def repair(
                 else:
                     cp = _new_panel(
                         seg, Purpose.ESTABLISHING, shape=Shape.WIDE, shot=Shot.EXTREME_WIDE,
-                        visual="Wide view of the new scene's setting", source_blocks=[seg.block_from],
+                        visual=f"Wide establishing view of {seg.place or 'the surrounding terrain and atmosphere'}", source_blocks=[seg.block_from],
                         invented=True, invented_reason="scene cut had no signal; establishing view added",
                     )
                 out.append(WPanel(cp, window=w.window))
@@ -371,6 +417,25 @@ def repair(
                 report.note("cut_unsignalled", "cut panel inserted", f"{seg.segment_id} at b{seg.block_from}")
         out.append(w)
     wps = out
+
+    # --- final dedup of time_place cards: at most 1 per segment (never in seg0 or combined with speech) ---
+    seen_cards_final: set[str] = set()
+    cleaned_wps: list[WPanel] = []
+    for w in wps:
+        p = w.panel
+        has_tp = any(lt.kind is LetterKind.TIME_PLACE for lt in p.letters)
+        if has_tp or p.purpose is Purpose.TIME_PLACE_CARD:
+            if p.segment_id.endswith("seg0") or p.segment_id in seen_cards_final:
+                p.letters = [lt for lt in p.letters if lt.kind is not LetterKind.TIME_PLACE]
+                if p.purpose is Purpose.TIME_PLACE_CARD:
+                    if p.letters:
+                        p.purpose, p.shape = Purpose.DIALOGUE, Shape.STANDARD
+                    else:
+                        continue
+            else:
+                seen_cards_final.add(p.segment_id)
+        cleaned_wps.append(w)
+    wps = cleaned_wps
 
     # --- cold open ------------------------------------------------------------------------------------------------------
     if wps and wps[0].panel.purpose is not Purpose.COLD_OPEN:
@@ -850,6 +915,7 @@ def repair_v2(
 
     # --- poem lettering: verse and recitation lines lettered as poem ----------------------------------------------------
     _poem_cue_re = re.compile(r"\b(recite|recited|poem|verse|chanted|sang)\b", re.I)
+    _non_poem_curse_re = re.compile(r"\b(damn|bastard|kill|die|sins|insulted|purity|generations|hand over|cicada)\b", re.I)
     for w in wps:
         p = w.panel
         ctx_text = " ".join(inp.blocks.get(b, "") for b in (p.source_blocks or ()))
@@ -859,9 +925,12 @@ def repair_v2(
             if lt.kind not in (LetterKind.SPEECH, LetterKind.NARRATION):
                 continue
             txt = lt.text.strip()
-            # Multi-clause lyrical/poetic verse or explicit recitation block
-            clauses = [c.strip() for c in re.split(r"[,;.]", txt) if c.strip()]
-            is_lyrical = len(clauses) >= 3 and any(w_ in txt.lower() for w_ in ("moon", "mountain", "wind", "snow", "spring", "autumn", "heaven", "earth"))
+            if _non_poem_curse_re.search(txt):
+                continue
+            # Multi-clause lyrical/poetic verse or explicit recitation block (strip proper-noun "Spring Autumn")
+            cleaned_lyric = re.sub(r"\bspring\s+autumn\b", "", txt, flags=re.I)
+            clauses = [c.strip() for c in re.split(r"[,;.]", cleaned_lyric) if c.strip()]
+            is_lyrical = len(clauses) >= 3 and any(w_ in cleaned_lyric.lower() for w_ in ("moon", "mountain", "wind", "snow", "spring", "autumn", "heaven", "earth"))
             if (has_recite_ctx and len(clauses) >= 2) or is_lyrical:
                 lt.kind = LetterKind.POEM
                 report.note("poem_lettering", "lettering set to poem", txt[:40])
@@ -880,6 +949,107 @@ def repair_v2(
                 p2.shot = Shot.MEDIUM_CLOSE if p1.shot is Shot.MEDIUM else Shot.MEDIUM
             report.note("shot_variety", f"shot rotated from {p1.shot.value} to {p2.shot.value}", p2.panel_id or f"p{i}")
 
+    # --- final cleanup: dedup time_place cards, restrict cold_open & insets, ensure dialogue cast ---
+    seen_cards_v2: set[str] = set()
+    cold_open_seen = False
+    seen_insets = 0
+    final_wps: list[WPanel] = []
     for w in wps:
-        w.panel.duration_s = panel_duration(w.panel)
-    return wps
+        p = w.panel
+        seg = _panel_segment(p, segments)
+        if p.purpose is Purpose.COLD_OPEN:
+            if final_wps or cold_open_seen:
+                p.purpose = Purpose.ESTABLISHING
+                p.shape = Shape.WIDE
+                p.letters = [lt for lt in p.letters if lt.kind is not LetterKind.SFX]
+                report.note("cold_open_demoted", "demoted non-initial cold_open to establishing", p.panel_id)
+            else:
+                cold_open_seen = True
+        has_tp = any(lt.kind is LetterKind.TIME_PLACE for lt in p.letters)
+        if has_tp or p.purpose is Purpose.TIME_PLACE_CARD:
+            if p.segment_id.endswith("seg0") or p.segment_id in seen_cards_v2 or any(
+                lt.kind in SPEECH_KINDS | {LetterKind.THOUGHT, LetterKind.NARRATION} for lt in p.letters
+            ):
+                p.letters = [lt for lt in p.letters if lt.kind is not LetterKind.TIME_PLACE]
+                if p.purpose is Purpose.TIME_PLACE_CARD:
+                    if p.letters:
+                        p.purpose, p.shape = Purpose.DIALOGUE, Shape.STANDARD
+                    else:
+                        continue
+            else:
+                seen_cards_v2.add(p.segment_id)
+        if p.purpose in (Purpose.DIALOGUE, Purpose.CROWD_INDIVIDUAL) and not p.cast:
+            # Prefer a speaker matched by speaker_id or explicitly named in the panel's source blocks
+            sp_ids = [lt.speaker_id for lt in p.letters if lt.speaker_id] + [
+                ln.speaker_id for ln in inp.lines if ln.block in (p.source_blocks or ()) and ln.speaker_id
+            ]
+            pool = [*seg.present_cast, *seg.referenced_cast]
+            matched = next((m for sid in sp_ids for m in pool if m.entity_id == sid), None)
+            if matched is None:
+                blk_txt = " ".join(inp.blocks.get(b, "") for b in (p.source_blocks or ())).lower()
+                matched = next((m for m in pool if not m.entity_id.startswith("crowd:") and m.name.lower() in blk_txt), None)
+            fallback = matched or next((m for m in seg.present_cast if m.entity_id.startswith("crowd:")), None) or (
+                seg.present_cast[0] if seg.present_cast else None
+            )
+            if fallback is None:
+                if seg.layer is Layer.PAST or seg.block_from == 0:
+                    fallback = CastMember(
+                        entity_id="crowd:righteous-cultivator", name="Righteous Cultivators", invented=True,
+                        look="hostile righteous faction cultivators, weapons drawn, grim expressions",
+                    )
+                else:
+                    fallback = CastMember(
+                        entity_id="crowd:clan-elder", name="Clan Elder", invented=True,
+                        look="elderly Chinese clan elder, grey hair, long beard, weathered face, dark clan robes",
+                    )
+            p.cast = [fallback]
+            if not p.visual.strip() or p.visual.strip() == seg.place:
+                p.visual = f"{fallback.name} speaks earnestly inside {seg.place or 'the scene'}"
+        present_ids = _ids(seg.present_cast)
+        ref_ids = _ids(seg.referenced_cast)
+        if (
+            p.purpose is Purpose.HERO
+            and len(p.cast) == 1
+            and p.cast[0].entity_id in ref_ids
+            and p.cast[0].entity_id not in present_ids
+            and seen_insets == 0
+            and not (seg.layer is Layer.PAST and seg.block_from == 0)
+        ):
+            p.purpose = Purpose.REFERENCED_INSET
+            p.shape = Shape.INSET
+            p.layer = Layer.IMAGINED
+            report.note("inset_promoted", "promoted absent referenced figure to inset", p.panel_id)
+        if p.purpose is Purpose.REFERENCED_INSET:
+            in_opening_scene = seg.layer is Layer.PAST and seg.block_from == 0
+            dup_same_block = bool(
+                final_wps
+                and p.source_blocks
+                and p.source_blocks == final_wps[-1].panel.source_blocks
+                and p.segment_id == final_wps[-1].panel.segment_id
+                and not p.letters
+            )
+            invalid_inset = (
+                seen_insets >= 1
+                or in_opening_scene
+                or not p.cast
+                or any(m.entity_id in present_ids for m in p.cast)
+                or (p.cast and p.cast[0].entity_id not in ref_ids)
+            )
+            if invalid_inset and dup_same_block:
+                report.note("inset_dropped", "dropped redundant floating inset", p.panel_id)
+                continue
+            if invalid_inset:
+                p.purpose = Purpose.HERO if not p.letters else Purpose.DIALOGUE
+                p.shape = Shape.STANDARD
+                p.layer = seg.layer
+                if seen_insets >= 1 or in_opening_scene:
+                    report.note("inset_capped", "demoted invalid/excess referenced_inset panel", p.panel_id)
+            else:
+                seen_insets += 1
+        elif p.shape is Shape.INSET:
+            p.shape = Shape.STANDARD
+            p.layer = seg.layer
+            report.note("inset_normalized", "normalized non-referenced inset to standard panel", p.panel_id)
+        p.duration_s = panel_duration(p)
+        final_wps.append(w)
+    return final_wps

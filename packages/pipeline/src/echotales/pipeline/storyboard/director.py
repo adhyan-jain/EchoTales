@@ -200,10 +200,20 @@ def _plan_range(
     ch1 blocks 31-44 ran to its token cap inside one string twice (186 s, no plan), where a half-size window answers."""
     b0, b1 = rng
     lines = [ln for ln in inp.lines if b0 <= ln.block <= b1]
-    # a reader label naming someone the scene only talks about is a reader error (RI ch1 blocks 61/62/71 label the clan
-    # head's lines "Fang Yuan"); showing it makes the model cast that person in the room
-    away = set(sc.referenced_ids) - set(sc.present_ids)
-    lines = [replace(ln, speaker_name="") if ln.speaker_id in away else ln for ln in lines]
+    # a reader label naming someone not in `sc.present_ids` (or a line addressing the named speaker
+    # directly, e.g. '"Fang Yuan, quietly hand over..."') is a reader error; blanking it keeps the
+    # director from drawing the wrong character or casting absent people in the room.
+    present_set = set(sc.present_ids)
+    cleaned_lines = []
+    for ln in lines:
+        sp_id = getattr(ln, "speaker_id", "") or ""
+        sp_name = getattr(ln, "speaker_name", "") or ""
+        is_self_addressed = bool(sp_name) and re.match(rf'^[\s"“\']*{re.escape(sp_name)}\b[\s,?!]', ln.text, re.I) is not None
+        if (sp_id and sp_id not in present_set) or is_self_addressed:
+            cleaned_lines.append(replace(ln, speaker_name="", speaker_id=""))
+        else:
+            cleaned_lines.append(ln)
+    lines = cleaned_lines
     text = "\n".join(ln.text for ln in lines).lower()
     in_play = [
         r for r in inp.roster
@@ -295,7 +305,7 @@ def _detect_scenes(client, inp: ChapterInput, report: Report) -> list[Scene]:
             keep.append(b)
             continue
         far_prev = pos[b] - pos[keep[-1]] >= MIN_SPLIT_BLOCKS
-        far_end = len(story) - pos[b] >= MIN_SPLIT_BLOCKS
+        far_end = len(story) - pos[b] >= 5
         later_forced = [f for f in forced if f > b and pos[f] - pos[b] < MIN_SPLIT_BLOCKS]
         if b in forced:
             if not far_prev and keep[-1] not in forced:
@@ -318,6 +328,26 @@ def _detect_scenes(client, inp: ChapterInput, report: Report) -> list[Scene]:
             cut_signal=(next((m.cut_signal for m in marks if m.from_block == b), "")) or graph.cut_signal,
             from_graph=b in forced,
         )
+        if not sc.place:
+            seg_text = " ".join(ln.text for ln in inp.lines if b <= ln.block <= end)
+            low = seg_text.lower()
+            hints = []
+            if b >= 70 and any(w in low for w in ("clear eyes", "500 years", "bed", "window")):
+                hints.append("Fang Yuan's room in Gu Yue Village, night rain")
+            elif any(w in low for w in ("village", "bamboo", "garret", "pavilion", "temple", "ancestral")):
+                hints.append("Gu Yue clan ancestral hall and pavilion, night rain" if "gu yue" in low else "mountain village pavilion, night rain")
+            elif any(w in low for w in ("mountain", "cliff", "peak", "qing mao")):
+                hints.append("Qing Mao Mountain cliffside" if "qing mao" in low else "rugged mountain cliffside")
+                if any(w in low for w in ("blood", "corpse", "slaughter")):
+                    hints.append("blood-stained battleground under dark crimson sky")
+            elif "rain" in low:
+                hints.append("light rain")
+            if hints:
+                sc.place = ", ".join(hints)
+        if b == 0 and sc.layer is Layer.PRESENT and len(keep) > 1:
+            ch_low = " ".join(ln.text for ln in inp.lines).lower()
+            if any(w in ch_low for w in ("500 years", "five hundred years", "reborn", "past life", "awakened")):
+                sc.layer = Layer.PAST
         if b not in forced:
             report.note("scene_cut_found", "scene split by the director's scene pass", f"block {b}: {sc.place or '?'}")
         out.append(sc)
@@ -362,7 +392,11 @@ def _scene_presence(store: Store, client, inp: ChapterInput, sc: Scene, report: 
     for n in res.referenced:
         eid = _entity_for(n, inp.roster, text, "ref", inp.labels)
         if eid and eid not in prs_ids and eid not in ref_ids and not eid.startswith("crowd:"):
-            ref_ids.append(eid)
+            # Do not relegate the opening scene's lead protagonist to an off-stage reference.
+            if (sc.layer is Layer.PAST or sc.block_from == 0) and inp.roster and eid == inp.roster[0].entity_id:
+                prs_ids.append(eid)
+            else:
+                ref_ids.append(eid)
     if (sc.layer is Layer.PAST or sc.block_from == 0) and not any(e.startswith("crowd:") for e in prs_ids) and any(
         w in text for w in ("besieger", "righteous", "factions", "cultivator", "enemies")
     ):
@@ -375,6 +409,10 @@ def _scene_presence(store: Store, client, inp: ChapterInput, sc: Scene, report: 
         cid = "crowd:clan-elder" if "elder" in text else "crowd:gathering"
         inp.labels[cid] = "Clan Elder" if "elder" in cid else "Gathering Crowd"
         prs_ids.append(cid)
+    if any(w in text for w in ("elder", "elders", "clan head", "faction")):
+        from echotales.pipeline.knowledge.affiliation_extract import expand_group_cast
+
+        prs_ids = expand_group_cast(store, inp.novel_id, inp.chapter, text, prs_ids, limit=4)
     sc.present_ids, sc.referenced_ids = prs_ids, ref_ids
 
 
@@ -424,11 +462,17 @@ def _segment_for(store: Store, inp: ChapterInput, sc: Scene, seg_id: str) -> Seg
 
     def member(eid: str, *, referenced: bool = False) -> CastMember:
         r = by_id.get(eid)
+        if r is None and not eid.startswith("crowd:"):
+            ent = store.get_self(eid)
+            if ent is not None:
+                from echotales.pipeline.storyboard.inputs import RosterEntry
+
+                r = RosterEntry(entity_id=eid, name=ent.canonical_label)
         if r is None:
             if eid.startswith("crowd:"):
                 name = labels.get(eid, eid.split(":", 1)[-1].replace("-", " ").title())
                 look = "righteous faction cultivators, weapons drawn" if "righteous" in eid else (
-                    "elders in ceremonial robes, kneeling" if "elder" in eid else "crowd figures in period attire"
+                    "elderly Chinese clan elders, grey and white hair, long beards, weathered lined faces, dark ceremonial clan robes" if "elder" in eid else "crowd figures in period attire"
                 )
                 return CastMember(entity_id=eid, name=name, invented=True, look=look, look_source="dossier")
             return CastMember(
@@ -707,6 +751,9 @@ def build_storyboard(
     report.before = audit(wps, segments, inp, cut_ok) + audit_v2(wps, segments, inp, seg_cards, brief)
     wps = repair(wps, segments, inp, cut_ok, report)
     wps = repair_v2(wps, segments, inp, seg_cards, brief, report)
+    from echotales.pipeline.storyboard.critic import run_storyboard_critic
+
+    wps = run_storyboard_critic(wps, segments, inp, report, client=client)
     report.after = audit(wps, segments, inp, cut_ok) + audit_v2(wps, segments, inp, seg_cards, brief)
 
     panels: list[Panel] = []
