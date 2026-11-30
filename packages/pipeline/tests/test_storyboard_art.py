@@ -107,8 +107,8 @@ def test_eyes_only_close_adds_no_face_no_name_and_no_tinted_irises(drawn):
 
 def test_referenced_inset_is_an_isolated_subject_on_a_void(drawn):
     inset = _text(drawn, "inset")
-    assert "isolated figure floating in a pure empty black void lit only by a soft cold pale-blue glow" in inset
-    assert "no landscape, no sky, no mountains and no horizon" in inset
+    assert "isolated figure floating in a clean pale misty ink-wash mountain haze" in inset
+    assert "No room, no walls, no furniture" in inset
     assert "cliff" not in inset and not any(k in ("setting", "others") for k, _ in drawn.prompts["inset"])
     assert "young man" in inset  # gender and age come from the cast's look
     assert "Vision" in inset

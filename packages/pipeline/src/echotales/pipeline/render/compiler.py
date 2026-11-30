@@ -1179,6 +1179,19 @@ def character_brief(
     # The graph's own appearance facts, before the genre default fills any gap: the lock chooses its defaults itself, once.
     graph_facts = {k: v for k, v in stated.items() if v}
     gender, age = _demographics(store, persona_id, novel_id=novel_id, entity_id=self_id, position=position)
+    # Volume-wide elder/seniority check: characters introduced in Ch 1 only by title ("clan head") or defined later as elders
+    if age not in ("child", "teen", "youth", "teenager", "adolescent", "elder") and hasattr(store, "get_attributes"):
+        from echotales.core.enums import TargetKind as _TK
+
+        _role_elder = re.compile(r"\b(clan\s+head|clan\s+leader|elder|academy\s+elder|faction\s+head|hall\s+elder|patriarch)\b", re.I)
+        _all_attrs = list(store.get_attributes(_TK.SELF, self_id)) + list(store.get_attributes(_TK.PERSONA, persona_id))
+        if any(
+            (a.key == "age_band" and "elder" in (a.value or "").lower())
+            or (a.key == "apparent_age" and "old" in (a.value or "").lower())
+            or (a.key == "role" and _role_elder.search(a.value or ""))
+            for a in _all_attrs
+        ):
+            age = "elder"
     values = standing_values(store, persona_id, position=position)
     years = 0
     if age in ("child", "youth", "teen", "teenager", "adolescent"):
@@ -1186,7 +1199,18 @@ def character_brief(
 
         years = body_age_years(store, persona_id, novel_id=novel_id, entity_id=self_id, position=position)
     final_gender = gender if gender in ("male", "female") else (gender_hint or "unknown")
+    if age == "elder" and final_gender == "unknown":
+        final_gender = "male"
     young = body_is_young(age, years)
+    twin_partner = ""
+    if hasattr(store, "conn"):
+        try:
+            from echotales.pipeline.assets.character_ref import get_twin_partner, link_twin_identities
+
+            link_twin_identities(store, novel_id)
+            twin_partner = get_twin_partner(store, novel_id, self_id) or ""
+        except Exception:
+            twin_partner = ""
     from echotales.pipeline.persona.identity_lock import lock_for
 
     locked = lock_for(
@@ -1205,18 +1229,101 @@ def character_brief(
             look = _looks.look_at(
                 store, novel_id, self_id, chapter=at[0], block=at[1], client=getattr(scene, "client", None),
             )
-            locked = _looks.locked_from_look(look, locked.persona_id)
-            if look.fact("age_band") is not None and not look.fact("age_band").invented:  # type: ignore[union-attr]
+            epoch_locked = _looks.locked_from_look(look, locked.persona_id)
+            # Never let an invented look-by-epoch fallback overwrite a real DB-attested lock trait.
+            from dataclasses import replace as _dc_replace
+            merged_src = dict(epoch_locked.source)
+            patch: dict[str, str] = {}
+            for slot in ("hair", "eyes", "outfit", "build"):
+                fact = look.fact(slot)
+                if (fact is None or getattr(fact, "invented", False)) and any(
+                    tag in locked.source.get(slot, "") for tag in ("scene", "text", "sheet", "canon")
+                ):
+                    patch[slot] = getattr(locked, slot)
+                    merged_src[slot] = locked.source[slot]
+            locked = _dc_replace(epoch_locked, source=merged_src, **patch) if patch else epoch_locked
+            if look.fact("age_band") is not None and not look.fact("age_band").invented and age != "elder":  # type: ignore[union-attr]
                 age = _looks.COMPILER_BAND.get(look.age_band, age)
                 years = years if body_is_young(age, years) else 0
+            if age == "elder":
+                _cur_hair = (locked.hair or "").lower()
+                if final_gender == "female":
+                    locked = _dc_replace(
+                        locked,
+                        hair="silver-white hair coiled neatly in a bun",
+                        build="a dignified wrinkled elderly woman's face, clean-shaven smooth chin with no facial hair",
+                    )
+                elif (look.fact("hair") is None or getattr(look.fact("hair"), "invented", False)) or any(
+                    bad in _cur_hair for bad in ("brown", "auburn", "chestnut")
+                ):
+                    locked = _dc_replace(
+                        locked,
+                        hair="grizzled white-streaked grey hair neatly bound",
+                        build="a weathered elderly build, deeply lined face, long silver-grey beard",
+                    )
             if final_gender not in ("male", "female") and look.gender:
                 final_gender = look.gender
             condition = look.condition or ""
+    # Overlay stored invariant Vision Facial DNA when available (without clobbering scene-specific clothing/damage)
+    if hasattr(store, "conn"):
+        try:
+            from echotales.pipeline.assets.character_ref import get_face_dna
+
+            is_past_ctx = "torn" in (locked.state or "").lower() or "deep green" in (locked.outfit or "").lower() or float(position) == 1.0
+            dna = get_face_dna(store, novel_id, f"{self_id}:{'past' if is_past_ctx else 'present'}") or get_face_dna(
+                store, novel_id, f"{self_id}:present"
+            )
+            if dna:
+                from dataclasses import replace as _dc_dna
+
+                dna_patch: dict[str, str] = {}
+                if dna.get("face") and age != "elder":
+                    dna_patch["build"] = dna["face"] if not young else f"younger version with {dna['face']}"
+                if dna.get("eyes") and locked.source.get("eyes") != "sheet":
+                    dna_patch["eyes"] = dna["eyes"]
+                if dna.get("hair") and locked.source.get("hair") not in ("scene", "sheet") and age != "elder":
+                    dna_patch["hair"] = dna["hair"]
+                if dna_patch:
+                    locked = _dc_dna(locked, **dna_patch)
+        except Exception:
+            pass
+    if young and "broad-shouldered" in (locked.build or "").lower():
+        from dataclasses import replace as _dc_y
+
+        locked = _dc_y(locked, build="slight narrow youthful frame" if final_gender == "female" else "slim youthful boyish build")
+    if genre_direction(novel_id)[2]:
+        from dataclasses import replace as _dc_replace2
+
+        _manhua_patch: dict[str, str] = {}
+        _cur_outfit = (locked.outfit or "").lower()
+        _cur_hair = (locked.hair or "").lower()
+        if any(w in _cur_outfit for w in ("frock coat", "waistcoat", "plain everyday clothes", "everyday clothes")):
+            _manhua_patch["outfit"] = "formal dark traditional clan robes" if age == "elder" else "traditional dark cultivation robes with sash"
+        if any(w in _cur_hair for w in ("auburn", "chestnut brown", "ash brown")):
+            _manhua_patch["hair"] = (
+                "silver-white hair coiled neatly in a bun"
+                if (age == "elder" and final_gender == "female")
+                else ("grizzled white-streaked grey hair neatly bound" if age == "elder" else "long ink-black hair")
+            )
+        if _manhua_patch:
+            locked = _dc_replace2(locked, **_manhua_patch)
+    if beat_text and ("deep green robes" in beat_text.lower() or "torn to shreds" in beat_text.lower()):
+        from dataclasses import replace as _dc_beat
+
+        locked = _dc_beat(
+            locked,
+            hair="long disheveled ink-black hair with loose strands framing his face",
+            outfit="tattered bloodstained deep dark-green hanfu cultivation robes torn to shreds",
+            state="bloodstained bruised face and hands, shredded sleeves",
+        )
+        attire = "tattered bloodstained deep dark-green hanfu cultivation robes torn to shreds"
+        age = "adult" if age in ("youth", "teen") else age
+        years = 0 if age == "adult" else years
     return CharacterBrief(
         name=entity.canonical_label, gender=final_gender,
         age_band=age, age_years=years, appearance=appearance, attire=attire, condition=condition,
         big_five=_big_five(values.get("big_five", "")), register=values.get("register", ""),
-        stated_expression=stated_expression, lead=lead, locked=locked,
+        stated_expression=stated_expression, lead=lead, same_face_as=twin_partner, locked=locked,
     )
 
 

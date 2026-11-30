@@ -35,7 +35,7 @@ SS = 3
 #: Kinds that grow a tail toward a speaker.
 TAILED = {LetterKind.SPEECH, LetterKind.SHOUT, LetterKind.WHISPER, LetterKind.DREAD, LetterKind.THOUGHT}
 #: Kinds placed on the panel's centre line rather than searched left/right.
-CENTRED = {LetterKind.NARRATION, LetterKind.TIME_PLACE, LetterKind.POEM}
+CENTRED = {LetterKind.TIME_PLACE, LetterKind.POEM}
 
 
 @lru_cache(maxsize=128)
@@ -59,7 +59,7 @@ _SPEC = {
     LetterKind.DREAD: ("bold", True, 0.40, 44, 32, 1.0, 1.0),
     LetterKind.THOUGHT: ("bold", True, 0.36, 34, 26, 1.34, 0.96),
     LetterKind.MEMORY: ("reg", False, 0.44, 30, 24, 1.34, 1.0),
-    LetterKind.NARRATION: ("reg", False, 0.58, 34, 26, 1.0, 0.94),
+    LetterKind.NARRATION: ("reg", False, 0.48, 30, 22, 1.0, 0.86),
     LetterKind.TIME_PLACE: ("bold", True, 0.70, 80, 56, 1.0, 1.28),
     LetterKind.NAME_CARD: ("bold", False, 0.42, 40, 28, 1.0, 1.0),
     LetterKind.POEM: ("reg", False, 0.46, 46, 34, 1.0, 1.0),
@@ -123,7 +123,7 @@ def measure(
     kind = letter.kind
     s = style.s
     if kind == LetterKind.SFX:
-        target_w = panel_w * (0.80 if big_sfx else 0.40)
+        target_w = panel_w * (0.45 if big_sfx else 0.28)
         px = int(max(s(80), min(s(430), target_w / max(len(letter.text), 1) / 0.62)) * scale_down)
         px = min(px, int(panel_h * 0.5))
         img = render_sfx(letter.text, px, layer.sfx_fill, layer.sfx_edge, seed=zlib.crc32(letter.text.encode()))
@@ -409,8 +409,8 @@ def draw_letter(
         d.ellipse(ell, outline=(255, 214, 96, 255), width=s(7) * SS)
         d.ellipse(lay.bx(box, -s(9)), outline=(255, 240, 190, 200), width=s(3) * SS)
     elif kind == LetterKind.NARRATION:
-        d.rectangle(lay.bx(box), fill=(*layer.caption_edge, 255))
-        d.rectangle(lay.bx(box, -s(3)), fill=(*layer.caption_fill, 255))
+        d.rectangle(lay.bx(box), fill=(*layer.caption_edge, 190))
+        d.rectangle(lay.bx(box, -s(1)), fill=(*layer.caption_fill, 224))
     elif kind == LetterKind.TIME_PLACE:
         card, ink = ((255, 255, 255, 255), black) if on_dark else ((22, 22, 26, 255), (255, 255, 255, 255))
         d.rectangle(lay.bx(box), fill=ink)

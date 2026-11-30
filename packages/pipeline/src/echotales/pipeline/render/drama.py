@@ -92,7 +92,7 @@ _LIGHT_PEAK = ("Hard chiaroscuro: a single strong rim light, hard-edged black sh
                "deep inky blacks and high contrast.")
 _LIGHT_PEAK_BY_LAYER = {
     Layer.MEMORY: "A glowing backlit halo, soft bloom and long hard shadows, high contrast.",
-    Layer.IMAGINED: "A cold glow around the figure against deep darkness, hard rim light, high contrast.",
+    Layer.IMAGINED: "Natural soft misty portrait lighting against pale mountain ink-wash mist, clean balanced tone.",
     Layer.LORE: "High-contrast ink silhouette lighting, deep black shapes against a pale ground.",
 }
 
@@ -114,8 +114,14 @@ _GLOW = {
     Layer.IMAGINED: "cold pale-blue", Layer.MEMORY: "warm gold", Layer.DREAM: "violet", Layer.LORE: "pale ink-grey",
     Layer.PAST: "blood-red", Layer.PRESENT: "cold pale-blue",
 }
-_VOID = {layer: f"a pure empty black void lit only by a soft {glow} glow, with no landscape, no sky, no mountains and no horizon"
-         for layer, glow in _GLOW.items()}
+_VOID = {
+    layer: (
+        "a clean pale misty ink-wash mountain haze with subtle soft atmosphere, no rooms and no distracting crowds"
+        if layer is Layer.IMAGINED
+        else f"a pure empty black void lit only by a soft {glow} glow, with no landscape, no sky, no mountains and no horizon"
+    )
+    for layer, glow in _GLOW.items()
+}
 _TEXTURE_LAYERS = frozenset({Layer.PAST, Layer.LORE, Layer.MEMORY, Layer.DREAM})
 
 #: Emotion -> (physical character expression/posture cue, atmospheric backdrop/lighting shift).
@@ -209,7 +215,8 @@ def is_people_free(panel: Panel, brief: PanelBrief | None) -> bool:
 
 def drama_spec(panel: Panel, *, text: str = "", brief: PanelBrief | None = None) -> DramaSpec:
     peak = is_peak(panel)
-    motion = has_motion(panel, text)
+    _indoor_calm = bool(re.search(r"\b(inside|interior|hall|room|table|corridor|window)\b", panel.visual, re.I)) and not peak
+    motion = False if _indoor_calm else has_motion(panel, text)
     isolated = is_isolated(panel)
     free = is_people_free(panel, brief) and not isolated
     shot = (_SHOT_PEAK if peak else _SHOT_CALM)[panel.shot]
@@ -242,7 +249,12 @@ def drama_spec(panel: Panel, *, text: str = "", brief: PanelBrief | None = None)
     if motion and not free:
         bits.append("Wind whips the hair and the cloth sideways in long streaming lines.")
     elif motion:
-        bits.append("Debris, rain and light streak across the frame in long diagonal lines.")
+        has_rain = "rain" in panel.visual.lower() or (brief is not None and "rain" in (brief.location or "").lower())
+        bits.append(
+            "Debris, rain and light streak across the frame in long diagonal lines."
+            if has_rain
+            else "Debris and dust streak across the frame in long diagonal lines."
+        )
     if not free and not isolated and (
             panel.shot in (Shot.WIDE, Shot.EXTREME_WIDE, Shot.OVERHEAD, Shot.LOW_ANGLE) or panel.purpose is Purpose.CROWD_INDIVIDUAL):
         bits.append("Dark out-of-focus silhouettes in the foreground frame the view.")  # silhouettes are people: never on a people-free panel
@@ -268,10 +280,25 @@ def drama_spec(panel: Panel, *, text: str = "", brief: PanelBrief | None = None)
         bits.append(f"Atmosphere shift: {bg_cue}.")
     if not free and not isolated and panel.shot in (Shot.EXTREME_WIDE, Shot.WIDE) and panel.purpose in (Purpose.ESTABLISHING, Purpose.COLD_OPEN):
         bits.append("Expansive environmental negative space (60% sky, mist, or architecture) dwarfing the figures, with drifting dust motes.")
+    if not free and not isolated and (
+        panel.shot in (Shot.CLOSE, Shot.MEDIUM_CLOSE, Shot.MEDIUM) or panel.purpose is Purpose.HERO
+    ):
+        bits.append("Full head, hair crown and shoulders framed comfortably inside frame with generous headroom above the hair, never cropping the top of the head.")
+    _vis_lo = panel.visual.lower()
+    _dramatic_fx_cue = any(
+        k in _vis_lo
+        for k in ("explod", "explosion", "detonat", "storm", "lightning", "qi", "blade", "sword", "blood", "wound", "attack", "shatter")
+    )
+    _use_neon_accent = panel.layer is not Layer.PRESENT or panel.purpose is Purpose.COLD_OPEN or _dramatic_fx_cue
     if isolated:
-        bits.append(f"A dark palette with one intensely saturated {_ACCENT[panel.layer]} glow around the subject.")
-    elif peak:
+        if panel.layer is Layer.IMAGINED:
+            bits.append("A natural clean manhwa portrait palette with soft misty atmosphere and no strong colour cast.")
+        else:
+            bits.append(f"A dark palette with one intensely saturated {_ACCENT[panel.layer]} glow around the subject.")
+    elif peak and _use_neon_accent:
         bits.append(f"A dark desaturated palette with one intensely saturated {_ACCENT[panel.layer]} accent light raking across the scene.{iris}")
+    elif peak:
+        bits.append(f"Deep atmospheric shadow with subtle warm lantern rim lighting.{iris}")
     else:
         bits.append(f"A muted colour palette and a calm, composed frame.{iris}")
     return DramaSpec(peak, motion, free, isolated, shot, light, tuple(bits))
@@ -318,15 +345,21 @@ def drama_identity_sentence(c: CharacterBrief) -> str:
     marker = _AGE_MARKERS.get(key)
     if not marker or c.is_creature or c.gender == "creature" or c.same_face_as:
         return base
-    if key == "elder" and not any("hair" in k for k in c.appearance):
-        marker = "white hair, " + marker  # a beard only where the cast's own facts give one (they are folded in below), never invented
+    if key == "elder":
+        if c.gender == "female":
+            marker = "silver-white hair coiled in a bun, dignified wrinkled woman's face with clean-shaven smooth chin and no facial hair"
+        elif not any("hair" in k for k in c.appearance):
+            marker = "white hair, " + marker
     head, _ = _identity_head(c)
     if not base.startswith(head):
         return base
     tail = base[len(head):].replace(_ADULT_FACE, "")
     if tail.startswith(" with "):
         tail = ", " + tail[len(" with "):]  # fold the look's own facts into the same "with" list
-    return f"{head} with {marker}{tail}"
+    res = f"{head} with {marker}{tail}"
+    if c.gender == "female" and key == "elder":
+        res = re.sub(r",?\s*long silver-grey beard", "", res, flags=re.I)
+    return res
 
 
 def compile_neutral(brief: PanelBrief, panel: Panel) -> CompiledPrompt:

@@ -138,9 +138,9 @@ def _fit(img: Image.Image, size: tuple[int, int], focus: tuple[float, float] | N
     w, h = size
     s = max(w / img.width, h / img.height)
     big = img.resize((max(round(img.width * s), w), max(round(img.height * s), h)), Image.Resampling.LANCZOS)
-    fx, fy = focus if focus else (0.5, 0.5)
+    fx, fy = focus if focus else (0.5, 0.30)
     ox = int(min(max(fx * big.width - w / 2, 0), big.width - w))
-    oy = int(min(max(fy * big.height - h * 0.42, 0), big.height - h))
+    oy = int(min(max(fy * big.height - h * 0.20, 0), big.height - h))
     return big.crop((ox, oy, ox + w, oy + h)), s, (ox, oy)
 
 
@@ -151,9 +151,16 @@ def _focus_of(img: Image.Image, face_boxes: Mapping[str, tuple[float, float, flo
     small = img.convert("RGB")
     small.thumbnail((160, 160))
     smap = estimate_subject(small)
+    # Lock upper-half skin region (face/head) before general torso saliency so portraits keep full headroom
+    skin = smap.skin
+    top_rows = max(4, int(skin.shape[0] * 0.62))
+    top_skin = np.where(skin[:top_rows] >= 0.25, skin[:top_rows], 0.0)
+    if float(top_skin.sum()) > 0.5:
+        ys, xs = np.mgrid[0:top_rows, 0:skin.shape[1]]
+        return (float((xs * top_skin).sum() / top_skin.sum() / skin.shape[1]), float((ys * top_skin).sum() / top_skin.sum() / skin.shape[0]))
     wt = smap.weight
     if wt.sum() <= 0:
-        return (0.5, 0.5)
+        return (0.5, 0.30)
     ys, xs = np.mgrid[0:wt.shape[0], 0:wt.shape[1]]
     return (float((xs * wt).sum() / wt.sum() / wt.shape[1]), float((ys * wt).sum() / wt.sum() / wt.shape[0]))
 
@@ -231,8 +238,8 @@ def render_storyboard_strip(
         w = width
         h = _panel_height(p, style)
         if p.shape == Shape.INSET:
-            w = int(width * 0.5)
-            h = s(style.shape_height["inset"])
+            w = int(width * 0.42)
+            h = min(s(style.shape_height["inset"]), int(width * 0.42))
         meas_w = max(w, int(width * 0.62))
         big_sfx = p.purpose == Purpose.COLD_OPEN or p.shape == Shape.BLEED
         ms = [gl.measure(i, lt, style, layer, panel_w=meas_w, panel_h=h, big_sfx=big_sfx) for i, lt in enumerate(p.letters)]
@@ -246,13 +253,19 @@ def render_storyboard_strip(
         g = _gap(prev, p, style)
         if p.shape == Shape.DIAGONAL and prev is not None:
             g = max(g - s(style.diagonal_slant) // 2, s(20))
+        if p.shape not in (Shape.INSET, Shape.BLEED, Shape.DIAGONAL, Shape.TEXT_ONLY) and (
+            prev is None or prev.shape != Shape.INSET
+        ):
+            first_gutter = next((m for m in ms if m.kind in gl.TAILED or m.kind == LetterKind.NARRATION), None)
+            if first_gutter is not None:
+                g = max(g, first_gutter.size[1] + s(38))
         gap_y0 = cursor
         cursor += g
         if p.shape == Shape.INSET and geoms and geoms[-1]["panel"].shape != Shape.TEXT_ONLY:
             pr = geoms[-1]["rect"]
             x = width - w - s(40) if inset_flip % 2 == 0 else s(40)
             inset_flip += 1
-            y = pr[3] - int(h * 0.5)
+            y = max(pr[1] + s(20), pr[3] - h - s(24))
             rect = (x, y, x + w, y + h)
             cursor = max(cursor, y + h)
             gap_rec = None
@@ -376,19 +389,23 @@ def render_storyboard_strip(
             and not prev_was_inset
             and gm.get("gap") is not None
         ):
-            first_tailed = next((m for m in ms if m.kind in gl.TAILED), None)
-            if first_tailed is not None and gm["g"] >= first_tailed.size[1] + s(28):
-                bx_w, bx_h = first_tailed.size
+            first_gutter = next((m for m in ms if m.kind in gl.TAILED or m.kind == LetterKind.NARRATION), None)
+            if first_gutter is not None and gm["g"] >= first_gutter.size[1] + s(28):
+                bx_w, bx_h = first_gutter.size
                 bx_x0 = rect[0] + max(s(36), (width - bx_w) // 2)
                 bx_y1 = rect[1] - s(14)
                 bx = (bx_x0, bx_y1 - bx_h, bx_x0 + bx_w, bx_y1)
                 f_map = face_px.get(p.panel_id, {})
-                tip = gl.tail_target(
-                    bx, f_map, first_tailed.letter.speaker_id, list(f_map.values()),
-                    centroids.get(p.panel_id), s(24),
+                tip = (
+                    gl.tail_target(
+                        bx, f_map, first_gutter.letter.speaker_id, list(f_map.values()),
+                        centroids.get(p.panel_id), s(24),
+                    )
+                    if first_gutter.kind in gl.TAILED
+                    else None
                 )
-                gutter_placed.append((first_tailed, bx, tip))
-                remaining_ms = [m for m in ms if m is not first_tailed]
+                gutter_placed.append((first_gutter, bx, tip))
+                remaining_ms = [m for m in ms if m is not first_gutter]
 
         res, over = gl.place_panel(
             p.panel_id, rect, remaining_ms, style=style, layer=layer, weight=weights.get(p.panel_id),
@@ -444,12 +461,10 @@ def _paste_shaped(strip: Image.Image, pic: Image.Image, gm: dict, style: StyleTa
         ImageDraw.Draw(big).rounded_rectangle((0, 0, w * 3 - 1, h * 3 - 1), s(18) * 3, fill=255)
         mask = big.resize((w, h), Image.Resampling.LANCZOS)
         frame = gm["layer"].frame
-        halo_pad = s(40) if gm["layer"].grade == "imagined" else s(10)
+        halo_pad = s(3)
         glow = Image.new("L", (w + 2 * halo_pad, h + 2 * halo_pad), 0)
         ImageDraw.Draw(glow).rounded_rectangle((halo_pad - fw, halo_pad - fw, halo_pad + w + fw, halo_pad + h + fw),
-                                               s(24), fill=255)
-        if gm["layer"].grade == "imagined":
-            glow = glow.filter(ImageFilter.GaussianBlur(s(14))).point(lambda v: min(255, int(v * 1.6)))
+                                               s(20), fill=255)
         region = strip.crop((x0 - halo_pad, y0 - halo_pad, x1 + halo_pad, y1 + halo_pad))
         region.paste(Image.new("RGB", glow.size, frame), (0, 0), glow)
         strip.paste(region, (x0 - halo_pad, y0 - halo_pad))
@@ -483,7 +498,15 @@ def choose_cuts(height: int, placed: list[gl.Placed], gutters: list[tuple[int, i
                 break
             cut = int(ok[0])
         else:
-            score = np.abs(ok - (cur + style.slice_target)) + np.where(in_gutter[ok], 0, 400)
+            gutter_ok = ok[in_gutter[ok]]
+            if gutter_ok.size == 0:
+                exp_lo = max(cur + int(style.slice_min * 0.35), 1)
+                exp_hi = min(cur + int(style.slice_max * 1.55), height - 1)
+                exp_ys = np.arange(exp_lo, exp_hi + 1)
+                exp_ok = exp_ys[~forbidden[exp_ys] & in_gutter[exp_ys]]
+                if exp_ok.size > 0:
+                    ok = exp_ok
+            score = np.abs(ok - (cur + style.slice_target)) + np.where(in_gutter[ok], 0, 100_000)
             cut = int(ok[int(np.argmin(score))])
         cuts.append(cut)
         cur = cut

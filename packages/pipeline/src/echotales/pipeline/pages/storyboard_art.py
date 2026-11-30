@@ -39,9 +39,9 @@ _SHOT_WORD = {Shot.EXTREME_WIDE: "wide", Shot.WIDE: "wide", Shot.OVERHEAD: "wide
 Z_IMAGE_TOKEN_BUDGET = 500
 #: Never dropped: the lead, the camera, the drama and the identity sentences are what the bake-off showed carrying the picture.
 _KEEP = ("style", "framing", "grade", "drama")
-#: Pixel budget of the verified 832x1216 bake-off render (8 GB card), per panel shape.
-_SIZE = {Shape.TALL: (832, 1216), Shape.BLEED: (832, 1216), Shape.WIDE: (1216, 832), Shape.INSET: (832, 832)}
-_DEFAULT_SIZE = (960, 1040)
+#: Pixel budget of the verified bake-off render (8 GB card), matched to webtoon display aspect per panel shape.
+_SIZE = {Shape.TALL: (832, 1216), Shape.BLEED: (832, 1216), Shape.WIDE: (1280, 640), Shape.INSET: (832, 832)}
+_DEFAULT_SIZE = (1216, 832)
 
 
 _KNOWN_APP_KEYS = (
@@ -82,14 +82,84 @@ def _parse_appearance(look: str) -> dict[str, str]:
     return out
 
 
-def _character(member, looks: Looks, *, is_lead: bool = False) -> CharacterBrief:
-    base = looks.get(member.look_id or "") or looks.get(member.entity_id)
+_POSE_CUES: tuple[tuple[tuple[str, ...], str], ...] = (
+    (("kneel", "kneeling"), "kneeling solemnly on the floor, hands clasped"),
+    (("bow", "bowing", "forehead"), "bowing deeply with head lowered"),
+    (("step back", "steps back", "stagger", "recoil"), "recoiling backward in a tense defensive stance"),
+    (("surge", "lunge", "charge", "rush", "attack"), "lunging forward dynamically in combat stance"),
+    (("raise", "weapon", "sword", "blade"), "braced in combat stance with weapon raised"),
+    (("turn", "turns"), "turning mid-motion, robes swirling"),
+    (("sit", "sitting", "seated"), "seated, leaning slightly forward"),
+    (("clasp", "prayer", "pray"), "standing with hands clasped in solemn prayer"),
+    (("surrounded", "defiant", "blood"), "standing defiantly amid battle, body tense and blood-stained"),
+)
+
+_EMOTION_EXPR: dict[str, str] = {
+    "rage": "fierce furious glare, furrowed brows, clenched jaw",
+    "anger": "fierce scowl, narrowed angry eyes",
+    "fear": "eyes wide with alarm, tense brow",
+    "dread": "grim tense expression, shadowed eyes",
+    "shock": "eyes widened in shock, parted lips",
+    "despair": "haunted hollow stare, clenched teeth",
+    "determination": "cold resolute gaze, sharp narrowed eyes, calm steely composure",
+    "defiance": "cold fearless smirk, sharp piercing eyes",
+    "sorrow": "heavy downcast eyes, solemn expression",
+    "joy": "faint cold smirk, gleaming eyes",
+    "relief": "subtle exhale, softened brow",
+    "reverence": "eyes closed in solemn reverence",
+    "tension": "sharp guarded gaze, tight jaw",
+}
+
+
+def _infer_pose_and_expr(visual: str, emotion: str) -> tuple[str, str]:
+    low = (visual or "").lower()
+    pose = "standing"
+    for keys, desc in _POSE_CUES:
+        if any(k in low for k in keys):
+            pose = desc
+            break
+    expr = _EMOTION_EXPR.get((emotion or "").strip().lower(), "")
+    if not expr:
+        for k, v in _EMOTION_EXPR.items():
+            if k in low:
+                expr = v
+                break
+    return pose, expr
+
+
+def _character(
+    member, looks: Looks, *, is_lead: bool = False, pose: str = "standing", expr: str = "", condition: str = "",
+    panel_id: str = "", segment_id: str = "",
+) -> CharacterBrief:
+    base_key = member.look_id or member.entity_id
+    base = (
+        (looks.get(f"{base_key}@{panel_id}") if panel_id else None)
+        or (looks.get(f"{member.entity_id}@{panel_id}") if panel_id else None)
+        or (looks.get(f"{base_key}@{segment_id}") if segment_id else None)
+        or (looks.get(f"{member.entity_id}@{segment_id}") if segment_id else None)
+        or looks.get(base_key)
+        or looks.get(member.entity_id)
+    )
     name = getattr(base, "name", "") or member.name
-    gender = getattr(base, "gender", "unknown")
-    age_band = getattr(base, "age_band", "young_adult")
+    hint_blob = f"{name} {member.look or ''}".lower()
+    inferred_gender = (
+        "female"
+        if any(w in hint_blob for w in ("female", "woman", "lady", "maiden", "girl", "sister"))
+        else ("male" if any(w in hint_blob for w in ("male", "man", "elder", "beard", "warlord", "lord")) else "unknown")
+    )
+    inferred_age = (
+        "elder"
+        if any(w in hint_blob for w in ("elder", "old ", "grey hair", "white hair", "wrinkled", "beard"))
+        else ("adult" if "cultivator" in hint_blob or "warlord" in hint_blob else "young_adult")
+    )
+    gender = getattr(base, "gender", inferred_gender)
+    age_band = getattr(base, "age_band", inferred_age)
     age_years = getattr(base, "age_years", 0)
     attire = getattr(base, "attire", "")
     appearance = dict(getattr(base, "appearance", {}) or {})
+    if base is None and inferred_age == "elder":
+        appearance.setdefault("hair_color", "grey and white")
+        appearance.setdefault("distinguishing_features", "deeply lined weathered face, aged hands")
 
     if member.look:
         app_facts = _parse_appearance(member.look)
@@ -104,28 +174,48 @@ def _character(member, looks: Looks, *, is_lead: bool = False) -> CharacterBrief
     if base is None:
         return CharacterBrief(
             name=name, gender=gender, age_band=age_band, age_years=age_years,
-            appearance=appearance, attire=attire, lead=is_lead,
+            appearance=appearance, attire=attire, condition=condition, lead=is_lead,
+            pose=pose, stated_expression=expr,
         )
+    merged_cond = condition or base.condition
     return replace(
         base, name=name, age_band=age_band, age_years=age_years,
-        appearance=appearance, attire=attire, lead=is_lead or base.lead,
+        appearance=appearance, attire=attire, condition=merged_cond, lead=is_lead or base.lead,
+        pose=pose if pose != "standing" else base.pose,
+        stated_expression=expr or base.stated_expression,
     )
 
 
 def panel_brief(panel: Panel, segment: Segment | None, looks: Looks, novel_id: str, mode: OutputMode = OutputMode.COLOUR) -> PanelBrief:
     """The brief `compile_drama` reads. The drama table keys on the panel's enums; this only supplies the facts they sit on."""
-    chars = [_character(m, looks, is_lead=(i == 0)) for i, m in enumerate(panel.cast)]
+    from echotales.pipeline.render.compiler import genre_direction
+
+    pose, expr = _infer_pose_and_expr(panel.visual, getattr(panel, "emotion", "") or "")
+    vis_low = (panel.visual or "").lower()
+    seg_place = (segment.place if segment else "").lower()
+    combat_cond = (
+        "bloodied bruised face, dirt smudges, sweat, torn battle-worn robes"
+        if any(w in vis_low or w in seg_place for w in ("blood", "wound", "corpse", "battleground", "disheveled"))
+        else ""
+    )
+    chars = [
+        _character(
+            m, looks, is_lead=(i == 0), pose=pose, expr=expr, condition=combat_cond if i == 0 else "",
+            panel_id=panel.panel_id, segment_id=panel.segment_id,
+        )
+        for i, m in enumerate(panel.cast)
+    ]
     if chars:
         chars[0] = replace(chars[0], lead=True)
     free = not chars
     mood = segment.palette if segment else ""
-    # An eyes-only extreme close withholds identity: "eyes" makes the compiler keep only the paragraph's eye sentences, so the
-    # director's longer description can't add a face or a name the panel deliberately leaves out (bake-off p12).
-    focus = "eyes" if free and panel.shot is Shot.EXTREME_CLOSE else "prop" if free and panel.shot is Shot.INSERT else ""
+    has_poem = any(getattr(lt.kind, "value", lt.kind) == "poem" for lt in panel.letters)
+    focus = "eyes" if (free and panel.shot is Shot.EXTREME_CLOSE and not has_poem) else "prop" if free and panel.shot is Shot.INSERT else ""
+    is_manhua = bool(genre_direction(novel_id)[2]) if novel_id else False
     return PanelBrief(
         novel_id=novel_id, characters=chars, location="" if focus == "eyes" else segment.place if segment else "", shot=_SHOT_WORD[panel.shot], mood=mood,
         mode=mode, composition=panel.visual, frame_focus=focus, grade=light_grade(panel.visual, mood=mood),
-        empty_hands=False, manhua=False,
+        empty_hands=False, manhua=is_manhua,
     )
 
 
@@ -178,6 +268,40 @@ class StubZImageWorker:
             Image.new("RGB", (r.width, r.height), (c % 200 + 30, (c >> 8) % 200 + 30, (c >> 16) % 200 + 30)).save(buf, "PNG")
             out.append(ImageWorkerResponse(image_b64=base64.b64encode(buf.getvalue()).decode(), seed=r.seed))
         return out
+
+
+def audit_compiled_prompts(storyboard: Storyboard, looks: Looks | None = None, mode: OutputMode = OutputMode.COLOUR) -> list[str]:
+    """Pre-flight prompt & storyboard check before GPU drawing: returns human-readable defects, empty when clean."""
+    from echotales.pipeline.render.compiler import genre_direction
+
+    is_manhua = bool(genre_direction(storyboard.novel_id)[2]) if storyboard.novel_id else False
+    seg_by_id = {s.segment_id: s for s in storyboard.segments}
+    seen_cards: set[str] = set()
+    defects: list[str] = []
+    for p in storyboard.panels:
+        has_tp = any(getattr(lt.kind, "value", lt.kind) == "time_place" for lt in p.letters)
+        has_sp = any(getattr(lt.kind, "value", lt.kind) in ("speech", "shout", "whisper", "dread", "thought") for lt in p.letters)
+        if has_tp and has_sp:
+            defects.append(f"{p.panel_id}: time_place combined with speech")
+        if has_tp:
+            if p.segment_id in seen_cards:
+                defects.append(f"{p.panel_id}: duplicate mid-scene time_place card in {p.segment_id}")
+            seen_cards.add(p.segment_id)
+        if getattr(p.purpose, "value", p.purpose) in ("dialogue", "crowd_individual") and not p.cast:
+            defects.append(f"{p.panel_id}: dialogue panel has empty cast")
+        comp = compile_panel(p, storyboard, looks or {}, mode)
+        if comp is None:
+            continue
+        low = comp.positive.lower()
+        if is_manhua and any(w in low for w in ("frock coat", "waistcoat")):
+            defects.append(f"{p.panel_id}: Victorian outfit leaked into manhua prompt")
+        for bad in ("the person being discussed", "auburn hair", "chestnut brown"):
+            if bad in low:
+                defects.append(f"{p.panel_id}: stale/fallback phrase {bad!r} in prompt")
+        seg = seg_by_id.get(p.segment_id)
+        if seg and not (seg.place or "").strip() and p.shape is not Shape.TEXT_ONLY:
+            defects.append(f"{p.panel_id}: segment {seg.segment_id} has empty place")
+    return defects
 
 
 def draw_storyboard(

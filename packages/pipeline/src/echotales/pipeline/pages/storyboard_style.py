@@ -24,9 +24,9 @@ class LayerStyle:
     grade: str = "none"
     sfx_fill: RGB = (220, 40, 70)
     sfx_edge: RGB = (255, 255, 255)
-    caption_fill: RGB = (236, 233, 224)
+    caption_fill: RGB = (242, 239, 233)
     caption_ink: RGB = (60, 56, 50)
-    caption_edge: RGB = (110, 105, 95)
+    caption_edge: RGB = (155, 148, 138)
     #: Inset frame colour for this layer's insets (imagined gets a cool glow on top of it).
     frame: RGB = (255, 255, 255)
 
@@ -47,7 +47,7 @@ def _default_layers() -> dict[str, LayerStyle]:
                            sfx_fill=(40, 36, 32), sfx_edge=(236, 222, 190), caption_fill=(226, 208, 168),
                            caption_ink=(50, 38, 24), caption_edge=(110, 84, 48), frame=(60, 48, 34)),
         "imagined": LayerStyle(gutter_start=(255, 255, 255), gutter_end=(250, 248, 243), grade="imagined",
-                               sfx_fill=(60, 120, 220), sfx_edge=(255, 255, 255), frame=(150, 200, 255)),
+                               sfx_fill=(60, 120, 220), sfx_edge=(255, 255, 255), frame=(88, 96, 112)),
         "dream": LayerStyle(gutter_start=(240, 232, 255), gutter_end=(252, 246, 255), grade="dream",
                             sfx_fill=(170, 110, 230), sfx_edge=(255, 255, 255), frame=(210, 180, 255)),
     }

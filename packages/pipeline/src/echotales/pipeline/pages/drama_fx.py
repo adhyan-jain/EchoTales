@@ -203,7 +203,12 @@ def apply_panel_fx(img: Image.Image, panel: Panel, *, seed: int = 0, centre: tup
             out.alpha_composite(gloom_hatch(out.size, seed=seed))
         if any(tok in emo_low for tok in _SHIVER_EMOTIONS):
             out.alpha_composite(shiver_squiggles(out.size, centre=centre, seed=seed))
-        if peak:
+        is_kinetic = (
+            panel.purpose in (Purpose.COLD_OPEN, Purpose.EXTREME_CLOSE, Purpose.CROWD_INDIVIDUAL)
+            or any(k in emo_low for k in ("rage", "fury", "shock", "alarm", "terror", "bloodlust", "threaten", "chaotic", "destructive"))
+            or any(k in (panel.visual or "").lower() for k in ("explod", "detonat", "shatter", "surge", "lunge", "slash", "scream", "roar", "charge"))
+        ) and not any(k in emo_low for k in ("reverent", "devoted", "thoughtful", "polite", "deferential", "pensive", "peaceful"))
+        if peak and is_kinetic:
             if panel.purpose in _FOCUS:
                 out.alpha_composite(speed_lines(out.size, centre=centre, seed=seed, count=240, inner=0.30, width=2.6, opacity=1.6))
             elif panel.shape in (Shape.TALL, Shape.BLEED, Shape.DIAGONAL) or panel.purpose in (Purpose.HERO, Purpose.TRANSITION):
@@ -270,8 +275,10 @@ def draw_burst_and_brush(strip: Image.Image, m: gl.Measured, xy: tuple[int, int]
     k = min(bw / brush.width, bh / brush.height, 1.0)
     if k < 1.0:
         brush = brush.resize((max(int(brush.width * k), 1), max(int(brush.height * k), 1)), Image.Resampling.LANCZOS)
-    star_size = int(min(max(bw, bh) * 1.25, strip.width * 0.9))
+    star_size = int(min(max(bw, bh) * 1.15, strip.width * 0.55))
     star = burst(star_size, seed=seed)
+    # Keep the burst subtle and translucent so it never hides the panel art under a giant opaque white cloud.
+    star.putalpha(star.getchannel("A").point(lambda a: a // 4))
     cx, cy = xy[0] + bw // 2, xy[1] + bh // 2
     # Only the star's own window is composited: the strip is ~1600 x 30000 px and a full-strip alpha composite per SFX is slow.
     x0, y0 = max(cx - star.width // 2, 0), max(cy - star.height // 2, 0)
