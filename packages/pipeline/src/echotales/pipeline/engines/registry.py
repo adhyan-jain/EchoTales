@@ -209,6 +209,15 @@ ENGINES: tuple[EngineSpec, ...] = (
                note="25M parameters; the Base and Large releases are under a non-commercial licence"),
     EngineSpec("rapidocr", "ocr", "local-low", "Apache-2.0", True, "comic-ocr"),
     EngineSpec("easyocr", "ocr", "local-low", "Apache-2.0", True, "comic-ocr"),
+    # ---- Phase 3 identity evaluation & LoRA training weights ----
+    EngineSpec("clip-vit-large-patch14", "vlm", "local-low", "MIT (OpenAI CLIP)", True, "face-eval", role="model", where="gpu",
+               note="openai/clip-vit-large-patch14 image encoder benchmarked against CCIP ONNX on own RI/LotM pairs"),
+    EngineSpec("ccip-onnx", "vlm", "local-low", "OpenRAIL (deepghs/ccip)", True, "face-eval", role="model", where="cpu",
+               note="deepghs/ccip ONNX anime/manhwa character identity embedding model via onnxruntime"),
+    EngineSpec("anime-face-detection-onnx", "vlm", "local-low", "MIT (deepghs/anime_face_detection)", True, "face-eval", role="model", where="cpu",
+               note="deepghs/anime_face_detection ONNX weights via onnxruntime (avoids AGPL ultralytics)"),
+    EngineSpec("zimage-turbo-training-adapter", "image", "local-low", "Apache-2.0 (ostris/zimage_turbo_training_adapter)", True, "lora-train", role="model", where="gpu",
+               note="ostris/zimage_turbo_training_adapter LoRA training adapter for Tongyi-MAI/Z-Image-Turbo"),
 )
 
 

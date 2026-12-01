@@ -1,0 +1,65 @@
+panel_id,image_path,expected_gender,expected_emotion,forbidden_props,wrong_gender,wrong_emotion,prop_error,bad_crop,dead_void,notes
+v66:p001,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p001.png,male,rage,,0,0,0,0,0,visually inspected contact tile
+v66:p003,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p003.png,male,rage,,0,0,0,0,0,visually inspected contact tile
+v66:p004,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p004.png,male,rage,,0,0,0,0,0,visually inspected contact tile
+v66:p005,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p005.png,female,rage,,1,0,0,0,0,visually inspected contact tile
+v66:p006,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p006.png,male,,,0,0,0,0,0,visually inspected contact tile
+v66:p007,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p007.png,male,,,0,0,0,0,0,visually inspected contact tile
+v66:p008,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p008.png,male,,,0,0,0,0,0,visually inspected contact tile
+v66:p009,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p009.png,male,,,0,0,0,0,0,visually inspected contact tile
+v66:p010,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p010.png,male,,,0,0,0,0,0,visually inspected contact tile
+v66:p011,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p011.png,,tense,,0,0,0,0,0,visually inspected contact tile
+v66:p012,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p012.png,male,calm,,0,0,0,0,0,visually inspected contact tile
+v66:p013,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p013.png,male,serious,,0,0,0,0,0,visually inspected contact tile
+v66:p014,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p014.png,male,somber,,0,0,0,0,0,visually inspected contact tile
+v66:p015,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p015.png,male,determined,,0,0,0,0,0,visually inspected contact tile
+v66:p016,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p016.png,male,determined,,0,0,0,0,0,visually inspected contact tile
+v66:p017,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p017.png,male,alarmed,,0,0,0,0,0,visually inspected contact tile
+v66:p018,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p018.png,male,threatening,,0,0,0,0,0,visually inspected contact tile
+v66:p019,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p019.png,,"desolation, tension",,0,0,0,0,0,visually inspected contact tile
+v66:p020,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p020.png,male,"demanding, urgent",,0,1,0,0,0,visually inspected contact tile
+v66:p024,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p024.png,,"chaotic, destructive",,0,0,0,0,0,visually inspected contact tile
+v66:p026,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p026.png,,quiet,,0,0,0,1,0,visually inspected contact tile
+v66:p027,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p027.png,,peaceful,,0,0,0,0,0,visually inspected contact tile
+v66:p028,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p028.png,male,reverent,,0,0,0,0,0,visually inspected contact tile
+v66:p033,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p033.png,male,relieved,,0,0,0,0,0,visually inspected contact tile
+v66:p035,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p035.png,male,contemplative,,0,0,0,0,0,visually inspected contact tile
+v66:p036,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p036.png,male,thoughtful,,0,0,0,1,0,visually inspected contact tile
+v66:p037,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p037.png,male,concerned,,0,0,0,0,0,visually inspected contact tile
+v66:p038,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p038.png,male,serious,,0,0,0,0,0,visually inspected contact tile
+v66:p039,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p039.png,male,informative,,0,0,0,0,0,visually inspected contact tile
+v66:p040,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p040.png,male,curiosity,,0,0,0,0,0,visually inspected contact tile
+v66:p041,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p041.png,male,hopeful,,0,0,0,0,0,visually inspected contact tile
+v66:p042,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p042.png,male,excited,,0,0,0,0,0,visually inspected contact tile
+v66:p043,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p043.png,male,intrigued,,0,0,0,1,0,visually inspected contact tile
+v66:p044,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p044.png,male,observant,,0,0,0,0,0,visually inspected contact tile
+v66:p045,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p045.png,male,attentive,,0,0,0,0,0,visually inspected contact tile
+v66:p046,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p046.png,,ominous,,0,0,0,0,0,visually inspected contact tile
+v66:p047,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p047.png,,tense,,0,0,0,0,0,visually inspected contact tile
+v66:p048,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p048.png,male,serious,,0,0,0,0,0,visually inspected contact tile
+v66:p051,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p051.png,male,stern,,0,0,0,0,0,visually inspected contact tile
+v66:p054,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p054.png,male,deferential,,0,0,0,0,0,visually inspected contact tile
+v66:p055,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p055.png,male,confident,,0,0,0,0,0,visually inspected contact tile
+v66:p056,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p056.png,male,,,0,0,0,0,0,visually inspected contact tile
+v66:p060,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p060.png,male,thoughtful,,0,1,0,0,0,visually inspected contact tile
+v66:p062,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p062.png,male,pensive,,0,0,0,0,0,visually inspected contact tile
+v66:p063,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p063.png,,reflective,,0,0,0,0,0,visually inspected contact tile
+v66:p064,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p064.png,male,determined,Spring Autumn Cicada,0,0,1,0,0,visually inspected contact tile
+v66:p065,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p065.png,male,,Spring Autumn Cicada,0,0,1,0,0,visually inspected contact tile
+v66:p067,data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p067.png,male,reflective,,0,0,0,0,0,visually inspected contact tile
+v65:p001,data/novels/RI/panels/ch1/v65_full-ch1/ch1_storyboard/art/reverend-insanity:1:p001.png,male,rage,,0,0,0,0,0,visually inspected contact tile
+v65:p003,data/novels/RI/panels/ch1/v65_full-ch1/ch1_storyboard/art/reverend-insanity:1:p003.png,male,rage,,0,0,0,0,0,visually inspected contact tile
+v65:p004,data/novels/RI/panels/ch1/v65_full-ch1/ch1_storyboard/art/reverend-insanity:1:p004.png,male,rage,,0,0,0,0,0,visually inspected contact tile
+v65:p005,data/novels/RI/panels/ch1/v65_full-ch1/ch1_storyboard/art/reverend-insanity:1:p005.png,female,rage,,1,0,0,0,0,visually inspected contact tile
+v65:p006,data/novels/RI/panels/ch1/v65_full-ch1/ch1_storyboard/art/reverend-insanity:1:p006.png,male,,,0,0,0,0,0,visually inspected contact tile
+v65:p007,data/novels/RI/panels/ch1/v65_full-ch1/ch1_storyboard/art/reverend-insanity:1:p007.png,male,,,0,0,0,0,0,visually inspected contact tile
+v65:p008,data/novels/RI/panels/ch1/v65_full-ch1/ch1_storyboard/art/reverend-insanity:1:p008.png,male,,,0,0,0,0,0,visually inspected contact tile
+v65:p009,data/novels/RI/panels/ch1/v65_full-ch1/ch1_storyboard/art/reverend-insanity:1:p009.png,male,,,0,0,0,0,0,visually inspected contact tile
+v65:p010,data/novels/RI/panels/ch1/v65_full-ch1/ch1_storyboard/art/reverend-insanity:1:p010.png,male,,,0,0,0,0,0,visually inspected contact tile
+v65:p011,data/novels/RI/panels/ch1/v65_full-ch1/ch1_storyboard/art/reverend-insanity:1:p011.png,,tense,,0,0,0,0,0,visually inspected contact tile
+v65:p012,data/novels/RI/panels/ch1/v65_full-ch1/ch1_storyboard/art/reverend-insanity:1:p012.png,male,calm,,0,0,0,0,0,visually inspected contact tile
+v65:p013,data/novels/RI/panels/ch1/v65_full-ch1/ch1_storyboard/art/reverend-insanity:1:p013.png,male,serious,,0,0,0,0,0,visually inspected contact tile
+v65:p014,data/novels/RI/panels/ch1/v65_full-ch1/ch1_storyboard/art/reverend-insanity:1:p014.png,male,somber,,0,0,0,0,0,visually inspected contact tile
+v65:p015,data/novels/RI/panels/ch1/v65_full-ch1/ch1_storyboard/art/reverend-insanity:1:p015.png,male,determined,,0,0,0,0,0,visually inspected contact tile
+v65:p016,data/novels/RI/panels/ch1/v65_full-ch1/ch1_storyboard/art/reverend-insanity:1:p016.png,male,determined,,0,0,0,0,0,visually inspected contact tile
+v65:p017,data/novels/RI/panels/ch1/v65_full-ch1/ch1_storyboard/art/reverend-insanity:1:p017.png,male,alarmed,,0,0,0,0,0,visually inspected contact tile

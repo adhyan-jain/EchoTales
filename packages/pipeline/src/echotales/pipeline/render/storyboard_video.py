@@ -283,6 +283,20 @@ def compose_storyboard_video(
         if onomatopoeia:
             audio_peaks = [min(0.5, round(duration_s * 0.5, 2))]
 
+        from echotales.pipeline.compositor.particles import infer_particle_kind
+
+        pk = infer_particle_kind(panel.get("visual", ""), emotion=panel.get("emotion", ""))
+        face_box = None
+        if panel.get("cast"):
+            try:
+                from echotales.pipeline.pages.face_eval import detect_face_crop
+
+                cr = detect_face_crop(keyframe_path, detector="yolo_onnx", local_only=True)
+                if cr.detected:
+                    face_box = cr.bbox_xyxy
+            except Exception:
+                face_box = None
+
         shots.append(
             CompositionShotSpec(
                 shot_index=shot_idx,
@@ -292,6 +306,9 @@ def compose_storyboard_video(
                 onomatopoeia=onomatopoeia,
                 camera_move=camera_move,
                 audio_peaks=audio_peaks,
+                particle_kind=pk,
+                live2d_micro_motion=bool(panel.get("cast")),
+                face_bbox_xyxy=face_box,
             )
         )
 

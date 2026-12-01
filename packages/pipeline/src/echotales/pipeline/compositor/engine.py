@@ -19,12 +19,17 @@ from echotales.pipeline.compositor.camera import (
 from echotales.pipeline.compositor.layers import (
     separate_image_layers,
 )
+from echotales.pipeline.compositor.live2d_rig import (
+    apply_live2d_micro_motion,
+    compute_micro_motion_timeline,
+)
 from echotales.pipeline.compositor.manga import (
     create_impact_frame,
     create_radial_speedlines,
     generate_camera_shake_offsets,
     render_onomatopoeia_overlay,
 )
+from echotales.pipeline.compositor.particles import ParticleKind, render_particle_frame
 from echotales.pipeline.hwaccel import h264_args
 from echotales.pipeline.screenplay.schema import CameraMove
 from PIL import Image
@@ -42,6 +47,10 @@ class CompositionShotSpec:
     onomatopoeia: str | None = None
     camera_move: CameraMove = CameraMove.STATIC
     audio_peaks: list[float] = field(default_factory=list)
+    particle_kind: ParticleKind | None = None
+    live2d_micro_motion: bool = True
+    face_bbox_xyxy: tuple[int, int, int, int] | None = None
+    hero_video_path: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -53,6 +62,9 @@ class CompositionShotSpec:
             "onomatopoeia": self.onomatopoeia,
             "camera_move": str(self.camera_move),
             "audio_peaks": list(self.audio_peaks),
+            "particle_kind": self.particle_kind,
+            "live2d_micro_motion": self.live2d_micro_motion,
+            "hero_video_path": self.hero_video_path,
         }
 
 
@@ -121,6 +133,24 @@ def compose_shot_2_5d(
     """Compose multi-plane 2.5D parallax motion with manga grammar and audio for a single shot."""
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    out_video_path = out_dir / f"shot_{spec.shot_index:03d}.mp4"
+
+    # Phase 6a selective hero I2V clip path (re-time/conform LTX-Video clip + mux dialogue/SFX)
+    if spec.hero_video_path and Path(spec.hero_video_path).exists():
+        cmd_h = [
+            "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(spec.hero_video_path),
+        ]
+        if spec.dialogue_audio_path and Path(spec.dialogue_audio_path).exists():
+            cmd_h.extend(["-i", str(spec.dialogue_audio_path), "-c:a", "aac", "-b:a", "192k"])
+        else:
+            cmd_h.extend(["-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=24000", "-c:a", "aac"])
+        cmd_h.extend([
+            "-t", str(spec.duration_s), "-vf", f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},fps={fps}",
+            *h264_args(preset="ultrafast"), str(out_video_path),
+        ])
+        subprocess.run(cmd_h, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+        return str(out_video_path)
+
     frames_dir = out_dir / f"frames_shot_{spec.shot_index:03d}"
     frames_dir.mkdir(parents=True, exist_ok=True)
 
@@ -162,6 +192,16 @@ def compose_shot_2_5d(
         total_frames = min(total_frames, max_frames_override)
 
     peak_frames = {int(round(p * fps)) for p in spec.audio_peaks}
+    micro_states = (
+        compute_micro_motion_timeline(total_frames, fps=fps, wav_path=spec.dialogue_audio_path)
+        if spec.live2d_micro_motion
+        else []
+    )
+    scaled_face_box = (
+        tuple(int(v * 2) for v in spec.face_bbox_xyxy)  # type: ignore[misc]
+        if spec.face_bbox_xyxy is not None
+        else None
+    )
 
     for f_idx in range(total_frames):
         kf = trajectory.keyframes[f_idx]
@@ -184,17 +224,24 @@ def compose_shot_2_5d(
             bg_img, internal_w, internal_h, bg_zoom, bg_pan_x, bg_pan_y, dx_shake * 0.5, dy_shake * 0.5
         )
 
-        # Parallax subject at 2x
+        # Parallax subject at 2x + Phase 6b Live2D micro-motion (blink / lip-sync / subtle sway)
         subj_zoom, subj_pan_x, subj_pan_y = apply_parallax_transform(
             layers.subject_layer, kf
         )
         frame_subj = _render_layer_transformed(
             subj_img, internal_w, internal_h, subj_zoom, subj_pan_x, subj_pan_y, dx_shake, dy_shake
         )
+        if micro_states and f_idx < len(micro_states):
+            frame_subj = apply_live2d_micro_motion(frame_subj, micro_states[f_idx], face_bbox_xyxy=scaled_face_box)
 
         # Composite subject over background
         composited = frame_bg.copy()
         composited.paste(frame_subj, (0, 0), frame_subj)
+
+        # Phase 6a atmospheric particle pass (rain, blood_mist, embers, cicada_glow, light_shafts)
+        if spec.particle_kind is not None:
+            fx_layer = render_particle_frame(spec.particle_kind, internal_w, internal_h, f_idx, total_frames)
+            composited.paste(fx_layer, (0, 0), fx_layer)
 
         # Overlay speed lines during peaks
         if speedlines_overlay and any(abs(f_idx - pf) <= 6 for pf in peak_frames):

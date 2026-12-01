@@ -1,0 +1,52 @@
+{
+  "label_count": 64,
+  "vlm_model": "qwen2.5vl:3b",
+  "accuracy_gate": 0.8,
+  "enabled_categories": [
+    "wrong_gender",
+    "prop_error",
+    "dead_void"
+  ],
+  "categories": {
+    "wrong_gender": {
+      "accuracy": 0.9375,
+      "recall_on_defects": 1.0,
+      "tp": 2,
+      "fp": 4,
+      "fn": 0,
+      "enabled_for_repair": true
+    },
+    "wrong_emotion": {
+      "accuracy": 0.75,
+      "recall_on_defects": 0.0,
+      "tp": 0,
+      "fp": 14,
+      "fn": 2,
+      "enabled_for_repair": false
+    },
+    "prop_error": {
+      "accuracy": 1.0,
+      "recall_on_defects": 1.0,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "enabled_for_repair": true
+    },
+    "bad_crop": {
+      "accuracy": 0.9375,
+      "recall_on_defects": 0.0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 3,
+      "enabled_for_repair": false
+    },
+    "dead_void": {
+      "accuracy": 1.0,
+      "recall_on_defects": 1.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "enabled_for_repair": true
+    }
+  }
+}

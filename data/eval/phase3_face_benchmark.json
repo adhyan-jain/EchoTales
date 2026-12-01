@@ -1,0 +1,87 @@
+{
+  "pair_count": 100,
+  "positive_count": 50,
+  "negative_count": 50,
+  "lookalike_negative_count": 22,
+  "auc_gate": 0.85,
+  "selected": {
+    "detector": "yolo_onnx",
+    "embedder": "ccip",
+    "roc_auc": 0.8736,
+    "lookalike_auc": 0.7473,
+    "accuracy_at_youden": 0.82,
+    "youden_threshold": 0.825,
+    "detection_rate": 1.0,
+    "pos_mean": 0.9135,
+    "pos_p10": 0.8508,
+    "neg_mean": 0.7605,
+    "passes_auc_gate": true
+  },
+  "best_candidate": {
+    "detector": "yolo_onnx",
+    "embedder": "ccip",
+    "roc_auc": 0.8736,
+    "lookalike_auc": 0.7473,
+    "accuracy_at_youden": 0.82,
+    "youden_threshold": 0.825,
+    "detection_rate": 1.0,
+    "pos_mean": 0.9135,
+    "pos_p10": 0.8508,
+    "neg_mean": 0.7605,
+    "passes_auc_gate": true
+  },
+  "combinations": [
+    {
+      "detector": "cascade",
+      "embedder": "clip",
+      "roc_auc": 0.7384,
+      "lookalike_auc": 0.5764,
+      "accuracy_at_youden": 0.69,
+      "youden_threshold": 0.8189,
+      "detection_rate": 0.0,
+      "pos_mean": 0.8729,
+      "pos_p10": 0.8009,
+      "neg_mean": 0.7841,
+      "passes_auc_gate": false
+    },
+    {
+      "detector": "cascade",
+      "embedder": "ccip",
+      "roc_auc": 0.8248,
+      "lookalike_auc": 0.6518,
+      "accuracy_at_youden": 0.78,
+      "youden_threshold": 0.8073,
+      "detection_rate": 0.0,
+      "pos_mean": 0.91,
+      "pos_p10": 0.8391,
+      "neg_mean": 0.7642,
+      "passes_auc_gate": false
+    },
+    {
+      "detector": "yolo_onnx",
+      "embedder": "clip",
+      "roc_auc": 0.864,
+      "lookalike_auc": 0.7773,
+      "accuracy_at_youden": 0.81,
+      "youden_threshold": 0.8545,
+      "detection_rate": 1.0,
+      "pos_mean": 0.8975,
+      "pos_p10": 0.8265,
+      "neg_mean": 0.792,
+      "passes_auc_gate": true
+    },
+    {
+      "detector": "yolo_onnx",
+      "embedder": "ccip",
+      "roc_auc": 0.8736,
+      "lookalike_auc": 0.7473,
+      "accuracy_at_youden": 0.82,
+      "youden_threshold": 0.825,
+      "detection_rate": 1.0,
+      "pos_mean": 0.9135,
+      "pos_p10": 0.8508,
+      "neg_mean": 0.7605,
+      "passes_auc_gate": true
+    }
+  ]
+}
