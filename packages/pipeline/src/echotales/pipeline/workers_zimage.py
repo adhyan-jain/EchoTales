@@ -318,7 +318,34 @@ class LocalZImageWorker:
                 req_conditioned = conditioned
                 req_source = cond_source
                 loc_b64 = getattr(r, "location_plate_b64", None)
-                if loc_b64:
+                ctrl_b64 = getattr(r, "control_image_b64", None)
+                n_steps = r.steps if r.steps != 25 else STEPS
+                gen = torch.Generator("cuda").manual_seed(r.seed)
+                image = None
+                if ctrl_b64:
+                    cnet = self._ensure_controlnet()
+                    if cnet is not None:
+                        try:
+                            from diffusers import ZImageControlNetPipeline
+                            from PIL import Image
+
+                            c_img = Image.open(io.BytesIO(base64.b64decode(ctrl_b64))).convert("RGB").resize((width, height), Image.Resampling.LANCZOS)
+                            cp = ZImageControlNetPipeline(
+                                scheduler=pipe.scheduler, vae=pipe.vae, text_encoder=None, tokenizer=None,
+                                transformer=pipe.transformer, controlnet=cnet,
+                            )
+                            image = cp(
+                                prompt_embeds=[emb.cuda()], control_image=c_img,
+                                controlnet_conditioning_scale=float(getattr(r, "control_scale", 0.65)),
+                                height=height, width=width, num_inference_steps=n_steps,
+                                guidance_scale=GUIDANCE, generator=gen,
+                            ).images[0]
+                            req_conditioned = True
+                            req_source = f"{cond_source}+controlnet" if cond_source else "controlnet"
+                        except Exception as exc:
+                            logger.warning("ControlNet inference fell back cleanly to base pipeline: %s", exc)
+                            image = None
+                if image is None and loc_b64:
                     from diffusers import ZImageImg2ImgPipeline
                     from PIL import Image
 
@@ -327,16 +354,14 @@ class LocalZImageWorker:
                     image = i2i(
                         prompt_embeds=[emb.cuda()], image=plate_img,
                         strength=float(getattr(r, "location_strength", 0.78)),
-                        num_inference_steps=r.steps if r.steps != 25 else STEPS, guidance_scale=GUIDANCE,
-                        generator=torch.Generator("cuda").manual_seed(r.seed),
+                        num_inference_steps=n_steps, guidance_scale=GUIDANCE, generator=gen,
                     ).images[0]
                     req_conditioned = True
                     req_source = f"{cond_source}+location_plate" if cond_source else "location_plate"
-                else:
+                elif image is None:
                     image = pipe(  # type: ignore[operator]
                         prompt_embeds=[emb.cuda()], height=height, width=width,
-                        num_inference_steps=r.steps if r.steps != 25 else STEPS, guidance_scale=GUIDANCE,
-                        generator=torch.Generator("cuda").manual_seed(r.seed),
+                        num_inference_steps=n_steps, guidance_scale=GUIDANCE, generator=gen,
                     ).images[0]
                 if greyscale:
                     from echotales.pipeline.render.palette import Palette, PaletteSpec, apply_palette
@@ -360,9 +385,29 @@ class LocalZImageWorker:
                 )
         return [resp for resp in ordered_responses if resp is not None]
 
+    def _ensure_controlnet(self) -> object | None:
+        if getattr(self, "_controlnet", None) is not None:
+            return self._controlnet
+        try:
+            import torch
+            from diffusers import ZImageControlNetModel
+            from huggingface_hub import hf_hub_download
+
+            cpath = os.environ.get("ECHOTALES_ZIMAGE_CONTROLNET") or hf_hub_download(
+                "alibaba-pai/Z-Image-Turbo-Fun-Controlnet-Union-2.1",
+                "Z-Image-Turbo-Fun-Controlnet-Union-2.1-lite-2602-8steps.safetensors",
+                local_files_only=True,
+            )
+            self._controlnet = ZImageControlNetModel.from_single_file(str(cpath), torch_dtype=torch.bfloat16).to("cuda")
+            return self._controlnet
+        except Exception as exc:
+            logger.debug("ControlNet not active/cached: %s", exc)
+            return None
+
     def close(self) -> None:
         """Free the GPU so another model can use the card."""
         self._pipe = None
+        self._controlnet = None
         gc.collect()
         try:
             import torch

@@ -160,7 +160,7 @@ def prepare_training_cache(
 
     root = zimage_root or model_dir()
     worker = LocalZImageWorker(root=root)
-    reqs = [ImageWorkerRequest(prompt=s.caption, output_path="", width=max_side, height=max_side, seed=1) for s in samples]
+    reqs = [ImageWorkerRequest(prompt=s.caption, width=max_side, height=max_side, seed=1) for s in samples]
     prompt_embeds, _ = worker._encode(reqs, [[("prompt", s.caption)] for s in samples])
     del worker
     gc.collect()
@@ -274,23 +274,23 @@ def train_zimage_lora(
 
     for step in range(total_steps):
         idx = step % len(latents_cpu)
-        lat = latents_cpu[idx].unsqueeze(0).to(device="cuda", dtype=torch.bfloat16)
-        emb = embeds_cpu[idx].unsqueeze(0).to(device="cuda", dtype=torch.bfloat16)
+        lat = latents_cpu[idx].to(device="cuda", dtype=torch.bfloat16)  # (C, H, W)
+        emb = embeds_cpu[idx].to(device="cuda", dtype=torch.bfloat16)   # (seq_len, dim)
         noise = torch.randn(lat.shape, generator=gen, device="cuda", dtype=torch.bfloat16)
-        # Rectified flow-matching timestep t in (0.05, 0.95) & noisy sample z_t = (1-t)*x0 + t*noise
-        t_val = torch.rand((1,), generator=gen, device="cuda", dtype=torch.float32) * 0.9 + 0.05
-        t_b = t_val.view(1, 1, 1, 1).to(torch.bfloat16)
-        noisy = (1.0 - t_b) * lat + t_b * noise
-        target_v = noise - lat
+        # Flow-matching convention in ZImagePipeline: sigma in (0.05, 0.95), model t = 1 - sigma, model predicts (lat - noise)
+        sigma = float(torch.rand((1,), generator=gen, device="cuda", dtype=torch.float32).item() * 0.9 + 0.05)
+        t_model = torch.tensor([1.0 - sigma], device="cuda", dtype=torch.float32)
+        noisy = (1.0 - sigma) * lat + sigma * noise
+        target_out = lat - noise
 
         opt.zero_grad(set_to_none=True)
         model_out = peft_model(
-            hidden_states=noisy,
-            timestep=t_val * 1000.0,
-            encoder_hidden_states=emb,
+            x=[noisy.unsqueeze(1)],
+            t=t_model,
+            cap_feats=[emb],
             return_dict=False,
-        )[0]
-        loss = torch.nn.functional.mse_loss(model_out.float(), target_v.float())
+        )[0][0].squeeze(1)
+        loss = torch.nn.functional.mse_loss(model_out.float(), target_out.float())
         loss.backward()
         torch.nn.utils.clip_grad_norm_(trainable, 1.0)
         opt.step()
@@ -398,7 +398,7 @@ def inpaint_second_character_head(
     mask = make_feathered_head_mask(w, h, bbox_b)
 
     worker = LocalZImageWorker(root=root)
-    embeds, _ = worker._encode([ImageWorkerRequest(prompt=prompt_b, output_path="", width=w, height=h, seed=seed)])
+    embeds, _ = worker._encode([ImageWorkerRequest(prompt=prompt_b, width=w, height=h, seed=seed)])
     prompt_emb = embeds[0].to("cuda", dtype=torch.bfloat16)
     del worker
     gc.collect()

@@ -21,6 +21,7 @@ _ARTIFACT_KIND = "minor_cast_sheet_v1"
 
 # Diverse neutral archetype variation bank (combined deterministically, overridden by scene prose/gender/age cues)
 _BUILDS = ("lean wiry build", "broad-shouldered sturdy build", "gaunt narrow frame", "compact muscular build", "tall angular frame")
+_FEMALE_BUILDS = ("slender poised build", "lithe agile frame", "graceful narrow build", "slim resilient posture")
 _HAIR_STYLES = (
     "short neatly combed dark hair parted at the temple",
     "medium-length tousled dark hair",
@@ -198,7 +199,7 @@ def allocate_minor_cast_slots(
                 display_name=disp,
                 gender=gender,
                 age_band=age_band,
-                build=_BUILDS[(h_seed + i) % len(_BUILDS)],
+                build=_FEMALE_BUILDS[(h_seed + i) % len(_FEMALE_BUILDS)] if gender == "female" else _BUILDS[(h_seed + i) % len(_BUILDS)],
                 hair=hair,
                 facial_hair=fhair,
                 mark=_MARKS[(h_seed + i * 3) % len(_MARKS)],

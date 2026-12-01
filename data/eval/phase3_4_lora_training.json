@@ -1,0 +1,12 @@
+{
+  "fy_past": {
+    "output_lora": "data/novels/RI/loras/476821534c_body1.safetensors",
+    "self_id": "reverend-insanity:self:476821534c",
+    "persona_id": "body1",
+    "steps": 250,
+    "sec_per_step": 2.793,
+    "peak_vram_mb": 4821.0,
+    "loss_first10": 0.5747,
+    "loss_last10": 0.3956
+  }
+}

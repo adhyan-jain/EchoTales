@@ -1,0 +1,18 @@
+{
+  "story_fact_coverage_pct": 100.0,
+  "story_facts_total": 15,
+  "story_facts_conveyed": 15,
+  "missing_setup_facts": 0,
+  "unanchored_additions": 0,
+  "narration_caption_share": 0.1886,
+  "ots_with_lt2_cast": 0,
+  "ledger_contradictions": 0,
+  "distinct_crowd_looks": 0,
+  "speaking_crowd_slots": 0,
+  "expression_max_streak": 2,
+  "panels_rerendered": 83,
+  "panels_reused_from_cache": 0,
+  "pdf_mb": 13.53,
+  "voids_ge_300px": 0,
+  "slices": 73
+}

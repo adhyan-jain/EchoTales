@@ -33,6 +33,7 @@ relicensed (decision D7 in `docs/design/decisions.md`).
 | ccip-onnx (`deepghs/ccip`) | anime/manhwa character identity embedding (`face-eval`) | OpenRAIL | **stated here** (`engines/registry.py`; HF card `openrail`) |
 | anime-face-detection-onnx (`deepghs/anime_face_detection`) | ONNX anime/manhwa face bounding box detector (`face-eval`) | MIT | **stated here** (`engines/registry.py`; HF card `mit`) |
 | zimage-turbo-training-adapter (`ostris/zimage_turbo_training_adapter`) | character & series-style LoRA training adapter (`lora-train`) | Apache-2.0 | **stated here** (`engines/registry.py`; HF card `apache-2.0`) |
+| zimage-controlnet-union-lite (`alibaba-pai/Z-Image-Turbo-Fun-Controlnet-Union-2.1`) | pose/depth ControlNet conditioning (`controlnet`, 1.92 GB lite) | Apache-2.0 | **stated here** (`engines/registry.py`; HF card `apache-2.0`) |
 | GLiNER (`urchade/gliner_medium-v2.1`, `urchade/gliner_large-v2.1`, `urchade/gliner_multi-v2.1`) | candidate zero-shot NER for romanized names (`ner` engines; not wired into a stage) | Apache-2.0 | **stated here** (`engines/registry.py`); verify against each model card before a release |
 | RunPod served models `llama70b`, `qwen72b`, `olmo32b` | vLLM aliases in `.env.example`; **not authorised** (above the owner's 9B ceiling, D70), used only in the CHIMERA study | Llama community licence, Qwen licence, OLMo 2 licence | **verify**, not needed while unauthorised |
 | NuNER Zero (numind/NuNER_Zero) | candidate zero-shot NER | MIT per the model card | **verify** (not re-read here) |

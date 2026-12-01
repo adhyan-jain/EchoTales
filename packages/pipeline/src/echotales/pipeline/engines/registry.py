@@ -218,6 +218,8 @@ ENGINES: tuple[EngineSpec, ...] = (
                note="deepghs/anime_face_detection ONNX weights via onnxruntime (avoids AGPL ultralytics)"),
     EngineSpec("zimage-turbo-training-adapter", "image", "local-low", "Apache-2.0 (ostris/zimage_turbo_training_adapter)", True, "lora-train", role="model", where="gpu",
                note="ostris/zimage_turbo_training_adapter LoRA training adapter for Tongyi-MAI/Z-Image-Turbo"),
+    EngineSpec("zimage-controlnet-union-lite", "image", "local-low", "Apache-2.0 (alibaba-pai/Z-Image-Turbo-Fun-Controlnet-Union-2.1)", True, "controlnet", role="model", where="gpu",
+               note="Z-Image-Turbo-Fun-Controlnet-Union-2.1-lite-2602-8steps (1.92 GB Apache-2.0) for pose/depth ControlNet on 8 GB VRAM"),
 )
 
 
