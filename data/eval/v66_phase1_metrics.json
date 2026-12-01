@@ -1,0 +1,27 @@
+{
+  "version": "v66_phase1",
+  "total_panels": 50,
+  "slices_count": 38,
+  "empty_cast_char_panels": 0,
+  "over_filled_vs_present_cast": 0,
+  "voids_ge_300px": 0,
+  "mid_panel_cuts": 1,
+  "mid_panel_cuts_detail": [
+    [
+      "slice_017.png",
+      "slice_018.png",
+      54.7,
+      10.7
+    ]
+  ],
+  "bubbles_over_25w": 0,
+  "panels_with_ref_plumbed": 35,
+  "panels_conditioned": 0,
+  "pdf_outputs": [
+    [
+      "ch1.pdf",
+      7.92
+    ]
+  ],
+  "overflow_notes": 0
+}

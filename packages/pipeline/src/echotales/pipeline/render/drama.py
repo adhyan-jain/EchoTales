@@ -92,7 +92,7 @@ _LIGHT_PEAK = ("Hard chiaroscuro: a single strong rim light, hard-edged black sh
                "deep inky blacks and high contrast.")
 _LIGHT_PEAK_BY_LAYER = {
     Layer.MEMORY: "A glowing backlit halo, soft bloom and long hard shadows, high contrast.",
-    Layer.IMAGINED: "Natural soft misty portrait lighting against pale mountain ink-wash mist, clean balanced tone.",
+    Layer.IMAGINED: "Cool directional rim lighting against a dark atmospheric charcoal-slate ink mist, balanced deep shadows.",
     Layer.LORE: "High-contrast ink silhouette lighting, deep black shapes against a pale ground.",
 }
 
@@ -116,7 +116,8 @@ _GLOW = {
 }
 _VOID = {
     layer: (
-        "a clean pale misty ink-wash mountain haze with subtle soft atmosphere, no rooms and no distracting crowds"
+        f"a dark atmospheric charcoal-slate void lit only by a soft {_GLOW[Layer.IMAGINED]} glow, no white background, "
+        "no landscape, no sky, no mountains and no horizon, no rooms and no distracting crowds"
         if layer is Layer.IMAGINED
         else f"a pure empty black void lit only by a soft {glow} glow, with no landscape, no sky, no mountains and no horizon"
     )
@@ -137,6 +138,11 @@ _EMOTION_VISUALS: tuple[tuple[tuple[str, ...], str, str], ...] = (
         "crimson-lit haze and stark black chiaroscuro shadows behind the figure",
     ),
     (
+        ("laugh", "manic", "mock", "defiance", "defiant"),
+        "head thrown back in a wild fearless mocking laugh, bared teeth, gleaming fierce eyes, defiant posture",
+        "dramatic rim light cutting the figure out against dark turbulent shadow",
+    ),
+    (
         ("sorrow", "despair", "grief", "anguish", "melancholy"),
         "bowed head, half-shadowed downcast eyes, glistening tear streaks, slumped heavy shoulders",
         "a cool muted violet-blue wash with drifting particles and fading background detail",
@@ -152,7 +158,7 @@ _EMOTION_VISUALS: tuple[tuple[tuple[str, ...], str, str], ...] = (
         "overcast desaturated atmospheric haze with deep dramatic shadows",
     ),
     (
-        ("cold", "calm", "indifferent", "stoic", "reflective", "contempt", "mock"),
+        ("cold", "calm", "indifferent", "stoic", "reflective", "contempt"),
         "half-lidded unblinking cold eyes, composed unsmiling expression, still upright posture",
         "cool desaturated ambient lighting with crisp rim light separating the silhouette",
     ),
@@ -227,6 +233,14 @@ def drama_spec(panel: Panel, *, text: str = "", brief: PanelBrief | None = None)
     if free and panel.shot is Shot.EXTREME_CLOSE:
         # "cropped tight on the eyes and brow" invited a brow, a forehead and then a head with figures above it (p12).
         shot = "An extreme macro close-up of one single pair of eyes, filling the whole frame edge to edge."
+    if not free:
+        axis = (getattr(panel, "camera_axis", "") or "").strip().lower()
+        pitch = (getattr(panel, "camera_pitch", "") or "").strip().lower()
+        axis_map = {"three_quarter": "three-quarter view", "profile": "side profile view", "front": "front-on view", "back": "view from behind"}
+        if axis in axis_map:
+            shot = f"{shot.rstrip('. ')}, {axis_map[axis]}."
+        if pitch in ("low", "high", "overhead") and pitch not in shot.lower():
+            shot = f"{shot.rstrip('. ')}, {pitch}-angle camera."
     if free:
         # The people-bearing light says "across half the face and body": on a blast it drew a man (p05).
         light = ("Hard chiaroscuro: one strong light source, hard-edged black shadows, deep inky blacks and high contrast."
@@ -243,9 +257,8 @@ def drama_spec(panel: Panel, *, text: str = "", brief: PanelBrief | None = None)
         else:
             bits.append("The frame holds no people, no bodies, no faces and no silhouettes: it is made only of the light, the matter "
                         "and the place itself.")
-    if peak and not isolated:
-        bits.append("Ink-wash brush texture at the edges and fine blood-like ink splatter." if panel.layer in _TEXTURE_LAYERS
-                    else "Rough ink-brush texture at the edges of the frame.")
+    # Keep a single unified studio rendering style across peak and calm beats (no conflicting ink-wash brush overrides);
+    # peaks stand out via lighting contrast, camera angle, affect, and post drama FX.
     if motion and not free:
         bits.append("Wind whips the hair and the cloth sideways in long streaming lines.")
     elif motion:
@@ -292,13 +305,15 @@ def drama_spec(panel: Panel, *, text: str = "", brief: PanelBrief | None = None)
     _use_neon_accent = panel.layer is not Layer.PRESENT or panel.purpose is Purpose.COLD_OPEN or _dramatic_fx_cue
     if isolated:
         if panel.layer is Layer.IMAGINED:
-            bits.append("A natural clean manhwa portrait palette with soft misty atmosphere and no strong colour cast.")
+            bits.append("A dark atmospheric desaturated charcoal-slate palette with cool rim lighting.")
         else:
             bits.append(f"A dark palette with one intensely saturated {_ACCENT[panel.layer]} glow around the subject.")
     elif peak and _use_neon_accent:
         bits.append(f"A dark desaturated palette with one intensely saturated {_ACCENT[panel.layer]} accent light raking across the scene.{iris}")
     elif peak:
         bits.append(f"Deep atmospheric shadow with subtle warm lantern rim lighting.{iris}")
+    elif (panel.emotion or "").strip().lower() not in ("", "calm", "cold", "stoic", "indifferent", "reverence", "relief"):
+        bits.append(f"Richly shaded moody lighting matching the panel's emotion.{iris}")
     else:
         bits.append(f"A muted colour palette and a calm, composed frame.{iris}")
     return DramaSpec(peak, motion, free, isolated, shot, light, tuple(bits))
@@ -404,11 +419,12 @@ def compile_drama(brief: PanelBrief, panel: Panel, *, text: str = "") -> Compile
     for i, sec in enumerate(sections):
         if sec.label in by_name:
             sections[i] = PromptSection(sec.label, drama_identity_sentence(by_name[sec.label]))
-    if spec.people_free and sections and sections[0].label == "style":
-        # Round 2 render: with "no people" in the drama block, p05 (detonation) still drew a man in black. The genre lead's
-        # "realistic adult proportions and mature faces ... hanfu robes" is the people clause (`style_lead(people=...)`), and it is
-        # section 0, read first and fixedly; a panel with nobody in it gets the lead without it, as an insert already does.
-        sections[0] = PromptSection("style", style_lead(b.novel_id, people=False, look="bw" if b.mode is OutputMode.MANGA else "colour"))
+    if sections and sections[0].label == "style":
+        look = "bw" if b.mode is OutputMode.MANGA else "colour"
+        if spec.people_free:
+            sections[0] = PromptSection("style", style_lead(b.novel_id, people=False, look=look))
+        elif any(body_is_young(c.age_band, c.age_years) for c in b.characters):
+            sections[0] = PromptSection("style", style_lead(b.novel_id, people=True, look=look, young=True))
     at = next((i for i, s in enumerate(sections) if s.label == "grade"), None)
     at = (at if at is not None else next((i for i, s in enumerate(sections) if s.label == "framing"), 0)) + 1
     sections.insert(at, drama)

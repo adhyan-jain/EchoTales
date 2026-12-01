@@ -79,12 +79,13 @@ class Report:
     prompt_tokens: int = 0
     completion_tokens: int = 0
     scenes_from_stage: bool = False  # the segment stage's cuts were used instead of the director's own scene pass
+    phase2: dict = field(default_factory=dict)
 
     def note(self, rule: str, action: str, detail: str = "") -> None:
         self.log.append({"rule": rule, "action": action, "detail": detail})
 
     def as_dict(self) -> dict:
-        return {
+        out = {
             "before": dict(self.before),
             "after": dict(self.after),
             "conversion": dict(self.conversion),
@@ -97,6 +98,9 @@ class Report:
             "scenes_from_stage": self.scenes_from_stage,
             "log": self.log,
         }
+        if self.phase2:
+            out["phase2"] = self.phase2
+        return out
 
 
 def _ids(members: list[CastMember]) -> set[str]:
@@ -241,7 +245,7 @@ def repair(
         for m in p.cast:
             if m.name.strip().isdigit() or len(m.name.strip()) < 2:
                 report.note("name_not_in_cast", "removed numeric/short anon cast", f"{m.name} in {p.purpose.value}")
-                p.visual = re.sub(rf"\b{re.escape(m.name.strip())}\b", "a clan elder", p.visual)
+                p.visual = re.sub(rf"\b{re.escape(m.name.strip())}\b", "a bystander", p.visual)
                 continue
             if _is_crowd(m) or m.entity_id in present:
                 keep.append(m)
@@ -250,11 +254,11 @@ def repair(
                     keep.append(m)
                 else:
                     report.note("referenced_in_room", "removed from cast", f"{m.name} in {p.purpose.value} {p.source_blocks}")
-                    replacement = "a hostile cultivator" if p.purpose in (Purpose.DIALOGUE, Purpose.CROWD_INDIVIDUAL) else "a shadowy figure"
+                    replacement = "an unidentified speaker" if p.purpose in (Purpose.DIALOGUE, Purpose.CROWD_INDIVIDUAL) else "a shadowy figure"
                     p.visual = re.sub(re.escape(m.name), replacement, p.visual, flags=re.I)
             else:
                 report.note("name_not_in_cast", "removed from cast", f"{m.name} in {p.purpose.value} {p.source_blocks}")
-                replacement = "a hostile cultivator" if p.purpose in (Purpose.DIALOGUE, Purpose.CROWD_INDIVIDUAL) else "a shadowy figure"
+                replacement = "an unidentified speaker" if p.purpose in (Purpose.DIALOGUE, Purpose.CROWD_INDIVIDUAL) else "a shadowy figure"
                 p.visual = re.sub(re.escape(m.name), replacement, p.visual, flags=re.I)
         p.cast = keep
         if p.purpose is Purpose.REFERENCED_INSET and p.layer is not Layer.IMAGINED:
@@ -263,7 +267,7 @@ def repair(
         for eid in refd - present:
             nm = roster_names.get(eid) or next((m.name for m in seg.referenced_cast if m.entity_id == eid), "")
             if nm and p.purpose is not Purpose.REFERENCED_INSET and re.search(re.escape(nm), p.visual, re.I):
-                replacement = "a hostile cultivator" if p.purpose in (Purpose.DIALOGUE, Purpose.CROWD_INDIVIDUAL) else "a shadowy figure"
+                replacement = "an unidentified speaker" if p.purpose in (Purpose.DIALOGUE, Purpose.CROWD_INDIVIDUAL) else "a shadowy figure"
                 p.visual = re.sub(re.escape(nm), replacement, p.visual, flags=re.I)
                 report.note("visual_names_absent", "name replaced in picture text", nm)
         if p.invented and not p.invented_reason:
@@ -342,16 +346,10 @@ def repair(
                 seg.present_cast[0] if seg.present_cast else None
             )
             if fallback is None:
-                if seg.layer is Layer.PAST or seg.block_from == 0:
-                    fallback = CastMember(
-                        entity_id="crowd:righteous-cultivator", name="Righteous Cultivators", invented=True,
-                        look="hostile righteous faction cultivators, weapons drawn, grim expressions",
-                    )
-                else:
-                    fallback = CastMember(
-                        entity_id="crowd:clan-elder", name="Clan Elder", invented=True,
-                        look="elderly Chinese clan elder, grey hair, long beard, weathered face, dark clan robes",
-                    )
+                fallback = CastMember(
+                    entity_id="crowd:bystander", name="Crowd Speaker", invented=True,
+                    look="period-attired bystander, expressive posture",
+                )
             p.cast = [fallback]
             if not p.visual.strip() or p.visual.strip() == seg.place:
                 p.visual = f"{fallback.name} speaks earnestly inside {seg.place or 'the scene'}"
@@ -992,16 +990,10 @@ def repair_v2(
                 seg.present_cast[0] if seg.present_cast else None
             )
             if fallback is None:
-                if seg.layer is Layer.PAST or seg.block_from == 0:
-                    fallback = CastMember(
-                        entity_id="crowd:righteous-cultivator", name="Righteous Cultivators", invented=True,
-                        look="hostile righteous faction cultivators, weapons drawn, grim expressions",
-                    )
-                else:
-                    fallback = CastMember(
-                        entity_id="crowd:clan-elder", name="Clan Elder", invented=True,
-                        look="elderly Chinese clan elder, grey hair, long beard, weathered face, dark clan robes",
-                    )
+                fallback = CastMember(
+                    entity_id="crowd:bystander", name="Crowd Speaker", invented=True,
+                    look="period-attired bystander, expressive posture",
+                )
             p.cast = [fallback]
             if not p.visual.strip() or p.visual.strip() == seg.place:
                 p.visual = f"{fallback.name} speaks earnestly inside {seg.place or 'the scene'}"

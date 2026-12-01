@@ -147,7 +147,7 @@ def test_gender_explicit_in_every_character_clause():
 def test_imagined_panel_has_no_place_and_no_bystanders():
     comp = _drama("p10_bainingbing")
     text = comp.positive
-    assert "isolated figure floating in a pure empty black void lit only by a soft cold pale-blue glow" in text
+    assert "isolated figure floating in a dark atmospheric charcoal-slate void" in text
     assert "no landscape, no sky, no mountains and no horizon" in text and "no other people" in text
     assert not any(s.label in ("setting", "others") for s in comp.sections)
     for banned in ("hall", "temple", "elders", "kneel"):

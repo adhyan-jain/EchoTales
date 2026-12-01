@@ -404,7 +404,7 @@ _PROJECT_GENRE: dict[str, str] = {}
 
 def genre_of(novel_id: str) -> str:
     # `""` is the many `novel_id: str = ""` defaults (a prompt built with no novel in hand), which always got RI's
-    # xianxia vocabulary; they keep it. A real project id the tables do not list is what drew new books as xianxia.
+    # xianxia vocabulary; they keep it. A real project id the tables do not list gets "generic" unless registered via `use_store_genre`.
     if not novel_id:
         return "xianxia"
     return _PROJECT_GENRE.get(novel_id) or "generic"
@@ -445,17 +445,21 @@ STYLE_LEADS: dict[str, str] = {k: f"{_LOOK} {v}" for k, v in _FLAVOUR.items()}
 BW_LEAD = "Black and white manga panel: clean ink line art, screentone shading, solid blacks, no colour."
 
 
-def style_lead(novel_id: str, *, people: bool = True, look: str = "colour") -> str:
+def style_lead(novel_id: str, *, people: bool = True, look: str = "colour", young: bool = False) -> str:
     """The fixed look plus the genre flavour (`look="bw"`: the black-and-white manga lead instead). `people=False` is for a
-    still-life insert: "mature faces with natural eyes" and "gaslamp-era clothes" in the lead drew one or two men beside the
-    lamp and the pipe (LotM round 5, 2 of 4 inserts)."""
+    still-life insert; `young=True` replaces adult proportions with teen/youth proportions."""
     if look == "bw":
         return BW_LEAD
     lead = STYLE_LEADS.get(genre_of(novel_id), STYLE_LEADS["generic"])
-    if people:
-        return lead
-    lead = lead.replace("realistic adult proportions and mature faces with natural eyes, ", "")
-    return lead.replace("hanfu robes, ", "").replace("-era clothes and streets", "-era streets")
+    if not people:
+        lead = lead.replace("realistic adult proportions and mature faces with natural eyes, ", "")
+        return lead.replace("hanfu robes, ", "").replace("-era clothes and streets", "-era streets")
+    if young:
+        lead = lead.replace(
+            "realistic adult proportions and mature faces with natural eyes, ",
+            "youthful teen proportions and expressive natural eyes, ",
+        )
+    return lead
 
 
 #: A genre needs this many lexicon hits per 10,000 words, and a lead over the runner-up, before it is proposed;

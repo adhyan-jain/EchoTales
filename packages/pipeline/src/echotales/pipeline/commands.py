@@ -1443,28 +1443,41 @@ def _pages_from_storyboard(args: argparse.Namespace) -> int:
             from echotales.pipeline.render.compiled_route import set_worker
             from echotales.pipeline.render.compiler import CharacterBrief
 
+            ref_paths: dict[str, Path] = {}
+            lora_paths: dict[str, Path] = {}
             if args.looks:
                 looks = {k: CharacterBrief(**v) for k, v in json.loads(Path(args.looks).read_text()).items()}
             else:
                 looks = _storyboard_looks_from_store(args, sb)
+                _nid = getattr(args, "novel", None) or sb.novel_id
                 if args.draw == "zimage":
                     from echotales.core.store import Store as _Store
                     from echotales.pipeline import paths as _paths
                     from echotales.pipeline.assets.character_ref import ensure_storyboard_character_refs
 
-                    _nid = getattr(args, "novel", None) or sb.novel_id
                     _db = getattr(args, "db", None)
                     _db_file = Path(_db) if _db else (_paths.db_path(_nid) if _nid else None)
                     if _nid and _db_file and _db_file.exists():
                         _st = _Store(_db_file)
                         try:
-                            ensure_storyboard_character_refs(_st, _nid, sb, looks=looks, generate_images=True, extract_vision_dna=True)
+                            ref_paths = ensure_storyboard_character_refs(
+                                _st, _nid, sb, looks=looks, generate_images=True, extract_vision_dna=True
+                            )
                         finally:
                             _st.close()
                         looks = _storyboard_looks_from_store(args, sb)
+                if _nid:
+                    from echotales.pipeline import paths as _paths
+
+                    lora_dir = _paths.asset_dir(_nid, "loras")
+                    if lora_dir.is_dir():
+                        for lf in lora_dir.glob("*.safetensors"):
+                            lora_paths[lf.stem] = lf
+                        if (style_lf := lora_dir / "series_style.safetensors").exists():
+                            lora_paths["__style__"] = style_lf
             if args.draw == "stub":
                 set_worker("z-image-turbo", StubZImageWorker())
-            images = {**images, **draw_storyboard(sb, out / "art", looks).images}
+            images = {**images, **draw_storyboard(sb, out / "art", looks, ref_paths=ref_paths, lora_paths=lora_paths).images}
         slices = render_storyboard_webtoon(sb, images, out, style, drama_fx=not getattr(args, "no_drama_fx", False))
         files = [*slices, out / "contact.png"]
         exports = [e for e in parse_exports(args.export) if e != "png"]
@@ -1511,24 +1524,20 @@ def _storyboard_looks_from_store(args: argparse.Namespace, sb: Any) -> dict[str,
             ),
             default=None,
         )
-        seg_beat_cache: dict[str, str] = {}
-        for s in sb.segments:
-            seg_txt = " ".join(ch_blocks.get(b, "") for b in range(s.block_from, s.block_to + 1))
-            if "deep green robes" in seg_txt.lower() or "torn to shreds" in seg_txt.lower():
-                seg_beat_cache[s.segment_id] = "deep green robes torn to shreds, long disheveled black hair, bloodied bruised face"
-            else:
-                seg_beat_cache[s.segment_id] = ""
+        max_ch_block = max(ch_blocks, default=0)
         for p in sb.panels:
             seg = seg_by_id.get(p.segment_id)
             block = p.source_blocks[0] if p.source_blocks else (seg.block_from if seg else 0)
             is_past = (getattr(p.layer, "value", p.layer) == "past") or (seg and getattr(seg.layer, "value", seg.layer) == "past")
             has_reveal_jump = bool(reveal_b is not None and not is_past and block >= reveal_b)
             pos = (
-                2.0
-                if has_reveal_jump
-                else (float(sb.chapter) if is_past else (float(sb.chapter) + block / 10000.0))
+                float(sb.chapter) + (block / max(max_ch_block + 1, 1))
+                if not is_past
+                else float(sb.chapter)
             )
-            beat_hint = "" if has_reveal_jump else seg_beat_cache.get(p.segment_id, "")
+            if has_reveal_jump and reveal_b is not None:
+                pos = max(pos, float(sb.chapter) + (reveal_b / max(max_ch_block + 1, 1)))
+            from echotales.pipeline.persona.split import bodies_of as _bodies_of
             for m in p.cast:
                 base_key = m.look_id or m.entity_id
                 panel_key = f"{base_key}@{p.panel_id}"
@@ -1539,8 +1548,13 @@ def _storyboard_looks_from_store(args: argparse.Namespace, sb: Any) -> dict[str,
                 if ent is None:
                     continue
                 eff_pos = 9999.0 if getattr(p.purpose, "value", p.purpose) == "referenced_inset" else pos
+                if has_reveal_jump or str(p.segment_id).endswith("_post"):
+                    # Ensure post-reveal panels always cross any intra-chapter body split (`from_lb`) cleanly.
+                    for _pid, _iv in _bodies_of(store, m.entity_id):
+                        if float(sb.chapter) < _iv.from_lb < float(sb.chapter) + 1.0:
+                            eff_pos = max(eff_pos, _iv.from_lb + 1e-4)
                 try:
-                    brief = character_brief(store, novel_id, m.entity_id, eff_pos, beat_text=beat_hint)
+                    brief = character_brief(store, novel_id, m.entity_id, eff_pos)
                     if is_past and (seg is None or seg.block_from == 0) and brief.age_years:
                         from dataclasses import replace as _dc_r
 

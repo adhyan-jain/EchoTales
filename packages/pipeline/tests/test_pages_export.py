@@ -23,11 +23,13 @@ def test_png_pages_are_numbered(tmp_path: Path) -> None:
 
 
 def test_pdf_has_one_page_per_image(tmp_path: Path) -> None:
+    import re
+
     out = export_pages(_pages(3), tmp_path, "ch1", ["pdf"], title="T", series="S", number="1", manga=False)
     pdf = next(p for p in out if p.suffix == ".pdf")
     data = pdf.read_bytes()
     assert data.startswith(b"%PDF") and b"/Count 3" in data
-    assert data.count(b"/Type /Page\n") == 3
+    assert len(re.findall(rb"/Type\s*/Page\b(?!s)", data)) == 3
 
 
 def test_cbz_holds_numbered_pages_and_comicinfo(tmp_path: Path) -> None:

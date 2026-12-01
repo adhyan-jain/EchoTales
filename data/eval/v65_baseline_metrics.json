@@ -1,0 +1,111 @@
+{
+  "version": "v65_full-ch1",
+  "total_panels": 50,
+  "slices_count": 39,
+  "empty_cast_count": 10,
+  "empty_cast_panels": [
+    "reverend-insanity:1:p000",
+    "reverend-insanity:1:p011",
+    "reverend-insanity:1:p019",
+    "reverend-insanity:1:p024",
+    "reverend-insanity:1:p025",
+    "reverend-insanity:1:p026",
+    "reverend-insanity:1:p027",
+    "reverend-insanity:1:p046",
+    "reverend-insanity:1:p047",
+    "reverend-insanity:1:p063"
+  ],
+  "over_filled_vs_present_cast_count": 3,
+  "over_filled_vs_present_cast": [
+    {
+      "panel_id": "reverend-insanity:1:p064",
+      "entity_id": "reverend-insanity:self:476821534c",
+      "name": "Fang Yuan",
+      "segment_id": "reverend-insanity:1:seg1"
+    },
+    {
+      "panel_id": "reverend-insanity:1:p065",
+      "entity_id": "reverend-insanity:self:476821534c",
+      "name": "Fang Yuan",
+      "segment_id": "reverend-insanity:1:seg1"
+    },
+    {
+      "panel_id": "reverend-insanity:1:p067",
+      "entity_id": "reverend-insanity:self:476821534c",
+      "name": "Fang Yuan",
+      "segment_id": "reverend-insanity:1:seg1"
+    }
+  ],
+  "voids_ge_300px_count": 2,
+  "voids_ge_300px": [
+    {
+      "slice": "slice_001.png",
+      "y0": 0,
+      "y1": 433,
+      "height_px": 433
+    },
+    {
+      "slice": "slice_039.png",
+      "y0": 814,
+      "y1": 1134,
+      "height_px": 320
+    }
+  ],
+  "mid_panel_cuts_count": 1,
+  "mid_panel_cuts": [
+    {
+      "left": "slice_018.png",
+      "right": "slice_019.png",
+      "bot_std": 41.2,
+      "top_std": 10.7
+    }
+  ],
+  "bubbles_over_25w_count": 6,
+  "bubbles_over_25w": [
+    {
+      "panel_id": "reverend-insanity:1:p003",
+      "kind": "speech",
+      "words": 40
+    },
+    {
+      "panel_id": "reverend-insanity:1:p004",
+      "kind": "speech",
+      "words": 29
+    },
+    {
+      "panel_id": "reverend-insanity:1:p005",
+      "kind": "speech",
+      "words": 38
+    },
+    {
+      "panel_id": "reverend-insanity:1:p028",
+      "kind": "speech",
+      "words": 26
+    },
+    {
+      "panel_id": "reverend-insanity:1:p039",
+      "kind": "speech",
+      "words": 30
+    },
+    {
+      "panel_id": "reverend-insanity:1:p051",
+      "kind": "speech",
+      "words": 42
+    }
+  ],
+  "max_consecutive_shot_run": 4,
+  "shot_streaks_gt2": [
+    {
+      "shot": "medium",
+      "length": 4,
+      "start_idx": 23,
+      "end_idx": 26
+    },
+    {
+      "shot": "medium",
+      "length": 3,
+      "start_idx": 43,
+      "end_idx": 45
+    }
+  ]
+}

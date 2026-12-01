@@ -72,16 +72,41 @@ def generate_compiled_batch(
     skipped, so the chapter finishes with the panels that worked rather than none."""
     if not requests:
         return []
+    from pathlib import Path
     from echotales.pipeline.workers_contract import ImageWorkerRequest
 
     def _one(r: Any) -> ImageWorkerRequest:
+        refs_b64: list[str] = []
+        for p in getattr(r, "reference_images", ()) or ():
+            pp = Path(p)
+            if pp.exists():
+                refs_b64.append(base64.b64encode(pp.read_bytes()).decode("ascii"))
+        loras = [
+            (str(alias), str(path), float(weight))
+            for alias, path, weight in (getattr(r, "lora_adapters", ()) or ())
+            if Path(path).exists()
+        ]
+        loc_b64 = None
+        if (lp := getattr(r, "location_plate", None)) and Path(lp).exists():
+            loc_b64 = base64.b64encode(Path(lp).read_bytes()).decode("ascii")
+        ctrl_b64 = None
+        if (cp := getattr(r, "control_image", None)) and Path(cp).exists():
+            ctrl_b64 = base64.b64encode(Path(cp).read_bytes()).decode("ascii")
         return ImageWorkerRequest(
-            prompt=r.prompt, negative_prompt=r.negative_prompt, width=r.width, height=r.height, seed=r.seed,
+            prompt=r.prompt, negative_prompt=r.negative_prompt, width=r.width, height=r.height,
+            reference_images_b64=refs_b64, lora_adapters=loras,
+            location_plate_b64=loc_b64, location_strength=float(getattr(r, "location_strength", 0.78)),
+            control_image_b64=ctrl_b64, control_scale=float(getattr(r, "control_scale", 0.65)),
+            seed=r.seed,
         )
 
     def _write(r: Any, resp: Any) -> None:
         r.out_path.parent.mkdir(parents=True, exist_ok=True)
         r.out_path.write_bytes(base64.b64decode(resp.image_b64))
+        if hasattr(r, "last_conditioned"):
+            r.last_conditioned = bool(getattr(resp, "conditioned", False))
+        if hasattr(r, "last_conditioning_source"):
+            r.last_conditioning_source = str(getattr(resp, "conditioning_source", "") or "")
 
     worker = worker_for(model_key)
     try:

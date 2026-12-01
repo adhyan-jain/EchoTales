@@ -91,11 +91,10 @@ def grade_past(img: Image.Image) -> Image.Image:
 
 
 def grade_imagined(img: Image.Image) -> Image.Image:
-    a = _desat(_arr(img), 0.25)
-    a = a * 0.78 + np.array([190, 215, 255], dtype=np.float32) * 0.22
-    a = _bloom(a, 0.25)
-    v = _vignette(a.shape[0], a.shape[1], 0.55)
-    return _img(a * (1 - v) + np.array([200, 225, 255], dtype=np.float32) * v)
+    a = _desat(_arr(img), 0.22)
+    a = a * 0.90 + np.array([26, 30, 40], dtype=np.float32) * 0.10
+    v = _vignette(a.shape[0], a.shape[1], 0.48)
+    return _img(a * (1 - v) + np.array([18, 22, 30], dtype=np.float32) * v)
 
 
 def grade_lore(img: Image.Image) -> Image.Image:
@@ -222,7 +221,10 @@ def render_storyboard_strip(
     style = style or DEFAULT_STYLE
     s, width = style.s, style.width
     faces = faces or {}
-    panels = storyboard.panels
+    panels = [
+        p for p in storyboard.panels
+        if not (p.shape == Shape.TEXT_ONLY and not p.letters)
+    ]
     if not panels:
         raise ValueError("storyboard has no panels")
 
@@ -245,7 +247,7 @@ def render_storyboard_strip(
         ms = [gl.measure(i, lt, style, layer, panel_w=meas_w, panel_h=h, big_sfx=big_sfx) for i, lt in enumerate(p.letters)]
         text_h = sum(m.size[1] + s(34) for m in ms if m.kind != LetterKind.SFX)
         if p.shape == Shape.TEXT_ONLY:
-            h = max(h, text_h + 2 * s(110))
+            h = max(h, text_h + 2 * s(64))
         elif text_h:
             h = max(h, min(int(text_h / 0.55 + s(80)), int(h * 1.9)))
             # Re-measure against the final height so the font floor, not the old height, limits the fit.
@@ -275,7 +277,7 @@ def render_storyboard_strip(
             gap_rec = (gap_y0, rect[1]) if g else None
         geoms.append({"panel": p, "rect": rect, "m": ms, "layer": layer, "prev": prev, "gap": gap_rec, "meas_w": meas_w, "g": g})
         prev = p
-    total_h = cursor + s(320)
+    total_h = cursor + s(48)
 
     # ---- 2. gutter background
     bg = np.zeros((total_h, width, 3), dtype=np.float32)
@@ -426,11 +428,17 @@ def render_storyboard_strip(
                 placed.append(gl.Placed(p.panel_id, m.idx, "sfx", bx, ext, None, m.letter.text, m.font_px))
                 continue
             on_dark = _lum(mid_bg) < 110
-            ext = gl.draw_letter(strip, m, bx, tip, style=style, layer=layer, on_dark=on_dark)
+            ext = gl.draw_letter(strip, m, bx, tip, style=style, layer=layer, on_dark=on_dark, emotion=getattr(p, "emotion", "") or "")
             placed.append(gl.Placed(p.panel_id, m.idx, m.kind.value, bx, ext, tip, " ".join(m.lines), m.font_px))
 
+    panel_rects = [
+        (gm["rect"][1], gm["rect"][3])
+        for gm in geoms
+        if gm["panel"].shape not in (Shape.BLEED, Shape.INSET)
+        and (gm["rect"][3] - gm["rect"][1]) <= int(style.slice_max * 1.65)
+    ]
     result = StripResult(strip, placed_panels, placed, overflow, gutters)
-    result.cuts = choose_cuts(strip.height, placed, gutters, style)
+    result.cuts = choose_cuts(strip.height, placed, gutters, style, panel_rects=panel_rects)
     return result
 
 
@@ -474,14 +482,26 @@ def _paste_shaped(strip: Image.Image, pic: Image.Image, gm: dict, style: StyleTa
 # --------------------------------------------------------------------------- slicing
 
 
-def choose_cuts(height: int, placed: list[gl.Placed], gutters: list[tuple[int, int]], style: StyleTable) -> list[int]:
-    """Cut positions (y) giving slices of about `slice_target`, never through a balloon, SFX or card; a cut
-    inside a gutter is preferred to one across art. A slice may exceed `slice_max` only when a balloon or an
-    unbroken run of lettering leaves no legal row inside it (reported by the caller via slice heights)."""
+def choose_cuts(
+    height: int,
+    placed: list[gl.Placed],
+    gutters: list[tuple[int, int]],
+    style: StyleTable,
+    *,
+    panel_rects: list[tuple[int, int]] | None = None,
+) -> list[int]:
+    """Cut positions (y) giving slices of about `slice_target`, never through a balloon, SFX, card, or non-bleed panel
+    interior; a cut inside a gutter is preferred to one across art."""
     clear = style.s(14)
     forbidden = np.zeros(height + 1, dtype=bool)
     for pl in placed:
         forbidden[max(pl.extent[1] - clear, 0):min(pl.extent[3] + clear, height) + 1] = True
+    for y0, y1 in (panel_rects or ()):
+        # Forbid every interior artwork row cleanly down to the 1px panel border so cuts never shave a 14px sliver.
+        lo_p = min(y0 + 1, y1)
+        hi_p = max(y1 - 1, y0)
+        if hi_p > lo_p:
+            forbidden[max(lo_p, 0):min(hi_p, height) + 1] = True
     in_gutter = np.zeros(height + 1, dtype=bool)
     for a, b in gutters:
         in_gutter[a:b + 1] = True
@@ -523,6 +543,28 @@ def _contact_sheet(slices: list[Image.Image], path: Path, col_w: int = 360) -> N
     sheet.save(path)
 
 
+def find_empty_voids(
+    images: list[tuple[str, Image.Image]], *, min_run_px: int = 300, std_threshold: float = 3.0
+) -> list[dict[str, object]]:
+    """Detect contiguous flat vertical regions (`row_std < std_threshold` for `>= min_run_px` rows) across slices."""
+    voids: list[dict[str, object]] = []
+    for name, img in images:
+        arr = np.asarray(img.convert("L"), dtype=np.float32)
+        row_std = arr.std(axis=1)
+        run_start: int | None = None
+        for y, st in enumerate(row_std):
+            if st < std_threshold:
+                if run_start is None:
+                    run_start = y
+            elif run_start is not None:
+                if (y - run_start) >= min_run_px:
+                    voids.append({"slice": name, "y0": run_start, "y1": y, "height_px": y - run_start})
+                run_start = None
+        if run_start is not None and (len(row_std) - run_start) >= min_run_px:
+            voids.append({"slice": name, "y0": run_start, "y1": len(row_std), "height_px": len(row_std) - run_start})
+    return voids
+
+
 def render_storyboard_webtoon(
     storyboard: Storyboard, images: Mapping[str, Path], out_dir: Path, style: StyleTable | None = None,
     *, faces: FaceBoxes | None = None, drama_fx: bool = True,
@@ -536,13 +578,17 @@ def render_storyboard_webtoon(
     bounds = [0, *res.cuts, res.strip.height]
     slices = [res.strip.crop((0, a, res.strip.width, b)) for a, b in itertools.pairwise(bounds)]
     paths = []
+    named_slices: list[tuple[str, Image.Image]] = []
     for i, im in enumerate(slices, 1):
         path = out_dir / f"slice_{i:03d}.png"
         im.save(path)
         paths.append(path)
+        named_slices.append((path.name, im))
     _contact_sheet(slices, out_dir / "contact.png")
+    voids = find_empty_voids(named_slices)
     (out_dir / "layout.json").write_text(json.dumps({
         "cuts": res.cuts,
+        "voids": voids,
         "overflow": [o.__dict__ for o in res.overflow],
         "letters": [{"panel_id": p.panel_id, "kind": p.kind, "box": p.box, "tail_tip": p.tail_tip, "font_px": p.font_px}
                     for p in res.placed],

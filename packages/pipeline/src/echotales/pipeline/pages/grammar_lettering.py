@@ -250,6 +250,19 @@ def _rr_points(box, r: float, step: float) -> list[tuple[float, float]]:
     return pts
 
 
+def _wavy_rr_points(box, r: float, amp: float, step: float) -> list[tuple[float, float]]:
+    """Wavy/trembling rounded-rectangle outline for weakened, trembling, or anguished dialogue."""
+    pts = _rr_points(box, r, step)
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    out: list[tuple[float, float]] = []
+    for i, (px, py) in enumerate(pts):
+        dx, dy = px - cx, py - cy
+        d = math.hypot(dx, dy) or 1.0
+        wob = amp * math.sin(i * 1.15)
+        out.append((px + (dx / d) * wob, py + (dy / d) * wob))
+    return out
+
+
 def _tail_geometry(box, tip, half_w: float, max_len: float):
     """Base centre on the balloon edge along the ray to `tip`; tip clipped to `max_len` beyond the edge."""
     cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
@@ -300,7 +313,7 @@ def _spiky(box, seed: int, scale: float = 1.0):
 
 def draw_letter(
     strip: Image.Image, m: Measured, box: tuple[int, int, int, int], tip: tuple[int, int] | None,
-    *, style: StyleTable, layer: LayerStyle, on_dark: bool,
+    *, style: StyleTable, layer: LayerStyle, on_dark: bool, emotion: str = "",
 ) -> tuple[int, int, int, int]:
     """Paint one placed letter; return its full extent (balloon + tail + glow) for collision and cut checks."""
     s = style.s
@@ -361,6 +374,13 @@ def draw_letter(
                        fill=black, width=max(2, int(s(3) * SS)))
         elif kind == LetterKind.POEM:
             d.rounded_rectangle(lay.bx(box), r, fill=(252, 250, 244, 245), outline=(150, 146, 138, 255), width=s(3) * SS)
+        elif (emotion or "").strip().lower() in ("weak", "pain", "pained", "fear", "shock", "tremble", "despair", "anguish"):
+            pts_out = _wavy_rr_points(lay.bx(box), r, amp=s(4.5) * SS, step=10 * SS)
+            pts_in = _wavy_rr_points(lay.bx(box, -o), max(r - o * SS, 2), amp=s(4.0) * SS, step=10 * SS)
+            d.polygon(pts_out, fill=black)
+            tail_poly(black)
+            d.polygon(pts_in, fill=fill)
+            tail_poly(fill, shrink=o * 1.2)
         else:
             d.rounded_rectangle(lay.bx(box), r, fill=black)
             tail_poly(black)

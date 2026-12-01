@@ -36,6 +36,11 @@ class LPanel(BaseModel):
     cut_signal: str = Field("", description="match on a transition panel that cuts to a parallel scene")
     beat: str = Field("", description="foreshadow or curiosity, only when the future brief says it and the text allows it")
     evidence: str = Field("", description="the source tag or brief item that justifies an invented panel")
+    camera_axis: str = Field("", description="front | three_quarter | profile | back")
+    camera_pitch: str = Field("", description="eye | low | high | overhead")
+    shot_reason: str = Field("", description="brief dramatic reason for this shot/angle choice")
+    is_hero_beat: bool = Field(False, description="true for decisive reveal, transformation, or climax surge needing extra vertical weight")
+    match_cut_anchor: str = Field("", description="shared visual motif linking a scene cut (e.g. 'distant lights through window')")
 
 
 class LSceneMark(BaseModel):

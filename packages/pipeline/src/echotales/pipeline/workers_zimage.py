@@ -238,16 +238,42 @@ class LocalZImageWorker:
             vae.enable_tiling()
             scheduler = FlowMatchEulerDiscreteScheduler.from_pretrained(base, subfolder="scheduler")
             self._pipe = ZImagePipeline(scheduler=scheduler, vae=vae, text_encoder=None, tokenizer=None, transformer=transformer)
-            # Optional style LoRA (`ECHOTALES_ZIMAGE_LORA=<file>`, strength `ECHOTALES_ZIMAGE_LORA_SCALE`, default 0.6). Off by
-            # default: it exists to hold one cel-shaded look if prompt wording alone cannot (owner, 2026-11-19).
-            import os
-
-            if args := lora_args(os.environ):
-                folder, weight_name, scale = args
-                self._pipe.load_lora_weights(folder, weight_name=weight_name, adapter_name="style")
-                self._pipe.set_adapters(["style"], adapter_weights=[scale])
             self._pipe_seconds = round(time.time() - started, 1)
         return self._pipe
+
+    def _apply_adapter_group(
+        self, pipe: Any, env_style: tuple[str, str, float] | None, group_loras: tuple[tuple[str, str, float], ...]
+    ) -> tuple[bool, str]:
+        """Activate `group_loras` (+ optional env `style` LoRA) once per grouped batch; return `(conditioned, source)`."""
+        active_names: list[str] = []
+        active_weights: list[float] = []
+        loaded_char_sources: list[str] = []
+        if hasattr(pipe, "unload_lora_weights"):
+            try:
+                pipe.unload_lora_weights()
+            except Exception:
+                pass
+        if env_style is not None:
+            folder, weight_name, scale = env_style
+            pipe.load_lora_weights(folder, weight_name=weight_name, adapter_name="style")
+            active_names.append("style")
+            active_weights.append(scale)
+        for idx, (alias, path_str, weight) in enumerate(group_loras):
+            lp = Path(path_str)
+            if not lp.exists():
+                continue
+            adapter_name = f"char_{idx}_{alias}"
+            pipe.load_lora_weights(str(lp.parent), weight_name=lp.name, adapter_name=adapter_name)
+            active_names.append(adapter_name)
+            active_weights.append(float(weight))
+            loaded_char_sources.append(f"lora:{alias}")
+        if active_names:
+            pipe.set_adapters(active_names, adapter_weights=active_weights)
+        if loaded_char_sources:
+            return True, "+".join(loaded_char_sources)
+        if env_style is not None:
+            return True, "lora:style"
+        return False, ""
 
     def generate_many(
         self,
@@ -256,8 +282,11 @@ class LocalZImageWorker:
         *,
         greyscale: bool = False,
     ) -> list[ImageWorkerResponse]:
-        """Encode every prompt once, then denoise each. `negative_prompt` is ignored (no CFG on Turbo); `greyscale` runs
-        the same INK palette pass as the NoobAI worker so manga mode is monochrome whatever the model leaked."""
+        """Encode every prompt once, group by active LoRA signature, and denoise.
+
+        Plumbing contract: reference images are tracked on requests and logged cleanly, while `conditioned=True` is reported
+        strictly when an actual adapter (`lora_adapters` or env style LoRA) conditioned the image (never via img2img hacks).
+        """
         import torch
 
         if self._pipe is not None:
@@ -267,33 +296,69 @@ class LocalZImageWorker:
         embeds, plans = self._encode(requests, sections)
         encode_peak = torch.cuda.max_memory_allocated() / 2**30
         pipe = self._ensure_pipe()
-        responses = []
-        for r, plan, emb in zip(requests, plans, embeds, strict=True):
-            width, height = fit_size(r.width, r.height)
-            torch.cuda.reset_peak_memory_stats()
-            started = time.time()
-            image = pipe(  # type: ignore[operator]
-                prompt_embeds=[emb.cuda()], height=height, width=width,
-                num_inference_steps=r.steps if r.steps != 25 else STEPS, guidance_scale=GUIDANCE,
-                generator=torch.Generator("cuda").manual_seed(r.seed),
-            ).images[0]
-            if greyscale:
-                from echotales.pipeline.render.palette import Palette, PaletteSpec, apply_palette
+        env_style = lora_args(os.environ)
 
-                image = apply_palette(image, PaletteSpec(palette=Palette.INK))
-            duration = time.time() - started
-            self.stats.append({
-                **plan, "seed": r.seed, "seconds": round(duration, 2),
-                "denoise_peak_gib": round(torch.cuda.max_memory_allocated() / 2**30, 3),
-                "encode_peak_gib": round(encode_peak, 3), "width": width, "height": height,
-                "load_encode_s": getattr(self, "_encode_seconds", 0.0), "load_pipe_s": getattr(self, "_pipe_seconds", 0.0),
-            })
-            buf = io.BytesIO()
-            image.save(buf, format="PNG")
-            responses.append(ImageWorkerResponse(
-                image_b64=base64.b64encode(buf.getvalue()).decode("ascii"), seed=r.seed, duration_s=duration,
-            ))
-        return responses
+        groups: dict[tuple[tuple[str, str, float], ...], list[int]] = {}
+        for idx, r in enumerate(requests):
+            valid_loras = tuple(
+                (str(a), str(Path(p)), float(w))
+                for a, p, w in (getattr(r, "lora_adapters", ()) or ())
+                if Path(p).exists()
+            )
+            groups.setdefault(valid_loras, []).append(idx)
+
+        ordered_responses: list[ImageWorkerResponse | None] = [None] * len(requests)
+        for group_loras, idxs in groups.items():
+            conditioned, cond_source = self._apply_adapter_group(pipe, env_style, group_loras)
+            for idx in idxs:
+                r, plan, emb = requests[idx], plans[idx], embeds[idx]
+                width, height = fit_size(r.width, r.height)
+                torch.cuda.reset_peak_memory_stats()
+                started = time.time()
+                req_conditioned = conditioned
+                req_source = cond_source
+                loc_b64 = getattr(r, "location_plate_b64", None)
+                if loc_b64:
+                    from diffusers import ZImageImg2ImgPipeline
+                    from PIL import Image
+
+                    plate_img = Image.open(io.BytesIO(base64.b64decode(loc_b64))).convert("RGB").resize((width, height), Image.Resampling.LANCZOS)
+                    i2i = ZImageImg2ImgPipeline(scheduler=pipe.scheduler, vae=pipe.vae, text_encoder=None, tokenizer=None, transformer=pipe.transformer)
+                    image = i2i(
+                        prompt_embeds=[emb.cuda()], image=plate_img,
+                        strength=float(getattr(r, "location_strength", 0.78)),
+                        num_inference_steps=r.steps if r.steps != 25 else STEPS, guidance_scale=GUIDANCE,
+                        generator=torch.Generator("cuda").manual_seed(r.seed),
+                    ).images[0]
+                    req_conditioned = True
+                    req_source = f"{cond_source}+location_plate" if cond_source else "location_plate"
+                else:
+                    image = pipe(  # type: ignore[operator]
+                        prompt_embeds=[emb.cuda()], height=height, width=width,
+                        num_inference_steps=r.steps if r.steps != 25 else STEPS, guidance_scale=GUIDANCE,
+                        generator=torch.Generator("cuda").manual_seed(r.seed),
+                    ).images[0]
+                if greyscale:
+                    from echotales.pipeline.render.palette import Palette, PaletteSpec, apply_palette
+
+                    image = apply_palette(image, PaletteSpec(palette=Palette.INK))
+                duration = time.time() - started
+                self.stats.append({
+                    **plan, "seed": r.seed, "seconds": round(duration, 2),
+                    "denoise_peak_gib": round(torch.cuda.max_memory_allocated() / 2**30, 3),
+                    "encode_peak_gib": round(encode_peak, 3), "width": width, "height": height,
+                    "load_encode_s": getattr(self, "_encode_seconds", 0.0), "load_pipe_s": getattr(self, "_pipe_seconds", 0.0),
+                    "ref_count": len(getattr(r, "reference_images_b64", ()) or ()),
+                    "conditioned": req_conditioned, "conditioning_source": req_source,
+                })
+                buf = io.BytesIO()
+                image.save(buf, format="PNG")
+                ordered_responses[idx] = ImageWorkerResponse(
+                    image_b64=base64.b64encode(buf.getvalue()).decode("ascii"),
+                    seed=r.seed, duration_s=duration,
+                    conditioned=req_conditioned, conditioning_source=req_source,
+                )
+        return [resp for resp in ordered_responses if resp is not None]
 
     def close(self) -> None:
         """Free the GPU so another model can use the card."""

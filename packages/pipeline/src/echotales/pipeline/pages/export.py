@@ -72,8 +72,30 @@ def export_pages(
             p.save(path)
             written.append(path)
     if "pdf" in formats:
+        import shutil
+        import subprocess
+        import tempfile
+
         path = out_dir / f"{name}.pdf"
-        rgb[0].save(path, save_all=True, append_images=rgb[1:])
+        raw_path = Path(tempfile.mktemp(suffix=".pdf", dir=str(out_dir)))
+        rgb[0].save(raw_path, save_all=True, append_images=rgb[1:], quality=82, optimize=True, resolution=120.0)
+        gs_bin = shutil.which("gs")
+        if gs_bin:
+            res = subprocess.run(
+                [
+                    gs_bin, "-sDEVICE=pdfwrite", "-dCompatibilityLevel=1.4", "-dPDFSETTINGS=/ebook",
+                    "-dNOPAUSE", "-dQUIET", "-dBATCH", "-dColorImageDownsampleType=/Bicubic",
+                    "-dColorImageResolution=120", "-dAutoFilterColorImages=false", "-dColorImageFilter=/DCTEncode",
+                    f"-sOutputFile={path}", str(raw_path),
+                ],
+                check=False,
+            )
+            if res.returncode == 0 and path.exists() and path.stat().st_size > 0:
+                raw_path.unlink(missing_ok=True)
+            else:
+                raw_path.replace(path)
+        else:
+            raw_path.replace(path)
         written.append(path)
     if "cbz" in formats:
         path = out_dir / f"{name}.cbz"

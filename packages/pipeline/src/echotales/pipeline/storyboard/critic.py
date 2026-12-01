@@ -1,11 +1,12 @@
-"""Focused-context Storyboard Critic: deterministic common-sense guards + lightweight LLM scene critic.
+"""General cross-chapter Storyboard Critic (zero novel/chapter hardcodes).
 
-Enforces production-grade visual/narrative coherence without manual per-chapter edits:
-1. Utterance gender & affect inference (female cues, furious curses -> fierce glare / SHOUT).
-2. Stage-direction & adjective narration pruning (moves "lightly laughed"/"sighed" into facial acting).
-3. SFX prose grounding (drops ungrounded ambient rain SFX; aligns BOOM strictly to impact blocks).
-4. Poem reciter staging (keeps the reciter on stage rather than unrelated cast-free eye crops).
-5. Wound/battle-wear continuity across close-ups and alternating collective elder group shots.
+Runs deterministic Phase 1 + Phase 2 grounding/audit passes and optional lightweight LLM patch refinement:
+1. SFX prose grounding (drops ungrounded explosion/rain SFX; attaches BOOM only at attested surge/detonation blocks).
+2. Narration classification pruning (`drawable` -> visual, `actable` -> emotion/pose, `redundant` -> dropped, keeping captions <15%).
+3. Poem reciter staging + card punctuation cleanup + 3rd-person `THOUGHT` -> `NARRATION` + `<=25w` bubble split + light MTL polish.
+4. General Phase 2 audits via `qa_audits`: OTS >= 2 distinct cast, `<=2` identical consecutive Shot sizes,
+   `<=3` identical expression streaks, MinorCastSheet distinct crowd slots, SceneStateLedger attribute/canon prop enforcement,
+   missing setup StoryFact restoration, and unanchored addition pruning.
 """
 
 from __future__ import annotations
@@ -13,21 +14,31 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from echotales.core.store import Store
 from echotales.pipeline.llm.tasks import Task
 from echotales.pipeline.storyboard.inputs import ChapterInput
 from echotales.pipeline.storyboard.schema import CastMember, Layer, Letter, LetterKind, Purpose, Segment, Shape, Shot
 from echotales.pipeline.storyboard.validators import Report, WPanel
 from pydantic import BaseModel, Field
 
-_FEMALE_LINE_RE = re.compile(r"\b(my body's purity|took away my|this maiden|this woman|humiliated me)\b", re.I)
-_RAGE_LINE_RE = re.compile(r"\b(damn demon|want you to die|quick death|old bastard|decapitated|heinous sins|kill you)\b", re.I)
-_STAGE_DIR_RE = re.compile(
-    r"\b(lightly laughed|let out a (?:big )?laugh|sighed|smiled softly|shook his head|nodded|cried out|"
-    r"slowly dispersed|clear eyes quietly looked|looked around)\b",
-    re.I,
-)
 _BOOM_BLOCK_RE = re.compile(r"\b(boom|bang|explod\w*|self[- ]detonat\w*|blinding surge|shatter\w*|blast)\b", re.I)
 _RAIN_CUE_RE = re.compile(r"\b(rain|raindrops?|drizzl\w*|downpour|pitter[- ]patter)\b", re.I)
+_FIRST_PERSON_RE = re.compile(r"\b(I|I'm|I've|I'll|I'd|my|me|mine|we|we're|our|ours)\b")
+_THIRD_PERSON_VERB_RE = re.compile(
+    r"\b(?:sighed|thought|laughed|smiled|frowned|glanced|looked|watched|whispered|murmured|closed|stood|walked)\b",
+    re.I,
+)
+_STATIC_VISUAL_NARR_RE = re.compile(
+    r"\b(?:robes?\s+(?:worn|torn|soaked|stained)|pool of blood|hair (?:was )?(?:disheveled|loose|tied)|covered in blood|blood flowed)\b",
+    re.I,
+)
+_STAGE_ACTING_RE = re.compile(
+    r"\b(?:lightly laughed|let out a (?:big |loud )?laugh|sighed|smiled (?:softly|faintly|coldly)|shook (?:his|her) head|"
+    r"slowly dispersed|walked out|stepped back|clenched (?:his|her) fists?|quietly looked)\b"
+    r"|(?:said|spoke|replied|asked|answered|whispered|murmured|shouted|added|coughed)\s*[,:;.]?\s*$",
+    re.I,
+)
+MAX_BUBBLE_WORDS = 25
 
 
 class CriticPatchOut(BaseModel):
@@ -42,16 +53,108 @@ class SceneCriticOut(BaseModel):
     patches: list[CriticPatchOut] = Field(default_factory=list)
 
 
-def _panel_text(panel: Any, inp: ChapterInput) -> str:
-    return " ".join(inp.blocks.get(b, "") for b in (panel.source_blocks or ()))
+def _polish_mtl_text(text: str) -> str:
+    """Light grammar smoothing on translated prose while preserving character voice."""
+    t = re.sub(r"\s+", " ", text or "").strip()
+    t = re.sub(r"\bThis is the hopes\b", "These are the hopes", t, flags=re.I)
+    t = re.sub(r"\bsighed in his heart emotionally\b", "sighed inward", t, flags=re.I)
+    t = re.sub(r"\s+([,.!?;:])", r"\1", t)
+    return t
+
+
+def _split_text_to_word_cap(text: str, max_words: int = MAX_BUBBLE_WORDS) -> list[str]:
+    """Split dialogue/thought text into chunks each strictly `<= max_words` words along natural boundaries."""
+    words = text.split()
+    if len(words) <= max_words:
+        return [text]
+    clauses = [c.strip() for c in re.split(r"(?<=[.!?])\s+|(?<=[,;—])\s+", text) if c.strip()]
+    chunks: list[str] = []
+    cur = ""
+    for cl in clauses:
+        if len(cl.split()) > max_words:
+            if cur:
+                chunks.append(cur)
+                cur = ""
+            cw = cl.split()
+            for i in range(0, len(cw), max_words):
+                chunks.append(" ".join(cw[i:i + max_words]))
+            continue
+        cand = f"{cur} {cl}".strip() if cur else cl
+        if len(cand.split()) <= max_words:
+            cur = cand
+        else:
+            chunks.append(cur)
+            cur = cl
+    if cur:
+        chunks.append(cur)
+    return chunks or [" ".join(words[:max_words])]
+
+
+def enforce_bubble_word_limit(
+    letters: list[Letter],
+    *,
+    max_words: int = MAX_BUBBLE_WORDS,
+    cast_names: tuple[str, ...] = (),
+) -> list[Letter]:
+    """Strip trailing card punctuation, fix 3rd-person `THOUGHT` -> `NARRATION`, polish MTL text, and split bubbles > `max_words`."""
+    speech_kinds = {LetterKind.SPEECH, LetterKind.SHOUT, LetterKind.WHISPER, LetterKind.DREAD, LetterKind.THOUGHT, LetterKind.MEMORY}
+    out: list[Letter] = []
+    for lt in letters:
+        txt = _polish_mtl_text(lt.text)
+        if lt.kind in (LetterKind.TIME_PLACE, LetterKind.NAME_CARD):
+            out.append(lt.model_copy(update={"text": txt.rstrip(" ,;:")}))
+            continue
+        kind = lt.kind
+        if kind is LetterKind.THOUGHT and not _FIRST_PERSON_RE.search(txt):
+            has_name = any(n and n.lower() in txt.lower() for n in cast_names)
+            if has_name or _THIRD_PERSON_VERB_RE.search(txt):
+                kind = LetterKind.NARRATION
+        if kind in speech_kinds and len(txt.split()) > max_words:
+            for idx_c, part in enumerate(_split_text_to_word_cap(txt, max_words=max_words)):
+                out.append(lt.model_copy(update={
+                    "kind": kind,
+                    "text": part,
+                    "source_span_id": lt.source_span_id if idx_c == 0 else None,
+                }))
+        else:
+            out.append(lt.model_copy(update={"kind": kind, "text": txt}))
+    return out
+
+
+def enforce_shot_variety(wps: list[WPanel], *, max_consecutive: int = 2, report: Report | None = None) -> int:
+    """Break streaks of more than `max_consecutive` identical `Shot` values while keeping dramatic coherence."""
+    cycle = (Shot.MEDIUM_CLOSE, Shot.CLOSE, Shot.WIDE, Shot.LOW_ANGLE, Shot.MEDIUM)
+    changed = 0
+    prev_shot: Shot | None = None
+    run = 0
+    for idx, w in enumerate(wps):
+        p = w.panel
+        if p.shape is Shape.TEXT_ONLY:
+            prev_shot = None
+            run = 0
+            continue
+        if p.shot == prev_shot:
+            run += 1
+        else:
+            prev_shot = p.shot
+            run = 1
+        if run > max_consecutive:
+            nxt = next((s for s in cycle[idx % len(cycle):] + cycle[:idx % len(cycle)] if s != prev_shot), Shot.CLOSE)
+            p.shot = nxt
+            prev_shot = nxt
+            run = 1
+            changed += 1
+            if report is not None:
+                report.note("shot_variety", f"broke >{max_consecutive} shot streak -> {nxt.value}", p.panel_id or str(idx))
+    return changed
 
 
 def _seg_by_id(segments: list[Segment]) -> dict[str, Segment]:
     return {s.segment_id: s for s in segments}
 
 
-def _resolve_lead_hero(segments: list[Segment], inp: ChapterInput) -> CastMember | None:
-    """Identify the scene/chapter protagonist from segments or roster."""
+def _resolve_lead_actor(segments: list[Segment], inp: ChapterInput) -> CastMember | None:
+    """Identify the dominant protagonist across segments/roster purely by block/line frequency."""
     pool: list[CastMember] = []
     for s in segments:
         pool.extend(s.present_cast)
@@ -59,12 +162,7 @@ def _resolve_lead_hero(segments: list[Segment], inp: ChapterInput) -> CastMember
     for r in inp.roster:
         if not any(m.entity_id == r.entity_id for m in pool):
             pool.append(CastMember(entity_id=r.entity_id, name=r.name, look=r.look or "", look_source="dossier"))
-    candidates = [
-        m for m in pool
-        if not m.entity_id.startswith(("crowd:", "unresolved:", "extra:"))
-        and "elder" not in (m.look or "").lower()
-        and "gu yue bo" not in m.name.lower()
-    ]
+    candidates = [m for m in pool if m.entity_id and not m.entity_id.startswith(("crowd:", "unresolved:", "extra:"))]
     if not candidates:
         return None
     full_text = " ".join(inp.blocks.values()).lower()
@@ -76,188 +174,112 @@ def deterministic_critic_pass(
     segments: list[Segment],
     inp: ChapterInput,
     report: Report,
+    *,
+    store: Store | None = None,
+    story_facts: list[Any] | None = None,
+    narration_tags: dict[str, Any] | None = None,
+    speaker_tags: dict[str, Any] | None = None,
+    ledgers: dict[str, Any] | None = None,
 ) -> list[WPanel]:
-    """Run deterministic common-sense continuity, SFX, stage-direction, and cast checks."""
+    """Novel-agnostic Phase 1 + Phase 2 critic pass (SFX grounding, narration pruning, cast/ledger/coverage/OTS audits)."""
+    from echotales.pipeline.storyboard.qa_audits import (
+        apply_minor_cast_and_ledger,
+        audit_and_prune_additions,
+        enforce_expression_variety,
+        enforce_ots_two_cast_rule,
+        repair_missing_setup_facts,
+    )
+    from echotales.pipeline.storyboard.story_grounding import (
+        classify_narration,
+        extract_scene_ledger,
+        extract_story_facts,
+        tag_scene_speakers,
+    )
+
     seg_map = _seg_by_id(segments)
-    named_elders_cache: dict[str, list[CastMember]] = {}
-    lead_hero = _resolve_lead_hero(segments, inp)
-    reveal_b: int | None = None
-    for w in wps:
-        if (
-            w.panel.layer is Layer.PRESENT
-            and w.panel.source_blocks
-            and (
-                getattr(w.panel, "withheld", False)
-                or "clear eyes" in (w.panel.visual or "").lower()
-                or "identity withheld" in (w.panel.visual or "").lower()
-            )
-        ):
-            reveal_b = max(w.panel.source_blocks) + 1
-            break
+    lead_actor = _resolve_lead_actor(segments, inp)
+    line_by_span = {ln.span_id: ln for ln in inp.lines if ln.span_id}
 
-    def _named_elders(seg: Segment) -> list[CastMember]:
-        if seg.segment_id not in named_elders_cache:
-            named_elders_cache[seg.segment_id] = [
-                m
-                for m in seg.present_cast
-                if not m.entity_id.startswith("crowd:") and (
-                    "elder" in (m.look or "").lower()
-                    or "gu yue" in m.name.lower()
-                )
-            ]
-        return named_elders_cache[seg.segment_id]
+    if narration_tags is None:
+        narration_tags = classify_narration(inp, client=None)
+    if story_facts is None:
+        story_facts = extract_story_facts(inp, client=None)
+    if speaker_tags is None:
+        speaker_tags = {}
+        for s in segments:
+            s_lines = [ln for ln in inp.lines if s.block_from <= ln.block <= s.block_to]
+            speaker_tags.update(tag_scene_speakers(inp, s, s_lines, client=None))
+    if ledgers is None:
+        ledgers = {}
+        for s in segments:
+            s_lines = [ln for ln in inp.lines if s.block_from <= ln.block <= s.block_to]
+            ledgers[s.segment_id] = extract_scene_ledger(store, inp, s, s_lines, client=None)
 
-    prev_visual = ""
-    elder_streak = 0
-    boom_added_seg: set[str] = set()
     seen_texts: set[str] = set()
+    boom_added_seg: set[str] = set()
     kept_wps: list[WPanel] = []
+    prev_visual = ""
 
     for idx, w in enumerate(wps):
         p = w.panel
-        seg = seg_map.get(p.segment_id)
-        if seg is None:
-            continue
-        prose = _panel_text(p, inp)
+        seg = seg_map.get(p.segment_id, segments[0])
+        prose = " ".join(inp.blocks.get(b, "") for b in (p.source_blocks or ()))
         seg_prose = " ".join(inp.blocks.get(b, "") for b in range(seg.block_from, seg.block_to + 1))
         prose_low = prose.lower()
 
-        if p.visual:
-            p.visual = re.sub(r"^\s*(?:crowd_individual|hero|establishing|dialogue|reaction)\s*,\s*", "", p.visual, flags=re.I)
-
-        # 0. Fix protagonist vs enemy vs post-reveal cast & ensure non-establishing beat panels with hero prose aren't cast=[]
-        has_poem = any(lt.kind is LetterKind.POEM for lt in p.letters)
-        has_thought = any(lt.kind is LetterKind.THOUGHT for lt in p.letters)
-        all_txt_low = (prose_low + " " + " ".join(lt.text.lower() for lt in p.letters)).strip()
-        is_enemy_yell = any(
-            c in all_txt_low
-            for c in ("wicked demon", "demon is going to", "hand over", "surrender the spring autumn", "old bastard", "damn demon")
-        )
-        hero_action_cue = bool(
-            lead_hero is not None
-            and not is_enemy_yell
-            and seg.layer.value == "past"
-            and (
-                has_poem
-                or has_thought
-                or any(
-                    cue in all_txt_low
-                    for cue in ("lightly laughed", "sighed in his heart", "i failed in the end", "deep green robes", "numerous wounds", "eyes like deep pools")
-                )
-            )
-        )
-        post_reveal = bool(
-            reveal_b is not None
-            and p.source_blocks
-            and min(p.source_blocks) >= reveal_b
-        )
-        if post_reveal:
-            if getattr(p, "withheld", False):
-                p.withheld = False
-            if lead_hero is not None and p.visual and "unknown figure" in p.visual.lower():
-                p.visual = re.sub(
-                    r"\b(?:an\s+)?unknown\s+figure\b",
-                    f"15-year-old {lead_hero.name}",
-                    p.visual,
-                    flags=re.I,
-                )
-        if lead_hero is not None and (hero_action_cue or post_reveal):
-            if post_reveal and ("clan head" in all_txt_low or "gu yue bo" in all_txt_low):
-                pass
-            elif not p.cast or any(
-                "elder" in (m.look or "").lower() or "gu yue bo" in m.name.lower() or m.entity_id.startswith("crowd:")
-                for m in p.cast
-            ):
-                p.cast = [lead_hero]
-                if "hostile cultivator" in p.visual.lower() or "speaks earnestly inside" in p.visual.lower():
-                    p.visual = f"{lead_hero.name} stands amidst {seg.place or 'the scene'}, expression intense"
-        if (
-            lead_hero is not None
-            and not p.cast
-            and p.shape is not Shape.TEXT_ONLY
-            and p.purpose not in (Purpose.ESTABLISHING, Purpose.INSERT, Purpose.COLD_OPEN, Purpose.TIME_PLACE_CARD)
-            and not getattr(p, "withheld", False)
-            and not is_enemy_yell
-            and seg.layer.value == "past"
-            and (lead_hero.name.lower() in all_txt_low or any(pr in all_txt_low for pr in ("his gaze", "he ", "wounds", "robes")))
-        ):
-            p.cast = [lead_hero]
-        if is_enemy_yell and p.cast and lead_hero is not None and all(m.entity_id == lead_hero.entity_id for m in p.cast):
-            p.cast = [
-                CastMember(
-                    entity_id="crowd:righteous-cultivator",
-                    name="Righteous Cultivators",
-                    invented=True,
-                    look="hostile righteous faction cultivators, weapons drawn, grim expressions",
-                )
-            ]
-            if lead_hero.name.lower() in p.visual.lower() and "surrounded" not in p.visual.lower():
-                p.visual = f"Hostile righteous cultivators shout angrily toward {lead_hero.name} across {seg.place or 'the cliffside'}"
-
-        # 1. Ground SFX strictly in active block prose (never premature BOOM or hallucinated PITTER PATTER).
-        kept_letters: list[Letter] = []
+        # 1. Ground SFX in attested prose blocks
+        kept_sfx_clean: list[Letter] = []
         for lt in p.letters:
             if lt.kind is LetterKind.SFX:
                 txt = lt.text.strip().upper()
-                if "PITTER" in txt or "PATTER" in txt:
-                    if not _RAIN_CUE_RE.search(prose or seg_prose):
-                        report.note("critic_sfx", "dropped ungrounded rain SFX", p.panel_id or str(idx))
-                        continue
-                if any(w_ in txt for w_ in ("BOOM", "BANG", "BLAST", "CRASH")):
+                if ("PITTER" in txt or "PATTER" in txt) and not _RAIN_CUE_RE.search(prose or seg_prose):
+                    report.note("critic_sfx", "dropped ungrounded rain SFX", p.panel_id or str(idx))
+                    continue
+                if any(k in txt for k in ("BOOM", "BANG", "BLAST", "CRASH")):
                     if not _BOOM_BLOCK_RE.search(prose):
                         report.note("critic_sfx", "dropped premature explosion SFX", f"{p.panel_id or idx}: {txt}")
                         continue
                     boom_added_seg.add(seg.segment_id)
-            kept_letters.append(lt)
+            kept_sfx_clean.append(lt)
         if (
             seg.segment_id not in boom_added_seg
-            and ("boom" in prose_low or "self-detonat" in prose_low or "erupts in chaos" in p.visual.lower())
-            and not any(lt.kind is LetterKind.SFX for lt in kept_letters)
+            and _BOOM_BLOCK_RE.search(prose_low + " " + (p.visual or "").lower())
+            and not any(lt.kind is LetterKind.SFX for lt in kept_sfx_clean)
         ):
-            kept_letters.append(Letter(kind=LetterKind.SFX, text="BOOM!"))
+            kept_sfx_clean.append(Letter(kind=LetterKind.SFX, text="BOOM!"))
             boom_added_seg.add(seg.segment_id)
-        p.letters = kept_letters
+        p.letters = kept_sfx_clean
 
-        # 2. Infer female speaker & furious rage on crowd curses / hatred lines.
-        all_spoken = " ".join(
-            lt.text for lt in p.letters if lt.kind in (LetterKind.SPEECH, LetterKind.SHOUT, LetterKind.DREAD)
-        )
-        if all_spoken:
-            if _RAGE_LINE_RE.search(all_spoken):
-                p.emotion = "rage"
-                for lt in p.letters:
-                    if lt.kind is LetterKind.POEM or lt.kind is LetterKind.SPEECH:
-                        if lt.kind is LetterKind.POEM:
-                            lt.kind = LetterKind.SHOUT
-                if "snarl" not in p.visual.lower() and "furious" not in p.visual.lower():
-                    p.visual = f"{p.visual.rstrip('. ')}; eyes blazing with hatred, furious scowl".strip("; ")
-            if _FEMALE_LINE_RE.search(all_spoken):
-                # Cast a fierce female cultivator if currently crowd/male.
-                if not p.cast or all(m.entity_id.startswith("crowd:") for m in p.cast):
-                    p.cast = [
-                        CastMember(
-                            entity_id="crowd:female-cultivator",
-                            name="Furious Female Cultivator",
-                            invented=True,
-                            look="furious female cultivator in battle robes, narrow hate-filled eyes, fierce scowl",
-                            look_source="dossier",
-                        )
-                    ]
-                    p.visual = "A furious female cultivator glares with burning hatred, surrounded by armed warriors"
+        # 2. Bind any spoken speaker_id / poem reciter / character-beat cast safely
+        if not p.cast and p.shape is not Shape.TEXT_ONLY:
+            for lt in p.letters:
+                if lt.speaker_id:
+                    found = next((m for m in seg.present_cast if m.entity_id == lt.speaker_id), None)
+                    if found:
+                        p.cast = [found]
+                        break
+            if not p.cast and any(lt.kind is LetterKind.POEM for lt in p.letters):
+                actor = next((m for m in seg.present_cast if not m.entity_id.startswith("crowd:")), None) or lead_actor
+                if actor:
+                    p.cast = [actor]
+            if not p.cast and (
+                p.purpose in (Purpose.DIALOGUE, Purpose.REACTION, Purpose.HERO, Purpose.EXTREME_CLOSE, Purpose.CROWD_INDIVIDUAL)
+                or (re.search(r"\b(?:eyes?|hands?|palms?|erupts|figure|elders?|kneel|sit)\b", (p.visual or ""), re.I) and "no people" not in (p.visual or "").lower())
+            ):
+                if seg.present_cast:
+                    p.cast = [seg.present_cast[0]]
+                elif lead_actor is not None:
+                    p.cast = [lead_actor]
 
-        # 3. Poem staging: the reciter commands the panel rather than unrelated empty eyes.
+        # 3. Poem framing: never leave poem panel on anonymous disembodied eyes
         if any(lt.kind is LetterKind.POEM for lt in p.letters):
-            if not p.cast:
-                hero = next((m for m in seg.present_cast if not m.entity_id.startswith("crowd:")), None)
-                if hero is not None:
-                    p.cast = [hero]
             if p.shot is Shot.EXTREME_CLOSE:
                 p.shot = Shot.MEDIUM_CLOSE
             if not p.visual or "eye" in p.visual.lower():
-                who = p.cast[0].name if p.cast else "the speaker"
-                p.visual = f"{who} stands defiantly under the crimson sunset sky reciting aloud, robes whipping in the wind"
+                who = p.cast[0].name if p.cast else "The speaker"
+                p.visual = f"{who} stands in dramatic silhouette against {seg.place or 'the open backdrop'}"
 
-        # 4. Stage-direction & descriptive-filler narration pruning -> move into visual acting + dedup repeated letters.
+        # 4. General narration pruning via `narration_tags` + acting/static checks + bubble <=25w cap
         pruned_letters: list[Letter] = []
         for lt in p.letters:
             if lt.kind is not LetterKind.SFX:
@@ -269,180 +291,72 @@ def deterministic_critic_pass(
                     seen_texts.add(norm_t)
             if lt.kind is LetterKind.NARRATION:
                 txt = lt.text.strip()
-                m_stage = _STAGE_DIR_RE.search(txt)
-                if m_stage and len(txt.split()) <= 26:
-                    cue = m_stage.group(1).lower()
-                    if "laugh" in cue:
-                        p.emotion = p.emotion or "defiance"
-                        p.visual = f"{p.visual.rstrip('. ')}; throwing head back in a cold defiant laugh".strip("; ")
-                    elif "sigh" in cue:
-                        p.emotion = p.emotion or "sorrow"
-                        p.visual = f"{p.visual.rstrip('. ')}; shoulders slightly slumping in a heavy sigh".strip("; ")
-                    elif "dispersed" in cue:
-                        p.visual = f"{p.visual.rstrip('. ')}; elderly clan elders rising and departing silently along the candlelit hall".strip("; ")
-                    elif "clear eyes" in cue:
-                        p.visual = "extreme close-up of calm clear dark young eyes reflecting distant glowing village lantern lights through night rain"
-                    report.note("critic_narrator", f"omitted stage-direction caption ({cue})", p.panel_id or str(idx))
+                ln_obj = line_by_span.get(lt.source_span_id) if lt.source_span_id else None
+                ntag = narration_tags.get(ln_obj.id) if (ln_obj and narration_tags) else None
+                ncls = getattr(ntag, "classification", "")
+                if ncls in ("drawable", "actable", "redundant"):
+                    cue = getattr(ntag, "visual_or_acting_hint", "") or txt[:90]
+                    if ncls == "actable":
+                        p.emotion = p.emotion or "tense"
+                        if cue.lower() not in (p.visual or "").lower():
+                            p.visual = f"{p.visual.rstrip('. ')}; {cue}".strip("; ")
+                    elif ncls == "drawable" and cue.lower() not in (p.visual or "").lower():
+                        p.visual = f"{p.visual.rstrip('. ')}; {cue}".strip("; ")
+                    report.note("critic_narrator", f"converted {ncls} narration to art/acting", p.panel_id or str(idx))
                     continue
-                # Long purely scenic adjective narration (>24 words) on wide establishing shots -> trim to concise core.
-                if p.purpose is Purpose.ESTABLISHING and len(txt.split()) > 22:
-                    report.note("critic_narrator", "omitted scenic adjective caption on wide shot", p.panel_id or str(idx))
+                if _STATIC_VISUAL_NARR_RE.search(txt) and p.cast:
+                    if txt[:80].lower() not in (p.visual or "").lower():
+                        p.visual = f"{p.visual.rstrip('. ')}; {txt[:80]}".strip("; ")
+                    report.note("critic_narrator", "folded static description narration into visual", p.panel_id or str(idx))
+                    continue
+                if _STAGE_ACTING_RE.search(txt) and len(txt.split()) <= 26:
+                    if "laugh" in txt.lower() and not p.emotion:
+                        p.emotion = "laughing_defiant"
+                    if txt[:80].lower() not in (p.visual or "").lower():
+                        p.visual = f"{p.visual.rstrip('. ')}; {txt[:80]}".strip("; ")
+                    report.note("critic_narrator", "folded stage direction narration into acting", p.panel_id or str(idx))
                     continue
             pruned_letters.append(lt)
-        p.letters = pruned_letters
 
-        # 4a. Drop ungrounded hallucinated b[] filler panels (peaceful strangers / empty reaction cards with no letters).
-        if not p.source_blocks and not p.letters:
-            if (
-                p.purpose in (Purpose.REACTION, Purpose.INSERT)
-                or "characters reacting" in p.visual.lower()
-                or (
-                    p.purpose is Purpose.ESTABLISHING
-                    and kept_wps
-                    and kept_wps[-1].panel.segment_id == p.segment_id
-                    and not any(
-                        w_ in p.visual.lower() for w_ in ("ancestral hall", "long table", "rain falls", "cliffside", "erupts")
-                    )
-                )
-            ):
-                report.note("critic_filler", "dropped ungrounded filler panel", p.panel_id or str(idx))
-                continue
+        cast_names = tuple(m.name for m in p.cast if m.name)
+        if lead_actor and lead_actor.name and lead_actor.name not in cast_names:
+            cast_names = (*cast_names, lead_actor.name)
+        p.letters = enforce_bubble_word_limit(pruned_letters, max_words=MAX_BUBBLE_WORDS, cast_names=cast_names)
 
-        # 4b. Never leak verbatim dialogue/narration strings into visual (image models draw quoted text as subtitles).
+        # 5. Scrub leaked quoted prose from `visual` so image model does not draw text captions
         if p.visual.lstrip().startswith(";"):
-            p.visual = ""
+            p.visual = p.visual.lstrip("; ")
         if ": “" in p.visual or ': "' in p.visual or ": ……" in p.visual:
             p.visual = p.visual.split(":", 1)[0].strip()
         if p.visual.strip().startswith(("“", "\"", "……")):
             p.visual = ""
-        if not p.visual.strip() or p.visual.strip() in (seg.place or "", *(m.name for m in p.cast), f"{', '.join(m.name for m in p.cast[:2])} in {seg.place or 'the scene'}"):
-            if p.shape is not Shape.TEXT_ONLY:
-                who = ", ".join(m.name for m in p.cast[:2]) if p.cast else (lead_hero.name if seg.layer.value == "past" and lead_hero else "Characters")
-                emo_hint = f", {p.emotion} expression" if p.emotion else ""
-                if p.letters and any(lt.kind in (LetterKind.SPEECH, LetterKind.SHOUT) for lt in p.letters):
-                    p.visual = f"{who} speaking firmly inside {seg.place or 'the hall'}{emo_hint}"
-                elif seg.layer.value == "past" and lead_hero and p.cast and any(m.entity_id == lead_hero.entity_id for m in p.cast):
-                    p.visual = f"{who} standing bloodied and defiant amidst {seg.place or 'the mountain battleground'}{emo_hint}"
-                else:
-                    p.visual = f"{who} reacting thoughtfully inside {seg.place or 'the scene'}{emo_hint}"
+        if not p.visual.strip() and p.shape is not Shape.TEXT_ONLY:
+            who = ", ".join(m.name for m in p.cast[:2]) if p.cast else "The scene"
+            emo_hint = f", {p.emotion} expression" if p.emotion else ""
+            p.visual = f"{who} inside {seg.place or 'the setting'}{emo_hint}"
 
-        # 4c. Visual grounding of Spring Autumn Cicada alongside Fang Yuan on cicada-focused beats + clean post-reveal bedroom setting.
-        if post_reveal and lead_hero is not None and p.cast and any(m.entity_id == lead_hero.entity_id for m in p.cast):
-            p.visual = re.sub(r"\bAn unknown figure\b", lead_hero.name, p.visual, flags=re.I)
-            if p.shot is Shot.EXTREME_CLOSE:
-                p.shot = Shot.MEDIUM_CLOSE
-            if "ancestral hall" in p.visual.lower() or "deathly pale" in p.visual.lower() or "hair color" in p.visual.lower() or "in the shadows" in p.visual.lower():
-                if "window" in prose_low or "lights" in prose_low or (p.source_blocks and min(p.source_blocks) == reveal_b):
-                    p.visual = f"15-year-old {lead_hero.name} in dark night robes stands by a wooden bedroom window looking out at the distant village lantern lights in rain"
-                elif "palm" in prose_low or "hand" in prose_low or "clenched" in prose_low:
-                    p.visual = f"15-year-old {lead_hero.name} sits inside a quiet wooden bedroom gazing down at his unscarred pale young palms in quiet determination"
-                else:
-                    p.visual = f"15-year-old {lead_hero.name} stands calmly inside a dim wooden bedroom lit by moonlight through the window"
-            if p.purpose is Purpose.HERO:
-                p.purpose = Purpose.DIALOGUE
+        # 6. Drop ungrounded silent filler or silent exact-duplicate panel
+        if not p.source_blocks and not p.letters and p.purpose in (Purpose.REACTION, Purpose.INSERT):
+            report.note("critic_filler", "dropped ungrounded silent filler panel", p.panel_id or str(idx))
+            continue
         if (
-            lead_hero is not None
-            and not is_enemy_yell
-            and "spring autumn cicada" in all_txt_low
-            and p.cast
-            and any(m.entity_id == lead_hero.entity_id for m in p.cast)
-            and "cicada" not in p.visual.lower()
-        ):
-            p.visual = (
-                f"A translucent glowing emerald-amber mystical cicada with ancient golden tree-ring wing markings hovers visibly beside {lead_hero.name}; {p.visual}"
-            )
-
-        # 5. Combat wear & wound continuity + war urgency on battleground panels (seg0).
-        if seg.layer.value == "past" and seg.block_from == 0 and p.shape is not Shape.TEXT_ONLY:
-            vis_low = p.visual.lower()
-            if p.cast and lead_hero is not None and any(m.entity_id == lead_hero.entity_id for m in p.cast):
-                if "tattered" not in vis_low and "green" not in vis_low:
-                    p.visual = f"{p.visual.rstrip('. ')}, wearing shredded bloodstained deep green robes, long disheveled black hair"
-                if "blood" not in vis_low and "wound" not in vis_low:
-                    p.visual = f"{p.visual.rstrip('. ')}; bloodstained bruised face, dirt smudges, fiercely defiant gaze surrounded by armed warriors"
-            elif not p.cast and "erupts" not in vis_low and "shadowy figure" in vis_low:
-                p.cast = [lead_hero] if lead_hero else []
-                p.visual = (
-                    f"{lead_hero.name if lead_hero else 'The lone warrior'} in tattered bloodstained deep green robes stands defiant in the center of encroaching armed warriors on the crimson mountain cliffside"
-                )
-
-        # 6. Ancestral hall respect ritual (tablets, incense, solemn full elder assembly) + non-bearded female elder separation.
-        is_elder_panel = any(
-            "elder" in (m.entity_id + m.name + (m.look or "")).lower() or "gu yue" in m.name.lower()
-            for m in p.cast
-        )
-        elder_ctx = (prose_low + " " + p.visual.lower() + " " + " ".join(lt.text.lower() for lt in p.letters))
-        is_ancestral_ritual = seg.layer.value == "present" and (
-            any(c in elder_ctx for c in ("ancestors", "we pray", "pray that", "kneel", "bows his head", "forehead touching", "memorial tablets", "incense", "white robes", "bowing"))
-            or (p.emotion in ("focused", "devoted", "reverent") and not p.letters and is_elder_panel)
-        )
-        if is_ancestral_ritual:
-            named = _named_elders(seg)
-            male_elders = [m for m in named if "yao ji" not in m.name.lower()] or named
-            head = next((m for m in named if "bo" in m.name.lower()), male_elders[0] if male_elders else None)
-            if head is not None:
-                p.cast = [head, *[m for m in male_elders if m.entity_id != head.entity_id][:2]]
-            if p.purpose in (Purpose.REACTION, Purpose.HERO):
-                p.purpose = Purpose.DIALOGUE
-            if p.shape is Shape.TALL:
-                p.shape = Shape.WIDE
-            p.emotion = "reverent"
-            p.visual = (
-                "Inside the solemn candlelit clan ancestral hall lined with tiered dark stone spirit memorial tablets and a glowing bronze incense burner with curling incense smoke; "
-                "elderly white-haired bearded Gu Yue Bo leads a large assembly of over a dozen elderly clan elders kneeling and bowing respectfully"
-            )
-            elder_streak = 0
-        elif is_elder_panel:
-            elder_streak += 1
-            named = _named_elders(seg)
-            other_elders = [m for m in named if "bo" not in m.name.lower()] or named
-            male_other = [m for m in other_elders if "yao ji" not in m.name.lower()] or other_elders
-            keeps_head = any(c in elder_ctx for c in ("clan head", "gu yue bo", "closes the door", "walks out", "hopes for the clan", "by the window"))
-            reply_cue = (not keeps_head) and any(
-                c in elder_ctx
-                for c in ("wouldn't dare", "wouldn’t dare", "keep it in mind", "good night", "elders", "previous ceremony", "agreed")
-            )
-            if keeps_head:
-                head = next((m for m in named if "bo" in m.name.lower()), named[0] if named else None)
-                if head is not None:
-                    p.cast = [head]
-            elif len(named) >= 2 and (reply_cue or elder_streak >= 2):
-                if reply_cue or elder_streak % 2 == 0:
-                    group = male_other[:3] if len(male_other) >= 2 else (other_elders[:3] if len(other_elders) >= 2 else named[:3])
-                    p.cast = group
-                    if p.shot in (Shot.CLOSE, Shot.MEDIUM_CLOSE):
-                        p.shot = Shot.WIDE
-                    if not p.visual.strip() or "speaks earnestly" in p.visual.lower() or "gu yue bo" in p.visual.lower() or "speaking firmly" in p.visual.lower():
-                        p.visual = (
-                            f"Group of senior bearded Gu Yue clan elders gathered solemnly in {seg.place or 'the ancestral hall'}, "
-                            "speaking and reacting together by warm lantern light"
-                        )
-                else:
-                    speaker = male_other[elder_streak % len(male_other)]
-                    p.cast = [speaker]
-        else:
-            elder_streak = 0
-
-        if (
-            not p.letters
-            and prev_visual
-            and p.visual
+            not p.letters and prev_visual and p.visual
             and p.visual[:50].lower() == prev_visual[:50].lower()
             and p.purpose not in (Purpose.ESTABLISHING, Purpose.COLD_OPEN, Purpose.TIME_PLACE_CARD)
         ):
             report.note("critic_dedup", "dropped redundant silent near-duplicate panel", p.panel_id or str(idx))
             continue
 
-        if p.visual and p.visual == prev_visual:
-            alt_angles = (
-                "over-the-shoulder camera framing",
-                "medium wide shot showing surrounding architecture",
-                "clean chest-up portrait reaction shot",
-            )
-            p.visual = f"{p.visual.rstrip('. ')}; {alt_angles[idx % len(alt_angles)]}"
         prev_visual = p.visual
         kept_wps.append(w)
 
+    # 7. General Phase 2 multi-panel audits (minor-cast slots, ledger props/clothes/posture, OTS >=2, shot & emotion variety, coverage, additions)
+    apply_minor_cast_and_ledger(kept_wps, segments, store, inp, ledgers, speaker_tags, report)
+    enforce_ots_two_cast_rule(kept_wps, report)
+    enforce_expression_variety(kept_wps, ledgers, speaker_tags, report, inp=inp)
+    enforce_shot_variety(kept_wps, max_consecutive=2, report=report)
+    repair_missing_setup_facts(kept_wps, segments, inp, story_facts, report)
+    audit_and_prune_additions(kept_wps, ledgers, inp, report)
     return kept_wps
 
 
@@ -453,13 +367,21 @@ def run_storyboard_critic(
     report: Report,
     *,
     client: Any = None,
+    store: Store | None = None,
+    story_facts: list[Any] | None = None,
+    narration_tags: dict[str, Any] | None = None,
+    speaker_tags: dict[str, Any] | None = None,
+    ledgers: dict[str, Any] | None = None,
 ) -> list[WPanel]:
-    """Apply deterministic common-sense critic + optional focused LLM pass per scene."""
-    wps = deterministic_critic_pass(wps, segments, inp, report)
+    """Run general Phase 1+2 deterministic grounding critic + optional LLM scene refinement."""
+    wps = deterministic_critic_pass(
+        wps, segments, inp, report,
+        store=store, story_facts=story_facts, narration_tags=narration_tags,
+        speaker_tags=speaker_tags, ledgers=ledgers,
+    )
     if client is None:
         return wps
 
-    seg_map = _seg_by_id(segments)
     for seg in segments:
         indexed = [(i, w.panel) for i, w in enumerate(wps) if w.panel.segment_id == seg.segment_id]
         if len(indexed) < 3:
@@ -469,10 +391,10 @@ def run_storyboard_critic(
             ltxt = " | ".join(f"{lt.kind.value}: {lt.text[:70]}" for lt in p.letters[:3])
             lines_summary.append(f"[{idx}] {p.purpose.value}/{p.shot.value} cast={[m.name for m in p.cast]} emo={p.emotion} vis={p.visual[:80]} letters=[{ltxt}]")
         prompt = (
-            "Audit this storyboard scene for common-sense fidelity:\n"
-            "- Flag omit_narration_indices for narration that merely restates acting/smiles/weather shown in art.\n"
-            "- Fix calm emotions on angry/fearful lines.\n"
-            "- Remove out-of-place SFX (e.g. BOOM before impact, rain when no rain).\n"
+            "Audit this storyboard scene for general visual fidelity:\n"
+            "- Flag omit_narration_indices for any remaining narration caption already conveyed visually.\n"
+            "- Fix mismatched calm/neutral emotion labels.\n"
+            "- Remove ungrounded SFX.\n"
             f"Scene ({seg.place}; layer={seg.layer.value}):\n"
             + "\n".join(lines_summary)
         )

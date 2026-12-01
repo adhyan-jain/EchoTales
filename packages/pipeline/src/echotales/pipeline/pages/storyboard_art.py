@@ -11,8 +11,10 @@ the storyboard) and the panel's own `visual` text."""
 from __future__ import annotations
 
 import base64
+import hashlib
 import io
 import json
+import re
 import zlib
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
@@ -27,7 +29,7 @@ from echotales.pipeline.render.compiler import (
 )
 from echotales.pipeline.render.drama import compile_drama
 from echotales.pipeline.render.lightgrade import light_grade
-from echotales.pipeline.storyboard.schema import Panel, Segment, Shape, Shot, Storyboard
+from echotales.pipeline.storyboard.schema import Layer, Panel, Purpose, Segment, Shape, Shot, Storyboard
 
 #: look_id or entity_id -> the person as the bible says they look at that story time.
 Looks = Mapping[str, CharacterBrief]
@@ -107,7 +109,15 @@ _EMOTION_EXPR: dict[str, str] = {
     "joy": "faint cold smirk, gleaming eyes",
     "relief": "subtle exhale, softened brow",
     "reverence": "eyes closed in solemn reverence",
+    "reverent": "eyes closed in solemn reverence",
     "tension": "sharp guarded gaze, tight jaw",
+    "laughing_defiant": "throwing head back in fearless defiant laughter, bared teeth, gleaming eyes",
+    "wary": "sideways watchful glance, narrowed guarded eyes",
+    "guarded": "tense composed brow, cautious watchful eyes",
+    "furious": "contorted furious scowl, glaring veins tense",
+    "sneering": "cold mocking sneer, half-lidded contemptuous eyes",
+    "snarling": "snarling bared teeth, fierce aggressive glare",
+    "calculating": "sharp half-narrowed calculating eyes, subtle tight-lipped smirk",
 }
 
 
@@ -161,15 +171,34 @@ def _character(
         appearance.setdefault("hair_color", "grey and white")
         appearance.setdefault("distinguishing_features", "deeply lined weathered face, aged hands")
 
+    scene_grounded = getattr(member, "look_source", "") in ("ledger", "minor_cast_sheet")
     if member.look:
+        low_look = member.look.lower()
         app_facts = _parse_appearance(member.look)
         attire_fact = app_facts.pop("typical_attire", "")
-        if attire_fact and not attire:
-            attire = attire_fact
+        attire_hit = attire_fact or (
+            member.look
+            if any(k in low_look for k in ("robe", "garment", "coat", "suit", "cloak", "armor", "tunic", "uniform", "shirt", "waistcoat", "dress"))
+            else ""
+        )
+        if attire_hit and (scene_grounded or not attire):
+            attire = attire_hit
         for k, v in app_facts.items():
-            appearance.setdefault(k, v)
-        if not attire and ("robes" in member.look.lower() or "garments" in member.look.lower() or "coat" in member.look.lower()):
-            attire = member.look
+            if scene_grounded:
+                appearance[k] = v
+            else:
+                appearance.setdefault(k, v)
+        if scene_grounded:
+            explicit_age = (
+                "middle-aged"
+                if ("middle-aged" in low_look or "middle aged" in low_look)
+                else ("teen" if any(k in low_look for k in ("teen", "adolescent", "youth")) else ("elder" if "elder" in low_look else ""))
+            )
+            if explicit_age and explicit_age != age_band:
+                age_band = explicit_age
+                age_years = 0
+            if inferred_gender != "unknown":
+                gender = inferred_gender
 
     if base is None:
         return CharacterBrief(
@@ -179,7 +208,7 @@ def _character(
         )
     merged_cond = condition or base.condition
     return replace(
-        base, name=name, age_band=age_band, age_years=age_years,
+        base, name=name, gender=gender, age_band=age_band, age_years=age_years,
         appearance=appearance, attire=attire, condition=merged_cond, lead=is_lead or base.lead,
         pose=pose if pose != "standing" else base.pose,
         stated_expression=expr or base.stated_expression,
@@ -252,6 +281,8 @@ def compile_panel(panel: Panel, storyboard: Storyboard, looks: Looks, mode: Outp
 class DrawnStoryboard:
     images: dict[str, Path]
     prompts: dict[str, list[tuple[str, str]]]
+    rerendered: int = 0
+    reused: int = 0
 
 
 class StubZImageWorker:
@@ -266,11 +297,111 @@ class StubZImageWorker:
             c = zlib.crc32(r.prompt.encode())
             buf = io.BytesIO()
             Image.new("RGB", (r.width, r.height), (c % 200 + 30, (c >> 8) % 200 + 30, (c >> 16) % 200 + 30)).save(buf, "PNG")
-            out.append(ImageWorkerResponse(image_b64=base64.b64encode(buf.getvalue()).decode(), seed=r.seed))
+            loras = [a for a, p, _w in (getattr(r, "lora_adapters", ()) or ()) if Path(p).exists()]
+            srcs = [f"lora:{a}" for a in loras]
+            if getattr(r, "location_plate_b64", None):
+                srcs.append("location_plate")
+            if getattr(r, "control_image_b64", None):
+                srcs.append("controlnet")
+            out.append(ImageWorkerResponse(
+                image_b64=base64.b64encode(buf.getvalue()).decode(), seed=r.seed,
+                conditioned=bool(srcs), conditioning_source="+".join(srcs),
+            ))
         return out
 
 
-def audit_compiled_prompts(storyboard: Storyboard, looks: Looks | None = None, mode: OutputMode = OutputMode.COLOUR) -> list[str]:
+_SCENIC_ONLY_RE = re.compile(
+    r"\b(?:landscape|skyline|scenery|panorama|empty hall|empty room|no people|rain falls|mountains?|cliffs?|courtyard|"
+    r"moonlit rooftops?|buildings down)\b",
+    re.I,
+)
+_HUMAN_VISUAL_RE = re.compile(
+    r"\b(?:eyes?|gaze|hands?|palms?|face|silhouette|figure|standing|kneeling|laughing|smirking|glaring|cultivator|elders?|man|woman|boy|youth|detonat|explod)\b",
+    re.I,
+)
+
+
+def validate_panel_cast(
+    panel: Panel, segment: Segment | None, *, present_ids: set[str] | None = None
+) -> list[str]:
+    """Bidirectional cast check:
+    1) Forward: fail when dialogue/character-centric panel has empty cast;
+    2) Reverse: fail when non-inset panel includes a non-crowd entity absent from `present_ids` (`segment.present_cast`).
+    """
+    defects: list[str] = []
+    if panel.shape is not Shape.TEXT_ONLY:
+        has_speaker = any(getattr(lt, "speaker_id", None) for lt in panel.letters)
+        is_char_purpose = panel.purpose in (
+            Purpose.DIALOGUE, Purpose.REACTION, Purpose.HERO, Purpose.EXTREME_CLOSE, Purpose.CROWD_INDIVIDUAL, Purpose.REFERENCED_INSET
+        )
+        has_char_visual = bool(_HUMAN_VISUAL_RE.search(panel.visual or "") and not _SCENIC_ONLY_RE.search(panel.visual or ""))
+        if (has_speaker or is_char_purpose or has_char_visual) and not panel.cast:
+            defects.append(f"{panel.panel_id}: character/dialogue panel has empty cast")
+
+    if panel.purpose is not Purpose.REFERENCED_INSET:
+        allowed = present_ids if present_ids is not None else ({m.entity_id for m in segment.present_cast} if segment else set())
+        if allowed:
+            for m in panel.cast:
+                eid = m.entity_id
+                if eid.startswith(("crowd:", "extra:", "ref:", "unresolved:", "unknown:")) or getattr(m, "invented", False):
+                    continue
+                if eid not in allowed:
+                    defects.append(f"{panel.panel_id}: over-filled cast {eid} ({m.name}) absent from scene present_cast")
+    return defects
+
+
+def resolve_panel_cast_assets(
+    panel: Panel,
+    segment: Segment | None,
+    ref_paths: Mapping[str, Path] | None = None,
+    lora_paths: Mapping[str, Path] | None = None,
+) -> tuple[list[Path], list[tuple[str, Path, float]]]:
+    """Resolve epoch-matched reference portrait paths and LoRA adapter specs for `panel.cast`."""
+    is_past = (panel.layer is Layer.PAST) or (segment is not None and segment.layer is Layer.PAST and (segment.block_from == 0 or panel.layer is Layer.PAST))
+    epoch_tag = "past" if is_past else "present"
+    refs: list[Path] = []
+    loras: list[tuple[str, Path, float]] = []
+    seen_refs: set[Path] = set()
+    seen_loras: set[Path] = set()
+
+    if lora_paths and (style_lora := lora_paths.get("__style__")):
+        sp = Path(style_lora)
+        if sp.exists():
+            loras.append(("series_style", sp, 0.5))
+            seen_loras.add(sp)
+
+    for m in panel.cast:
+        eid = m.entity_id
+        if not eid or eid.startswith(("crowd:", "extra:", "ref:", "unresolved:", "unknown:")):
+            continue
+        pid = getattr(m, "persona_id", None) or ""
+        if ref_paths:
+            for key in (f"{eid}@{pid}", pid, f"{eid}:{epoch_tag}", eid):
+                if key and key in ref_paths:
+                    rp = Path(ref_paths[key])
+                    if rp.exists() and rp not in seen_refs:
+                        refs.append(rp)
+                        seen_refs.add(rp)
+                    break
+        if lora_paths:
+            for key in (f"{eid}@{pid}", pid, f"{eid}:{epoch_tag}", eid):
+                if key and key in lora_paths:
+                    lp = Path(lora_paths[key])
+                    if lp.exists() and lp not in seen_loras:
+                        alias = re.sub(r"[^a-zA-Z0-9_]", "_", key)[-24:]
+                        loras.append((alias, lp, 0.75))
+                        seen_loras.add(lp)
+                    break
+    return refs, loras
+
+
+def audit_compiled_prompts(
+    storyboard: Storyboard,
+    looks: Looks | None = None,
+    mode: OutputMode = OutputMode.COLOUR,
+    *,
+    present_by_seg: Mapping[str, set[str]] | None = None,
+) -> list[str]:
     """Pre-flight prompt & storyboard check before GPU drawing: returns human-readable defects, empty when clean."""
     from echotales.pipeline.render.compiler import genre_direction
 
@@ -287,8 +418,9 @@ def audit_compiled_prompts(storyboard: Storyboard, looks: Looks | None = None, m
             if p.segment_id in seen_cards:
                 defects.append(f"{p.panel_id}: duplicate mid-scene time_place card in {p.segment_id}")
             seen_cards.add(p.segment_id)
-        if getattr(p.purpose, "value", p.purpose) in ("dialogue", "crowd_individual") and not p.cast:
-            defects.append(f"{p.panel_id}: dialogue panel has empty cast")
+        seg = seg_by_id.get(p.segment_id)
+        pres_override = present_by_seg.get(p.segment_id) if present_by_seg else None
+        defects.extend(validate_panel_cast(p, seg, present_ids=pres_override))
         comp = compile_panel(p, storyboard, looks or {}, mode)
         if comp is None:
             continue
@@ -298,37 +430,156 @@ def audit_compiled_prompts(storyboard: Storyboard, looks: Looks | None = None, m
         for bad in ("the person being discussed", "auburn hair", "chestnut brown"):
             if bad in low:
                 defects.append(f"{p.panel_id}: stale/fallback phrase {bad!r} in prompt")
-        seg = seg_by_id.get(p.segment_id)
         if seg and not (seg.place or "").strip() and p.shape is not Shape.TEXT_ONLY:
             defects.append(f"{p.panel_id}: segment {seg.segment_id} has empty place")
     return defects
 
 
+def panel_cache_key(
+    *,
+    prompt: str,
+    model_key: str,
+    lora_adapters: list[tuple[str, Path, float]],
+    width: int,
+    height: int,
+    seed: int,
+) -> str:
+    """Content-addressed digest covering prompt + model + LoRA set/weights/files + dimensions + seed."""
+    lora_sig: list[list[object]] = []
+    for alias, lp, wt in sorted(lora_adapters, key=lambda item: (str(item[0]), str(item[1]))):
+        p = Path(lp)
+        st = p.stat() if p.exists() else None
+        lora_sig.append([
+            str(alias),
+            p.name,
+            round(float(wt), 4),
+            st.st_size if st else 0,
+            st.st_mtime_ns if st else 0,
+        ])
+    payload = {
+        "prompt": prompt,
+        "model_key": model_key,
+        "loras": lora_sig,
+        "width": int(width),
+        "height": int(height),
+        "seed": int(seed),
+    }
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()[:24]
+
+
 def draw_storyboard(
-    storyboard: Storyboard, out_dir: Path, looks: Looks | None = None, *, model_key: str = "z-image-turbo", mode: OutputMode = OutputMode.COLOUR,
+    storyboard: Storyboard,
+    out_dir: Path,
+    looks: Looks | None = None,
+    *,
+    model_key: str = "z-image-turbo",
+    mode: OutputMode = OutputMode.COLOUR,
+    ref_paths: Mapping[str, Path] | None = None,
+    lora_paths: Mapping[str, Path] | None = None,
+    location_plates: Mapping[str, Path] | None = None,
+    control_images: Mapping[str, Path] | None = None,
+    use_cache: bool = True,
 ) -> DrawnStoryboard:
     """Compile every picture panel with B2 and render them in one batch (one model load), `<panel_id>.png` under `out_dir`.
 
-    The worker is whatever `render/compiled_route.worker_for(model_key)` holds, so a test or the CLI's stub engine installs one with
-    `set_worker`; nothing is routed to NoobAI here (licence, D58)."""
+    Uses content-addressed caching (`panel_cache_key` in `render_manifest.json`) so stale images are never silently served
+    after a prompt, model, LoRA, size, or seed change, and records exact `rerendered` vs `reused` counts.
+    """
+    from echotales.pipeline.assets.lora_train import lora_output_path
     from echotales.pipeline.render.compiled_route import generate_compiled_batch
     from echotales.pipeline.render.panels import PanelImageRequest
 
+    merged_loras = dict(lora_paths or {})
+    if "__style__" not in merged_loras and storyboard.novel_id:
+        style_cand = lora_output_path(storyboard.novel_id, is_series_style=True)
+        if style_cand.exists():
+            merged_loras["__style__"] = style_cand
+
     out_dir = Path(out_dir)
+    manifest_path = out_dir / "render_manifest.json"
+    prior_manifest: dict[str, dict] = {}
+    if use_cache and manifest_path.exists():
+        try:
+            loaded = json.loads(manifest_path.read_text())
+            if isinstance(loaded, dict):
+                prior_manifest = loaded
+        except Exception:
+            prior_manifest = {}
+
+    seg_by_id = {s.segment_id: s for s in storyboard.segments}
     reqs: list[PanelImageRequest] = []
+    req_meta: list[tuple[str, str]] = []
     secs: list[list[tuple[str, str]]] = []
     prompts: dict[str, list[tuple[str, str]]] = {}
+    manifest: dict[str, object] = {}
+    reused_paths: dict[str, Path] = {}
+
     for p in storyboard.panels:
         comp = compile_panel(p, storyboard, looks or {}, mode)
         if comp is None:
             continue
         w, h = _SIZE.get(p.shape, _DEFAULT_SIZE)
-        reqs.append(PanelImageRequest(prompt=comp.positive, out_path=out_dir / f"{p.panel_id}.png", width=w, height=h,
-                                      seed=zlib.crc32(p.panel_id.encode()) % 2**31))
+        refs, loras = resolve_panel_cast_assets(p, seg_by_id.get(p.segment_id), ref_paths=ref_paths, lora_paths=merged_loras)
+        loc_plate = location_plates.get(p.segment_id) or location_plates.get(p.panel_id) if location_plates else None
+        ctrl_img = control_images.get(p.panel_id) if control_images else None
+        cast_sig = "|".join(m.entity_id for m in p.cast)
+        seed_input = f"{p.panel_id}:{cast_sig}" if cast_sig else p.panel_id
+        seed = zlib.crc32(seed_input.encode()) % 2**31
+        extra_tag = f"|loc:{Path(loc_plate).name if loc_plate else ''}|ctrl:{Path(ctrl_img).name if ctrl_img else ''}"
+        ckey = panel_cache_key(
+            prompt=(comp.positive + extra_tag) if (loc_plate or ctrl_img) else comp.positive,
+            model_key=model_key, lora_adapters=loras, width=w, height=h, seed=seed,
+        )
+        out_img = out_dir / f"{p.panel_id}.png"
         secs.append([(s.label, s.text) for s in comp.sections])
         prompts[p.panel_id] = secs[-1]
-    failed = generate_compiled_batch(reqs, secs, model_key, greyscale=mode is OutputMode.MANGA)
+        prev_entry = prior_manifest.get(p.panel_id) if isinstance(prior_manifest.get(p.panel_id), dict) else {}
+        if use_cache and out_img.exists() and prev_entry.get("cache_key") == ckey:
+            reused_paths[p.panel_id] = out_img
+            manifest[p.panel_id] = {
+                "cache_key": ckey,
+                "cache_hit": True,
+                "rerendered": False,
+                "seed": seed,
+                "reference_images": [str(rp) for rp in refs],
+                "lora_adapters": [[a, str(lp), wt] for a, lp, wt in loras],
+                "conditioned": bool(prev_entry.get("conditioned", False)),
+                "conditioning_source": str(prev_entry.get("conditioning_source", "")),
+            }
+            continue
+        req = PanelImageRequest(
+            prompt=comp.positive, out_path=out_img, width=w, height=h,
+            seed=seed, reference_images=refs, lora_adapters=loras,
+            location_plate=loc_plate, control_image=ctrl_img,
+        )
+        reqs.append(req)
+        req_meta.append((p.panel_id, ckey))
+
+    req_secs = [prompts[pid] for pid, _ck in req_meta]
+    failed = generate_compiled_batch(reqs, req_secs, model_key, greyscale=mode is OutputMode.MANGA) if reqs else []
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "prompts.json").write_text(json.dumps(prompts, indent=1))
     bad = {r.out_path for r in failed}
-    return DrawnStoryboard({q.out_path.stem: q.out_path for q in reqs if q.out_path not in bad}, prompts)
+    rerendered_paths: dict[str, Path] = {}
+    for (pid, ckey), q in zip(req_meta, reqs, strict=True):
+        if q.out_path not in bad:
+            rerendered_paths[pid] = q.out_path
+        manifest[pid] = {
+            "cache_key": ckey,
+            "cache_hit": False,
+            "rerendered": q.out_path not in bad,
+            "seed": q.seed,
+            "reference_images": [str(rp) for rp in q.reference_images],
+            "lora_adapters": [[a, str(lp), wt] for a, lp, wt in q.lora_adapters],
+            "conditioned": bool(q.last_conditioned),
+            "conditioning_source": q.last_conditioning_source,
+        }
+    manifest["_summary"] = {
+        "model_key": model_key,
+        "panels_total": len(prompts),
+        "panels_rerendered": len(rerendered_paths),
+        "panels_reused_from_cache": len(reused_paths),
+    }
+    manifest_path.write_text(json.dumps(manifest, indent=2))
+    images_out = {**reused_paths, **rerendered_paths}
+    return DrawnStoryboard(images_out, prompts, rerendered=len(rerendered_paths), reused=len(reused_paths))

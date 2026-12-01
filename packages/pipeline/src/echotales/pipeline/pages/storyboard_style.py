@@ -47,7 +47,7 @@ def _default_layers() -> dict[str, LayerStyle]:
                            sfx_fill=(40, 36, 32), sfx_edge=(236, 222, 190), caption_fill=(226, 208, 168),
                            caption_ink=(50, 38, 24), caption_edge=(110, 84, 48), frame=(60, 48, 34)),
         "imagined": LayerStyle(gutter_start=(255, 255, 255), gutter_end=(250, 248, 243), grade="imagined",
-                               sfx_fill=(60, 120, 220), sfx_edge=(255, 255, 255), frame=(88, 96, 112)),
+                               sfx_fill=(60, 120, 220), sfx_edge=(255, 255, 255), frame=(38, 42, 52)),
         "dream": LayerStyle(gutter_start=(240, 232, 255), gutter_end=(252, 246, 255), grade="dream",
                             sfx_fill=(170, 110, 230), sfx_edge=(255, 255, 255), frame=(210, 180, 255)),
     }
@@ -61,11 +61,11 @@ class StyleTable:
     #: scene cut (pattern 10). `gap_layer_extra` is added when the layer also changes.
     gap_tight: int = 36
     gap_beat: int = 150
-    gap_scene: int = 440
-    gap_layer_extra: int = 120
+    gap_scene: int = 180
+    gap_layer_extra: int = 50
     #: Panel height by shape (and optional purpose override) at the reference width.
     shape_height: dict[str, int] = field(default_factory=lambda: {
-        "standard": 1100, "wide": 560, "tall": 1900, "diagonal": 1150, "inset": 800, "bleed": 1500, "text_only": 380,
+        "standard": 1100, "wide": 560, "tall": 1900, "diagonal": 1150, "inset": 800, "bleed": 1500, "text_only": 180,
     })
     purpose_height: dict[str, int] = field(default_factory=lambda: {
         "insert": 760, "extreme_close": 820, "reaction": 900, "establishing": 800, "crowd_individual": 1000,

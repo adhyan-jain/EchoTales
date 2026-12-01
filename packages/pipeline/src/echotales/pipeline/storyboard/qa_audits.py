@@ -1,0 +1,463 @@
+"""General post-plan & post-compile adaptation audits (Phase 2, zero novel/chapter hardcodes).
+
+Enforces:
+1. OTS >= 2 distinct cast rule (`enforce_ots_two_cast_rule`).
+2. Expression variety (`<= 3` consecutive identical emotion streaks unless stated stoic) + reaction beats.
+3. Scene State Ledger binding (clothing/age/posture/environment/side anchors, `visible=False` canon prop removal, minor-cast slots).
+4. Setup-fact coverage restoration (`repair_missing_setup_facts` so `missing_setup_facts == 0`).
+5. Addition audit (`audit_and_prune_additions`) catching unanchored extras & contradicted props.
+6. Unified adaptation quality metrics (`compute_phase2_metrics`).
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from echotales.core.store import Store
+from echotales.pipeline.storyboard.inputs import ChapterInput, Line
+from echotales.pipeline.storyboard.minor_cast import allocate_minor_cast_slots
+from echotales.pipeline.storyboard.schema import (
+    CastMember,
+    Layer,
+    Letter,
+    LetterKind,
+    Panel,
+    Purpose,
+    Segment,
+    Shape,
+    Shot,
+    Storyboard,
+)
+from echotales.pipeline.storyboard.story_grounding import (
+    LNarrationTag,
+    LSceneStateLedger,
+    LSpeakerTag,
+    StoryFact,
+    audit_story_coverage,
+    compute_narration_caption_share,
+)
+from echotales.pipeline.storyboard.validators import Report, WPanel
+
+_OTS_RE = re.compile(r"\b(?:over[- ]the[- ]shoulder|ots framing|over (?:his|her|their) shoulder)\b", re.I)
+_EXPRESSION_ALTERNATIVES: dict[str, tuple[str, ...]] = {
+    "calm": ("guarded", "watchful", "focused", "tense"),
+    "tense": ("guarded", "furious", "wary", "focused"),
+    "rage": ("furious", "sneering", "snarling", "cold"),
+    "anger": ("snarling", "tense", "glowering", "furious"),
+    "cold": ("calculating", "sharp", "focused", "watching"),
+    "reverent": ("focused", "solemn", "grave", "bowed"),
+}
+
+
+def find_ots_violations(panels: list[Panel]) -> list[str]:
+    """Return panel IDs using over-the-shoulder framing with fewer than 2 distinct cast members."""
+    bad: list[str] = []
+    for p in panels:
+        distinct = {m.entity_id for m in p.cast if m.entity_id}
+        if len(distinct) < 2 and _OTS_RE.search(p.visual or ""):
+            bad.append(p.panel_id or "(unnamed)")
+    return bad
+
+
+def enforce_ots_two_cast_rule(wps: list[WPanel], report: Report | None = None) -> int:
+    """Strip over-the-shoulder phrasing whenever `len(distinct cast) < 2` so a lone character never clones behind themselves."""
+    fixed = 0
+    for w in wps:
+        p = w.panel
+        distinct = {m.entity_id for m in p.cast if m.entity_id}
+        if len(distinct) < 2 and _OTS_RE.search(p.visual or ""):
+            p.visual = _OTS_RE.sub("three-quarter angle shot", p.visual).strip(" ,;")
+            if not p.camera_axis or p.camera_axis == "back":
+                p.camera_axis = "three_quarter"
+            fixed += 1
+            if report is not None:
+                report.note("ots_two_cast", "rewrote single-cast OTS to three-quarter angle", p.panel_id or "")
+    return fixed
+
+
+def _is_stoic_character(char_name: str, ledgers: dict[str, LSceneStateLedger], seg_id: str) -> bool:
+    led = ledgers.get(seg_id)
+    if not led:
+        return False
+    low = char_name.lower()
+    return any(
+        c.is_expressionless_stated and (c.character.lower() in low or low in c.character.lower())
+        for c in led.characters
+    )
+
+
+def enforce_expression_variety(
+    wps: list[WPanel],
+    ledgers: dict[str, LSceneStateLedger],
+    speaker_tags: dict[str, LSpeakerTag] | None = None,
+    report: Report | None = None,
+    *,
+    inp: ChapterInput | None = None,
+) -> int:
+    """Apply speaker-tag affects cleanly and break >3 consecutive identical expressions unless text states stoicism."""
+    # First align panel emotion with speaker pre-pass affect when blank or falsely neutral
+    if speaker_tags:
+        span_to_line_id = {ln.span_id: ln.id for ln in inp.lines if ln.span_id} if inp is not None else {}
+        for w in wps:
+            p = w.panel
+            tag = None
+            for lt in p.letters:
+                if lt.source_span_id:
+                    tag = speaker_tags.get(lt.source_span_id) or speaker_tags.get(span_to_line_id.get(lt.source_span_id, ""))
+                    if tag is not None:
+                        break
+            if tag is None and inp is not None:
+                tag = _bind_line_to_speaker_tag(p, speaker_tags, inp)
+            if tag and tag.emotion and (not p.emotion or p.emotion in ("calm", "neutral")):
+                if tag.emotion not in ("calm", "neutral"):
+                    p.emotion = tag.emotion
+                    if "laugh" in tag.emotion and "laugh" not in (p.visual or "").lower():
+                        p.visual = f"{p.visual.rstrip('. ')}; laughing defiantly, bared teeth, head tilted back".strip("; ")
+
+    # Track per-character streaks
+    last_emo: dict[str, tuple[str, int]] = {}
+    broken = 0
+    for w in wps:
+        p = w.panel
+        if not p.cast or not p.emotion or p.shape is Shape.TEXT_ONLY:
+            continue
+        lead = p.cast[0]
+        key = lead.entity_id
+        emo = p.emotion.strip().lower()
+        prev_e, count = last_emo.get(key, ("", 0))
+        if emo == prev_e:
+            count += 1
+        else:
+            count = 1
+        if count > 3 and not _is_stoic_character(lead.name, ledgers, p.segment_id):
+            alts = _EXPRESSION_ALTERNATIVES.get(emo, ("tense", "focused", "wary", "guarded"))
+            new_e = alts[count % len(alts)]
+            p.emotion = new_e
+            p.visual = f"{p.visual.rstrip('. ')}; shifting into a {new_e} expression".strip("; ")
+            broken += 1
+            count = 1
+            emo = new_e
+            if report is not None:
+                report.note("expr_streak", f"varied >3 repeated '{prev_e}' -> '{new_e}'", p.panel_id or "")
+        last_emo[key] = (emo, count)
+    return broken
+
+
+def max_expression_streak(panels: list[Panel], ledgers: dict[str, LSceneStateLedger] | None = None) -> int:
+    """Longest run of identical non-empty emotion for any non-stoic lead character."""
+    best = 0
+    last_emo: dict[str, tuple[str, int]] = {}
+    for p in panels:
+        if not p.cast or not p.emotion or p.shape is Shape.TEXT_ONLY:
+            continue
+        lead = p.cast[0]
+        if ledgers and _is_stoic_character(lead.name, ledgers, p.segment_id):
+            continue
+        emo = p.emotion.strip().lower()
+        pe, cnt = last_emo.get(lead.entity_id, ("", 0))
+        cnt = cnt + 1 if emo == pe else 1
+        last_emo[lead.entity_id] = (emo, cnt)
+        best = max(best, cnt)
+    return best
+
+
+def _strip_prop_clause(visual: str, prop_name: str) -> str:
+    """Remove clauses depicting a `visible=False` prop physically while keeping rest of scene intact."""
+    if not prop_name or prop_name.lower() not in (visual or "").lower():
+        return visual
+    clauses = [c.strip() for c in re.split(r";(?![^(]*\))", visual) if c.strip()]
+    kept = [c for c in clauses if prop_name.lower() not in c.lower()]
+    if kept:
+        return "; ".join(kept)
+    # Remove sentence fragments naming the forbidden prop
+    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", visual) if s.strip() and prop_name.lower() not in s.lower()]
+    return " ".join(sents).strip() or "quiet moody framing"
+
+
+def _bind_line_to_speaker_tag(panel: Panel, speaker_tags: dict[str, LSpeakerTag], inp: ChapterInput) -> LSpeakerTag | None:
+    line_by_txt = {re.sub(r"\W+", "", ln.text.lower())[:50]: ln for ln in inp.lines}
+    for lt in panel.letters:
+        norm = re.sub(r"\W+", "", (lt.text or "").lower())[:50]
+        ln = line_by_txt.get(norm)
+        if ln and ln.id in speaker_tags:
+            return speaker_tags[ln.id]
+    return None
+
+
+def apply_minor_cast_and_ledger(
+    wps: list[WPanel],
+    segments: list[Segment],
+    store: Store | None,
+    inp: ChapterInput,
+    ledgers: dict[str, LSceneStateLedger],
+    speaker_tags: dict[str, LSpeakerTag],
+    report: Report | None = None,
+) -> dict[str, Any]:
+    """Bind distinct persisted MinorCastSheet slots per speaking crowd member & enforce ledger consistency."""
+    seg_by_id = {s.segment_id: s for s in segments}
+    speaking_crowd_panels: dict[str, list[tuple[WPanel, LSpeakerTag | None]]] = {}
+
+    # 1. Group crowd/unnamed speaking panels per scene to allocate N distinct MinorCastSheets
+    for w in wps:
+        p = w.panel
+        has_crowd = any(m.entity_id.startswith("crowd:") or m.invented for m in p.cast)
+        sp_tag = _bind_line_to_speaker_tag(p, speaker_tags, inp)
+        is_unnamed_speaker = bool(sp_tag and sp_tag.is_crowd)
+        if p.shape is not Shape.TEXT_ONLY and (has_crowd or is_unnamed_speaker):
+            speaking_crowd_panels.setdefault(p.segment_id, []).append((w, sp_tag))
+
+    known_named_chars = {r.name.lower() for r in inp.roster if r.name}
+    for s in segments:
+        for m in s.present_cast + s.referenced_cast:
+            if m.entity_id and not m.entity_id.startswith("crowd:") and m.name:
+                known_named_chars.add(m.name.lower())
+
+    distinct_slots_assigned: set[str] = set()
+    for seg_id, items in speaking_crowd_panels.items():
+        seg = seg_by_id.get(seg_id)
+        led = ledgers.get(seg_id)
+        group_key = f"{seg_id}_crowd"
+        if seg and any("elder" in (m.name + (seg.place or "")).lower() for m in seg.present_cast):
+            group_key = "elders"
+        default_attire = ""
+        if led and led.characters:
+            default_attire = next((c.clothing for c in led.characters if c.clothing), "")
+        slot_specs = []
+        for i, (w, tag) in enumerate(items):
+            cand_name = (tag.speaker_label if tag and tag.speaker_label else (w.panel.cast[0].name if w.panel.cast else f"Speaker {i+1}"))
+            if cand_name.strip().lower() in known_named_chars or cand_name.strip().lower() in ("is_crowd", "crowd"):
+                desc_role = (tag.crowd_descriptor[:26].strip() if tag and tag.crowd_descriptor else "")
+                bad_role = not desc_role or desc_role.lower() in known_named_chars or desc_role.lower() in ("is_crowd", "crowd")
+                cand_name = f"Speaker {i+1}" if bad_role else desc_role
+            slot_specs.append({
+                "display_name": cand_name,
+                "gender": tag.gender if tag else ("female" if any("female" in (m.name + " " + m.look).lower() for m in w.panel.cast) else "unknown"),
+                "age_band": tag.age_band if tag else "",
+                "affect_cue": (tag.crowd_descriptor or tag.emotion) if tag else w.panel.emotion,
+            })
+        sheets = allocate_minor_cast_slots(
+            store,
+            inp.novel_id,
+            group_key,
+            slot_specs,
+            prose_descriptors=led.crowd_descriptors if led else None,
+            default_attire=default_attire,
+        )
+        for (w, tag), sheet in zip(items, sheets, strict=True):
+            cm = sheet.to_cast_member()
+            named_non_crowd = [m for m in w.panel.cast if not m.entity_id.startswith(("crowd:", "unknown:")) and not m.invented]
+            if is_named_keep := (named_non_crowd and not (tag and tag.is_crowd)):
+                _ = is_named_keep
+                # Named actor stays primary; do not overwrite with minor sheet
+                distinct_slots_assigned.add(named_non_crowd[0].entity_id)
+                continue
+            w.panel.cast = [cm]
+            distinct_slots_assigned.add(cm.entity_id)
+            if not w.panel.visual or "speaks" in w.panel.visual.lower() or "yells" in w.panel.visual.lower():
+                w.panel.visual = f"{sheet.display_name} ({sheet.to_look()}) reacting sharply in {seg.place if seg else 'the scene'}"
+            elif sheet.gender == "female" and re.search(r"\b(?:man|boy)\b", w.panel.visual, re.I):
+                w.panel.visual = re.sub(r"\b(?:a\s+)?(?:man|boy)\b", "a fierce woman", w.panel.visual, flags=re.I)
+
+    # 2. Enforce Ledger character clothing/age/posture + canon-hidden props + required environment (capped per scene)
+    contradictions_fixed = 0
+    env_injected_by_seg: dict[str, int] = {}
+    for w in wps:
+        p = w.panel
+        if p.shape is Shape.TEXT_ONLY:
+            continue
+        led = ledgers.get(p.segment_id)
+        if not led:
+            continue
+        # Remove props with visible=False (canon_uncertain) from visual!
+        for prop in led.props:
+            if not prop.visible and prop.name.lower() in (p.visual or "").lower():
+                p.visual = _strip_prop_clause(p.visual, prop.name)
+                contradictions_fixed += 1
+                if report is not None:
+                    report.note("canon_prop_guard", f"removed canon-uncertain prop '{prop.name}'", p.panel_id or "")
+        # Ensure explicit clothing/age/posture/wound side anchors propagate consistently
+        for cc in led.characters:
+            for idx_m, m in enumerate(p.cast):
+                if cc.character.lower() in m.name.lower() or m.name.lower() in cc.character.lower() or (cc.entity_id and cc.entity_id == m.entity_id):
+                    parts = [m.look] if m.look else []
+                    for detail in (cc.age_band, cc.clothing, cc.wounds_side_anchor):
+                        if detail and detail.lower() not in (m.look or "").lower():
+                            parts.append(detail)
+                    if parts:
+                        p.cast[idx_m] = m.model_copy(update={"look": "; ".join(p_ for p_ in parts if p_), "look_source": m.look_source or "ledger"})
+                    if cc.posture and p.purpose in (Purpose.ESTABLISHING, Purpose.DIALOGUE, Purpose.BEAT) and cc.posture.lower() not in (p.visual or "").lower():
+                        p.visual = f"{p.visual.rstrip('. ')}; {cc.posture}".strip("; ")
+        # Inject visible attested ledger props & required environmental features cleanly
+        for prop in led.props:
+            if prop.visible and (not prop.evidence_blocks or set(prop.evidence_blocks) & set(p.source_blocks or ())):
+                if prop.name.lower() not in (p.visual or "").lower():
+                    p.visual = f"{p.visual.rstrip('. ')}; featuring {prop.name}".strip("; ")
+        if p.purpose in (Purpose.ESTABLISHING, Purpose.REACTION, Purpose.DIALOGUE) and led.required_environment:
+            if env_injected_by_seg.get(p.segment_id, 0) < 3:
+                missing_env = [e for e in led.required_environment if e.lower() not in (p.visual or "").lower()]
+                if missing_env and (p.purpose is Purpose.ESTABLISHING or any(k in (p.visual or "").lower() for k in ("kneel", "hall", "altar", "pray"))):
+                    p.visual = f"{p.visual.rstrip('. ')}; showing {', '.join(missing_env)}".strip("; ")
+                    env_injected_by_seg[p.segment_id] = env_injected_by_seg.get(p.segment_id, 0) + 1
+
+    return {
+        "distinct_crowd_looks": len(distinct_slots_assigned),
+        "speaking_crowd_slots": sum(len(v) for v in speaking_crowd_panels.values()),
+        "contradictions_fixed": contradictions_fixed,
+    }
+
+
+def find_ledger_contradictions(
+    panels: list[Panel], ledgers: dict[str, LSceneStateLedger]
+) -> list[str]:
+    """Check rendered panels against `LSceneStateLedger` for visible hidden-props or conflicting clothing/age."""
+    issues: list[str] = []
+    for p in panels:
+        if p.shape is Shape.TEXT_ONLY:
+            continue
+        led = ledgers.get(p.segment_id)
+        if not led:
+            continue
+        vlow = (p.visual or "").lower()
+        for prop in led.props:
+            if not prop.visible and prop.name.lower() in vlow:
+                issues.append(f"{p.panel_id}: draws hidden/uncertain prop {prop.name!r}")
+    return issues
+
+
+def audit_and_prune_additions(
+    wps: list[WPanel],
+    ledgers: dict[str, LSceneStateLedger],
+    inp: ChapterInput,
+    report: Report | None = None,
+) -> list[str]:
+    """Catch & prune unanchored bystander/prop additions contradicting the text block or ledger."""
+    unanchored: list[str] = []
+    block_text_all = {b: (txt or "").lower() for b, txt in inp.blocks.items()}
+    for w in wps:
+        p = w.panel
+        if p.shape is Shape.TEXT_ONLY:
+            continue
+        led = ledgers.get(p.segment_id)
+        if led:
+            for prop in led.props:
+                if not prop.visible and prop.name.lower() in (p.visual or "").lower():
+                    p.visual = _strip_prop_clause(p.visual, prop.name)
+                    unanchored.append(f"{p.panel_id}: unanchored/hidden prop {prop.name}")
+        # If lone character panel mentions unanchored background stranger/figure not in blocks, strip phrase
+        if len(p.cast) == 1:
+            local_txt = " ".join(block_text_all.get(b, "") for b in (p.source_blocks or ()))
+            if re.search(r"\b(?:stranger|unknown bystander|second figure)\b", p.visual or "", re.I) and "stranger" not in local_txt:
+                p.visual = re.sub(r"[^.;]*(?:stranger|unknown bystander|second figure)[^.;]*[.;]?", "", p.visual, flags=re.I).strip()
+                if report is not None:
+                    report.note("addition_audit", "pruned unanchored stranger from lone-character panel", p.panel_id or "")
+    return unanchored
+
+
+def repair_missing_setup_facts(
+    wps: list[WPanel],
+    segments: list[Segment],
+    inp: ChapterInput,
+    facts: list[StoryFact],
+    report: Report | None = None,
+) -> int:
+    """Restore any dropped `is_setup=True` story fact as a grounded dialogue or concise exposition beat cleanly."""
+    cov = audit_story_coverage([w.panel for w in wps], facts)
+    missing: list[StoryFact] = cov["missing_setup_facts"]
+    if not missing:
+        return 0
+    restored = 0
+    seg_by_blk = [(s.block_from, s.block_to, s) for s in segments]
+
+    def _seg_for_b(b: int) -> Segment:
+        for lo, hi, s in seg_by_blk:
+            if lo <= b <= hi:
+                return s
+        return segments[-1]
+
+    line_by_blk: dict[int, list[Line]] = {}
+    for ln in inp.lines:
+        line_by_blk.setdefault(ln.block, []).append(ln)
+
+    for f in missing:
+        blk = f.source_blocks[0] if f.source_blocks else 0
+        seg = _seg_for_b(blk)
+        lns = line_by_blk.get(blk, [])
+        # Prefer actual spoken line in that block, else concise summary caption/direction
+        spoken = next((ln for ln in lns if ln.kind != "narration"), None)
+        kind = LetterKind.SPEECH if spoken else (LetterKind.NARRATION if f.conveyance_hint == "caption" else LetterKind.NARRATION)
+        txt = (spoken.text if spoken else f.summary).strip()
+        if len(txt.split()) > 24:
+            txt = " ".join(txt.split()[:22]).rstrip(" ,;") + "..."
+        cast_m = []
+        if spoken and spoken.speaker_id:
+            cm = next((m for m in seg.present_cast if m.entity_id == spoken.speaker_id), None)
+            if cm is not None:
+                cast_m = [cm]
+        if not cast_m and seg.present_cast:
+            cast_m = [seg.present_cast[0]]
+        new_panel = Panel(
+            panel_id="",
+            segment_id=seg.segment_id,
+            layer=seg.layer,
+            purpose=Purpose.DIALOGUE if spoken else Purpose.BEAT,
+            shape=Shape.STANDARD,
+            shot=Shot.MEDIUM_CLOSE if cast_m else Shot.WIDE,
+            cast=cast_m,
+            visual=f"{cast_m[0].name if cast_m else 'Scene focus'}: {f.summary[:100]}",
+            letters=[Letter(kind=kind, text=txt, speaker_id=spoken.speaker_id if spoken else None, source_span_id=spoken.span_id if spoken else None)],
+            source_blocks=list(f.source_blocks or [blk]),
+            invented=False,
+            emotion="tense",
+        )
+        # Insert chronologically right after the last panel at or before `blk`
+        insert_at = len(wps)
+        for idx_w, w in enumerate(wps):
+            if w.panel.source_blocks and min(w.panel.source_blocks) > blk:
+                insert_at = idx_w
+                break
+        wps.insert(insert_at, WPanel(new_panel, peak=False, window=0))
+        restored += 1
+        if report is not None:
+            report.note("coverage_repair", f"restored missing setup fact {f.fact_id}", f"b{blk}")
+    return restored
+
+
+def compute_phase2_metrics(
+    storyboard: Storyboard,
+    inp: ChapterInput,
+    story_facts: list[StoryFact],
+    ledgers: dict[str, LSceneStateLedger],
+    *,
+    render_manifest: dict[str, Any] | None = None,
+    crowd_stats: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Compute the Section 3 adaptation-faithfulness metrics."""
+    cov = audit_story_coverage(storyboard.panels, story_facts)
+    ots_bad = find_ots_violations(storyboard.panels)
+    contradictions = find_ledger_contradictions(storyboard.panels, ledgers)
+    narr_share = compute_narration_caption_share(storyboard.panels, inp)
+    expr_streak = max_expression_streak(storyboard.panels, ledgers)
+    unanchored = sum(
+        1
+        for p in storyboard.panels
+        for pr in (ledgers.get(p.segment_id).props if ledgers.get(p.segment_id) else ())
+        if not pr.visible and pr.name.lower() in (p.visual or "").lower()
+    )
+    summary = (render_manifest or {}).get("_summary", {}) if isinstance(render_manifest, dict) else {}
+    c_stats = crowd_stats or {}
+    return {
+        "story_fact_coverage_pct": cov["coverage_pct"],
+        "story_facts_total": cov["total_facts"],
+        "story_facts_conveyed": cov["conveyed_facts"],
+        "missing_setup_facts": len(cov["missing_setup_facts"]),
+        "unanchored_additions": unanchored,
+        "narration_caption_share": narr_share,
+        "ots_with_lt2_cast": len(ots_bad),
+        "ledger_contradictions": len(contradictions),
+        "distinct_crowd_looks": int(c_stats.get("distinct_crowd_looks", 0)),
+        "speaking_crowd_slots": int(c_stats.get("speaking_crowd_slots", 0)),
+        "expression_max_streak": expr_streak,
+        "panels_rerendered": int(summary.get("panels_rerendered", 0)),
+        "panels_reused_from_cache": int(summary.get("panels_reused_from_cache", 0)),
+    }

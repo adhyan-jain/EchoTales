@@ -107,7 +107,7 @@ def test_eyes_only_close_adds_no_face_no_name_and_no_tinted_irises(drawn):
 
 def test_referenced_inset_is_an_isolated_subject_on_a_void(drawn):
     inset = _text(drawn, "inset")
-    assert "isolated figure floating in a clean pale misty ink-wash mountain haze" in inset
+    assert "isolated figure floating in a dark atmospheric charcoal-slate void" in inset
     assert "No room, no walls, no furniture" in inset
     assert "cliff" not in inset and not any(k in ("setting", "others") for k, _ in drawn.prompts["inset"])
     assert "young man" in inset  # gender and age come from the cast's look
@@ -164,3 +164,163 @@ def test_cli_draw_stub_writes_prompts_and_slices(tmp_path):
     assert rc == 0
     art = next(out.glob("*/art"))
     assert (art / "prompts.json").exists() and (art / "cold.png").exists()
+
+
+def test_bidirectional_cast_gate_catches_missing_and_overfilled():
+    from echotales.pipeline.pages.storyboard_art import audit_compiled_prompts
+    from echotales.pipeline.storyboard.schema import CastMember, Letter, LetterKind, Panel, Purpose, Segment, Shape, Storyboard
+
+    hero = CastMember(entity_id="n:hero", name="Hero", persona_id="n:hero:body1")
+    outsider = CastMember(entity_id="n:outsider", name="Outsider")
+    seg = Segment(segment_id="s1", chapter=1.0, block_from=0, block_to=5, layer="present", place="hall", present_cast=[hero], referenced_cast=[outsider])
+    p_empty = Panel(
+        panel_id="p_empty", segment_id="s1", layer="present", purpose=Purpose.REACTION, shape=Shape.STANDARD,
+        cast=[], visual="eyes widen in shock", letters=[Letter(kind=LetterKind.SPEECH, text="Hey", speaker_id="n:hero")],
+    )
+    p_over = Panel(
+        panel_id="p_over", segment_id="s1", layer="present", purpose=Purpose.BEAT, shape=Shape.STANDARD,
+        cast=[outsider], visual="Outsider walks into the hall",
+    )
+    p_inset = Panel(
+        panel_id="p_inset", segment_id="s1", layer="imagined", purpose=Purpose.REFERENCED_INSET, shape=Shape.INSET,
+        cast=[outsider], visual="portrait of Outsider",
+    )
+    sb = Storyboard(novel_id="n", chapter=1.0, segments=[seg], panels=[p_empty, p_over, p_inset])
+    defects = audit_compiled_prompts(sb, {})
+    assert any("p_empty: character/dialogue panel has empty cast" in d for d in defects)
+    assert any("p_over: over-filled cast n:outsider" in d for d in defects)
+    assert not any("p_inset" in d for d in defects)
+
+
+def test_reference_and_lora_plumbing_honest_conditioned_flag(tmp_path):
+    from echotales.pipeline.pages.storyboard_art import StubZImageWorker, draw_storyboard
+    from echotales.pipeline.storyboard.schema import CastMember, Panel, Purpose, Segment, Shape, Storyboard
+
+    ref_img = tmp_path / "ref_hero.png"
+    ref_img.write_bytes(b"\x89PNG\r\n\x1a\nfakeref")
+    lora_file = tmp_path / "hero_body2.safetensors"
+    lora_file.write_bytes(b"safetensors_stub")
+
+    hero_uncond = CastMember(entity_id="n:hero", name="Hero", persona_id="n:hero:body1")
+    hero_lora = CastMember(entity_id="n:hero", name="Hero", persona_id="n:hero:body2")
+    seg = Segment(segment_id="s1", chapter=1.0, block_from=0, block_to=5, layer="present", place="hall", present_cast=[hero_uncond])
+    p1 = Panel(panel_id="p1", segment_id="s1", layer="present", purpose=Purpose.BEAT, shape=Shape.STANDARD, cast=[hero_uncond], visual="Hero enters")
+    p2 = Panel(panel_id="p2", segment_id="s1", layer="present", purpose=Purpose.BEAT, shape=Shape.STANDARD, cast=[hero_lora], visual="Young Hero enters")
+    sb = Storyboard(novel_id="n", chapter=1.0, segments=[seg], panels=[p1, p2])
+
+    seen_reqs = []
+
+    class RecordingStub(StubZImageWorker):
+        def generate_many(self, requests, sections_list, *, greyscale: bool = False):
+            seen_reqs.extend(requests)
+            return super().generate_many(requests, sections_list, greyscale=greyscale)
+
+    compiled_route.set_worker("z-image-turbo", RecordingStub())
+    try:
+        draw_storyboard(
+            sb, tmp_path / "art", {},
+            ref_paths={"n:hero:present": ref_img},
+            lora_paths={"n:hero@n:hero:body2": lora_file},
+        )
+    finally:
+        compiled_route.set_worker("z-image-turbo", None)
+
+    assert len(seen_reqs) == 2
+    assert len(seen_reqs[0].reference_images_b64) == 1
+    assert seen_reqs[0].lora_adapters == []
+    assert seen_reqs[1].lora_adapters and seen_reqs[1].lora_adapters[0][1] == str(lora_file)
+    manifest = json.loads((tmp_path / "art" / "render_manifest.json").read_text())
+    assert manifest["p1"]["conditioned"] is False
+    assert manifest["p2"]["conditioned"] is True
+    assert "lora:" in manifest["p2"]["conditioning_source"]
+
+
+def test_phase1_void_gate_bubble_cap_and_youth_style(tmp_path):
+    from echotales.pipeline.pages.storyboard_render import choose_cuts, find_empty_voids, render_storyboard_webtoon
+    from echotales.pipeline.pages.storyboard_style import StyleTable
+    from echotales.pipeline.persona.genre import style_lead
+    from echotales.pipeline.storyboard.critic import enforce_bubble_word_limit
+    from echotales.pipeline.storyboard.schema import Letter, LetterKind, Panel, Purpose, Segment, Shape, Storyboard
+    from PIL import Image
+
+    assert "adult proportions" not in style_lead("reverend-insanity", young=True)
+    assert "youthful teen proportions" in style_lead("reverend-insanity", young=True)
+
+    long_speech = " ".join(["word"] * 42) + ". Another sentence to push well past twenty five words easily!"
+    fixed = enforce_bubble_word_limit(
+        [
+            Letter(kind=LetterKind.TIME_PLACE, text="ANCESTRAL HALL,"),
+            Letter(kind=LetterKind.THOUGHT, text="Fang Yuan sighed inward as he watched the rain."),
+            Letter(kind=LetterKind.SPEECH, text=long_speech),
+        ],
+        cast_names=("Fang Yuan",),
+    )
+    assert fixed[0].text == "ANCESTRAL HALL"
+    assert fixed[1].kind is LetterKind.NARRATION
+    assert all(len(lt.text.split()) <= 25 for lt in fixed if lt.kind is LetterKind.SPEECH)
+
+    # Empty TEXT_ONLY card should be dropped cleanly, leaving zero >=300px empty voids
+    seg = Segment(segment_id="s1", chapter=1.0, block_from=0, block_to=3, layer="present", place="cliff")
+    empty_card = Panel(panel_id="p_empty_card", segment_id="s1", layer="present", purpose=Purpose.COLD_OPEN, shape=Shape.TEXT_ONLY, letters=[])
+    p1 = Panel(panel_id="p1", segment_id="s1", layer="present", purpose=Purpose.BEAT, shape=Shape.STANDARD, visual="Hero on cliff")
+    p2 = Panel(panel_id="p2", segment_id="s1", layer="present", purpose=Purpose.BEAT, shape=Shape.STANDARD, visual="Hero laughs")
+    for pid in ("p1", "p2"):
+        # Textured synthetic art so void variance gate only fires on flat dead empty bands
+        im = Image.effect_noise((600, 500), 30.0).convert("RGB")
+        im.save(tmp_path / f"{pid}.png")
+    slices = render_storyboard_webtoon(
+        Storyboard(novel_id="reverend-insanity", chapter=1.0, segments=[seg], panels=[empty_card, p1, p2]),
+        {"p1": tmp_path / "p1.png", "p2": tmp_path / "p2.png"},
+        tmp_path / "out",
+        StyleTable(width=500),
+    )
+    voids = find_empty_voids([(sp.name, Image.open(sp)) for sp in slices])
+    assert voids == []
+    # Panel interior cut protection
+    cuts = choose_cuts(2000, [], [(550, 620), (1250, 1320)], StyleTable(width=500), panel_rects=[(50, 550), (620, 1250), (1320, 1950)])
+    for c in cuts:
+        assert not (60 < c < 540 or 630 < c < 1240 or 1330 < c < 1940)
+
+
+def test_point0_cache_key_invalidates_and_tracks_reused_vs_rerendered(tmp_path):
+    from echotales.pipeline.pages.storyboard_art import StubZImageWorker, draw_storyboard
+    from echotales.pipeline.storyboard.schema import CastMember, Panel, Purpose, Segment, Shape, Storyboard
+
+    hero = CastMember(entity_id="n:hero", name="Hero", persona_id="n:hero:body1")
+    seg = Segment(segment_id="s1", chapter=1.0, block_from=0, block_to=5, layer="present", place="hall", present_cast=[hero])
+    p1 = Panel(panel_id="p1", segment_id="s1", layer="present", purpose=Purpose.BEAT, shape=Shape.STANDARD, cast=[hero], visual="Hero stands")
+    sb = Storyboard(novel_id="n", chapter=1.0, segments=[seg], panels=[p1])
+
+    calls = 0
+
+    class CountingStub(StubZImageWorker):
+        def generate_many(self, requests, sections_list, *, greyscale: bool = False):
+            nonlocal calls
+            calls += len(requests)
+            return super().generate_many(requests, sections_list, greyscale=greyscale)
+
+    art_dir = tmp_path / "art"
+    compiled_route.set_worker("z-image-turbo", CountingStub())
+    try:
+        r1 = draw_storyboard(sb, art_dir, {}, use_cache=True)
+        assert r1.rerendered == 1 and r1.reused == 0 and calls == 1
+
+        # Exact same prompt/model/seed/loras -> cache hit
+        r2 = draw_storyboard(sb, art_dir, {}, use_cache=True)
+        assert r2.rerendered == 0 and r2.reused == 1 and calls == 1
+
+        # Changing prompt must invalidate cache key and force fresh render
+        sb.panels[0].visual = "Hero sits by the window"
+        r3 = draw_storyboard(sb, art_dir, {}, use_cache=True)
+        assert r3.rerendered == 1 and r3.reused == 0 and calls == 2
+
+        # Changing LoRA file bytes/mtime must invalidate cache key too
+        lf = tmp_path / "hero_body1.safetensors"
+        lf.write_bytes(b"v1")
+        r4 = draw_storyboard(sb, art_dir, {}, lora_paths={"n:hero@n:hero:body1": lf}, use_cache=True)
+        assert r4.rerendered == 1 and r4.reused == 0 and calls == 3
+    finally:
+        compiled_route.set_worker("z-image-turbo", None)
+    manifest = json.loads((art_dir / "render_manifest.json").read_text())
+    assert manifest["_summary"]["panels_rerendered"] == 1
+    assert manifest["_summary"]["panels_reused_from_cache"] == 0

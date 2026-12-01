@@ -236,6 +236,9 @@ def _plan_range(
             "cards": know.cards.get(sc.block_from, []),
             "brief_block": future_brief_block(know.brief, sc, inp),
             "lookahead": _lookahead(inp, b1),
+            "facts_block": know.facts_for(b0, b1) if hasattr(know, "facts_for") else "",
+            "narration_directives": know.narr_for(lines) if hasattr(know, "narr_for") else "",
+            "ledger_block": know.ledger_for(sc) if hasattr(know, "ledger_for") else "",
             "budget_tokens": CONTEXT_TOKENS - ANSWER_RESERVE - estimate_tokens(sbp.SYSTEM),
         }
     prompt = sbp.build_prompt(
@@ -332,12 +335,10 @@ def _detect_scenes(client, inp: ChapterInput, report: Report) -> list[Scene]:
             seg_text = " ".join(ln.text for ln in inp.lines if b <= ln.block <= end)
             low = seg_text.lower()
             hints = []
-            if b >= 70 and any(w in low for w in ("clear eyes", "500 years", "bed", "window")):
-                hints.append("Fang Yuan's room in Gu Yue Village, night rain")
-            elif any(w in low for w in ("village", "bamboo", "garret", "pavilion", "temple", "ancestral")):
-                hints.append("Gu Yue clan ancestral hall and pavilion, night rain" if "gu yue" in low else "mountain village pavilion, night rain")
-            elif any(w in low for w in ("mountain", "cliff", "peak", "qing mao")):
-                hints.append("Qing Mao Mountain cliffside" if "qing mao" in low else "rugged mountain cliffside")
+            if any(w in low for w in ("village", "bamboo", "garret", "pavilion", "temple", "ancestral", "hall", "bedroom", "window")):
+                hints.append("indoor hall or village quarters, night rain" if "rain" in low else "ancestral hall and village pavilion")
+            elif any(w in low for w in ("mountain", "cliff", "peak")):
+                hints.append("rugged mountain cliffside")
                 if any(w in low for w in ("blood", "corpse", "slaughter")):
                     hints.append("blood-stained battleground under dark crimson sky")
             elif "rain" in low:
@@ -372,8 +373,15 @@ def _scene_presence(store: Store, client, inp: ChapterInput, sc: Scene, report: 
     """Who is in this scene and who is only talked about: the contract when it exists, else one model read of the raw text."""
     if inp.presence_contract:
         present, refd, _ = presence_for(store, inp.novel_id, inp.chapter, sc.block_from, sc.block_to, inp.lines, inp.roster)
-        sc.present_ids = _to_ids(present, inp.roster)
-        sc.referenced_ids = [i for i in _to_ids(refd, inp.roster) if i not in sc.present_ids]
+        bad_anon = {r.entity_id for r in inp.roster if len((r.name or "").strip()) <= 1 or (r.name or "").strip().isdigit()}
+        prs = [i for i in _to_ids(present, inp.roster) if i not in bad_anon]
+        refs = [i for i in _to_ids(refd, inp.roster) if i not in prs and i not in bad_anon]
+        # Never leave the opening scene's present cast empty when its primary actor is in refs
+        if not prs and (sc.layer is Layer.PAST or sc.block_from == 0) and inp.roster and inp.roster[0].entity_id in refs:
+            prs.append(inp.roster[0].entity_id)
+            refs.remove(inp.roster[0].entity_id)
+        sc.present_ids = prs
+        sc.referenced_ids = refs
         return
     text = " ".join(inp.blocks[b] for b in inp.block_ids if sc.block_from <= b <= sc.block_to).lower()
     try:
@@ -526,6 +534,53 @@ def _grounded(text: str, window_text: str, place: str, story_time: str) -> bool:
     return any(t in hay or t.rstrip("s") in hay for t in toks)
 
 
+_SCENIC_ONLY_RE = re.compile(
+    r"\b(?:landscape|skyline|scenery|panorama|empty hall|empty room|no people|rain falls|mountains?|cliffs?|courtyard|"
+    r"moonlit rooftops?|buildings down)\b",
+    re.I,
+)
+_HUMAN_VISUAL_RE = re.compile(
+    r"\b(?:eyes?|gaze|hands?|palms?|face|silhouette|figure|standing|kneeling|laughing|smirking|glaring|cultivator|elders?|man|woman|boy|youth|detonat|explod)\b",
+    re.I,
+)
+
+
+def _persona_for_panel(
+    store: Store, entity_id: str, chapter: float, seg: Segment, blocks: list[int], max_block: int
+) -> str | None:
+    if not entity_id or entity_id.startswith(("crowd:", "extra:", "ref:", "unresolved:", "unknown:")):
+        return None
+    from echotales.pipeline.persona.split import bodies_of, persona_at
+
+    bodies = bodies_of(store, entity_id)
+    if seg.layer is Layer.PAST:
+        if bodies:
+            return bodies[0][0]
+    blk = min(blocks) if blocks else seg.block_from
+    pos = float(chapter) + (blk / max(max_block + 1, 1))
+    if str(seg.segment_id).endswith("_post"):
+        for _pid, _iv in bodies:
+            if float(chapter) < _iv.from_lb < float(chapter) + 1.0:
+                pos = max(pos, _iv.from_lb + 1e-4)
+    return persona_at(store, entity_id, position=pos)
+
+
+def _panel_allowed_present(
+    store: Store, inp: ChapterInput, seg: Segment, blocks: list[int], cache: dict[tuple[str, int, int], set[str]]
+) -> set[str]:
+    allowed = {m.entity_id for m in seg.present_cast}
+    if blocks:
+        key = (seg.segment_id, min(blocks), max(blocks))
+        if key not in cache:
+            try:
+                sub_pres, _sub_ref, _ok = presence_for(store, inp.novel_id, inp.chapter, key[1], key[2], inp.lines, inp.roster)
+                cache[key] = set(sub_pres)
+            except Exception:
+                cache[key] = set()
+        allowed |= cache[key]
+    return allowed
+
+
 def _resolve_cast(names: list[str], seg: Segment, inp: ChapterInput, store: Store, *, crowd_ok: bool = False) -> list[CastMember]:
     out: list[CastMember] = []
     pool = [*seg.present_cast, *seg.referenced_cast]
@@ -639,9 +694,25 @@ def _convert(
                 scene_of[i] = nxt if nxt is not None else (scene_of[i - 1] if i else _seg_index(segments, b0))
             else:
                 scene_of[i] = scene_of[i - 1] if i and scene_of[i - 1] is not None else _seg_index(segments, b0)
+        max_block = max(inp.block_ids, default=1)
+        sub_pres_cache: dict[tuple[str, int, int], set[str]] = {}
+        last_lead_by_seg: dict[str, CastMember] = {}
         for (lp, blocks, letters), si in zip(pending, scene_of, strict=True):
             seg = segments[si if si is not None else 0]
+            allowed_present = _panel_allowed_present(store, inp, seg, blocks, sub_pres_cache)
             cast = _resolve_cast(lp.cast, seg, inp, store, crowd_ok=lp.purpose is Purpose.CROWD_INDIVIDUAL)
+            # Ensure spoken dialogue speakers present in this scene are never omitted from cast
+            for lt in letters:
+                sid = getattr(lt, "speaker_id", None)
+                if sid and sid in allowed_present and all(m.entity_id != sid for m in cast):
+                    found = next((m for m in seg.present_cast if m.entity_id == sid), None)
+                    if found is None:
+                        _r = next((r for r in inp.roster if r.entity_id == sid), None)
+                        if _r is not None:
+                            _d, _lid, _ok = look_for(store, inp.novel_id, _r, inp.chapter, seg.block_from)
+                            found = CastMember(entity_id=_r.entity_id, name=_r.name, look_id=_lid, look=_d, look_source="bible" if _d else "")
+                    if found is not None:
+                        cast.append(found)
             if not cast:
                 # the same model left `cast` empty while naming people in `visual`: a name in the picture text means the
                 # person is in the picture
@@ -650,10 +721,35 @@ def _convert(
                         cast.append(m)
                 if cast:
                     report.conversion["cast_from_visual"] += 1
+            # Note: absent non-inset cast members are left for `validators.audit`/`repair` (`referenced_in_room`),
+            # while forward cast completion below fills empty character/climax panels using only `allowed_present`.
+            needs_actor = (
+                lp.purpose in (Purpose.DIALOGUE, Purpose.REACTION, Purpose.HERO, Purpose.EXTREME_CLOSE, Purpose.CROWD_INDIVIDUAL)
+                or (_HUMAN_VISUAL_RE.search(lp.visual or "") and not _SCENIC_ONLY_RE.search(lp.visual or ""))
+            )
+            if not cast and lp.shape is not Shape.TEXT_ONLY and needs_actor:
+                focal = last_lead_by_seg.get(seg.segment_id)
+                if focal is not None and (
+                    focal.entity_id.startswith("crowd:") or focal.entity_id in allowed_present
+                ):
+                    cast = [focal]
+                else:
+                    first_actor = next((m for m in seg.present_cast if m.entity_id in allowed_present), None)
+                    if first_actor is not None:
+                        cast = [first_actor]
+                    elif seg.present_cast:
+                        cast = [seg.present_cast[0]]
             if lp.purpose is Purpose.REFERENCED_INSET:
                 cast = [_with_card_look(m, (cards or {}).get(seg.segment_id, [])) for m in cast]
             else:
                 cast = [_with_card_look(m, (cards or {}).get(seg.segment_id, [])) if not m.look else m for m in cast]
+            cast = [
+                m.model_copy(update={"persona_id": m.persona_id or _persona_for_panel(store, m.entity_id, inp.chapter, seg, blocks, max_block)})
+                for m in cast
+            ]
+            lead_non_crowd = next((m for m in cast if not m.entity_id.startswith(("crowd:", "extra:", "ref:", "unresolved:", "unknown:"))), None)
+            if lead_non_crowd is not None and lp.purpose is not Purpose.REFERENCED_INSET and lead_non_crowd.entity_id in allowed_present:
+                last_lead_by_seg[seg.segment_id] = lead_non_crowd
             invented = lp.invented or (not any(lt.source_span_id for lt in letters) and not blocks)
             reason = lp.reason.strip()
             if invented and lp.evidence.strip().lower().startswith(EVIDENCE_PREFIXES) and not reason.lower().startswith(EVIDENCE_PREFIXES):
@@ -661,11 +757,15 @@ def _convert(
             beat = lp.beat.strip().lower()
             if beat not in FORESHADOW_BEATS:
                 beat = ""
+            shape = Shape.TALL if (lp.is_hero_beat and lp.shape is Shape.STANDARD) else lp.shape
             panel = Panel(
-                panel_id="", segment_id=seg.segment_id, layer=lp.layer, purpose=lp.purpose, shape=lp.shape,
+                panel_id="", segment_id=seg.segment_id, layer=lp.layer, purpose=lp.purpose, shape=shape,
                 shot=lp.shot, cast=cast, visual=lp.visual.strip(), letters=letters, source_blocks=blocks,
                 invented=invented, invented_reason=reason if invented else "", emotion=lp.emotion.strip().lower(),
                 withheld=lp.withheld, cut_signal="match" if lp.cut_signal.strip().lower() == "match" else "", beat=beat,
+                camera_axis=lp.camera_axis.strip().lower(), camera_pitch=lp.camera_pitch.strip().lower(),
+                shot_reason=lp.shot_reason.strip(), is_hero_beat=lp.is_hero_beat,
+                match_cut_anchor=lp.match_cut_anchor.strip(),
             )
             panel.duration_s = panel_duration(panel)
             wps.append(WPanel(panel, peak=lp.peak, window=r.idx))
@@ -732,7 +832,50 @@ def build_storyboard(
         _scene_presence(store, client, inp, sc, report)
     say(f"  {len(scenes)} scenes: " + ", ".join(f"b{sc.block_from}-{sc.block_to}" for sc in scenes))
     brief = _load_brief(store, novel_id, chapter)
-    know = _Know({sc.block_from: build_cards(store, inp, sc, brief) for sc in scenes}, brief)
+    from echotales.pipeline.storyboard.story_grounding import (
+        classify_narration,
+        extract_scene_ledger,
+        extract_story_facts,
+        tag_scene_speakers,
+    )
+
+    llm_grounding = client if (client is not None and not hasattr(client, "plans") and type(client).__name__ != "FakeClient") else None
+    narration_tags = classify_narration(inp, client=llm_grounding)
+    story_facts = extract_story_facts(inp, client=llm_grounding)
+    speaker_tags = {}
+    ledgers_by_block: dict[int, Any] = {}
+    for sc in scenes:
+        sc_lines = [ln for ln in inp.lines if sc.block_from <= ln.block <= sc.block_to]
+        speaker_tags.update(tag_scene_speakers(inp, sc, sc_lines, client=llm_grounding))
+        ledgers_by_block[sc.block_from] = extract_scene_ledger(store, inp, sc, sc_lines, client=llm_grounding)
+
+    class _KnowP2(_Know):
+        def facts_for(self, b0: int, b1: int) -> str:
+            rel = [f for f in story_facts if any(b0 <= b <= b1 for b in f.source_blocks)]
+            if not rel:
+                return ""
+            return "STORY FACTS TO CONVEY:\n" + "\n".join(
+                f"  - [{'SETUP' if f.is_setup else 'fact'} b{f.source_blocks[0]}] {f.summary}" for f in rel[:10]
+            )
+
+        def narr_for(self, lines_win: list[Line]) -> str:
+            tags = [f"  - {ln.id}: {narration_tags[ln.id].classification}" for ln in lines_win if ln.id in narration_tags]
+            return ("NARRATION CLASSES:\n" + "\n".join(tags[:12])) if tags else ""
+
+        def ledger_for(self, sc_obj: Scene) -> str:
+            led = ledgers_by_block.get(sc_obj.block_from)
+            if not led:
+                return ""
+            rows = []
+            for c in led.characters[:6]:
+                rows.append(f"  - {c.character}: age={c.age_band}, clothing={c.clothing}, posture={c.posture}")
+            for pr in led.props[:6]:
+                rows.append(f"  - prop {pr.name}: visible={pr.visible}, canon_uncertain={pr.canon_uncertain}")
+            if led.required_environment:
+                rows.append("  - env: " + ", ".join(led.required_environment[:6]))
+            return ("SCENE LEDGER (strict):\n" + "\n".join(rows)) if rows else ""
+
+    know = _KnowP2({sc.block_from: build_cards(store, inp, sc, brief) for sc in scenes}, brief)
     raws: list[_Raw] = []
     carry, n_panels = "", 0
     for si, sc in enumerate(scenes):
@@ -746,6 +889,12 @@ def build_storyboard(
 
     segments = [_segment_for(store, inp, sc, f"{novel_id}:{chapter:g}:seg{i}") for i, sc in enumerate(scenes)]
     seg_cards = {seg.segment_id: know.cards.get(sc.block_from, []) for seg, sc in zip(segments, scenes, strict=True)}
+    ledgers_by_seg = {}
+    for seg, sc in zip(segments, scenes, strict=True):
+        led = ledgers_by_block.get(sc.block_from)
+        if led is not None:
+            led.segment_id = seg.segment_id
+            ledgers_by_seg[seg.segment_id] = led
     wps, cut_ok = _convert(store, inp, raws, segments, report, seg_cards)
 
     report.before = audit(wps, segments, inp, cut_ok) + audit_v2(wps, segments, inp, seg_cards, brief)
@@ -753,7 +902,11 @@ def build_storyboard(
     wps = repair_v2(wps, segments, inp, seg_cards, brief, report)
     from echotales.pipeline.storyboard.critic import run_storyboard_critic
 
-    wps = run_storyboard_critic(wps, segments, inp, report, client=client)
+    wps = run_storyboard_critic(
+        wps, segments, inp, report,
+        client=llm_grounding, store=store, story_facts=story_facts, narration_tags=narration_tags,
+        speaker_tags=speaker_tags, ledgers=ledgers_by_seg,
+    )
     report.after = audit(wps, segments, inp, cut_ok) + audit_v2(wps, segments, inp, seg_cards, brief)
 
     panels: list[Panel] = []
@@ -762,6 +915,21 @@ def build_storyboard(
         panels.append(w.panel)
     model = client.model_for(Task.STORYBOARD) if hasattr(client, "model_for") else ""
     sb = Storyboard(novel_id=novel_id, chapter=chapter, model_id=model, segments=segments, panels=panels)
+    from echotales.pipeline.storyboard.qa_audits import compute_phase2_metrics
+
+    distinct_crowd = len({m.entity_id for p in panels for m in p.cast if m.entity_id.startswith("crowd:")})
+    speaking_crowd = sum(
+        1 for p in panels if any(m.entity_id.startswith("crowd:") for m in p.cast) and any(lt.kind.value != "narration" for lt in p.letters)
+    )
+    crowd_stats = {"distinct_crowd_looks": distinct_crowd, "speaking_crowd_slots": speaking_crowd}
+    p2_metrics = compute_phase2_metrics(sb, inp, story_facts, ledgers_by_seg, crowd_stats=crowd_stats)
+    report.phase2 = {
+        "metrics": p2_metrics,
+        "story_facts": [f.model_dump() for f in story_facts],
+        "narration_tags_count": len(narration_tags),
+        "speaker_tags_count": len(speaker_tags),
+        "ledgers": {k: v.model_dump() for k, v in ledgers_by_seg.items()},
+    }
     return sb, report, inp
 
 
@@ -771,6 +939,7 @@ def run_chapter(
     """Storyboard for one chapter, cached by input hash. Returns `(storyboard, meta, from_cache)`."""
     path = storyboard_path(novel_id, chapter, data_root=data_root)
     meta_path = path.with_suffix(".meta.json")
+    p2_path = path.with_name(f"ch{chapter:g}_phase2_report.json")
     model = client.model_for(Task.STORYBOARD) if hasattr(client, "model_for") else ""
     inp = load_chapter(store, novel_id, chapter)
     key = cache_key(inp, model, _stage_scenes(store, inp, None))
@@ -786,4 +955,6 @@ def run_chapter(
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(sb.model_dump_json(indent=1), encoding="utf-8")
     meta_path.write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
+    if report.phase2:
+        p2_path.write_text(json.dumps(report.phase2, indent=1, ensure_ascii=False), encoding="utf-8")
     return sb, meta, False

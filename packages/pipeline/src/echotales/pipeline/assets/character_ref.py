@@ -311,9 +311,13 @@ def ensure_storyboard_character_refs(
     created: dict[str, Path] = {}
     lead = style_lead(novel_id, people=True, look="colour")
 
+    from echotales.pipeline.persona.split import bodies_of
+
     for (sid, epoch_tag), (name, dna_key, age_band, gender, is_past_battle, brief) in targets.items():
         short_sid = hashlib.sha1(f"{sid}:{epoch_tag}".encode()).hexdigest()[:10]
         out_path = ref_dir / f"ref_{short_sid}_{epoch_tag}.png"
+        bodies = bodies_of(store, sid)
+        target_pid = bodies[1][0] if (epoch_tag == "present" and len(bodies) >= 2) else (bodies[0][0] if bodies else f"{sid}:body1")
         dna = _default_dna_from_prompt(age_band, gender, is_past_battle)
         locked = getattr(brief, "locked", None) if brief else None
         base_traits = _baseline_visual_traits(store, sid) if not is_past_battle else {}
@@ -347,6 +351,8 @@ def ensure_storyboard_character_refs(
             )
         )
         created[f"{sid}:{epoch_tag}"] = out_path
+        created[f"{sid}@{target_pid}"] = out_path
+        created[target_pid] = out_path
         if out_path.exists() and out_path.stat().st_size >= 20_000:
             if get_face_dna(store, novel_id, dna_key) is None:
                 save_face_dna(store, novel_id, dna_key, dna)

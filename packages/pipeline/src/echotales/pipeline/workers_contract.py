@@ -25,6 +25,11 @@ class ImageWorkerRequest:
     width: int = 1080
     height: int = 1920
     reference_images_b64: list[str] = field(default_factory=list)
+    lora_adapters: list[tuple[str, str, float]] = field(default_factory=list)
+    location_plate_b64: str | None = None
+    location_strength: float = 0.78
+    control_image_b64: str | None = None
+    control_scale: float = 0.65
     seed: int = 42
     steps: int = 25
     guidance_scale: float = 6.0
@@ -37,6 +42,7 @@ class ImageWorkerRequest:
             "width": self.width,
             "height": self.height,
             "references": self.reference_images_b64,
+            "lora_adapters": list(self.lora_adapters),
             "seed": self.seed,
             "steps": self.steps,
             "guidance_scale": self.guidance_scale,
@@ -52,6 +58,8 @@ class ImageWorkerResponse:
     seed: int
     duration_s: float = 0.0
     status: str = "COMPLETED"
+    conditioned: bool = False
+    conditioning_source: str = ""
 
     @property
     def image_bytes(self) -> bytes:

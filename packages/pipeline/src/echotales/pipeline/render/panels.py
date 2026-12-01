@@ -222,6 +222,16 @@ class PanelImageRequest:
     #: (0.35), since the request is an actual physical change, not a
     #: reskin -- tuned per-call by `reference_gen.py`, not fixed here.
     transition_strength: float = 0.45
+    #: Epoch-keyed character/style LoRA adapters `[(alias, safetensors_path, weight), ...]`.
+    lora_adapters: list[tuple[str, Path, float]] = field(default_factory=list)
+    #: Phase 4/7 optional location backdrop plate & 3D blocking ControlNet pose/depth guide.
+    location_plate: Path | None = None
+    location_strength: float = 0.78
+    control_image: Path | None = None
+    control_scale: float = 0.65
+    #: Runtime output metadata set cleanly by `compiled_route` after worker completion.
+    last_conditioned: bool = False
+    last_conditioning_source: str = ""
 
 
 class PanelImageEngine(Protocol):

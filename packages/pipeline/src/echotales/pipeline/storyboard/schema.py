@@ -96,6 +96,9 @@ class Letter(BaseModel):
 class CastMember(BaseModel):
     entity_id: str
     name: str
+    #: Body-epoch persona id resolved at this panel's story position (`persona/split.py::persona_at`),
+    #: separating e.g. 500yo vs 15yo bodies for LoRA & reference portrait selection.
+    persona_id: str | None = None
     #: The look this person has at this story time (look-by-epoch). The director
     #: copies it from the bible; it never invents one.
     look_id: str | None = None
@@ -131,6 +134,12 @@ class Panel(BaseModel):
     withheld: bool = False
     cut_signal: str = ""  # "match" on the panel that carries a graphic match cut into a parallel scene
     beat: str = ""  # "foreshadow" | "curiosity" | "": emphasis from whole-novel knowledge, never new plot
+    #: General camera axis/pitch, reason, hero weight, and visual match-cut motif (Phase 2).
+    camera_axis: str = ""
+    camera_pitch: str = ""
+    shot_reason: str = ""
+    is_hero_beat: bool = False
+    match_cut_anchor: str = ""
 
 
 class Segment(BaseModel):

@@ -195,7 +195,16 @@ def test_repair_v2_poem_guard_cold_open_and_inset_cap() -> None:
     assert sum(1 for w in out if w.panel.purpose is Purpose.REFERENCED_INSET) == 1
 
 
-def test_deterministic_critic_pass_common_sense_fixes() -> None:
+def test_deterministic_critic_pass_common_sense_fixes(tmp_path: Path) -> None:
+    from echotales.pipeline.storyboard.qa_audits import audit_story_coverage, compute_phase2_metrics
+    from echotales.pipeline.storyboard.story_grounding import (
+        LedgerCharacterCondition,
+        LedgerProp,
+        LSceneStateLedger,
+        LSpeakerTag,
+        StoryFact,
+    )
+
     seg0 = Segment(
         segment_id="s0",
         chapter=1.0,
@@ -204,50 +213,51 @@ def test_deterministic_critic_pass_common_sense_fixes() -> None:
         place="Cliffside",
         block_from=0,
         block_to=3,
-        present_cast=[CastMember(entity_id="fy", name="Fang Yuan", look="dark robes")],
+        present_cast=[CastMember(entity_id="fy", name="Protagonist", look="dark battle robes")],
     )
     seg1 = Segment(
         segment_id="s1",
         chapter=1.0,
         layer=Layer.PRESENT,
         time_label="Night",
-        place="Gu Yue hall",
+        place="Stone Hall",
         block_from=4,
-        block_to=5,
+        block_to=6,
         present_cast=[
-            CastMember(entity_id="e1", name="Gu Yue Bo", look="elderly clan head, white beard"),
-            CastMember(entity_id="e2", name="Gu Yue Mo Chen", look="elderly faction elder, grey hair"),
+            CastMember(entity_id="e1", name="Leader A", look="middle-aged leader, white robes"),
+            CastMember(entity_id="e2", name="Council B", look="grey hair"),
         ],
     )
     inp = ChapterInput(
-        novel_id="n1",
+        novel_id="generic_test",
         chapter=1.0,
         blocks={
-            0: "Righteous warriors cursed at bloodied Fang Yuan on the bloodstained rock.",
-            1: "She screamed with hatred.",
-            2: "Looking at the setting sun, Fang Yuan lightly laughed and recited his poem.",
-            3: "Boom! A blinding self-detonation shattered the mountain.",
-            4: "Gu Yue elders stood silently in the hall.",
-            5: "Gu Yue Mo Chen spoke softly.",
+            0: "Warriors shouted at the wounded protagonist on the rock.",
+            1: "She screamed back with fierce hatred.",
+            2: "Looking at the sunset, the protagonist lightly laughed and recited a poem.",
+            3: "Boom! A blinding blast engulfed the protagonist.",
+            4: "The middle-aged leader knelt in white ceremonial robes facing tablets.",
+            5: "The council discussed the prodigy in the hall.",
+            6: "A setup fact: the third-generation prodigy has A-grade talent.",
         },
         lines=[],
         roster=[],
-        scenes=[Scene(0, 3, Layer.PAST), Scene(4, 5, Layer.PRESENT)],
+        scenes=[Scene(0, 3, Layer.PAST), Scene(4, 6, Layer.PRESENT)],
     )
     wps = [
         WPanel(Panel(
             panel_id="p0", segment_id="s0", layer=Layer.PAST, purpose=Purpose.DIALOGUE,
             shape=Shape.STANDARD, shot=Shot.CLOSE, source_blocks=[0],
-            cast=[CastMember(entity_id="fy", name="Fang Yuan")],
-            visual="Fang Yuan faces the crowd",
+            cast=[CastMember(entity_id="fy", name="Protagonist")],
+            visual="Over-the-shoulder shot of Protagonist facing the horizon",
             letters=[Letter(kind=LetterKind.SFX, text="BOOM")],
         )),
         WPanel(Panel(
-            panel_id="p1", segment_id="s0", layer=Layer.PAST, purpose=Purpose.DIALOGUE,
+            panel_id="p1", segment_id="s0", layer=Layer.PAST, purpose=Purpose.CROWD_INDIVIDUAL,
             shape=Shape.STANDARD, shot=Shot.MEDIUM_CLOSE, source_blocks=[1],
-            cast=[CastMember(entity_id="crowd:1", name="Warriors")],
+            cast=[CastMember(entity_id="crowd:1", name="Accuser")],
             visual="A man yells across the rocks",
-            letters=[Letter(kind=LetterKind.SPEECH, text="Demon, 300 years ago you took away my body's purity! Today, I want you to die!")],
+            letters=[Letter(kind=LetterKind.SPEECH, text="You destroyed my home!", source_span_id="sp1")],
         )),
         WPanel(Panel(
             panel_id="p2", segment_id="s0", layer=Layer.PAST, purpose=Purpose.HERO,
@@ -255,36 +265,66 @@ def test_deterministic_critic_pass_common_sense_fixes() -> None:
             cast=[],
             visual="extreme close-up on a pair of eyes",
             letters=[
-                Letter(kind=LetterKind.NARRATION, text="Looking at the setting sun, Fang Yuan lightly laughed."),
-                Letter(kind=LetterKind.POEM, text="The sun sets above the blue mountain."),
+                Letter(kind=LetterKind.NARRATION, text="He lightly laughed as wind whipped past."),
+                Letter(kind=LetterKind.POEM, text="Mountains stand against the sky."),
             ],
         )),
         WPanel(Panel(
             panel_id="p3", segment_id="s1", layer=Layer.PRESENT, purpose=Purpose.ESTABLISHING,
             shape=Shape.WIDE, shot=Shot.WIDE, source_blocks=[4],
-            cast=[CastMember(entity_id="e1", name="Gu Yue Bo", look="elderly clan head")],
-            visual="Gu Yue Bo stands in the hall",
+            cast=[CastMember(entity_id="e1", name="Leader A", look="")],
+            visual="Leader A stands in the hall",
             letters=[Letter(kind=LetterKind.SFX, text="PITTER PATTER")],
         )),
         WPanel(Panel(
-            panel_id="p4", segment_id="s1", layer=Layer.PRESENT, purpose=Purpose.DIALOGUE,
+            panel_id="p4", segment_id="s1", layer=Layer.PRESENT, purpose=Purpose.BEAT,
             shape=Shape.STANDARD, shot=Shot.MEDIUM_CLOSE, source_blocks=[5],
-            cast=[CastMember(entity_id="e2", name="Gu Yue Mo Chen", look="elderly faction elder")],
-            visual="Gu Yue Mo Chen speaks in the hall",
+            cast=[CastMember(entity_id="e2", name="Council B", look="")],
+            visual="Council B holds a dormant heirloom glowing in his bedroom",
         )),
     ]
+    from echotales.core.models import DiscoursePosition
+    st = Store(str(tmp_path / "p2.db"))
+    st.add_novel("generic_test", "Generic Novel", "g.epub", "generic")
+    inp_lines_map = {
+        "l1": ("sp1", 1, "speech", "You destroyed my home!"),
+    }
+    from echotales.pipeline.storyboard.inputs import Line
+    inp.lines = [Line(id="l1", block=1, kind="speech", text="You destroyed my home!", span_id="sp1")]
+    facts = [StoryFact(fact_id="f_setup", source_blocks=[6], summary="Third-generation prodigy has A-grade talent", is_setup=True)]
+    ledgers = {
+        "s0": LSceneStateLedger(segment_id="s0"),
+        "s1": LSceneStateLedger(
+            segment_id="s1",
+            characters=[LedgerCharacterCondition(character="Leader A", entity_id="e1", age_band="middle-aged", clothing="white ceremonial robes", posture="kneeling with eyes closed")],
+            props=[LedgerProp(name="dormant heirloom", visible=False, symbolic_only=True, canon_uncertain=True, evidence_blocks=[5])],
+            required_environment=["ancestor memorial tablets"],
+        ),
+    }
+    speaker_tags = {"l1": LSpeakerTag(ref="l1", speaker_label="Female Accuser", gender="female", emotion="rage", is_crowd=True)}
     report = Report()
-    out = deterministic_critic_pass(wps, [seg0, seg1], inp, report)
+    out = deterministic_critic_pass(wps, [seg0, seg1], inp, report, store=st, story_facts=facts, speaker_tags=speaker_tags, ledgers=ledgers)
+    st.close()
 
+    # Premature BOOM & ungrounded rain dropped; single-cast OTS rewritten; female speaker bound via tag; setup fact restored
     assert not any(lt.kind is LetterKind.SFX for lt in out[0].panel.letters)
-    assert "bloodstained" in out[0].panel.visual.lower()
+    assert "over-the-shoulder" not in out[0].panel.visual.lower()
     assert out[1].panel.emotion == "rage"
-    assert out[1].panel.cast[0].entity_id == "crowd:female-cultivator"
+    assert "woman" in out[1].panel.cast[0].look.lower() or "female" in out[1].panel.cast[0].look.lower()
     assert not any(lt.kind is LetterKind.NARRATION for lt in out[2].panel.letters)
     assert out[2].panel.cast[0].entity_id == "fy"
     assert "eyes" not in out[2].panel.visual.lower()
     assert not any(lt.kind is LetterKind.SFX for lt in out[3].panel.letters)
-    assert len(out[4].panel.cast) >= 2
+    assert "tablets" in out[3].panel.visual.lower()
+    assert "dormant heirloom" not in out[4].panel.visual.lower()
+    metrics = compute_phase2_metrics(
+        type("SB", (), {"panels": [w.panel for w in out]})(),
+        inp, facts, ledgers, crowd_stats={"distinct_crowd_looks": 1, "speaking_crowd_slots": 1},
+    )
+    assert metrics["missing_setup_facts"] == 0
+    assert metrics["ots_with_lt2_cast"] == 0
+    assert metrics["ledger_contradictions"] == 0
+    assert metrics["unanchored_additions"] == 0
 
 
 def test_drama_restraint_and_slice_gutter_penalty() -> None:
@@ -382,20 +422,136 @@ def test_cicada_ancestral_ritual_twin_and_cut_guarantees(tmp_path: Path) -> None
         WPanel(Panel(panel_id="c2", segment_id="s1", layer=Layer.PRESENT, purpose=Purpose.DIALOGUE, shape=Shape.STANDARD, shot=Shot.MEDIUM_CLOSE, source_blocks=[3], cast=[CastMember(entity_id="e1", name="Gu Yue Bo")], visual="", letters=[Letter(kind=LetterKind.SPEECH, text="Listen carefully!")])),
         WPanel(Panel(panel_id="c3", segment_id="s1", layer=Layer.PRESENT, purpose=Purpose.DIALOGUE, shape=Shape.STANDARD, shot=Shot.MEDIUM_CLOSE, source_blocks=[4], cast=[CastMember(entity_id="e1", name="Gu Yue Bo")], visual="", letters=[Letter(kind=LetterKind.SPEECH, text="Listen carefully!")])),
     ]
-    out = deterministic_critic_pass(wps, [seg0, seg1], inp, Report())
+    from echotales.pipeline.storyboard.story_grounding import LedgerProp, LSceneStateLedger
+    test_ledgers = {
+        "s0": LSceneStateLedger(
+            segment_id="s0",
+            props=[LedgerProp(name="Spring Autumn Cicada", visible=True, evidence_blocks=[0])],
+        ),
+        "s1": LSceneStateLedger(
+            segment_id="s1",
+            required_environment=["memorial tablets", "incense burner"],
+        ),
+    }
+    out = deterministic_critic_pass(wps, [seg0, seg1], inp, Report(), ledgers=test_ledgers)
     assert "cicada" in out[0].panel.visual.lower()
     assert "memorial tablets" in out[1].panel.visual.lower() and "incense" in out[1].panel.visual.lower()
-    assert out[1].panel.purpose is Purpose.DIALOGUE
     assert "Listen carefully" not in out[2].panel.visual
-    assert not out[3].panel.letters  # duplicate line dropped
+    assert sum("listen carefully" in lt.text.lower() for w in out for lt in w.panel.letters) == 1
+    assert len(out) == 3  # empty duplicate panel pruned
 
     # Expanded gutter search avoids bisecting panels when gutter is just outside slice_max (e.g. y=1850)
     cuts = choose_cuts(3000, [], [(1820, 1900)], DEFAULT_STYLE)
     assert cuts and 1820 <= cuts[0] <= 1900
 
-    # Natural misty IMAGINED panel (no neon blue void) + headroom on CLOSE shot
+    # Dark charcoal-slate IMAGINED panel (no white mist bleed) + headroom on CLOSE shot
     bnb = Panel(panel_id="p_bnb", segment_id="s1", layer=Layer.IMAGINED, purpose=Purpose.REFERENCED_INSET, shape=Shape.INSET, shot=Shot.MEDIUM_CLOSE, visual="Bai Ning Bing")
     bnb_spec = drama_spec(bnb)
-    assert "pale-blue glow" not in " ".join(bnb_spec.drama_sentences)
+    assert "dark atmospheric" in " ".join(bnb_spec.drama_sentences) and "charcoal-slate" in " ".join(bnb_spec.drama_sentences)
     head_p = Panel(panel_id="p_head", segment_id="s0", layer=Layer.PAST, purpose=Purpose.DIALOGUE, shape=Shape.STANDARD, shot=Shot.CLOSE, cast=[CastMember(entity_id="fy", name="Fang Yuan")], visual="Fang Yuan speaks")
     assert "headroom" in " ".join(drama_spec(head_p).drama_sentences).lower()
+
+
+def test_victorian_mystery_generalization_and_zero_ri_hardcodes(tmp_path: Path) -> None:
+    """Verify Phase 2 engine works identically on non-xianxia Victorian prose and has 0 RI hardcodes."""
+    from echotales.pipeline.pages.storyboard_art import Looks, panel_brief
+    from echotales.pipeline.render.compiler import CharacterBrief
+    from echotales.pipeline.storyboard.inputs import Line
+    from echotales.pipeline.storyboard.qa_audits import compute_phase2_metrics
+    from echotales.pipeline.storyboard.story_grounding import (
+        LedgerCharacterCondition,
+        LedgerProp,
+        LSceneStateLedger,
+        LSpeakerTag,
+        StoryFact,
+    )
+
+    src_dir = Path(__file__).resolve().parents[1] / "src" / "echotales" / "pipeline" / "storyboard"
+    forbidden = ("Fang Yuan", "Cicada", "Gu Yue", "Bai Ning Bing", "Qing Mao", "Fang Zhi")
+    for fname in ("story_grounding.py", "minor_cast.py", "qa_audits.py", "critic.py"):
+        body = (src_dir / fname).read_text(encoding="utf-8")
+        for tok in forbidden:
+            assert tok not in body, f"Forbidden RI hardcode {tok!r} found in {fname}"
+
+    seg = Segment(
+        segment_id="lotm_s0",
+        chapter=1.0,
+        layer=Layer.PRESENT,
+        time_label="Crimson moonlight",
+        place="Tingen apartment",
+        block_from=0,
+        block_to=3,
+        present_cast=[CastMember(entity_id="km", name="Klein", look="young man, wool suit")],
+    )
+    inp = ChapterInput(
+        novel_id="victorian_test",
+        chapter=1.0,
+        blocks={
+            0: "Klein woke at the wooden desk scattered with open notebooks under crimson moonlight.",
+            1: "A brass revolver lay on the desk beside his ink-stained fingers.",
+            2: "A female neighbor knocked outside the landing door, frantic about the rent.",
+            3: "Setup fact: Klein realized he had transmigrated into Zhou Mingrui's body after a ritual.",
+        },
+        lines=[Line(id="l_nb", block=2, kind="speech", text="Mr. Moretti, are you awake yet?", span_id="sp_nb")],
+        roster=[],
+        scenes=[Scene(0, 3, Layer.PRESENT)],
+    )
+    wps = [
+        WPanel(Panel(
+            panel_id="v0", segment_id="lotm_s0", layer=Layer.PRESENT, purpose=Purpose.ESTABLISHING,
+            shape=Shape.WIDE, shot=Shot.WIDE, source_blocks=[0, 1],
+            cast=[CastMember(entity_id="km", name="Klein")],
+            visual="Over-the-shoulder shot of Klein staring at a wooden desk and a brass revolver",
+        )),
+        WPanel(Panel(
+            panel_id="v1", segment_id="lotm_s0", layer=Layer.PRESENT, purpose=Purpose.CROWD_INDIVIDUAL,
+            shape=Shape.STANDARD, shot=Shot.MEDIUM_CLOSE, source_blocks=[2],
+            cast=[CastMember(entity_id="crowd:1", name="Neighbor")],
+            visual="A man knocks anxiously at the hall door",
+            letters=[Letter(kind=LetterKind.SPEECH, text="Mr. Moretti, are you awake yet?", source_span_id="sp_nb")],
+        )),
+        WPanel(Panel(
+            panel_id="v2", segment_id="lotm_s0", layer=Layer.PRESENT, purpose=Purpose.BEAT,
+            shape=Shape.STANDARD, shot=Shot.MEDIUM, source_blocks=[1],
+            cast=[CastMember(entity_id="km", name="Klein")],
+            visual="Klein holds the cursed amulet glowing beside the revolver",
+        )),
+    ]
+    ledgers = {
+        "lotm_s0": LSceneStateLedger(
+            segment_id="lotm_s0",
+            characters=[LedgerCharacterCondition(character="Klein", entity_id="km", age_band="middle-aged", clothing="white linen shirt and waistcoat", posture="sitting at desk")],
+            props=[
+                LedgerProp(name="brass revolver", visible=True, evidence_blocks=[1]),
+                LedgerProp(name="cursed amulet", visible=False, canon_uncertain=True, symbolic_only=True, evidence_blocks=[1]),
+            ],
+            required_environment=["wooden desk with notebooks", "crimson moonlight"],
+        )
+    }
+    facts = [StoryFact(fact_id="f_tr", source_blocks=[3], summary="Klein transmigrated into Zhou Mingrui's body", is_setup=True)]
+    sp_tags = {"l_nb": LSpeakerTag(ref="l_nb", speaker_label="Neighbor Woman", gender="female", emotion="wary", is_crowd=True)}
+    st = Store(str(tmp_path / "lotm.db"))
+    st.add_novel("victorian_test", "Victorian Mystery", "v.epub", "mystery")
+    out = deterministic_critic_pass(wps, [seg], inp, Report(), store=st, story_facts=facts, speaker_tags=sp_tags, ledgers=ledgers)
+    st.close()
+
+    assert "over-the-shoulder" not in out[0].panel.visual.lower()
+    assert "cursed amulet" not in out[2].panel.visual.lower()
+    assert "woman" in out[1].panel.cast[0].look.lower() or "female" in out[1].panel.cast[0].look.lower()
+    m = compute_phase2_metrics(type("SB", (), {"panels": [w.panel for w in out]})(), inp, facts, ledgers)
+    assert m["missing_setup_facts"] == 0 and m["ots_with_lt2_cast"] == 0 and m["ledger_contradictions"] == 0
+
+    # Scene-grounded ledger attire/age_band must override stale fallback dossier CharacterBrief
+    stale_looks: Looks = {
+        "km": CharacterBrief(name="Klein", gender="male", age_band="elder", age_years=80, attire="black trenchcoat"),
+    }
+    ledger_panel = Panel(
+        panel_id="ov0", segment_id="lotm_s0", layer=Layer.PRESENT, purpose=Purpose.DIALOGUE,
+        shape=Shape.STANDARD, shot=Shot.MEDIUM,
+        cast=[CastMember(entity_id="km", name="Klein", look="middle-aged, white linen shirt", look_source="ledger")],
+        visual="Klein stands near the desk",
+    )
+    pb = panel_brief(ledger_panel, seg, stale_looks, "victorian_test")
+    assert pb.characters[0].age_band == "middle-aged"
+    assert pb.characters[0].age_years == 0
+    assert "white linen shirt" in pb.characters[0].attire.lower()

@@ -165,11 +165,24 @@ def _aggregate_location_attrs(attrs: list[Any]) -> tuple[str, str, str, str]:
     return scale, parent, desc_text, light_text
 
 
-def _scale_framing(scale: str) -> str:
+def _scale_framing(scale: str, genre: str = "generic") -> str:
+    g = (genre or "generic").lower()
+    if g in ("xianxia", "wuxia"):
+        b_desc = "Detailed architectural interior or clan hall, traditional East Asian woodwork and carved stone"
+        s_desc = "Panoramic establishing view of mountain settlement, tiered timber roofs and stone paths"
+    elif "victorian" in g or "steampunk" in g or "gothic" in g:
+        b_desc = "Detailed Victorian interior, gaslamp-lit brick and dark oak panelling, sash windows"
+        s_desc = "Panoramic view of fog-draped Victorian cobblestone streets, brick townhouses, and iron gas lamps"
+    elif "modern" in g or "apocalypse" in g or "scifi" in g:
+        b_desc = "Detailed contemporary urban interior, concrete, steel beams, glass partitions, fluorescent light"
+        s_desc = "Panoramic modern city skyline or subway district, asphalt streets and high-rise glass towers"
+    else:
+        b_desc = "Detailed period-faithful architectural interior, rich textured materials and atmospheric depth"
+        s_desc = "Panoramic establishing view of period-faithful settlement and surrounding horizon"
     return {
-        "chamber_or_cave": "Deep subterranean cavern or enclosed interior, rugged rock walls, dramatic enclosed atmosphere, no sky, no houses, no village",
-        "building": "Detailed architectural interior or clan structure, traditional Chinese wuxia woodwork and stone",
-        "settlement": "Panoramic establishing view of traditional mountain clan settlement, tiered bamboo and timber roofs",
+        "chamber_or_cave": "Deep subterranean cavern or enclosed interior, rugged rock walls, dramatic enclosed atmosphere, no sky",
+        "building": b_desc,
+        "settlement": s_desc,
         "region": "Sweeping panoramic landscape establishing shot, vast terrain, mist and atmospheric depth",
         "landmark": "Dramatic wide establishing shot of iconic natural landmark, grand scale, atmospheric depth",
     }.get(scale, "Wide establishing architectural/landscape shot, rich painterly depth")
@@ -192,9 +205,12 @@ def generate_novel_location_plates(
     from echotales.core.enums import TargetKind
     from echotales.core.models import LocationPlate, RefImageCandidate
     from echotales.pipeline.knowledge.location_extract import prune_invalid_locations
+    from echotales.pipeline.persona.genre import genre_of, use_store_genre
     from echotales.pipeline.render.compiled_route import generate_compiled_batch
     from echotales.pipeline.render.panels import PanelImageRequest
 
+    use_store_genre(store, novel_id)
+    novel_genre = genre_of(novel_id)
     prune_invalid_locations(store, novel_id)
 
     out_root = Path(output_dir)
@@ -221,7 +237,7 @@ def generate_novel_location_plates(
         desc = desc or r["notes"] or "detailed environmental setting"
         lighting = lighting or "cinematic atmospheric lighting"
         parent_clause = f"Located within {parent}. " if (parent and scale != "chamber_or_cave") else ""
-        framing = _scale_framing(scale)
+        framing = _scale_framing(scale, novel_genre)
         prompt = (
             f"{visual_genre}. Environment concept plate of {name}. {parent_clause}"
             f"{desc}. Lighting: {lighting}. {framing}, no people, no figures."

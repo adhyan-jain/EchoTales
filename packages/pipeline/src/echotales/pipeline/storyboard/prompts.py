@@ -16,7 +16,7 @@ from echotales.pipeline.storyboard.cards import Card, Part, assemble
 from echotales.pipeline.storyboard.inputs import ChapterInput, Line, RosterEntry
 from echotales.pipeline.storyboard.plan_schema import LWindow
 
-PROMPT_VERSION = "sb-5"
+PROMPT_VERSION = "sb-6"
 MAX_NARRATION_CHARS = 300
 
 SYSTEM = """You are the storyboard artist adapting a web-novel chapter into a manhwa (vertical-scroll comic). Plan the
@@ -29,28 +29,20 @@ RULES
    text-only card, or a striking insert/extreme_close. The person comes after.
 2. FIXED. The scene's layer, place, time and PRESENT list are given; do not change them. A panel may use another layer
    only for a dream, memory, lore or imagined picture inside the scene.
-3. CUTS. A passage that opens with a cut starts with a time_place_card, a transition or an establishing panel. If the
-   cut is a MATCH (a simultaneous scene elsewhere), start with a transition panel, cut_signal "match", echoing the shape
-   of the last picture of the scene before.
+3. CUTS. A passage that opens with a cut preserves strict chronological order and starts with a time_place_card, a transition or an establishing panel. If the cut is a MATCH (a simultaneous visual echo like two characters gazing at the same lights), set cut_signal "match" and match_cut_anchor. Each new location gets one establishing shot before close-ups.
 4. PRESENCE. Only PRESENT people go in cast. A person only talked about is never in the room: if the CARDS say they
    matter later, show them once as a referenced_inset (layer imagined, shape inset, shot medium_close, no letters, look
-   from their card, invented true).
-5. WITHHELD. If the text hides who someone is until a later line (see NEXT), draw only the clue: extreme_close, empty
-   cast, withheld true. The reveal is the next panel that names them.
-6. DENSITY. A peak (shout, reveal, attack, decision) gets 3-5 panels: line, face, reaction, insert. Quiet explanation
-   shrinks to one caption. Every spoken line appears in some panel or is listed in cut_lines with a reason.
-7. CROWDS. A crowd that speaks is individuals: one crowd_individual panel per speaking face, never named.
-8. LETTERING. letters = line tags with a kind: speech, shout, whisper, dread, thought, memory, narration, poem (verse),
-   screen (text on a phone, window or system display). Put sound words in sfx (max 3 words) and a card caption in card.
-9. EMOTION. Give every panel an emotion (one or two words) that the text supports.
-10. SHAPES. wide for places and crowds, tall for heroes and falls, diagonal for clashes, inset for asides, bleed for the
-    peak, text_only for cards.
-11. FORESHADOW. At most one or two panels per passage may set beat "foreshadow" or "curiosity": only an insert or
-    framing that emphasises text already there because MATTERS LATER says it pays off. Never show the later event.
-12. EVIDENCE. Every invented panel is invented true and its reason starts with text:, dossier: or brief: followed by the
-    tag or item it comes from. No reason, no panel. Invented panels carry no speech.
-13. LOOKS. Use only names from the CARDS; use each person's look and age as given.
-Visuals are plain words: no style words, no camera jargon, nothing the text does not state."""
+   from their card, invented true). Never duplicate the same character twice in one panel.
+5. WITHHELD. If the text hides who someone is until a later line (see NEXT), draw only the clue: extreme_close, cast from speaker/subject if visible else empty, withheld true. The reveal is the next panel that names them.
+6. DENSITY & COVERAGE. Every SETUP STORY FACT listed for this passage MUST be conveyed (dialogue, caption, or visual). Keep NARRATION captions < 15%: turn drawable actions/clothes/scenery and actable expressions directly into `visual` directions and `emotion` tags without captions. Add REACTION panels showing listeners/bystanders reacting on tense/climax lines.
+7. CROWDS. A crowd that speaks uses distinct individual slots (`minor_cast` if supplied): one crowd_individual panel per speaking face, never one generic clone.
+8. LETTERING. letters = line tags with kind: speech (keep bubbles <= 25 words!), shout, whisper, dread, thought, memory, narration (only needed_exposition), poem, screen. Put sound words in sfx (max 3 words) and clean card text in card (no trailing comma).
+9. EMOTION & VARIETY. Give every panel a specific emotion (no >3 identical expression streaks unless text says expressionless). Vary `camera_axis` (front/three_quarter/profile/back) and `camera_pitch` (eye/low/high) with `shot_reason` (never >2 identical `shot` sizes in a row). NEVER use over-the-shoulder framing when cast has < 2 distinct people!
+10. SHAPES & HERO BEATS. wide for places/crowds, tall for heroes/falls/major action, diagonal for clashes, inset for asides, bleed for climax surge, text_only for cards. Mark decisive transformations/climax/iconic close-ups `is_hero_beat: true`.
+11. FORESHADOW & CANON. Never physically draw a `visible=false` / `canon_uncertain` ledger prop (when canon is uncertain, do not draw it). Use `beat="foreshadow"`/`"curiosity"` only on attested clues.
+12. EVIDENCE. Every invented panel is invented true and its reason starts with text:, dossier: or brief: followed by the tag or item it comes from. Invented panels carry no speech.
+13. LEDGER & LOOKS. Strictly match scene LEDGER clothing colour, age_band, posture, and environment elements (tablets, incense, rain, windows) as well as CARDS looks.
+Visuals are plain concrete words: no style jargon, nothing the text does not state."""
 
 
 @lru_cache(maxsize=1)
@@ -168,6 +160,9 @@ def build_prompt(
     cards: list[Card] | None = None,
     brief_block: str = "",
     lookahead: str = "",
+    facts_block: str = "",
+    narration_directives: str = "",
+    ledger_block: str = "",
     budget_tokens: int | None = None,
 ) -> str:
     """The window prompt as budgeted parts. With `cards` the people section is the card list (v2); without, the v1 lines.
@@ -202,6 +197,12 @@ def build_prompt(
         parts.append(Part(_people(people, referenced_names, fixed=fixed_presence), mandatory=True, name="people"))
     if brief_block:
         parts.append(Part(brief_block, priority=5, name="brief"))
+    if ledger_block:
+        parts.append(Part(ledger_block, priority=9, name="ledger"))
+    if facts_block:
+        parts.append(Part(facts_block, priority=8, name="story-facts"))
+    if narration_directives:
+        parts.append(Part(narration_directives, priority=7, name="narration-cls"))
     parts.append(Part("TEXT:\n" + render_lines(lines), mandatory=True, name="text"))
     if lookahead:
         parts.append(Part("NEXT (not part of this passage; do not draw it, use it to know what is coming):\n" + lookahead, priority=4, name="lookahead"))
