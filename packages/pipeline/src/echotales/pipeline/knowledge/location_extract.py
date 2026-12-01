@@ -194,7 +194,6 @@ def _extract_chapter_locations(
     from echotales.pipeline.knowledge.dossier import _window_blocks
 
     rep = LocationExtractReport()
-    n_blocks = max((b.index for b in chapter.blocks), default=0) + 1
     for win_text in windows_fn(chapter, tagged=False):
         rep.windows += 1
         win_blocks = _window_blocks(win_text)

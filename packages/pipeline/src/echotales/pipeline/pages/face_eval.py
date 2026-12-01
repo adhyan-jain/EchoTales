@@ -52,6 +52,78 @@ class FaceCropResult:
     detected: bool
     confidence: float
     bbox_xyxy: tuple[int, int, int, int]
+    raw_bbox_xyxy: tuple[int, int, int, int] | None = None
+
+
+def _box_iou_xyxy(a: tuple[int, int, int, int], b: tuple[int, int, int, int]) -> float:
+    ix0, iy0 = max(a[0], b[0]), max(a[1], b[1])
+    ix1, iy1 = min(a[2], b[2]), min(a[3], b[3])
+    iw, ih = max(0, ix1 - ix0), max(0, iy1 - iy0)
+    inter = iw * ih
+    if inter <= 0:
+        return 0.0
+    union = max(1, (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter)
+    return inter / union
+
+
+def detect_face_boxes(
+    image_path: str | Path,
+    detector: DetectorKind = "yolo_onnx",
+    *,
+    score_threshold: float = _YOLO_THRESHOLD,
+    pad_ratio: float = 0.18,
+    iou_threshold: float = 0.45,
+    max_faces: int = 8,
+    local_only: bool = False,
+) -> list[FaceCropResult]:
+    """Detect all faces above `score_threshold` with greedy NMS; returns empty list when none are detected."""
+    with Image.open(image_path) as im_raw:
+        img = im_raw.convert("RGB")
+    w, h = img.size
+    candidates: list[tuple[float, tuple[int, int, int, int], tuple[int, int, int, int]]] = []
+
+    if detector == "yolo_onnx":
+        sess = _get_ort_session(_YOLO_REPO, _YOLO_FILE, local_only=local_only)
+        resized = img.resize((640, 640), Image.Resampling.BILINEAR)
+        arr = (np.asarray(resized, dtype=np.float32) / 255.0).transpose(2, 0, 1)[None]
+        out = sess.run(None, {"images": arr})[0][0]
+        preds = out if out.shape[0] == 5 else out.T
+        confs = preds[4]
+        sx, sy = w / 640.0, h / 640.0
+        for idx in np.where(confs >= score_threshold)[0]:
+            conf = float(confs[idx])
+            cx, cy, bw, bh = [float(v) for v in preds[:4, idx]]
+            rx0 = max(0, int((cx - bw * 0.5) * sx))
+            ry0 = max(0, int((cy - bh * 0.5) * sy))
+            rx1 = min(w, int((cx + bw * 0.5) * sx))
+            ry1 = min(h, int((cy + bh * 0.5) * sy))
+            x0 = max(0, int((cx - bw * (0.5 + pad_ratio)) * sx))
+            y0 = max(0, int((cy - bh * (0.5 + pad_ratio)) * sy))
+            x1 = min(w, int((cx + bw * (0.5 + pad_ratio)) * sx))
+            y1 = min(h, int((cy + bh * (0.5 + pad_ratio)) * sy))
+            if x1 > x0 + 16 and y1 > y0 + 16 and rx1 > rx0 + 8 and ry1 > ry0 + 8:
+                candidates.append((conf, (x0, y0, x1, y1), (rx0, ry0, rx1, ry1)))
+    elif detector == "cascade":
+        cas = _get_cascade()
+        if cas is not None:
+            gray = cv2.cvtColor(np.asarray(img), cv2.COLOR_RGB2GRAY)
+            gray = cv2.equalizeHist(gray)
+            rects = cas.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=3, minSize=(32, 32))
+            for bx, by, bw, bh in rects:
+                px, py = int(bw * pad_ratio), int(bh * pad_ratio)
+                raw_b = (int(bx), int(by), int(bx + bw), int(by + bh))
+                pad_b = (max(0, raw_b[0] - px), max(0, raw_b[1] - py), min(w, raw_b[2] + px), min(h, raw_b[3] + py))
+                candidates.append((0.5, pad_b, raw_b))
+
+    candidates.sort(key=lambda item: -item[0])
+    kept: list[FaceCropResult] = []
+    for conf, pad_b, raw_b in candidates:
+        if any(_box_iou_xyxy(raw_b, k.raw_bbox_xyxy or k.bbox_xyxy) >= iou_threshold for k in kept):
+            continue
+        kept.append(FaceCropResult(img.crop(pad_b), True, conf, pad_b, raw_b))
+        if len(kept) >= max_faces:
+            break
+    return kept
 
 
 def _get_ort_session(repo_id: str, filename: str, *, local_only: bool = False):

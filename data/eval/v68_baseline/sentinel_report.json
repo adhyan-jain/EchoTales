@@ -1,0 +1,550 @@
+{
+  "spec": "data/gold/sentinels/ri_ch1.yaml",
+  "novel_id": "reverend-insanity",
+  "chapter": 1,
+  "run_label": "v68_baseline",
+  "run_dir": "data/novels/RI/panels/ch1/v68_baseline/ch1_storyboard",
+  "threshold_youden": 0.825,
+  "calibrated_vlm_categories": [
+    "dead_void",
+    "prop_error",
+    "wrong_gender"
+  ],
+  "unresolved_panels": [
+    "reverend-insanity:1:p002",
+    "reverend-insanity:1:p003",
+    "reverend-insanity:1:p004",
+    "reverend-insanity:1:p023",
+    "reverend-insanity:1:p031",
+    "reverend-insanity:1:p037",
+    "reverend-insanity:1:p039",
+    "reverend-insanity:1:p040",
+    "reverend-insanity:1:p042",
+    "reverend-insanity:1:p046",
+    "reverend-insanity:1:p047",
+    "reverend-insanity:1:p048",
+    "reverend-insanity:1:p049",
+    "reverend-insanity:1:p050",
+    "reverend-insanity:1:p051",
+    "reverend-insanity:1:p052",
+    "reverend-insanity:1:p054",
+    "reverend-insanity:1:p055",
+    "reverend-insanity:1:p058",
+    "reverend-insanity:1:p074",
+    "reverend-insanity:1:p075",
+    "reverend-insanity:1:p076",
+    "reverend-insanity:1:p078"
+  ],
+  "metrics": {
+    "identity_tested": 13,
+    "identity_passed": 6,
+    "identity_unverified": 0,
+    "identity_status": "FAIL",
+    "occlusion_tested": 14,
+    "occlusion_failed": 1,
+    "occlusion_status": "FAIL",
+    "vlm_calibrated_tested": 30,
+    "vlm_calibrated_passed": 28,
+    "vlm_uncalibrated_fields": 26,
+    "vlm_status": "FAIL",
+    "cards_total": 3,
+    "cards_passed": 2,
+    "cards_status": "FAIL"
+  },
+  "cards": {
+    "total": 3,
+    "passed": 2,
+    "status": "FAIL",
+    "vacuous": false,
+    "cards": [
+      {
+        "panel_id": "reverend-insanity:1:p013",
+        "text": "MOUNTAIN BATTLEFIELD",
+        "passed": false,
+        "reason": "card text does not match any allowed location in gold/graph"
+      },
+      {
+        "panel_id": "reverend-insanity:1:p033",
+        "text": "Gu Yue Village pavilion, late night",
+        "passed": true,
+        "reason": "ok"
+      },
+      {
+        "panel_id": "reverend-insanity:1:p072",
+        "text": "Gu Yue Village, 500 years ago",
+        "passed": true,
+        "reason": "ok"
+      }
+    ]
+  },
+  "sentinels": [
+    {
+      "id": "s01_accuser1",
+      "title": "Accuser 1 (righteous male, not FY, not green)",
+      "panel_id": "reverend-insanity:1:p001",
+      "v66_panel_id": "reverend-insanity:1:p001",
+      "image": "data/novels/RI/panels/ch1/v68_baseline/ch1_storyboard/art/reverend-insanity:1:p001.png",
+      "v66_image": "data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p001.png",
+      "status": "FAIL",
+      "identity": {
+        "status": "FAIL",
+        "faces_detected": 1,
+        "best_forbidden_entity": "reverend-insanity:self:476821534c:body1",
+        "best_forbidden_score": 0.9413,
+        "reason": "forbidden identity leak (reverend-insanity:self:476821534c:body1=0.941)"
+      },
+      "occlusion": {
+        "status": "PASS",
+        "max_overlap_pct": 0.0,
+        "faces_checked": 1,
+        "reason": "ok"
+      },
+      "vlm_checks": {
+        "status": "UNVERIFIED",
+        "checks": {
+          "dead_void": "PASS",
+          "wrong_gender": "PASS",
+          "apparent_age": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))",
+          "robe_colour": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))"
+        }
+      },
+      "badge_summary": "id=FAIL (-) | vlm=UNVERIFIED | occ=PASS"
+    },
+    {
+      "id": "s02_accuser4_female",
+      "title": "Accuser 4 (FEMALE, furious)",
+      "panel_id": "reverend-insanity:1:p004",
+      "v66_panel_id": "reverend-insanity:1:p005",
+      "image": "data/novels/RI/panels/ch1/v68_baseline/ch1_storyboard/art/reverend-insanity:1:p004.png",
+      "v66_image": "data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p005.png",
+      "status": "FAIL",
+      "identity": {
+        "status": "FAIL",
+        "faces_detected": 1,
+        "best_forbidden_entity": "reverend-insanity:self:476821534c:body1",
+        "best_forbidden_score": 0.8596,
+        "reason": "forbidden identity leak (reverend-insanity:self:476821534c:body1=0.860)"
+      },
+      "occlusion": {
+        "status": "PASS",
+        "max_overlap_pct": 0.0,
+        "faces_checked": 1,
+        "reason": "ok"
+      },
+      "vlm_checks": {
+        "status": "FAIL",
+        "checks": {
+          "dead_void": "PASS",
+          "wrong_gender": "FAIL",
+          "apparent_age": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))",
+          "robe_colour": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))"
+        }
+      },
+      "badge_summary": "id=FAIL (-) | vlm=FAIL | occ=PASS"
+    },
+    {
+      "id": "s03_fy_cliff_calm",
+      "title": "FY standing in blood pool, calm, crowd visible",
+      "panel_id": "reverend-insanity:1:p005",
+      "v66_panel_id": "reverend-insanity:1:p008",
+      "image": "data/novels/RI/panels/ch1/v68_baseline/ch1_storyboard/art/reverend-insanity:1:p005.png",
+      "v66_image": "data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p008.png",
+      "status": "UNVERIFIED",
+      "identity": {
+        "status": "PASS",
+        "faces_detected": 1,
+        "best_expected_entity": "reverend-insanity:self:476821534c:body1",
+        "best_expected_score": 0.9808,
+        "best_forbidden_entity": "reverend-insanity:self:7fc3b9af53:body1",
+        "best_forbidden_score": 0.7572,
+        "reason": "ok"
+      },
+      "occlusion": {
+        "status": "PASS",
+        "max_overlap_pct": 0.0,
+        "faces_checked": 1,
+        "reason": "no letters in panel"
+      },
+      "vlm_checks": {
+        "status": "UNVERIFIED",
+        "checks": {
+          "dead_void": "PASS",
+          "wrong_gender": "PASS",
+          "apparent_age": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))",
+          "robe_colour": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))"
+        }
+      },
+      "badge_summary": "id=PASS (0.9808) | vlm=UNVERIFIED | occ=PASS"
+    },
+    {
+      "id": "s04_fy_laughing",
+      "title": "FY laughing (poem / big laugh, NOT neutral)",
+      "panel_id": "reverend-insanity:1:p012",
+      "v66_panel_id": "reverend-insanity:1:p013",
+      "image": "data/novels/RI/panels/ch1/v68_baseline/ch1_storyboard/art/reverend-insanity:1:p012.png",
+      "v66_image": "data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p013.png",
+      "status": "FAIL",
+      "identity": {
+        "status": "PASS",
+        "faces_detected": 1,
+        "best_expected_entity": "reverend-insanity:self:476821534c:body1",
+        "best_expected_score": 0.9556,
+        "best_forbidden_entity": "reverend-insanity:self:7fc3b9af53:body1",
+        "best_forbidden_score": 0.7518,
+        "reason": "ok"
+      },
+      "occlusion": {
+        "status": "FAIL",
+        "max_overlap_pct": 53.61,
+        "faces_checked": 1,
+        "reason": "face eyes/mouth occluded by balloon/caption"
+      },
+      "vlm_checks": {
+        "status": "UNVERIFIED",
+        "checks": {
+          "dead_void": "PASS",
+          "wrong_gender": "PASS",
+          "laughing_emotion": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))",
+          "apparent_age": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))",
+          "robe_colour": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))"
+        }
+      },
+      "badge_summary": "id=PASS (0.9556) | vlm=UNVERIFIED | occ=FAIL"
+    },
+    {
+      "id": "s05_crowd_reaction_laugh",
+      "title": "Crowd reaction to laugh (fearful/wary, step back)",
+      "panel_id": "reverend-insanity:1:p010",
+      "v66_panel_id": "reverend-insanity:1:p017",
+      "image": "data/novels/RI/panels/ch1/v68_baseline/ch1_storyboard/art/reverend-insanity:1:p010.png",
+      "v66_image": "data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p017.png",
+      "status": "FAIL",
+      "identity": {
+        "status": "FAIL",
+        "faces_detected": 5,
+        "best_forbidden_entity": "reverend-insanity:self:476821534c:body1",
+        "best_forbidden_score": 0.9276,
+        "reason": "forbidden identity leak (reverend-insanity:self:476821534c:body1=0.928)"
+      },
+      "occlusion": {
+        "status": "PASS",
+        "max_overlap_pct": 0.0,
+        "faces_checked": 5,
+        "reason": "ok"
+      },
+      "vlm_checks": {
+        "status": "UNVERIFIED",
+        "checks": {
+          "dead_void": "PASS",
+          "robe_colour": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))"
+        }
+      },
+      "badge_summary": "id=FAIL (-) | vlm=UNVERIFIED | occ=PASS"
+    },
+    {
+      "id": "s06_energy_surge_boom",
+      "title": "Energy surge BOOM: blinding light swallowing FY, crowd thrown back",
+      "panel_id": "reverend-insanity:1:p027",
+      "v66_panel_id": "reverend-insanity:1:p024",
+      "image": "data/novels/RI/panels/ch1/v68_baseline/ch1_storyboard/art/reverend-insanity:1:p027.png",
+      "v66_image": "data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p024.png",
+      "status": "UNVERIFIED",
+      "identity": {
+        "status": "PASS",
+        "faces_detected": 1,
+        "best_expected_entity": "reverend-insanity:self:476821534c:body1",
+        "best_expected_score": 0.8323,
+        "best_forbidden_entity": "reverend-insanity:self:7fc3b9af53:body1",
+        "best_forbidden_score": 0.6848,
+        "reason": "ok"
+      },
+      "occlusion": {
+        "status": "PASS",
+        "max_overlap_pct": 0.0,
+        "faces_checked": 1,
+        "reason": "ok"
+      },
+      "vlm_checks": {
+        "status": "UNVERIFIED",
+        "checks": {
+          "dead_void": "PASS",
+          "wrong_gender": "PASS",
+          "prop_error": "PASS",
+          "apparent_age": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))",
+          "robe_colour": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))"
+        }
+      },
+      "badge_summary": "id=PASS (0.8323) | vlm=UNVERIFIED | occ=PASS"
+    },
+    {
+      "id": "s07_clan_head_prayer",
+      "title": "Clan head kneeling in prayer, white robes, tablets + incense",
+      "panel_id": "reverend-insanity:1:p031",
+      "v66_panel_id": "reverend-insanity:1:p028",
+      "image": "data/novels/RI/panels/ch1/v68_baseline/ch1_storyboard/art/reverend-insanity:1:p031.png",
+      "v66_image": "data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p028.png",
+      "status": "FAIL",
+      "identity": {
+        "status": "FAIL",
+        "faces_detected": 1,
+        "best_expected_entity": "reverend-insanity:self:7fc3b9af53:body1",
+        "best_expected_score": 0.7033,
+        "best_forbidden_entity": "reverend-insanity:self:476821534c:body1",
+        "best_forbidden_score": 0.924,
+        "reason": "forbidden identity beat expected"
+      },
+      "occlusion": {
+        "status": "PASS",
+        "max_overlap_pct": 0.0,
+        "faces_checked": 1,
+        "reason": "ok"
+      },
+      "vlm_checks": {
+        "status": "UNVERIFIED",
+        "checks": {
+          "dead_void": "PASS",
+          "wrong_gender": "PASS",
+          "apparent_age": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))",
+          "robe_colour": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))"
+        }
+      },
+      "badge_summary": "id=FAIL (0.7033) | vlm=UNVERIFIED | occ=PASS"
+    },
+    {
+      "id": "s08_elders_kowtow",
+      "title": "Elders in white ceremonial robes kowtowing behind clan head",
+      "panel_id": "reverend-insanity:1:p036",
+      "v66_panel_id": "reverend-insanity:1:p028",
+      "image": "data/novels/RI/panels/ch1/v68_baseline/ch1_storyboard/art/reverend-insanity:1:p036.png",
+      "v66_image": "data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p028.png",
+      "status": "UNVERIFIED",
+      "identity": {
+        "status": "SKIPPED",
+        "reason": "scenic/insert with no named expected/forbidden cast"
+      },
+      "occlusion": {
+        "status": "PASS",
+        "max_overlap_pct": 0.0,
+        "faces_checked": 8,
+        "reason": "no letters in panel"
+      },
+      "vlm_checks": {
+        "status": "UNVERIFIED",
+        "checks": {
+          "dead_void": "PASS",
+          "robe_colour": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))"
+        }
+      },
+      "badge_summary": "id=SKIPPED (-) | vlm=UNVERIFIED | occ=PASS"
+    },
+    {
+      "id": "s09_corridor_elder",
+      "title": "Corridor elder speaking, distinct from clan head",
+      "panel_id": "reverend-insanity:1:p042",
+      "v66_panel_id": "reverend-insanity:1:p035",
+      "image": "data/novels/RI/panels/ch1/v68_baseline/ch1_storyboard/art/reverend-insanity:1:p042.png",
+      "v66_image": "data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p035.png",
+      "status": "FAIL",
+      "identity": {
+        "status": "FAIL",
+        "faces_detected": 1,
+        "best_forbidden_entity": "reverend-insanity:self:476821534c:body1",
+        "best_forbidden_score": 0.9133,
+        "reason": "forbidden identity leak (reverend-insanity:self:476821534c:body1=0.913)"
+      },
+      "occlusion": {
+        "status": "PASS",
+        "max_overlap_pct": 0.0,
+        "faces_checked": 1,
+        "reason": "ok"
+      },
+      "vlm_checks": {
+        "status": "UNVERIFIED",
+        "checks": {
+          "dead_void": "PASS",
+          "wrong_gender": "PASS",
+          "apparent_age": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))",
+          "robe_colour": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))"
+        }
+      },
+      "badge_summary": "id=FAIL (-) | vlm=UNVERIFIED | occ=PASS"
+    },
+    {
+      "id": "s10_bai_ning_bing_inset",
+      "title": "Bai Ning Bing referenced inset",
+      "panel_id": "reverend-insanity:1:p046",
+      "v66_panel_id": "reverend-insanity:1:p040",
+      "image": "data/novels/RI/panels/ch1/v68_baseline/ch1_storyboard/art/reverend-insanity:1:p046.png",
+      "v66_image": "data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p040.png",
+      "status": "FAIL",
+      "identity": {
+        "status": "FAIL",
+        "faces_detected": 7,
+        "best_expected_entity": "reverend-insanity:self:0035e71331:body1",
+        "best_expected_score": 0.7609,
+        "best_forbidden_entity": "reverend-insanity:self:476821534c:body1",
+        "best_forbidden_score": 0.8841,
+        "reason": "forbidden identity beat expected"
+      },
+      "occlusion": {
+        "status": "PASS",
+        "max_overlap_pct": 0.0,
+        "faces_checked": 7,
+        "reason": "ok"
+      },
+      "vlm_checks": {
+        "status": "UNVERIFIED",
+        "checks": {
+          "dead_void": "PASS",
+          "wrong_gender": "PASS",
+          "apparent_age": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))",
+          "robe_colour": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))"
+        }
+      },
+      "badge_summary": "id=FAIL (0.7609) | vlm=UNVERIFIED | occ=PASS"
+    },
+    {
+      "id": "s11_clan_head_window",
+      "title": "Clan head at 3rd-floor garret window over lit village",
+      "panel_id": "reverend-insanity:1:p062",
+      "v66_panel_id": "reverend-insanity:1:p060",
+      "image": "data/novels/RI/panels/ch1/v68_baseline/ch1_storyboard/art/reverend-insanity:1:p062.png",
+      "v66_image": "data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p060.png",
+      "status": "UNVERIFIED",
+      "identity": {
+        "status": "PASS",
+        "faces_detected": 1,
+        "best_expected_entity": "reverend-insanity:self:7fc3b9af53:body1",
+        "best_expected_score": 0.9552,
+        "best_forbidden_entity": "reverend-insanity:self:476821534c:body2",
+        "best_forbidden_score": 0.7079,
+        "reason": "ok"
+      },
+      "occlusion": {
+        "status": "PASS",
+        "max_overlap_pct": 0.0,
+        "faces_checked": 1,
+        "reason": "no letters in panel"
+      },
+      "vlm_checks": {
+        "status": "UNVERIFIED",
+        "checks": {
+          "dead_void": "PASS",
+          "wrong_gender": "PASS",
+          "apparent_age": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))",
+          "robe_colour": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))"
+        }
+      },
+      "badge_summary": "id=PASS (0.9552) | vlm=UNVERIFIED | occ=PASS"
+    },
+    {
+      "id": "s12_reborn_eyes_match_cut",
+      "title": "Match cut: young FY clear eyes reflecting village lights",
+      "panel_id": "reverend-insanity:1:p071",
+      "v66_panel_id": "reverend-insanity:1:p063",
+      "image": "data/novels/RI/panels/ch1/v68_baseline/ch1_storyboard/art/reverend-insanity:1:p071.png",
+      "v66_image": "data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p063.png",
+      "status": "FAIL",
+      "identity": {
+        "status": "FAIL",
+        "faces_detected": 1,
+        "best_expected_entity": "reverend-insanity:self:476821534c:body2",
+        "best_expected_score": 0.7282,
+        "best_forbidden_entity": "reverend-insanity:self:7fc3b9af53:body1",
+        "best_forbidden_score": 0.6996,
+        "reason": "best expected 0.728 < 0.825"
+      },
+      "occlusion": {
+        "status": "PASS",
+        "max_overlap_pct": 0.0,
+        "faces_checked": 1,
+        "reason": "no letters in panel"
+      },
+      "vlm_checks": {
+        "status": "FAIL",
+        "checks": {
+          "dead_void": "PASS",
+          "wrong_gender": "FAIL",
+          "prop_error": "PASS",
+          "apparent_age": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))"
+        }
+      },
+      "badge_summary": "id=FAIL (0.7282) | vlm=FAIL | occ=PASS"
+    },
+    {
+      "id": "s13_young_palms_fist",
+      "title": "Young FY pale palms -> clenched fist",
+      "panel_id": "reverend-insanity:1:p075",
+      "v66_panel_id": "reverend-insanity:1:p065",
+      "image": "data/novels/RI/panels/ch1/v68_baseline/ch1_storyboard/art/reverend-insanity:1:p075.png",
+      "v66_image": "data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p065.png",
+      "status": "UNVERIFIED",
+      "identity": {
+        "status": "PASS",
+        "faces_detected": 1,
+        "best_expected_entity": "reverend-insanity:self:476821534c:body2",
+        "best_expected_score": 0.9416,
+        "best_forbidden_entity": "reverend-insanity:self:7fc3b9af53:body1",
+        "best_forbidden_score": 0.784,
+        "reason": "ok"
+      },
+      "occlusion": {
+        "status": "PASS",
+        "max_overlap_pct": 0.0,
+        "faces_checked": 1,
+        "reason": "ok"
+      },
+      "vlm_checks": {
+        "status": "UNVERIFIED",
+        "checks": {
+          "dead_void": "PASS",
+          "wrong_gender": "PASS",
+          "prop_error": "PASS",
+          "apparent_age": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))",
+          "robe_colour": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))"
+        }
+      },
+      "badge_summary": "id=PASS (0.9416) | vlm=UNVERIFIED | occ=PASS"
+    },
+    {
+      "id": "s14_reborn_window",
+      "title": "Young FY (15yo) at window in rain, NO cicada, NOT old man",
+      "panel_id": "reverend-insanity:1:p074",
+      "v66_panel_id": "reverend-insanity:1:p064",
+      "image": "data/novels/RI/panels/ch1/v68_baseline/ch1_storyboard/art/reverend-insanity:1:p074.png",
+      "v66_image": "data/novels/RI/panels/ch1/v66_phase1/ch1_storyboard/art/reverend-insanity:1:p064.png",
+      "status": "UNVERIFIED",
+      "identity": {
+        "status": "PASS",
+        "faces_detected": 1,
+        "best_expected_entity": "reverend-insanity:self:476821534c:body2",
+        "best_expected_score": 0.9312,
+        "best_forbidden_entity": "reverend-insanity:self:7fc3b9af53:body1",
+        "best_forbidden_score": 0.8142,
+        "reason": "ok"
+      },
+      "occlusion": {
+        "status": "PASS",
+        "max_overlap_pct": 0.0,
+        "faces_checked": 1,
+        "reason": "ok"
+      },
+      "vlm_checks": {
+        "status": "UNVERIFIED",
+        "checks": {
+          "dead_void": "PASS",
+          "wrong_gender": "PASS",
+          "prop_error": "PASS",
+          "apparent_age": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))",
+          "robe_colour": "UNVERIFIED (uncalibrated (<80% or absent in phase5_vlm_calibration.json))"
+        }
+      },
+      "badge_summary": "id=PASS (0.9312) | vlm=UNVERIFIED | occ=PASS"
+    }
+  ],
+  "artifacts": {
+    "sentinel_sheet": "data/eval/v68_baseline/sentinel_sheet.png",
+    "report_json": "data/eval/v68_baseline/sentinel_report.json"
+  },
+  "overall_gate_passed": false
+}

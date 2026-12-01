@@ -1466,7 +1466,9 @@ def _pages_from_storyboard(args: argparse.Namespace) -> int:
                         finally:
                             _st.close()
                         looks = _storyboard_looks_from_store(args, sb)
-                if _nid:
+                from echotales.pipeline.config import get_settings as _get_settings
+
+                if _nid and _get_settings().render_use_untrusted_loras:
                     from echotales.pipeline import paths as _paths
 
                     lora_dir = _paths.asset_dir(_nid, "loras")
@@ -1475,9 +1477,37 @@ def _pages_from_storyboard(args: argparse.Namespace) -> int:
                             lora_paths[lf.stem] = lf
                         if (style_lf := lora_dir / "series_style.safetensors").exists():
                             lora_paths["__style__"] = style_lf
+            panel_filter: set[str] | None = None
+            sentinel_spec = getattr(args, "sentinels", None)
+            if sentinel_spec:
+                from echotales.pipeline.eval.sentinel_eval import (
+                    default_sentinel_path,
+                    load_sentinel_spec,
+                    match_sentinel_panels,
+                )
+
+                spec_path = (
+                    default_sentinel_path(sb.novel_id, sb.chapter)
+                    if sentinel_spec == "auto"
+                    else Path(sentinel_spec)
+                )
+                if not spec_path or not Path(spec_path).exists():
+                    raise FileNotFoundError(f"Sentinel YAML not found for --sentinels {sentinel_spec!r}")
+                matched_s = match_sentinel_panels(load_sentinel_spec(spec_path), sb)
+                panel_filter = {p.panel_id for p in matched_s.values() if p is not None}
+                # Also include time_place cards so card validation has rendered/placed cards
+                for p in sb.panels:
+                    if p.purpose.value == "time_place_card" or any(lt.kind.value in ("time_place", "name_card") for lt in p.letters):
+                        panel_filter.add(p.panel_id)
+                print(f"sentinel-only draw: matched {len(panel_filter)} panel(s) from {spec_path}")
             if args.draw == "stub":
                 set_worker("z-image-turbo", StubZImageWorker())
-            images = {**images, **draw_storyboard(sb, out / "art", looks, ref_paths=ref_paths, lora_paths=lora_paths).images}
+            images = {
+                **images,
+                **draw_storyboard(sb, out / "art", looks, ref_paths=ref_paths, lora_paths=lora_paths, panel_ids=panel_filter).images,
+            }
+        # Save exact storyboard copy inside version folder for deterministic sentinel-eval alignment
+        (out / f"storyboard_ch{sb.chapter:g}.json").write_text(sb.model_dump_json(indent=1), encoding="utf-8")
         slices = render_storyboard_webtoon(sb, images, out, style, drama_fx=not getattr(args, "no_drama_fx", False))
         files = [*slices, out / "contact.png"]
         exports = [e for e in parse_exports(args.export) if e != "png"]
@@ -2463,6 +2493,66 @@ def cmd_cloud(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_sentinel_eval(args: argparse.Namespace) -> int:
+    """`echotales sentinel-eval`: image-level sentinel evaluation + A/B sheet."""
+    from echotales.pipeline import paths
+    from echotales.pipeline.eval.sentinel_eval import evaluate_sentinel_run, load_sentinel_spec
+
+    spec = load_sentinel_spec(args.spec)
+    novel_id = getattr(args, "novel", None) or spec.get("novel_id") or ""
+    store = None
+    refs_dir = None
+    if novel_id:
+        db_file = Path(args.db) if getattr(args, "db", None) else paths.db_path(novel_id)
+        if db_file.exists():
+            from echotales.core.store import Store
+
+            store = Store(db_file)
+        refs_cand = paths.asset_dir(novel_id, "references")
+        if refs_cand.is_dir():
+            refs_dir = refs_cand
+
+    vlm = None
+    if not getattr(args, "no_vlm", False):
+        from echotales.pipeline.keyframes import qa
+
+        model = qa.pick_vision_model(qa.OllamaVLM.installed(), "")
+        vlm = qa.OllamaVLM(model) if model else None
+
+    try:
+        report = evaluate_sentinel_run(
+            args.spec,
+            run_dir=args.run_dir,
+            storyboard_path=getattr(args, "storyboard", None),
+            v66_dir=getattr(args, "v66_dir", None),
+            v66_storyboard_path=getattr(args, "v66_storyboard", None),
+            out_dir=args.out,
+            run_label=args.run_label,
+            store=store,
+            refs_dir=refs_dir,
+            vlm=vlm,
+            local_only=True,
+        )
+    finally:
+        if store is not None:
+            store.close()
+
+    if getattr(args, "json", False):
+        print(json.dumps(report, indent=2))
+    else:
+        m = report["metrics"]
+        print(
+            f"sentinel-eval [{report['run_label']}]: gate={report['overall_gate_passed']} | "
+            f"id={m['identity_passed']}/{m['identity_tested']} ({m['identity_status']}, unverified={m['identity_unverified']}) | "
+            f"occ={m['occlusion_failed']}/{m['occlusion_tested']} ({m['occlusion_status']}) | "
+            f"vlm={m['vlm_calibrated_passed']}/{m['vlm_calibrated_tested']} ({m['vlm_status']}, uncal={m['vlm_uncalibrated_fields']}) | "
+            f"cards={m['cards_passed']}/{m['cards_total']} ({m['cards_status']})"
+        )
+        print(f"sheet -> {report['artifacts']['sentinel_sheet']}")
+        print(f"json  -> {report['artifacts']['report_json']}")
+    return 0 if report["overall_gate_passed"] else 1
+
+
 _DISPATCH = {
     "cloud": cmd_cloud,
     "benchmark": cmd_benchmark,
@@ -2500,6 +2590,7 @@ _DISPATCH = {
     "export": cmd_export,
     "webview": cmd_webview,
     "webview-server": cmd_webview_server,
+    "sentinel-eval": cmd_sentinel_eval,
 }
 
 

@@ -18,7 +18,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from echotales.core.enums import OBSERVER_SYSTEM, AssertedBy, Prominence, TargetKind, TruthStatus
+from echotales.core.enums import OBSERVER_SYSTEM, AssertedBy, TargetKind, TruthStatus
 from echotales.core.interval import POS_INF, Certainty, FuzzyInterval
 from echotales.core.models import DiscoursePosition, RefImageCandidate, Relation
 from echotales.core.store import Store
@@ -44,7 +44,6 @@ def link_twin_identities(store: Store, novel_id: str) -> int:
             (novel_id,),
         ).fetchall()
     }
-    by_id = {str(e.id): e for e in people}
     text_samples = [
         b.text
         for ch in store.iter_chapters(novel_id)

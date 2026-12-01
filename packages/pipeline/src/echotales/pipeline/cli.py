@@ -674,6 +674,11 @@ def build_parser() -> argparse.ArgumentParser:
         "solid-colour test pictures; needs no --images. Never NoobAI")
     p_pages.add_argument("--looks", default=None, help="with --draw: JSON {look_id or entity_id: CharacterBrief fields} for the cast")
     p_pages.add_argument("--no-drama-fx", action="store_true", help="with --storyboard: leave out the speed lines, bursts, grades and screentone")
+    p_pages.add_argument(
+        "--sentinels",
+        default=None,
+        help="with --storyboard --draw: sentinel YAML path (or 'auto') to render ONLY matched sentinel panels",
+    )
 
     p_comic = sub.add_parser(
         "comic",
@@ -1016,6 +1021,21 @@ def build_parser() -> argparse.ArgumentParser:
         default="data/corrections",
         help="where correction logs are written; point at a scratch dir for QA runs",
     )
+
+    p_sentinel = sub.add_parser(
+        "sentinel-eval",
+        help="image-level sentinel evaluation + A/B side-by-side contact sheet (Stage A3)",
+    )
+    p_sentinel.add_argument("--spec", required=True, help="path to sentinel gold YAML (data/gold/sentinels/*.yaml)")
+    p_sentinel.add_argument("--run-dir", required=True, help="rendered panel run directory")
+    p_sentinel.add_argument("--storyboard", default=None, help="explicit storyboard JSON path for the evaluated run")
+    p_sentinel.add_argument("--v66-dir", default=None, help="v66 baseline panel directory for A/B comparison")
+    p_sentinel.add_argument("--v66-storyboard", default=None, help="explicit v66 storyboard JSON path")
+    p_sentinel.add_argument("--out", required=True, help="output dir for sentinel_report.json and sentinel_sheet.png")
+    p_sentinel.add_argument("--run-label", default="v68_baseline")
+    p_sentinel.add_argument("--novel", default=None)
+    p_sentinel.add_argument("--no-vlm", action="store_true", help="skip Ollama VLM coarse checks and mark VLM fields unverified")
+    p_sentinel.add_argument("--json", action="store_true", help="print full JSON report")
 
     return parser
 

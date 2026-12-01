@@ -25,10 +25,7 @@ In the studio (http://127.0.0.1:8787): create a project, upload an EPUB, then us
 audiobook" panel. Language models run locally through ollama; speech and image generation need a GPU. The stub
 modes (`ECHOTALES_LLM_MODE=stub`) run everything without one.
 
-Pages: `echotales pages` lays the panels out as a vertical **webtoon** strip by default (`--format manga` or
-`comic` for paged layouts) and letters the bubbles in code, placed off the picture's subject where it can find a
-spot (EVOLUTION 4.185). `--look bw` (also `render --look bw`) gives a black-and-white screentone look and defaults the
-format to right-to-left `manga`; it is unit-tested only, no real bw render has been looked at (EVOLUTION 4.188).
+Pages & Sentinels: `echotales pages` lays panels out as a vertical **webtoon** strip by default (`--format manga` or `comic` for paged layouts) and places speech/caption lettering deterministically off faces when detected (EVOLUTION 4.185). With `--storyboard` and `--draw zimage`, `--sentinels auto` draws only the gold sentinel panels in `data/gold/sentinels/*.yaml`, and `echotales sentinel-eval` scores face identity (YOLO + CCIP), calibrated VLM coarse checks, face occlusion, and place cards side-by-side against `v66_phase1` (`docs/design/v68_plan.md`). `--look bw` gives a black-and-white screentone look and defaults the format to right-to-left `manga` (unit-tested only, EVOLUTION 4.188).
 
 Comic input: `echotales comic ingest|build` read a folder, `.cbz` or `.pdf`; `echotales comic fetch <chapter-url>` (or the
 Studio's "Paste a chapter link") downloads a chapter's page images into `data/raw/comics/<id>/` first. It is generic, with no
@@ -141,17 +138,20 @@ full volume demonstrates the contribution better than three shallow novels.
 
 ```
 packages/core/       models, store, state_of()  (imports nothing from pipeline)
-packages/pipeline/   ingest -> spans -> mentions -> resolve -> persona -> render -> voice -> eval;
+packages/pipeline/   ingest -> spans -> mentions -> resolve -> knowledge -> persona ->
+                     storyboard -> assets -> render/pages -> voice -> compositor/video -> eval;
                      webview_server.py is also the job / correction HTTP API
+packages/research/   research arena (imports core+pipeline, never imported back)
+packages/ecrdt/      standalone research prototype (frozen during Stage A-G)
 webview/             React review and production UI
 eval/                benchmark harness; eval/public/ is the public benchmark (python -m eval.run_benchmark public)
-scripts/             eval/, paper/, review/, maintenance/ (incl. the lint ratchet), reproduce_results.sh
-docs/                README.md is the index: HANDOFF (current state), EVOLUTION (history),
-                     design/, results/, status/, paper/, archive/
+scripts/             eval/, paper/, review/, maintenance/ (incl. the lint ratchet), reproduce_results.sh, setup.sh
+docs/                README.md is the index: HANDOFF (current v68 state), EVOLUTION (history),
+                     design/ (incl. v68_plan.md), results/, status/, paper/, archive/
 data/                README.md is the map. The parts you touch:
   db/<novel-id>.db     each novel's database (run of record)
   novels/<CODE>/       everything generated for one novel: panels/, video/, audio/, ...
-  gold/ eval/          reference sets and every measured result
+  gold/ eval/          reference sets (incl. gold/sentinels/*.yaml) and measured results
   scratch/             disposable: reruns, test databases, debug output
 ```
 

@@ -15,7 +15,7 @@ from typing import Any
 
 from echotales.core.store import Store
 from echotales.pipeline.storyboard.schema import CastMember
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 _ARTIFACT_KIND = "minor_cast_sheet_v1"
 

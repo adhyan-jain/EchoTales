@@ -337,19 +337,29 @@ def repair(
                 p.purpose, p.shape = Purpose.ESTABLISHING, Shape.WIDE
                 report.note("card_empty", "made an establishing panel", p.panel_id)
 
-    # --- dialogue panels must have at least one speaker/crowd member and a concrete visual ---
+    # --- dialogue panels must have at least one resolved speaker or explicit unresolved marker ---
+    from echotales.pipeline.config import get_settings
+
+    use_forward_completion = get_settings().storyboard_forward_cast_completion
     for w in wps:
         p = w.panel
         if p.purpose in (Purpose.DIALOGUE, Purpose.CROWD_INDIVIDUAL) and not p.cast:
             seg = _panel_segment(p, segments)
-            fallback = next((m for m in seg.present_cast if m.entity_id.startswith("crowd:")), None) or (
-                seg.present_cast[0] if seg.present_cast else None
+            fallback = (
+                next((m for m in seg.present_cast if m.entity_id.startswith("crowd:")), None)
+                or (seg.present_cast[0] if (use_forward_completion and seg.present_cast) else None)
             )
             if fallback is None:
-                fallback = CastMember(
-                    entity_id="crowd:bystander", name="Crowd Speaker", invented=True,
-                    look="period-attired bystander, expressive posture",
+                fallback = (
+                    CastMember(
+                        entity_id="crowd:bystander", name="Crowd Speaker", invented=True,
+                        look="period-attired bystander, expressive posture",
+                    )
+                    if use_forward_completion
+                    else CastMember(entity_id="unresolved:speaker", name="Unresolved Speaker", invented=True)
                 )
+                if not use_forward_completion:
+                    report.note("unresolved_cast", "dialogue panel left unresolved instead of guessing present_cast[0]", p.panel_id or "")
             p.cast = [fallback]
             if not p.visual.strip() or p.visual.strip() == seg.place:
                 p.visual = f"{fallback.name} speaks earnestly inside {seg.place or 'the scene'}"
@@ -441,7 +451,11 @@ def repair(
         seg = _panel_segment(first, segments)
         # the hook is the chapter's first striking image: reuse the first picture the model already drew rather than
         # invent one, so the repair adds a repeat of an existing image and no new fact
-        lead = seg.present_cast[0] if seg.present_cast and not seg.present_cast[0].entity_id.startswith("crowd:") else None
+        lead = (
+            seg.present_cast[0]
+            if (use_forward_completion and seg.present_cast and not seg.present_cast[0].entity_id.startswith("crowd:"))
+            else None
+        )
         src = next((w.panel for w in wps if w.panel.visual), first)
         where = f" in {seg.place}" if seg.place else ""
         cp = _new_panel(
@@ -977,6 +991,9 @@ def repair_v2(
             else:
                 seen_cards_v2.add(p.segment_id)
         if p.purpose in (Purpose.DIALOGUE, Purpose.CROWD_INDIVIDUAL) and not p.cast:
+            from echotales.pipeline.config import get_settings
+
+            use_forward_completion = get_settings().storyboard_forward_cast_completion
             # Prefer a speaker matched by speaker_id or explicitly named in the panel's source blocks
             sp_ids = [lt.speaker_id for lt in p.letters if lt.speaker_id] + [
                 ln.speaker_id for ln in inp.lines if ln.block in (p.source_blocks or ()) and ln.speaker_id
@@ -986,14 +1003,22 @@ def repair_v2(
             if matched is None:
                 blk_txt = " ".join(inp.blocks.get(b, "") for b in (p.source_blocks or ())).lower()
                 matched = next((m for m in pool if not m.entity_id.startswith("crowd:") and m.name.lower() in blk_txt), None)
-            fallback = matched or next((m for m in seg.present_cast if m.entity_id.startswith("crowd:")), None) or (
-                seg.present_cast[0] if seg.present_cast else None
+            fallback = (
+                matched
+                or next((m for m in seg.present_cast if m.entity_id.startswith("crowd:")), None)
+                or (seg.present_cast[0] if (use_forward_completion and seg.present_cast) else None)
             )
             if fallback is None:
-                fallback = CastMember(
-                    entity_id="crowd:bystander", name="Crowd Speaker", invented=True,
-                    look="period-attired bystander, expressive posture",
+                fallback = (
+                    CastMember(
+                        entity_id="crowd:bystander", name="Crowd Speaker", invented=True,
+                        look="period-attired bystander, expressive posture",
+                    )
+                    if use_forward_completion
+                    else CastMember(entity_id="unresolved:speaker", name="Unresolved Speaker", invented=True)
                 )
+                if not use_forward_completion:
+                    report.note("unresolved_cast", "second-pass dialogue panel left unresolved instead of guessing present_cast[0]", p.panel_id or "")
             p.cast = [fallback]
             if not p.visual.strip() or p.visual.strip() == seg.place:
                 p.visual = f"{fallback.name} speaks earnestly inside {seg.place or 'the scene'}"

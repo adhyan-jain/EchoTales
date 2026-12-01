@@ -96,6 +96,7 @@ def test_phase4_location_plate_and_series_style_plumbing(tmp_path: Path, monkeyp
         lora_paths={"__style__": style_lora},
         location_plates={"s0": plate},
         control_images={"p0": ctrl},
+        use_loras=True,
     )
     assert "p0" in drawn.images
     manifest = json.loads((tmp_path / "art" / "render_manifest.json").read_text())

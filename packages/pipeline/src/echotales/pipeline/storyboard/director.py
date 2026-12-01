@@ -26,6 +26,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from echotales.core.store import Store
+from echotales.pipeline.config import get_settings
 from echotales.pipeline.llm.base import LLMError, LLMParseError
 from echotales.pipeline.llm.tasks import Task
 from echotales.pipeline.paths import DATA_ROOT, storyboard_path
@@ -331,7 +332,7 @@ def _detect_scenes(client, inp: ChapterInput, report: Report) -> list[Scene]:
             cut_signal=(next((m.cut_signal for m in marks if m.from_block == b), "")) or graph.cut_signal,
             from_graph=b in forced,
         )
-        if not sc.place:
+        if not sc.place and get_settings().storyboard_location_hint_keywords:
             seg_text = " ".join(ln.text for ln in inp.lines if b <= ln.block <= end)
             low = seg_text.lower()
             hints = []
@@ -723,11 +724,12 @@ def _convert(
                     report.conversion["cast_from_visual"] += 1
             # Note: absent non-inset cast members are left for `validators.audit`/`repair` (`referenced_in_room`),
             # while forward cast completion below fills empty character/climax panels using only `allowed_present`.
+            use_forward_completion = get_settings().storyboard_forward_cast_completion
             needs_actor = (
                 lp.purpose in (Purpose.DIALOGUE, Purpose.REACTION, Purpose.HERO, Purpose.EXTREME_CLOSE, Purpose.CROWD_INDIVIDUAL)
                 or (_HUMAN_VISUAL_RE.search(lp.visual or "") and not _SCENIC_ONLY_RE.search(lp.visual or ""))
             )
-            if not cast and lp.shape is not Shape.TEXT_ONLY and needs_actor:
+            if use_forward_completion and not cast and lp.shape is not Shape.TEXT_ONLY and needs_actor:
                 focal = last_lead_by_seg.get(seg.segment_id)
                 if focal is not None and (
                     focal.entity_id.startswith("crowd:") or focal.entity_id in allowed_present
@@ -739,6 +741,9 @@ def _convert(
                         cast = [first_actor]
                     elif seg.present_cast:
                         cast = [seg.present_cast[0]]
+            if not cast and lp.shape is not Shape.TEXT_ONLY and lp.purpose in (Purpose.DIALOGUE, Purpose.CROWD_INDIVIDUAL):
+                cast = [CastMember(entity_id="unresolved:pending", name="Unresolved Speaker", invented=True)]
+                report.conversion["unresolved_cast"] += 1
             if lp.purpose is Purpose.REFERENCED_INSET:
                 cast = [_with_card_look(m, (cards or {}).get(seg.segment_id, [])) for m in cast]
             else:
@@ -747,9 +752,10 @@ def _convert(
                 m.model_copy(update={"persona_id": m.persona_id or _persona_for_panel(store, m.entity_id, inp.chapter, seg, blocks, max_block)})
                 for m in cast
             ]
-            lead_non_crowd = next((m for m in cast if not m.entity_id.startswith(("crowd:", "extra:", "ref:", "unresolved:", "unknown:"))), None)
-            if lead_non_crowd is not None and lp.purpose is not Purpose.REFERENCED_INSET and lead_non_crowd.entity_id in allowed_present:
-                last_lead_by_seg[seg.segment_id] = lead_non_crowd
+            if use_forward_completion:
+                lead_non_crowd = next((m for m in cast if not m.entity_id.startswith(("crowd:", "extra:", "ref:", "unresolved:", "unknown:"))), None)
+                if lead_non_crowd is not None and lp.purpose is not Purpose.REFERENCED_INSET and lead_non_crowd.entity_id in allowed_present:
+                    last_lead_by_seg[seg.segment_id] = lead_non_crowd
             invented = lp.invented or (not any(lt.source_span_id for lt in letters) and not blocks)
             reason = lp.reason.strip()
             if invented and lp.evidence.strip().lower().startswith(EVIDENCE_PREFIXES) and not reason.lower().startswith(EVIDENCE_PREFIXES):

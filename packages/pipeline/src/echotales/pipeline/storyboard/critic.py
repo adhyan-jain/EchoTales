@@ -17,7 +17,7 @@ from typing import Any
 from echotales.core.store import Store
 from echotales.pipeline.llm.tasks import Task
 from echotales.pipeline.storyboard.inputs import ChapterInput
-from echotales.pipeline.storyboard.schema import CastMember, Layer, Letter, LetterKind, Purpose, Segment, Shape, Shot
+from echotales.pipeline.storyboard.schema import CastMember, Letter, LetterKind, Purpose, Segment, Shape, Shot
 from echotales.pipeline.storyboard.validators import Report, WPanel
 from pydantic import BaseModel, Field
 
@@ -262,14 +262,20 @@ def deterministic_critic_pass(
                 actor = next((m for m in seg.present_cast if not m.entity_id.startswith("crowd:")), None) or lead_actor
                 if actor:
                     p.cast = [actor]
+            from echotales.pipeline.config import get_settings
+
             if not p.cast and (
                 p.purpose in (Purpose.DIALOGUE, Purpose.REACTION, Purpose.HERO, Purpose.EXTREME_CLOSE, Purpose.CROWD_INDIVIDUAL)
                 or (re.search(r"\b(?:eyes?|hands?|palms?|erupts|figure|elders?|kneel|sit)\b", (p.visual or ""), re.I) and "no people" not in (p.visual or "").lower())
             ):
-                if seg.present_cast:
-                    p.cast = [seg.present_cast[0]]
-                elif lead_actor is not None:
-                    p.cast = [lead_actor]
+                if get_settings().storyboard_forward_cast_completion:
+                    if seg.present_cast:
+                        p.cast = [seg.present_cast[0]]
+                    elif lead_actor is not None:
+                        p.cast = [lead_actor]
+                elif p.purpose in (Purpose.DIALOGUE, Purpose.CROWD_INDIVIDUAL):
+                    p.cast = [CastMember(entity_id="unresolved:pending", name="Unresolved Speaker", invented=True)]
+                    report.note("unresolved_cast", "dialogue/crowd panel cast unresolved (forward completion disabled)", p.panel_id or "")
 
         # 3. Poem framing: never leave poem panel on anonymous disembodied eyes
         if any(lt.kind is LetterKind.POEM for lt in p.letters):

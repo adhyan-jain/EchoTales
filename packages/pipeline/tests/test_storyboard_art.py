@@ -221,6 +221,7 @@ def test_reference_and_lora_plumbing_honest_conditioned_flag(tmp_path):
             sb, tmp_path / "art", {},
             ref_paths={"n:hero:present": ref_img},
             lora_paths={"n:hero@n:hero:body2": lora_file},
+            use_loras=True,
         )
     finally:
         compiled_route.set_worker("z-image-turbo", None)
@@ -317,7 +318,7 @@ def test_point0_cache_key_invalidates_and_tracks_reused_vs_rerendered(tmp_path):
         # Changing LoRA file bytes/mtime must invalidate cache key too
         lf = tmp_path / "hero_body1.safetensors"
         lf.write_bytes(b"v1")
-        r4 = draw_storyboard(sb, art_dir, {}, lora_paths={"n:hero@n:hero:body1": lf}, use_cache=True)
+        r4 = draw_storyboard(sb, art_dir, {}, lora_paths={"n:hero@n:hero:body1": lf}, use_cache=True, use_loras=True)
         assert r4.rerendered == 1 and r4.reused == 0 and calls == 3
     finally:
         compiled_route.set_worker("z-image-turbo", None)

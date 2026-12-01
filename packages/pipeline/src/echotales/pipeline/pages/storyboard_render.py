@@ -590,6 +590,7 @@ def render_storyboard_webtoon(
         "cuts": res.cuts,
         "voids": voids,
         "overflow": [o.__dict__ for o in res.overflow],
+        "panels": [{"panel_id": p.panel_id, "rect": list(p.rect), "shape": p.shape, "layer": p.layer} for p in res.panels],
         "letters": [{"panel_id": p.panel_id, "kind": p.kind, "box": p.box, "tail_tip": p.tail_tip, "font_px": p.font_px}
                     for p in res.placed],
     }, indent=1))

@@ -29,7 +29,15 @@ from echotales.pipeline.render.compiler import (
 )
 from echotales.pipeline.render.drama import compile_drama
 from echotales.pipeline.render.lightgrade import light_grade
-from echotales.pipeline.storyboard.schema import Layer, Panel, Purpose, Segment, Shape, Shot, Storyboard
+from echotales.pipeline.storyboard.schema import (
+    Layer,
+    Panel,
+    Purpose,
+    Segment,
+    Shape,
+    Shot,
+    Storyboard,
+)
 
 #: look_id or entity_id -> the person as the bible says they look at that story time.
 Looks = Mapping[str, CharacterBrief]
@@ -355,8 +363,13 @@ def resolve_panel_cast_assets(
     segment: Segment | None,
     ref_paths: Mapping[str, Path] | None = None,
     lora_paths: Mapping[str, Path] | None = None,
+    *,
+    use_loras: bool | None = None,
 ) -> tuple[list[Path], list[tuple[str, Path, float]]]:
     """Resolve epoch-matched reference portrait paths and LoRA adapter specs for `panel.cast`."""
+    from echotales.pipeline.config import get_settings
+
+    allow_loras = get_settings().render_use_untrusted_loras if use_loras is None else bool(use_loras)
     is_past = (panel.layer is Layer.PAST) or (segment is not None and segment.layer is Layer.PAST and (segment.block_from == 0 or panel.layer is Layer.PAST))
     epoch_tag = "past" if is_past else "present"
     refs: list[Path] = []
@@ -364,7 +377,7 @@ def resolve_panel_cast_assets(
     seen_refs: set[Path] = set()
     seen_loras: set[Path] = set()
 
-    if lora_paths and (style_lora := lora_paths.get("__style__")):
+    if allow_loras and lora_paths and (style_lora := lora_paths.get("__style__")):
         sp = Path(style_lora)
         if sp.exists():
             loras.append(("series_style", sp, 0.5))
@@ -383,7 +396,7 @@ def resolve_panel_cast_assets(
                         refs.append(rp)
                         seen_refs.add(rp)
                     break
-        if lora_paths:
+        if allow_loras and lora_paths:
             for key in (f"{eid}@{pid}", pid, f"{eid}:{epoch_tag}", eid):
                 if key and key in lora_paths:
                     lp = Path(lora_paths[key])
@@ -479,18 +492,23 @@ def draw_storyboard(
     location_plates: Mapping[str, Path] | None = None,
     control_images: Mapping[str, Path] | None = None,
     use_cache: bool = True,
+    use_loras: bool | None = None,
+    panel_ids: set[str] | None = None,
 ) -> DrawnStoryboard:
     """Compile every picture panel with B2 and render them in one batch (one model load), `<panel_id>.png` under `out_dir`.
 
     Uses content-addressed caching (`panel_cache_key` in `render_manifest.json`) so stale images are never silently served
     after a prompt, model, LoRA, size, or seed change, and records exact `rerendered` vs `reused` counts.
+    When `panel_ids` is set, renders/reuses only that subset (sentinel-only mode) while keeping existing manifest entries.
     """
     from echotales.pipeline.assets.lora_train import lora_output_path
+    from echotales.pipeline.config import get_settings
     from echotales.pipeline.render.compiled_route import generate_compiled_batch
     from echotales.pipeline.render.panels import PanelImageRequest
 
-    merged_loras = dict(lora_paths or {})
-    if "__style__" not in merged_loras and storyboard.novel_id:
+    allow_loras = get_settings().render_use_untrusted_loras if use_loras is None else bool(use_loras)
+    merged_loras = dict(lora_paths or {}) if allow_loras else {}
+    if allow_loras and "__style__" not in merged_loras and storyboard.novel_id:
         style_cand = lora_output_path(storyboard.novel_id, is_series_style=True)
         if style_cand.exists():
             merged_loras["__style__"] = style_cand
@@ -511,15 +529,23 @@ def draw_storyboard(
     req_meta: list[tuple[str, str]] = []
     secs: list[list[tuple[str, str]]] = []
     prompts: dict[str, list[tuple[str, str]]] = {}
-    manifest: dict[str, object] = {}
+    manifest: dict[str, object] = (
+        {k: v for k, v in prior_manifest.items() if k != "_summary" and (panel_ids is None or k not in panel_ids)}
+        if panel_ids is not None
+        else {}
+    )
     reused_paths: dict[str, Path] = {}
 
     for p in storyboard.panels:
+        if panel_ids is not None and p.panel_id not in panel_ids:
+            continue
         comp = compile_panel(p, storyboard, looks or {}, mode)
         if comp is None:
             continue
         w, h = _SIZE.get(p.shape, _DEFAULT_SIZE)
-        refs, loras = resolve_panel_cast_assets(p, seg_by_id.get(p.segment_id), ref_paths=ref_paths, lora_paths=merged_loras)
+        refs, loras = resolve_panel_cast_assets(
+            p, seg_by_id.get(p.segment_id), ref_paths=ref_paths, lora_paths=merged_loras, use_loras=allow_loras
+        )
         loc_plate = location_plates.get(p.segment_id) or location_plates.get(p.panel_id) if location_plates else None
         ctrl_img = control_images.get(p.panel_id) if control_images else None
         cast_sig = "|".join(m.entity_id for m in p.cast)

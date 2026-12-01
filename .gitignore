@@ -23,6 +23,7 @@ data/*
 # Evaluation results (small JSON/CSV, every paper number cites one). The
 # human-review sheets contain windows of copyrighted text: local only.
 !data/eval/
+data/eval/*/sentinel_sheet.png
 data/eval/human_review_*.csv
 data/eval/hardcase_review_*.csv
 # Same hazard, later names: the pilot sheet and the blind adjudication sheets

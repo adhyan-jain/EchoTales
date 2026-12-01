@@ -1,0 +1,131 @@
+# Human-written gold sentinel panel spec for Lord of the Mysteries Chapter 1.
+# Eval-only: proves sentinel harness generalizes outside Reverend Insanity and catches xianxia leakage.
+novel_id: lord-of-the-mysteries
+chapter: 1
+gold_version: v68-stage-a
+threshold_youden: 0.825
+
+locations_allowed:
+  - Zhou Mingrui's Room
+  - Bedroom
+  - Klein Moretti's Apartment
+  - Study Desk
+  - Desk
+  - Dressing Mirror
+  - City of Tingen
+
+forbidden_card_substrings:
+  - INDOOR HALL OR VILLAGE QUARTERS
+  - ANCESTRAL HALL
+  - CLAN ELDER
+  - CULTIVATOR
+  - NARRATION
+  - S0
+  - S1
+
+sentinels:
+  - id: l01_waking_headache
+    title: "Zhou Mingrui waking in excruciating headache"
+    block_range: [0, 6]
+    purpose_hint: ["beat", "hero", "dialogue", "extreme_close", "establishing"]
+    text_substrings: ["Painful", "head hurts", "shattered", "stupor"]
+    expected_cast:
+      - entity_id: "lord-of-the-mysteries:self:8f906ddc75"
+        epoch: body1
+        role: Zhou Mingrui / Klein Moretti
+    expected_age_band: young_adult
+    expected_gender: male
+    expected_robe_colour: not_cultivation
+    required_action_or_expression: "young man clutching aching head waking in dark European room"
+    forbidden_props: ["cicada", "cultivation robe", "hanfu"]
+    face_check: true
+
+  - id: l02_desk_revolver_lamp
+    title: "Wooden desk with brass revolver, Western lamp, crimson glow"
+    block_range: [18, 24]
+    purpose_hint: ["establishing", "insert", "beat", "dialogue"]
+    text_substrings: ["notebook", "Western style", "ink bottle", "revolver", "desk"]
+    expected_cast:
+      - entity_id: "lord-of-the-mysteries:self:8f906ddc75"
+        epoch: body1
+        role: Zhou Mingrui at desk
+    expected_age_band: young_adult
+    expected_gender: male
+    expected_robe_colour: not_cultivation
+    required_action_or_expression: "Victorian/Edwardian wooden desk lit by crimson light with brass revolver and ink bottle"
+    forbidden_props: ["hanfu", "cultivation robe", "ancestral tablet"]
+    face_check: false
+
+  - id: l03_crimson_moon
+    title: "Crimson moon high above window backdrop"
+    block_range: [25, 26]
+    purpose_hint: ["establishing", "beat", "reaction"]
+    text_substrings: ["crimson moon", "velvet curtain", "looked up"]
+    expected_cast: []
+    expected_age_band: any
+    expected_gender: any
+    required_action_or_expression: "large glowing crimson moon in dark night sky seen through window"
+    forbidden_props: ["cicada", "hanfu"]
+    face_check: false
+
+  - id: l04_mirror_zhou_linen
+    title: "Cracked mirror: black hair, brown eyes, linen shirt"
+    block_range: [34, 36]
+    purpose_hint: ["dialogue", "hero", "beat", "reaction"]
+    text_substrings: ["dressing mirror", "Black hair", "brown eyes", "linen shirt"]
+    expected_cast:
+      - entity_id: "lord-of-the-mysteries:self:8f906ddc75"
+        epoch: body1
+        role: Zhou Mingrui seeing Klein's reflection
+    expected_age_band: young_adult
+    expected_gender: male
+    expected_robe_colour: linen
+    required_action_or_expression: "young man with black hair, brown eyes, linen shirt reflected in cracked wooden mirror"
+    forbidden_props: ["beard", "hanfu", "cultivation robe"]
+    face_check: true
+
+  - id: l05_hermes_notebook
+    title: "Hermes ink note: Everyone will die, including me"
+    block_range: [51, 54]
+    purpose_hint: ["insert", "dialogue", "reaction", "beat"]
+    text_substrings: ["Hermes", "Everyone will die"]
+    expected_cast:
+      - entity_id: "lord-of-the-mysteries:self:8f906ddc75"
+        epoch: body1
+        role: Zhou Mingrui horrified at notebook
+    expected_age_band: young_adult
+    expected_gender: male
+    required_action_or_expression: "horrified young man staring down at open notebook text in dim red light"
+    forbidden_props: ["hanfu", "cultivation robe"]
+    face_check: false
+
+  - id: l06_bloody_handprint
+    title: "Bloody handprint on desk edge"
+    block_range: [61, 63]
+    purpose_hint: ["insert", "reaction", "dialogue", "beat"]
+    text_substrings: ["bloody handprint", "red handprint", "flipped his right hand"]
+    expected_cast:
+      - entity_id: "lord-of-the-mysteries:self:8f906ddc75"
+        epoch: body1
+        role: Zhou Mingrui discovering blood on hand/desk
+    expected_age_band: young_adult
+    expected_gender: male
+    required_action_or_expression: "hand stained with fresh blood / red handprint on wooden desk"
+    forbidden_props: ["hanfu", "cultivation robe"]
+    face_check: false
+
+  - id: l07_mirror_temple_wound
+    title: "Mirror close-up: grotesque burn wound on temple"
+    block_range: [66, 71]
+    purpose_hint: ["dialogue", "hero", "extreme_close", "beat"]
+    text_substrings: ["temple", "burn mark", "grotesque wound", "mirror"]
+    expected_cast:
+      - entity_id: "lord-of-the-mysteries:self:8f906ddc75"
+        epoch: body1
+        role: Klein Moretti body with temple gunshot burn
+    expected_age_band: young_adult
+    expected_gender: male
+    expected_robe_colour: linen
+    required_action_or_expression: "man examining fresh temple wound with burn marks in mirror under crimson moonlight"
+    forbidden_props: ["beard", "hanfu", "cultivation robe"]
+    face_check: true

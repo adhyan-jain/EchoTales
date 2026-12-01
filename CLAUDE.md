@@ -12,24 +12,17 @@ concisely than anything below.
 Do not try to hold this project's architecture in your head from this file
 alone — read the source doc for the thing you're touching:
 
+- [`docs/design/v68_plan.md`](docs/design/v68_plan.md) — **active EchoTales v68 visual adaptation plan** (2026-12-01, Stages A–G, image-level sentinel gates, replaces v3 ordering).
 - [`docs/design/decisions.md`](docs/design/decisions.md) — **the learn-the-project log**:
   every decision, why, and effect, kept current by the owner. Start here to
   learn the project; Phase A (extraction rewrite) decisions D8/D10 live there.
 - [`docs/design/architecture.md`](docs/design/architecture.md) — the bitemporal model, `state_of()`,
   and Section 11's ten non-negotiables (below).
-- [`docs/design/community_roadmap.md`](docs/design/community_roadmap.md) — **the only plan of record** (owner, 2026-11-19): M0-M5, a local test round, then deploy. Local-only until the local product is complete; cloud parts built last and not run.
-- [`docs/design/plans.md`](docs/design/plans.md) — the original phase-by-phase specification (superseded as a plan; architecture reference).
-- [`docs/design/consistency_plan.md`](docs/design/consistency_plan.md) — approved-reference identity plan (superseded by the roadmap's M1).
+- [`docs/design/community_roadmap.md`](docs/design/community_roadmap.md) — product framing and M0–M5 milestone context (visual stages governed by `docs/design/v68_plan.md`).
+- [`docs/design/plans.md`](docs/design/plans.md) — original phase-by-phase specification (architecture reference; superseded as execution plan).
 - [`docs/design/details.md`](docs/design/details.md) — per-file design rationale.
-- [`docs/HANDOFF.md`](docs/HANDOFF.md) — **current open tasks only, ephemeral** (restructured
-  2026-08-31). "Pick up here" + "Open defects" are the actual
-  current-state-of-the-world doc — read those before starting render or
-  persona work. The permanent, append-only numbered session log (every
-  real bug found, every fix shipped, in chronological sections, currently
-  past 4.195) now lives in [`docs/EVOLUTION.md`](docs/EVOLUTION.md), not here — a
-  resolved/superseded HANDOFF item moves there instead of being deleted.
-- [`docs/EVOLUTION.md`](docs/EVOLUTION.md) — architecture decisions and reversals over
-  time, with the measured reason each one happened.
+- [`docs/HANDOFF.md`](docs/HANDOFF.md) — **current open tasks and v68 Stage status only** (`Pick up here`). Resolved/superseded items move to [`docs/EVOLUTION.md`](docs/EVOLUTION.md) or [`docs/archive/`](docs/archive/).
+- [`docs/EVOLUTION.md`](docs/EVOLUTION.md) — append-only log of architecture decisions and reversals with measured reasons.
 
 If you fix something and it's the kind of finding future sessions need
 (a root cause, a measured result, a defect that's only partly fixed), add a
@@ -40,21 +33,22 @@ instead of an hour of re-discovery.
 ## Layout
 
 ```
-packages/core/       models, store, state_of()  (imports nothing from pipeline)
-packages/pipeline/   ingest -> spans -> mentions -> resolve -> bible -> screenplay ->
-                     assets -> keyframes -> voice -> compositor -> video -> cost;
+packages/core/       models, store, state_of(), disclosure.py  (imports nothing from pipeline)
+packages/pipeline/   ingest -> spans -> mentions -> resolve -> knowledge -> persona ->
+                     storyboard -> assets -> render/pages -> voice -> compositor/video -> eval;
                      webview_server.py is also the job / correction HTTP API
 packages/research/   research arena (echotales-research): imports core+pipeline, never imported by
                      them (test_import_direction.py).
+packages/ecrdt/      standalone research prototype (frozen during Stage A-G)
 eval/                Golden evaluation benchmark harness (python -m eval.run_benchmark)
 webview/             React review and production UI
-scripts/             eval/, paper/, review/, maintenance/, reproduce_results.sh
-docs/                README.md is the index: HANDOFF (current state), EVOLUTION (history),
-                     design/, results/, status/, paper/, archive/
+scripts/             eval/, paper/, review/, maintenance/, reproduce_results.sh, setup.sh
+docs/                README.md is the index: HANDOFF (current v68 state), EVOLUTION (history),
+                     design/ (incl. v68_plan.md), results/, status/, paper/, archive/
 data/                README.md is the map. The parts you touch:
   db/<novel-id>.db     each novel's database (run of record)
   novels/<CODE>/       everything generated for one novel: panels/, video/, audio/, ...
-  gold/ eval/          reference sets and every measured result
+  gold/ eval/          reference sets (incl. gold/sentinels/*.yaml) and measured results
   scratch/             disposable: reruns, test databases, debug output
 ```
 

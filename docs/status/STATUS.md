@@ -17,17 +17,16 @@ a new dated section is added instead. `docs/HANDOFF.md` stays "what to pick
 up next." `docs/design/VISUAL_RENDERING.md` is the deeper status doc for the
 render subsystem specifically.
 
-**Last reconciled:** 2026-09-27 (Minimal Disclosure Compiler, EVOLUTION
-4.99). Re-run this audit (or at least spot-check the Partial/Experimental/
-Missing rows in the component matrix) after any of: a new full render, a new
-gold-confirmation pass, or before writing anything for external/paper use
-from a status claimed here.
+**Last reconciled:** 2026-12-01 (EchoTales v68 Stage A baseline restoration + sentinel evaluation harness; see [`docs/design/v68_plan.md`](../design/v68_plan.md) and [`docs/HANDOFF.md`](../HANDOFF.md) for current Stage status). Re-run this audit after a stage gate closes or before citing any status externally.
 
-**Branch:** `validation/evidence-pass-2026-09-24` — local, not pushed, not
-merged to `master`. **Canonical database:** `data/db/reverend-insanity.db`
-(`docs/results/CANONICAL_RUN.md`).
+**Canonical database:** `data/db/reverend-insanity.db` (`docs/results/CANONICAL_RUN.md`).
 
 ---
+
+## EchoTales v68 Stage A (2026-12-01)
+
+- Visual adaptation roadmap follows **Stages A–G** in `docs/design/v68_plan.md` (strictly one stage per gate & owner sign-off, evaluated on rendered images via `echotales sentinel-eval` side-by-side against `v66_phase1`).
+- Heuristic fallback / untrusted LoRA toggles in `pipeline/config.py` are **OFF** by default (`storyboard_forward_cast_completion`, `storyboard_ledger_attire_injection`, `storyboard_location_hint_keywords`, `render_use_untrusted_loras`).
 
 ## Phase A and B (2026-10-22)
 

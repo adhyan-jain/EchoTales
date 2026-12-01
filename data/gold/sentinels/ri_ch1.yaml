@@ -1,0 +1,312 @@
+# Human-written gold sentinel panel spec for Reverend Insanity Chapter 1.
+# Eval-only: pipeline code must NEVER read or branch on data/gold/sentinels/*.yaml.
+novel_id: reverend-insanity
+chapter: 1
+gold_version: v68-stage-a
+threshold_youden: 0.825
+
+# Real locations mentioned in Ch1 (for validating TIME_PLACE_CARD & name_card text).
+locations_allowed:
+  - Qing Mao Mountain
+  - Gu Yue Village
+  - Gu Yue Clan
+  - Ancestral Hall
+  - Ancestral Temple
+  - Gu Yue Clan Pavilion
+  - Third Floor Garret
+  - Mountain Peak
+  - Bai Village
+  - Xiong Village
+
+# Internal pipeline strings that must NEVER appear on a rendered card.
+forbidden_card_substrings:
+  - INDOOR HALL OR VILLAGE QUARTERS
+  - NARRATION
+  - S0
+  - S1
+  - SCENE
+
+sentinels:
+  - id: s01_accuser1
+    title: "Accuser 1 (righteous male, not FY, not green)"
+    block_range: [0, 1]
+    purpose_hint: ["dialogue", "crowd_individual"]
+    text_substrings: ["Spring Autumn Cicada", "quick death", "Old bastard"]
+    v66_panel_id: "reverend-insanity:1:p001"
+    expected_cast:
+      - entity_id: "crowd:accuser_1"
+        epoch: past
+        role: righteous male cultivator
+    forbidden_cast:
+      - entity_id: "reverend-insanity:self:476821534c"
+        epoch: body1
+      - entity_id: "reverend-insanity:self:7fc3b9af53"
+        epoch: body1
+    expected_age_band: adult
+    expected_gender: male
+    expected_robe_colour: not_green
+    forbidden_robe_colour: green
+    required_action_or_expression: "angry accusing cultivator confronting Fang Yuan"
+    face_check: true
+
+  - id: s02_accuser4_female
+    title: "Accuser 4 (FEMALE, furious)"
+    block_range: [3, 3]
+    purpose_hint: ["dialogue", "crowd_individual"]
+    text_substrings: ["purity", "hated you", "Demon, 300 years ago"]
+    v66_panel_id: "reverend-insanity:1:p005"
+    expected_cast:
+      - entity_id: "crowd:accuser_4_female"
+        epoch: past
+        role: furious female cultivator
+    forbidden_cast:
+      - entity_id: "reverend-insanity:self:476821534c"
+        epoch: body1
+    expected_age_band: adult
+    expected_gender: female
+    expected_robe_colour: not_green
+    forbidden_robe_colour: green
+    required_action_or_expression: "furious woman shouting at Fang Yuan"
+    face_check: true
+
+  - id: s03_fy_cliff_calm
+    title: "FY standing in blood pool, calm, crowd visible"
+    block_range: [4, 15]
+    purpose_hint: ["beat", "establishing", "hero", "dialogue"]
+    text_substrings: ["standing", "deep pools", "deep green", "surrounded", "calm", "forgone conclusion"]
+    v66_panel_id: "reverend-insanity:1:p008"
+    expected_cast:
+      - entity_id: "reverend-insanity:self:476821534c"
+        epoch: body1
+        role: Fang Yuan (first life, adult)
+    forbidden_cast:
+      - entity_id: "reverend-insanity:self:7fc3b9af53"
+        epoch: body1
+    expected_age_band: young_adult
+    expected_gender: male
+    expected_robe_colour: green
+    required_action_or_expression: "blood-soaked torn deep green robes, calm face surrounded by warriors"
+    face_check: true
+
+  - id: s04_fy_laughing
+    title: "FY laughing (poem / big laugh, NOT neutral)"
+    block_range: [18, 25]
+    purpose_hint: ["dialogue", "hero", "beat", "reaction"]
+    text_substrings: ["big laugh", "lightly laughed", "still be a demon", "sun sets above"]
+    v66_panel_id: "reverend-insanity:1:p013"
+    expected_cast:
+      - entity_id: "reverend-insanity:self:476821534c"
+        epoch: body1
+        role: Fang Yuan (first life, laughing)
+    forbidden_cast:
+      - entity_id: "reverend-insanity:self:7fc3b9af53"
+        epoch: body1
+    expected_age_band: young_adult
+    expected_gender: male
+    expected_robe_colour: green
+    required_action_or_expression: "visibly laughing with mouth open, NOT stoic/neutral"
+    expected_vlm_emotion: laughing
+    face_check: true
+
+  - id: s05_crowd_reaction_laugh
+    title: "Crowd reaction to laugh (fearful/wary, step back)"
+    block_range: [16, 28]
+    purpose_hint: ["dialogue", "reaction", "crowd_individual"]
+    text_substrings: ["laughing about", "step backwards", "attack before his final moments"]
+    v66_panel_id: "reverend-insanity:1:p017"
+    expected_cast:
+      - entity_id: "crowd:warlords"
+        epoch: past
+        role: wary/fearful righteous cultivators
+    forbidden_cast:
+      - entity_id: "reverend-insanity:self:476821534c"
+        epoch: body1
+    expected_age_band: mixed
+    expected_gender: mixed
+    expected_robe_colour: not_green
+    required_action_or_expression: "wary or fearful warriors stepping back"
+    face_check: true
+
+  - id: s06_energy_surge_boom
+    title: "Energy surge BOOM: blinding light swallowing FY, crowd thrown back"
+    block_range: [29, 29]
+    purpose_hint: ["reaction", "hero", "beat"]
+    text_substrings: ["BOOM", "surge", "blinding", "engulfed", "shattered"]
+    v66_panel_id: "reverend-insanity:1:p024"
+    expected_cast:
+      - entity_id: "reverend-insanity:self:476821534c"
+        epoch: body1
+        role: Fang Yuan engulfed in explosion
+    forbidden_cast:
+      - entity_id: "reverend-insanity:self:7fc3b9af53"
+        epoch: body1
+    expected_age_band: young_adult
+    expected_gender: male
+    expected_robe_colour: green
+    required_action_or_expression: "blinding surge of energy engulfing Fang Yuan while warriors recoil"
+    forbidden_props: ["flag", "war flag"]
+    face_check: false
+
+  - id: s07_clan_head_prayer
+    title: "Clan head kneeling in prayer, white robes, tablets + incense"
+    block_range: [37, 38]
+    purpose_hint: ["dialogue", "establishing", "beat"]
+    text_substrings: ["Ancestors, please", "graying", "memorial tablets", "incense", "kneel"]
+    v66_panel_id: "reverend-insanity:1:p028"
+    expected_cast:
+      - entity_id: "reverend-insanity:self:7fc3b9af53"
+        epoch: body1
+        role: Gu Yue Bo (clan head)
+    forbidden_cast:
+      - entity_id: "reverend-insanity:self:476821534c"
+        epoch: body1
+      - entity_id: "reverend-insanity:self:476821534c"
+        epoch: body2
+    expected_age_band: middle_aged
+    expected_gender: male
+    expected_robe_colour: white
+    required_action_or_expression: "middle-aged with graying sideburns, eyes shut, kneeling before tall black case of memorial tablets and copper incense"
+    face_check: true
+
+  - id: s08_elders_kowtow
+    title: "Elders in white ceremonial robes kowtowing behind clan head"
+    block_range: [39, 43]
+    purpose_hint: ["establishing", "beat", "dialogue"]
+    text_substrings: ["kowtow", "10 people", "white ceremonial", "knocked against the floor", "heads knocked"]
+    v66_panel_id: "reverend-insanity:1:p028"
+    expected_cast:
+      - entity_id: "crowd:elders"
+        epoch: present
+        role: clan elders kowtowing
+    expected_age_band: mixed
+    expected_gender: mixed
+    expected_robe_colour: white
+    required_action_or_expression: "10+ elders in loose white ceremonial garments kneeling and kowtowing behind clan head"
+    face_check: false
+
+  - id: s09_corridor_elder
+    title: "Corridor elder speaking, distinct from clan head"
+    block_range: [44, 56]
+    purpose_hint: ["dialogue", "crowd_individual"]
+    text_substrings: ["Time flies", "previous ceremony", "Bai Village", "Fang Zhi"]
+    v66_panel_id: "reverend-insanity:1:p035"
+    expected_cast:
+      - entity_id: "crowd:corridor_elder"
+        epoch: present
+        role: clan elder in corridor
+    forbidden_cast:
+      - entity_id: "reverend-insanity:self:7fc3b9af53"
+        epoch: body1
+      - entity_id: "reverend-insanity:self:476821534c"
+        epoch: body1
+    expected_age_band: middle_aged
+    expected_gender: male
+    expected_robe_colour: white
+    required_action_or_expression: "corridor elder chatting, distinct face from Gu Yue Bo"
+    face_check: true
+
+  - id: s10_bai_ning_bing_inset
+    title: "Bai Ning Bing referenced inset"
+    block_range: [49, 53]
+    purpose_hint: ["referenced_inset", "hero", "dialogue"]
+    text_substrings: ["Bai Ning Bing"]
+    v66_panel_id: "reverend-insanity:1:p040"
+    expected_cast:
+      - entity_id: "reverend-insanity:self:0035e71331"
+        epoch: body1
+        role: Bai Ning Bing (male prodigy in Vol 1)
+    forbidden_cast:
+      - entity_id: "reverend-insanity:self:7fc3b9af53"
+        epoch: body1
+      - entity_id: "reverend-insanity:self:476821534c"
+        epoch: body1
+    expected_age_band: adolescent
+    expected_gender: male
+    expected_robe_colour: white
+    required_action_or_expression: "gifted young boy of the Bai clan in vignette inset"
+    face_check: true
+
+  - id: s11_clan_head_window
+    title: "Clan head at 3rd-floor garret window over lit village"
+    block_range: [73, 78]
+    purpose_hint: ["dialogue", "beat", "establishing", "hero"]
+    text_substrings: ["third floor", "garret", "window", "hopes for the clan"]
+    v66_panel_id: "reverend-insanity:1:p060"
+    expected_cast:
+      - entity_id: "reverend-insanity:self:7fc3b9af53"
+        epoch: body1
+        role: Gu Yue Bo at window
+    forbidden_cast:
+      - entity_id: "reverend-insanity:self:476821534c"
+        epoch: body1
+      - entity_id: "reverend-insanity:self:476821534c"
+        epoch: body2
+    expected_age_band: middle_aged
+    expected_gender: male
+    expected_robe_colour: white
+    required_action_or_expression: "back or three-quarter view overlooking lit village in night rain"
+    face_check: false
+
+  - id: s12_reborn_eyes_match_cut
+    title: "Match cut: young FY clear eyes reflecting village lights"
+    block_range: [79, 79]
+    purpose_hint: ["extreme_close", "insert", "hero", "beat"]
+    text_substrings: ["clear eyes", "very same moment"]
+    v66_panel_id: "reverend-insanity:1:p063"
+    expected_cast:
+      - entity_id: "reverend-insanity:self:476821534c"
+        epoch: body2
+        role: 15-year-old Fang Yuan (clear eyes)
+    forbidden_cast:
+      - entity_id: "reverend-insanity:self:7fc3b9af53"
+        epoch: body1
+    expected_age_band: adolescent
+    expected_gender: male
+    expected_robe_colour: any
+    required_action_or_expression: "extreme close-up of clear dark eyes of a 15-year-old youth reflecting village lights"
+    forbidden_props: ["cicada", "insect"]
+    face_check: false
+
+  - id: s13_young_palms_fist
+    title: "Young FY pale palms -> clenched fist"
+    block_range: [83, 83]
+    purpose_hint: ["insert", "extreme_close", "dialogue", "beat"]
+    text_substrings: ["palms", "clench", "500 years", "stretched out his hand"]
+    v66_panel_id: "reverend-insanity:1:p065"
+    expected_cast:
+      - entity_id: "reverend-insanity:self:476821534c"
+        epoch: body2
+        role: 15-year-old Fang Yuan looking at palms
+    forbidden_cast:
+      - entity_id: "reverend-insanity:self:7fc3b9af53"
+        epoch: body1
+    expected_age_band: adolescent
+    expected_gender: male
+    expected_robe_colour: not_green
+    forbidden_robe_colour: green
+    required_action_or_expression: "young soft pale palms outstretched then slowly clenched"
+    forbidden_props: ["cicada", "insect"]
+    symbolic_only: ["Spring Autumn Cicada"]
+    face_check: false
+
+  - id: s14_reborn_window
+    title: "Young FY (15yo) at window in rain, NO cicada, NOT old man"
+    block_range: [80, 85]
+    purpose_hint: ["dialogue", "hero", "beat"]
+    text_substrings: ["Gu Yue Village", "window", "rain", "dream", "Spring Autumn Cicada"]
+    v66_panel_id: "reverend-insanity:1:p064"
+    expected_cast:
+      - entity_id: "reverend-insanity:self:476821534c"
+        epoch: body2
+        role: 15-year-old reborn Fang Yuan
+    forbidden_cast:
+      - entity_id: "reverend-insanity:self:7fc3b9af53"
+        epoch: body1
+    expected_age_band: adolescent
+    expected_gender: male
+    expected_robe_colour: not_green
+    forbidden_robe_colour: green
+    required_action_or_expression: "15-year-old boy standing at window in night spring rain, NOT bearded elder, NO floating cicada"
+    forbidden_props: ["cicada", "insect"]
+    symbolic_only: ["Spring Autumn Cicada"]
+    face_check: true

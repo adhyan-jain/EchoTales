@@ -19,7 +19,6 @@ from echotales.pipeline.storyboard.inputs import ChapterInput, Line
 from echotales.pipeline.storyboard.minor_cast import allocate_minor_cast_slots
 from echotales.pipeline.storyboard.schema import (
     CastMember,
-    Layer,
     Letter,
     LetterKind,
     Panel,
@@ -30,7 +29,6 @@ from echotales.pipeline.storyboard.schema import (
     Storyboard,
 )
 from echotales.pipeline.storyboard.story_grounding import (
-    LNarrationTag,
     LSceneStateLedger,
     LSpeakerTag,
     StoryFact,
@@ -193,18 +191,27 @@ def apply_minor_cast_and_ledger(
     ledgers: dict[str, LSceneStateLedger],
     speaker_tags: dict[str, LSpeakerTag],
     report: Report | None = None,
+    *,
+    inject_attire: bool | None = None,
 ) -> dict[str, Any]:
     """Bind distinct persisted MinorCastSheet slots per speaking crowd member & enforce ledger consistency."""
+    from echotales.pipeline.config import get_settings
+
+    allow_attire = get_settings().storyboard_ledger_attire_injection if inject_attire is None else bool(inject_attire)
     seg_by_id = {s.segment_id: s for s in segments}
     speaking_crowd_panels: dict[str, list[tuple[WPanel, LSpeakerTag | None]]] = {}
 
     # 1. Group crowd/unnamed speaking panels per scene to allocate N distinct MinorCastSheets
     for w in wps:
         p = w.panel
-        has_crowd = any(m.entity_id.startswith("crowd:") or m.invented for m in p.cast)
+        has_unresolved = any(m.entity_id.startswith("unresolved:") for m in p.cast)
+        has_crowd = any(
+            m.entity_id.startswith("crowd:") or (m.invented and not m.entity_id.startswith("unresolved:"))
+            for m in p.cast
+        )
         sp_tag = _bind_line_to_speaker_tag(p, speaker_tags, inp)
         is_unnamed_speaker = bool(sp_tag and sp_tag.is_crowd)
-        if p.shape is not Shape.TEXT_ONLY and (has_crowd or is_unnamed_speaker):
+        if p.shape is not Shape.TEXT_ONLY and not has_unresolved and (has_crowd or is_unnamed_speaker):
             speaking_crowd_panels.setdefault(p.segment_id, []).append((w, sp_tag))
 
     known_named_chars = {r.name.lower() for r in inp.roster if r.name}
@@ -221,7 +228,7 @@ def apply_minor_cast_and_ledger(
         if seg and any("elder" in (m.name + (seg.place or "")).lower() for m in seg.present_cast):
             group_key = "elders"
         default_attire = ""
-        if led and led.characters:
+        if allow_attire and led and led.characters:
             default_attire = next((c.clothing for c in led.characters if c.clothing), "")
         slot_specs = []
         for i, (w, tag) in enumerate(items):
@@ -276,18 +283,19 @@ def apply_minor_cast_and_ledger(
                 contradictions_fixed += 1
                 if report is not None:
                     report.note("canon_prop_guard", f"removed canon-uncertain prop '{prop.name}'", p.panel_id or "")
-        # Ensure explicit clothing/age/posture/wound side anchors propagate consistently
-        for cc in led.characters:
-            for idx_m, m in enumerate(p.cast):
-                if cc.character.lower() in m.name.lower() or m.name.lower() in cc.character.lower() or (cc.entity_id and cc.entity_id == m.entity_id):
-                    parts = [m.look] if m.look else []
-                    for detail in (cc.age_band, cc.clothing, cc.wounds_side_anchor):
-                        if detail and detail.lower() not in (m.look or "").lower():
-                            parts.append(detail)
-                    if parts:
-                        p.cast[idx_m] = m.model_copy(update={"look": "; ".join(p_ for p_ in parts if p_), "look_source": m.look_source or "ledger"})
-                    if cc.posture and p.purpose in (Purpose.ESTABLISHING, Purpose.DIALOGUE, Purpose.BEAT) and cc.posture.lower() not in (p.visual or "").lower():
-                        p.visual = f"{p.visual.rstrip('. ')}; {cc.posture}".strip("; ")
+        # Ensure explicit clothing/age/posture/wound side anchors propagate consistently (when ledger attire injection is enabled)
+        if allow_attire:
+            for cc in led.characters:
+                for idx_m, m in enumerate(p.cast):
+                    if cc.character.lower() in m.name.lower() or m.name.lower() in cc.character.lower() or (cc.entity_id and cc.entity_id == m.entity_id):
+                        parts = [m.look] if m.look else []
+                        for detail in (cc.age_band, cc.clothing, cc.wounds_side_anchor):
+                            if detail and detail.lower() not in (m.look or "").lower():
+                                parts.append(detail)
+                        if parts:
+                            p.cast[idx_m] = m.model_copy(update={"look": "; ".join(p_ for p_ in parts if p_), "look_source": m.look_source or "ledger"})
+                        if cc.posture and p.purpose in (Purpose.ESTABLISHING, Purpose.DIALOGUE, Purpose.BEAT) and cc.posture.lower() not in (p.visual or "").lower():
+                            p.visual = f"{p.visual.rstrip('. ')}; {cc.posture}".strip("; ")
         # Inject visible attested ledger props & required environmental features cleanly
         for prop in led.props:
             if prop.visible and (not prop.evidence_blocks or set(prop.evidence_blocks) & set(p.source_blocks or ())):
@@ -394,8 +402,12 @@ def repair_missing_setup_facts(
             cm = next((m for m in seg.present_cast if m.entity_id == spoken.speaker_id), None)
             if cm is not None:
                 cast_m = [cm]
-        if not cast_m and seg.present_cast:
+        from echotales.pipeline.config import get_settings
+
+        if not cast_m and seg.present_cast and get_settings().storyboard_forward_cast_completion:
             cast_m = [seg.present_cast[0]]
+        elif not cast_m and spoken is not None:
+            cast_m = [CastMember(entity_id="unresolved:setup_fact", name="Unresolved Speaker", invented=True)]
         new_panel = Panel(
             panel_id="",
             segment_id=seg.segment_id,

@@ -300,6 +300,13 @@ class Settings(BaseSettings):
     enable_image_gen: bool = True
     enable_tts: bool = True
 
+    #: v68 Stage A baseline toggles — ALL OFF by default so heuristic fallbacks and untrusted artifacts
+    #: never alter story identity, location cards, or rendering silently.
+    storyboard_forward_cast_completion: bool = False
+    storyboard_ledger_attire_injection: bool = False
+    storyboard_location_hint_keywords: bool = False
+    render_use_untrusted_loras: bool = False
+
 
 _settings: Settings | None = None
 

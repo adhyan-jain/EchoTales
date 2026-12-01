@@ -11,8 +11,8 @@ exception). Every default path in the code comes from
 | `canonical_dbs.json` | databases `resolve` refuses to wipe (`Store.is_canonical`) | yes |
 | `db/<novel-id>.db` | **the** database for each novel: the run of record | no |
 | `novels/<CODE>/` | everything generated for one novel (below) | notes only |
-| `gold/` | reference sets: offsets and short evidence snippets, never chapter text | partly |
-| `eval/` | every measured result a doc or table cites | yes |
+| `gold/` | reference sets (`*.jsonl`/`*.toml` offsets) and human-written v68 image-eval sentinels (`gold/sentinels/*.yaml`) | partly |
+| `eval/` | every measured result a doc or table cites (including `data/eval/<run>/sentinel_report.json` & `sentinel_sheet.png`) | yes |
 | `corrections/` | review-desk correction logs (JSONL, replayable) | yes |
 | `lexicons/` | seed vocabulary (tracked) and induced lexicons / NER caches (regenerable) | seed only |
 | `raw/` | source EPUBs. Copyrighted: never commit | no |

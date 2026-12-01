@@ -46,7 +46,6 @@ def plan_storyboard_for_beat(
     segment_palette_id: str = "battle_dusk",
 ) -> StoryboardSequence:
     """Plan a structured StoryboardSequence from a dramatic beat and its spans."""
-    pos = discourse_pos or DiscoursePosition(chapter=1, offset=0)
     palette_id = segment_palette_id
 
     # 1. Classify spans for prose disposition

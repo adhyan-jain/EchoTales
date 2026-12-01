@@ -12,13 +12,12 @@ Provides three domain capabilities over an ingested novel `Store`:
 
 from __future__ import annotations
 
-import hashlib
 import math
 import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from echotales.core.enums import OBSERVER_SYSTEM, AssertedBy, Prominence, TargetKind, TruthStatus
+from echotales.core.enums import OBSERVER_SYSTEM, AssertedBy, TargetKind, TruthStatus
 from echotales.core.interval import POS_INF, Certainty, FuzzyInterval
 from echotales.core.models import DiscoursePosition, Relation
 from echotales.core.store import Store
