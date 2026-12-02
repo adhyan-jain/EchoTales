@@ -77,6 +77,8 @@ class AutoPanelSpec:
     location_group: str | None = None
     is_location_master: bool = False
     is_extreme_closeup: bool = False
+    narrative_layer: str = "present"
+    epoch_override: str | None = None
     forbidden_qa_props: list[str] = field(default_factory=list)
 
 
@@ -125,32 +127,59 @@ def extract_canon_cast_traits(
     census: Any | None,
     breakdown: Any,
 ) -> dict[str, dict[str, Any]]:
-    """Aggregate visual traits strictly from VolumeCensus + read-only SQLite DB attributes + scene text (zero user memory)."""
+    """Aggregate visual traits scoped to current chapter & epoch (plus isolated past-life cues for flashbacks)."""
     def _g(obj: Any, k: str, default: Any = None) -> Any:
         return obj.get(k, default) if isinstance(obj, dict) else getattr(obj, k, default)
 
+    def _is_past_tag(tag: str) -> bool:
+        low = tag.lower()
+        return any(tok in low for tok in ("past", "flashback", "memory", "500", "reborn", "body1"))
+
     traits: dict[str, dict[str, Any]] = {}
+    cur_chapter = float(_g(breakdown, "chapter", 999999) or 999999)
     named_cast = (_g(census, "named_cast", []) or []) if census else []
     census_map = {_g(c, "entity_id"): c for c in named_cast}
     parts = _g(breakdown, "participants", {})
 
-    # 1. Seed from current scene participants
+    # 1. Seed from current scene participants, keeping epoch-scoped and past-life cues separated
     for p in _g(parts, "named", []) or []:
         eid = str(_g(p, "entity_id"))
         lbl = str(_g(p, "label"))
-        cues = list(_g(p, "appearance_cues", []) or [])
+        cur_epoch = str(_g(p, "epoch", "default"))
+        role_in_scene = str(_g(p, "role_in_scene", "") or "")
+        cues = [str(c) for c in (_g(p, "appearance_cues", []) or []) if str(c).strip()]
+        if role_in_scene and role_in_scene != "participant" and role_in_scene not in cues:
+            cues.append(role_in_scene)
+        past_cues: list[str] = []
         if eid in census_map:
-            for ac in _g(census_map[eid], "appearance_cues", []) or []:
-                if ac not in cues:
-                    cues.append(ac)
+            centry = census_map[eid]
+            for ep in _g(centry, "epochs", []) or []:
+                ep_name = str(_g(ep, "epoch", ""))
+                ep_chs = [float(x) for x in (_g(ep, "chapters", []) or [])]
+                if ep_chs and min(ep_chs) > cur_chapter:
+                    continue
+                ep_cues = [str(x) for x in (_g(ep, "appearance_cues", []) or []) if str(x).strip()]
+                if _is_past_tag(ep_name):
+                    for ac in ep_cues:
+                        if ac not in past_cues:
+                            past_cues.append(ac)
+                elif ep_name == cur_epoch or not _is_past_tag(cur_epoch):
+                    for ac in ep_cues:
+                        if ac not in cues:
+                            cues.append(ac)
+            if not cues:
+                for ac in _g(centry, "appearance_cues", []) or []:
+                    if ac not in cues:
+                        cues.append(ac)
         traits[eid] = {
             "label": lbl,
-            "epoch": str(_g(p, "epoch", "default")),
+            "epoch": cur_epoch,
             "tier": str(_g(census_map[eid], "tier", "B")) if eid in census_map else "B",
             "cues": cues[:6],
+            "past_cues": past_cues[:6],
         }
 
-    # 2. Enrich from read-only SQLite DB (`attribute` + `self_entity`) for verified canon hair/age/build facts
+    # 2. Enrich from read-only SQLite DB (`attribute` + `self_entity`) scoped strictly to <= cur_chapter
     if db_path is not None and db_path.exists():
         conn = sqlite3.connect(f"file:{db_path.resolve()}?mode=ro", uri=True)
         try:
@@ -162,13 +191,44 @@ def extract_canon_cast_traits(
                 ).fetchone()
                 if row is not None:
                     attrs = conn.execute(
-                        "SELECT key, value FROM attribute WHERE target_id=? AND key IN ('appearance','hair','age','attire','build') LIMIT 8",
-                        (row[0],),
+                        "SELECT key, value FROM attribute "
+                        "WHERE novel_id=? AND target_id=? "
+                        "AND learned_chapter <= ? AND (retracted_chapter IS NULL OR retracted_chapter > ?) "
+                        "AND key IN ('appearance','hair','age','attire','build','role','rank') "
+                        "ORDER BY learned_chapter DESC LIMIT 8",
+                        (novel_id, row[0], int(cur_chapter), int(cur_chapter)),
                     ).fetchall()
                     for k, v in attrs:
                         fact = f"{k}: {v}"
                         if fact not in info["cues"]:
                             info["cues"].append(fact)
+
+            # 2b. Read-only `span` prose fallback for invariant physical traits (hair/face/build) missing from `attribute`
+            has_span = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='span'").fetchone() is not None
+            if has_span:
+                _phys_re = re.compile(r"\b(?:hair|beard|face|pockmark|horse-faced|wrinkle|hunched|short|tall|white|red|grey|scar|old man|old woman|boy|man|woman)\b", re.I)
+                for _eid, info in traits.items():
+                    if len(info["cues"]) >= 3:
+                        continue
+                    lbl = str(info["label"]).split("(")[0].strip()
+                    if len(lbl) < 3:
+                        continue
+                    span_rows = conn.execute(
+                        "SELECT text FROM span WHERE novel_id=? AND text LIKE ? "
+                        "AND (text LIKE '%hair%' OR text LIKE '%beard%' OR text LIKE '%face%' OR text LIKE '%hunched%' OR text LIKE '%pockmark%' OR text LIKE '%wrinkle%') "
+                        "ORDER BY CASE WHEN chapter <= ? THEN 0 ELSE 1 END, chapter LIMIT 4",
+                        (novel_id, f"%{lbl}%", int(cur_chapter)),
+                    ).fetchall()
+                    for (stxt,) in span_rows:
+                        for sent in re.split(r"(?<=[.!?])\s+", str(stxt)):
+                            if lbl.lower() in sent.lower() and _phys_re.search(sent):
+                                snippet = " ".join(sent.strip().split()[:18])
+                                if snippet and snippet not in info["cues"]:
+                                    info["cues"].append(snippet)
+                                if len(info["cues"]) >= 4:
+                                    break
+                        if len(info["cues"]) >= 4:
+                            break
         finally:
             conn.close()
 
@@ -197,7 +257,9 @@ def plan_autonomous_panels(
         return obj.get(k, default) if isinstance(obj, dict) else getattr(obj, k, default)
 
     beats_txt = "\n".join(
-        f"- Beat {_g(b, 'beat_index')} (blocks {_g(b, 'block_from')}..{_g(b, 'block_to')}): {_g(b, 'summary')}"
+        f"- Beat {_g(b, 'beat_index')} [layer={_g(b, 'narrative_layer', 'present')}] "
+        f"(blocks {_g(b, 'block_from')}..{_g(b, 'block_to')}): {_g(b, 'summary')}"
+        + (f" (epoch_overrides={_g(b, 'epoch_overrides')})" if _g(b, "epoch_overrides") else "")
         for b in (_g(breakdown, "beats", []) or [])
     )
     cast_txt = "\n".join(f"- {k} ({v['label']}): {', '.join(v['cues'])}" for k, v in cast_traits.items())
@@ -210,14 +272,18 @@ def plan_autonomous_panels(
         f"You are an autonomous webtoon director adapting `{sc_id}` ({world_bible.genre_label}).\n"
         f"Time: {_g(t_spec, 'story_time', '')} ({_g(t_spec, 'time_of_day', '')}) | Location: {_g(l_spec, 'name', '')} ({_g(l_spec, 'lighting_weather', '')})\n"
         f"World Attire: {world_bible.attire_aesthetic} | Combat: {world_bible.combat_aesthetic} | Elder build: {world_bible.elder_build_default}\n"
-        f"Cast & Groups (use exact canon traits ONLY):\n{cast_txt}\n\n"
+        f"Cast & Groups (use exact canon traits ONLY; write plain English prose, NEVER Python lists or arrows):\n{cast_txt}\n\n"
         f"Beats:\n{beats_txt}\n\n"
         f"Must NOT show (keep as QA forbidden list, NEVER write negative phrases in prompts): {forbid_txt}\n\n"
         f"Scene Excerpt:\n{scene_text[:3200]}\n\n"
-        f"Plan up to {max_panels} key dramatic panels covering the beats chronologically. Use psychological common sense for emotions and gaze "
-        "(e.g. after surviving death/rebirth, excitement/dark triumph looking out the window; during formal ceremony, ordered parallel ranks facing altar).\n"
-        "Output ONLY JSON: {\"panels\": [{\"panel_id\": str, \"beat_index\": int, \"shot_framing\": str, \"time_grade\": str, "
-        "\"subject_ref\": str, \"subject_action_and_emotion\": str, \"gaze_direction\": str, \"choreography\": str, "
+        f"Plan up to {max_panels} key dramatic panels covering the beats chronologically. If a beat is a brief reminiscence/flashback, "
+        "set `narrative_layer` to 'memory' or 'past' and `epoch_override` to the character's past epoch so past-life age/attire stays isolated. "
+        "Respect physical scale and cultivation lore: small Gu worms (e.g. Liquor worm, Moonlight Gu) are tiny thumb-to-palm-sized creatures (NEVER giant monsters unless explicitly stated); "
+        "an 'aperture' / 'primeval sea' is an internal invisible spiritual space inside the abdomen (a Gu entering it fades into a soft flash of light at the abdomen—NEVER draw an open hole or mist breathed from the mouth); "
+        "NEVER turn figurative idioms ('pushing away mist') into literal smoke/poison around faces. "
+        "Use psychological common sense for emotions and gaze (e.g. after surviving death/rebirth, excitement/dark triumph looking out the window; during formal ceremony, ordered parallel ranks facing altar).\n"
+        "Output ONLY JSON: {\"panels\": [{\"panel_id\": str, \"beat_index\": int, \"narrative_layer\": \"present\"|\"memory\"|\"past\", \"epoch_override\": str|null, "
+        "\"shot_framing\": str, \"time_grade\": str, \"subject_ref\": str, \"subject_action_and_emotion\": str, \"gaze_direction\": str, \"choreography\": str, "
         "\"aspect_w\": int, \"aspect_h\": int, \"location_group\": str|null, \"is_location_master\": bool, \"is_extreme_closeup\": bool, \"forbidden_qa_props\": [str]}]}"
     )
     res = _ollama_json(prompt, model=model, max_tokens=2200)
@@ -239,21 +305,36 @@ def plan_autonomous_panels(
             location_group=raw.get("location_group"),
             is_location_master=bool(raw.get("is_location_master", False)),
             is_extreme_closeup=bool(raw.get("is_extreme_closeup", False)),
+            narrative_layer=str(raw.get("narrative_layer") or "present"),
+            epoch_override=str(raw["epoch_override"]) if raw.get("epoch_override") else None,
             forbidden_qa_props=[str(x) for x in raw.get("forbidden_qa_props", []) if str(x).strip()],
         ))
     return out
 
 
+def _clean_prompt_fragment(text: str) -> str:
+    """Strip accidental list brackets, arrow notation, or internal IDs so Z-Image never draws raw metadata."""
+    s = re.sub(r"[\[\]{}]+", "", text)
+    s = s.replace("->", " toward ").replace("→", " toward ")
+    return re.sub(r"\s{2,}", " ", s).strip()
+
+
 def compile_autonomous_prompt(panel: AutoPanelSpec, world_bible: WorldBible, cast_traits: dict[str, dict[str, Any]]) -> str:
-    """Assemble CFG-free Z-Image prompt following drama ordering with zero negative-token leaks."""
+    """Assemble CFG-free Z-Image prompt following drama ordering with zero negative-token or metadata leaks."""
     c_info = cast_traits.get(panel.subject_ref, {})
     c_label = c_info.get("label") or panel.subject_ref
-    c_cues = "; ".join(c_info.get("cues", [])[:4])
+    is_past = panel.narrative_layer in ("past", "memory", "dream") or bool(panel.epoch_override)
+    raw_cues = (c_info.get("past_cues") or c_info.get("cues", [])) if is_past else c_info.get("cues", [])
+    c_cues = _clean_prompt_fragment("; ".join(str(x) for x in raw_cues[:4]))
+    time_grade = _clean_prompt_fragment(panel.time_grade)
+    if is_past and "memory" not in time_grade.lower():
+        time_grade = f"Muted desaturated flashback memory lighting, {time_grade}"
+    choreography = _clean_prompt_fragment(panel.choreography)
     raw = (
-        f"{WORLD_STYLE_LEAD} {panel.shot_framing}. {panel.time_grade}. "
-        f"{c_label}: {panel.subject_action_and_emotion}, {panel.gaze_direction}. "
+        f"{WORLD_STYLE_LEAD} {_clean_prompt_fragment(panel.shot_framing)}. {time_grade}. "
+        f"{c_label}: {_clean_prompt_fragment(panel.subject_action_and_emotion)}, {_clean_prompt_fragment(panel.gaze_direction)}. "
         + (f"Appearance & attire: {c_cues}, {world_bible.attire_aesthetic}. " if c_cues else f"{world_bible.attire_aesthetic}. ")
-        + (f"{panel.choreography}. " if panel.choreography else "")
+        + (f"{choreography}. " if choreography else "")
         + f"{world_bible.forbidden_tropes}."
     )
     return sanitize_cfg_free_prompt(raw)
@@ -268,6 +349,7 @@ def run_autonomous_scene_render(
     *,
     picks: dict[str, str] | None = None,
     mc_lora_path: Path | None = None,
+    past_mc_lora_path: Path | None = None,
 ) -> list[dict[str, Any]]:
     """Fully autonomous render + ControlNet geometry lock + zero-LoRA Anchor Face Detailer + VLM QA retry."""
     raw_dir = out_dir / "raw"
@@ -290,7 +372,8 @@ def run_autonomous_scene_render(
     for idx, pnl in enumerate(panels, 1):
         prompt = compile_autonomous_prompt(pnl, world_bible, cast_traits)
         c_tier = cast_traits.get(pnl.subject_ref, {}).get("tier", "B")
-        use_mc = c_tier == "A" and mc_lora_path is not None and mc_lora_path.exists()
+        active_lora = past_mc_lora_path if pnl.narrative_layer in ("past", "memory") else mc_lora_path
+        use_mc = c_tier == "A" and active_lora is not None and active_lora.exists()
         if pnl.location_group and not pnl.is_location_master and pnl.location_group in masters_by_group:
             cn_queue.append((pnl, prompt))
             continue
@@ -303,7 +386,7 @@ def run_autonomous_scene_render(
             width=pnl.aspect_w,
             height=pnl.aspect_h,
             seed=9100 + idx * 17,
-            lora_path=mc_lora_path if use_mc else None,
+            lora_path=active_lora if use_mc else None,
             lora_scale=0.68,
         ))
     if t2i_jobs:

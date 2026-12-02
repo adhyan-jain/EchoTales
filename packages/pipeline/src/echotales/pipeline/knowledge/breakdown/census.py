@@ -264,6 +264,7 @@ def build_volume_census(
                 "genders": Counter(),
                 "roles": [],
                 "cues": [],
+                "present_cues": [],
                 "canon_constraints": [],
                 "epochs": {},
             })
@@ -274,10 +275,14 @@ def build_volume_census(
             if not p.referenced_only:
                 _append_unique(bucket["physical_scene_ids"], bd.scene_id)
             _append_unique(bucket["roles"], p.role_in_scene)
+            ep_key = p.epoch.strip() or "default"
+            is_past_layer = bd.narrative_layer in ("past", "memory", "dream") or any(
+                tok in ep_key.lower() for tok in ("past", "flashback", "memory", "500", "reborn", "body1")
+            )
             for cue in p.appearance_cues:
                 _append_unique(bucket["cues"], cue)
-
-            ep_key = p.epoch.strip() or "default"
+                if not is_past_layer:
+                    _append_unique(bucket["present_cues"], cue)
             ep = bucket["epochs"].setdefault(ep_key, {
                 "scene_ids": [],
                 "chapters": [],
@@ -404,7 +409,7 @@ def build_volume_census(
             utterance_count=b["utterance_count"],
             genders_observed=dict(b["genders"]),
             roles_in_scenes=b["roles"],
-            appearance_cues=b["cues"],
+            appearance_cues=b["present_cues"] or b["cues"],
             canon_constraints=b["canon_constraints"],
         ))
     named_cast.sort(key=lambda c: (_TIER_ORDER[c.tier], -c.scene_count, -c.utterance_count, c.entity_id))

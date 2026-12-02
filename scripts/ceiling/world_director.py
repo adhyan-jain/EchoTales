@@ -63,14 +63,14 @@ WORLD_CHARACTER_SPECS: dict[str, CharacterSpec] = {
         role="15-year-old adolescent boy after 500-year rebirth",
         age="15-year-old teenage boy",
         gender="male",
-        face_shape="unmistakably a teenage boy's sharp clean masculine jaw, straight dark eyebrows, piercing alert obsidian eyes, straight nose, clear smooth youth skin",
-        hair="shorter neck-to-shoulder glossy jet-black boy's hair half-tied back with a plain dark cloth ribbon, loose temple strands",
-        facial_hair="smooth clean-shaven teenage boy skin",
-        build="lean athletic teenage boy shoulders and compact frame",
+        face_shape="unmistakably masculine 15-year-old teenage boy with sharp angular jawline, prominent straight masculine nose bridge, thick straight black eyebrows, deep-set narrow cold obsidian eyes, firm unsmiling lips, sturdy masculine neck",
+        hair="long straight glossy jet-black hair reaching past his shoulders tied simply in a plain high warrior ponytail at the crown",
+        facial_hair="clean-shaven masculine teenage boy jawline",
+        build="lean athletic masculine teenage boy shoulders and chest, upright sturdy posture",
         attire="clean undyed pale grey-blue coarse cotton night sleeping tunic with simple tied collar and cloth waist tie",
-        expression_default="fierce dark excitement and sharp alert clarity",
+        expression_default="subtle stunned shock melting into fierce dark excitement and sharp alert clarity",
         seed_base=22000,
-        negative_notes="Unmistakably a teenage boy, masculine features, shorter half-tied hair.",
+        negative_notes="Unmistakably a masculine teenage boy with long black hair; strong jaw and brow.",
     ),
     "clan_head": CharacterSpec(
         char_id="clan_head",
@@ -329,7 +329,7 @@ def build_v3_sentinels(emotion_overrides: dict[str, str] | None = None) -> list[
                 f"{WORLD_STYLE_LEAD} Medium-wide three-quarter shot inside a solemn dark-timber ancestral hall at night. {g_hall} "
                 f"In foreground center, kneeling upright with eyes shut in solemn prayer before a tall black-lacquered ancestral shrine holding tiered wooden memorial tablets and smoking copper incense: "
                 f"{ch.label} ({ch.age} {ch.gender}, {ch.face_shape}, {ch.hair}, {ch.facial_hair}, {ch.build}, wearing {ch.attire}). "
-                f"Ordered straight rows of diverse clan elders and clan authorities of varied ages (35 to 60)—including a short fiery-red-haired elder, middle-aged dark-haired branch leaders, and weathered senior martial elders—in loose white ceremonial robes kneel respectfully behind him in candlelit gloom. {wb.forbidden_tropes}."
+                f"Ordered straight rows of distinct canon clan elders kneel behind him in plain white ceremonial robes: a short pockmarked old man with a full head of fiery red hair and beard (Gu Yue Chi Lian), a tall narrow horse-faced senior man (Gu Yue Mo Chen), a hunched treebark-wrinkled old woman (Gu Yue Yao Ji), and varied middle-aged martial male branch leaders. {wb.forbidden_tropes}."
             ),
         ),
         V3SentinelSpec(
@@ -345,7 +345,7 @@ def build_v3_sentinels(emotion_overrides: dict[str, str] | None = None) -> list[
             seed=7008,
             prompt=(
                 f"{WORLD_STYLE_LEAD} Symmetrical one-point perspective high-angle shot inside the candlelit dark-timber ancestral hall at night looking straight down the central aisle toward the far altar wall. {g_hall} "
-                f"On the left and right of the straight central stone aisle, eight diverse clan elders of varied ages (middle-aged 35-55 with dark, auburn-red, and iron-grey hair, plus older elders) in loose ivory-white ceremonial robes kneel in two straight grid-aligned parallel columns of four behind the white-haired Clan Head, every elder seen from behind facing strictly straight ahead toward the tall black-lacquered memorial shrine on the far wall in solemn kowtow. {wb.forbidden_tropes}."
+                f"On the left and right of the straight central stone aisle, eight distinct clan elders—including a short red-haired old man, a tall gaunt horse-faced elder, a hunched elderly woman, and varied middle-aged bearded male branch elders—in loose ivory-white ceremonial robes kneel in two straight grid-aligned parallel columns of four behind the white-haired Clan Head, every elder seen from behind facing strictly straight ahead toward the tall black-lacquered memorial shrine on the far wall in solemn kowtow. {wb.forbidden_tropes}."
             ),
         ),
         V3SentinelSpec(
@@ -360,9 +360,9 @@ def build_v3_sentinels(emotion_overrides: dict[str, str] | None = None) -> list[
             height=960,
             seed=7009,
             prompt=(
-                f"{WORLD_STYLE_LEAD} Medium two-shot standing inside a traditional dark-wood ancestral temple corridor at night. {g_corridor} "
+                f"{WORLD_STYLE_LEAD} Medium three-shot standing inside a traditional dark-wood ancestral temple corridor at night. {g_corridor} "
                 f"Standing and conversing quietly in loose post-ceremony grouping: {el.label} ({el.age} {el.gender}, {el.face_shape}, {el.hair}, {el.facial_hair}, {el.build}, wearing {el.attire}) "
-                f"beside a middle-aged 42-year-old dark-red-haired clan elder in plain ivory ceremonial robes. {wb.forbidden_tropes}."
+                f"beside short pockmarked old man Gu Yue Chi Lian (with a full head of fiery red hair and trimmed red-grey beard, wearing plain ivory ceremonial robes) and tall narrow horse-faced senior man Gu Yue Mo Chen (iron-grey hair, stern narrow jaw, ivory ceremonial robes). {wb.forbidden_tropes}."
             ),
         ),
         V3SentinelSpec(
@@ -401,7 +401,7 @@ def build_v3_sentinels(emotion_overrides: dict[str, str] | None = None) -> list[
         ),
         V3SentinelSpec(
             sentinel_id="s12_reborn_eyes_match_cut",
-            char_key=None,
+            char_key="fy_body2",
             anchor_char_key=None,
             use_mc_lora=False,
             control_group=None,
@@ -412,14 +412,14 @@ def build_v3_sentinels(emotion_overrides: dict[str, str] | None = None) -> list[
             seed=7012,
             skip_face_detail=True,
             prompt=(
-                f"{WORLD_STYLE_LEAD} Cinematic atmospheric rain-night window shot framing a dark wooden bedroom lattice window looking out onto glowing golden village lanterns in spring rain, "
-                f"with the dark silhouette of a 15-year-old boy's temple and one sharp gleaming black eye in side-profile near the window frame reflecting distant warm village lights. {g_window_night}"
+                f"{WORLD_STYLE_LEAD} Cinematic atmospheric three-quarter profile inside a dark-wood bedroom at an open wooden lattice window looking out onto glowing golden village lanterns in spring rain. {g_window_night} "
+                f"{fy2.label} ({fy2.face_shape}, {fy2.hair}, wearing {fy2.attire}) gazes outward through the rain-speckled window with subtle stunned shock and sharp gleaming obsidian eyes reflecting distant warm village lights."
             ),
         ),
         V3SentinelSpec(
             sentinel_id="s13_young_palms_fist",
             char_key="fy_body2",
-            anchor_char_key="fy_body2",
+            anchor_char_key=None,
             use_mc_lora=False,
             control_group=None,
             is_location_master=False,
@@ -429,16 +429,16 @@ def build_v3_sentinels(emotion_overrides: dict[str, str] | None = None) -> list[
             seed=7013,
             skip_face_detail=True,
             prompt=(
-                f"{WORLD_STYLE_LEAD} Expressive medium-close shot inside a dark-wood bedroom beside an open rainy lattice window at night. {g_window_night} "
-                f"A slim 15-year-old boy ({fy2.face_shape}, {fy2.hair}, wearing pale grey-blue coarse cotton sleeping tunic), "
-                f"{emo.get('s13_young_palms_fist', 'eyes wide with fierce dark exhilaration and thrilled disbelief, trembling triumphant smirk as he stares at his unscarred pale hands curling tightly into a clenched fist')}, "
-                f"clean dark rainy night room around him."
+                f"{WORLD_STYLE_LEAD} Expressive medium-close three-quarter shot inside a dark-wood bedroom standing beside an open rainy lattice window at night, looking OUT through the open window with both hands resting calmly on the wooden windowsill. {g_window_night} "
+                f"{fy2.label} ({fy2.age} {fy2.gender}, {fy2.face_shape}, {fy2.hair}, {fy2.build}, wearing {fy2.attire}), "
+                f"{emo.get('s13_young_palms_fist', 'subtle breathless shock melting into burning dark excitement and a sharp thrilled half-smirk as he realizes he has truly regressed 500 years into his past')}, "
+                f"rainy dark night outside the window."
             ),
         ),
         V3SentinelSpec(
             sentinel_id="s14_reborn_window",
             char_key="fy_body2",
-            anchor_char_key="fy_body2",
+            anchor_char_key=None,
             use_mc_lora=False,
             control_group="night_window",
             is_location_master=True,
@@ -446,10 +446,11 @@ def build_v3_sentinels(emotion_overrides: dict[str, str] | None = None) -> list[
             width=768,
             height=1024,
             seed=7014,
+            skip_face_detail=True,
             prompt=(
-                f"{WORLD_STYLE_LEAD} Full-figure three-quarter side-view inside a dark-wood bedroom standing right beside a tall open wooden lattice window and gazing intently OUT through the open window at the rainy village lantern lights far below. {g_window_night} "
+                f"{WORLD_STYLE_LEAD} Full-figure three-quarter side-view inside a dark-wood bedroom standing right beside a tall open wooden lattice window with hands resting at his sides and gazing intently OUT through the open window at the rainy village lantern lights far below. {g_window_night} "
                 f"{fy2.label} ({fy2.age} {fy2.gender}, {fy2.face_shape}, {fy2.hair}, {fy2.facial_hair}, {fy2.build}, wearing {fy2.attire}), "
-                f"{emo.get('s14_reborn_window', 'face turned toward the open night window with burning dark excitement, triumphant sharp smirk, and fierce ambition gleaming in his eyes as he looks out over his reborn world')}, "
+                f"{emo.get('s14_reborn_window', 'face turned toward the open night window with subtle stunned awe turning into burning dark excitement, triumphant sharp smirk, and fierce ambition gleaming in his eyes as he looks out over his reborn world')}, "
                 f"clear rainy night air outside."
             ),
         ),

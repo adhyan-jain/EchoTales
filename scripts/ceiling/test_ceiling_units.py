@@ -267,3 +267,60 @@ def test_autonomous_panel_engine_db_traits_and_cfg_free_sanitize() -> None:
     pr = compile_autonomous_prompt(pnl, RI_WORLD_BIBLE, traits)
     assert "cicada" not in pr.lower()
     assert "looking out the window" in pr.lower()
+
+
+def test_autonomous_panel_engine_chapter_scoping_and_flashback_switch(tmp_path: Path) -> None:
+    import sqlite3
+
+    from scripts.ceiling.auto_panel_engine import (
+        AutoPanelSpec,
+        compile_autonomous_prompt,
+        extract_canon_cast_traits,
+    )
+    from scripts.ceiling.world_director import RI_WORLD_BIBLE
+
+    db_p = tmp_path / "test_canon.db"
+    conn = sqlite3.connect(db_p)
+    conn.execute("CREATE TABLE self_entity (id TEXT, novel_id TEXT, canonical_label TEXT)")
+    conn.execute(
+        "CREATE TABLE attribute (novel_id TEXT, target_id TEXT, key TEXT, value TEXT, learned_chapter INTEGER, retracted_chapter INTEGER)"
+    )
+    conn.execute("INSERT INTO self_entity VALUES ('fy_1', 'ri', 'Fang Yuan')")
+    conn.execute("INSERT INTO attribute VALUES ('ri', 'fy_1', 'role', '15yo academy student', 10, NULL)")
+    conn.execute("INSERT INTO attribute VALUES ('ri', 'fy_1', 'role', 'Rank 3 clan elder', 145, NULL)")
+    conn.commit()
+    conn.close()
+
+    bd_ch20 = {
+        "chapter": 20,
+        "participants": {"named": [{"entity_id": "fang_yuan", "label": "Fang Yuan", "epoch": "youth", "appearance_cues": ["long black hair"]}]},
+    }
+    traits_20 = extract_canon_cast_traits(db_p, "ri", None, bd_ch20)
+    joined_20 = " ".join(traits_20["fang_yuan"]["cues"])
+    assert "academy student" in joined_20
+    assert "clan elder" not in joined_20
+
+    bd_ch150 = {
+        "chapter": 150,
+        "participants": {"named": [{"entity_id": "fang_yuan", "label": "Fang Yuan", "epoch": "clan_elder", "appearance_cues": ["black clan elder robes"]}]},
+    }
+    traits_150 = extract_canon_cast_traits(db_p, "ri", None, bd_ch150)
+    assert "Rank 3 clan elder" in " ".join(traits_150["fang_yuan"]["cues"])
+
+    traits_150["fang_yuan"]["past_cues"] = ["28yo adult demon lord", "tattered crimson-stained green robes"]
+    pnl_mem = AutoPanelSpec(
+        panel_id="mem_p1",
+        beat_index=2,
+        shot_framing="Medium shot",
+        time_grade="Cold dusk",
+        subject_ref="fang_yuan",
+        subject_action_and_emotion="reminiscing",
+        gaze_direction="gazing into distance",
+        choreography="['subordinate']->memory",
+        narrative_layer="memory",
+        epoch_override="past_life_adult",
+    )
+    mem_prompt = compile_autonomous_prompt(pnl_mem, RI_WORLD_BIBLE, traits_150)
+    assert "28yo adult demon lord" in mem_prompt
+    assert "clan elder robes" not in mem_prompt
+    assert "['" not in mem_prompt and "->" not in mem_prompt

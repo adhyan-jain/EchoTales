@@ -165,6 +165,14 @@ class BeatSpec(BaseModel):
     block_from: int = Field(..., ge=0)
     block_to: int = Field(..., ge=0)
     summary: str = Field(..., description="Concrete action/event summary.")
+    narrative_layer: Literal["present", "past", "memory", "dream"] = Field(
+        default="present",
+        description="Beat-level temporal layer so brief reminiscences inside a present scene stay isolated.",
+    )
+    epoch_overrides: dict[str, str] = Field(
+        default_factory=dict,
+        description="Optional per-entity epoch override for this beat (e.g. {'fang_yuan': 'past_life_adult'}).",
+    )
     reveal_withheld_until_block: int | None = Field(
         default=None,
         description="Block index where identity/fact is finally revealed if text deliberately withholds it earlier.",

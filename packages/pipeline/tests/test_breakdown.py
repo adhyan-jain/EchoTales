@@ -716,3 +716,93 @@ def test_rolling_census_and_surgical_utterance_escalation() -> None:
     assert metrics.escalated
     assert any("surgical utterance-only escalation" in n for n in metrics.notes)
     assert len(bd.utterances) == 6
+
+
+def test_mixed_scene_flashback_beat_and_census_isolation() -> None:
+    """Brief past-life reminiscences inside present scenes stay isolated in BeatSpec and VolumeCensus."""
+    from echotales.pipeline.knowledge.breakdown.census import build_volume_census
+    from echotales.pipeline.knowledge.breakdown.schema import (
+        BeatSpec,
+        EvidenceSpan,
+        LocationSpec,
+        NamedParticipant,
+        ParticipantBundle,
+        SceneBreakdown,
+        TimeSpec,
+    )
+
+    ev_present = EvidenceSpan(block_index=0, quote="Clan elder Fang Yuan sat")
+    ev_past = EvidenceSpan(block_index=1, quote="Five hundred years ago in his past life")
+    bd_mixed = SceneBreakdown(
+        novel_id="reverend-insanity",
+        chapter=150,
+        scene_id="ri_ch150_mixed",
+        block_from=0,
+        block_to=2,
+        narrative_layer="mixed",
+        time=TimeSpec(story_time="present morning", time_of_day="morning", evidence=ev_present),
+        location=LocationSpec(name="bamboo building", evidence=ev_present),
+        participants=ParticipantBundle(
+            named=[
+                NamedParticipant(
+                    entity_id="fang_yuan",
+                    label="Fang Yuan",
+                    epoch="rank3_clan_elder",
+                    role_in_scene="Gu Yue clan elder",
+                    entry_block=0,
+                    appearance_cues=["black clan elder robes"],
+                    evidence=ev_present,
+                )
+            ]
+        ),
+        beats=[
+            BeatSpec(
+                beat_index=1,
+                block_from=0,
+                block_to=0,
+                summary="Elder Fang Yuan inspects the hall.",
+                narrative_layer="present",
+                evidence=ev_present,
+            ),
+            BeatSpec(
+                beat_index=2,
+                block_from=1,
+                block_to=1,
+                summary="Fang Yuan briefly recalls his 500-year past life.",
+                narrative_layer="memory",
+                epoch_overrides={"fang_yuan": "past_life_adult"},
+                evidence=ev_past,
+            ),
+        ],
+    )
+    bd_past_only = SceneBreakdown(
+        novel_id="reverend-insanity",
+        chapter=1,
+        scene_id="ri_ch01_past",
+        block_from=0,
+        block_to=0,
+        narrative_layer="past",
+        time=TimeSpec(story_time="500 years prior", time_of_day="dusk", evidence=ev_past),
+        location=LocationSpec(name="cliff", evidence=ev_past),
+        participants=ParticipantBundle(
+            named=[
+                NamedParticipant(
+                    entity_id="fang_yuan",
+                    label="Fang Yuan",
+                    epoch="reborn_500_years_ago",
+                    role_in_scene="adult demon lord",
+                    entry_block=0,
+                    appearance_cues=["tattered blood-soaked green robes"],
+                    evidence=ev_past,
+                )
+            ]
+        ),
+    )
+
+    assert bd_mixed.beats[1].narrative_layer == "memory"
+    assert bd_mixed.beats[1].epoch_overrides["fang_yuan"] == "past_life_adult"
+    census = build_volume_census([bd_past_only, bd_mixed], novel_id="reverend-insanity")
+    fy = next(c for c in census.named_cast if c.entity_id == "fang_yuan")
+    # Present appearance cues should NOT be polluted by past-life tattered blood-soaked robes
+    assert fy.appearance_cues == ["black clan elder robes"]
+    assert {e.epoch for e in fy.epochs} == {"rank3_clan_elder", "reborn_500_years_ago"}

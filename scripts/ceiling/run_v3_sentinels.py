@@ -138,8 +138,8 @@ def main(argv: list[str] | None = None) -> int:
             emotion_overrides = infer_panel_emotions(
                 scene_txts,
                 {
-                    "s13_young_palms_fist": "15yo Fang Yuan just realized he regressed 500 years back into his young body and looks at his unscarred hands clenching his fist.",
-                    "s14_reborn_window": "15yo Fang Yuan stands by the dark rainy bedroom window looking out at the clan village lights right after his rebirth.",
+                    "s13_young_palms_fist": "15yo Fang Yuan stands beside the dark rainy bedroom window looking out at the village with hands resting on the windowsill, hit by subtle stunned shock and thrilled dark excitement that he truly regressed 500 years back in time.",
+                    "s14_reborn_window": "15yo Fang Yuan stands full-figure beside the tall open wooden bedroom window looking out at the rainy Gu Yue clan village lantern lights with subtle shock turning into burning dark excitement.",
                 },
             )
             print(f"[world_director] LLM emotion overrides: {emotion_overrides}", flush=True)

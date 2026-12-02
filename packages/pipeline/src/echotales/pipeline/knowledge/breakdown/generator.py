@@ -59,7 +59,7 @@ _CHECKLIST_SYSTEM = (
     "6. FIGURATIVE & SCARE-QUOTE METAPHORS: Catch EVERY simile ('like a ...', 'as though ...') AND visual scare-quote metaphor "
     "('crimson veil', 'black velvet curtain', 'water wall'); record in figurative_spans AND forbid its non-literal vehicle in must_not_show.\n"
     "7. SPATIAL LAYOUT, CHRONOLOGICAL BEATS & OBJECT CANON: Always include concrete spatial_layout positions, sequential beats covering "
-    "[block_from..block_to], important object_states, and later_canon_constraints."
+    "[block_from..block_to], important object_states, and later_canon_constraints. If a present scene contains a brief flashback/reminiscence, set scene narrative_layer='mixed', keep participants.named[].epoch/appearance_cues in the PRESENT body/role, and tag ONLY the flashback beat(s) with narrative_layer:'memory'|'past' and epoch_overrides."
 )
 
 _STRUCTURED_SYSTEM = (
@@ -72,7 +72,7 @@ _STRUCTURED_SYSTEM = (
     "groups:[{group_id,label,size_min,size_max,size_text,composition:str,moods:[str],factions:[str],evidence}], "
     "speaker_slots:[{slot_id,label,member_of,gender:'male'|'female'|'unknown',distinguishing_cue,evidence}]}\n"
     "- spatial_layout: [{subject_ref,posture_or_action,position_relation,relative_to,evidence}] (non-empty!)\n"
-    "- beats: [{beat_index,block_from,block_to,summary,reveal_withheld_until_block,evidence}] (non-empty!, max 5)\n"
+    "- beats: [{beat_index,block_from,block_to,summary,narrative_layer:'present'|'past'|'memory'|'dream',epoch_overrides:{entity_id:epoch},reveal_withheld_until_block,evidence}] (non-empty!, max 5)\n"
     "- object_states: [{object_id,name,holder_or_location,state_description,later_canon_constraints:[str],evidence}] (max 6)\n"
     "- figurative_spans: [{span_text,device:'simile'|'metaphor'|'idiom'|'hyperbole',literal_subject,non_literal_vehicle,why_not_physical,evidence}]\n"
     "- must_not_show: [{item,reason,applies_to_blocks:[int],evidence}]\n"
@@ -518,6 +518,17 @@ def _coerce_breakdown_dict(data: dict[str, Any], pack: SceneContextPack, model_i
     d["object_states"] = obj_clean
 
     beats_clean: list[dict[str, Any]] = []
+    beat_nl_map = {
+        "flashback": "past",
+        "past": "past",
+        "present_day": "present",
+        "present": "present",
+        "memory_montage": "memory",
+        "memory": "memory",
+        "vision_dream": "dream",
+        "vision": "dream",
+        "dream": "dream",
+    }
     for idx, bt in enumerate(d.get("beats", []) if isinstance(d.get("beats"), list) else [], 1):
         if not _has_ev(bt) or "summary" not in bt:
             continue
@@ -525,6 +536,13 @@ def _coerce_breakdown_dict(data: dict[str, Any], pack: SceneContextPack, model_i
         bt["block_from"] = _safe_int(bt.get("block_from"), _safe_int(bt["evidence"].get("block_index"), pack.block_from))
         bt["block_to"] = _safe_int(bt.get("block_to"), bt["block_from"])
         bt["summary"] = _coerce_str(bt.get("summary"))
+        bt["narrative_layer"] = beat_nl_map.get(str(bt.get("narrative_layer", "present")).strip().lower(), "present")
+        raw_eo = bt.get("epoch_overrides")
+        bt["epoch_overrides"] = (
+            {str(k): _coerce_str(v) for k, v in raw_eo.items() if _coerce_str(v)}
+            if isinstance(raw_eo, dict)
+            else {}
+        )
         beats_clean.append(bt)
     d["beats"] = beats_clean
 
