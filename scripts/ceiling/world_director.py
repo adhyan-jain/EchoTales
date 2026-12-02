@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from scripts.ceiling.specs import CHARACTER_SPECS, FANG_YUAN_FACE_DNA, CharacterSpec
+from scripts.ceiling.specs import CharacterSpec
 
 # Single unified ink-wash dark-fantasy webtoon style anchor (CFG-free: concise, concrete drawable tokens ONLY;
 # NEVER include negative words like 'speech bubbles', 'circle', or 'cicada' since Z-Image has no CFG).
@@ -35,9 +35,43 @@ RI_WORLD_BIBLE = WorldBible(
 )
 
 
+_FY_MASCULINE_FACE_DNA = (
+    "strong chiseled masculine jawline, sharp angular cheekbones, thick straight masculine brow ridge, "
+    "deep-set piercing narrow dark obsidian eyes, straight nose bridge, thin firm unsmiling lips, "
+    "weathered cool pale skin, sturdy masculine neck"
+)
+
 WORLD_CHARACTER_SPECS: dict[str, CharacterSpec] = {
-    "fy_body1": CHARACTER_SPECS["fy_body1"],
-    "fy_body2": CHARACTER_SPECS["fy_body2"],
+    "fy_body1": CharacterSpec(
+        char_id="fy_body1",
+        label="Fang Yuan (First Life, Demon Peak)",
+        role="28-year-old adult demon lord at cliff standoff",
+        age="28-year-old adult man",
+        gender="male",
+        face_shape=f"{_FY_MASCULINE_FACE_DNA}, hollow weathered adult cheeks",
+        hair="long waist-length glossy jet-black hair partially loose and wind-swept around his broad shoulders",
+        facial_hair="completely clean-shaven sharp masculine jaw, zero beard, zero moustache",
+        build="tall broad-shouldered sinewy martial man physique",
+        attire="tattered deep forest-green wide-sleeved cultivation robes darkened with dried crimson bloodstains, ripped collar exposing bruised collarbone",
+        expression_default="icy calm indifferent dark eyes, ruthless masculine composure",
+        seed_base=11000,
+        negative_notes="Unmistakably a sharp masculine late-20s man; strong jaw and brow.",
+    ),
+    "fy_body2": CharacterSpec(
+        char_id="fy_body2",
+        label="Fang Yuan (Reborn 15yo Boy)",
+        role="15-year-old adolescent boy after 500-year rebirth",
+        age="15-year-old teenage boy",
+        gender="male",
+        face_shape="unmistakably a teenage boy's sharp clean masculine jaw, straight dark eyebrows, piercing alert obsidian eyes, straight nose, clear smooth youth skin",
+        hair="shorter neck-to-shoulder glossy jet-black boy's hair half-tied back with a plain dark cloth ribbon, loose temple strands",
+        facial_hair="smooth clean-shaven teenage boy skin",
+        build="lean athletic teenage boy shoulders and compact frame",
+        attire="clean undyed pale grey-blue coarse cotton night sleeping tunic with simple tied collar and cloth waist tie",
+        expression_default="fierce dark excitement and sharp alert clarity",
+        seed_base=22000,
+        negative_notes="Unmistakably a teenage boy, masculine features, shorter half-tied hair.",
+    ),
     "clan_head": CharacterSpec(
         char_id="clan_head",
         label="Gu Yue Bo (Clan Head)",
@@ -231,7 +265,7 @@ def build_v3_sentinels(emotion_overrides: dict[str, str] | None = None) -> list[
         V3SentinelSpec(
             sentinel_id="s04_fy_laughing",
             char_key="fy_body1",
-            anchor_char_key=None,
+            anchor_char_key="fy_body1",
             use_mc_lora=True,
             control_group="mountain_cliff",
             is_location_master=False,
@@ -276,7 +310,7 @@ def build_v3_sentinels(emotion_overrides: dict[str, str] | None = None) -> list[
             seed=7006,
             prompt=(
                 f"{WORLD_STYLE_LEAD} Vertical full-bleed dramatic low-angle climax shot on the dark bloodstained mountain cliff edge. {g_twilight_climax} "
-                f"Centered heroically: blood-streaked {fy1.label} ({fy1.age}, {FANG_YUAN_FACE_DNA}, crimson blood on cheek and chest, deeply tattered blood-soaked dark forest-green robes whipping violently), "
+                f"Centered heroically: blood-streaked {fy1.label} ({fy1.age}, {_FY_MASCULINE_FACE_DNA}, crimson blood on cheek and chest, deeply tattered blood-soaked dark forest-green robes whipping violently), "
                 f"grim fierce unyielding expression as blinding crimson-and-emerald Gu aperture energy detonates outward from his chest, hurling distant dark silhouettes of attacking Gu Masters backward across the cliff. {wb.forbidden_tropes}."
             ),
         ),
