@@ -17,14 +17,37 @@
     }
   },
   "location": {
-    "name": "Fang Yuan's bedroom window overlooking Gu Yue Village",
+    "name": "window in Gu Yue Village (room unspecified)",
+    "location_provenance": "text",
     "scale": "room_or_site",
     "parent_location": "Gu Yue Village",
     "lighting_weather": "drizzling spring night rain, cool night air, distant glowing village lights",
     "visual_details": [
-      "open wooden bedroom window sill",
+      "open wooden window sill",
       "raindrops hitting sill",
       "village night lights outside"
+    ],
+    "visual_facts": [
+      {
+        "value": "open wooden window sill",
+        "provenance": "text",
+        "note": "block 84"
+      },
+      {
+        "value": "raindrops hitting window sill",
+        "provenance": "text",
+        "note": "block 84"
+      },
+      {
+        "value": "village night lights outside",
+        "provenance": "text",
+        "note": "block 79"
+      },
+      {
+        "value": "bedroom interior",
+        "provenance": "designed",
+        "note": "room unspecified in ch1 s3 text"
+      }
     ],
     "evidence": {
       "block_index": 84,
@@ -37,7 +60,13 @@
         "entity_id": "fang_yuan",
         "label": "Fang Yuan",
         "epoch": "body2_15yo",
-        "role_in_scene": "reborn 15-year-old boy realizing Spring Autumn Cicada worked",
+        "epoch_provenance": "later_canon",
+        "age_fact": {
+          "value": "15",
+          "provenance": "later_canon",
+          "note": "ch2"
+        },
+        "role_in_scene": "reborn boy realizing Spring Autumn Cicada worked",
         "entry_block": 79,
         "referenced_only": false,
         "appearance_cues": [
@@ -115,7 +144,7 @@
   "spatial_layout": [
     {
       "subject_ref": "fang_yuan",
-      "posture_or_action": "standing by bedroom window stretching and clenching pale palms",
+      "posture_or_action": "standing by window stretching and clenching pale palms",
       "position_relation": "beside",
       "relative_to": "window sill facing village lights",
       "evidence": {
@@ -155,7 +184,7 @@
       "holder_or_location": "internal with fang_yuan",
       "state_description": "time-reversing Rank 7 Mystical Gu mentioned conceptually in rebirth",
       "later_canon_constraints": [
-        "Do NOT render a physical cicada hovering outside in the bedroom air"
+        "Do NOT render a physical cicada hovering outside in the air"
       ],
       "evidence": {
         "block_index": 81,

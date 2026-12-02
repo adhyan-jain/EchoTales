@@ -17,17 +17,35 @@
     }
   },
   "location": {
-    "name": "Qing Mao Mountain cliff top (first life death cliff)",
+    "name": "mountain where Fang Yuan's devil lair is",
+    "location_provenance": "text",
     "scale": "outdoor_landmark",
-    "parent_location": "Qing Mao Mountain",
+    "parent_location": null,
     "lighting_weather": "blazing blood-orange sunset afterglow, mountain breeze",
     "visual_details": [
       "gray mountain rock stained dark red",
       "pool of blood beneath Fang Yuan"
     ],
+    "visual_facts": [
+      {
+        "value": "Fang Yuan's devil lair (unnamed mountain peak)",
+        "provenance": "text",
+        "note": "block 1"
+      },
+      {
+        "value": "sun casting red rays upon the side of the mountain",
+        "provenance": "text",
+        "note": "block 14"
+      },
+      {
+        "value": "gray mountain rock stained a deep red",
+        "provenance": "text",
+        "note": "block 17"
+      }
+    ],
     "evidence": {
-      "block_index": 17,
-      "quote": "gray mountain rock beneath Fang Yuan’s feet had long been stained a deep red"
+      "block_index": 1,
+      "quote": "destroy your devil lair"
     }
   },
   "participants": {
@@ -36,6 +54,12 @@
         "entity_id": "fang_yuan",
         "label": "Fang Yuan",
         "epoch": "body1_adult",
+        "epoch_provenance": "text",
+        "age_fact": {
+          "value": "over 500 years old total life; adult body",
+          "provenance": "text",
+          "note": "block 20"
+        },
         "role_in_scene": "cornered dying demon cultivator",
         "entry_block": 5,
         "referenced_only": false,
@@ -44,6 +68,13 @@
           "disheveled hair",
           "body covered in blood",
           "deathly pale face"
+        ],
+        "attire_facts": [
+          {
+            "value": "deep green robes torn to shreds",
+            "provenance": "text",
+            "note": "block 5"
+          }
         ],
         "evidence": {
           "block_index": 5,
@@ -80,7 +111,7 @@
     ],
     "speaker_slots": [
       {
-        "slot_id": "accuser_male_1",
+        "slot_id": "accuser_1",
         "label": "Righteous Accuser 1",
         "member_of": "righteous_factions",
         "gender": "unknown",
@@ -165,13 +196,10 @@
       "q_index": 0,
       "text": "Fang Yuan, quietly hand over the Spring Autumn Cicada and I’ll give you a quick death!",
       "kind": "speech",
-      "speaker_ref": "accuser_male_1",
+      "speaker_ref": "accuser_1",
       "addressee_ref": "fang_yuan",
       "gender": "unknown",
-      "gender_evidence": {
-        "block_index": 0,
-        "quote": "quietly hand over the Spring Autumn Cicada"
-      },
+      "gender_evidence": null,
       "tone": "threatening",
       "evidence": {
         "block_index": 0,
@@ -187,10 +215,7 @@
       "speaker_ref": "accuser_2",
       "addressee_ref": "fang_yuan",
       "gender": "unknown",
-      "gender_evidence": {
-        "block_index": 1,
-        "quote": "Old bastard Fang"
-      },
+      "gender_evidence": null,
       "tone": "hostile",
       "evidence": {
         "block_index": 1,
@@ -206,10 +231,7 @@
       "speaker_ref": "accuser_3",
       "addressee_ref": "fang_yuan",
       "gender": "unknown",
-      "gender_evidence": {
-        "block_index": 2,
-        "quote": "unforgivable, heinous sins"
-      },
+      "gender_evidence": null,
       "tone": "condemning",
       "evidence": {
         "block_index": 2,
@@ -242,13 +264,13 @@
       "text": "The sun sets above the blue mountain, the autumn moon with the wind of spring. The morning is fine like hair and night is like snow, whether you succeed or fail when you look back there’s nothing left.",
       "kind": "speech",
       "speaker_ref": "fang_yuan",
-      "addressee_ref": "GROUP:righteous_factions",
+      "addressee_ref": "SELF",
       "gender": "male",
       "gender_evidence": {
         "block_index": 17,
         "quote": "his face had become deathly pale"
       },
-      "tone": "exultant_laughing",
+      "tone": "serene_wistful",
       "evidence": {
         "block_index": 18,
         "quote": "“The sun sets above the blue mountain, the autumn moon with the wind of spring. "
@@ -301,10 +323,7 @@
       "speaker_ref": "crowd_speaker_5",
       "addressee_ref": "fang_yuan",
       "gender": "unknown",
-      "gender_evidence": {
-        "block_index": 26,
-        "quote": "what are you laughing about"
-      },
+      "gender_evidence": null,
       "tone": "alarmed",
       "evidence": {
         "block_index": 26,
@@ -320,10 +339,7 @@
       "speaker_ref": "crowd_speaker_6",
       "addressee_ref": "GROUP:righteous_factions",
       "gender": "unknown",
-      "gender_evidence": {
-        "block_index": 27,
-        "quote": "Be careful everyone"
-      },
+      "gender_evidence": null,
       "tone": "fearful",
       "evidence": {
         "block_index": 27,
@@ -339,10 +355,7 @@
       "speaker_ref": "crowd_speaker_7",
       "addressee_ref": "fang_yuan",
       "gender": "unknown",
-      "gender_evidence": {
-        "block_index": 28,
-        "quote": "Hurry up and surrender"
-      },
+      "gender_evidence": null,
       "tone": "desperate",
       "evidence": {
         "block_index": 28,
@@ -388,7 +401,7 @@
       "beat_index": 2,
       "block_from": 15,
       "block_to": 18,
-      "summary": "Fang Yuan turns slowly, startling warriors backward, then laughs loudly chanting a poem at sunset.",
+      "summary": "Fang Yuan turns slowly, startling warriors backward, then lightly laughs and chants a serene wistful poem facing the setting sun.",
       "reveal_withheld_until_block": null,
       "evidence": {
         "block_index": 18,
@@ -398,8 +411,30 @@
     {
       "beat_index": 3,
       "block_from": 19,
+      "block_to": 21,
+      "summary": "Previous-life memories on Earth emerge before Fang Yuan's eyes (flashback-inset candidate).",
+      "reveal_withheld_until_block": null,
+      "evidence": {
+        "block_index": 19,
+        "quote": "memories of his previous life on Earth emerged before his eyes"
+      }
+    },
+    {
+      "beat_index": 4,
+      "block_from": 22,
+      "block_to": 25,
+      "summary": "Fang Yuan sighs with no regrets, then lets out a big defiant laugh after thinking of the Spring Autumn Cicada — triggering line 26.",
+      "reveal_withheld_until_block": null,
+      "evidence": {
+        "block_index": 25,
+        "quote": "couldn’t help but let out a big laugh"
+      }
+    },
+    {
+      "beat_index": 5,
+      "block_from": 26,
       "block_to": 30,
-      "summary": "Fang Yuan vows unrepentant demonic will and self-detonates in a blinding burst with Spring Autumn Cicada.",
+      "summary": "Warriors shout in alarm at his sudden big laugh and surge forward before the Spring Autumn Cicada self-detonates in a blinding burst.",
       "reveal_withheld_until_block": null,
       "evidence": {
         "block_index": 29,
