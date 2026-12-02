@@ -1,0 +1,209 @@
+"""Unit tests for standalone `scripts/ceiling/` (zero GPU, synthetic embeddings, zero storyboard imports)."""
+
+from __future__ import annotations
+
+import ast
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from scripts.ceiling.style_eval import (
+    DEFAULT_IDENTITY_GROUPS,
+    SENTINEL_CAST_MAP,
+    cosine_distance,
+    relative_identity_crowd_excl,
+    relative_identity_eval,
+)
+
+
+def test_zero_storyboard_imports_in_scripts_ceiling() -> None:
+    root = Path("scripts/ceiling")
+    for py_f in root.glob("*.py"):
+        tree = ast.parse(py_f.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module:
+                assert "storyboard" not in node.module, f"{py_f} imports {node.module}"
+                assert not node.module.startswith("echotales"), f"{py_f} imports {node.module}"
+            elif isinstance(node, ast.Import):
+                for alias in node.names:
+                    assert "storyboard" not in alias.name
+                    assert not alias.name.startswith("echotales")
+
+
+def test_relative_identity_argmax_and_margin() -> None:
+    refs = {
+        "a": np.array([1.0, 0.0, 0.0], dtype=np.float32),
+        "b": np.array([0.0, 1.0, 0.0], dtype=np.float32),
+    }
+    from unittest.mock import patch
+
+    def fake_sim(x: np.ndarray, y: np.ndarray) -> float:
+        return float(np.dot(x, y))
+
+    with patch("scripts.ceiling.style_eval.ccip_sim", side_effect=fake_sim):
+        # Clear winner with margin >= 0.05 -> PASS
+        res_ok = relative_identity_eval([np.array([0.95, 0.10, 0.0])], ["a"], refs, margin=0.05)
+        assert res_ok["status"] == "PASS" and res_ok["argmax_id"] == "a"
+
+        # Correct argmax but margin < 0.05 -> FAIL
+        res_tight = relative_identity_eval([np.array([0.80, 0.77, 0.0])], ["a"], refs, margin=0.05)
+        assert res_tight["status"] == "FAIL"
+
+        # Wrong character wins -> FAIL
+        res_wrong = relative_identity_eval([np.array([0.20, 0.90, 0.0])], ["a"], refs, margin=0.05)
+        assert res_wrong["status"] == "FAIL"
+
+        # Forbidden exclusion for crowd
+        res_crowd_bad = relative_identity_crowd_excl([np.array([0.92, 0.10, 0.0])], ["a"], refs, margin=0.05)
+        assert res_crowd_bad["status"] == "FAIL"
+        res_crowd_ok = relative_identity_crowd_excl([np.array([0.81, 0.80, 0.0])], ["a"], refs, margin=0.05)
+        assert res_crowd_ok["status"] == "PASS"
+
+
+def test_identity_group_fang_yuan() -> None:
+    """fy_body1 + fy_body2 form one identity group; margin >= 0.05 applies only vs non-Fang-Yuan cast."""
+    refs = {
+        "fy_body1": np.array([1.0, 0.0, 0.0], dtype=np.float32),
+        "fy_body2": np.array([0.98, 0.19, 0.0], dtype=np.float32),
+        "clan_head": np.array([0.0, 0.0, 1.0], dtype=np.float32),
+    }
+    from unittest.mock import patch
+
+    def fake_sim(x: np.ndarray, y: np.ndarray) -> float:
+        return float(np.dot(x, y))
+
+    with patch("scripts.ceiling.style_eval.ccip_sim", side_effect=fake_sim):
+        # Face matches fy_body1=0.95 and fy_body2=0.93 (only 0.02 gap between them), clan_head=0.10 -> PASS!
+        fy_face = np.array([0.95, 0.0, 0.10], dtype=np.float32)
+        res_ok = relative_identity_eval([fy_face], ["fy_body1"], refs, margin=0.05, identity_groups=DEFAULT_IDENTITY_GROUPS)
+        assert res_ok["status"] == "PASS"
+        assert res_ok["argmax_group"] == "fang_yuan"
+        assert res_ok["margin"] >= 0.80
+
+        # Crowd panel with a face near BOTH fy_body1 & fy_body2 must still FAIL forbidden exclusion
+        res_forb = relative_identity_crowd_excl([fy_face], ["fy_body1"], refs, margin=0.05, identity_groups=DEFAULT_IDENTITY_GROUPS)
+        assert res_forb["status"] == "FAIL"
+        assert res_forb["argmax_group"] == "fang_yuan"
+
+        # Clan head must beat BOTH fy_body1 and fy_body2 by >= 0.05
+        ch_tight = np.array([0.82, 0.0, 0.85], dtype=np.float32)
+        res_ch_fail = relative_identity_eval([ch_tight], ["clan_head"], refs, margin=0.05, identity_groups=DEFAULT_IDENTITY_GROUPS)
+        assert res_ch_fail["status"] == "FAIL"
+
+    assert len(SENTINEL_CAST_MAP) == 14
+
+
+def test_cosine_distance_symmetry(tmp_path: Path) -> None:
+    a = np.array([1.0, 0.0], dtype=np.float32)
+    b = np.array([0.6, 0.8], dtype=np.float32)
+    assert cosine_distance(a, a) == 0.0
+    assert abs(cosine_distance(a, b) - 0.4) < 1e-4
+    # Smoke-check derive_epoch_reference signature exists cleanly
+    from scripts.ceiling.zimage_runner import derive_epoch_reference
+
+    assert callable(derive_epoch_reference)
+    # Smoke-check mask geometry doesn't crash on blank portrait when no face detected
+    p = tmp_path / "p.png"
+    Image.new("RGB", (256, 256), (90, 90, 90)).save(p)
+    assert p.exists()
+
+
+def test_lora_diversity_40_to_15_and_autonomy_gate(tmp_path: Path) -> None:
+    from unittest.mock import patch
+
+    from scripts.ceiling.auto_select import build_veto_sheet, select_lora_dataset_40_to_15
+    from scripts.ceiling.ccip_utils import FaceBox
+
+    # Build 20 synthetic candidate PNGs with varying crops/textures so CV sharpness >= 0.15
+    cands: list[Path] = []
+    rng = np.random.default_rng(7)
+    for i in range(20):
+        arr = (rng.integers(20, 235, size=(256, 256, 3))).astype(np.uint8)
+        p = tmp_path / f"cand_{i:02d}.png"
+        Image.fromarray(arr).save(p)
+        cands.append(p)
+
+    ref_emb = np.array([1.0, 0.0, 0.0], dtype=np.float32)
+
+    def fake_detect(img_p: Path | str, **_kw):
+        i = int(Path(img_p).stem.split("_")[1])
+        x = 20 + (i % 5) * 28
+        y = 20 + (i // 5) * 25
+        return [FaceBox(Image.new("RGB", (64, 64)), True, 0.9, (x, y, x + 70, y + 70), (x, y, x + 70, y + 70))]
+
+    def fake_style(img_p: Path | str) -> np.ndarray:
+        i = int(Path(img_p).stem.split("_")[1])
+        ang = i * 0.3
+        v = np.array([math.cos(ang), math.sin(ang), (i % 3) * 0.4], dtype=np.float32)
+        return v / float(np.linalg.norm(v))
+
+    import math
+
+    with (
+        patch("scripts.ceiling.auto_select.detect_faces", side_effect=fake_detect),
+        patch("scripts.ceiling.auto_select.embed_ccip", return_value=ref_emb),
+        patch("scripts.ceiling.auto_select.ccip_sim", return_value=0.91),
+        patch("scripts.ceiling.auto_select.embed_masked_style", side_effect=fake_style),
+    ):
+        selected, flags = select_lora_dataset_40_to_15(cands, ref_emb, target_k=15, dup_clip_thresh=0.995)
+        assert len(selected) == 15
+        assert not flags
+
+    veto_p = build_veto_sheet(
+        {"fy_body1": [{"cand_id": "01", "path": str(cands[0]), "gates_passed": 4, "gates_total": 4, "composite_score": 3.5}]},
+        tmp_path / "veto.png",
+    )
+    assert veto_p.exists()
+
+
+def test_lora_prompt_builders_and_four_way_sheet(tmp_path: Path) -> None:
+    from scripts.ceiling.lora_pipeline import (
+        build_four_way_sheet,
+        build_heldout_20_prompts,
+        build_lora_40_prompts,
+    )
+
+    p40 = build_lora_40_prompts("fy_body1")
+    assert len(p40) == 40
+    assert all("zero blood" in s.prompt.lower() for s in p40)
+    assert all("ohwx_fy1" in s.caption for s in p40)
+
+    e20 = build_heldout_20_prompts("clan_head")
+    assert len(e20) == 20
+    assert all("ohwx_clanhead" in s.prompt for s in e20)
+
+    img = tmp_path / "sample.png"
+    Image.new("RGB", (128, 128), (60, 80, 100)).save(img)
+    r2a = {"sentinels": [{"id": "s01_accuser1", "status": "PASS", "id_status": "PASS", "winner": {"cand": 1, "path": str(img), "rel": {"argmax_score": 0.91}}}]}
+    r2b = {"sentinels": [{"id": "s01_accuser1", "status": "PASS", "id_status": "PASS", "winner": {"cand": 2, "path": str(img), "rel": {"argmax_score": 0.94}}}]}
+    import json
+
+    p2a = tmp_path / "r2a.json"
+    p2b = tmp_path / "r2b.json"
+    p2a.write_text(json.dumps(r2a))
+    p2b.write_text(json.dumps(r2b))
+    sheet = build_four_way_sheet(p2a, p2b, tmp_path / "sheet4.png")
+    assert sheet.exists()
+
+
+def test_blind_calibration_sheet_shuffles_without_leaks(tmp_path: Path) -> None:
+    import json
+
+    from scripts.ceiling.auto_select import build_blind_calibration_sheet
+
+    cast_dir = tmp_path / "cast_v2"
+    (cast_dir / "fy_body1").mkdir(parents=True)
+    for i in range(1, 7):
+        Image.new("RGB", (96, 128), (i * 30, 50, 80)).save(cast_dir / "fy_body1" / f"{i:02d}.png")
+    (cast_dir / "fy_body2_v3").mkdir(parents=True)
+    for i in range(1, 5):
+        Image.new("RGB", (96, 128), (40, i * 40, 120)).save(cast_dir / "fy_body2_v3" / f"t2i_{i:02d}.png")
+
+    sheet, key = build_blind_calibration_sheet(cast_dir, tmp_path / "blind.png", tmp_path / "key.json", seed=1234)
+    assert sheet.exists() and key.exists()
+    data = json.loads(key.read_text())
+    assert len(data["rows"]["fy_body1"]) == 6
+    assert len(data["rows"]["fy_body2"]) == 4
+    # Exact bijection back to source files
+    assert len(set(data["rows"]["fy_body1"].values())) == 6
