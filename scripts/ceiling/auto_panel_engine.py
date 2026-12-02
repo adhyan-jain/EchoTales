@@ -27,20 +27,32 @@ _NEG_CLAUSE_RE = re.compile(r"\b(?:no|zero|never|without|not)\s+[a-z0-9\s-]{2,35
 
 
 def _ollama_json(prompt: str, *, model: str = "ministral-3:8b", max_tokens: int = 1200, keep_alive: int | str = "5m") -> dict[str, Any]:
-    payload = json.dumps({
-        "model": model,
-        "messages": [{"role": "user", "content": prompt}],
-        "stream": False,
-        "format": "json",
-        "keep_alive": keep_alive,
-        "options": {"temperature": 0.1, "num_ctx": 8192, "num_predict": max_tokens},
-    }).encode("utf-8")
-    req = urllib.request.Request("http://127.0.0.1:11434/api/chat", data=payload, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=180) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    raw = data.get("message", {}).get("content", "{}")
-    parsed = json.loads(raw)
-    return parsed if isinstance(parsed, dict) else {}
+    for use_format in (True, False):
+        body: dict[str, Any] = {
+            "model": model,
+            "messages": [{"role": "user", "content": prompt}],
+            "stream": False,
+            "think": False,
+            "keep_alive": keep_alive,
+            "options": {"temperature": 0.1, "num_ctx": 8192, "num_predict": max_tokens},
+        }
+        if use_format:
+            body["format"] = "json"
+        payload = json.dumps(body).encode("utf-8")
+        req = urllib.request.Request("http://127.0.0.1:11434/api/chat", data=payload, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=180) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            raw = data.get("message", {}).get("content", "{}").strip()
+            s_i, e_i = raw.find("{"), raw.rfind("}")
+            if s_i != -1 and e_i > s_i:
+                raw = raw[s_i : e_i + 1]
+            parsed = json.loads(raw, strict=False)
+            return parsed if isinstance(parsed, dict) else {}
+        except Exception:
+            if not use_format:
+                raise
+    return {}
 
 
 def sanitize_cfg_free_prompt(text: str) -> str:
@@ -82,23 +94,28 @@ def extract_world_bible_from_data(
     locs = ", ".join(str(_g(_g(b, "location", {}), "name", "")) for b in breakdowns[:4])
     objs = ", ".join(str(_g(o, "name", "")) for b in breakdowns[:4] for o in (_g(b, "object_states", []) or [])[:3])
     prompt = (
-        f"Analyze the world setting of novel `{novel_id}` strictly from its locations ({locs}), objects ({objs}), and excerpt below.\n"
-        "Output ONLY a JSON object with keys:\n"
-        "- genre_label (e.g. 'dark xuanhuan Gu Master cultivation world', 'Victorian gothic', 'modern dungeon apocalypse')\n"
-        "- combat_aesthetic (positive visual description of powers/weapons actually used in this world)\n"
-        "- attire_aesthetic (positive visual clothing grammar authentic to this world's era/culture)\n"
-        "- elder_build_default (authentic physique of senior leaders/elders in this world, e.g. martial/scholarly/weathered)\n"
-        "- forbidden_tropes (short note of world-authentic materials ONLY, no 'no X' phrasing)\n\n"
-        f"Excerpt:\n{sample_prose[:2800]}"
+        f"Analyze the visual world setting of `{novel_id}` from locations ({locs}), objects ({objs}), and excerpt below.\n"
+        "Output ONLY compact plain-text JSON (8 to 16 words MAX per value, NO markdown, NO asterisks, NO story essays):\n"
+        "- genre_label: short genre label (e.g. 'dark xuanhuan Gu Master cultivation world')\n"
+        "- combat_aesthetic: concrete visual combat effects (10-16 words)\n"
+        "- attire_aesthetic: concrete era-authentic garments (10-16 words)\n"
+        "- elder_build_default: authentic senior leader physique (8-14 words)\n"
+        "- forbidden_tropes: short positive material anchor (6-12 words, e.g. 'authentic silk cultivation robes only')\n\n"
+        f"Excerpt:\n{sample_prose[:2400]}"
     )
-    res = _ollama_json(prompt, model=model, max_tokens=500)
+    res = _ollama_json(prompt, model=model, max_tokens=600)
+
+    def _clean(val: Any, default: str) -> str:
+        s = re.sub(r"[*_`#]+", "", str(val or default)).strip()
+        return " ".join(s.split()[:20]) or default
+
     return WorldBible(
         world_id=novel_id,
-        genre_label=str(res.get("genre_label") or "dark fantasy webtoon world"),
-        combat_aesthetic=str(res.get("combat_aesthetic") or "authentic world combat energy and stances"),
-        attire_aesthetic=str(res.get("attire_aesthetic") or "era-authentic layered garments"),
-        elder_build_default=str(res.get("elder_build_default") or "lean weathered martial elder build"),
-        forbidden_tropes=sanitize_cfg_free_prompt(str(res.get("forbidden_tropes") or "authentic world robes only")),
+        genre_label=_clean(res.get("genre_label"), "dark fantasy webtoon world"),
+        combat_aesthetic=_clean(res.get("combat_aesthetic"), "authentic world combat energy and stances"),
+        attire_aesthetic=_clean(res.get("attire_aesthetic"), "era-authentic layered garments"),
+        elder_build_default=_clean(res.get("elder_build_default"), "lean weathered martial elder build"),
+        forbidden_tropes=sanitize_cfg_free_prompt(_clean(res.get("forbidden_tropes"), "authentic world robes only")),
     )
 
 
@@ -203,7 +220,7 @@ def plan_autonomous_panels(
         "\"subject_ref\": str, \"subject_action_and_emotion\": str, \"gaze_direction\": str, \"choreography\": str, "
         "\"aspect_w\": int, \"aspect_h\": int, \"location_group\": str|null, \"is_location_master\": bool, \"is_extreme_closeup\": bool, \"forbidden_qa_props\": [str]}]}"
     )
-    res = _ollama_json(prompt, model=model, max_tokens=1500)
+    res = _ollama_json(prompt, model=model, max_tokens=2200)
     out: list[AutoPanelSpec] = []
     for i, raw in enumerate(res.get("panels", [])[:max_panels], 1):
         w = max(512, min(1024, (int(raw.get("aspect_w", 768)) // 16) * 16))
