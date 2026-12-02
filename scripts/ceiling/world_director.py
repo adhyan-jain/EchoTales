@@ -63,14 +63,14 @@ WORLD_CHARACTER_SPECS: dict[str, CharacterSpec] = {
         role="15-year-old adolescent boy after 500-year rebirth",
         age="15-year-old teenage boy",
         gender="male",
-        face_shape="unmistakably masculine 15-year-old teenage boy with sharp angular jawline, prominent straight masculine nose bridge, thick straight black eyebrows, deep-set narrow cold obsidian eyes, firm unsmiling lips, sturdy masculine neck",
-        hair="long straight glossy jet-black hair reaching past his shoulders tied simply in a plain high warrior ponytail at the crown",
-        facial_hair="clean-shaven masculine teenage boy jawline",
-        build="lean athletic masculine teenage boy shoulders and chest, upright sturdy posture",
-        attire="clean undyed pale grey-blue coarse cotton night sleeping tunic with simple tied collar and cloth waist tie",
+        face_shape="younger 15-year-old teenage version of Fang Yuan: pale chiseled diamond-oval masculine face, sharp youthful jawline, deep-set piercing narrow dark obsidian eyes, straight nose bridge, thin firm lips, cool pale skin, sturdy teenage neck",
+        hair="long straight glossy jet-black hair hanging loose past his shoulders around his face",
+        facial_hair="clean-shaven pale teenage boy jawline",
+        build="lean athletic 15-year-old teenage boy shoulders and upright posture",
+        attire="clean undyed pale grey-blue coarse cotton night sleeping tunic with neatly closed cross-collar and cloth waist tie",
         expression_default="subtle stunned shock melting into fierce dark excitement and sharp alert clarity",
         seed_base=22000,
-        negative_notes="Unmistakably a masculine teenage boy with long black hair; strong jaw and brow.",
+        negative_notes="Younger 15-year-old version of adult Fang Yuan; cool pale skin, long loose black hair, masculine.",
     ),
     "clan_head": CharacterSpec(
         char_id="clan_head",
@@ -419,7 +419,7 @@ def build_v3_sentinels(emotion_overrides: dict[str, str] | None = None) -> list[
         V3SentinelSpec(
             sentinel_id="s13_young_palms_fist",
             char_key="fy_body2",
-            anchor_char_key=None,
+            anchor_char_key="fy_body1",
             use_mc_lora=False,
             control_group=None,
             is_location_master=False,
@@ -427,7 +427,7 @@ def build_v3_sentinels(emotion_overrides: dict[str, str] | None = None) -> list[
             width=768,
             height=896,
             seed=7013,
-            skip_face_detail=True,
+            skip_face_detail=False,
             prompt=(
                 f"{WORLD_STYLE_LEAD} Expressive medium-close three-quarter shot inside a dark-wood bedroom standing beside an open rainy lattice window at night, looking OUT through the open window with both hands resting calmly on the wooden windowsill. {g_window_night} "
                 f"{fy2.label} ({fy2.age} {fy2.gender}, {fy2.face_shape}, {fy2.hair}, {fy2.build}, wearing {fy2.attire}), "
@@ -438,7 +438,7 @@ def build_v3_sentinels(emotion_overrides: dict[str, str] | None = None) -> list[
         V3SentinelSpec(
             sentinel_id="s14_reborn_window",
             char_key="fy_body2",
-            anchor_char_key=None,
+            anchor_char_key="fy_body1",
             use_mc_lora=False,
             control_group="night_window",
             is_location_master=True,
@@ -446,7 +446,7 @@ def build_v3_sentinels(emotion_overrides: dict[str, str] | None = None) -> list[
             width=768,
             height=1024,
             seed=7014,
-            skip_face_detail=True,
+            skip_face_detail=False,
             prompt=(
                 f"{WORLD_STYLE_LEAD} Full-figure three-quarter side-view inside a dark-wood bedroom standing right beside a tall open wooden lattice window with hands resting at his sides and gazing intently OUT through the open window at the rainy village lantern lights far below. {g_window_night} "
                 f"{fy2.label} ({fy2.age} {fy2.gender}, {fy2.face_shape}, {fy2.hair}, {fy2.facial_hair}, {fy2.build}, wearing {fy2.attire}), "
