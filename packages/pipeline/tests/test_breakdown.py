@@ -19,8 +19,10 @@ from echotales.pipeline.knowledge.breakdown.few_shots import (
     format_few_shots,
 )
 from echotales.pipeline.knowledge.breakdown.generator import (
+    _detect_attribution_anomalies,
     _hydrate_attributions,
     _parse_breakdown,
+    _post_parse_snap_and_strip,
     _split_plural_crowd_slots,
     merge_breakdown_samples,
 )
@@ -613,3 +615,32 @@ def test_silent_ellipsis_quote_passes_verbatim_validation() -> None:
     bd.must_not_show = []
     rep = validate_breakdown(bd, pack, sanitize_similes=False)
     assert rep.valid, rep.errors
+
+
+def test_vocative_beast_and_spelling_snap_guards() -> None:
+    blocks = {0: 'Matthew Cuthbert stood waiting. "Hamidullah, Hamidullah! Am I late?" shouted Aziz while a wolf pack howled.'}
+    pack = SceneContextPack(
+        novel_id="pd_demo", chapter=1.0, scene_id="guard_s1", block_from=0, block_to=0,
+        blocks_by_index=blocks, tagged_scene_text=f"[00] {blocks[0]}", extracted_quotes=extract_scene_quotes([(0, blocks[0])]),
+    )
+    bd = _demo_breakdown(speaker="hamidullah")
+    bd.scene_id = "guard_s1"
+    ev = EvidenceSpan(block_index=0, quote="Matthew Cuthbert stood waiting")
+    bd.participants.named = [
+        NamedParticipant(entity_id="mathew_cuthbert", label="Mathew Cuthbert", epoch="adult", role_in_scene="witness", entry_block=0, evidence=ev),
+        NamedParticipant(entity_id="hamidullah", label="Hamidullah", epoch="adult", role_in_scene="friend", entry_block=0, evidence=EvidenceSpan(block_index=0, quote="Hamidullah, Hamidullah")),
+    ]
+    bd.participants.speaker_slots = [
+        bd.participants.speaker_slots[0].model_copy(update={"slot_id": "slot_wolf", "label": "Frenzy Wolf", "evidence": EvidenceSpan(block_index=0, quote="wolf pack howled")})
+    ]
+    _post_parse_snap_and_strip(bd, pack)
+    assert bd.participants.named[0].entity_id == "matthew_cuthbert"
+    assert bd.participants.named[0].label == "Matthew Cuthbert"
+
+    u_voc = bd.utterances[0].model_copy(update={"speaker_ref": "hamidullah", "addressee_ref": "matthew_cuthbert", "text": "Hamidullah, Hamidullah! Am I late?"})
+    u_beast = bd.utterances[0].model_copy(update={"line_id": "0.1", "speaker_ref": "slot_wolf", "addressee_ref": "hamidullah", "text": "Move back!"})
+    bd.utterances = [u_voc, u_beast]
+    anomalies = _detect_attribution_anomalies(bd)
+    reasons = {r for _, r in anomalies}
+    assert "opening_vocative_calls_hamidullah" in reasons
+    assert "non_human_beast_slot" in reasons

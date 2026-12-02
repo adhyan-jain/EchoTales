@@ -965,9 +965,99 @@ _EXEMPLAR_SNIPPETS: tuple[str, ...] = tuple(
 )
 
 
+def _edit_dist_le1(a: str, b: str) -> bool:
+    """Return True if lowercase strings differ by at most 1 edit (typo snap)."""
+    if a == b:
+        return True
+    if abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) == len(b):
+        return sum(c1 != c2 for c1, c2 in zip(a, b, strict=True)) <= 1
+    shorter, longer = (a, b) if len(a) < len(b) else (b, a)
+    i = j = diffs = 0
+    while i < len(shorter) and j < len(longer):
+        if shorter[i] == longer[j]:
+            i += 1
+            j += 1
+        else:
+            diffs += 1
+            if diffs > 1:
+                return False
+            j += 1
+    return True
+
+
+_BEAST_SLOT_WORDS = frozenset({"wolf", "wolves", "beast", "beasts", "hound", "hounds", "monkey", "monkeys", "bear", "bears", "boar", "snake", "spider", "swarm"})
+
+
+def _detect_attribution_anomalies(bd: SceneBreakdown) -> list[tuple[Utterance, str]]:
+    """Detect deterministic attribution violations: self-speech, UNKNOWN, 3rd-person ref, opening vocative, or non-human beast speech."""
+    named_by_id = {p.entity_id: p for p in bd.participants.named}
+    slots_by_id = {sl.slot_id: sl for sl in bd.participants.speaker_slots}
+    groups_by_id = {g.group_id: g for g in bd.participants.groups}
+    is_fable = bd.narrative_layer == "past" or any("ren_zu" in pid for pid in named_by_id)
+    out: list[tuple[Utterance, str]] = []
+    skip_titles = {"elder", "master", "lady", "lord", "miss", "mrs", "sir", "doctor"}
+
+    for u in bd.utterances:
+        if u.kind == "speech" and u.speaker_ref == u.addressee_ref and u.speaker_ref != "SELF":
+            out.append((u, "speaker_equals_addressee"))
+            continue
+        if u.speaker_ref == "UNKNOWN":
+            out.append((u, "unknown_speaker"))
+            continue
+        if u.kind == "speech" and u.speaker_ref in named_by_id:
+            lbl = named_by_id[u.speaker_ref].label
+            sig_words = [w for w in re.findall(r"[A-Za-z]{4,}", lbl) if w.lower() not in skip_titles]
+            if any(
+                re.search(rf"\b{re.escape(w)}(?:'s|’s|\s+(?:is|was|did|has|had|can|could|probably|would|still))\b", u.text)
+                or f"When {w} was" in u.text
+                for w in sig_words
+            ):
+                out.append((u, "third_person_self_mention"))
+                continue
+            voc_m = re.match(r"^\s*([A-Z][A-Za-z.\s'-]{1,40}?)(?:[,!])", u.text)
+            if voc_m:
+                voc_words = {w.lower() for w in re.findall(r"[A-Za-z]{4,}", voc_m.group(1))}
+                if any(w.lower() in voc_words for w in sig_words):
+                    out.append((u, f"opening_vocative_calls_{u.speaker_ref}"))
+                    continue
+        if u.kind == "speech" and not is_fable and u.speaker_ref in slots_by_id:
+            sl = slots_by_id[u.speaker_ref]
+            grp = groups_by_id.get(sl.member_of or "")
+            txt_words = set(re.findall(r"[a-z]+", f"{sl.slot_id} {sl.label} {grp.label if grp else ''}".lower()))
+            if txt_words & _BEAST_SLOT_WORDS:
+                out.append((u, "non_human_beast_slot"))
+    return out
+
+
 def _post_parse_snap_and_strip(bd: SceneBreakdown, pack: SceneContextPack) -> None:
-    """Snap mismatched block_index typos when verbatim quote exists in this scene, and strip leaked few-shot spans."""
+    """Snap mismatched block_index typos & single-edit proper-name typos, and strip leaked few-shot spans."""
     blocks = pack.blocks_by_index
+
+    # Snap single-letter proper-name spelling typos (e.g. 'mathew_cuthbert' -> 'matthew_cuthbert')
+    scene_txt = "\n".join(blocks.values())
+    scene_lower_words = set(re.findall(r"[a-z]+", scene_txt.lower()))
+    scene_cap_counts: Counter[str] = Counter(re.findall(r"\b[A-Z][a-z]{3,}\b", scene_txt))
+    id_remap: dict[str, str] = {}
+    for p in bd.participants.named:
+        words = re.findall(r"[A-Za-z]{4,}", p.label)
+        for w in words:
+            wl = w.lower()
+            if wl not in scene_lower_words:
+                cands = [cw for cw, cnt in scene_cap_counts.items() if cnt >= 1 and _edit_dist_le1(wl, cw.lower())]
+                if len({c.lower() for c in cands}) == 1:
+                    canon = cands[0]
+                    old_id = p.entity_id
+                    p.label = re.sub(rf"\b{re.escape(w)}\b", canon, p.label)
+                    new_id = re.sub(rf"(?<![a-z0-9]){re.escape(wl)}(?![a-z0-9])", canon.lower(), old_id)
+                    if new_id != old_id:
+                        p.entity_id = new_id
+                        id_remap[old_id] = new_id
+    if id_remap:
+        for sp in bd.spatial_layout:
+            if sp.subject_ref in id_remap:
+                sp.subject_ref = id_remap[sp.subject_ref]
 
     def _snap_ev(ev: Any) -> None:
         if ev is None or is_evidence_verbatim(ev, blocks):
@@ -1439,42 +1529,26 @@ def generate_scene_breakdown(
                 tot_ptok += bpt
                 tot_ctok += bct
 
-        # Targeted Step 2B invariant repair: speaker == addressee, 'UNKNOWN', OR 3rd-person mention of speaker's own name
-        named_by_id_now = {p.entity_id: p for p in bd.participants.named}
-        third_person_bad: list[Utterance] = []
-        for u in bd.utterances:
-            if u.kind == "speech" and u.speaker_ref in named_by_id_now:
-                lbl = named_by_id_now[u.speaker_ref].label
-                sig_words = [w for w in re.findall(r"[A-Za-z]{4,}", lbl) if w.lower() not in {"elder", "master", "lady", "lord"}]
-                # Look for possessive or third-person subject reference to speaker's own name inside the quote
-                if any(
-                    re.search(rf"\b{re.escape(w)}(?:'s|’s|\s+(?:is|was|did|has|had|can|could|probably|would|still))\b", u.text)
-                    or f"When {w} was" in u.text
-                    for w in sig_words
-                ):
-                    third_person_bad.append(u)
-        bad_utts = [
-            u for u in bd.utterances
-            if (u.kind == "speech" and u.speaker_ref == u.addressee_ref and u.speaker_ref != "SELF")
-            or u.speaker_ref == "UNKNOWN"
-            or u in third_person_bad
-        ]
-        if bad_utts:
+        # Targeted Step 2B invariant repair: self-speech, 'UNKNOWN', 3rd-person self, opening vocative, or beast speech
+        anomalies = _detect_attribution_anomalies(bd)
+        bad_utts = [u for u, _reason in anomalies]
+        if anomalies:
             bad_lids = {u.line_id for u in bad_utts}
             bad_blocks = sorted({
                 b for u in bad_utts for b in range(max(pack.block_from, u.block_index - 3), u.block_index + 1)
             })
             ctx_snip = "\n".join(f"[{b:02d}] {pack.blocks_by_index[b]}" for b in bad_blocks if b in pack.blocks_by_index)
             err_lines = "\n".join(
-                f"- [{u.line_id}] ERROR wrong speaker_ref={u.speaker_ref!r} (addressee={u.addressee_ref!r}): {u.text}"
-                for u in bad_utts[:12]
+                f"- [{u.line_id}] ERROR ({reason}) wrong speaker_ref={u.speaker_ref!r} (addressee={u.addressee_ref!r}): {u.text}"
+                for u, reason in anomalies[:12]
             )
             decl_named = ", ".join(f"{p.entity_id} ({p.label})" for p in bd.participants.named) or "none"
             decl_groups = ", ".join(f"{g.group_id} ({g.label})" for g in bd.participants.groups) or "none"
             fix_prompt = (
-                f"Fix EVERY invalid speech attribution below (`speaker_ref == addressee_ref`, `'UNKNOWN'`, OR 3rd-person mention of speaker's own name). "
+                f"Fix EVERY invalid speech attribution below (`speaker == addressee`, `'UNKNOWN'`, 3rd-person mention, opening vocative trap where speaker calls another person's name at start of quote, OR non-human beast/wolf assigned human dialogue). "
                 f"DO NOT repeat the wrong `speaker_ref` and NEVER output `'UNKNOWN'`! "
-                f"If a quote addresses, attacks, or comments in 3rd-person about a named character (`{decl_named}`), that character is NOT the speaker — declare a distinct unnamed crowd/speaker `slot_<bidx>_speaker` in `new_speaker_slots` linked to `{decl_groups}`:\n"
+                f"If a quote opens by calling `X,` / `X!` (`'Hamidullah, am I late?'`), `X` is the ADDRESSEE — find the actual speaker addressing `X`! "
+                f"Non-human animal packs NEVER speak human combat dialogue; assign to a human character (`{decl_named}`) or distinct unnamed human `slot_<bidx>_speaker` in `{decl_groups}`:\n"
                 f"{err_lines}\n\nRelevant Blocks:\n{ctx_snip}"
             )
             try:
