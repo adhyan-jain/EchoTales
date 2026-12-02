@@ -1,0 +1,212 @@
+{
+  "schema_version": "1.0",
+  "novel_id": "reverend-insanity",
+  "chapter": 1.0,
+  "scene_id": "ri_ch01_s3",
+  "block_from": 79,
+  "block_to": 85,
+  "narrative_layer": "present",
+  "model_id": "manual_gold_draft",
+  "time": {
+    "story_time": "same night moment as Scene 2 end, revealed to be 500 years prior to Scene 1",
+    "time_of_day": "night",
+    "relation_to_previous": "simultaneous",
+    "evidence": {
+      "block_index": 79,
+      "quote": "At the very same moment"
+    }
+  },
+  "location": {
+    "name": "Fang Yuan's bedroom window overlooking Gu Yue Village",
+    "scale": "room_or_site",
+    "parent_location": "Gu Yue Village",
+    "lighting_weather": "drizzling spring night rain, cool night air, distant glowing village lights",
+    "visual_details": [
+      "open wooden bedroom window sill",
+      "raindrops hitting sill",
+      "village night lights outside"
+    ],
+    "evidence": {
+      "block_index": 84,
+      "quote": "drizzling rain hitting softly against the window sill"
+    }
+  },
+  "participants": {
+    "named": [
+      {
+        "entity_id": "fang_yuan",
+        "label": "Fang Yuan",
+        "epoch": "body2_15yo",
+        "role_in_scene": "reborn 15-year-old boy realizing Spring Autumn Cicada worked",
+        "entry_block": 79,
+        "referenced_only": false,
+        "appearance_cues": [
+          "pair of clear eyes",
+          "young and soft, pale palms"
+        ],
+        "evidence": {
+          "block_index": 83,
+          "quote": "his own young and soft, pale palms"
+        }
+      }
+    ],
+    "groups": [],
+    "speaker_slots": []
+  },
+  "utterances": [
+    {
+      "line_id": "80.0",
+      "block_index": 80,
+      "q_index": 0,
+      "text": "Gu Yue Village, this is 500 years ago?! Looks like the Spring Autumn Cicada really worked…",
+      "kind": "speech",
+      "speaker_ref": "fang_yuan",
+      "addressee_ref": "SELF",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 80,
+        "quote": "letting the rain from the wind hit his body"
+      },
+      "tone": "stunned_awestruck",
+      "evidence": {
+        "block_index": 80,
+        "quote": "“Gu Yue Village, this is 500 years ago?! Looks like the Spring Autumn Cicada rea"
+      }
+    },
+    {
+      "line_id": "83.0",
+      "block_index": 83,
+      "q_index": 0,
+      "text": "With the use of the Spring Autumn Cicada I have been reborn, going back to the time of 500 years ago!",
+      "kind": "speech",
+      "speaker_ref": "fang_yuan",
+      "addressee_ref": "SELF",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 83,
+        "quote": "stretched out his hand"
+      },
+      "tone": "determined_resolute",
+      "evidence": {
+        "block_index": 83,
+        "quote": "“With the use of the Spring Autumn Cicada I have been reborn, going back to the "
+      }
+    },
+    {
+      "line_id": "84.0",
+      "block_index": 84,
+      "q_index": 0,
+      "text": "500 years of experience, it really feels like a dream.",
+      "kind": "speech",
+      "speaker_ref": "fang_yuan",
+      "addressee_ref": "SELF",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 84,
+        "quote": "slowly closed his eyes"
+      },
+      "tone": "reflective_calm",
+      "evidence": {
+        "block_index": 84,
+        "quote": "“500 years of experience, it really feels like a dream.”"
+      }
+    }
+  ],
+  "spatial_layout": [
+    {
+      "subject_ref": "fang_yuan",
+      "posture_or_action": "standing by bedroom window stretching and clenching pale palms",
+      "position_relation": "beside",
+      "relative_to": "window sill facing village lights",
+      "evidence": {
+        "block_index": 80,
+        "quote": "standing by the window"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "beat_index": 1,
+      "block_from": 79,
+      "block_to": 79,
+      "summary": "Withheld identity match-cut: pair of clear eyes watching the same night village lights.",
+      "reveal_withheld_until_block": 80,
+      "evidence": {
+        "block_index": 79,
+        "quote": "a pair of clear eyes quietly looked at the same lights"
+      }
+    },
+    {
+      "beat_index": 2,
+      "block_from": 80,
+      "block_to": 85,
+      "summary": "Fang Yuan confirms he is reborn 500 years in the past, gazes at his soft young palms, and clenches his fist tightly.",
+      "reveal_withheld_until_block": null,
+      "evidence": {
+        "block_index": 83,
+        "quote": "his own young and soft, pale palms, then slowly clenched them"
+      }
+    }
+  ],
+  "object_states": [
+    {
+      "object_id": "spring_autumn_cicada_ch1_s3",
+      "name": "Spring Autumn Cicada",
+      "holder_or_location": "internal with fang_yuan",
+      "state_description": "time-reversing Rank 7 Mystical Gu mentioned conceptually in rebirth",
+      "later_canon_constraints": [
+        "Do NOT render a physical cicada hovering outside in the bedroom air"
+      ],
+      "evidence": {
+        "block_index": 81,
+        "quote": "The use of the Spring Autumn Cicada is to reverse time."
+      }
+    }
+  ],
+  "figurative_spans": [
+    {
+      "span_text": "it really feels like a dream",
+      "device": "simile",
+      "literal_subject": "reality of 500 years of memories",
+      "non_literal_vehicle": "literal dreamcloud",
+      "why_not_physical": "emotional comparison refuted immediately in block 85",
+      "evidence": {
+        "block_index": 84,
+        "quote": "it really feels like a dream."
+      }
+    }
+  ],
+  "must_not_show": [
+    {
+      "item": "floating cicada insect in bedroom",
+      "reason": "Spring Autumn Cicada is referenced only; not physically resting outside.",
+      "applies_to_blocks": [
+        80,
+        81,
+        83
+      ],
+      "evidence": {
+        "block_index": 83,
+        "quote": "With the use of the Spring Autumn Cicada I have been reborn"
+      }
+    },
+    {
+      "item": "old bearded man or torn bloody deep-green adult robes",
+      "reason": "Reborn Fang Yuan is 15 years old with soft unscarred pale hands in youth sleeping attire.",
+      "applies_to_blocks": [
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85
+      ],
+      "evidence": {
+        "block_index": 83,
+        "quote": "young and soft, pale palms"
+      }
+    }
+  ],
+  "review_flags": []
+}

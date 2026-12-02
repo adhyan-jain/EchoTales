@@ -1,0 +1,803 @@
+{
+  "schema_version": "1.0",
+  "novel_id": "reverend-insanity",
+  "chapter": 86.0,
+  "scene_id": "ri_ch86_s1",
+  "block_from": 1,
+  "block_to": 47,
+  "narrative_layer": "present",
+  "model_id": "manual_gold_draft",
+  "time": {
+    "story_time": "daytime right after year-end exam arena match",
+    "time_of_day": "daytime",
+    "relation_to_previous": "continuous",
+    "evidence": {
+      "block_index": 37,
+      "quote": "This year’s final exam, the first place goes to Fang Yuan!"
+    }
+  },
+  "location": {
+    "name": "Gu Yue Academy exam martial stage",
+    "scale": "outdoor_landmark",
+    "parent_location": "Gu Yue Clan Academy",
+    "lighting_weather": "open daytime arena; glowing blue moonlight on elder's healing hand",
+    "visual_details": [
+      "martial stage platform",
+      "spectator audience surrounding stage",
+      "fainted Fang Zheng on stage floor"
+    ],
+    "evidence": {
+      "block_index": 1,
+      "quote": "On the stage, Fang Zheng fainted on the ground"
+    }
+  },
+  "participants": {
+    "named": [
+      {
+        "entity_id": "fang_yuan",
+        "label": "Fang Yuan",
+        "epoch": "body2_15yo",
+        "role_in_scene": "15yo victor whose mangled arms are healed and inspected on stage",
+        "entry_block": 2,
+        "referenced_only": false,
+        "appearance_cues": [
+          "cold expression",
+          "mangled bloody forearms showing cracked bones then healed",
+          "fifteen years old"
+        ],
+        "evidence": {
+          "block_index": 14,
+          "quote": "blood and skin vaguely mashed, even his bones were revealed"
+        }
+      },
+      {
+        "entity_id": "gu_yue_fang_zheng",
+        "label": "Gu Yue Fang Zheng",
+        "epoch": "teen_15yo",
+        "role_in_scene": "unconscious defeated younger twin on stage floor",
+        "entry_block": 1,
+        "referenced_only": false,
+        "appearance_cues": [
+          "unconscious on stage floor"
+        ],
+        "evidence": {
+          "block_index": 11,
+          "quote": "observed the fainted Fang Zheng"
+        }
+      },
+      {
+        "entity_id": "academy_elder",
+        "label": "Academy Elder",
+        "epoch": "middle_aged_or_elder",
+        "role_in_scene": "jumps on stage, heals Fang Yuan with blue jade moonlight, announces 1st place",
+        "entry_block": 10,
+        "referenced_only": false,
+        "appearance_cues": [
+          "right hand glowing translucent blue moonlight"
+        ],
+        "evidence": {
+          "block_index": 17,
+          "quote": "caused the academy elder’s right hand to be translucent from the shine"
+        }
+      },
+      {
+        "entity_id": "chi_shan",
+        "label": "Chi Shan",
+        "epoch": "teen_senior",
+        "role_in_scene": "referenced brute-strength youth nearby in crowd",
+        "entry_block": 43,
+        "referenced_only": true,
+        "appearance_cues": [],
+        "evidence": {
+          "block_index": 43,
+          "quote": "indicated at the standing Chi Shan."
+        }
+      },
+      {
+        "entity_id": "gu_yue_bo",
+        "label": "Gu Yue Bo",
+        "epoch": "middle_aged",
+        "role_in_scene": "referenced Rank four clan head",
+        "entry_block": 35,
+        "referenced_only": true,
+        "appearance_cues": [],
+        "evidence": {
+          "block_index": 35,
+          "quote": "Rank four Gu Yue Bo would not find it"
+        }
+      }
+    ],
+    "groups": [
+      {
+        "group_id": "exam_crowd",
+        "label": "Academy exam spectators and Gu Masters",
+        "size_min": null,
+        "size_max": null,
+        "size_text": "erupting crowds of male and female Gu Masters and youths",
+        "composition": "male Gu Masters, female Gu Masters, clan spectators",
+        "moods": [
+          "shocked",
+          "disbelieving",
+          "awed",
+          "suspicious",
+          "envious"
+        ],
+        "factions": [
+          "Gu Yue clan"
+        ],
+        "attire_cues": [],
+        "evidence": {
+          "block_index": 3,
+          "quote": "the crowds erupted"
+        }
+      }
+    ],
+    "speaker_slots": [
+      {
+        "slot_id": "crowd_shocked_1",
+        "label": "Disbelieving Spectator 1",
+        "member_of": "exam_crowd",
+        "gender": "unknown",
+        "distinguishing_cue": "hugging head in disbelief",
+        "evidence": {
+          "block_index": 4,
+          "quote": "Some people hugged their heads"
+        }
+      },
+      {
+        "slot_id": "crowd_shocked_2",
+        "label": "Tongue-tied Spectator 2",
+        "member_of": "exam_crowd",
+        "gender": "unknown",
+        "distinguishing_cue": "stammers about two punches",
+        "evidence": {
+          "block_index": 5,
+          "quote": "Some people were tongue-tied."
+        }
+      },
+      {
+        "slot_id": "crowd_female_3",
+        "label": "Female Gu Master Spectator",
+        "member_of": "exam_crowd",
+        "gender": "female",
+        "distinguishing_cue": "female Gu Master horrified by self-harm",
+        "evidence": {
+          "block_index": 6,
+          "quote": "Some female Gu Masters took in a chilly breath."
+        }
+      },
+      {
+        "slot_id": "crowd_male_4",
+        "label": "Male Gu Master Spectator",
+        "member_of": "exam_crowd",
+        "gender": "male",
+        "distinguishing_cue": "male Gu Master eyes twitching",
+        "evidence": {
+          "block_index": 7,
+          "quote": "Even male Gu Masters’ eyes twitched"
+        }
+      },
+      {
+        "slot_id": "crowd_debater_5",
+        "label": "Audience Commentator 1",
+        "member_of": "exam_crowd",
+        "gender": "unknown",
+        "distinguishing_cue": "notes Fang Yuan had last laugh",
+        "evidence": {
+          "block_index": 39,
+          "quote": "Fang Yuan had the last laugh"
+        }
+      },
+      {
+        "slot_id": "crowd_debater_6",
+        "label": "Suspicious Spectator",
+        "member_of": "exam_crowd",
+        "gender": "unknown",
+        "distinguishing_cue": "asks if C grade cheated",
+        "evidence": {
+          "block_index": 40,
+          "quote": "did he cheat?"
+        }
+      },
+      {
+        "slot_id": "crowd_debater_7",
+        "label": "Defender Spectator",
+        "member_of": "exam_crowd",
+        "gender": "unknown",
+        "distinguishing_cue": "trusts elder inspection",
+        "evidence": {
+          "block_index": 41,
+          "quote": "elder’s personal treatment and probing"
+        }
+      },
+      {
+        "slot_id": "crowd_debater_8",
+        "label": "Strength Questioner",
+        "member_of": "exam_crowd",
+        "gender": "unknown",
+        "distinguishing_cue": "questions fifteen year old strength",
+        "evidence": {
+          "block_index": 42,
+          "quote": "as a fifteen year old, having such strength"
+        }
+      },
+      {
+        "slot_id": "crowd_pointer_9",
+        "label": "Gu Master Pointing at Chi Shan",
+        "member_of": "exam_crowd",
+        "gender": "unknown",
+        "distinguishing_cue": "points toward Chi Shan",
+        "evidence": {
+          "block_index": 43,
+          "quote": "The speaking Gu Master indicated at the standing Chi Shan."
+        }
+      },
+      {
+        "slot_id": "crowd_shrugging_10",
+        "label": "Envious Bystander",
+        "member_of": "exam_crowd",
+        "gender": "unknown",
+        "distinguishing_cue": "shrugs unconcernedly about Black Boar Gu",
+        "evidence": {
+          "block_index": 46,
+          "quote": "Some people shrugged, speaking unconcernedly."
+        }
+      }
+    ]
+  },
+  "utterances": [
+    {
+      "line_id": "4.0",
+      "block_index": 4,
+      "q_index": 0,
+      "text": "How can this be?",
+      "kind": "speech",
+      "speaker_ref": "crowd_shocked_1",
+      "addressee_ref": "GROUP:exam_crowd",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 4,
+        "quote": "Some people hugged their heads"
+      },
+      "tone": "disbelief",
+      "evidence": {
+        "block_index": 4,
+        "quote": "“How can this be?”"
+      }
+    },
+    {
+      "line_id": "5.0",
+      "block_index": 5,
+      "q_index": 0,
+      "text": "Two punches breaking the Jade Skin Gu’s defense, this-this-this…",
+      "kind": "speech",
+      "speaker_ref": "crowd_shocked_2",
+      "addressee_ref": "GROUP:exam_crowd",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 5,
+        "quote": "Some people were tongue-tied"
+      },
+      "tone": "stammering_shock",
+      "evidence": {
+        "block_index": 5,
+        "quote": "“Two punches breaking the Jade Skin Gu’s defense, this-this-this…”"
+      }
+    },
+    {
+      "line_id": "6.0",
+      "block_index": 6,
+      "q_index": 0,
+      "text": "Too savage, even the jade light got smashed by him, does he not feel pain?",
+      "kind": "speech",
+      "speaker_ref": "crowd_female_3",
+      "addressee_ref": "GROUP:exam_crowd",
+      "gender": "female",
+      "gender_evidence": {
+        "block_index": 6,
+        "quote": "Some female Gu Masters"
+      },
+      "tone": "horrified",
+      "evidence": {
+        "block_index": 6,
+        "quote": "“Too savage, even the jade light got smashed by him, does he not feel pain?”"
+      }
+    },
+    {
+      "line_id": "7.0",
+      "block_index": 7,
+      "q_index": 0,
+      "text": "Without any defensive Gu worm and using his bare hands to break the jade light, this is true blue self-harm!",
+      "kind": "speech",
+      "speaker_ref": "crowd_male_4",
+      "addressee_ref": "GROUP:exam_crowd",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 7,
+        "quote": "Even male Gu Masters"
+      },
+      "tone": "awed",
+      "evidence": {
+        "block_index": 7,
+        "quote": "“Without any defensive Gu worm and using his bare hands to break the jade light,"
+      }
+    },
+    {
+      "line_id": "10.0",
+      "block_index": 10,
+      "q_index": 0,
+      "text": "I’ll go take a look.",
+      "kind": "speech",
+      "speaker_ref": "academy_elder",
+      "addressee_ref": "GROUP:exam_crowd",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 11,
+        "quote": "He first squatted down"
+      },
+      "tone": "decisive",
+      "evidence": {
+        "block_index": 10,
+        "quote": "“I’ll go take a look.”"
+      }
+    },
+    {
+      "line_id": "12.0",
+      "block_index": 12,
+      "q_index": 0,
+      "text": "Unbelievable, with the Jade Skin Gu’s defense, he still suffered such heavy injuries from someone using their bare hands.",
+      "kind": "thought",
+      "speaker_ref": "academy_elder",
+      "addressee_ref": "SELF",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 12,
+        "quote": "shocked internally"
+      },
+      "tone": "shocked",
+      "evidence": {
+        "block_index": 12,
+        "quote": "“Unbelievable, with the Jade Skin Gu’s defense, he still suffered such heavy inj"
+      }
+    },
+    {
+      "line_id": "13.0",
+      "block_index": 13,
+      "q_index": 0,
+      "text": "Fang Yuan, I’ll heal you.",
+      "kind": "speech",
+      "speaker_ref": "academy_elder",
+      "addressee_ref": "fang_yuan",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 13,
+        "quote": "The academy elder stood up"
+      },
+      "tone": "firm",
+      "evidence": {
+        "block_index": 13,
+        "quote": "“Fang Yuan, I’ll heal you.”"
+      }
+    },
+    {
+      "line_id": "15.0",
+      "block_index": 15,
+      "q_index": 0,
+      "text": "How intense this pain is, yet he didn’t even frown a bit.",
+      "kind": "thought",
+      "speaker_ref": "academy_elder",
+      "addressee_ref": "SELF",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 15,
+        "quote": "his heart shuddered"
+      },
+      "tone": "awed",
+      "evidence": {
+        "block_index": 15,
+        "quote": "“How intense this pain is, yet he didn’t even frown a bit.”"
+      }
+    },
+    {
+      "line_id": "16.0",
+      "block_index": 16,
+      "q_index": 0,
+      "text": "Endure it, the healing is very itchy and also very painful.",
+      "kind": "speech",
+      "speaker_ref": "academy_elder",
+      "addressee_ref": "fang_yuan",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 16,
+        "quote": "His tone was complicated"
+      },
+      "tone": "warning",
+      "evidence": {
+        "block_index": 16,
+        "quote": "“Endure it, the healing is very itchy and also very painful.”"
+      }
+    },
+    {
+      "line_id": "30.0",
+      "block_index": 30,
+      "q_index": 0,
+      "text": "No other Gu worms, did Fang Yuan really use his own strength to break the defense of the Jade Skin Gu? Such strength is far beyond a mortal adult. He is only fifteen years old, how can he have such strength?",
+      "kind": "thought",
+      "speaker_ref": "academy_elder",
+      "addressee_ref": "SELF",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 30,
+        "quote": "academy elder’s eyes shone with suspicion"
+      },
+      "tone": "suspicious",
+      "evidence": {
+        "block_index": 30,
+        "quote": "“No other Gu worms"
+      }
+    },
+    {
+      "line_id": "31.0",
+      "block_index": 31,
+      "q_index": 0,
+      "text": "Clan elder, thank you for your treatment.",
+      "kind": "speech",
+      "speaker_ref": "fang_yuan",
+      "addressee_ref": "academy_elder",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 31,
+        "quote": "Fang Yuan took back his arm"
+      },
+      "tone": "polite_measured",
+      "evidence": {
+        "block_index": 31,
+        "quote": "“Clan elder, thank you for your treatment.”"
+      }
+    },
+    {
+      "line_id": "37.0",
+      "block_index": 37,
+      "q_index": 0,
+      "text": "Fang Yuan, you performed well, continue working hard.",
+      "kind": "speech",
+      "speaker_ref": "academy_elder",
+      "addressee_ref": "fang_yuan",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 37,
+        "quote": "patted Fang Yuan’s shoulder"
+      },
+      "tone": "approving",
+      "evidence": {
+        "block_index": 37,
+        "quote": "“Fang Yuan, you performed well, continue working hard.”"
+      }
+    },
+    {
+      "line_id": "37.1",
+      "block_index": 37,
+      "q_index": 1,
+      "text": "This year’s final exam, the first place goes to Fang Yuan!",
+      "kind": "speech",
+      "speaker_ref": "academy_elder",
+      "addressee_ref": "GROUP:exam_crowd",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 37,
+        "quote": "declared loudly"
+      },
+      "tone": "authoritative",
+      "evidence": {
+        "block_index": 37,
+        "quote": "“This year’s final exam, the first place goes to Fang Yuan!”"
+      }
+    },
+    {
+      "line_id": "39.0",
+      "block_index": 39,
+      "q_index": 0,
+      "text": "To think that at the end, Fang Yuan had the last laugh!",
+      "kind": "speech",
+      "speaker_ref": "crowd_debater_5",
+      "addressee_ref": "GROUP:exam_crowd",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 38,
+        "quote": "the audience"
+      },
+      "tone": "amazed",
+      "evidence": {
+        "block_index": 39,
+        "quote": "“To think that at the end, Fang Yuan had the last laugh!”"
+      }
+    },
+    {
+      "line_id": "40.0",
+      "block_index": 40,
+      "q_index": 0,
+      "text": "He’s merely a C grade, but he beat the Rank two Fang Zheng who has a Jade Skin Gu, did he cheat?",
+      "kind": "speech",
+      "speaker_ref": "crowd_debater_6",
+      "addressee_ref": "GROUP:exam_crowd",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 38,
+        "quote": "the audience"
+      },
+      "tone": "doubtful",
+      "evidence": {
+        "block_index": 40,
+        "quote": "“He’s merely a C grade, but he beat the Rank two Fang Zheng who has a Jade Skin "
+      }
+    },
+    {
+      "line_id": "41.0",
+      "block_index": 41,
+      "q_index": 0,
+      "text": "Probably not, from the academy elder’s personal treatment and probing. If he did not find any problems, Fang Yuan probably did not cheat.",
+      "kind": "speech",
+      "speaker_ref": "crowd_debater_7",
+      "addressee_ref": "crowd_debater_6",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 38,
+        "quote": "the audience"
+      },
+      "tone": "analytical",
+      "evidence": {
+        "block_index": 41,
+        "quote": "“Probably not, from the academy elder’s personal treatment and probing. If he di"
+      }
+    },
+    {
+      "line_id": "42.0",
+      "block_index": 42,
+      "q_index": 0,
+      "text": "Fang Yuan’s fists were greatly injured, that’s normal. But as a fifteen year old, having such strength that surpasses an adult by far, isn’t it suspicious?",
+      "kind": "speech",
+      "speaker_ref": "crowd_debater_8",
+      "addressee_ref": "GROUP:exam_crowd",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 38,
+        "quote": "the audience"
+      },
+      "tone": "suspicious",
+      "evidence": {
+        "block_index": 42,
+        "quote": "“Fang Yuan’s fists were greatly injured, that’s normal. But as a fifteen year ol"
+      }
+    },
+    {
+      "line_id": "43.0",
+      "block_index": 43,
+      "q_index": 0,
+      "text": "What is there to be suspicious about? There are always people who are born with strange talents. Either super strength, or super smart, actually Fang Yuan’s strength isn’t that scary, think about that guy.",
+      "kind": "speech",
+      "speaker_ref": "crowd_pointer_9",
+      "addressee_ref": "crowd_debater_8",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 43,
+        "quote": "The speaking Gu Master"
+      },
+      "tone": "explanatory",
+      "evidence": {
+        "block_index": 43,
+        "quote": "“What is there to be suspicious about? There are always people who are born with"
+      }
+    },
+    {
+      "line_id": "44.0",
+      "block_index": 44,
+      "q_index": 0,
+      "text": "Oh yes. When Chi Shan was still a kid, his strength was already greater than an adult, is Fang Yuan also such a monster?",
+      "kind": "speech",
+      "speaker_ref": "crowd_debater_5",
+      "addressee_ref": "crowd_pointer_9",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 44,
+        "quote": "People were immediately enlightened"
+      },
+      "tone": "enlightened",
+      "evidence": {
+        "block_index": 44,
+        "quote": "“Oh yes. When Chi Shan was still a kid, his strength was already greater than an"
+      }
+    },
+    {
+      "line_id": "45.0",
+      "block_index": 45,
+      "q_index": 0,
+      "text": "That has to be it. When Fang Yuan was young, he could make poems. Those poems were famous around the village back then. We thought he was an A grade, but he turned out to be C grade, but it seems heaven has other plans and compensated him with strength.",
+      "kind": "speech",
+      "speaker_ref": "crowd_debater_7",
+      "addressee_ref": "GROUP:exam_crowd",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 44,
+        "quote": "People were immediately enlightened"
+      },
+      "tone": "speculative",
+      "evidence": {
+        "block_index": 45,
+        "quote": "“That has to be it. When Fang Yuan was young, he could make poems. Those poems w"
+      }
+    },
+    {
+      "line_id": "46.0",
+      "block_index": 46,
+      "q_index": 0,
+      "text": "He is still a C grade anyway, if he was B grade he would be another Chi Shan. Hmph, nothing to be envious about, a Gu Master’s cultivation relies on their talent. If I can get a Black Boar Gu in the future, I would have even greater strength than him. That is nothing much, he can only be arrogant for a while.",
+      "kind": "speech",
+      "speaker_ref": "crowd_shrugging_10",
+      "addressee_ref": "GROUP:exam_crowd",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 46,
+        "quote": "Some people shrugged"
+      },
+      "tone": "dismissive",
+      "evidence": {
+        "block_index": 46,
+        "quote": "“He is still a C grade anyway, if he was B grade he would be another Chi Shan. H"
+      }
+    }
+  ],
+  "spatial_layout": [
+    {
+      "subject_ref": "fang_yuan",
+      "posture_or_action": "standing upright in center of martial stage",
+      "position_relation": "center_of",
+      "relative_to": "martial stage",
+      "evidence": {
+        "block_index": 2,
+        "quote": "standing in the middle of the stage"
+      }
+    },
+    {
+      "subject_ref": "gu_yue_fang_zheng",
+      "posture_or_action": "lying unconscious on stage floor",
+      "position_relation": "on_ground_near",
+      "relative_to": "fang_yuan",
+      "evidence": {
+        "block_index": 1,
+        "quote": "Fang Zheng fainted on the ground"
+      }
+    },
+    {
+      "subject_ref": "academy_elder",
+      "posture_or_action": "squats by Fang Zheng then strides to cover Fang Yuan's fist with glowing hand",
+      "position_relation": "beside",
+      "relative_to": "fang_yuan",
+      "evidence": {
+        "block_index": 19,
+        "quote": "covered Fang Yuan’s injured fist"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "beat_index": 1,
+      "block_from": 1,
+      "block_to": 9,
+      "summary": "Audience male and female Gu Masters gasp in disbelief at bare-handed Fang Yuan standing over unconscious Fang Zheng.",
+      "reveal_withheld_until_block": null,
+      "evidence": {
+        "block_index": 3,
+        "quote": "the crowds erupted"
+      }
+    },
+    {
+      "beat_index": 2,
+      "block_from": 10,
+      "block_to": 36,
+      "summary": "Academy Elder checks Fang Zheng, heals Fang Yuan's fractured arms with blue moonlight while covertly scanning his aperture.",
+      "reveal_withheld_until_block": null,
+      "evidence": {
+        "block_index": 24,
+        "quote": "While healing Fang Yuan, he diverted a part of his concentration towards Fang Yuan’s arm, and also inspected his aperture."
+      }
+    },
+    {
+      "beat_index": 3,
+      "block_from": 37,
+      "block_to": 47,
+      "summary": "Elder declares Fang Yuan first place; Fang Yuan descends stage smiling inwardly as crowd rationalizes his freakish strength via Chi Shan.",
+      "reveal_withheld_until_block": null,
+      "evidence": {
+        "block_index": 47,
+        "quote": "Fang Yuan walked down the stage"
+      }
+    }
+  ],
+  "object_states": [
+    {
+      "object_id": "elder_healing_hand",
+      "name": "Academy Elder's glowing blue-moonlight hand",
+      "holder_or_location": "academy_elder right hand",
+      "state_description": "translucent blue moonlight aura healing flesh/bones on Fang Yuan's fist",
+      "later_canon_constraints": [],
+      "evidence": {
+        "block_index": 17,
+        "quote": "emitted a wave of blue moonlight"
+      }
+    },
+    {
+      "object_id": "hidden_gu_ch86",
+      "name": "White Boar Gu, Jade Skin Gu & Spring Autumn Cicada",
+      "holder_or_location": "hidden in secret cave / concealed in aperture",
+      "state_description": "absent from elder's public scan; only Moonlight Gu and Little Light Gu detected on palm",
+      "later_canon_constraints": [
+        "Must NOT be drawn visible on stage"
+      ],
+      "evidence": {
+        "block_index": 35,
+        "quote": "left the White Boar Gu and Jade Skin Gu in the second secret cave"
+      }
+    }
+  ],
+  "figurative_spans": [
+    {
+      "span_text": "the academy elder’s entire right hand was like a piece of blue jade",
+      "device": "simile",
+      "literal_subject": "translucent blue moonlight glow around elder's hand",
+      "non_literal_vehicle": "carved inanimate jade stone statue hand",
+      "why_not_physical": "optical glow comparison; hand remains living glowing flesh",
+      "evidence": {
+        "block_index": 18,
+        "quote": "like a piece of blue jade"
+      }
+    },
+    {
+      "span_text": "primeval essence was raging like waves in the sea",
+      "device": "simile",
+      "literal_subject": "internal primeval essence inside Fang Yuan's dantian aperture",
+      "non_literal_vehicle": "literal ocean waves in arena",
+      "why_not_physical": "internal aperture metaphor",
+      "evidence": {
+        "block_index": 25,
+        "quote": "raging like waves in the sea"
+      }
+    }
+  ],
+  "must_not_show": [
+    {
+      "item": "White Boar Gu, Jade Skin Gu, or Spring Autumn Cicada visible on stage",
+      "reason": "Left in cave or hidden inside Rank 6 secrecy.",
+      "applies_to_blocks": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "evidence": {
+        "block_index": 35,
+        "quote": "left the White Boar Gu and Jade Skin Gu"
+      }
+    },
+    {
+      "item": "literal ocean waves on stage floor",
+      "reason": "Internal primeval essence simile only.",
+      "applies_to_blocks": [
+        25
+      ],
+      "evidence": {
+        "block_index": 25,
+        "quote": "raging like waves in the sea"
+      }
+    }
+  ],
+  "review_flags": []
+}

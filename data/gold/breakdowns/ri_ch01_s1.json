@@ -1,0 +1,512 @@
+{
+  "schema_version": "1.0",
+  "novel_id": "reverend-insanity",
+  "chapter": 1.0,
+  "scene_id": "ri_ch01_s1",
+  "block_from": 0,
+  "block_to": 30,
+  "narrative_layer": "past",
+  "model_id": "manual_gold_draft",
+  "time": {
+    "story_time": "evening after 6-hour cliff standoff (prior life ends here)",
+    "time_of_day": "dusk",
+    "relation_to_previous": "opening",
+    "evidence": {
+      "block_index": 14,
+      "quote": "For 6 hours this tense moment went on until the evening came"
+    }
+  },
+  "location": {
+    "name": "Qing Mao Mountain cliff top (first life death cliff)",
+    "scale": "outdoor_landmark",
+    "parent_location": "Qing Mao Mountain",
+    "lighting_weather": "blazing blood-orange sunset afterglow, mountain breeze",
+    "visual_details": [
+      "gray mountain rock stained dark red",
+      "pool of blood beneath Fang Yuan"
+    ],
+    "evidence": {
+      "block_index": 17,
+      "quote": "gray mountain rock beneath Fang Yuan’s feet had long been stained a deep red"
+    }
+  },
+  "participants": {
+    "named": [
+      {
+        "entity_id": "fang_yuan",
+        "label": "Fang Yuan",
+        "epoch": "body1_adult",
+        "role_in_scene": "cornered dying demon cultivator",
+        "entry_block": 5,
+        "referenced_only": false,
+        "appearance_cues": [
+          "deep green robes torn to shreds",
+          "disheveled hair",
+          "body covered in blood",
+          "deathly pale face"
+        ],
+        "evidence": {
+          "block_index": 5,
+          "quote": "Fang Yuan was in deep green robes that had been torn to shreds."
+        }
+      }
+    ],
+    "groups": [
+      {
+        "group_id": "righteous_factions",
+        "label": "Major factions of justice",
+        "size_min": null,
+        "size_max": null,
+        "size_text": "surrounding ring of elders and young warriors",
+        "composition": "experienced elders, young talented heroes, wounded warriors",
+        "moods": [
+          "eager",
+          "wary",
+          "fearful",
+          "roaring",
+          "sneering"
+        ],
+        "factions": [
+          "major factions of justice"
+        ],
+        "attire_cues": [
+          "varied sect martial attire (NOT Fang Yuan green)"
+        ],
+        "evidence": {
+          "block_index": 12,
+          "quote": "not just the experienced elders, but also young and talented heroes"
+        }
+      }
+    ],
+    "speaker_slots": [
+      {
+        "slot_id": "accuser_male_1",
+        "label": "Righteous Accuser 1",
+        "member_of": "righteous_factions",
+        "gender": "unknown",
+        "distinguishing_cue": "first speaker demanding Spring Autumn Cicada",
+        "evidence": {
+          "block_index": 0,
+          "quote": "Fang Yuan, quietly hand over the Spring Autumn Cicada"
+        }
+      },
+      {
+        "slot_id": "accuser_2",
+        "label": "Righteous Accuser 2",
+        "member_of": "righteous_factions",
+        "gender": "unknown",
+        "distinguishing_cue": "denounces Fang Yuan as old bastard",
+        "evidence": {
+          "block_index": 1,
+          "quote": "Old bastard Fang, stop attempting to resist anymore"
+        }
+      },
+      {
+        "slot_id": "accuser_3",
+        "label": "Righteous Accuser 3",
+        "member_of": "righteous_factions",
+        "gender": "unknown",
+        "distinguishing_cue": "accuses him of killing thousands for Spring Autumn Cicada",
+        "evidence": {
+          "block_index": 2,
+          "quote": "you’ve gone and killed thousands of people"
+        }
+      },
+      {
+        "slot_id": "accuser_female_4",
+        "label": "Furious Female Accuser 4",
+        "member_of": "righteous_factions",
+        "gender": "female",
+        "distinguishing_cue": "woman whose family was wiped out and purity violated 300 years ago",
+        "evidence": {
+          "block_index": 3,
+          "quote": "took away my body’s purity, killed my entire family"
+        }
+      },
+      {
+        "slot_id": "crowd_speaker_5",
+        "label": "Alarmed Warrior 1",
+        "member_of": "righteous_factions",
+        "gender": "unknown",
+        "distinguishing_cue": "reacts to Fang Yuan laughing",
+        "evidence": {
+          "block_index": 26,
+          "quote": "Wicked demon, what are you laughing about?"
+        }
+      },
+      {
+        "slot_id": "crowd_speaker_6",
+        "label": "Cautious Warrior 2",
+        "member_of": "righteous_factions",
+        "gender": "unknown",
+        "distinguishing_cue": "warns everyone of final attack",
+        "evidence": {
+          "block_index": 27,
+          "quote": "Be careful everyone, the demon is going to attack"
+        }
+      },
+      {
+        "slot_id": "crowd_speaker_7",
+        "label": "Warlord 3",
+        "member_of": "righteous_factions",
+        "gender": "unknown",
+        "distinguishing_cue": "demands Cicada before surging forward",
+        "evidence": {
+          "block_index": 28,
+          "quote": "Hurry up and surrender the Spring Autumn Cicada!!"
+        }
+      }
+    ]
+  },
+  "utterances": [
+    {
+      "line_id": "0.0",
+      "block_index": 0,
+      "q_index": 0,
+      "text": "Fang Yuan, quietly hand over the Spring Autumn Cicada and I’ll give you a quick death!",
+      "kind": "speech",
+      "speaker_ref": "accuser_male_1",
+      "addressee_ref": "fang_yuan",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 0,
+        "quote": "quietly hand over the Spring Autumn Cicada"
+      },
+      "tone": "threatening",
+      "evidence": {
+        "block_index": 0,
+        "quote": "“Fang Yuan, quietly hand over the Spring Autumn Cicada and I’ll give you a quick"
+      }
+    },
+    {
+      "line_id": "1.0",
+      "block_index": 1,
+      "q_index": 0,
+      "text": "Old bastard Fang, stop attempting to resist anymore, today all of the major factions of justice have combined together just to destroy your devil lair. This place is already covered in inescapable nets, this time you will definitely be decapitated!",
+      "kind": "speech",
+      "speaker_ref": "accuser_2",
+      "addressee_ref": "fang_yuan",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 1,
+        "quote": "Old bastard Fang"
+      },
+      "tone": "hostile",
+      "evidence": {
+        "block_index": 1,
+        "quote": "“Old bastard Fang, stop attempting to resist anymore, today all of the major fac"
+      }
+    },
+    {
+      "line_id": "2.0",
+      "block_index": 2,
+      "q_index": 0,
+      "text": "Fang Yuan you damn demon, just because you wanted to cultivate the Spring Autumn Cicada, you’ve gone and killed thousands of people. You’ve committed too many unforgivable, heinous sins!",
+      "kind": "speech",
+      "speaker_ref": "accuser_3",
+      "addressee_ref": "fang_yuan",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 2,
+        "quote": "unforgivable, heinous sins"
+      },
+      "tone": "condemning",
+      "evidence": {
+        "block_index": 2,
+        "quote": "“Fang Yuan you damn demon, just because you wanted to cultivate the Spring Autum"
+      }
+    },
+    {
+      "line_id": "3.0",
+      "block_index": 3,
+      "q_index": 0,
+      "text": "Demon, 300 years ago you insulted me, took away my body’s purity, killed my entire family and executed my nine generations. From that moment onwards, I hated you with a burning passion! Today, I want you to die!",
+      "kind": "speech",
+      "speaker_ref": "accuser_female_4",
+      "addressee_ref": "fang_yuan",
+      "gender": "female",
+      "gender_evidence": {
+        "block_index": 3,
+        "quote": "took away my body’s purity"
+      },
+      "tone": "furious",
+      "evidence": {
+        "block_index": 3,
+        "quote": "“Demon, 300 years ago you insulted me, took away my body’s purity, killed my ent"
+      }
+    },
+    {
+      "line_id": "18.0",
+      "block_index": 18,
+      "q_index": 0,
+      "text": "The sun sets above the blue mountain, the autumn moon with the wind of spring. The morning is fine like hair and night is like snow, whether you succeed or fail when you look back there’s nothing left.",
+      "kind": "speech",
+      "speaker_ref": "fang_yuan",
+      "addressee_ref": "GROUP:righteous_factions",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 17,
+        "quote": "his face had become deathly pale"
+      },
+      "tone": "exultant_laughing",
+      "evidence": {
+        "block_index": 18,
+        "quote": "“The sun sets above the blue mountain, the autumn moon with the wind of spring. "
+      }
+    },
+    {
+      "line_id": "22.0",
+      "block_index": 22,
+      "q_index": 0,
+      "text": "I failed in the end.",
+      "kind": "thought",
+      "speaker_ref": "fang_yuan",
+      "addressee_ref": "SELF",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 22,
+        "quote": "Fang Yuan sighed in his heart"
+      },
+      "tone": "calm_no_regret",
+      "evidence": {
+        "block_index": 22,
+        "quote": "“I failed in the end.”"
+      }
+    },
+    {
+      "line_id": "25.0",
+      "block_index": 25,
+      "q_index": 0,
+      "text": "If the Spring Autumn Cicada that I have just cultivated is effective, I shall still be a demon in my next life!",
+      "kind": "thought",
+      "speaker_ref": "fang_yuan",
+      "addressee_ref": "SELF",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 25,
+        "quote": "With this thought, Fang Yuan"
+      },
+      "tone": "determined_defiant",
+      "evidence": {
+        "block_index": 25,
+        "quote": "“If the Spring Autumn Cicada that I have just cultivated is effective, I shall s"
+      }
+    },
+    {
+      "line_id": "26.0",
+      "block_index": 26,
+      "q_index": 0,
+      "text": "Wicked demon, what are you laughing about?",
+      "kind": "speech",
+      "speaker_ref": "crowd_speaker_5",
+      "addressee_ref": "fang_yuan",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 26,
+        "quote": "what are you laughing about"
+      },
+      "tone": "alarmed",
+      "evidence": {
+        "block_index": 26,
+        "quote": "“Wicked demon, what are you laughing about?”"
+      }
+    },
+    {
+      "line_id": "27.0",
+      "block_index": 27,
+      "q_index": 0,
+      "text": "Be careful everyone, the demon is going to attack before his final moments!",
+      "kind": "speech",
+      "speaker_ref": "crowd_speaker_6",
+      "addressee_ref": "GROUP:righteous_factions",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 27,
+        "quote": "Be careful everyone"
+      },
+      "tone": "fearful",
+      "evidence": {
+        "block_index": 27,
+        "quote": "“Be careful everyone, the demon is going to attack before his final moments!”"
+      }
+    },
+    {
+      "line_id": "28.0",
+      "block_index": 28,
+      "q_index": 0,
+      "text": "Hurry up and surrender the Spring Autumn Cicada!!",
+      "kind": "speech",
+      "speaker_ref": "crowd_speaker_7",
+      "addressee_ref": "fang_yuan",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 28,
+        "quote": "Hurry up and surrender"
+      },
+      "tone": "desperate",
+      "evidence": {
+        "block_index": 28,
+        "quote": "“Hurry up and surrender the Spring Autumn Cicada!!”"
+      }
+    }
+  ],
+  "spatial_layout": [
+    {
+      "subject_ref": "fang_yuan",
+      "posture_or_action": "standing surrounded in a pool of blood",
+      "position_relation": "centered_inside",
+      "relative_to": "righteous_factions",
+      "evidence": {
+        "block_index": 8,
+        "quote": "Enemies surrounded him all around"
+      }
+    },
+    {
+      "subject_ref": "righteous_factions",
+      "posture_or_action": "stepped backwards in alarm, then surged forward",
+      "position_relation": "surrounding_perimeter",
+      "relative_to": "fang_yuan",
+      "evidence": {
+        "block_index": 16,
+        "quote": "all took a big step backwards"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "beat_index": 1,
+      "block_from": 0,
+      "block_to": 14,
+      "summary": "Four righteous accusers corner bloody deep-green-robed Fang Yuan for 6 hours until sunset.",
+      "reveal_withheld_until_block": null,
+      "evidence": {
+        "block_index": 14,
+        "quote": "For 6 hours this tense moment went on"
+      }
+    },
+    {
+      "beat_index": 2,
+      "block_from": 15,
+      "block_to": 18,
+      "summary": "Fang Yuan turns slowly, startling warriors backward, then laughs loudly chanting a poem at sunset.",
+      "reveal_withheld_until_block": null,
+      "evidence": {
+        "block_index": 18,
+        "quote": "Looking at the setting sun, Fang Yuan lightly laughed."
+      }
+    },
+    {
+      "beat_index": 3,
+      "block_from": 19,
+      "block_to": 30,
+      "summary": "Fang Yuan vows unrepentant demonic will and self-detonates in a blinding burst with Spring Autumn Cicada.",
+      "reveal_withheld_until_block": null,
+      "evidence": {
+        "block_index": 29,
+        "quote": "engulfed in a blinding surge of energy"
+      }
+    }
+  ],
+  "object_states": [
+    {
+      "object_id": "deep_green_robes",
+      "name": "Fang Yuan's deep green robes",
+      "holder_or_location": "fang_yuan",
+      "state_description": "torn to shreds and soaked with fresh blood",
+      "later_canon_constraints": [
+        "Adult Body 1 ONLY — never wear in reborn Body 2 scene 3"
+      ],
+      "evidence": {
+        "block_index": 5,
+        "quote": "deep green robes that had been torn to shreds"
+      }
+    },
+    {
+      "object_id": "spring_autumn_cicada_ch1",
+      "name": "Spring Autumn Cicada",
+      "holder_or_location": "hidden/internal with fang_yuan",
+      "state_description": "just refined, triggers self-detonation light surge",
+      "later_canon_constraints": [
+        "Symbolic/dialogue mention only — do not draw giant visible bug sitting on shoulder outside energy flash"
+      ],
+      "evidence": {
+        "block_index": 25,
+        "quote": "If the Spring Autumn Cicada that I have just cultivated is effective"
+      }
+    }
+  ],
+  "figurative_spans": [
+    {
+      "span_text": "waved lightly in the mountain breeze like a war flag",
+      "device": "simile",
+      "literal_subject": "Fang Yuan's torn bloody robes fluttering",
+      "non_literal_vehicle": "war flag",
+      "why_not_physical": "simile for torn cloth flapping; no banner or flagpole exists",
+      "evidence": {
+        "block_index": 6,
+        "quote": "waved lightly in the mountain breeze like a war flag"
+      }
+    },
+    {
+      "span_text": "eyes like deep pools of water in a well",
+      "device": "simile",
+      "literal_subject": "Fang Yuan's dark calm eyes",
+      "non_literal_vehicle": "water well",
+      "why_not_physical": "simile for unfathomable gaze",
+      "evidence": {
+        "block_index": 11,
+        "quote": "eyes like deep pools of water in a well"
+      }
+    },
+    {
+      "span_text": "In that moment, it was as if the place was on fire",
+      "device": "simile",
+      "literal_subject": "red sunset sunlight illuminating mountain rock",
+      "non_literal_vehicle": "wildfire flames",
+      "why_not_physical": "sunset glare simile",
+      "evidence": {
+        "block_index": 14,
+        "quote": "it was as if the place was on fire"
+      }
+    },
+    {
+      "span_text": "silent as a sculpture",
+      "device": "simile",
+      "literal_subject": "Fang Yuan standing motionless",
+      "non_literal_vehicle": "stone sculpture",
+      "why_not_physical": "simile for stillness",
+      "evidence": {
+        "block_index": 15,
+        "quote": "silent as a sculpture"
+      }
+    }
+  ],
+  "must_not_show": [
+    {
+      "item": "literal war flag or banner pole",
+      "reason": "Figurative simile for torn robes waving in wind.",
+      "applies_to_blocks": [
+        6
+      ],
+      "evidence": {
+        "block_index": 6,
+        "quote": "like a war flag"
+      }
+    },
+    {
+      "item": "floating physical cicada insect",
+      "reason": "Spring Autumn Cicada is internal/hidden; dialogue topic only.",
+      "applies_to_blocks": [
+        0,
+        2,
+        25,
+        28
+      ],
+      "evidence": {
+        "block_index": 29,
+        "quote": "engulfed in a blinding surge of energy"
+      }
+    }
+  ],
+  "review_flags": []
+}

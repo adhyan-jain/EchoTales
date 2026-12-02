@@ -1,0 +1,673 @@
+{
+  "schema_version": "1.0",
+  "novel_id": "reverend-insanity",
+  "chapter": 1.0,
+  "scene_id": "ri_ch01_s2",
+  "block_from": 31,
+  "block_to": 78,
+  "narrative_layer": "present",
+  "model_id": "manual_gold_draft",
+  "time": {
+    "story_time": "late night in spring rain before the annual awakening ceremony (500 years earlier, not yet revealed)",
+    "time_of_day": "night",
+    "relation_to_previous": "time_skip",
+    "evidence": {
+      "block_index": 32,
+      "quote": "It was already late in the night, a slight breeze blowing with the light rain."
+    }
+  },
+  "location": {
+    "name": "Gu Yue Village ancestral temple and third-floor garret",
+    "scale": "building",
+    "parent_location": "Gu Yue Village, Qing Mao Mountain",
+    "lighting_weather": "spring night rain outside; bright indoor ceremonial lights inside",
+    "visual_details": [
+      "tall black shrine case with 3 tiers of memorial tablets",
+      "copper incense burners with rising smoke",
+      "brownish yellow floor",
+      "temple corridor",
+      "third-floor garret window overlooking lit village"
+    ],
+    "evidence": {
+      "block_index": 38,
+      "quote": "tall black case; there were three layers on the case, all housing memorial tablets of ancestors"
+    }
+  },
+  "participants": {
+    "named": [
+      {
+        "entity_id": "gu_yue_bo",
+        "label": "Gu Yue clan head",
+        "epoch": "middle_aged",
+        "role_in_scene": "leads ancestral prayer and instructs elders",
+        "entry_block": 37,
+        "referenced_only": false,
+        "appearance_cues": [
+          "middle-aged appearance",
+          "graying sideburns",
+          "ceremonial white robes"
+        ],
+        "evidence": {
+          "block_index": 37,
+          "quote": "head of the Gu Yue clan had a middle-aged appearance, his sideburns were graying and he was clothed in ceremonial white robes"
+        }
+      },
+      {
+        "entity_id": "bai_ning_bing",
+        "label": "Bai Ning Bing",
+        "epoch": "teen_15yo",
+        "role_in_scene": "rival Bai clan prodigy feared by elders",
+        "entry_block": 49,
+        "referenced_only": true,
+        "appearance_cues": [],
+        "evidence": {
+          "block_index": 49,
+          "quote": "Bai Ning Bing from the Bai clan, his natural talent is quite terrifying"
+        }
+      },
+      {
+        "entity_id": "fang_yuan",
+        "label": "Gu Yue Fang Yuan",
+        "epoch": "body2_15yo",
+        "role_in_scene": "young poetic genius discussed by elders",
+        "entry_block": 55,
+        "referenced_only": true,
+        "appearance_cues": [],
+        "evidence": {
+          "block_index": 58,
+          "quote": "discussing about the youth known as Gu Yue Fang Yuan"
+        }
+      },
+      {
+        "entity_id": "fang_zhi",
+        "label": "Fang Zhi",
+        "epoch": "deceased_lineage",
+        "role_in_scene": "referenced lineage ancestor",
+        "entry_block": 55,
+        "referenced_only": true,
+        "appearance_cues": [],
+        "evidence": {
+          "block_index": 55,
+          "quote": "Fang Zhi’s side has appeared a young genius"
+        }
+      }
+    ],
+    "groups": [
+      {
+        "group_id": "clan_elders",
+        "label": "Gu Yue clan elders and important members",
+        "size_min": 11,
+        "size_max": null,
+        "size_text": "over 10 people",
+        "composition": "elders and authoritative clan members of varied seniority",
+        "moods": [
+          "solemn",
+          "relieved",
+          "worried",
+          "cautious",
+          "competitive"
+        ],
+        "factions": [
+          "Gu Yue clan"
+        ],
+        "attire_cues": [
+          "loose white ceremonial garments"
+        ],
+        "evidence": {
+          "block_index": 39,
+          "quote": "Behind him were over 10 people kneeling in a similar fashion as him. They wore loose white ceremonial garments"
+        }
+      }
+    ],
+    "speaker_slots": [
+      {
+        "slot_id": "elder_corridor_1",
+        "label": "Corridor Elder 1",
+        "member_of": "clan_elders",
+        "gender": "unknown",
+        "distinguishing_cue": "remarks on time flying",
+        "evidence": {
+          "block_index": 45,
+          "quote": "Time flies too quickly"
+        }
+      },
+      {
+        "slot_id": "elder_corridor_2",
+        "label": "Corridor Elder 2",
+        "member_of": "clan_elders",
+        "gender": "unknown",
+        "distinguishing_cue": "recalls previous ceremony",
+        "evidence": {
+          "block_index": 46,
+          "quote": "The previous ceremony feels like it just happened yesterday"
+        }
+      },
+      {
+        "slot_id": "elder_corridor_3",
+        "label": "Corridor Elder 3",
+        "member_of": "clan_elders",
+        "gender": "unknown",
+        "distinguishing_cue": "wonders about new talent",
+        "evidence": {
+          "block_index": 47,
+          "quote": "Tomorrow is the opening of the annual grand ceremony"
+        }
+      },
+      {
+        "slot_id": "elder_corridor_4",
+        "label": "Corridor Elder 4",
+        "member_of": "clan_elders",
+        "gender": "unknown",
+        "distinguishing_cue": "laments three-year genius drought",
+        "evidence": {
+          "block_index": 48,
+          "quote": "Gu Yue clan hasn’t seen a genius emerge for three years"
+        }
+      },
+      {
+        "slot_id": "elder_corridor_5",
+        "label": "Corridor Elder 5",
+        "member_of": "clan_elders",
+        "gender": "unknown",
+        "distinguishing_cue": "raises Bai Ning Bing threat",
+        "evidence": {
+          "block_index": 49,
+          "quote": "Especially that Bai Ning Bing from the Bai clan"
+        }
+      },
+      {
+        "slot_id": "elder_corridor_6",
+        "label": "Corridor Elder 6",
+        "member_of": "clan_elders",
+        "gender": "unknown",
+        "distinguishing_cue": "mentions Fang Zhi side genius",
+        "evidence": {
+          "block_index": 55,
+          "quote": "Fang Zhi’s side has appeared a young genius"
+        }
+      }
+    ]
+  },
+  "utterances": [
+    {
+      "line_id": "37.0",
+      "block_index": 37,
+      "q_index": 0,
+      "text": "Ancestors, please bless us! We pray that this ceremony will bring many young men of outstanding talent and intelligence, bringing their families new blood and hopes!",
+      "kind": "speech",
+      "speaker_ref": "gu_yue_bo",
+      "addressee_ref": "UNKNOWN",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 37,
+        "quote": "His body was straight"
+      },
+      "tone": "solemn_prayer",
+      "evidence": {
+        "block_index": 37,
+        "quote": "“Ancestors, please bless us! We pray that this ceremony will bring many young me"
+      }
+    },
+    {
+      "line_id": "45.0",
+      "block_index": 45,
+      "q_index": 0,
+      "text": "Time flies too quickly, in the blink of an eye, a year has gone by.",
+      "kind": "speech",
+      "speaker_ref": "elder_corridor_1",
+      "addressee_ref": "GROUP:clan_elders",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 44,
+        "quote": "sighs of reliefs were heard from the crowd of elders"
+      },
+      "tone": "nostalgic",
+      "evidence": {
+        "block_index": 45,
+        "quote": "“Time flies too quickly, in the blink of an eye, a year has gone by.”"
+      }
+    },
+    {
+      "line_id": "46.0",
+      "block_index": 46,
+      "q_index": 0,
+      "text": "The previous ceremony feels like it just happened yesterday, I can still recall it vividly.",
+      "kind": "speech",
+      "speaker_ref": "elder_corridor_2",
+      "addressee_ref": "GROUP:clan_elders",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 44,
+        "quote": "crowd of elders"
+      },
+      "tone": "reminiscent",
+      "evidence": {
+        "block_index": 46,
+        "quote": "“The previous ceremony feels like it just happened yesterday, I can still recall"
+      }
+    },
+    {
+      "line_id": "47.0",
+      "block_index": 47,
+      "q_index": 0,
+      "text": "Tomorrow is the opening of the annual grand ceremony, I wonder what new clan blood will show up this year?",
+      "kind": "speech",
+      "speaker_ref": "elder_corridor_3",
+      "addressee_ref": "GROUP:clan_elders",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 44,
+        "quote": "crowd of elders"
+      },
+      "tone": "hopeful",
+      "evidence": {
+        "block_index": 47,
+        "quote": "“Tomorrow is the opening of the annual grand ceremony, I wonder what new clan bl"
+      }
+    },
+    {
+      "line_id": "48.0",
+      "block_index": 48,
+      "q_index": 0,
+      "text": "Ah, I hope that some highly talented youths will appear. The Gu Yue clan hasn’t seen a genius emerge for three years now.",
+      "kind": "speech",
+      "speaker_ref": "elder_corridor_4",
+      "addressee_ref": "GROUP:clan_elders",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 44,
+        "quote": "crowd of elders"
+      },
+      "tone": "worried",
+      "evidence": {
+        "block_index": 48,
+        "quote": "“Ah, I hope that some highly talented youths will appear. The Gu Yue clan hasn’t"
+      }
+    },
+    {
+      "line_id": "49.0",
+      "block_index": 49,
+      "q_index": 0,
+      "text": "Agreed. The Bai Village, Xiong Village these few years all had some talented geniuses appear. Especially that Bai Ning Bing from the Bai clan, his natural talent is quite terrifying.",
+      "kind": "speech",
+      "speaker_ref": "elder_corridor_5",
+      "addressee_ref": "GROUP:clan_elders",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 44,
+        "quote": "crowd of elders"
+      },
+      "tone": "concerned",
+      "evidence": {
+        "block_index": 49,
+        "quote": "“Agreed. The Bai Village, Xiong Village these few years all had some talented ge"
+      }
+    },
+    {
+      "line_id": "54.0",
+      "block_index": 54,
+      "q_index": 0,
+      "text": "But for this year’s youths that will be participating in the ceremony, not all hope is lost.",
+      "kind": "speech",
+      "speaker_ref": "elder_corridor_1",
+      "addressee_ref": "GROUP:clan_elders",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 44,
+        "quote": "crowd of elders"
+      },
+      "tone": "encouraging",
+      "evidence": {
+        "block_index": 54,
+        "quote": "“But for this year’s youths that will be participating in the ceremony, not all "
+      }
+    },
+    {
+      "line_id": "55.0",
+      "block_index": 55,
+      "q_index": 0,
+      "text": "You’re right, Fang Zhi’s side has appeared a young genius. Able to start talking after three months, able to walk after four. At five years of age he was able to recite poetry, seems exceptionally intelligent, especially talented. What a pity that his parents died early, now he is being raised by his uncle and aunt.",
+      "kind": "speech",
+      "speaker_ref": "elder_corridor_6",
+      "addressee_ref": "GROUP:clan_elders",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 44,
+        "quote": "crowd of elders"
+      },
+      "tone": "admiring",
+      "evidence": {
+        "block_index": 55,
+        "quote": "“You’re right, Fang Zhi’s side has appeared a young genius. Able to start talkin"
+      }
+    },
+    {
+      "line_id": "56.0",
+      "block_index": 56,
+      "q_index": 0,
+      "text": "Yes, this one has wisdom at a young age, also harboring big ambitions. In the recent years I have heard his creations ‘Jiang Jing Jiu’, ‘Yong Mei’ and ‘Jiang Cheng Zi’, what a genius!",
+      "kind": "speech",
+      "speaker_ref": "elder_corridor_2",
+      "addressee_ref": "GROUP:clan_elders",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 44,
+        "quote": "crowd of elders"
+      },
+      "tone": "impressed",
+      "evidence": {
+        "block_index": 56,
+        "quote": "“Yes, this one has wisdom at a young age, also harboring big ambitions. In the r"
+      }
+    },
+    {
+      "line_id": "61.0",
+      "block_index": 61,
+      "q_index": 0,
+      "text": "If this child shows A grade potential, with great care he could even compete against Bai Ning Bing. Even if it is B grade, in future he could also become a banner of the Gu Yue Clan. But with this sort of early intelligence, the percentage of B grade is not that big, but highly possible to be an A grade.",
+      "kind": "thought",
+      "speaker_ref": "gu_yue_bo",
+      "addressee_ref": "SELF",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 61,
+        "quote": "clan head curled up his lips"
+      },
+      "tone": "calculating",
+      "evidence": {
+        "block_index": 61,
+        "quote": "“If this child shows A grade potential, with great care he could even compete ag"
+      }
+    },
+    {
+      "line_id": "62.0",
+      "block_index": 62,
+      "q_index": 0,
+      "text": "Everyone, the hour is late, for tomorrow’s opening ceremony you should all rest well tonight and take care of your energy levels.",
+      "kind": "speech",
+      "speaker_ref": "gu_yue_bo",
+      "addressee_ref": "GROUP:clan_elders",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 62,
+        "quote": "he faced the clan elders and said"
+      },
+      "tone": "measured",
+      "evidence": {
+        "block_index": 62,
+        "quote": "“Everyone, the hour is late, for tomorrow’s opening ceremony you should all rest"
+      }
+    },
+    {
+      "line_id": "68.0",
+      "block_index": 68,
+      "q_index": 0,
+      "text": "However, I’m going to go ahead and say what needs to be said first. When you compete, do it fair and square; no tricks and conspiracies are allowed, or damage to the clan’s unity. Please keep this in mind, all of you!",
+      "kind": "speech",
+      "speaker_ref": "gu_yue_bo",
+      "addressee_ref": "GROUP:clan_elders",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 68,
+        "quote": "The clan head strictly instructed"
+      },
+      "tone": "strict",
+      "evidence": {
+        "block_index": 68,
+        "quote": "“However, I’m going to go ahead and say what needs to be said first. When you co"
+      }
+    },
+    {
+      "line_id": "69.0",
+      "block_index": 69,
+      "q_index": 0,
+      "text": "We wouldn’t dare, we wouldn’t dare.",
+      "kind": "speech",
+      "speaker_ref": "elder_corridor_1",
+      "addressee_ref": "gu_yue_bo",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 63,
+        "quote": "the elders looked startled"
+      },
+      "tone": "deferential",
+      "evidence": {
+        "block_index": 69,
+        "quote": "“We wouldn’t dare, we wouldn’t dare.”"
+      }
+    },
+    {
+      "line_id": "70.0",
+      "block_index": 70,
+      "q_index": 0,
+      "text": "We’ll keep it in mind.",
+      "kind": "speech",
+      "speaker_ref": "elder_corridor_3",
+      "addressee_ref": "gu_yue_bo",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 63,
+        "quote": "the elders looked startled"
+      },
+      "tone": "respectful",
+      "evidence": {
+        "block_index": 70,
+        "quote": "“We’ll keep it in mind.”"
+      }
+    },
+    {
+      "line_id": "71.0",
+      "block_index": 71,
+      "q_index": 0,
+      "text": "Then this is good night, please take care.",
+      "kind": "speech",
+      "speaker_ref": "elder_corridor_6",
+      "addressee_ref": "gu_yue_bo",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 63,
+        "quote": "the elders looked startled"
+      },
+      "tone": "polite",
+      "evidence": {
+        "block_index": 71,
+        "quote": "“Then this is good night, please take care.”"
+      }
+    },
+    {
+      "line_id": "78.0",
+      "block_index": 78,
+      "q_index": 0,
+      "text": "This is the hopes for the clan’s future.",
+      "kind": "speech",
+      "speaker_ref": "gu_yue_bo",
+      "addressee_ref": "SELF",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 78,
+        "quote": "the clan head sighed"
+      },
+      "tone": "hopeful",
+      "evidence": {
+        "block_index": 78,
+        "quote": "“This is the hopes for the clan’s future.”"
+      }
+    }
+  ],
+  "spatial_layout": [
+    {
+      "subject_ref": "gu_yue_bo",
+      "posture_or_action": "kneeling and kowtowing upright before memorial shrine",
+      "position_relation": "in_front_of",
+      "relative_to": "tall black memorial cabinet",
+      "evidence": {
+        "block_index": 38,
+        "quote": "He was facing a tall black case"
+      }
+    },
+    {
+      "subject_ref": "clan_elders",
+      "posture_or_action": "kneeling and kowtowing in rows",
+      "position_relation": "behind",
+      "relative_to": "gu_yue_bo",
+      "evidence": {
+        "block_index": 39,
+        "quote": "Behind him were over 10 people kneeling"
+      }
+    },
+    {
+      "subject_ref": "gu_yue_bo",
+      "posture_or_action": "standing overlooking village lights through open window",
+      "position_relation": "at_window_above",
+      "relative_to": "Gu Yue Village",
+      "evidence": {
+        "block_index": 75,
+        "quote": "third floor of the garret; the clan head looked out of the window"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "beat_index": 1,
+      "block_from": 31,
+      "block_to": 42,
+      "summary": "Night rain falls over illuminated Gu Yue Village; middle-aged clan head and >10 white-robed elders pray and kowtow to ancestor tablets.",
+      "reveal_withheld_until_block": null,
+      "evidence": {
+        "block_index": 40,
+        "quote": "Gu Yue clan head bent his waist with his two hands pressing against the floor and kowtowed"
+      }
+    },
+    {
+      "beat_index": 2,
+      "block_from": 43,
+      "block_to": 72,
+      "summary": "In the corridor elders worry over Bai Ning Bing and praise Fang Zhi's gifted boy Fang Yuan until the clan head warns them to compete fairly.",
+      "reveal_withheld_until_block": null,
+      "evidence": {
+        "block_index": 68,
+        "quote": "When you compete, do it fair and square"
+      }
+    },
+    {
+      "beat_index": 3,
+      "block_from": 73,
+      "block_to": 78,
+      "summary": "Left alone, the clan head walks to the third-floor garret window looking over the sleepless lit village.",
+      "reveal_withheld_until_block": null,
+      "evidence": {
+        "block_index": 75,
+        "quote": "looked out of the window. He could see half of the entire Gu Yue Village."
+      }
+    }
+  ],
+  "object_states": [
+    {
+      "object_id": "ancestral_shrine_case",
+      "name": "tall black three-tiered shrine case with copper incense",
+      "holder_or_location": "ancestral temple hall",
+      "state_description": "houses ancestor memorial tablets flanked by rising incense smoke",
+      "later_canon_constraints": [],
+      "evidence": {
+        "block_index": 38,
+        "quote": "On both sides of the tablets was copper incense, the smoke rising."
+      }
+    }
+  ],
+  "figurative_spans": [
+    {
+      "span_text": "shone like a bright band",
+      "device": "simile",
+      "literal_subject": "rows of village building lanterns at night",
+      "non_literal_vehicle": "bright silk ribbon",
+      "why_not_physical": "visual light metaphor",
+      "evidence": {
+        "block_index": 33,
+        "quote": "dozens of tiny lights shone like a bright band"
+      }
+    },
+    {
+      "span_text": "reddened ears and bleeding heads",
+      "device": "hyperbole",
+      "literal_subject": "fierce elder competition for talented youths",
+      "non_literal_vehicle": "physically bleeding heads",
+      "why_not_physical": "idiomatic exaggeration for intense rivalry",
+      "evidence": {
+        "block_index": 65,
+        "quote": "fight among themselves to the point of reddened ears and bleeding heads"
+      }
+    }
+  ],
+  "must_not_show": [
+    {
+      "item": "500 years ago time spoiler caption",
+      "reason": "Rebirth time relation is withheld until Scene 3 block 80.",
+      "applies_to_blocks": [
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78
+      ],
+      "evidence": {
+        "block_index": 77,
+        "quote": "A kind of excited yet tense atmosphere"
+      }
+    },
+    {
+      "item": "bleeding elders",
+      "reason": "Hyperbole for rivalry only.",
+      "applies_to_blocks": [
+        65
+      ],
+      "evidence": {
+        "block_index": 65,
+        "quote": "reddened ears and bleeding heads"
+      }
+    }
+  ],
+  "review_flags": []
+}
