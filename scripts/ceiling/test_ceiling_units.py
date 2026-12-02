@@ -207,3 +207,33 @@ def test_blind_calibration_sheet_shuffles_without_leaks(tmp_path: Path) -> None:
     assert len(data["rows"]["fy_body2"]) == 4
     # Exact bijection back to source files
     assert len(set(data["rows"]["fy_body1"].values())) == 6
+
+
+def test_v3_world_director_no_murim_and_reinhard_match(tmp_path: Path) -> None:
+    from scripts.ceiling.world_director import WORLD_CHARACTER_SPECS, build_v3_sentinels
+    from scripts.ceiling.zimage_runner import _blend_anchor_face, _reinhard_match
+
+    sentinels = build_v3_sentinels()
+    assert len(sentinels) == 14
+    for s in sentinels:
+        low = s.prompt.lower()
+        assert "swordswoman" not in low
+        assert "swordsman" not in low
+        assert "reaction panel" not in low
+        assert "shockwave lines" not in low
+    s08 = next(s for s in sentinels if s.sentinel_id == "s08_elders_kowtow")
+    assert "parallel columns" in s08.prompt.lower() and "circle" not in s08.prompt.lower()
+    assert "speech bubble" not in s08.prompt.lower()
+    assert "plump" not in WORLD_CHARACTER_SPECS["elder_1"].build.lower()
+
+    src = np.full((64, 64, 3), 200, dtype=np.uint8)
+    src[:32, :32, :] = 150
+    ref = np.full((64, 64, 3), 80, dtype=np.uint8)
+    ref[32:, 32:, :] = 100
+    matched = _reinhard_match(src, ref)
+    assert abs(float(matched.mean()) - float(ref.mean())) < 10.0
+
+    anc = tmp_path / "anc.png"
+    Image.new("RGB", (128, 128), (90, 80, 120)).save(anc)
+    blended = _blend_anchor_face(Image.new("RGB", (128, 128), (180, 60, 50)), anc, (30, 20, 95, 100), 0.45)
+    assert blended.size == (128, 128)

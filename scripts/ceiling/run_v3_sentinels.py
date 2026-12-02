@@ -1,0 +1,256 @@
+"""Run World-Grounded v3 Ch 1 sentinels: ControlNet hall geometry lock + zero-LoRA Anchor Face Detailer + 4-column comparison."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+import yaml
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+from scripts.ceiling.auto_select import stop_ollama
+from scripts.ceiling.ccip_utils import detect_faces, embed_ccip
+from scripts.ceiling.run_sentinels import (
+    DEFAULT_SPEC,
+    DEFAULT_V66_DIR,
+    DEFAULT_V68_REPORT,
+    _vlm_check,
+)
+from scripts.ceiling.style_eval import DEFAULT_IDENTITY_GROUPS, relative_identity_eval
+from scripts.ceiling.world_director import WORLD_CHARACTER_SPECS, V3SentinelSpec, build_v3_sentinels
+from scripts.ceiling.zimage_runner import (
+    ControlNetJob,
+    DetailJob,
+    RenderJob,
+    extract_depth_map,
+    render_controlnet_batch,
+    render_face_detail_batch,
+    render_t2i_batch,
+)
+
+DEFAULT_MARGIN = 0.05
+
+
+def _load_font(size: int = 13) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
+        if Path(p).exists():
+            return ImageFont.truetype(p, size=size)
+    return ImageFont.load_default()
+
+
+def build_four_col_v3_sheet(
+    v3_report: dict[str, Any],
+    report_2a_path: Path,
+    out_path: Path,
+    *,
+    col_w: int = 290,
+    col_h: int = 360,
+) -> Path:
+    """Build 4-column side-by-side comparison sheet: `v66 | v68 | 2a text-only | v3 world+anchor`."""
+    rep_2a = json.loads(report_2a_path.read_text(encoding="utf-8")) if report_2a_path.exists() else {"sentinels": []}
+    map_2a = {s["id"]: s for s in rep_2a.get("sentinels", [])}
+    spec_yaml = yaml.safe_load(DEFAULT_SPEC.read_text(encoding="utf-8")) if DEFAULT_SPEC.exists() else {"sentinels": []}
+    sent_meta = {s["id"]: s for s in spec_yaml.get("sentinels", [])}
+    v68_rep = json.loads(DEFAULT_V68_REPORT.read_text(encoding="utf-8")) if DEFAULT_V68_REPORT.exists() else {}
+    v68_by_id = {s["id"]: s for s in v68_rep.get("sentinels", [])}
+    rows = v3_report["sentinels"]
+
+    font_hdr = _load_font(15)
+    font_sub = _load_font(11)
+    pad, row_hdr_h, cap_h = 10, 40, 22
+    cols = 4
+    w = pad + cols * (col_w + pad)
+    h = pad + max(1, len(rows)) * (row_hdr_h + cap_h + col_h + pad)
+    canvas = Image.new("RGB", (w, h), (16, 18, 22))
+    draw = ImageDraw.Draw(canvas)
+
+    for r_i, s3 in enumerate(rows):
+        sid = s3["id"]
+        y0 = pad + r_i * (row_hdr_h + cap_h + col_h + pad)
+        s2a = map_2a.get(sid, {})
+        st = s3["status"]
+        col_bg = (22, 118, 52) if st == "PASS" else ((90, 90, 96) if st == "SKIPPED" else (148, 36, 36))
+        draw.rectangle([pad, y0, w - pad, y0 + row_hdr_h - 4], fill=(32, 36, 42))
+        draw.rectangle([pad, y0, pad + 78, y0 + row_hdr_h - 4], fill=col_bg)
+        draw.text((pad + 10, y0 + 10), st, fill=(255, 255, 255), font=font_hdr)
+        rel3 = s3["rel"]
+        draw.text((pad + 90, y0 + 4), f"{sid} | top={rel3.get('argmax_group')} ({rel3.get('argmax_score', 0):.3f}) margin={rel3.get('margin', 0):+.3f}", fill=(242, 244, 248), font=font_sub)
+        draw.text((pad + 90, y0 + 20), f"vlm={s3.get('vlm', {})} | anchor={s3.get('anchor_used')}", fill=(195, 210, 228), font=font_sub)
+
+        v68_row = v68_by_id.get(sid, {})
+        meta = sent_meta.get(sid, {})
+        v66_pid = meta.get("v66_panel_id")
+        v66_cand = DEFAULT_V66_DIR / "ch1_storyboard" / "art" / f"{v66_pid}.png" if v66_pid else None
+        p_v66 = v66_cand if (v66_cand and v66_cand.exists()) else (Path(v68_row["v66_image"]) if v68_row.get("v66_image") else None)
+        p_v68 = Path(v68_row["image"]) if v68_row.get("image") else None
+        p_2a = Path(s2a["winner"]["path"]) if s2a.get("winner") else None
+        p_v3 = Path(s3["path"])
+        entries = [
+            ("v66 baseline", p_v66),
+            ("v68 baseline", p_v68),
+            ("2a text-only", p_2a),
+            (f"v3 world+anchor ({st})", p_v3),
+        ]
+        for c_i, (lbl, img_p) in enumerate(entries):
+            x0 = pad + c_i * (col_w + pad)
+            cy = y0 + row_hdr_h
+            draw.rectangle([x0, cy, x0 + col_w, cy + cap_h], fill=(44, 48, 56))
+            draw.text((x0 + 6, cy + 4), lbl, fill=(235, 240, 245), font=font_sub)
+            tile = Image.new("RGB", (col_w, col_h), (28, 30, 34))
+            if img_p and img_p.exists():
+                with Image.open(img_p) as im:
+                    fit = ImageOps.contain(im.convert("RGB"), (col_w, col_h))
+                tile.paste(fit, ((col_w - fit.width) // 2, (col_h - fit.height) // 2))
+            canvas.paste(tile, (x0, cy + cap_h))
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path)
+    return out_path
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Render & verify v3 World-Grounded + ControlNet + Anchor Face Detailer sentinels")
+    ap.add_argument("--picks-file", default="data/scratch/ceiling/cast_v2/picks.json")
+    ap.add_argument("--out", default="data/scratch/ceiling/sentinels_v3")
+    ap.add_argument("--fy-lora", default="", help="Optional protagonist LoRA path for fy_body1")
+    ap.add_argument("--only", nargs="*", default=[], help="Optional subset of sentinel IDs to render")
+    ap.add_argument("--report-2a", default="data/scratch/ceiling/sentinels_2a/ceiling_report.json")
+    args = ap.parse_args(argv)
+
+    stop_ollama()
+    out_dir = Path(args.out)
+    raw_dir = out_dir / "raw"
+    det_dir = out_dir / "detailed"
+    cn_dir = out_dir / "control"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    picks = json.loads(Path(args.picks_file).read_text(encoding="utf-8"))
+    ref_embs: dict[str, Any] = {}
+    anchor_boxes: dict[str, tuple[int, int, int, int] | None] = {}
+    for cid, rp in picks.items():
+        p = Path(rp)
+        fs = detect_faces(p)
+        crop = fs[0].crop if fs else Image.open(p).convert("RGB")
+        ref_embs[cid] = embed_ccip(crop)
+        anchor_boxes[cid] = fs[0].raw_box if fs else None
+
+    all_specs = build_v3_sentinels()
+    specs = [s for s in all_specs if not args.only or s.sentinel_id in args.only]
+    fy_lora = Path(args.fy_lora) if args.fy_lora else None
+
+    # 1. Render standard t2i sentinels (all masters + non-ControlNet shots)
+    t2i_jobs: list[RenderJob] = []
+    cn_specs: list[V3SentinelSpec] = []
+    for sp in specs:
+        # Lock s08_elders_kowtow onto s07_clan_head_prayer depth if s07 is in scope or already rendered
+        s07_raw = raw_dir / "s07_clan_head_prayer.png"
+        if sp.sentinel_id == "s08_elders_kowtow" and (any(x.sentinel_id == "s07_clan_head_prayer" for x in specs) or s07_raw.exists()):
+            cn_specs.append(sp)
+            continue
+        t2i_jobs.append(RenderJob(
+            prompt=sp.prompt,
+            out_path=raw_dir / f"{sp.sentinel_id}.png",
+            width=sp.width,
+            height=sp.height,
+            seed=sp.seed,
+            lora_path=fy_lora if (sp.use_mc_lora and fy_lora and fy_lora.exists()) else None,
+            lora_scale=0.68,
+        ))
+    if t2i_jobs:
+        render_t2i_batch(t2i_jobs)
+
+    # 2. ControlNet Depth lock for matching architectural hall cuts (s07 -> s08)
+    if cn_specs:
+        s07_depth = extract_depth_map(raw_dir / "s07_clan_head_prayer.png", cn_dir / "s07_hall_depth.png")
+        cn_jobs = [
+            ControlNetJob(
+                prompt=sp.prompt,
+                control_image_path=s07_depth,
+                out_path=raw_dir / f"{sp.sentinel_id}.png",
+                width=sp.width,
+                height=sp.height,
+                seed=sp.seed,
+                control_scale=0.38,
+            )
+            for sp in cn_specs
+        ]
+        render_controlnet_batch(cn_jobs)
+
+    # 3. Anchor-Conditioned Face Detailer (zero LoRA needed for clan_head/elders/accusers!)
+    det_jobs: list[DetailJob] = []
+    for sp in specs:
+        raw_p = raw_dir / f"{sp.sentinel_id}.png"
+        det_p = det_dir / f"{sp.sentinel_id}.png"
+        fs = detect_faces(raw_p)
+        if not fs:
+            det_p.parent.mkdir(parents=True, exist_ok=True)
+            det_p.write_bytes(raw_p.read_bytes())
+            continue
+        ak = sp.anchor_char_key
+        best_face = max(
+            fs,
+            key=lambda f: (f.raw_box[2] - f.raw_box[0]) * (f.raw_box[3] - f.raw_box[1]),
+        )
+        cspec = WORLD_CHARACTER_SPECS.get(sp.char_key or "")
+        face_pr = (
+            f"Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon close-up, "
+            f"{cspec.age} {cspec.gender}, {cspec.face_shape}, {cspec.facial_hair}, {cspec.expression_default}, "
+            f"{sp.time_grade}"
+            if cspec
+            else sp.prompt
+        )
+        det_jobs.append(DetailJob(
+            src_path=raw_p,
+            out_path=det_p,
+            face_box=best_face.raw_box,
+            prompt=face_pr,
+            seed=sp.seed + 500,
+            strength=0.45,
+            lora_path=fy_lora if (sp.use_mc_lora and fy_lora and fy_lora.exists()) else None,
+            lora_scale=0.72,
+            anchor_ref_path=Path(picks[ak]) if (ak and ak in picks) else None,
+            anchor_face_box=anchor_boxes.get(ak) if ak else None,
+            anchor_blend=0.52,
+        ))
+    if det_jobs:
+        render_face_detail_batch(det_jobs)
+
+    # 4. Evaluate identity + VLM checks + assemble 4-col sheet
+    results: list[dict[str, Any]] = []
+    for sp in specs:
+        det_p = det_dir / f"{sp.sentinel_id}.png"
+        fs = detect_faces(det_p)
+        embs = [embed_ccip(f.crop) for f in fs]
+        exp_list = [sp.char_key] if sp.char_key else []
+        rel = relative_identity_eval(embs, exp_list, ref_embs, margin=DEFAULT_MARGIN, identity_groups=DEFAULT_IDENTITY_GROUPS)
+        vlm: dict[str, Any] = {}
+        if sp.sentinel_id == "s02_accuser4_female":
+            vlm = _vlm_check(det_p, "female", [])
+        elif sp.sentinel_id == "s14_reborn_window":
+            vlm = _vlm_check(det_p, "male", ["cicada or green glowing insect"])
+        elif sp.sentinel_id == "s05_crowd_reaction_laugh":
+            vlm = _vlm_check(det_p, "", ["medieval steel plate armor or drawn katana"])
+        st = rel["status"] if exp_list else "SKIPPED"
+        if vlm and (vlm.get("wrong_gender") == "FAIL" or vlm.get("prop_error") == "FAIL"):
+            st = "FAIL"
+        results.append({
+            "id": sp.sentinel_id,
+            "path": str(det_p),
+            "status": st,
+            "anchor_used": sp.anchor_char_key,
+            "rel": rel,
+            "vlm": vlm,
+        })
+    stop_ollama()
+
+    report = {"sentinels": results}
+    (out_dir / "v3_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    sheet = build_four_col_v3_sheet(report, Path(args.report_2a), out_dir / "v3_comparison_sheet.png")
+    print(f"v3 sentinels complete -> {sheet}", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

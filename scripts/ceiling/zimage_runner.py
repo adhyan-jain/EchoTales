@@ -218,6 +218,54 @@ class DetailJob:
     target_side: int = 896
     lora_path: Path | None = None
     lora_scale: float = 0.75
+    anchor_ref_path: Path | None = None
+    anchor_face_box: tuple[int, int, int, int] | None = None
+    anchor_blend: float = 0.44
+
+
+def _reinhard_match(src_rgb: np.ndarray, ref_rgb: np.ndarray) -> np.ndarray:
+    """Match mean/std per RGB channel of `src_rgb` to `ref_rgb` lighting so pasted anchor crops blend naturally."""
+    s = src_rgb.astype(np.float32)
+    r = ref_rgb.astype(np.float32)
+    out = np.empty_like(s)
+    for c in range(3):
+        sm, ss = float(s[..., c].mean()), max(1e-3, float(s[..., c].std()))
+        rm, rs = float(r[..., c].mean()), max(1e-3, float(r[..., c].std()))
+        ratio = min(1.8, max(0.55, rs / ss))
+        out[..., c] = np.clip((s[..., c] - sm) * ratio + rm, 0.0, 255.0)
+    return out.astype(np.uint8)
+
+
+def _blend_anchor_face(crop_up: Image.Image, anchor_path: Path, anchor_box: tuple[int, int, int, int] | None, alpha_max: float) -> Image.Image:
+    """Color-match and soft-feather an AnchorPortrait face crop onto `crop_up` before Img2Img denoising."""
+    with Image.open(anchor_path) as aim_raw:
+        aim = aim_raw.convert("RGB")
+    aw, ah = aim.size
+    if anchor_box is not None:
+        ax0, ay0, ax1, ay1 = anchor_box
+        pad_x = max(8, int((ax1 - ax0) * 0.28))
+        pad_y = max(8, int((ay1 - ay0) * 0.28))
+        face_crop = aim.crop((max(0, ax0 - pad_x), max(0, ay0 - pad_y), min(aw, ax1 + pad_x), min(ah, ay1 + pad_y)))
+    else:
+        face_crop = aim.crop((int(aw * 0.22), int(ah * 0.12), int(aw * 0.78), int(ah * 0.68)))
+
+    cw, ch = crop_up.size
+    # Map anchor crop into central ~60% of `crop_up` (which spans 1.9x detected face box)
+    tx0, ty0 = int(cw * 0.20), int(ch * 0.20)
+    tx1, ty1 = int(cw * 0.80), int(ch * 0.80)
+    tw, th = max(32, tx1 - tx0), max(32, ty1 - ty0)
+    resized_anchor = np.asarray(face_crop.resize((tw, th), Image.Resampling.LANCZOS))
+    target_patch = np.asarray(crop_up.crop((tx0, ty0, tx1, ty1)))
+    matched = Image.fromarray(_reinhard_match(resized_anchor, target_patch))
+
+    mask = Image.new("L", (tw, th), 0)
+    md = ImageDraw.Draw(mask)
+    mx, my = int(tw * 0.14), int(th * 0.12)
+    md.ellipse([(mx, my), (tw - mx, th - my)], fill=int(255 * max(0.0, min(1.0, alpha_max))))
+    mask = mask.filter(ImageFilter.GaussianBlur(radius=max(6, int(min(tw, th) * 0.12))))
+    out = crop_up.copy()
+    out.paste(matched, (tx0, ty0), mask)
+    return out
 
 
 def render_face_detail_batch(jobs: list[DetailJob], *, root: Path | None = None) -> list[Path]:
@@ -268,6 +316,8 @@ def render_face_detail_batch(jobs: list[DetailJob], *, root: Path | None = None)
         up_w = max(256, (round(cw * scale) // 16) * 16)
         up_h = max(256, (round(ch * scale) // 16) * 16)
         crop_up = crop.resize((up_w, up_h), Image.Resampling.LANCZOS)
+        if job.anchor_ref_path and job.anchor_ref_path.exists():
+            crop_up = _blend_anchor_face(crop_up, job.anchor_ref_path, job.anchor_face_box, job.anchor_blend)
 
         # Ensure >= 3 effective denoising steps with FlowMatchEulerDiscreteScheduler when strength is 0.35-0.5
         gen = torch.Generator("cuda").manual_seed(int(job.seed))
@@ -520,3 +570,135 @@ def generate_fy2_face_transfer_candidates(
     gc.collect()
     torch.cuda.empty_cache()
     return records
+
+
+def extract_depth_map(image_path: Path, out_path: Path) -> Path:
+    """Compute a structural ControlNet guide (cached Depth-Anything-V2 if complete, else multi-scale Canny edges)."""
+    if out_path.exists():
+        return out_path
+    import cv2
+
+    with Image.open(image_path) as raw:
+        im = raw.convert("RGB")
+        w, h = im.size
+
+    da_snaps = list(Path.home().glob(".cache/huggingface/hub/models--depth-anything--Depth-Anything-V2-Small-hf/snapshots/*/config.json"))
+    if da_snaps:
+        import torch
+        from transformers import AutoModelForDepthEstimation
+
+        mod = AutoModelForDepthEstimation.from_pretrained(str(da_snaps[0].parent), local_files_only=True).to("cuda").eval()
+        arr_in = np.asarray(im.resize((518, 518), Image.Resampling.BICUBIC), dtype=np.float32) / 255.0
+        mean = np.array([0.485, 0.456, 0.406], dtype=np.float32)
+        std = np.array([0.229, 0.224, 0.225], dtype=np.float32)
+        pix = torch.from_numpy(((arr_in - mean) / std).transpose(2, 0, 1)).unsqueeze(0).to("cuda")
+        with torch.no_grad():
+            pred = mod(pixel_values=pix).predicted_depth
+        depth = torch.nn.functional.interpolate(pred.unsqueeze(1), size=(h, w), mode="bicubic", align_corners=False).squeeze()
+        arr = depth.detach().float().cpu().numpy()
+        mn, mx = float(arr.min()), float(arr.max())
+        norm = ((arr - mn) / max(1e-5, mx - mn) * 255.0).clip(0, 255).astype(np.uint8)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(norm, mode="L").convert("RGB").save(out_path)
+        del mod, pix, pred, depth
+        gc.collect()
+        torch.cuda.empty_cache()
+        return out_path
+
+    # Clean structural Canny edge map (architectural columns, shrine tiers, horizon, window lattice)
+    gray = cv2.cvtColor(np.asarray(im), cv2.COLOR_RGB2GRAY)
+    blur = cv2.GaussianBlur(gray, (5, 5), 1.2)
+    edges = cv2.Canny(blur, 55, 140)
+    edges = cv2.dilate(edges, np.ones((2, 2), np.uint8), iterations=1)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(edges, mode="L").convert("RGB").save(out_path)
+    return out_path
+
+
+@dataclass(slots=True)
+class ControlNetJob:
+    prompt: str
+    control_image_path: Path
+    out_path: Path
+    width: int
+    height: int
+    seed: int
+    control_scale: float = 0.45
+    lora_path: Path | None = None
+    lora_scale: float = 0.7
+
+
+def render_controlnet_batch(jobs: list[ControlNetJob], *, root: Path | None = None) -> list[Path]:
+    """Render geometry-locked panels via cached `Z-Image-Turbo-Fun-Controlnet-Union-2.1` (0 missing/unexpected keys)."""
+    import torch
+    from diffusers import ZImageControlNetInpaintPipeline, ZImageControlNetModel
+    from safetensors.torch import load_file
+
+    pending = [j for j in jobs if not j.out_path.exists()]
+    if not pending:
+        print(f"[zimage-cn] all {len(jobs)} image(s) already exist; skipping render")
+        return [j.out_path for j in jobs]
+
+    cn_cands = sorted(
+        Path.home().glob(".cache/huggingface/hub/models--alibaba-pai--Z-Image-Turbo-Fun-Controlnet-Union-2.1/snapshots/*/*.safetensors")
+    )
+    if not cn_cands:
+        raise FileNotFoundError("Missing Z-Image-Turbo-Fun-Controlnet-Union-2.1 safetensors in HuggingFace cache")
+
+    root = root or model_dir()
+    embeds = encode_prompts([j.prompt for j in pending], root=root)
+    sd = load_file(str(cn_cands[0]))
+    cn = ZImageControlNetModel(
+        control_layers_places=[0, 2, 4],
+        control_refiner_layers_places=[0, 1],
+        control_in_dim=33,
+        add_control_noise_refiner="control_noise_refiner",
+    ).to(torch.bfloat16)
+    cn.load_state_dict(sd, strict=True)
+    cn = cn.to("cuda")
+
+    transformer, vae, scheduler = _load_transformer_and_vae(root)
+    pipe = ZImageControlNetInpaintPipeline(
+        scheduler=scheduler, vae=vae, text_encoder=None, tokenizer=None, transformer=transformer, controlnet=cn
+    )
+
+    active_lora: Path | None = None
+    for i, (job, emb) in enumerate(zip(pending, embeds, strict=True), 1):
+        if job.lora_path != active_lora:
+            if hasattr(pipe, "unload_lora_weights"):
+                with contextlib.suppress(Exception):
+                    pipe.unload_lora_weights()
+            if job.lora_path and job.lora_path.exists():
+                pipe.load_lora_weights(str(job.lora_path.parent), weight_name=job.lora_path.name, adapter_name="char")
+                pipe.set_adapters(["char"], adapter_weights=[float(job.lora_scale)])
+            active_lora = job.lora_path
+
+        w = max(256, (job.width // 16) * 16)
+        h = max(256, (job.height // 16) * 16)
+        with Image.open(job.control_image_path) as c_raw:
+            c_im = c_raw.convert("RGB").resize((w, h), Image.Resampling.LANCZOS)
+        # Full-white mask + neutral base instructs Union-2.1 to generate fresh content respecting `control_image` depth/edges
+        blank_im = Image.new("RGB", (w, h), (127, 127, 127))
+        full_mask = Image.new("L", (w, h), 255)
+        gen = torch.Generator("cuda").manual_seed(int(job.seed))
+        t0 = time.time()
+        out = pipe(
+            prompt_embeds=[emb.to("cuda")],
+            height=h,
+            width=w,
+            image=blank_im,
+            mask_image=full_mask,
+            control_image=c_im,
+            controlnet_conditioning_scale=float(job.control_scale),
+            num_inference_steps=STEPS,
+            guidance_scale=GUIDANCE,
+            generator=gen,
+        ).images[0]
+        job.out_path.parent.mkdir(parents=True, exist_ok=True)
+        out.save(job.out_path)
+        print(f"[zimage-cn] {i}/{len(pending)} {job.out_path.name} ({w}x{h}, scale={job.control_scale}) in {time.time() - t0:.1f}s", flush=True)
+
+    del pipe, cn, transformer, vae
+    gc.collect()
+    torch.cuda.empty_cache()
+    return [j.out_path for j in jobs]
