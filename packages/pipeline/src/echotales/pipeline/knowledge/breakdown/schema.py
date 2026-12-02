@@ -89,6 +89,10 @@ class GroupSpec(BaseModel):
     composition: str = Field(..., description="Who composes the group (ages, roles, mix).")
     moods: list[str] = Field(default_factory=list, description="Observable group emotions/reactions.")
     factions: list[str] = Field(default_factory=list, description="Named or stated factions/affiliations if any.")
+    animacy: Literal["human", "beast_or_monster", "spirit_or_fable", "object"] = Field(
+        default="human",
+        description="Whether this collective consists of humans vs beasts/monsters/fable entities.",
+    )
     attire_cues: list[str] = Field(default_factory=list, description="Explicit group wardrobe/armor cues.")
     attire_facts: list[ProvenanceFact] = Field(default_factory=list)
     evidence: EvidenceSpan

@@ -1026,7 +1026,7 @@ def _detect_attribution_anomalies(bd: SceneBreakdown) -> list[tuple[Utterance, s
             sl = slots_by_id[u.speaker_ref]
             grp = groups_by_id.get(sl.member_of or "")
             txt_words = set(re.findall(r"[a-z]+", f"{sl.slot_id} {sl.label} {grp.label if grp else ''}".lower()))
-            if txt_words & _BEAST_SLOT_WORDS:
+            if (grp is not None and grp.animacy == "beast_or_monster") or (txt_words & _BEAST_SLOT_WORDS):
                 out.append((u, "non_human_beast_slot"))
     return out
 
@@ -1449,66 +1449,79 @@ def generate_scene_breakdown(
     samples_executed = 0
     escalated = False
     escalation_reasons: list[str] = []
+    utterance_only_escalation = False
+    _struct_trigger_prefixes = (
+        "missing_group_in_multiperson_scene",
+        "possible_missed_crowd_group",
+        "uncaptured_simile_cue",
+        "empty_participants_with_dossiers",
+        "missing_spatial_or_beats",
+        "low_verbatim_rate",
+    )
 
     for s_idx, temp in enumerate(temps[:num_samples], 1):
         samples_executed += 1
-        # Step 2A: Compact SceneStructure (zero utterances)
-        raw_struct, spt, sct = client.generate_text(
-            system=_STRUCTURED_SYSTEM,
-            messages=struct_messages,
-            think=False,
-            temperature=temp,
-            max_tokens=3200,
-            json_schema="json",
-        )
-        tot_ptok += spt
-        tot_ctok += sct
-        try:
-            bd = _parse_breakdown(raw_struct, pack, client.model)
+        if utterance_only_escalation and parsed_samples:
+            bd = parsed_samples[0].model_copy(deep=True)
             bd.utterances = []
-            _post_parse_snap_and_strip(bd, pack)
-        except Exception as exc:
-            notes.append(f"sample {s_idx} struct parse failed: {str(exc)[:120]}")
-            continue
-
-        # Repair structure errors or uncaptured similes that actually touched object_states/visual_details
-        vrep_s = validate_breakdown(bd, pack, sanitize_similes=True)
-        struct_errs = [e for e in vrep_s.errors if not e.startswith("missing utterance for quote")]
-        obj_loc_txt = " ".join([*(f"{o.name} {o.state_description}" for o in bd.object_states), *bd.location.visual_details]).lower()
-        simile_warns = [
-            w
-            for w in vrep_s.warnings
-            if "potential uncaptured simile phrase" in w
-            and any(tok in obj_loc_txt for tok in re.findall(r"[a-z]{3,}", w.partition("phrase")[-1].lower()) if tok not in {"the", "and", "like", "were", "with", "that", "was", "for", "out"})
-        ]
-        if len(struct_errs) >= 2 or not bd.spatial_layout or not bd.beats or bool(simile_warns):
-            issues = [*struct_errs, *(f"Verify if figurative and add to figurative_spans+must_not_show (remove vehicle from object_states/visual_details): {w}" for w in simile_warns[:4])]
-            err_msg = "\n".join(f"- {e}" for e in issues[:10])
-            rel_blocks = _extract_repair_blocks(pack, issues[:10])
-            repair_prompt = (
-                f"Fix EVERY validation error in this scene structure JSON (keep utterances empty `[]`) using exact substrings:\n"
-                f"{err_msg}\n\nReferenced Blocks:\n{rel_blocks}\n\nJSON:\n{bd.model_dump_json()}"
-            )
-            repaired_raw, rpt, rct = client.generate_text(
+        else:
+            # Step 2A: Compact SceneStructure (zero utterances)
+            raw_struct, spt, sct = client.generate_text(
                 system=_STRUCTURED_SYSTEM,
-                messages=[{"role": "user", "content": repair_prompt}],
+                messages=struct_messages,
                 think=False,
-                temperature=0.05,
-                max_tokens=2800,
+                temperature=temp,
+                max_tokens=3200,
                 json_schema="json",
             )
-            tot_ptok += rpt
-            tot_ctok += rct
+            tot_ptok += spt
+            tot_ctok += sct
             try:
-                bd_rep = _parse_breakdown(repaired_raw, pack, client.model)
-                bd_rep.utterances = []
-                _post_parse_snap_and_strip(bd_rep, pack)
-                vrep2 = validate_breakdown(bd_rep, pack, sanitize_similes=True)
-                struct_errs2 = [e for e in vrep2.errors if not e.startswith("missing utterance for quote")]
-                if len(struct_errs2) <= len(struct_errs):
-                    bd = bd_rep
+                bd = _parse_breakdown(raw_struct, pack, client.model)
+                bd.utterances = []
+                _post_parse_snap_and_strip(bd, pack)
             except Exception as exc:
-                notes.append(f"sample {s_idx} struct repair failed: {str(exc)[:120]}")
+                notes.append(f"sample {s_idx} struct parse failed: {str(exc)[:120]}")
+                continue
+
+            # Repair structure errors or uncaptured similes that actually touched object_states/visual_details
+            vrep_s = validate_breakdown(bd, pack, sanitize_similes=True)
+            struct_errs = [e for e in vrep_s.errors if not e.startswith("missing utterance for quote")]
+            obj_loc_txt = " ".join([*(f"{o.name} {o.state_description}" for o in bd.object_states), *bd.location.visual_details]).lower()
+            simile_warns = [
+                w
+                for w in vrep_s.warnings
+                if "potential uncaptured simile phrase" in w
+                and any(tok in obj_loc_txt for tok in re.findall(r"[a-z]{3,}", w.partition("phrase")[-1].lower()) if tok not in {"the", "and", "like", "were", "with", "that", "was", "for", "out"})
+            ]
+            if len(struct_errs) >= 2 or not bd.spatial_layout or not bd.beats or bool(simile_warns):
+                issues = [*struct_errs, *(f"Verify if figurative and add to figurative_spans+must_not_show (remove vehicle from object_states/visual_details): {w}" for w in simile_warns[:4])]
+                err_msg = "\n".join(f"- {e}" for e in issues[:10])
+                rel_blocks = _extract_repair_blocks(pack, issues[:10])
+                repair_prompt = (
+                    f"Fix EVERY validation error in this scene structure JSON (keep utterances empty `[]`) using exact substrings:\n"
+                    f"{err_msg}\n\nReferenced Blocks:\n{rel_blocks}\n\nJSON:\n{bd.model_dump_json()}"
+                )
+                repaired_raw, rpt, rct = client.generate_text(
+                    system=_STRUCTURED_SYSTEM,
+                    messages=[{"role": "user", "content": repair_prompt}],
+                    think=False,
+                    temperature=0.05,
+                    max_tokens=2800,
+                    json_schema="json",
+                )
+                tot_ptok += rpt
+                tot_ctok += rct
+                try:
+                    bd_rep = _parse_breakdown(repaired_raw, pack, client.model)
+                    bd_rep.utterances = []
+                    _post_parse_snap_and_strip(bd_rep, pack)
+                    vrep2 = validate_breakdown(bd_rep, pack, sanitize_similes=True)
+                    struct_errs2 = [e for e in vrep2.errors if not e.startswith("missing utterance for quote")]
+                    if len(struct_errs2) <= len(struct_errs):
+                        bd = bd_rep
+                except Exception as exc:
+                    notes.append(f"sample {s_idx} struct repair failed: {str(exc)[:120]}")
 
         # Step 2B: Focused quote-local chunked Dialogue Attribution (<=16 quotes/call + 6-quote fallback)
         if pack.extracted_quotes:
@@ -1576,7 +1589,15 @@ def generate_scene_breakdown(
                 break
             escalated = True
             escalation_reasons = reasons
-            notes.append(f"adaptive escalated to {num_samples} samples: {', '.join(reasons)}")
+            struct_errs_now = [
+                e for e in rep_final.errors
+                if not e.startswith("missing utterance for quote") and not e.startswith("utterances[")
+            ]
+            if not struct_errs_now and not any(r.startswith(_struct_trigger_prefixes) for r in reasons):
+                utterance_only_escalation = True
+                notes.append(f"adaptive surgical utterance-only escalation ({num_samples} samples): {', '.join(reasons)}")
+            else:
+                notes.append(f"adaptive escalated to {num_samples} samples: {', '.join(reasons)}")
 
     if not parsed_samples:
         raise RuntimeError(f"All {num_samples} breakdown samples failed to parse for {pack.scene_id}: {notes}")

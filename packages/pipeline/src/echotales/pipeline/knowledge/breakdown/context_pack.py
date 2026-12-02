@@ -40,6 +40,7 @@ class SceneContextPack:
     candidate_dossiers: list[str] = field(default_factory=list)
     reader_knowledge: list[str] = field(default_factory=list)
     author_canon_constraints: list[str] = field(default_factory=list)
+    rolling_census_summary: list[str] = field(default_factory=list)
     scene_hash: str = ""
 
     def to_dict(self) -> dict[str, Any]:
@@ -66,6 +67,7 @@ class SceneContextPack:
             candidate_dossiers=list(data.get("candidate_dossiers", [])),
             reader_knowledge=list(data.get("reader_knowledge", [])),
             author_canon_constraints=list(data.get("author_canon_constraints", [])),
+            rolling_census_summary=list(data.get("rolling_census_summary", [])),
             scene_hash=str(data.get("scene_hash", "")),
         )
 
@@ -75,6 +77,8 @@ class SceneContextPack:
         ]
         if self.previous_scene_summary:
             sections.append(f"Previous Scene Summary:\n{self.previous_scene_summary}")
+        if self.rolling_census_summary:
+            sections.append("Rolling Prior Volume Census (Maintain consistent entity_ids and traits):\n" + "\n".join(f"- {r}" for r in self.rolling_census_summary))
         if self.candidate_dossiers:
             sections.append("Candidate Dossiers (Reader Knowledge at this Chapter; verify aliases vs scene text):\n" + "\n".join(f"- {d}" for d in self.candidate_dossiers))
         if self.reader_knowledge:
@@ -111,6 +115,7 @@ def compute_scene_hash(
     previous_scene_summary: str = "",
     reader_knowledge: Sequence[str] = (),
     author_canon_constraints: Sequence[str] = (),
+    rolling_census_summary: Sequence[str] = (),
 ) -> str:
     """Compute a deterministic 16-char SHA-256 digest over scene text + prompt context inputs."""
     payload = json.dumps(
@@ -122,6 +127,7 @@ def compute_scene_hash(
             "previous_scene_summary": previous_scene_summary,
             "reader_knowledge": list(reader_knowledge),
             "author_canon_constraints": list(author_canon_constraints),
+            "rolling_census_summary": list(rolling_census_summary),
         },
         ensure_ascii=False,
         sort_keys=True,
@@ -140,6 +146,7 @@ def build_context_pack(
     previous_scene_summary: str = "",
     reader_knowledge: list[str] | None = None,
     author_canon_constraints: list[str] | None = None,
+    rolling_census_summary: list[str] | None = None,
     cache_dir: Path | None = None,
 ) -> SceneContextPack:
     """Assemble zero-leakage context from `Store` read-only for `[block_from, block_to]`, cached by scene hash."""
@@ -156,6 +163,7 @@ def build_context_pack(
         previous_scene_summary=previous_scene_summary,
         reader_knowledge=reader_knowledge or (),
         author_canon_constraints=author_canon_constraints or (),
+        rolling_census_summary=rolling_census_summary or (),
     )
     if cache_dir is not None:
         cache_path = cache_dir / f"{scene_id}_{scene_hash}.json"
@@ -211,6 +219,7 @@ def build_context_pack(
         candidate_dossiers=dossier_lines,
         reader_knowledge=list(reader_knowledge or []),
         author_canon_constraints=list(author_canon_constraints or []),
+        rolling_census_summary=list(rolling_census_summary or []),
         scene_hash=scene_hash,
     )
     if cache_dir is not None:

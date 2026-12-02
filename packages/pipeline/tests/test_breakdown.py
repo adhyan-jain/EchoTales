@@ -644,3 +644,59 @@ def test_vocative_beast_and_spelling_snap_guards() -> None:
     reasons = {r for _, r in anomalies}
     assert "opening_vocative_calls_hamidullah" in reasons
     assert "non_human_beast_slot" in reasons
+
+
+def test_rolling_census_and_surgical_utterance_escalation() -> None:
+    from echotales.pipeline.knowledge.breakdown.generator import generate_scene_breakdown
+
+    blocks = {i: f"Block {i} narration around Hero Lin." for i in range(12)}
+    for bi in range(4, 10):
+        blocks[bi] = f'“Line {bi} spoken?” asked person {bi}.'
+    pack = SceneContextPack(
+        novel_id="pd_demo", chapter=3.0, scene_id="surg_s1", block_from=0, block_to=11,
+        blocks_by_index=blocks,
+        tagged_scene_text="\n".join(f"[{k:02d}] {v}" for k, v in blocks.items()),
+        extracted_quotes=extract_scene_quotes([(bi, blocks[bi]) for bi in range(4, 10)]),
+        rolling_census_summary=["hero_lin (Hero Lin): adult, green robes"],
+    )
+    assert "Rolling Prior Volume Census" in pack.render_prompt_context()
+
+    struct_json = (
+        '{"narrative_layer":"present",'
+        '"time":{"story_time":"night","time_of_day":"night","relation_to_previous":"cont","evidence":{"block_index":0,"quote":"Block 0 narration"}},'
+        '"location":{"name":"hall","scale":"room_or_site","visual_details":[],"evidence":{"block_index":0,"quote":"Block 0 narration"}},'
+        '"participants":{"named":[{"entity_id":"hero_lin","label":"Hero Lin","epoch":"adult","role_in_scene":"hero","entry_block":0,"evidence":{"block_index":0,"quote":"Hero Lin"}}],"groups":[],"speaker_slots":[]},'
+        '"spatial_layout":[{"subject_ref":"hero_lin","posture_or_action":"standing","position_relation":"in","relative_to":"hall","evidence":{"block_index":0,"quote":"Hero Lin"}}],'
+        '"beats":[{"beat_index":1,"block_from":0,"block_to":11,"summary":"People talk.","evidence":{"block_index":4,"quote":"asked person 4"}}]}'
+    )
+    slots_j = ",".join(
+        f'{{"slot_id":"slot_{bi}_p","label":"Person {bi}","member_of":null,"gender":"unknown","distinguishing_cue":"asked","evidence":{{"block_index":{bi},"quote":"asked person {bi}"}}}}'
+        for bi in range(4, 10)
+    )
+    utts_j = ",".join(
+        f'{{"line_id":"{bi}.0","kind":"speech","speaker_ref":"slot_{bi}_p","addressee_ref":"hero_lin","gender":"unknown","gender_quote":"","tone":"alert"}}'
+        for bi in range(4, 10)
+    )
+    attr_ambig = f'{{"new_speaker_slots":[{slots_j}],"utterances":[{utts_j}]}}'
+
+    class _StubClient:
+        model = "stub"
+        def __init__(self) -> None:
+            self.struct_calls = 0
+            self.attr_calls = 0
+        def generate_text(self, prompt: str = "", *, system: str = "", messages: list[dict[str, str]] | None = None, **kwargs: object) -> tuple[str, int, int]:
+            if "7-point checklist" in prompt:
+                return "1. Night", 10, 5
+            if "TARGET QUOTE ATTRIBUTION" in (messages[-1]["content"] if messages else prompt):
+                self.attr_calls += 1
+                return attr_ambig, 10, 5
+            self.struct_calls += 1
+            return struct_json, 10, 5
+
+    cli = _StubClient()
+    bd, metrics = generate_scene_breakdown(pack, cli, num_samples=3, adaptive=True, include_few_shots=False)  # type: ignore[arg-type]
+    assert cli.struct_calls == 1, f"Expected surgical escalation to reuse Step 2A once, got {cli.struct_calls}"
+    assert cli.attr_calls == 3
+    assert metrics.escalated
+    assert any("surgical utterance-only escalation" in n for n in metrics.notes)
+    assert len(bd.utterances) == 6
