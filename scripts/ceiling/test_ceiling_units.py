@@ -453,3 +453,197 @@ def test_m2_border_check_and_retry_requeue(tmp_path: Path, monkeypatch) -> None:
     assert len(seeds_seen) == 2
     assert seeds_seen[0] != seeds_seen[1]
     assert res[0]["qa"]["border_or_white_fill"] is False
+
+
+def test_m3_supporting_cast_anchor_prompt_render_cache_and_unload_order(tmp_path: Path, monkeypatch) -> None:
+    from scripts.ceiling import auto_panel_engine as ape
+    from scripts.ceiling.ccip_utils import FaceBox
+    from scripts.ceiling.world_director import RI_WORLD_BIBLE
+
+    # Prompt helper: gender + age present when stated, omitted when unstated, zero negative words
+    p_male = ape.build_anchor_portrait_prompt({
+        "label": "Gu Yue Bo",
+        "cues": ["60yo elderly man", "white beard", "no sword", "ivory clan robes"],
+    })
+    low_male = p_male.lower()
+    assert "elderly" in low_male or "60-year-old" in low_male
+    assert "male" in low_male
+    for neg in (" no ", " zero ", " never ", " without ", " not "):
+        assert neg not in f" {low_male} "
+
+    p_unstated = ape.build_anchor_portrait_prompt({"label": "Mysterious Figure", "cues": ["dark cloak"]})
+    assert "male" not in p_unstated.lower() and "female" not in p_unstated.lower()
+
+    cast_traits = {
+        "elder_bo": {"label": "Gu Yue Bo", "tier": "B", "cues": ["elderly man", "white beard"]},
+        "one_shot": {"label": "Single Guard", "tier": "B", "cues": ["young man"]},
+        "GROUP:elders": {"label": "Elders Group", "tier": "crowd", "cues": ["white robes"]},
+    }
+    panels = [
+        ape.AutoPanelSpec("p1", 1, "Medium", "Night", "elder_bo", "speaking", "forward", "", setting_anchor="inside ancestral hall"),
+        ape.AutoPanelSpec("p2", 2, "Close", "Night", "elder_bo", "nodding", "forward", "", setting_anchor="inside ancestral hall"),
+        ape.AutoPanelSpec("p3", 3, "Wide", "Night", "one_shot", "standing", "forward", "", setting_anchor="inside ancestral hall"),
+        ape.AutoPanelSpec("p4", 4, "Wide", "Night", "GROUP:elders", "kneeling", "forward", "", setting_anchor="inside ancestral hall"),
+    ]
+
+    events: list[str] = []
+    anchor_renders: list[Path] = []
+    detail_anchors: list[tuple[Path | None, tuple[int, int, int, int] | None]] = []
+
+    def fake_unload():
+        events.append("unload")
+
+    def fake_t2i_batch(jobs):
+        events.append("t2i")
+        for j in jobs:
+            j.out_path.parent.mkdir(parents=True, exist_ok=True)
+            Image.new("RGB", (64, 64), (80, 90, 100)).save(j.out_path)
+            if j.out_path.parent.name == "anchors":
+                anchor_renders.append(j.out_path)
+                assert (j.width, j.height) == (768, 960)
+
+    def fake_detail_batch(jobs):
+        for j in jobs:
+            detail_anchors.append((j.anchor_ref_path, j.anchor_face_box))
+            j.out_path.parent.mkdir(parents=True, exist_ok=True)
+            Image.new("RGB", (64, 64), (80, 90, 100)).save(j.out_path)
+
+    def fake_detect(img_p, **_kw):
+        return [FaceBox(Image.new("RGB", (32, 32)), True, 0.95, (10, 10, 40, 40), (10, 10, 40, 40))]
+
+    monkeypatch.setattr(ape, "_unload_ollama", fake_unload)
+    monkeypatch.setattr(ape, "render_t2i_batch", fake_t2i_batch)
+    monkeypatch.setattr(ape, "render_face_detail_batch", fake_detail_batch)
+    monkeypatch.setattr(ape, "detect_faces", fake_detect)
+    monkeypatch.setattr(ape, "embed_ccip", lambda *a, **k: np.zeros(8, dtype=np.float32))
+    monkeypatch.setattr(ape, "_vlm_check", lambda *a, **k: {"prop_error": "PASS", "setting_error": "PASS", "collage_error": "PASS"})
+
+    caller_picks: dict[str, str] = {}
+    out_dir = tmp_path / "scene_out"
+    ape.run_autonomous_scene_render({}, RI_WORLD_BIBLE, cast_traits, panels, out_dir, picks=caller_picks)
+
+    # Caller's picks dict must not be mutated
+    assert caller_picks == {}
+    # Only elder_bo (tier B, >=2 panels) gets an anchor; single-appearance and GROUP: skipped
+    assert anchor_renders == [out_dir / "anchors" / "elder_bo.png"]
+    # _unload_ollama called immediately before each render_t2i_batch
+    assert events == ["unload", "t2i", "unload", "t2i"]
+    # DetailJobs for elder_bo received the cached anchor + face box
+    assert detail_anchors[:2] == [
+        (out_dir / "anchors" / "elder_bo.png", (10, 10, 40, 40)),
+        (out_dir / "anchors" / "elder_bo.png", (10, 10, 40, 40)),
+    ]
+
+    # Second call: cache hit -> anchor is NOT re-rendered
+    anchor_renders.clear()
+    events.clear()
+    ape.run_autonomous_scene_render({}, RI_WORLD_BIBLE, cast_traits, panels, out_dir, picks=caller_picks)
+    assert anchor_renders == []
+    assert events == ["unload", "t2i"]
+
+
+def test_m4_vlm_check_compat_and_setting_retry_cap(tmp_path: Path, monkeypatch) -> None:
+    import json
+
+    from scripts.ceiling import auto_panel_engine as ape
+    from scripts.ceiling import run_sentinels as rs
+    from scripts.ceiling.world_director import RI_WORLD_BIBLE
+
+    img_p = tmp_path / "panel.png"
+    Image.new("RGB", (64, 64), (70, 80, 90)).save(img_p)
+
+    # Early return preserved for empty old-style call
+    assert rs._vlm_check(img_p, "", []) == {}
+
+    class FakeResp:
+        def __init__(self, payload: dict):
+            self._payload = payload
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"message": {"content": json.dumps(self._payload)}}
+
+    seen_reqs: list[dict] = []
+
+    def fake_post(_url, json=None, **_kw):
+        seen_reqs.append(json)
+        return FakeResp({
+            "gender_match": True,
+            "forbidden_prop_visible": False,
+            "setting_match": False,
+            "multi_panel": False,
+            "oversized_creature": True,
+        })
+
+    monkeypatch.setattr(rs.httpx, "post", fake_post)
+
+    # Old-style call returns only legacy keys
+    old_res = rs._vlm_check(img_p, "male", ["sword"])
+    assert set(old_res.keys()) == {"wrong_gender", "prop_error"}
+    assert old_res == {"wrong_gender": "PASS", "prop_error": "PASS"}
+
+    # Extended call returns setting_error, collage_error, scale_error and keeps num_predict <= 80
+    ext_res = rs._vlm_check(
+        img_p,
+        "",
+        ["speech bubble"],
+        expected_setting="inside a moving subway car",
+        check_collage=True,
+        creature_hint="thumb-sized liquor worm",
+    )
+    assert ext_res == {
+        "prop_error": "PASS",
+        "setting_error": "FAIL",
+        "collage_error": "PASS",
+        "scale_error": "FAIL",
+    }
+    assert seen_reqs[-1]["options"]["num_predict"] <= 80
+
+    # Retry triggers on setting_error FAIL, appends positive setting restatement, and stops after 2 retries
+    prompts_seen: list[str] = []
+    seeds_seen: list[int] = []
+    vlm_kwargs_seen: list[dict] = []
+
+    def fake_t2i_batch(jobs):
+        for j in jobs:
+            prompts_seen.append(j.prompt)
+            seeds_seen.append(j.seed)
+            j.out_path.parent.mkdir(parents=True, exist_ok=True)
+            Image.new("RGB", (64, 64), (70, 80, 90)).save(j.out_path)
+
+    def fake_vlm(*args, **kwargs):
+        vlm_kwargs_seen.append(kwargs)
+        return {"prop_error": "PASS", "setting_error": "FAIL", "collage_error": "PASS", "scale_error": "PASS"}
+
+    monkeypatch.setattr(ape, "_unload_ollama", lambda: None)
+    monkeypatch.setattr(ape, "render_t2i_batch", fake_t2i_batch)
+    monkeypatch.setattr(ape, "detect_faces", lambda *a, **k: [])
+    monkeypatch.setattr(ape, "_vlm_check", fake_vlm)
+
+    pnl = ape.AutoPanelSpec(
+        "p_set",
+        1,
+        "Wide",
+        "Dusk",
+        "none",
+        "holding a tiny liquor worm",
+        "forward",
+        "standing inside a moving subway car",
+        setting_anchor="inside a moving subway car",
+    )
+    res = ape.run_autonomous_scene_render({}, RI_WORLD_BIBLE, {}, [pnl], tmp_path / "retry_out")
+    # 1 initial + 2 retries = 3 total renders, distinct seeds
+    assert len(seeds_seen) == 3
+    assert len(set(seeds_seen)) == 3
+    assert "Scene takes place in inside a moving subway car." in prompts_seen[1]
+    assert "Scene takes place in inside a moving subway car." in prompts_seen[2]
+    for pr in prompts_seen:
+        low = f" {pr.lower()} "
+        for neg in (" no ", " zero ", " never ", " without ", " not "):
+            assert neg not in low
+    assert vlm_kwargs_seen[0]["expected_setting"] == "inside a moving subway car"
+    assert vlm_kwargs_seen[0]["check_collage"] is True
+    assert "worm" in vlm_kwargs_seen[0]["creature_hint"]
+    assert res[0]["qa"]["setting_error"] == "FAIL"

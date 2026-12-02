@@ -53,16 +53,39 @@ def _load_font(size: int = 16) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     return ImageFont.load_default()
 
 
-def _vlm_check(img_path: Path, expected_gender: str, forbidden_props: list[str], model: str = "minicpm-v:latest") -> dict[str, Any]:
-    if expected_gender not in ("male", "female") and not forbidden_props:
+def _vlm_check(
+    img_path: Path,
+    expected_gender: str,
+    forbidden_props: list[str],
+    model: str = "minicpm-v:latest",
+    expected_setting: str = "",
+    check_collage: bool = False,
+    creature_hint: str = "",
+) -> dict[str, Any]:
+    setting_q = expected_setting.strip()
+    creature_q = creature_hint.strip()
+    if (
+        expected_gender not in ("male", "female")
+        and not forbidden_props
+        and not setting_q
+        and not check_collage
+        and not creature_q
+    ):
         return {}
     b64 = _encode_vlm_image(img_path, size=(448, 512))
     forb = ", ".join(forbidden_props) if forbidden_props else "none"
-    prompt = (
-        "Inspect this comic panel strictly and reply ONLY with JSON:\n"
-        f'{{"gender_match": bool (expected main character gender: "{expected_gender or "any"}"), '
-        f'"forbidden_prop_visible": bool (is "{forb}" drawn physically?)}}'
-    )
+    fields = [
+        f'"gender_match": bool (expected main character gender: "{expected_gender or "any"}")',
+        f'"forbidden_prop_visible": bool (is "{forb}" drawn physically?)',
+    ]
+    if setting_q:
+        fields.append(f'"setting_match": bool (does the scene match setting: "{setting_q}"?)')
+    if check_collage:
+        fields.append('"multi_panel": bool (is the image a montage, collage, character sheet, or split panels?)')
+    if creature_q:
+        fields.append(f'"oversized_creature": bool (is the creature "{creature_q}" drawn larger than described?)')
+    prompt = "Inspect this comic panel strictly and reply ONLY with JSON:\n{" + ", ".join(fields) + "}"
+    has_extra = bool(setting_q or check_collage or creature_q)
     try:
         resp = httpx.post(
             "http://127.0.0.1:11434/api/chat",
@@ -72,7 +95,7 @@ def _vlm_check(img_path: Path, expected_gender: str, forbidden_props: list[str],
                 "format": "json",
                 "keep_alive": "2m",
                 "messages": [{"role": "user", "content": prompt, "images": [b64]}],
-                "options": {"temperature": 0, "num_predict": 48, "num_ctx": 1024},
+                "options": {"temperature": 0, "num_predict": 80 if has_extra else 48, "num_ctx": 1024},
             },
             timeout=90.0,
         )
@@ -83,6 +106,12 @@ def _vlm_check(img_path: Path, expected_gender: str, forbidden_props: list[str],
             out["wrong_gender"] = "PASS" if data.get("gender_match") is not False else "FAIL"
         if forbidden_props:
             out["prop_error"] = "PASS" if data.get("forbidden_prop_visible") is not True else "FAIL"
+        if setting_q:
+            out["setting_error"] = "PASS" if data.get("setting_match") is not False else "FAIL"
+        if check_collage:
+            out["collage_error"] = "PASS" if data.get("multi_panel") is not True else "FAIL"
+        if creature_q:
+            out["scale_error"] = "PASS" if data.get("oversized_creature") is not True else "FAIL"
         return out
     except Exception as exc:
         return {"vlm_error": str(exc)}

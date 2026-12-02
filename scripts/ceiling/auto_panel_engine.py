@@ -318,9 +318,10 @@ def plan_autonomous_panels(
         "Strict rules:\n"
         "- Write PURE single-frame visual descriptions ONLY (NEVER split-panel/two-panel/montage layouts, NEVER speech bubbles, NEVER text boxes, NEVER quoted dialogue).\n"
         "- Ground `setting_anchor` explicitly in every panel: present panels MUST stay in the Primary Setting (e.g. subway train car vs dormitory vs ancestral hall), while brief memory/flashback panels use their own past setting and `narrative_layer: 'memory'|'past'`.\n"
+        "- Name the enclosing space explicitly in every setting_anchor and choreography (e.g. inside a moving subway car, under a covered hall roof, sheltered indoors with dry wooden floors) phrased positively in outputs.\n"
         "- For transmigration/body-swap vs regression, depict the exact current body/clothes/wounds from the prose.\n"
         "- Assign repeated-setting panels the SAME `location_group` (`is_location_master: true` on the first panel, `false` on follow-ups).\n"
-        "- Small creatures/Gu worms (e.g. Liquor worm) stay tiny thumb-to-palm-sized; internal apertures are invisible inner spaces.\n"
+        "- Small creatures/Gu worms (e.g. Liquor worm) stay tiny thumb-to-palm-sized; state any creature size with a real-world size phrase (thumb-sized, palm-sized, toddler-sized); internal apertures are invisible inner spaces.\n"
         "- Include a concise 1-sentence `caption_summary` (story narration for the PDF gutter OUTSIDE the art, never inside the art prompt).\n"
         "Output ONLY JSON: {\"panels\": [{\"panel_id\": str, \"beat_index\": int, \"narrative_layer\": \"present\"|\"memory\"|\"past\", \"epoch_override\": str|null, "
         "\"setting_anchor\": str, \"caption_summary\": str, \"shot_framing\": str, \"time_grade\": str, \"subject_ref\": str, \"subject_action_and_emotion\": str, \"gaze_direction\": str, \"choreography\": str, "
@@ -501,6 +502,60 @@ def _has_hard_border_or_white_fill(path: Path) -> bool:
     return white_frac >= 0.55
 
 
+_MALE_CUE_RE = re.compile(r"\b(?:man|boy|male|gentleman|uncle|grandfather|father|brother|husband|son|he|his|him)\b", re.I)
+_FEMALE_CUE_RE = re.compile(r"\b(?:woman|girl|female|lady|aunt|grandmother|mother|sister|wife|daughter|she|her)\b", re.I)
+_EXPLICIT_AGE_RE = re.compile(r"\b(\d{1,3})\s*(?:yo|years?\s*old|-year-old)\b", re.I)
+_CREATURE_HINT_RE = re.compile(r"\b(?:liquor\s+worm|gu\s+worm|worm|gu|creature|beast)s?\b", re.I)
+
+
+def build_anchor_portrait_prompt(info: dict[str, Any]) -> str:
+    """Build a CFG-free 1-shot portrait prompt stating derived gender, age, and canon cues."""
+    label = str(info.get("label") or "Character").strip()
+    raw_cues = [str(c).strip() for c in (info.get("cues") or []) if str(c).strip()]
+    blob = " ".join([label, *raw_cues])
+
+    has_male = bool(_MALE_CUE_RE.search(blob))
+    has_female = bool(_FEMALE_CUE_RE.search(blob))
+    gender = "male" if (has_male and not has_female) else ("female" if (has_female and not has_male) else "")
+
+    age = ""
+    if m_age := _EXPLICIT_AGE_RE.search(blob):
+        age = f"{m_age.group(1)}-year-old"
+    elif re.search(r"\b(?:elderly|aged|old\s+(?:man|woman|elder)|ancient|white-bearded|gray-bearded|wrinkled)\b", blob, re.I):
+        age = "elderly"
+    elif re.search(r"\b(?:middle-aged|middle\s+aged)\b", blob, re.I):
+        age = "middle-aged"
+    elif re.search(r"\b(?:young\s+(?:man|woman|adult)|youth|teen|teenager|boy|girl|adolescent)\b", blob, re.I):
+        age = "young"
+    elif re.search(r"\b(?:child|kid|toddler)\b", blob, re.I):
+        age = "child"
+    elif re.search(r"\badult\b", blob, re.I):
+        age = "adult"
+
+    demographics = " ".join(part for part in (age, gender) if part)
+    cues_txt = _clean_prompt_fragment("; ".join(raw_cues[:6]))
+    parts = [
+        WORLD_STYLE_LEAD,
+        "Single-character upper-body portrait, clean neutral background, centered facing forward.",
+        f"{label}, {demographics}." if demographics else f"{label}.",
+    ]
+    if cues_txt:
+        parts.append(f"Appearance & attire: {cues_txt}.")
+    return sanitize_cfg_free_prompt(" ".join(parts))
+
+
+def _derive_creature_hint(pnl: AutoPanelSpec) -> str:
+    """Extract a short creature hint when panel action/choreography mentions a worm/gu/creature/beast."""
+    txt = f"{pnl.subject_action_and_emotion} {pnl.choreography}"
+    m = _CREATURE_HINT_RE.search(txt)
+    if not m:
+        return ""
+    token = re.sub(r"\s+", " ", m.group(0).strip().lower())
+    if "liquor" in token or "worm" in token:
+        return f"thumb-sized {token}"
+    return f"small {token}"
+
+
 def run_autonomous_scene_render(
     breakdown: Any,
     world_bible: WorldBible,
@@ -514,11 +569,14 @@ def run_autonomous_scene_render(
     past_mc_lora_path: Path | None = None,
 ) -> list[dict[str, Any]]:
     """Fully autonomous render + ControlNet geometry lock + zero-LoRA Anchor Face Detailer + VLM QA retry."""
+    from collections import Counter
+
     raw_dir = out_dir / "raw"
     det_dir = out_dir / "detailed"
     cn_dir = out_dir / "control"
+    anchors_dir = out_dir / "anchors"
     out_dir.mkdir(parents=True, exist_ok=True)
-    picks_map = picks or {}
+    picks_map = dict(picks or {})
 
     anchor_boxes: dict[str, tuple[int, int, int, int] | None] = {}
     for cid, rp in picks_map.items():
@@ -526,6 +584,36 @@ def run_autonomous_scene_render(
         if p.exists():
             fs = detect_faces(p)
             anchor_boxes[cid] = fs[0].raw_box if fs else None
+
+    # M3: 1-shot supporting-cast anchors for tier A/B cast appearing in >=2 panels without a pick
+    subj_counts = Counter(p.subject_ref for p in panels if p.subject_ref and p.subject_ref != "none")
+    anchor_candidates: list[tuple[str, Path]] = []
+    anchor_jobs: list[RenderJob] = []
+    for a_idx, (eid, count) in enumerate(subj_counts.items(), 1):
+        if count < 2 or eid.startswith("GROUP:") or eid in picks_map or eid not in cast_traits:
+            continue
+        c_info = cast_traits[eid]
+        if str(c_info.get("tier", "B")).upper() not in ("A", "B"):
+            continue
+        anc_p = anchors_dir / f"{eid}.png"
+        anchor_candidates.append((eid, anc_p))
+        if not anc_p.exists():
+            anchor_jobs.append(RenderJob(
+                prompt=build_anchor_portrait_prompt(c_info),
+                out_path=anc_p,
+                width=768,
+                height=960,
+                seed=8100 + a_idx * 13,
+            ))
+    if anchor_jobs:
+        anchors_dir.mkdir(parents=True, exist_ok=True)
+        _unload_ollama()
+        render_t2i_batch(anchor_jobs)
+    for eid, anc_p in anchor_candidates:
+        if anc_p.exists():
+            picks_map[eid] = str(anc_p)
+            fs = detect_faces(anc_p)
+            anchor_boxes[eid] = fs[0].raw_box if fs else None
 
     masters_by_group: dict[str, Path] = {}
     t2i_jobs: list[RenderJob] = []
@@ -613,20 +701,37 @@ def run_autonomous_scene_render(
     if det_jobs:
         render_face_detail_batch(det_jobs)
 
-    # Autonomous VLM QA check + 1-shot targeted retry on baked text / split-panel / forbidden prop / border failures
-    qa_by_id: dict[str, dict[str, Any]] = {}
-    retry_panels: list[AutoPanelSpec] = []
-    for pnl in panels:
-        det_p = det_dir / f"{pnl.panel_id}.png"
+    # Autonomous VLM QA check + up to 2 targeted retries on prop/setting/collage/scale/border failures
+    def _run_panel_qa(pnl: AutoPanelSpec, img_p: Path) -> dict[str, Any]:
         fb_props = _qa_props(pnl)
-        qa = _vlm_check(det_p, pnl.setting_anchor, fb_props)
-        border_or_white = _has_hard_border_or_white_fill(det_p)
-        qa["border_or_white_fill"] = border_or_white
-        qa_by_id[pnl.panel_id] = qa
-        if qa.get("prop_error") == "FAIL" or border_or_white:
-            retry_panels.append(pnl)
+        qa = _vlm_check(
+            img_p,
+            "",
+            fb_props,
+            expected_setting=pnl.setting_anchor,
+            check_collage=True,
+            creature_hint=_derive_creature_hint(pnl),
+        )
+        qa["border_or_white_fill"] = _has_hard_border_or_white_fill(img_p)
+        return qa
 
-    if retry_panels:
+    def _needs_retry(qa: dict[str, Any]) -> bool:
+        return (
+            qa.get("prop_error") == "FAIL"
+            or qa.get("setting_error") == "FAIL"
+            or qa.get("collage_error") == "FAIL"
+            or qa.get("scale_error") == "FAIL"
+            or bool(qa.get("border_or_white_fill"))
+        )
+
+    qa_by_id: dict[str, dict[str, Any]] = {}
+    for pnl in panels:
+        qa_by_id[pnl.panel_id] = _run_panel_qa(pnl, det_dir / f"{pnl.panel_id}.png")
+
+    for attempt in range(1, 3):
+        retry_panels = [pnl for pnl in panels if _needs_retry(qa_by_id[pnl.panel_id])]
+        if not retry_panels:
+            break
         retry_jobs: list[RenderJob] = []
         for idx, pnl in enumerate(retry_panels, 1):
             c_tier = cast_traits.get(pnl.subject_ref, {}).get("tier", "B")
@@ -634,14 +739,22 @@ def run_autonomous_scene_render(
             use_mc = c_tier == "A" and active_lora is not None and active_lora.exists()
             raw_p = raw_dir / f"{pnl.panel_id}.png"
             raw_p.unlink(missing_ok=True)
+            base_prompt = compile_autonomous_prompt(
+                pnl, world_bible, cast_traits, forbidden_items=bd_forbidden, spec_key_map=spec_key_map
+            )
+            all_fb = tuple(dict.fromkeys([*bd_forbidden, *pnl.forbidden_qa_props, *world_bible.world_forbidden_props]))
+            setting_restatement = _clean_prompt_fragment(pnl.setting_anchor, all_fb)
+            retry_prompt = (
+                sanitize_cfg_free_prompt(f"{base_prompt} Scene takes place in {setting_restatement}.")
+                if setting_restatement
+                else base_prompt
+            )
             retry_jobs.append(RenderJob(
-                prompt=compile_autonomous_prompt(
-                    pnl, world_bible, cast_traits, forbidden_items=bd_forbidden, spec_key_map=spec_key_map
-                ),
+                prompt=retry_prompt,
                 out_path=raw_p,
                 width=pnl.aspect_w,
                 height=pnl.aspect_h,
-                seed=19100 + idx * 31,
+                seed=19100 + attempt * 1000 + idx * 31,
                 lora_path=active_lora if use_mc else None,
                 lora_scale=0.68,
             ))
@@ -651,10 +764,7 @@ def run_autonomous_scene_render(
             raw_p = raw_dir / f"{pnl.panel_id}.png"
             det_p = det_dir / f"{pnl.panel_id}.png"
             det_p.write_bytes(raw_p.read_bytes())
-            fb_props = _qa_props(pnl)
-            qa_retry = _vlm_check(det_p, pnl.setting_anchor, fb_props)
-            qa_retry["border_or_white_fill"] = _has_hard_border_or_white_fill(det_p)
-            qa_by_id[pnl.panel_id] = qa_retry
+            qa_by_id[pnl.panel_id] = _run_panel_qa(pnl, det_p)
 
     results: list[dict[str, Any]] = []
     for pnl in panels:
