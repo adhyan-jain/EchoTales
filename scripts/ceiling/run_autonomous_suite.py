@@ -1,0 +1,204 @@
+"""End-to-end autonomous panel suite across RI Ch 1, random RI chapters, LotM Ch 1 (body-swap), and ORV Ch 1."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sqlite3
+from pathlib import Path
+from typing import Any
+
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+from scripts.ceiling.auto_panel_engine import (
+    extract_canon_cast_traits,
+    extract_world_bible_from_data,
+    plan_autonomous_panels,
+    run_autonomous_scene_render,
+)
+from scripts.ceiling.run_sentinels import _vlm_check
+
+
+def _load_chapter_prose(db_path: Path, novel_id: str, chapter_num: int) -> str:
+    if not db_path.exists():
+        return ""
+    conn = sqlite3.connect(f"file:{db_path.resolve()}?mode=ro", uri=True)
+    try:
+        row = conn.execute(
+            "SELECT blocks_json FROM chapter WHERE novel_id=? AND number=?",
+            (novel_id, chapter_num),
+        ).fetchone()
+        if not row:
+            return ""
+        blocks = json.loads(row[0])
+        return "\n".join(b.get("text", "") if isinstance(b, dict) else str(b) for b in blocks)
+    finally:
+        conn.close()
+
+
+def _save_sheet(entries: list[tuple[str, Path]], out_path: Path, cols: int = 3) -> Path:
+    if not entries:
+        return out_path
+    cell_w, cell_h, cap_h, pad = 420, 520, 28, 12
+    rows = (len(entries) + cols - 1) // cols
+    canvas = Image.new("RGB", (pad + cols * (cell_w + pad), pad + rows * (cell_h + cap_h + pad)), (18, 20, 24))
+    draw = ImageDraw.Draw(canvas)
+    try:
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 14)
+    except Exception:
+        font = ImageFont.load_default()
+    for idx, (label, img_p) in enumerate(entries):
+        r, c = divmod(idx, cols)
+        x0 = pad + c * (cell_w + pad)
+        y0 = pad + r * (cell_h + cap_h + pad)
+        draw.rectangle([x0, y0, x0 + cell_w, y0 + cap_h], fill=(40, 44, 52))
+        draw.text((x0 + 8, y0 + 6), label[:48], fill=(235, 240, 245), font=font)
+        tile = Image.new("RGB", (cell_w, cell_h), (26, 28, 32))
+        if img_p.exists():
+            with Image.open(img_p) as im:
+                fit = ImageOps.contain(im.convert("RGB"), (cell_w, cell_h))
+            tile.paste(fit, ((cell_w - fit.width) // 2, (cell_h - fit.height) // 2))
+        canvas.paste(tile, (x0, y0 + cap_h))
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path)
+    return out_path
+
+
+def run_chapter_scenes(
+    name: str,
+    novel_id: str,
+    db_path: Path,
+    chapter_num: int,
+    breakdown_paths: list[Path],
+    out_dir: Path,
+    *,
+    max_panels_per_scene: int = 3,
+    picks: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    breakdowns = [json.loads(p.read_text(encoding="utf-8")) for p in breakdown_paths]
+    prose = _load_chapter_prose(db_path, novel_id, chapter_num)
+    wb = extract_world_bible_from_data(novel_id, breakdowns, prose)
+
+    all_entries: list[tuple[str, Path]] = []
+    panel_records: list[dict[str, Any]] = []
+    for bd in breakdowns:
+        sc_id = str(bd.get("scene_id", f"{novel_id}_ch{chapter_num}"))
+        traits = extract_canon_cast_traits(db_path, novel_id, None, bd)
+        panels = plan_autonomous_panels(bd, wb, traits, prose, max_panels=max_panels_per_scene)
+        res = run_autonomous_scene_render(
+            bd,
+            wb,
+            traits,
+            panels,
+            out_dir / sc_id,
+            picks=picks,
+        )
+        for item in res:
+            p = Path(item["path"])
+            qa = _vlm_check(p, f"{sc_id} ({wb.genre_label})", ["speech bubble", "text box", "giant monster"])
+            item["vlm_qa"] = qa
+            panel_records.append(item)
+            all_entries.append((f"{item['panel_id']} (faces={item['faces']})", p))
+
+    sheet_path = _save_sheet(all_entries, out_dir / f"{name}_sheet.png", cols=3)
+    return {
+        "name": name,
+        "novel_id": novel_id,
+        "chapter": chapter_num,
+        "world_bible": wb.genre_label,
+        "sheet_path": str(sheet_path),
+        "panels": panel_records,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Run autonomous panel suite across RI Ch1, RI Ch20/150, LotM Ch1, ORV Ch1")
+    ap.add_argument("--out", default="data/scratch/ceiling/auto_suite")
+    ap.add_argument("--only", nargs="*", default=[], help="Optional subset of job names to run")
+    args = ap.parse_args(argv)
+    out_root = Path(args.out)
+    out_root.mkdir(parents=True, exist_ok=True)
+
+    picks_p = Path("data/scratch/ceiling/cast_v2/picks.json")
+    ri_picks = json.loads(picks_p.read_text(encoding="utf-8")) if picks_p.exists() else {}
+    # Map entity_id to picks so Fang Yuan / Gu Yue Bo get canon anchors when applicable
+    ri_entity_picks = {
+        "fang_yuan__reborn_500_years_ago": ri_picks.get("fy_body1", ""),
+        "fang_yuan__body1_adult": ri_picks.get("fy_body1", ""),
+        "fang_yuan": ri_picks.get("fy_body1", ""),
+        "gu_yue_bo": ri_picks.get("clan_head", ""),
+    }
+    ri_entity_picks = {k: v for k, v in ri_entity_picks.items() if v}
+
+    jobs = [
+        (
+            "ri_ch01_full",
+            "reverend-insanity",
+            Path("data/db/reverend-insanity.db"),
+            1,
+            [
+                Path("data/gold/breakdowns/ri_ch01_s1.json"),
+                Path("data/gold/breakdowns/ri_ch01_s2.json"),
+                Path("data/gold/breakdowns/ri_ch01_s3.json"),
+            ],
+            3,
+            ri_entity_picks,
+        ),
+        (
+            "ri_ch20",
+            "reverend-insanity",
+            Path("data/db/reverend-insanity.db"),
+            20,
+            [Path("data/scratch/breakdown_bakeoff_v2/heldout_ministral/ri_ch020_full.json")],
+            4,
+            ri_entity_picks,
+        ),
+        (
+            "ri_ch150",
+            "reverend-insanity",
+            Path("data/db/reverend-insanity.db"),
+            150,
+            [Path("data/scratch/breakdown_bakeoff_v2/heldout_ministral/ri_ch150_full.json")],
+            4,
+            ri_entity_picks,
+        ),
+        (
+            "lotm_ch01",
+            "lord-of-the-mysteries",
+            Path("data/db/lord-of-the-mysteries.db"),
+            1,
+            [Path("data/gold/breakdowns/lotm_ch01_s1.json")],
+            4,
+            None,
+        ),
+        (
+            "orv_ch01",
+            "omniscient-readers-viewpoint",
+            Path("data/db/omniscient-readers-viewpoint.db"),
+            1,
+            [Path("data/scratch/breakdown_bakeoff_v2/heldout_ministral/orv_ch001_full.json")],
+            4,
+            None,
+        ),
+    ]
+
+    summary: list[dict[str, Any]] = []
+    for name, novel_id, db_p, ch_num, bd_paths, max_p, picks in jobs:
+        if args.only and name not in args.only:
+            continue
+        if not all(p.exists() for p in bd_paths):
+            print(f"[auto_suite] SKIP {name}: missing breakdown")
+            continue
+        print(f"[auto_suite] Running {name} ({novel_id} ch {ch_num})...")
+        res = run_chapter_scenes(name, novel_id, db_p, ch_num, bd_paths, out_root / name, max_panels_per_scene=max_p, picks=picks)
+        summary.append(res)
+        print(f"[auto_suite] Done {name} -> {res['sheet_path']} ({len(res['panels'])} panels)")
+
+    rep_p = out_root / "autonomous_suite_report.json"
+    rep_p.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print(f"[auto_suite] COMPLETE -> {rep_p}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

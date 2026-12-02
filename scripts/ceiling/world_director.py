@@ -404,15 +404,15 @@ def build_v3_sentinels(emotion_overrides: dict[str, str] | None = None) -> list[
             char_key="fy_body2",
             anchor_char_key=None,
             use_mc_lora=False,
-            control_group=None,
-            is_location_master=False,
+            control_group="night_window",
+            is_location_master=True,
             time_grade=g_window_night,
-            width=832,
-            height=576,
+            width=768,
+            height=896,
             seed=7012,
             skip_face_detail=True,
             prompt=(
-                f"{WORLD_STYLE_LEAD} Cinematic atmospheric three-quarter profile inside a dark-wood bedroom at an open wooden lattice window looking out onto glowing golden village lanterns in spring rain. {g_window_night} "
+                f"{WORLD_STYLE_LEAD} Cinematic atmospheric close-up three-quarter profile inside a dark-wood bedroom at an open wooden lattice window looking out onto glowing golden village lanterns in spring rain. {g_window_night} "
                 f"{fy2.label} ({fy2.face_shape}, {fy2.hair}, wearing {fy2.attire}) gazes outward through the rain-speckled window with subtle stunned shock and sharp gleaming obsidian eyes reflecting distant warm village lights."
             ),
         ),
@@ -421,7 +421,7 @@ def build_v3_sentinels(emotion_overrides: dict[str, str] | None = None) -> list[
             char_key="fy_body2",
             anchor_char_key="fy_body1",
             use_mc_lora=False,
-            control_group=None,
+            control_group="night_window",
             is_location_master=False,
             time_grade=g_window_night,
             width=768,
@@ -441,7 +441,7 @@ def build_v3_sentinels(emotion_overrides: dict[str, str] | None = None) -> list[
             anchor_char_key="fy_body1",
             use_mc_lora=False,
             control_group="night_window",
-            is_location_master=True,
+            is_location_master=False,
             time_grade=g_window_night,
             width=768,
             height=1024,

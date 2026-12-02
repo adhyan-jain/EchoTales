@@ -26,6 +26,18 @@ from scripts.ceiling.zimage_runner import (
 _NEG_CLAUSE_RE = re.compile(r"\b(?:no|zero|never|without|not)\s+[a-z0-9\s-]{2,35}(?=[,.;]|$)", re.IGNORECASE)
 
 
+def _unload_ollama(models: tuple[str, ...] = ("ministral-3:8b", "qwen2.5vl:7b")) -> None:
+    """Ask Ollama to unload active LLMs/VLMs immediately so Z-Image has full 8 GB VRAM."""
+    for m in models:
+        payload = json.dumps({"model": m, "keep_alive": 0}).encode("utf-8")
+        req = urllib.request.Request("http://127.0.0.1:11434/api/generate", data=payload, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=15):
+                pass
+        except Exception:
+            pass
+
+
 def _ollama_json(prompt: str, *, model: str = "ministral-3:8b", max_tokens: int = 1200, keep_alive: int | str = "5m") -> dict[str, Any]:
     for use_format in (True, False):
         body: dict[str, Any] = {
@@ -276,12 +288,13 @@ def plan_autonomous_panels(
         f"Beats:\n{beats_txt}\n\n"
         f"Must NOT show (keep as QA forbidden list, NEVER write negative phrases in prompts): {forbid_txt}\n\n"
         f"Scene Excerpt:\n{scene_text[:3200]}\n\n"
-        f"Plan up to {max_panels} key dramatic panels covering the beats chronologically. If a beat is a brief reminiscence/flashback, "
-        "set `narrative_layer` to 'memory' or 'past' and `epoch_override` to the character's past epoch so past-life age/attire stays isolated. "
-        "Respect physical scale and cultivation lore: small Gu worms (e.g. Liquor worm, Moonlight Gu) are tiny thumb-to-palm-sized creatures (NEVER giant monsters unless explicitly stated); "
-        "an 'aperture' / 'primeval sea' is an internal invisible spiritual space inside the abdomen (a Gu entering it fades into a soft flash of light at the abdomen—NEVER draw an open hole or mist breathed from the mouth); "
-        "NEVER turn figurative idioms ('pushing away mist') into literal smoke/poison around faces. "
-        "Use psychological common sense for emotions and gaze (e.g. after surviving death/rebirth, excitement/dark triumph looking out the window; during formal ceremony, ordered parallel ranks facing altar).\n"
+        f"Plan up to {max_panels} key dramatic panels covering the beats chronologically. "
+        "Handle EVERY narrative transition faithfully:\n"
+        "- If a beat is a brief reminiscence/flashback, set `narrative_layer` to 'memory' or 'past' and `epoch_override` to the character's past epoch so past-life age/attire stays isolated.\n"
+        "- If a character wakes up in someone else's body (transmigration/possession) vs regressing into their younger self, depict the exact body/clothing/wounds/mirror-or-room state stated in the prose (never mix the previous body's clothes or scars into the new body).\n"
+        "- Whenever multiple consecutive panels share the same room, street, or window, assign them the SAME `location_group` string, with `is_location_master: true` on the FIRST panel and `false` on follow-ups so background architecture/landscape stays consistent.\n"
+        "- Respect physical scale and lore: small creatures/artifacts stay true to size (NEVER giant monsters unless stated); internal cultivation realms/apertures are invisible inner spaces (never open body cavities); NEVER turn figurative idioms ('pushing away mist') into literal mouth-smoke.\n"
+        "- Use psychological common sense for emotions and gaze (shock/disorientation on waking in an unfamiliar body, dark exhilaration on regression, tense vigilance in ambush, ordered ranks in formal halls).\n"
         "Output ONLY JSON: {\"panels\": [{\"panel_id\": str, \"beat_index\": int, \"narrative_layer\": \"present\"|\"memory\"|\"past\", \"epoch_override\": str|null, "
         "\"shot_framing\": str, \"time_grade\": str, \"subject_ref\": str, \"subject_action_and_emotion\": str, \"gaze_direction\": str, \"choreography\": str, "
         "\"aspect_w\": int, \"aspect_h\": int, \"location_group\": str|null, \"is_location_master\": bool, \"is_extreme_closeup\": bool, \"forbidden_qa_props\": [str]}]}"
@@ -289,8 +302,8 @@ def plan_autonomous_panels(
     res = _ollama_json(prompt, model=model, max_tokens=2200)
     out: list[AutoPanelSpec] = []
     for i, raw in enumerate(res.get("panels", [])[:max_panels], 1):
-        w = max(512, min(1024, (int(raw.get("aspect_w", 768)) // 16) * 16))
-        h = max(512, min(1152, (int(raw.get("aspect_h", 960)) // 16) * 16))
+        w = max(640, min(1024, (int(raw.get("aspect_w", 768)) // 16) * 16))
+        h = max(640, min(1152, (int(raw.get("aspect_h", 960)) // 16) * 16))
         out.append(AutoPanelSpec(
             panel_id=str(raw.get("panel_id") or f"{sc_id}_p{i:02d}"),
             beat_index=int(raw.get("beat_index", i)),
@@ -312,27 +325,49 @@ def plan_autonomous_panels(
     return out
 
 
-def _clean_prompt_fragment(text: str) -> str:
-    """Strip accidental list brackets, arrow notation, or internal IDs so Z-Image never draws raw metadata."""
-    s = re.sub(r"[\[\]{}]+", "", text)
+_QUOTED_TEXT_RE = re.compile(r'["“”][^"“”]{1,80}["“”]')
+_META_TAG_RE = re.compile(r"\b(?:[a-z][a-z0-9_]{2,24}|character|direction|gaze|action|emotion|speaker|subject)\s*:\s*", re.I)
+_SPLIT_PANEL_RE = re.compile(r"\b(?:split[- ]?panel|two[- ]?panel|multi[- ]?panel|comic[- ]?strip|montage|panel\s*\d+)\b", re.I)
+
+
+def _clean_prompt_fragment(text: str, forbidden_items: tuple[str, ...] = ()) -> str:
+    """Strip quotes, list brackets, arrow notation, split-panel cues, and forbidden items."""
+    s = _QUOTED_TEXT_RE.sub("", text)
+    s = _META_TAG_RE.sub("", s)
+    s = _SPLIT_PANEL_RE.sub("", s)
+    s = re.sub(r"[\[\]{}]+", "", s)
     s = s.replace("->", " toward ").replace("→", " toward ")
+    if forbidden_items:
+        clauses = [c.strip() for c in re.split(r"(?<=[,;])\s*", s)]
+        kept = [
+            c for c in clauses
+            if c and not any(len(fb) >= 4 and fb.lower() in c.lower() for fb in forbidden_items)
+        ]
+        s = " ".join(kept)
     return re.sub(r"\s{2,}", " ", s).strip()
 
 
-def compile_autonomous_prompt(panel: AutoPanelSpec, world_bible: WorldBible, cast_traits: dict[str, dict[str, Any]]) -> str:
+def compile_autonomous_prompt(
+    panel: AutoPanelSpec,
+    world_bible: WorldBible,
+    cast_traits: dict[str, dict[str, Any]],
+    *,
+    forbidden_items: tuple[str, ...] = (),
+) -> str:
     """Assemble CFG-free Z-Image prompt following drama ordering with zero negative-token or metadata leaks."""
     c_info = cast_traits.get(panel.subject_ref, {})
     c_label = c_info.get("label") or panel.subject_ref
     is_past = panel.narrative_layer in ("past", "memory", "dream") or bool(panel.epoch_override)
     raw_cues = (c_info.get("past_cues") or c_info.get("cues", [])) if is_past else c_info.get("cues", [])
-    c_cues = _clean_prompt_fragment("; ".join(str(x) for x in raw_cues[:4]))
-    time_grade = _clean_prompt_fragment(panel.time_grade)
+    all_fb = tuple(dict.fromkeys([*forbidden_items, *panel.forbidden_qa_props]))
+    c_cues = _clean_prompt_fragment("; ".join(str(x) for x in raw_cues[:4]), all_fb)
+    time_grade = _clean_prompt_fragment(panel.time_grade, all_fb)
     if is_past and "memory" not in time_grade.lower():
         time_grade = f"Muted desaturated flashback memory lighting, {time_grade}"
-    choreography = _clean_prompt_fragment(panel.choreography)
+    choreography = _clean_prompt_fragment(panel.choreography, all_fb)
     raw = (
-        f"{WORLD_STYLE_LEAD} {_clean_prompt_fragment(panel.shot_framing)}. {time_grade}. "
-        f"{c_label}: {_clean_prompt_fragment(panel.subject_action_and_emotion)}, {_clean_prompt_fragment(panel.gaze_direction)}. "
+        f"{WORLD_STYLE_LEAD} {_clean_prompt_fragment(panel.shot_framing, all_fb)}. {time_grade}. "
+        f"{c_label}: {_clean_prompt_fragment(panel.subject_action_and_emotion, all_fb)}, {_clean_prompt_fragment(panel.gaze_direction, all_fb)}. "
         + (f"Appearance & attire: {c_cues}, {world_bible.attire_aesthetic}. " if c_cues else f"{world_bible.attire_aesthetic}. ")
         + (f"{choreography}. " if choreography else "")
         + f"{world_bible.forbidden_tropes}."
@@ -369,8 +404,16 @@ def run_autonomous_scene_render(
     t2i_jobs: list[RenderJob] = []
     cn_queue: list[tuple[AutoPanelSpec, str]] = []
 
+    def _g(obj: Any, k: str, default: Any = None) -> Any:
+        return obj.get(k, default) if isinstance(obj, dict) else getattr(obj, k, default)
+
+    bd_forbidden = tuple(
+        str(_g(m, "item", "")).strip()
+        for m in (_g(breakdown, "must_not_show", []) or [])
+        if str(_g(m, "item", "")).strip()
+    )
     for idx, pnl in enumerate(panels, 1):
-        prompt = compile_autonomous_prompt(pnl, world_bible, cast_traits)
+        prompt = compile_autonomous_prompt(pnl, world_bible, cast_traits, forbidden_items=bd_forbidden)
         c_tier = cast_traits.get(pnl.subject_ref, {}).get("tier", "B")
         active_lora = past_mc_lora_path if pnl.narrative_layer in ("past", "memory") else mc_lora_path
         use_mc = c_tier == "A" and active_lora is not None and active_lora.exists()
@@ -390,6 +433,7 @@ def run_autonomous_scene_render(
             lora_scale=0.68,
         ))
     if t2i_jobs:
+        _unload_ollama()
         render_t2i_batch(t2i_jobs)
 
     if cn_queue:
@@ -418,7 +462,9 @@ def run_autonomous_scene_render(
             det_p.write_bytes(raw_p.read_bytes())
             continue
         best_face = max(fs, key=lambda f: (f.raw_box[2] - f.raw_box[0]) * (f.raw_box[3] - f.raw_box[1]))
-        ak = pnl.subject_ref if pnl.subject_ref in picks_map else None
+        ep_key = pnl.epoch_override or cast_traits.get(pnl.subject_ref, {}).get("epoch", "")
+        epoch_pick = f"{pnl.subject_ref}__{ep_key}" if ep_key else ""
+        ak = epoch_pick if epoch_pick in picks_map else (pnl.subject_ref if pnl.subject_ref in picks_map else None)
         det_jobs.append(DetailJob(
             src_path=raw_p,
             out_path=det_p,

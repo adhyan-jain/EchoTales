@@ -658,6 +658,10 @@ def render_controlnet_batch(jobs: list[ControlNetJob], *, root: Path | None = No
     cn = cn.to("cuda")
 
     transformer, vae, scheduler = _load_transformer_and_vae(root)
+    if hasattr(vae, "enable_tiling"):
+        vae.enable_tiling()
+    if hasattr(vae, "enable_slicing"):
+        vae.enable_slicing()
     pipe = ZImageControlNetInpaintPipeline(
         scheduler=scheduler, vae=vae, text_encoder=None, tokenizer=None, transformer=transformer, controlnet=cn
     )
