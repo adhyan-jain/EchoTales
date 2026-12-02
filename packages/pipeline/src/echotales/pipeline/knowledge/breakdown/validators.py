@@ -92,7 +92,8 @@ def _check_evidence(ev: EvidenceSpan, blocks_by_index: dict[int, str], path: str
         rep.errors.append(f"{path}: block_index {ev.block_index} outside scene blocks")
         return
     q = norm(ev.quote).strip(" .,;:\"'“”‘’…!?-")
-    if len(q) < 3:
+    min_len = 2 if path.startswith("utterances[") else 3
+    if len(q) < min_len:
         raw_q = ev.quote.strip()
         if path.startswith("utterances[") and ("…" in raw_q or ".." in raw_q) and raw_q in blocks_by_index[ev.block_index]:
             return

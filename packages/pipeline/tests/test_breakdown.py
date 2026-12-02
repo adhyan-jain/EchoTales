@@ -616,6 +616,22 @@ def test_silent_ellipsis_quote_passes_verbatim_validation() -> None:
     rep = validate_breakdown(bd, pack, sanitize_similes=False)
     assert rep.valid, rep.errors
 
+    # Two-letter dialogue quotes ("Go.", "No.", "So?") are valid verbatim utterances
+    blocks_short = {0: '“No.” He shook his head.'}
+    pack_short = SceneContextPack(
+        novel_id="pd_demo", chapter=20.0, scene_id="short_s1", block_from=0, block_to=0,
+        blocks_by_index=blocks_short, tagged_scene_text=f"[00] {blocks_short[0]}",
+        extracted_quotes=extract_scene_quotes([(0, blocks_short[0])]),
+    )
+    bd_s = bd.model_copy(deep=True)
+    bd_s.time.evidence = EvidenceSpan(block_index=0, quote="shook his head")
+    bd_s.location.evidence = EvidenceSpan(block_index=0, quote="shook his head")
+    bd_s.participants.named = [bd.participants.named[0].model_copy(update={"evidence": EvidenceSpan(block_index=0, quote="shook his head")})]
+    bd_s.utterances = [bd.utterances[0].model_copy(update={"text": "No.", "evidence": EvidenceSpan(block_index=0, quote="“No.”")})]
+    bd_s.spatial_layout = [bd.spatial_layout[0].model_copy(update={"evidence": EvidenceSpan(block_index=0, quote="shook his head")})]
+    bd_s.beats = [bd.beats[0].model_copy(update={"evidence": EvidenceSpan(block_index=0, quote="shook his head")})]
+    assert validate_breakdown(bd_s, pack_short, sanitize_similes=False).valid
+
 
 def test_vocative_beast_and_spelling_snap_guards() -> None:
     blocks = {0: 'Matthew Cuthbert stood waiting. "Hamidullah, Hamidullah! Am I late?" shouted Aziz while a wolf pack howled.'}
