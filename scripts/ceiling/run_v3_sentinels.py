@@ -19,7 +19,12 @@ from scripts.ceiling.run_sentinels import (
     _vlm_check,
 )
 from scripts.ceiling.style_eval import DEFAULT_IDENTITY_GROUPS, relative_identity_eval
-from scripts.ceiling.world_director import WORLD_CHARACTER_SPECS, V3SentinelSpec, build_v3_sentinels
+from scripts.ceiling.world_director import (
+    WORLD_CHARACTER_SPECS,
+    V3SentinelSpec,
+    build_v3_sentinels,
+    infer_panel_emotions,
+)
 from scripts.ceiling.zimage_runner import (
     ControlNetJob,
     DetailJob,
@@ -117,7 +122,27 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fy-lora", default="", help="Optional protagonist LoRA path for fy_body1")
     ap.add_argument("--only", nargs="*", default=[], help="Optional subset of sentinel IDs to render")
     ap.add_argument("--report-2a", default="data/scratch/ceiling/sentinels_2a/ceiling_report.json")
+    ap.add_argument("--infer-emotions", action="store_true", help="Use ministral-3:8b over Ch1 scene breakdowns to infer dynamic emotions/gaze")
     args = ap.parse_args(argv)
+
+    emotion_overrides: dict[str, str] = {}
+    if args.infer_emotions:
+        gold_dir = Path("data/gold/breakdowns")
+        scene_txts = {}
+        for gname in ("ri_ch01_s1.json", "ri_ch01_s2.json", "ri_ch01_s3.json"):
+            gp = gold_dir / gname
+            if gp.exists():
+                gd = json.loads(gp.read_text(encoding="utf-8"))
+                scene_txts[gname] = " | ".join(b.get("summary", "") for b in gd.get("beats", []))
+        if scene_txts:
+            emotion_overrides = infer_panel_emotions(
+                scene_txts,
+                {
+                    "s13_young_palms_fist": "15yo Fang Yuan just realized he regressed 500 years back into his young body and looks at his unscarred hands clenching his fist.",
+                    "s14_reborn_window": "15yo Fang Yuan stands by the dark rainy bedroom window looking out at the clan village lights right after his rebirth.",
+                },
+            )
+            print(f"[world_director] LLM emotion overrides: {emotion_overrides}", flush=True)
 
     stop_ollama()
     out_dir = Path(args.out)
@@ -136,7 +161,7 @@ def main(argv: list[str] | None = None) -> int:
         ref_embs[cid] = embed_ccip(crop)
         anchor_boxes[cid] = fs[0].raw_box if fs else None
 
-    all_specs = build_v3_sentinels()
+    all_specs = build_v3_sentinels(emotion_overrides)
     specs = [s for s in all_specs if not args.only or s.sentinel_id in args.only]
     fy_lora = Path(args.fy_lora) if args.fy_lora else None
 
@@ -184,7 +209,7 @@ def main(argv: list[str] | None = None) -> int:
         raw_p = raw_dir / f"{sp.sentinel_id}.png"
         det_p = det_dir / f"{sp.sentinel_id}.png"
         fs = detect_faces(raw_p)
-        if not fs:
+        if not fs or sp.skip_face_detail:
             det_p.parent.mkdir(parents=True, exist_ok=True)
             det_p.write_bytes(raw_p.read_bytes())
             continue

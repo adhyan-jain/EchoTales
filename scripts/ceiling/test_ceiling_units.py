@@ -237,3 +237,33 @@ def test_v3_world_director_no_murim_and_reinhard_match(tmp_path: Path) -> None:
     Image.new("RGB", (128, 128), (90, 80, 120)).save(anc)
     blended = _blend_anchor_face(Image.new("RGB", (128, 128), (180, 60, 50)), anc, (30, 20, 95, 100), 0.45)
     assert blended.size == (128, 128)
+
+
+def test_autonomous_panel_engine_db_traits_and_cfg_free_sanitize() -> None:
+    import json
+
+    from scripts.ceiling.auto_panel_engine import (
+        AutoPanelSpec,
+        compile_autonomous_prompt,
+        extract_canon_cast_traits,
+        sanitize_cfg_free_prompt,
+    )
+    from scripts.ceiling.world_director import RI_WORLD_BIBLE
+
+    assert "speech bubble" not in sanitize_cfg_free_prompt("Hero stands, no speech bubbles, zero cicada, clean night air.")
+    bd_s2 = json.loads(Path("data/gold/breakdowns/ri_ch01_s2.json").read_text(encoding="utf-8"))
+    traits = extract_canon_cast_traits(Path("data/db/reverend-insanity.db"), "reverend-insanity", None, bd_s2)
+    assert "gu_yue_bo" in traits
+    pnl = AutoPanelSpec(
+        panel_id="auto_p1",
+        beat_index=1,
+        shot_framing="Medium interior shot",
+        time_grade="Cool dark rainy night",
+        subject_ref="gu_yue_bo",
+        subject_action_and_emotion="solemn anticipation",
+        gaze_direction="looking out the window",
+        choreography="standing by lattice window, no cicada",
+    )
+    pr = compile_autonomous_prompt(pnl, RI_WORLD_BIBLE, traits)
+    assert "cicada" not in pr.lower()
+    assert "looking out the window" in pr.lower()

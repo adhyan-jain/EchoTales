@@ -38,7 +38,21 @@ RI_WORLD_BIBLE = WorldBible(
 WORLD_CHARACTER_SPECS: dict[str, CharacterSpec] = {
     "fy_body1": CHARACTER_SPECS["fy_body1"],
     "fy_body2": CHARACTER_SPECS["fy_body2"],
-    "clan_head": CHARACTER_SPECS["clan_head"],
+    "clan_head": CharacterSpec(
+        char_id="clan_head",
+        label="Gu Yue Bo (Clan Head)",
+        role="48-year-old grizzled white-haired clan patriarch",
+        age="48-year-old middle-aged",
+        gender="male",
+        face_shape="heavy broad square authoritative jaw, thick stern brows, firm steady eyes with faint lines, strong straight nose",
+        hair="grizzled white and iron-silver hair combed upward into a tall topknot bound inside a formal carved jade-and-silver guan hair crown",
+        facial_hair="neatly trimmed grizzled white-and-grey short beard and moustache",
+        build="lean sturdy authoritative middle-aged martial patriarch torso, upright regal stance",
+        attire="crisp pure-white heavy ceremonial silk clan robes with structured metallic silver-trimmed collar and ornate silver cloud cuff embroidery",
+        expression_default="grave solemn clan patriarch authority",
+        seed_base=33000,
+        negative_notes="Authoritative middle-aged patriarch with grizzled white hair in formal jade guan crown.",
+    ),
     "accuser_female": CharacterSpec(
         char_id="accuser_female",
         label="Furious Female Gu Master Cultivator",
@@ -100,10 +114,46 @@ class V3SentinelSpec:
     height: int
     seed: int
     prompt: str
+    skip_face_detail: bool = False
 
 
-def build_v3_sentinels() -> list[V3SentinelSpec]:
-    """Build 14 Ch 1 sentinel prompts using WorldBible + SceneLightingCurve + CFG-free drama ordering."""
+def infer_panel_emotions(
+    scene_texts: dict[str, str],
+    panel_summaries: dict[str, str],
+    *,
+    model: str = "ministral-3:8b",
+) -> dict[str, str]:
+    """Use LLM common-sense reasoning over chapter/scene prose to infer authentic facial emotion & gaze per panel."""
+    import json
+    import urllib.request
+
+    items = "\n".join(f"- {pid}: {desc}" for pid, desc in panel_summaries.items())
+    ctx = "\n\n".join(f"### {k}\n{v[:3500]}" for k, v in scene_texts.items())
+    prompt = (
+        "Read the novel scenes and infer the TRUE emotional state, facial expression, and gaze direction for each comic panel below.\n"
+        "Use psychological common sense from the story context (e.g., if a character just survived death and regressed 500 years into his youth, he is thrilled, intensely excited, and triumphant—NOT blankly neutral—and gazes out at his past world).\n"
+        "Output ONLY a JSON object mapping panel_id -> concise drawable emotion/gaze phrase (10-18 words).\n\n"
+        f"Panels:\n{items}\n\nStory Context:\n{ctx}"
+    )
+    payload = json.dumps({
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "stream": False,
+        "format": "json",
+        "keep_alive": 0,
+        "options": {"temperature": 0.1, "num_ctx": 8192, "num_predict": 600},
+    }).encode("utf-8")
+    req = urllib.request.Request("http://127.0.0.1:11434/api/chat", data=payload, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    raw = data.get("message", {}).get("content", "{}")
+    parsed = json.loads(raw)
+    return {str(k): str(v).strip() for k, v in parsed.items() if isinstance(v, str) and v.strip()}
+
+
+def build_v3_sentinels(emotion_overrides: dict[str, str] | None = None) -> list[V3SentinelSpec]:
+    """Build 14 Ch 1 sentinel prompts using WorldBible + SceneLightingCurve + canon elders + LLM emotion overrides."""
+    emo = emotion_overrides or {}
     fy1 = WORLD_CHARACTER_SPECS["fy_body1"]
     fy2 = WORLD_CHARACTER_SPECS["fy_body2"]
     ch = WORLD_CHARACTER_SPECS["clan_head"]
@@ -244,8 +294,8 @@ def build_v3_sentinels() -> list[V3SentinelSpec]:
             prompt=(
                 f"{WORLD_STYLE_LEAD} Medium-wide three-quarter shot inside a solemn dark-timber ancestral hall at night. {g_hall} "
                 f"In foreground center, kneeling upright with eyes shut in solemn prayer before a tall black-lacquered ancestral shrine holding tiered wooden memorial tablets and smoking copper incense: "
-                f"{ch.label} ({ch.age} {ch.gender}, {ch.face_shape}, {ch.hair}, {ch.facial_hair}, lean authoritative build, wearing {ch.attire}). "
-                f"Ordered straight rows of lean white-robed martial clan elders kneel respectfully behind him in the candlelit gloom. {wb.forbidden_tropes}."
+                f"{ch.label} ({ch.age} {ch.gender}, {ch.face_shape}, {ch.hair}, {ch.facial_hair}, {ch.build}, wearing {ch.attire}). "
+                f"Ordered straight rows of diverse clan elders and clan authorities of varied ages (35 to 60)—including a short fiery-red-haired elder, middle-aged dark-haired branch leaders, and weathered senior martial elders—in loose white ceremonial robes kneel respectfully behind him in candlelit gloom. {wb.forbidden_tropes}."
             ),
         ),
         V3SentinelSpec(
@@ -261,7 +311,7 @@ def build_v3_sentinels() -> list[V3SentinelSpec]:
             seed=7008,
             prompt=(
                 f"{WORLD_STYLE_LEAD} Symmetrical one-point perspective high-angle shot inside the candlelit dark-timber ancestral hall at night looking straight down the central aisle toward the far altar wall. {g_hall} "
-                f"On the left and right of the straight central stone aisle, eight lean martial clan elders in loose ivory-white ceremonial robes kneel in two straight grid-aligned parallel columns of four behind the Clan Head, every elder seen from behind facing strictly straight ahead toward the tall black-lacquered memorial shrine on the far wall in solemn kowtow. {wb.forbidden_tropes}."
+                f"On the left and right of the straight central stone aisle, eight diverse clan elders of varied ages (middle-aged 35-55 with dark, auburn-red, and iron-grey hair, plus older elders) in loose ivory-white ceremonial robes kneel in two straight grid-aligned parallel columns of four behind the white-haired Clan Head, every elder seen from behind facing strictly straight ahead toward the tall black-lacquered memorial shrine on the far wall in solemn kowtow. {wb.forbidden_tropes}."
             ),
         ),
         V3SentinelSpec(
@@ -278,7 +328,7 @@ def build_v3_sentinels() -> list[V3SentinelSpec]:
             prompt=(
                 f"{WORLD_STYLE_LEAD} Medium two-shot standing inside a traditional dark-wood ancestral temple corridor at night. {g_corridor} "
                 f"Standing and conversing quietly in loose post-ceremony grouping: {el.label} ({el.age} {el.gender}, {el.face_shape}, {el.hair}, {el.facial_hair}, {el.build}, wearing {el.attire}) "
-                f"beside another lean weathered martial clan elder in plain ivory ceremonial robes. {wb.forbidden_tropes}."
+                f"beside a middle-aged 42-year-old dark-red-haired clan elder in plain ivory ceremonial robes. {wb.forbidden_tropes}."
             ),
         ),
         V3SentinelSpec(
@@ -312,23 +362,24 @@ def build_v3_sentinels() -> list[V3SentinelSpec]:
             prompt=(
                 f"{WORLD_STYLE_LEAD} Atmospheric interior three-quarter side-back shot inside a third-floor dark wooden garret room at night. {g_window_night} "
                 f"Standing inside beside an open wooden lattice window looking out over rain-slicked dark roofs and warm village lanterns below: "
-                f"{ch.label} ({ch.age} {ch.gender}, black hair in tall topknot with silver-jade guan crown, silver-streaked sideburns, short trimmed charcoal beard, white silver-trimmed ceremonial robes). {wb.forbidden_tropes}."
+                f"{ch.label} ({ch.age} {ch.gender}, {ch.hair}, {ch.facial_hair}, wearing {ch.attire}). {wb.forbidden_tropes}."
             ),
         ),
         V3SentinelSpec(
             sentinel_id="s12_reborn_eyes_match_cut",
-            char_key="fy_body2",
-            anchor_char_key="fy_body2",
+            char_key=None,
+            anchor_char_key=None,
             use_mc_lora=False,
             control_group=None,
             is_location_master=False,
             time_grade=g_window_night,
-            width=896,
-            height=512,
+            width=832,
+            height=576,
             seed=7012,
+            skip_face_detail=True,
             prompt=(
-                f"{WORLD_STYLE_LEAD} Extreme close-up horizontal cinematic strip framing strictly the bridge of the nose and clear luminous pitch-black eyes of a 15-year-old boy in dark rainy night shadow. {g_window_night} "
-                f"Smooth youthful brow and straight jet-black hair strands over temple, tiny warm golden village lantern reflections gleaming inside his dark pupils."
+                f"{WORLD_STYLE_LEAD} Cinematic atmospheric rain-night window shot framing a dark wooden bedroom lattice window looking out onto glowing golden village lanterns in spring rain, "
+                f"with the dark silhouette of a 15-year-old boy's temple and one sharp gleaming black eye in side-profile near the window frame reflecting distant warm village lights. {g_window_night}"
             ),
         ),
         V3SentinelSpec(
@@ -342,9 +393,12 @@ def build_v3_sentinels() -> list[V3SentinelSpec]:
             width=768,
             height=896,
             seed=7013,
+            skip_face_detail=True,
             prompt=(
                 f"{WORLD_STYLE_LEAD} Expressive medium-close shot inside a dark-wood bedroom beside an open rainy lattice window at night. {g_window_night} "
-                f"A slim 15-year-old boy ({fy2.face_shape}, {fy2.hair}, wearing pale grey-blue coarse cotton sleeping tunic) looking down in quiet wonder at his raised bare unscarred pale palms slowly curling into a clenched fist against dark empty shadow."
+                f"A slim 15-year-old boy ({fy2.face_shape}, {fy2.hair}, wearing pale grey-blue coarse cotton sleeping tunic), "
+                f"{emo.get('s13_young_palms_fist', 'eyes wide with fierce dark exhilaration and thrilled disbelief, trembling triumphant smirk as he stares at his unscarred pale hands curling tightly into a clenched fist')}, "
+                f"clean dark rainy night room around him."
             ),
         ),
         V3SentinelSpec(
@@ -359,8 +413,10 @@ def build_v3_sentinels() -> list[V3SentinelSpec]:
             height=1024,
             seed=7014,
             prompt=(
-                f"{WORLD_STYLE_LEAD} Full-figure atmospheric vertical shot inside a dark-wood bedroom beside a tall open wooden lattice window overlooking distant rainy village lantern lights at night. {g_window_night} "
-                f"Standing calm at the open window in cool misty spring rain: {fy2.label} ({fy2.age} {fy2.gender}, {fy2.face_shape}, {fy2.hair}, {fy2.facial_hair}, {fy2.build}, wearing {fy2.attire}), clear dark rainy night air around him."
+                f"{WORLD_STYLE_LEAD} Full-figure three-quarter side-view inside a dark-wood bedroom standing right beside a tall open wooden lattice window and gazing intently OUT through the open window at the rainy village lantern lights far below. {g_window_night} "
+                f"{fy2.label} ({fy2.age} {fy2.gender}, {fy2.face_shape}, {fy2.hair}, {fy2.facial_hair}, {fy2.build}, wearing {fy2.attire}), "
+                f"{emo.get('s14_reborn_window', 'face turned toward the open night window with burning dark excitement, triumphant sharp smirk, and fierce ambition gleaming in his eyes as he looks out over his reborn world')}, "
+                f"clear rainy night air outside."
             ),
         ),
     ]
