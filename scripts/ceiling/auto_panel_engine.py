@@ -12,7 +12,7 @@ from typing import Any
 
 from scripts.ceiling.ccip_utils import detect_faces, embed_ccip
 from scripts.ceiling.run_sentinels import _vlm_check
-from scripts.ceiling.world_director import WORLD_STYLE_LEAD, WorldBible
+from scripts.ceiling.world_director import WorldBible
 from scripts.ceiling.zimage_runner import (
     ControlNetJob,
     DetailJob,
@@ -23,19 +23,31 @@ from scripts.ceiling.zimage_runner import (
     render_t2i_batch,
 )
 
+AUTO_STYLE_LEAD = (
+    "Crisp high-contrast Korean webtoon manhwa artwork, clean sharp black ink lineart, "
+    "balanced cel-shaded chiaroscuro lighting, rich natural environment colors, "
+    "edge-to-edge full-bleed single-frame illustration."
+)
+
 _NEG_CLAUSE_RE = re.compile(r"\b(?:no|zero|never|without|not)\s+[a-z0-9\s-]{2,35}(?=[,.;]|$)", re.IGNORECASE)
 
 
-def _unload_ollama(models: tuple[str, ...] = ("ministral-3:8b", "qwen2.5vl:7b")) -> None:
-    """Ask Ollama to unload active LLMs/VLMs immediately so Z-Image has full 8 GB VRAM."""
-    for m in models:
-        payload = json.dumps({"model": m, "keep_alive": 0}).encode("utf-8")
-        req = urllib.request.Request("http://127.0.0.1:11434/api/generate", data=payload, headers={"Content-Type": "application/json"})
-        try:
-            with urllib.request.urlopen(req, timeout=15):
-                pass
-        except Exception:
-            pass
+def _unload_ollama() -> None:
+    """Unload every active Ollama model via `/api/ps` so Z-Image gets full 8 GB VRAM."""
+    import subprocess
+    import time
+
+    ollama_bin = Path.home() / ".local" / "bin" / "ollama"
+    exe = str(ollama_bin) if ollama_bin.exists() else "ollama"
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:11434/api/ps", timeout=5) as resp:
+            running = [m["name"] for m in json.loads(resp.read().decode("utf-8")).get("models", []) if m.get("name")]
+    except Exception:
+        running = []
+    for name in running:
+        subprocess.run([exe, "stop", name], check=False, capture_output=True, timeout=15)
+    if running:
+        time.sleep(1.5)
 
 
 def _ollama_json(prompt: str, *, model: str = "ministral-3:8b", max_tokens: int = 1200, keep_alive: int | str = "5m") -> dict[str, Any]:
@@ -91,6 +103,8 @@ class AutoPanelSpec:
     is_extreme_closeup: bool = False
     narrative_layer: str = "present"
     epoch_override: str | None = None
+    setting_anchor: str = ""
+    caption_summary: str = ""
     forbidden_qa_props: list[str] = field(default_factory=list)
 
 
@@ -114,7 +128,9 @@ def extract_world_bible_from_data(
         "- combat_aesthetic: concrete visual combat effects (10-16 words)\n"
         "- attire_aesthetic: concrete era-authentic garments (10-16 words)\n"
         "- elder_build_default: authentic senior leader physique (8-14 words)\n"
-        "- forbidden_tropes: short positive material anchor (6-12 words, e.g. 'authentic silk cultivation robes only')\n\n"
+        "- forbidden_tropes: short positive material anchor (6-12 words, e.g. 'authentic silk cultivation robes only')\n"
+        "- forbidden_props: JSON list of 3 to 8 single objects out of place in this world (e.g. 'katana', 'plate armor', 'sword')\n"
+        "- positive_replacements: what is drawn instead (8-14 words, plain positive phrasing, e.g. 'bare-handed spirit energy strikes and glowing Gu worms')\n\n"
         f"Excerpt:\n{sample_prose[:2400]}"
     )
     res = _ollama_json(prompt, model=model, max_tokens=600)
@@ -123,7 +139,16 @@ def extract_world_bible_from_data(
         s = re.sub(r"[*_`#]+", "", str(val or default)).strip()
         return " ".join(s.split()[:20]) or default
 
+    raw_props = res.get("forbidden_props")
+    if isinstance(raw_props, str):
+        raw_props = re.split(r"[,;]", raw_props)
+    world_props = tuple(dict.fromkeys(
+        p for p in (re.sub(r"[*_`#]+", "", str(x)).strip().lower() for x in (raw_props if isinstance(raw_props, list) else []))
+        if 3 <= len(p) <= 30
+    ))[:8]
     return WorldBible(
+        world_forbidden_props=world_props,
+        world_prop_replacements=sanitize_cfg_free_prompt(_clean(res.get("positive_replacements"), "")) if world_props else "",
         world_id=novel_id,
         genre_label=_clean(res.get("genre_label"), "dark fantasy webtoon world"),
         combat_aesthetic=_clean(res.get("combat_aesthetic"), "authentic world combat energy and stances"),
@@ -278,28 +303,31 @@ def plan_autonomous_panels(
     forbid_txt = ", ".join(str(_g(m, "item", "")) for m in (_g(breakdown, "must_not_show", []) or [])) or "none"
     t_spec = _g(breakdown, "time", {})
     l_spec = _g(breakdown, "location", {})
+    loc_name = str(_g(l_spec, "name", "") or "")
+    loc_details = ", ".join(str(x) for x in (_g(l_spec, "visual_details", []) or [])[:5])
     sc_id = str(_g(breakdown, "scene_id", "scene"))
 
     prompt = (
-        f"You are an autonomous webtoon director adapting `{sc_id}` ({world_bible.genre_label}).\n"
-        f"Time: {_g(t_spec, 'story_time', '')} ({_g(t_spec, 'time_of_day', '')}) | Location: {_g(l_spec, 'name', '')} ({_g(l_spec, 'lighting_weather', '')})\n"
+        f"You are an expert webtoon director adapting `{sc_id}` ({world_bible.genre_label}).\n"
+        f"Time: {_g(t_spec, 'story_time', '')} ({_g(t_spec, 'time_of_day', '')}) | Primary Setting: {loc_name} ({loc_details}; {_g(l_spec, 'lighting_weather', '')})\n"
         f"World Attire: {world_bible.attire_aesthetic} | Combat: {world_bible.combat_aesthetic} | Elder build: {world_bible.elder_build_default}\n"
-        f"Cast & Groups (use exact canon traits ONLY; write plain English prose, NEVER Python lists or arrows):\n{cast_txt}\n\n"
+        f"Cast & Groups (use exact canon traits ONLY; write plain English prose, NEVER Python lists, NEVER colons like 'character:', NEVER arrows):\n{cast_txt}\n\n"
         f"Beats:\n{beats_txt}\n\n"
         f"Must NOT show (keep as QA forbidden list, NEVER write negative phrases in prompts): {forbid_txt}\n\n"
-        f"Scene Excerpt:\n{scene_text[:3200]}\n\n"
-        f"Plan up to {max_panels} key dramatic panels covering the beats chronologically. "
-        "Handle EVERY narrative transition faithfully:\n"
-        "- If a beat is a brief reminiscence/flashback, set `narrative_layer` to 'memory' or 'past' and `epoch_override` to the character's past epoch so past-life age/attire stays isolated.\n"
-        "- If a character wakes up in someone else's body (transmigration/possession) vs regressing into their younger self, depict the exact body/clothing/wounds/mirror-or-room state stated in the prose (never mix the previous body's clothes or scars into the new body).\n"
-        "- Whenever multiple consecutive panels share the same room, street, or window, assign them the SAME `location_group` string, with `is_location_master: true` on the FIRST panel and `false` on follow-ups so background architecture/landscape stays consistent.\n"
-        "- Respect physical scale and lore: small creatures/artifacts stay true to size (NEVER giant monsters unless stated); internal cultivation realms/apertures are invisible inner spaces (never open body cavities); NEVER turn figurative idioms ('pushing away mist') into literal mouth-smoke.\n"
-        "- Use psychological common sense for emotions and gaze (shock/disorientation on waking in an unfamiliar body, dark exhilaration on regression, tense vigilance in ambush, ordered ranks in formal halls).\n"
+        f"Scene Excerpt:\n{scene_text[:4500]}\n\n"
+        f"Plan {max(3, max_panels - 1)} to {max_panels} sequential dramatic panels covering EVERY beat chronologically with smooth visual continuity so a reader can follow the story without gaps.\n"
+        "Strict rules:\n"
+        "- Write PURE single-frame visual descriptions ONLY (NEVER split-panel/two-panel/montage layouts, NEVER speech bubbles, NEVER text boxes, NEVER quoted dialogue).\n"
+        "- Ground `setting_anchor` explicitly in every panel: present panels MUST stay in the Primary Setting (e.g. subway train car vs dormitory vs ancestral hall), while brief memory/flashback panels use their own past setting and `narrative_layer: 'memory'|'past'`.\n"
+        "- For transmigration/body-swap vs regression, depict the exact current body/clothes/wounds from the prose.\n"
+        "- Assign repeated-setting panels the SAME `location_group` (`is_location_master: true` on the first panel, `false` on follow-ups).\n"
+        "- Small creatures/Gu worms (e.g. Liquor worm) stay tiny thumb-to-palm-sized; internal apertures are invisible inner spaces.\n"
+        "- Include a concise 1-sentence `caption_summary` (story narration for the PDF gutter OUTSIDE the art, never inside the art prompt).\n"
         "Output ONLY JSON: {\"panels\": [{\"panel_id\": str, \"beat_index\": int, \"narrative_layer\": \"present\"|\"memory\"|\"past\", \"epoch_override\": str|null, "
-        "\"shot_framing\": str, \"time_grade\": str, \"subject_ref\": str, \"subject_action_and_emotion\": str, \"gaze_direction\": str, \"choreography\": str, "
+        "\"setting_anchor\": str, \"caption_summary\": str, \"shot_framing\": str, \"time_grade\": str, \"subject_ref\": str, \"subject_action_and_emotion\": str, \"gaze_direction\": str, \"choreography\": str, "
         "\"aspect_w\": int, \"aspect_h\": int, \"location_group\": str|null, \"is_location_master\": bool, \"is_extreme_closeup\": bool, \"forbidden_qa_props\": [str]}]}"
     )
-    res = _ollama_json(prompt, model=model, max_tokens=2200)
+    res = _ollama_json(prompt, model=model, max_tokens=3600, keep_alive=0)
     out: list[AutoPanelSpec] = []
     for i, raw in enumerate(res.get("panels", [])[:max_panels], 1):
         w = max(640, min(1024, (int(raw.get("aspect_w", 768)) // 16) * 16))
@@ -308,7 +336,7 @@ def plan_autonomous_panels(
             panel_id=str(raw.get("panel_id") or f"{sc_id}_p{i:02d}"),
             beat_index=int(raw.get("beat_index", i)),
             shot_framing=str(raw.get("shot_framing") or "Medium dramatic webtoon shot"),
-            time_grade=str(raw.get("time_grade") or breakdown.location.lighting_weather or "Atmospheric dramatic lighting"),
+            time_grade=str(raw.get("time_grade") or _g(l_spec, "lighting_weather", "") or "Balanced atmospheric lighting"),
             subject_ref=str(raw.get("subject_ref") or "none"),
             subject_action_and_emotion=str(raw.get("subject_action_and_emotion") or "focused intensity"),
             gaze_direction=str(raw.get("gaze_direction") or "looking forward"),
@@ -320,6 +348,8 @@ def plan_autonomous_panels(
             is_extreme_closeup=bool(raw.get("is_extreme_closeup", False)),
             narrative_layer=str(raw.get("narrative_layer") or "present"),
             epoch_override=str(raw["epoch_override"]) if raw.get("epoch_override") else None,
+            setting_anchor=str(raw.get("setting_anchor") or loc_name),
+            caption_summary=str(raw.get("caption_summary") or ""),
             forbidden_qa_props=[str(x) for x in raw.get("forbidden_qa_props", []) if str(x).strip()],
         ))
     return out
@@ -359,19 +389,24 @@ def compile_autonomous_prompt(
     c_label = c_info.get("label") or panel.subject_ref
     is_past = panel.narrative_layer in ("past", "memory", "dream") or bool(panel.epoch_override)
     raw_cues = (c_info.get("past_cues") or c_info.get("cues", [])) if is_past else c_info.get("cues", [])
-    all_fb = tuple(dict.fromkeys([*forbidden_items, *panel.forbidden_qa_props]))
+    all_fb = tuple(dict.fromkeys([*forbidden_items, *panel.forbidden_qa_props, *world_bible.world_forbidden_props]))
     c_cues = _clean_prompt_fragment("; ".join(str(x) for x in raw_cues[:4]), all_fb)
     time_grade = _clean_prompt_fragment(panel.time_grade, all_fb)
     if is_past and "memory" not in time_grade.lower():
         time_grade = f"Muted desaturated flashback memory lighting, {time_grade}"
+    setting_txt = _clean_prompt_fragment(panel.setting_anchor, all_fb)
     choreography = _clean_prompt_fragment(panel.choreography, all_fb)
     raw = (
-        f"{WORLD_STYLE_LEAD} {_clean_prompt_fragment(panel.shot_framing, all_fb)}. {time_grade}. "
+        f"{AUTO_STYLE_LEAD} {_clean_prompt_fragment(panel.shot_framing, all_fb)}. "
+        + (f"Setting: {setting_txt}. " if setting_txt else "")
+        + f"{time_grade}. "
         f"{c_label}: {_clean_prompt_fragment(panel.subject_action_and_emotion, all_fb)}, {_clean_prompt_fragment(panel.gaze_direction, all_fb)}. "
         + (f"Appearance & attire: {c_cues}, {world_bible.attire_aesthetic}. " if c_cues else f"{world_bible.attire_aesthetic}. ")
         + (f"{choreography}. " if choreography else "")
         + f"{world_bible.forbidden_tropes}."
+        + (f" {world_bible.world_prop_replacements}." if world_bible.world_prop_replacements else "")
     )
+    raw = re.sub(r"\bliquor worm\b", "tiny thumb-sized round pearl-white Liquor worm grub", raw, flags=re.I)
     return sanitize_cfg_free_prompt(raw)
 
 
@@ -412,6 +447,9 @@ def run_autonomous_scene_render(
         for m in (_g(breakdown, "must_not_show", []) or [])
         if str(_g(m, "item", "")).strip()
     )
+    def _qa_props(pnl: AutoPanelSpec) -> list[str]:
+        return list(dict.fromkeys([*pnl.forbidden_qa_props, *world_bible.world_forbidden_props, "speech bubble", "text box", "split panel"]))
+
     for idx, pnl in enumerate(panels, 1):
         prompt = compile_autonomous_prompt(pnl, world_bible, cast_traits, forbidden_items=bd_forbidden)
         c_tier = cast_traits.get(pnl.subject_ref, {}).get("tier", "B")
@@ -469,7 +507,7 @@ def run_autonomous_scene_render(
             src_path=raw_p,
             out_path=det_p,
             face_box=best_face.raw_box,
-            prompt=compile_autonomous_prompt(pnl, world_bible, cast_traits),
+            prompt=compile_autonomous_prompt(pnl, world_bible, cast_traits, forbidden_items=bd_forbidden),
             seed=9900 + idx * 23,
             strength=0.45,
             anchor_ref_path=Path(picks_map[ak]) if ak else None,
@@ -479,17 +517,53 @@ def run_autonomous_scene_render(
     if det_jobs:
         render_face_detail_batch(det_jobs)
 
-    # Autonomous VLM QA check
+    # Autonomous VLM QA check + 1-shot targeted retry on baked text / split-panel / forbidden prop failures
+    qa_by_id: dict[str, dict[str, Any]] = {}
+    retry_panels: list[AutoPanelSpec] = []
+    for pnl in panels:
+        det_p = det_dir / f"{pnl.panel_id}.png"
+        fb_props = _qa_props(pnl)
+        qa = _vlm_check(det_p, pnl.setting_anchor, fb_props)
+        qa_by_id[pnl.panel_id] = qa
+        if qa.get("prop_error") == "FAIL":
+            retry_panels.append(pnl)
+
+    if retry_panels:
+        retry_jobs: list[RenderJob] = []
+        for idx, pnl in enumerate(retry_panels, 1):
+            c_tier = cast_traits.get(pnl.subject_ref, {}).get("tier", "B")
+            active_lora = past_mc_lora_path if pnl.narrative_layer in ("past", "memory") else mc_lora_path
+            use_mc = c_tier == "A" and active_lora is not None and active_lora.exists()
+            raw_p = raw_dir / f"{pnl.panel_id}.png"
+            raw_p.unlink(missing_ok=True)
+            retry_jobs.append(RenderJob(
+                prompt=compile_autonomous_prompt(pnl, world_bible, cast_traits, forbidden_items=bd_forbidden),
+                out_path=raw_p,
+                width=pnl.aspect_w,
+                height=pnl.aspect_h,
+                seed=19100 + idx * 31,
+                lora_path=active_lora if use_mc else None,
+                lora_scale=0.68,
+            ))
+        _unload_ollama()
+        render_t2i_batch(retry_jobs)
+        for pnl in retry_panels:
+            raw_p = raw_dir / f"{pnl.panel_id}.png"
+            det_p = det_dir / f"{pnl.panel_id}.png"
+            det_p.write_bytes(raw_p.read_bytes())
+            fb_props = _qa_props(pnl)
+            qa_by_id[pnl.panel_id] = _vlm_check(det_p, pnl.setting_anchor, fb_props)
+
     results: list[dict[str, Any]] = []
     for pnl in panels:
         det_p = det_dir / f"{pnl.panel_id}.png"
-        qa = _vlm_check(det_p, "", pnl.forbidden_qa_props) if pnl.forbidden_qa_props else {}
         fs = detect_faces(det_p)
         results.append({
             "panel_id": pnl.panel_id,
             "path": str(det_p),
+            "caption_summary": pnl.caption_summary,
             "faces": len(fs),
             "ccip_dim": len(embed_ccip(fs[0].crop)) if fs else 0,
-            "qa": qa,
+            "qa": qa_by_id.get(pnl.panel_id, {}),
         })
     return results

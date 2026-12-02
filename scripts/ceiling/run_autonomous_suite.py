@@ -64,6 +64,56 @@ def _save_sheet(entries: list[tuple[str, Path]], out_path: Path, cols: int = 3) 
     return out_path
 
 
+def _save_webtoon_pdf(
+    panel_records: list[dict[str, Any]],
+    out_pdf: Path,
+    *,
+    title: str = "",
+) -> Path:
+    """Compile sequential panels + clean gutter captions into a readable vertical webtoon PDF."""
+    import textwrap
+
+    pages: list[Image.Image] = []
+    page_w = 880
+    pad_x = 40
+    art_w = page_w - 2 * pad_x
+    try:
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 18)
+        font_hdr = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20)
+    except Exception:
+        font = ImageFont.load_default()
+        font_hdr = font
+
+    for idx, rec in enumerate(panel_records, 1):
+        img_p = Path(rec["path"])
+        if not img_p.exists():
+            continue
+        with Image.open(img_p) as im:
+            rgb = im.convert("RGB")
+        scale_h = max(300, int(rgb.height * (art_w / rgb.width)))
+        resized = rgb.resize((art_w, scale_h), Image.Resampling.LANCZOS)
+        cap = str(rec.get("caption_summary") or "").strip()
+        wrapped = textwrap.wrap(cap, width=68) if cap else []
+        cap_h = 28 + len(wrapped) * 26 if wrapped else 16
+        hdr_h = 44 if (idx == 1 and title) else 16
+        page = Image.new("RGB", (page_w, hdr_h + scale_h + cap_h + 24), (16, 18, 22))
+        draw = ImageDraw.Draw(page)
+        if idx == 1 and title:
+            draw.text((pad_x, 12), title, fill=(235, 240, 248), font=font_hdr)
+        page.paste(resized, (pad_x, hdr_h))
+        if wrapped:
+            ty = hdr_h + scale_h + 14
+            for line in wrapped:
+                draw.text((pad_x + 8, ty), line, fill=(215, 220, 230), font=font)
+                ty += 26
+        pages.append(page)
+
+    out_pdf.parent.mkdir(parents=True, exist_ok=True)
+    if pages:
+        pages[0].save(out_pdf, save_all=True, append_images=pages[1:], resolution=150.0)
+    return out_pdf
+
+
 def run_chapter_scenes(
     name: str,
     novel_id: str,
@@ -101,12 +151,14 @@ def run_chapter_scenes(
             all_entries.append((f"{item['panel_id']} (faces={item['faces']})", p))
 
     sheet_path = _save_sheet(all_entries, out_dir / f"{name}_sheet.png", cols=3)
+    pdf_path = _save_webtoon_pdf(panel_records, out_dir / f"{name}.pdf", title=f"{novel_id} — Chapter {chapter_num}")
     return {
         "name": name,
         "novel_id": novel_id,
         "chapter": chapter_num,
         "world_bible": wb.genre_label,
         "sheet_path": str(sheet_path),
+        "pdf_path": str(pdf_path),
         "panels": panel_records,
     }
 
@@ -150,7 +202,7 @@ def main(argv: list[str] | None = None) -> int:
             Path("data/db/reverend-insanity.db"),
             20,
             [Path("data/scratch/breakdown_bakeoff_v2/heldout_ministral/ri_ch020_full.json")],
-            4,
+            8,
             ri_entity_picks,
         ),
         (
@@ -159,7 +211,7 @@ def main(argv: list[str] | None = None) -> int:
             Path("data/db/reverend-insanity.db"),
             150,
             [Path("data/scratch/breakdown_bakeoff_v2/heldout_ministral/ri_ch150_full.json")],
-            4,
+            8,
             ri_entity_picks,
         ),
         (
@@ -168,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
             Path("data/db/lord-of-the-mysteries.db"),
             1,
             [Path("data/gold/breakdowns/lotm_ch01_s1.json")],
-            4,
+            8,
             None,
         ),
         (
@@ -177,7 +229,7 @@ def main(argv: list[str] | None = None) -> int:
             Path("data/db/omniscient-readers-viewpoint.db"),
             1,
             [Path("data/scratch/breakdown_bakeoff_v2/heldout_ministral/orv_ch001_full.json")],
-            4,
+            8,
             None,
         ),
     ]

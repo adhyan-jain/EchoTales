@@ -23,6 +23,10 @@ class WorldBible:
     attire_aesthetic: str
     elder_build_default: str
     forbidden_tropes: str
+    # Why: a scene's must_not_show omitted `katana` in xuanhuan Gu battles and Z-Image drew one. These
+    # terms feed only prompt scrubbing and VLM QA; the positive replacement is what the prompt may state.
+    world_forbidden_props: tuple[str, ...] = ()
+    world_prop_replacements: str = ""
 
 
 RI_WORLD_BIBLE = WorldBible(

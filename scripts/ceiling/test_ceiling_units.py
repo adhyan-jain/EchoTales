@@ -324,3 +324,30 @@ def test_autonomous_panel_engine_chapter_scoping_and_flashback_switch(tmp_path: 
     assert "28yo adult demon lord" in mem_prompt
     assert "clan elder robes" not in mem_prompt
     assert "['" not in mem_prompt and "->" not in mem_prompt
+
+
+def test_world_forbidden_props_persist_across_panels_and_stay_out_of_prompt(monkeypatch) -> None:
+    import dataclasses
+
+    from scripts.ceiling import auto_panel_engine as ape
+    from scripts.ceiling.world_director import RI_WORLD_BIBLE
+
+    monkeypatch.setattr(ape, "_ollama_json", lambda *a, **k: {
+        "genre_label": "dark xuanhuan",
+        "forbidden_props": ["Katana", "plate armor", "sword", "x"],
+        "positive_replacements": "bare-handed spirit energy strikes, no katana",
+    })
+    wb = ape.extract_world_bible_from_data("ri", [{}], "prose")
+    assert wb.world_forbidden_props == ("katana", "plate armor", "sword")
+    assert "no " not in wb.world_prop_replacements.lower()
+
+    wb = dataclasses.replace(RI_WORLD_BIBLE, world_forbidden_props=wb.world_forbidden_props,
+                             world_prop_replacements=wb.world_prop_replacements)
+    pnl = ape.AutoPanelSpec(
+        panel_id="p", beat_index=1, shot_framing="Wide shot", time_grade="Dusk", subject_ref="none",
+        subject_action_and_emotion="fierce clash", gaze_direction="forward",
+        choreography="warrior swings a katana, bare fists glow",
+    )
+    pr = ape.compile_autonomous_prompt(pnl, wb, {}, forbidden_items=())
+    assert "katana" not in pr.lower()
+    assert "spirit energy strikes" in pr

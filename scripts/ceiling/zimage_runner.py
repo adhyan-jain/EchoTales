@@ -666,8 +666,9 @@ def render_controlnet_batch(jobs: list[ControlNetJob], *, root: Path | None = No
         scheduler=scheduler, vae=vae, text_encoder=None, tokenizer=None, transformer=transformer, controlnet=cn
     )
 
+    latent_queue: list[tuple[ControlNetJob, int, int, torch.Tensor, float]] = []
     active_lora: Path | None = None
-    for i, (job, emb) in enumerate(zip(pending, embeds, strict=True), 1):
+    for _i, (job, emb) in enumerate(zip(pending, embeds, strict=True), 1):
         if job.lora_path != active_lora:
             if hasattr(pipe, "unload_lora_weights"):
                 with contextlib.suppress(Exception):
@@ -686,7 +687,7 @@ def render_controlnet_batch(jobs: list[ControlNetJob], *, root: Path | None = No
         full_mask = Image.new("L", (w, h), 255)
         gen = torch.Generator("cuda").manual_seed(int(job.seed))
         t0 = time.time()
-        out = pipe(
+        lat = pipe(
             prompt_embeds=[emb.to("cuda")],
             height=h,
             width=w,
@@ -697,12 +698,29 @@ def render_controlnet_batch(jobs: list[ControlNetJob], *, root: Path | None = No
             num_inference_steps=STEPS,
             guidance_scale=GUIDANCE,
             generator=gen,
-        ).images[0]
-        job.out_path.parent.mkdir(parents=True, exist_ok=True)
-        out.save(job.out_path)
-        print(f"[zimage-cn] {i}/{len(pending)} {job.out_path.name} ({w}x{h}, scale={job.control_scale}) in {time.time() - t0:.1f}s", flush=True)
+            output_type="latent",
+        ).images
+        latent_queue.append((job, w, h, lat.detach().cpu(), time.time() - t0))
+        del lat
+        torch.cuda.empty_cache()
 
-    del pipe, cn, transformer, vae
+    img_proc = pipe.image_processor
+    del pipe, cn, transformer
+    gc.collect()
+    torch.cuda.empty_cache()
+
+    with torch.inference_mode():
+        for i, (job, w, h, lat_cpu, dt) in enumerate(latent_queue, 1):
+            t_dec = time.time()
+            lat = lat_cpu.to(device="cuda", dtype=vae.dtype)
+            lat = (lat / vae.config.scaling_factor) + vae.config.shift_factor
+            dec = vae.decode(lat, return_dict=False)[0]
+            out_im = img_proc.postprocess(dec, output_type="pil")[0]
+            job.out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_im.save(job.out_path)
+            print(f"[zimage-cn] {i}/{len(pending)} {job.out_path.name} ({w}x{h}, scale={job.control_scale}) in {dt + (time.time() - t_dec):.1f}s", flush=True)
+
+    del vae
     gc.collect()
     torch.cuda.empty_cache()
     return [j.out_path for j in jobs]
