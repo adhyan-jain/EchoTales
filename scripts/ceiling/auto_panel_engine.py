@@ -12,7 +12,12 @@ from typing import Any
 
 from scripts.ceiling.ccip_utils import detect_faces, embed_ccip
 from scripts.ceiling.run_sentinels import _vlm_check
-from scripts.ceiling.world_director import WorldBible
+from scripts.ceiling.world_director import (
+    WORLD_CHARACTER_SPECS,
+    WORLD_STYLE_LEAD,
+    WorldBible,
+    build_scene_lighting_curve,
+)
 from scripts.ceiling.zimage_runner import (
     ControlNetJob,
     DetailJob,
@@ -21,12 +26,6 @@ from scripts.ceiling.zimage_runner import (
     render_controlnet_batch,
     render_face_detail_batch,
     render_t2i_batch,
-)
-
-AUTO_STYLE_LEAD = (
-    "Crisp high-contrast Korean webtoon manhwa artwork, clean sharp black ink lineart, "
-    "balanced cel-shaded chiaroscuro lighting, rich natural environment colors, "
-    "edge-to-edge full-bleed single-frame illustration."
 )
 
 _NEG_CLAUSE_RE = re.compile(r"\b(?:no|zero|never|without|not)\s+[a-z0-9\s-]{2,35}(?=[,.;]|$)", re.IGNORECASE)
@@ -352,7 +351,48 @@ def plan_autonomous_panels(
             caption_summary=str(raw.get("caption_summary") or ""),
             forbidden_qa_props=[str(x) for x in raw.get("forbidden_qa_props", []) if str(x).strip()],
         ))
-    return out
+    return apply_scene_lighting_curve(out, breakdown)
+
+
+def apply_scene_lighting_curve(panels: list[AutoPanelSpec], breakdown: Any) -> list[AutoPanelSpec]:
+    """Replace free-form per-panel time_grade with one monotonic scene lighting curve; keep flashback grades."""
+    if not panels:
+        return panels
+
+    def _g(obj: Any, k: str, default: Any = None) -> Any:
+        return obj.get(k, default) if isinstance(obj, dict) else getattr(obj, k, default)
+
+    t_spec = _g(breakdown, "time", {})
+    l_spec = _g(breakdown, "location", {})
+    bd_layer = str(_g(breakdown, "narrative_layer", "present") or "present").lower()
+
+    def _is_flashback(pnl: AutoPanelSpec) -> bool:
+        return (
+            pnl.narrative_layer in ("memory", "dream")
+            or (pnl.narrative_layer == "past" and bd_layer != "past")
+            or bool(pnl.epoch_override)
+        )
+
+    active = [pnl for pnl in panels if not _is_flashback(pnl)]
+    curve = build_scene_lighting_curve(
+        str(_g(t_spec, "time_of_day", "") or ""),
+        str(_g(l_spec, "lighting_weather", "") or ""),
+        len(active),
+    )
+    c_idx = 0
+    for pnl in panels:
+        if _is_flashback(pnl):
+            if "memory" not in pnl.time_grade.lower():
+                base = pnl.time_grade.strip()
+                pnl.time_grade = (
+                    f"Muted desaturated flashback memory lighting, {base}"
+                    if base
+                    else "Muted desaturated flashback memory lighting"
+                )
+        else:
+            pnl.time_grade = curve[c_idx]
+            c_idx += 1
+    return panels
 
 
 _QUOTED_TEXT_RE = re.compile(r'["“”][^"“”]{1,80}["“”]')
@@ -377,12 +417,31 @@ def _clean_prompt_fragment(text: str, forbidden_items: tuple[str, ...] = ()) -> 
     return re.sub(r"\s{2,}", " ", s).strip()
 
 
+def _resolve_world_spec_key(
+    panel: AutoPanelSpec,
+    c_info: dict[str, Any],
+    spec_key_map: dict[str, str] | None,
+) -> str | None:
+    """Resolve panel subject_ref (with epoch override) to a WORLD_CHARACTER_SPECS key if mapped."""
+    ep_key = panel.epoch_override or str(c_info.get("epoch") or "")
+    epoch_ref = f"{panel.subject_ref}__{ep_key}" if ep_key else ""
+    if spec_key_map:
+        for cand in (epoch_ref, panel.subject_ref):
+            mapped = spec_key_map.get(cand)
+            if mapped and mapped in WORLD_CHARACTER_SPECS:
+                return mapped
+    if panel.subject_ref in WORLD_CHARACTER_SPECS:
+        return panel.subject_ref
+    return None
+
+
 def compile_autonomous_prompt(
     panel: AutoPanelSpec,
     world_bible: WorldBible,
     cast_traits: dict[str, dict[str, Any]],
     *,
     forbidden_items: tuple[str, ...] = (),
+    spec_key_map: dict[str, str] | None = None,
 ) -> str:
     """Assemble CFG-free Z-Image prompt following drama ordering with zero negative-token or metadata leaks."""
     c_info = cast_traits.get(panel.subject_ref, {})
@@ -391,16 +450,28 @@ def compile_autonomous_prompt(
     raw_cues = (c_info.get("past_cues") or c_info.get("cues", [])) if is_past else c_info.get("cues", [])
     all_fb = tuple(dict.fromkeys([*forbidden_items, *panel.forbidden_qa_props, *world_bible.world_forbidden_props]))
     c_cues = _clean_prompt_fragment("; ".join(str(x) for x in raw_cues[:4]), all_fb)
+    spec_key = _resolve_world_spec_key(panel, c_info, spec_key_map)
+    spec_dna = ""
+    if spec_key is not None:
+        cspec = WORLD_CHARACTER_SPECS[spec_key]
+        spec_dna = _clean_prompt_fragment(
+            # attire is deliberately excluded: specs encode ch1 clothes (night tunic, bloodied robes) and
+            # would be wrong in later chapters; clothing comes from the chapter's own appearance cues.
+            # colons are swapped first: _META_TAG_RE otherwise eats "Yuan:" out of "version of Fang Yuan: pale ..."
+            f"{cspec.face_shape}, {cspec.hair}, {cspec.facial_hair}, {cspec.build}".replace(": ", ", "),
+            all_fb,
+        )
     time_grade = _clean_prompt_fragment(panel.time_grade, all_fb)
     if is_past and "memory" not in time_grade.lower():
         time_grade = f"Muted desaturated flashback memory lighting, {time_grade}"
     setting_txt = _clean_prompt_fragment(panel.setting_anchor, all_fb)
     choreography = _clean_prompt_fragment(panel.choreography, all_fb)
+    subject_prefix = f"{spec_dna}, " if spec_dna else ""
     raw = (
-        f"{AUTO_STYLE_LEAD} {_clean_prompt_fragment(panel.shot_framing, all_fb)}. "
+        f"{WORLD_STYLE_LEAD} {_clean_prompt_fragment(panel.shot_framing, all_fb)}. "
         + (f"Setting: {setting_txt}. " if setting_txt else "")
         + f"{time_grade}. "
-        f"{c_label}: {_clean_prompt_fragment(panel.subject_action_and_emotion, all_fb)}, {_clean_prompt_fragment(panel.gaze_direction, all_fb)}. "
+        f"{c_label}: {subject_prefix}{_clean_prompt_fragment(panel.subject_action_and_emotion, all_fb)}, {_clean_prompt_fragment(panel.gaze_direction, all_fb)}. "
         + (f"Appearance & attire: {c_cues}, {world_bible.attire_aesthetic}. " if c_cues else f"{world_bible.attire_aesthetic}. ")
         + (f"{choreography}. " if choreography else "")
         + f"{world_bible.forbidden_tropes}."
@@ -408,6 +479,26 @@ def compile_autonomous_prompt(
     )
     raw = re.sub(r"\bliquor worm\b", "tiny thumb-sized round pearl-white Liquor worm grub", raw, flags=re.I)
     return sanitize_cfg_free_prompt(raw)
+
+
+def _has_hard_border_or_white_fill(path: Path) -> bool:
+    """Flag panels with a uniform near-white/near-black border band (>4% of width) or mostly white background."""
+    if not path.exists():
+        return False
+    import numpy as np
+    from PIL import Image
+
+    with Image.open(path) as im:
+        arr = np.asarray(im.convert("RGB"), dtype=np.uint8)
+    if arr.ndim != 3 or arr.shape[0] < 16 or arr.shape[1] < 16:
+        return False
+    band = max(1, int(arr.shape[1] * 0.04) + 1)
+    edges = (arr[:, :band], arr[:, -band:], arr[:band, :], arr[-band:, :])
+    for edge in edges:
+        if float(edge.std()) <= 6.0 and (float(edge.mean()) >= 242.0 or float(edge.mean()) <= 8.0):
+            return True
+    white_frac = float(np.mean(np.all(arr >= 240, axis=-1)))
+    return white_frac >= 0.55
 
 
 def run_autonomous_scene_render(
@@ -418,6 +509,7 @@ def run_autonomous_scene_render(
     out_dir: Path,
     *,
     picks: dict[str, str] | None = None,
+    spec_key_map: dict[str, str] | None = None,
     mc_lora_path: Path | None = None,
     past_mc_lora_path: Path | None = None,
 ) -> list[dict[str, Any]]:
@@ -451,7 +543,9 @@ def run_autonomous_scene_render(
         return list(dict.fromkeys([*pnl.forbidden_qa_props, *world_bible.world_forbidden_props, "speech bubble", "text box", "split panel"]))
 
     for idx, pnl in enumerate(panels, 1):
-        prompt = compile_autonomous_prompt(pnl, world_bible, cast_traits, forbidden_items=bd_forbidden)
+        prompt = compile_autonomous_prompt(
+            pnl, world_bible, cast_traits, forbidden_items=bd_forbidden, spec_key_map=spec_key_map
+        )
         c_tier = cast_traits.get(pnl.subject_ref, {}).get("tier", "B")
         active_lora = past_mc_lora_path if pnl.narrative_layer in ("past", "memory") else mc_lora_path
         use_mc = c_tier == "A" and active_lora is not None and active_lora.exists()
@@ -507,7 +601,9 @@ def run_autonomous_scene_render(
             src_path=raw_p,
             out_path=det_p,
             face_box=best_face.raw_box,
-            prompt=compile_autonomous_prompt(pnl, world_bible, cast_traits, forbidden_items=bd_forbidden),
+            prompt=compile_autonomous_prompt(
+                pnl, world_bible, cast_traits, forbidden_items=bd_forbidden, spec_key_map=spec_key_map
+            ),
             seed=9900 + idx * 23,
             strength=0.45,
             anchor_ref_path=Path(picks_map[ak]) if ak else None,
@@ -517,15 +613,17 @@ def run_autonomous_scene_render(
     if det_jobs:
         render_face_detail_batch(det_jobs)
 
-    # Autonomous VLM QA check + 1-shot targeted retry on baked text / split-panel / forbidden prop failures
+    # Autonomous VLM QA check + 1-shot targeted retry on baked text / split-panel / forbidden prop / border failures
     qa_by_id: dict[str, dict[str, Any]] = {}
     retry_panels: list[AutoPanelSpec] = []
     for pnl in panels:
         det_p = det_dir / f"{pnl.panel_id}.png"
         fb_props = _qa_props(pnl)
         qa = _vlm_check(det_p, pnl.setting_anchor, fb_props)
+        border_or_white = _has_hard_border_or_white_fill(det_p)
+        qa["border_or_white_fill"] = border_or_white
         qa_by_id[pnl.panel_id] = qa
-        if qa.get("prop_error") == "FAIL":
+        if qa.get("prop_error") == "FAIL" or border_or_white:
             retry_panels.append(pnl)
 
     if retry_panels:
@@ -537,7 +635,9 @@ def run_autonomous_scene_render(
             raw_p = raw_dir / f"{pnl.panel_id}.png"
             raw_p.unlink(missing_ok=True)
             retry_jobs.append(RenderJob(
-                prompt=compile_autonomous_prompt(pnl, world_bible, cast_traits, forbidden_items=bd_forbidden),
+                prompt=compile_autonomous_prompt(
+                    pnl, world_bible, cast_traits, forbidden_items=bd_forbidden, spec_key_map=spec_key_map
+                ),
                 out_path=raw_p,
                 width=pnl.aspect_w,
                 height=pnl.aspect_h,
@@ -552,7 +652,9 @@ def run_autonomous_scene_render(
             det_p = det_dir / f"{pnl.panel_id}.png"
             det_p.write_bytes(raw_p.read_bytes())
             fb_props = _qa_props(pnl)
-            qa_by_id[pnl.panel_id] = _vlm_check(det_p, pnl.setting_anchor, fb_props)
+            qa_retry = _vlm_check(det_p, pnl.setting_anchor, fb_props)
+            qa_retry["border_or_white_fill"] = _has_hard_border_or_white_fill(det_p)
+            qa_by_id[pnl.panel_id] = qa_retry
 
     results: list[dict[str, Any]] = []
     for pnl in panels:

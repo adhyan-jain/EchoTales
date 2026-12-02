@@ -351,3 +351,105 @@ def test_world_forbidden_props_persist_across_panels_and_stay_out_of_prompt(monk
     pr = ape.compile_autonomous_prompt(pnl, wb, {}, forbidden_items=())
     assert "katana" not in pr.lower()
     assert "spirit energy strikes" in pr
+
+
+def test_m2_world_style_lead_spec_dna_and_lighting_curve() -> None:
+    from scripts.ceiling import auto_panel_engine as ape
+    from scripts.ceiling.world_director import (
+        RI_WORLD_BIBLE,
+        WORLD_CHARACTER_SPECS,
+        WORLD_STYLE_LEAD,
+    )
+
+    # 1. WORLD_STYLE_LEAD present and fy_body2 spec DNA injected (both direct and via spec_key_map)
+    pnl_direct = ape.AutoPanelSpec(
+        panel_id="p_fy2",
+        beat_index=1,
+        shot_framing="Medium shot",
+        time_grade="Cool night",
+        subject_ref="fy_body2",
+        subject_action_and_emotion="calmly rising from bed",
+        gaze_direction="looking toward the window",
+        choreography="standing beside wooden lattice window",
+    )
+    pr_direct = ape.compile_autonomous_prompt(pnl_direct, RI_WORLD_BIBLE, {})
+    assert WORLD_STYLE_LEAD in pr_direct
+    assert WORLD_CHARACTER_SPECS["fy_body2"].hair in pr_direct
+    assert "Fang Yuan, pale chiseled" in pr_direct  # colon swap keeps the name intact
+    assert WORLD_CHARACTER_SPECS["fy_body2"].attire not in pr_direct  # ch1 clothes must not leak into other chapters
+
+    # Mapped via spec_key_map (fang_yuan -> fy_body2 for present, body1_adult -> fy_body1)
+    spec_map = {"fang_yuan": "fy_body2", "fang_yuan__body1_adult": "fy_body1"}
+    pnl_mapped = ape.AutoPanelSpec(
+        panel_id="p_fy_mapped",
+        beat_index=1,
+        shot_framing="Medium shot",
+        time_grade="Cool night",
+        subject_ref="fang_yuan",
+        subject_action_and_emotion="observing his hands",
+        gaze_direction="looking down",
+        choreography="",
+    )
+    pr_mapped = ape.compile_autonomous_prompt(
+        pnl_mapped, RI_WORLD_BIBLE, {"fang_yuan": {"label": "Fang Yuan", "epoch": "default", "cues": []}},
+        spec_key_map=spec_map,
+    )
+    assert "pale chiseled diamond-oval masculine face" in pr_mapped
+    assert WORLD_CHARACTER_SPECS["fy_body2"].hair in pr_mapped
+    assert "zero " not in pr_mapped.lower()
+
+    # 2. Monotonic lighting curve across scene panels, while memory panel keeps muted flashback grade
+    bd = {
+        "narrative_layer": "present",
+        "time": {"time_of_day": "dusk"},
+        "location": {"lighting_weather": "blood-orange sunset"},
+    }
+    p1 = ape.AutoPanelSpec("p1", 1, "Wide", "random teal", "none", "standing", "forward", "")
+    p2 = ape.AutoPanelSpec("p2", 2, "Medium", "bright noon", "none", "walking", "forward", "", narrative_layer="memory")
+    p3 = ape.AutoPanelSpec("p3", 3, "Close", "neon pink", "none", "glaring", "forward", "")
+    ape.apply_scene_lighting_curve([p1, p2, p3], bd)
+    assert "afternoon" in p1.time_grade.lower() or "sunset" in p1.time_grade.lower()
+    assert "muted desaturated flashback memory lighting" in p2.time_grade.lower()
+    assert "dusk" in p3.time_grade.lower() or "twilight" in p3.time_grade.lower()
+
+
+def test_m2_border_check_and_retry_requeue(tmp_path: Path, monkeypatch) -> None:
+    from scripts.ceiling import auto_panel_engine as ape
+    from scripts.ceiling.world_director import RI_WORLD_BIBLE
+
+    # Plain mid-tone image -> False
+    plain_p = tmp_path / "plain.png"
+    rng = np.random.default_rng(42)
+    plain_arr = rng.integers(50, 140, size=(128, 128, 3), dtype=np.uint8)
+    Image.fromarray(plain_arr).save(plain_p)
+    assert ape._has_hard_border_or_white_fill(plain_p) is False
+
+    # Synthetic white-bordered image (>4% width) -> True
+    bordered_p = tmp_path / "bordered.png"
+    bordered_arr = plain_arr.copy()
+    bordered_arr[:, :8, :] = 255
+    bordered_arr[:, -8:, :] = 255
+    Image.fromarray(bordered_arr).save(bordered_p)
+    assert ape._has_hard_border_or_white_fill(bordered_p) is True
+
+    # Retry path in run_autonomous_scene_render re-queues bordered panel once with a new seed
+    seeds_seen: list[int] = []
+
+    def fake_t2i_batch(jobs):
+        for j in jobs:
+            seeds_seen.append(j.seed)
+            j.out_path.parent.mkdir(parents=True, exist_ok=True)
+            # First render produces a bordered image; retry produces a plain image
+            arr = bordered_arr if len(seeds_seen) == 1 else plain_arr
+            Image.fromarray(arr).save(j.out_path)
+
+    monkeypatch.setattr(ape, "_unload_ollama", lambda: None)
+    monkeypatch.setattr(ape, "render_t2i_batch", fake_t2i_batch)
+    monkeypatch.setattr(ape, "detect_faces", lambda *a, **k: [])
+    monkeypatch.setattr(ape, "_vlm_check", lambda *a, **k: {"prop_error": "PASS"})
+
+    pnl = ape.AutoPanelSpec("p_border", 1, "Wide", "Dusk", "none", "standing", "forward", "")
+    res = ape.run_autonomous_scene_render({}, RI_WORLD_BIBLE, {}, [pnl], tmp_path / "out")
+    assert len(seeds_seen) == 2
+    assert seeds_seen[0] != seeds_seen[1]
+    assert res[0]["qa"]["border_or_white_fill"] is False

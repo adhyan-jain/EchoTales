@@ -124,6 +124,7 @@ def run_chapter_scenes(
     *,
     max_panels_per_scene: int = 3,
     picks: dict[str, str] | None = None,
+    spec_key_map: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     breakdowns = [json.loads(p.read_text(encoding="utf-8")) for p in breakdown_paths]
     prose = _load_chapter_prose(db_path, novel_id, chapter_num)
@@ -142,6 +143,7 @@ def run_chapter_scenes(
             panels,
             out_dir / sc_id,
             picks=picks,
+            spec_key_map=spec_key_map,
         )
         for item in res:
             p = Path(item["path"])
@@ -173,14 +175,16 @@ def main(argv: list[str] | None = None) -> int:
 
     picks_p = Path("data/scratch/ceiling/cast_v2/picks.json")
     ri_picks = json.loads(picks_p.read_text(encoding="utf-8")) if picks_p.exists() else {}
-    # Map entity_id to picks so Fang Yuan / Gu Yue Bo get canon anchors when applicable
-    ri_entity_picks = {
-        "fang_yuan__reborn_500_years_ago": ri_picks.get("fy_body1", ""),
-        "fang_yuan__body1_adult": ri_picks.get("fy_body1", ""),
-        "fang_yuan": ri_picks.get("fy_body1", ""),
-        "gu_yue_bo": ri_picks.get("clan_head", ""),
+    # Map entity_id (and epoch-qualified keys) to WORLD_CHARACTER_SPECS + picks.json anchors
+    ri_spec_keys = {
+        "fang_yuan__reborn_500_years_ago": "fy_body1",
+        "fang_yuan__body1_adult": "fy_body1",
+        "fang_yuan__past_life_adult": "fy_body1",
+        "fang_yuan__body2_15yo": "fy_body2",
+        "fang_yuan": "fy_body2",
+        "gu_yue_bo": "clan_head",
     }
-    ri_entity_picks = {k: v for k, v in ri_entity_picks.items() if v}
+    ri_entity_picks = {k: ri_picks[v] for k, v in ri_spec_keys.items() if v in ri_picks}
 
     jobs = [
         (
@@ -195,6 +199,7 @@ def main(argv: list[str] | None = None) -> int:
             ],
             3,
             ri_entity_picks,
+            ri_spec_keys,
         ),
         (
             "ri_ch20",
@@ -204,6 +209,7 @@ def main(argv: list[str] | None = None) -> int:
             [Path("data/scratch/breakdown_bakeoff_v2/heldout_ministral/ri_ch020_full.json")],
             8,
             ri_entity_picks,
+            ri_spec_keys,
         ),
         (
             "ri_ch150",
@@ -213,6 +219,7 @@ def main(argv: list[str] | None = None) -> int:
             [Path("data/scratch/breakdown_bakeoff_v2/heldout_ministral/ri_ch150_full.json")],
             8,
             ri_entity_picks,
+            ri_spec_keys,
         ),
         (
             "lotm_ch01",
@@ -221,6 +228,7 @@ def main(argv: list[str] | None = None) -> int:
             1,
             [Path("data/gold/breakdowns/lotm_ch01_s1.json")],
             8,
+            None,
             None,
         ),
         (
@@ -231,18 +239,22 @@ def main(argv: list[str] | None = None) -> int:
             [Path("data/scratch/breakdown_bakeoff_v2/heldout_ministral/orv_ch001_full.json")],
             8,
             None,
+            None,
         ),
     ]
 
     summary: list[dict[str, Any]] = []
-    for name, novel_id, db_p, ch_num, bd_paths, max_p, picks in jobs:
+    for name, novel_id, db_p, ch_num, bd_paths, max_p, picks, spec_map in jobs:
         if args.only and name not in args.only:
             continue
         if not all(p.exists() for p in bd_paths):
             print(f"[auto_suite] SKIP {name}: missing breakdown")
             continue
         print(f"[auto_suite] Running {name} ({novel_id} ch {ch_num})...")
-        res = run_chapter_scenes(name, novel_id, db_p, ch_num, bd_paths, out_root / name, max_panels_per_scene=max_p, picks=picks)
+        res = run_chapter_scenes(
+            name, novel_id, db_p, ch_num, bd_paths, out_root / name,
+            max_panels_per_scene=max_p, picks=picks, spec_key_map=spec_map,
+        )
         summary.append(res)
         print(f"[auto_suite] Done {name} -> {res['sheet_path']} ({len(res['panels'])} panels)")
 

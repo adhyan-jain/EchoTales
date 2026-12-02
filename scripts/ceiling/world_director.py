@@ -155,6 +155,48 @@ class V3SentinelSpec:
     skip_face_detail: bool = False
 
 
+def build_scene_lighting_curve(
+    time_of_day: str,
+    lighting_weather: str,
+    num_panels: int,
+) -> list[str]:
+    """Return one monotonic lighting grade per panel for a scene so palettes never jump arbitrarily."""
+    if num_panels <= 0:
+        return []
+    tod = (time_of_day or "").lower()
+    lw = (lighting_weather or "").strip()
+    lw_low = lw.lower()
+
+    # Reuse the v3 sentinel monotonic progression for dusk/sunset/afternoon scenes
+    if tod in ("dusk", "sunset", "evening", "twilight", "afternoon") or any(
+        k in lw_low for k in ("sunset", "dusk", "twilight", "afternoon")
+    ):
+        stages = (
+            "Late-afternoon slanted amber-gold raking sunlight casting long hard slate shadows",
+            "Blazing bronze-orange late sunset sky, warm crimson rim light",
+            "Deepening blood-red dusk twilight sky with heavy violet-crimson shadows",
+            "Dark crimson-and-black final twilight sky with dramatic hard shadows",
+        )
+        return [stages[min(3, (i * 4) // max(1, num_panels))] for i in range(num_panels)]
+
+    # Night / candlelit / moonlit scenes keep one unified chiaroscuro night grade
+    if tod in ("night", "midnight", "late night") or any(
+        k in lw_low for k in ("night", "moon", "lantern", "candle")
+    ):
+        base = lw or "Cool dark chiaroscuro night ink lighting with deep black shadows"
+        return [base] * num_panels
+
+    if tod in ("dawn", "morning", "sunrise") or any(k in lw_low for k in ("dawn", "morning", "sunrise")):
+        stages = (
+            "Cool pale pre-dawn mist lighting with soft slate shadows",
+            "Warm early-morning golden sunlight filtering cleanly across the scene",
+        )
+        return [stages[min(1, (i * 2) // max(1, num_panels))] for i in range(num_panels)]
+
+    base = lw or "Balanced chiaroscuro atmospheric lighting"
+    return [base] * num_panels
+
+
 def infer_panel_emotions(
     scene_texts: dict[str, str],
     panel_summaries: dict[str, str],
