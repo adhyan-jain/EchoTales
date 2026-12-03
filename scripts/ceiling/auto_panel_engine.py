@@ -105,6 +105,8 @@ class AutoPanelSpec:
     setting_anchor: str = ""
     caption_summary: str = ""
     forbidden_qa_props: list[str] = field(default_factory=list)
+    # Facts the chapter text has stated by this panel's beat (world_state.state_at); empty = no tracker run.
+    canon_facts: str = ""
 
 
 def extract_world_bible_from_data(
@@ -123,13 +125,13 @@ def extract_world_bible_from_data(
     prompt = (
         f"Analyze the visual world setting of `{novel_id}` from locations ({locs}), objects ({objs}), and excerpt below.\n"
         "Output ONLY compact plain-text JSON (8 to 16 words MAX per value, NO markdown, NO asterisks, NO story essays):\n"
-        "- genre_label: short genre label (e.g. 'dark xuanhuan Gu Master cultivation world')\n"
+        "- genre_label: short genre label naming the era, place and tone stated in the excerpt\n"
         "- combat_aesthetic: concrete visual combat effects (10-16 words)\n"
         "- attire_aesthetic: concrete era-authentic garments (10-16 words)\n"
         "- elder_build_default: authentic senior leader physique (8-14 words)\n"
-        "- forbidden_tropes: short positive material anchor (6-12 words, e.g. 'authentic silk cultivation robes only')\n"
-        "- forbidden_props: JSON list of 3 to 8 single objects out of place in this world (e.g. 'katana', 'plate armor', 'sword'); for any pre-modern era also list monitor, computer screen, smartphone, electric lamp, hologram\n"
-        "- positive_replacements: what is drawn instead (8-14 words, plain positive phrasing, e.g. 'bare-handed spirit energy strikes and glowing Gu worms')\n\n"
+        "- forbidden_tropes: short positive material anchor for this era's clothes and materials (6-12 words)\n"
+        "- forbidden_props: JSON list of 3 to 8 single objects that do not exist in this excerpt's era and place; for any pre-modern era also list monitor, computer screen, smartphone, hologram\n"
+        "- positive_replacements: what this world shows instead of the forbidden props (8-14 words, plain positive phrasing)\n\n"
         f"Excerpt:\n{sample_prose[:2400]}"
     )
     res = _ollama_json(prompt, model=model, max_tokens=600)
@@ -287,6 +289,7 @@ def plan_autonomous_panels(
     *,
     model: str = "ministral-3:8b",
     max_panels: int = 5,
+    facts: list[Any] | None = None,
 ) -> list[AutoPanelSpec]:
     """Autonomously generate shot list, monotonic lighting progression, gaze, and context-driven emotions."""
     def _g(obj: Any, k: str, default: Any = None) -> Any:
@@ -321,7 +324,7 @@ def plan_autonomous_panels(
         "- Name the enclosing space explicitly in every setting_anchor and choreography (e.g. inside a moving subway car, under a covered hall roof, sheltered indoors with dry wooden floors) phrased positively in outputs.\n"
         "- For transmigration/body-swap vs regression, depict the exact current body/clothes/wounds from the prose.\n"
         "- Assign repeated-setting panels the SAME `location_group` (`is_location_master: true` on the first panel, `false` on follow-ups).\n"
-        "- Small creatures/Gu worms (e.g. Liquor worm) stay tiny thumb-to-palm-sized; state any creature size with a real-world size phrase (thumb-sized, palm-sized, toddler-sized); internal apertures are invisible inner spaces.\n"
+        "- Any small creature named in the excerpt keeps a real-world size phrase (thumb-sized, palm-sized, toddler-sized); invisible inner spaces are not drawn.\n"
         "- Use ONLY characters, clothes and objects named in the Scene Excerpt or cast list; invent no extra people, and dress the body exactly as the prose states (for example a plain linen shirt stays a linen shirt).\n"
         "- Paper, notebooks and books show only blank or softly blurred pages, so no readable writing is drawn.\n"
         "- Everything in frame must belong to the world's era; show no screens, monitors, electric devices or modern interfaces unless the excerpt names them.\n"
@@ -334,6 +337,13 @@ def plan_autonomous_panels(
         "\"setting_anchor\": str, \"caption_summary\": str, \"shot_framing\": str, \"time_grade\": str, \"subject_ref\": str, \"subject_action_and_emotion\": str, \"gaze_direction\": str, \"choreography\": str, "
         "\"aspect_w\": int, \"aspect_h\": int, \"location_group\": str|null, \"is_location_master\": bool, \"is_extreme_closeup\": bool, \"forbidden_qa_props\": [str]}]}"
     )
+    beat_block_to = {int(_g(b, "beat_index", 0) or 0): int(_g(b, "block_to", 0) or 0) for b in (_g(breakdown, "beats", []) or [])}
+    if facts:
+        from scripts.ceiling.world_state import render_state_for_prompt, state_at
+
+        last_block = max(beat_block_to.values(), default=0)
+        known = render_state_for_prompt(state_at(facts, last_block), list(state_at(facts, last_block))[:8])
+        prompt += f"\n\nCanon facts stated in the text (the ONLY source for looks, clothes, objects and era; add nothing else):\n{known}\n"
     res = _ollama_json(prompt, model=model, max_tokens=3600, keep_alive=0)
     out: list[AutoPanelSpec] = []
     for i, raw in enumerate(res.get("panels", [])[:max_panels], 1):
@@ -358,8 +368,19 @@ def plan_autonomous_panels(
             setting_anchor=str(raw.get("setting_anchor") or loc_name),
             caption_summary=str(raw.get("caption_summary") or ""),
             forbidden_qa_props=[str(x) for x in raw.get("forbidden_qa_props", []) if str(x).strip()],
+            canon_facts=_panel_canon_facts(facts, beat_block_to.get(int(raw.get("beat_index", i)), 0)),
         ))
     return apply_scene_lighting_curve(out, breakdown)
+
+
+def _panel_canon_facts(facts: list[Any] | None, block: int) -> str:
+    """Facts established up to `block`, as one line each; the per-panel allow-list for invented-trait scrubbing."""
+    if not facts:
+        return ""
+    from scripts.ceiling.world_state import render_state_for_prompt, state_at
+
+    st = state_at(facts, block)
+    return render_state_for_prompt(st, list(st))
 
 
 def apply_scene_lighting_curve(panels: list[AutoPanelSpec], breakdown: Any) -> list[AutoPanelSpec]:
@@ -443,6 +464,27 @@ def _resolve_world_spec_key(
     return None
 
 
+# Appearance claims the planner LLM invents beyond the canon cues: LotM m6 gave Klein a glowing red eye (prose only
+# says his vision is tinted crimson), a beard and grey hair (2026-12-04). A claim survives only if a canon cue says it.
+_INVENTED_TRAIT_RE = re.compile(
+    r"[^,.;]*\b(?:glowing|glowing[- ]red|luminous|beard(?:ed)?|goatee|mustache|moustache|stubble|"
+    r"gr[ae]y(?:ing)? hair|white hair|long hair|bald|eye ?patch|scarred eye|red eyes?)\b[^,.;]*[,.;]?",
+    re.I,
+)
+
+
+def _scrub_invented_traits(text: str, canon_cues: str) -> str:
+    """Drop clauses asserting a look the canon cues never state (hair, facial hair, eye glow)."""
+    canon = canon_cues.lower()
+
+    def _keep(m: re.Match[str]) -> str:
+        clause = m.group(0)
+        hits = re.findall(r"beard|goatee|mustache|moustache|stubble|gr[ae]y|white hair|long hair|bald|glow|luminous|red eye|eye ?patch", clause, re.I)
+        return clause if any(h.lower() in canon for h in hits) else ""
+
+    return re.sub(r"\s{2,}", " ", _INVENTED_TRAIT_RE.sub(_keep, text)).strip()
+
+
 def compile_autonomous_prompt(
     panel: AutoPanelSpec,
     world_bible: WorldBible,
@@ -474,12 +516,16 @@ def compile_autonomous_prompt(
         time_grade = f"Muted desaturated flashback memory lighting, {time_grade}"
     setting_txt = _clean_prompt_fragment(panel.setting_anchor, all_fb)
     choreography = _clean_prompt_fragment(panel.choreography, all_fb)
+    canon_blob = f"{c_cues} {spec_dna} {panel.canon_facts}"
+    action_txt = _scrub_invented_traits(_clean_prompt_fragment(panel.subject_action_and_emotion, all_fb), canon_blob)
+    choreography = _scrub_invented_traits(choreography, canon_blob)
+    shot_txt = _scrub_invented_traits(_clean_prompt_fragment(panel.shot_framing, all_fb), canon_blob)
     subject_prefix = f"{spec_dna}, " if spec_dna else ""
     raw = (
-        f"{world_bible.style_lead or WORLD_STYLE_LEAD} {_clean_prompt_fragment(panel.shot_framing, all_fb)}. "
+        f"{world_bible.style_lead or WORLD_STYLE_LEAD} {shot_txt}. "
         + (f"Setting: {setting_txt}. " if setting_txt else "")
         + f"{time_grade}. "
-        f"{c_label}: {subject_prefix}{_clean_prompt_fragment(panel.subject_action_and_emotion, all_fb)}, {_clean_prompt_fragment(panel.gaze_direction, all_fb)}. "
+        f"{c_label}: {subject_prefix}{c_cues + ', ' if c_cues and not is_past else ''}{action_txt}, {_clean_prompt_fragment(panel.gaze_direction, all_fb)}. "
         + (f"Appearance & attire: {c_cues}, {world_bible.attire_aesthetic}. " if c_cues else f"{world_bible.attire_aesthetic}. ")
         + (f"{choreography}. " if choreography else "")
         + f"{world_bible.forbidden_tropes}."

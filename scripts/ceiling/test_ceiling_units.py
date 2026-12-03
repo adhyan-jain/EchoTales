@@ -647,3 +647,145 @@ def test_m4_vlm_check_compat_and_setting_retry_cap(tmp_path: Path, monkeypatch) 
     assert vlm_kwargs_seen[0]["check_collage"] is True
     assert "worm" in vlm_kwargs_seen[0]["creature_hint"]
     assert res[0]["qa"]["setting_error"] == "FAIL"
+
+
+def test_invented_traits_scrubbed_unless_canon():
+    from scripts.ceiling.auto_panel_engine import _scrub_invented_traits
+
+    out = _scrub_invented_traits("pained, glowing red eye, grey bearded face, hand on temple", "black hair, brown eyes")
+    assert "glowing" not in out and "beard" not in out and "hand on temple" in out
+    assert "beard" in _scrub_invented_traits("grey bearded face", "grey beard")
+
+
+def test_world_state_extract_and_hallucination_guard() -> None:
+    from scripts.ceiling.world_state import extract_facts
+
+    blocks = [
+        "Klein wore a   black double-breasted coat in the dim gaslit room.",
+        "He examined the brass revolver on the desk.",
+    ]
+
+    def fake_llm(_prompt: str) -> dict:
+        return {
+            "facts": [
+                {
+                    "block": 0,
+                    "subject": "Klein",
+                    "kind": "clothing",
+                    "value": "black double-breasted coat",
+                    "quote": "wore a black double-breasted coat",
+                },
+                {
+                    "block": 0,
+                    "subject": "world",
+                    "kind": "era_tech",
+                    "value": "gaslight era",
+                    "quote": "dim gaslit room",
+                },
+                {
+                    "block": 0,
+                    "subject": "Klein",
+                    "kind": "appearance",
+                    "value": "long grey beard",
+                    "quote": "stroked his long grey beard",  # hallucinated quote
+                },
+                {
+                    "block": 1,
+                    "subject": "Klein",
+                    "kind": "object",
+                    "value": "brass revolver",
+                    "quote": "brass revolver on the desk",
+                },
+            ]
+        }
+
+    facts = extract_facts(blocks, window=6, llm=fake_llm)
+    assert len(facts) == 3
+    assert all(f.value != "long grey beard" for f in facts)
+    assert facts[0].subject == "Klein" and facts[0].kind == "clothing"
+
+
+def test_world_state_cutoff_override_and_render() -> None:
+    from scripts.ceiling.world_state import Fact, render_state_for_prompt, state_at
+
+    facts = [
+        Fact(0, "world", "era_tech", "Victorian gaslight era", "gaslit street"),
+        Fact(1, "Klein", "clothing", "linen shirt", "wore a linen shirt"),
+        Fact(5, "Klein", "clothing", "black frock coat", "put on a black frock coat"),
+        Fact(18, "Klein", "wound", "bleeding left temple", "blood trickled from his left temple"),
+    ]
+
+    early = state_at(facts, 10)
+    assert early["Klein"]["clothing"] == "black frock coat"
+    assert "wound" not in early["Klein"]
+    assert early["world"]["era_tech"] == "Victorian gaslight era"
+
+    late = state_at(facts, 18)
+    assert late["Klein"]["wound"] == "bleeding left temple"
+
+    rendered = render_state_for_prompt(late, ["Klein"])
+    assert ":" not in rendered
+    assert "Victorian gaslight era" in rendered
+    assert "black frock coat" in rendered
+    assert "bleeding left temple" in rendered
+    low = f" {rendered.lower()} "
+    for neg in (" no ", " zero ", " never ", " without ", " not "):
+        assert neg not in low
+
+
+def test_world_state_unsupported_claims_and_cli(tmp_path: Path, monkeypatch) -> None:
+    import json
+    import sqlite3
+
+    from scripts.ceiling.world_state import main, unsupported_claims
+
+    assert "beard" in unsupported_claims("old man with a grey beard and robe", "black hair, frock coat")
+    assert "beard" not in unsupported_claims("old man with a grey beard", "grey beard, frock coat")
+
+    db_path = tmp_path / "novel.db"
+    out_path = tmp_path / "facts.json"
+    with sqlite3.connect(db_path) as conn:
+        conn.execute("CREATE TABLE chapter (novel_id TEXT, number INTEGER, blocks_json TEXT)")
+        conn.execute(
+            "INSERT INTO chapter VALUES (?, ?, ?)",
+            ("lotm", 1, json.dumps([{"text": "Klein held a silver pocket watch."}])),
+        )
+
+    monkeypatch.setattr(
+        "scripts.ceiling.world_state._ollama_json",
+        lambda _p, **_kw: {
+            "facts": [
+                {
+                    "block": 0,
+                    "subject": "Klein",
+                    "kind": "object",
+                    "value": "silver pocket watch",
+                    "quote": "silver pocket watch",
+                }
+            ]
+        },
+    )
+    rc = main(["--db", str(db_path), "--novel", "lotm", "--chapter", "1", "--out", str(out_path)])
+    assert rc == 0
+    saved = json.loads(out_path.read_text(encoding="utf-8"))
+    assert len(saved) == 1 and saved[0]["value"] == "silver pocket watch"
+
+
+def test_world_bible_prompt_has_no_novel_specific_examples(monkeypatch):
+    import scripts.ceiling.auto_panel_engine as ape
+
+    seen: list[str] = []
+    monkeypatch.setattr(ape, "_ollama_json", lambda prompt, **kw: seen.append(prompt) or {})
+    ape.extract_world_bible_from_data("some-novel", [], "A quiet harbour town at dusk.")
+    assert seen and not any(w in seen[0] for w in ("Gu", "katana", "xuanhuan", "cultivation"))
+
+
+def test_panel_canon_facts_respects_block_cutoff():
+    from scripts.ceiling.auto_panel_engine import _panel_canon_facts
+    from scripts.ceiling.world_state import Fact
+
+    facts = [Fact(5, "Klein", "clothing", "plain linen shirt", "a linen shirt"),
+             Fact(18, "Klein", "wound", "temple gunshot wound", "temple wound")]
+    assert "linen" in _panel_canon_facts(facts, 10) and "wound" not in _panel_canon_facts(facts, 10)
+    assert "wound" in _panel_canon_facts(facts, 20)
+    assert _panel_canon_facts(None, 5) == ""

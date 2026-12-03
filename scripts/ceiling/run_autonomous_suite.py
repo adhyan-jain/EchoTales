@@ -38,6 +38,22 @@ def _load_chapter_prose(db_path: Path, novel_id: str, chapter_num: int) -> str:
         conn.close()
 
 
+def _chapter_facts(db_path: Path, novel_id: str, chapter_num: int, out_dir: Path) -> list[Any]:
+    """Block-by-block world facts for the chapter, cached so reruns do not re-read the whole chapter."""
+    from scripts.ceiling.world_state import Fact, _load_chapter_blocks, extract_facts
+
+    cache = out_dir / "world_facts.json"
+    if cache.exists():
+        return [Fact(**f) for f in json.loads(cache.read_text(encoding="utf-8"))]
+    blocks = _load_chapter_blocks(db_path, novel_id, chapter_num)
+    if not blocks:
+        return []
+    facts = extract_facts(blocks)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps([dataclasses.asdict(f) for f in facts], indent=1), encoding="utf-8")
+    return facts
+
+
 def _save_sheet(entries: list[tuple[str, Path]], out_path: Path, cols: int = 3) -> Path:
     if not entries:
         return out_path
@@ -131,6 +147,7 @@ def run_chapter_scenes(
 ) -> dict[str, Any]:
     breakdowns = [json.loads(p.read_text(encoding="utf-8")) for p in breakdown_paths]
     prose = _load_chapter_prose(db_path, novel_id, chapter_num)
+    facts = _chapter_facts(db_path, novel_id, chapter_num, out_dir)
     wb = extract_world_bible_from_data(novel_id, breakdowns, prose)
     if wb_overrides:
         wb = dataclasses.replace(wb, **wb_overrides)
@@ -140,7 +157,7 @@ def run_chapter_scenes(
     for bd in breakdowns:
         sc_id = str(bd.get("scene_id", f"{novel_id}_ch{chapter_num}"))
         traits = extract_canon_cast_traits(db_path, novel_id, None, bd)
-        panels = plan_autonomous_panels(bd, wb, traits, prose, max_panels=max_panels_per_scene)
+        panels = plan_autonomous_panels(bd, wb, traits, prose, max_panels=max_panels_per_scene, facts=facts)
         res = run_autonomous_scene_render(
             bd,
             wb,
@@ -249,7 +266,18 @@ def main(argv: list[str] | None = None) -> int:
             8,
             None,
             None,
-            {"style_lead": DONGHUA_STYLE_LEAD, "cinematic": True},
+            {
+                "style_lead": f"{DONGHUA_STYLE_LEAD} Cool fluorescent office-white and phone-screen blue light.",
+                "cinematic": True,
+                # Why: ch1 is an ordinary modern Seoul commute and bedroom; the LLM bible called it a
+                # post-apocalyptic cult and m6 drew an olive military jacket, a lantern and a typewriter.
+                "genre_label": "modern-day Seoul office worker slice of life",
+                "attire_aesthetic": "plain modern civilian clothes, shirt and jacket, sneakers",
+                "combat_aesthetic": "none",
+                "forbidden_tropes": "ordinary contemporary Seoul interiors with fluorescent lights and phones",
+                "world_forbidden_props": ("lantern", "typewriter", "military uniform", "camouflage", "candle", "oil lamp"),
+                "world_prop_replacements": "small modern apartment with a laptop, smartphone and ceiling light",
+            },
         ),
     ]
 
