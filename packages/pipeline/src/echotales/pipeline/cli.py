@@ -115,6 +115,22 @@ def build_parser() -> argparse.ArgumentParser:
     p_ingest.add_argument("--novel", required=True)
     p_ingest.add_argument("--chapters", default=None, help="range, e.g. 1-199")
     p_ingest.add_argument("--sources", default="data/sources.toml")
+    p_ingest.add_argument(
+        "--text",
+        default=None,
+        help="plain-text file to ingest instead of an EPUB, or '-' to read stdin",
+    )
+    p_ingest.add_argument(
+        "--title",
+        default=None,
+        help="novel title when using --text (default: the --novel id)",
+    )
+    p_ingest.add_argument(
+        "--chapter",
+        type=float,
+        default=None,
+        help="chapter number when --text has no chapter headings (default: 1)",
+    )
 
     p_resolve = sub.add_parser("resolve", help="Phases 1-6: spans, mentions, identity resolution")
     p_resolve.add_argument("--novel", required=True)

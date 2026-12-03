@@ -24,6 +24,7 @@ from echotales.pipeline.ingest.normalize import (
 )
 from echotales.pipeline.ingest.runner import IngestReport, ingest_config, ingest_novel
 from echotales.pipeline.ingest.sources import SourceConfig, get_source, load_sources
+from echotales.pipeline.ingest.text_source import ingest_text
 
 __all__ = [
     "ChapterRange",
@@ -40,6 +41,7 @@ __all__ = [
     "get_source",
     "ingest_config",
     "ingest_novel",
+    "ingest_text",
     "is_system_window",
     "load_sources",
     "normalize_romanization",

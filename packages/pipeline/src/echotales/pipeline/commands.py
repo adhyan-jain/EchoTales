@@ -720,11 +720,30 @@ def cmd_eval(args: argparse.Namespace) -> int:
 
 
 def cmd_ingest(args: argparse.Namespace) -> int:
-    from echotales.pipeline.ingest import ingest_novel
+    from echotales.pipeline.ingest import ingest_novel, ingest_text
 
     store = _open_store(args)
-    # `--sources` was parsed but never passed on, so a book outside data/sources.toml could not be ingested.
-    report = ingest_novel(args.novel, store, sources_path=args.sources, chapters=_chapter_range(args.chapters))
+    text_source = getattr(args, "text", None)
+    if text_source is not None:
+        if text_source == "-":
+            raw_text = sys.stdin.read()
+            source_path = "<stdin>"
+        else:
+            path = Path(text_source)
+            raw_text = path.read_text(encoding="utf-8")
+            source_path = str(path)
+        title = getattr(args, "title", None) or args.novel
+        report = ingest_text(
+            store,
+            args.novel,
+            title,
+            raw_text,
+            chapter=getattr(args, "chapter", None),
+            source_path=source_path,
+        )
+    else:
+        # `--sources` was parsed but never passed on, so a book outside data/sources.toml could not be ingested.
+        report = ingest_novel(args.novel, store, sources_path=args.sources, chapters=_chapter_range(args.chapters))
     print(report.summary())
     store.close()
     return 0
