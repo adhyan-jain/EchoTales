@@ -262,6 +262,18 @@ def main(argv: list[str] | None = None) -> int:
             {"style_lead": f"{DONGHUA_STYLE_LEAD} {LOTM_PALETTE}", "cinematic": True},
         ),
         (
+            # Whole chapter: windows from scripts/maintenance/chapter_breakdowns.py, 5 panels each.
+            "lotm_ch01_full",
+            "lord-of-the-mysteries",
+            Path("data/db/lord-of-the-mysteries.db"),
+            1,
+            sorted(Path("data/scratch/ceiling/chapter_bd/lotm_ch01").glob("w*.json")),
+            5,
+            None,
+            None,
+            {"style_lead": f"{DONGHUA_STYLE_LEAD} {LOTM_PALETTE}", "cinematic": True},
+        ),
+        (
             "orv_ch01",
             "omniscient-readers-viewpoint",
             Path("data/db/omniscient-readers-viewpoint.db"),
