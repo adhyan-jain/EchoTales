@@ -789,3 +789,12 @@ def test_panel_canon_facts_respects_block_cutoff():
     assert "linen" in _panel_canon_facts(facts, 10) and "wound" not in _panel_canon_facts(facts, 10)
     assert "wound" in _panel_canon_facts(facts, 20)
     assert _panel_canon_facts(None, 5) == ""
+
+
+def test_ground_phrase_drops_garments_the_text_never_mentions() -> None:
+    from scripts.ceiling.auto_panel_engine import ground_phrase
+
+    text = "He pulled on a worn wool coat and leather shoes."
+    got = ground_phrase("Oversized mandarin coat, embroidered dragon robe, lacquered wooden shoes", text, "plain")
+    assert "dragon" not in got and "coat" in got
+    assert ground_phrase("silk dragon robe", text, "plain") == "plain"

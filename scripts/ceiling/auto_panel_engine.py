@@ -109,6 +109,22 @@ class AutoPanelSpec:
     canon_facts: str = ""
 
 
+def ground_phrase(phrase: str, corpus: str, default: str) -> str:
+    """Keep only comma-separated items whose content words occur in the chapter text.
+
+    Why: m9 LotM drew an embroidered dragon robe in 7 of 8 panels because the world bible LLM guessed
+    "embroidered dragon robe" from genre alone; nothing in chapter 1 supports it. An item survives only if some
+    4+ letter word in it (matched by a 5-letter stem) appears in the prose.
+    """
+    low = corpus.lower()
+    kept = []
+    for item in re.split(r"[,;]", phrase):
+        words = [w for w in re.findall(r"[a-z]{4,}", item.lower()) if w not in {"plain", "simple", "layered", "wide", "dark", "authentic"}]
+        if words and any(w[:5] in low for w in words):
+            kept.append(item.strip())
+    return ", ".join(kept) or default
+
+
 def extract_world_bible_from_data(
     novel_id: str,
     breakdowns: list[Any],
@@ -153,7 +169,9 @@ def extract_world_bible_from_data(
         world_id=novel_id,
         genre_label=_clean(res.get("genre_label"), "dark fantasy webtoon world"),
         combat_aesthetic=_clean(res.get("combat_aesthetic"), "authentic world combat energy and stances"),
-        attire_aesthetic=_clean(res.get("attire_aesthetic"), "era-authentic layered garments"),
+        attire_aesthetic=ground_phrase(
+            _clean(res.get("attire_aesthetic"), ""), sample_prose, "everyday clothes of the era and place in the text"
+        ),
         elder_build_default=_clean(res.get("elder_build_default"), "lean weathered martial elder build"),
         forbidden_tropes=sanitize_cfg_free_prompt(_clean(res.get("forbidden_tropes"), "authentic world robes only")),
     )
