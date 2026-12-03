@@ -22,3 +22,10 @@
 ## Next Action
 1. Complete Gate A sentinel render & `echotales sentinel-eval` -> present `sentinel_sheet.png` and Stage A report for owner review.
 2. Only after explicit owner sign-off on Gate A: start Stage B (identity binding: `source_line_id`, vocative/speaker fix, cast resolution without guessing, isolated appearance/age evidence, owner cast sheet).
+
+## Autonomous panel engine and product surface (2026-12-04)
+- **World-state grounding (`scripts/ceiling/world_state.py`, `auto_panel_engine.py`):** facts are extracted block by block; a panel sees only facts up to its beat. Verified on LotM ch1 (m9): the invented top hat is gone; 71 facts, quotes verbatim.
+- **Measured defects still open after m9** (independent opus judge, fidelity 1-5/10 per panel): dragon-embroidered robes in 7 of 8 panels, invented child and soldier in panel 6, identity drift across panels 1/3/5/8, brass revolver extracted but never drawn.
+  - Root cause of the robes: the world bible LLM guessed "embroidered dragon robe", and block 72 is a narrator proverb about dragons. Fixes: `ground_phrase` (attire must appear in the text), `is_aside` (proverb/fable blocks are dropped from facts and the bible), planner rule to keep key objects in view and lock costume. Re-render m11/m12 pending review.
+- **Product surface:** plain-text ingest (`echotales ingest --text`, `.txt` upload), `/make` wizard, plain-language nav with an Advanced group, ZIP export (`GET /api/projects/<id>/export`), and opt-in S3-compatible sharing (`share.py`; off unless `ECHOTALES_SHARE_*` is set, rights tick-box required, mock-tested only, boto3 optional and never exercised against a real bucket).
+- **Not verified:** wizard steps 2-4 against a live backend; no real S3 upload; the m11/m12 outputs.
