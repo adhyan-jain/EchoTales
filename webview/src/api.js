@@ -451,6 +451,32 @@ export const api = {
     return `${API_BASE}/api/novels/${enc(novelId)}/output/file?path=${encodeURIComponent(path)}${auth}`;
   },
 
+  // Community sharing is opt-in on the server: `configured` is false until the owner sets it up, and the guided
+  // "Make a story" page keeps its Share button off until then. A server without the route answers 404, which the
+  // caller treats as "off" rather than as an error.
+  shareStatus: () => request('/api/share/status'),
+  shareProject: (novelId) => request(`/api/projects/${enc(novelId)}/share`, { method: 'POST' }),
+
+  // The zip download is a separate backend route. A HEAD request tells the page whether it exists without pulling
+  // the archive; only a 404 means "not built yet", so a server that answers HEAD with 405 still gets a live link.
+  exportAvailable: async (novelId) => {
+    const token = getAuthToken();
+    try {
+      const res = await fetch(`${API_BASE}/api/projects/${enc(novelId)}/export`, {
+        method: 'HEAD',
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+      return res.status !== 404;
+    } catch {
+      return true;
+    }
+  },
+  exportUrl: (novelId) => {
+    const token = getAuthToken();
+    const auth = token ? `?access_token=${encodeURIComponent(token)}` : '';
+    return `${API_BASE}/api/projects/${enc(novelId)}/export${auth}`;
+  },
+
   // A server-relative picture address (a reference candidate's `image_url`) made loadable by an <img>: the API base,
   // and the session token for a password-protected server. Absolute http(s) addresses pass through untouched.
   mediaUrl: (url) => {

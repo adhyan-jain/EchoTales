@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   BookOpen,
+  ChevronDown,
   ChevronLeft,
   ClipboardCheck,
   Clapperboard,
@@ -9,6 +10,7 @@ import {
   LayoutDashboard,
   Menu,
   Settings,
+  Sparkles,
   Users,
   X,
 } from 'lucide-react';
@@ -25,11 +27,14 @@ import useDialogFocus from '../lib/useDialogFocus';
  * it by accident.
  */
 const NAV = [
-  { to: '', label: 'Overview', icon: LayoutDashboard, end: true },
+  // Absolute: the guided maker is not per-project, and it is the first thing a newcomer should see.
+  { to: '/make', label: 'Make a story', icon: Sparkles },
+  { to: '', label: 'Home', icon: LayoutDashboard, end: true },
   { to: 'read', label: 'Read', icon: BookOpen },
   { to: 'characters', label: 'Characters', icon: Users },
-  { to: 'studio', label: 'Studio', icon: Clapperboard },
+  { to: 'studio', label: 'Create', icon: Clapperboard },
 ];
+// Reviewer and research tools change the book or need NLP vocabulary, so they stay folded away from newcomers.
 const NAV_TOOLS = [
   { to: 'review', label: 'Review', icon: ClipboardCheck },
   { to: 'settings', label: 'Settings', icon: Settings },
@@ -58,6 +63,35 @@ function NavItem({ item, onNavigate }) {
         </>
       )}
     </NavLink>
+  );
+}
+
+export function AdvancedNav({ onNavigate, idPrefix = 'rail' }) {
+  const { pathname } = useLocation();
+  // Open when the current page lives inside it, so the active item is never hidden.
+  const inside = /\/(review|settings)$/.test(pathname) || pathname === '/research';
+  const [open, setOpen] = useState(inside);
+  const panelId = `${idPrefix}-advanced`;
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted transition-colors hover:text-text"
+      >
+        Advanced
+        <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+      {open && (
+        <div id={panelId} className="mt-1 flex flex-col gap-1">
+          {NAV_TOOLS.map((item) => (
+            <NavItem key={item.label} item={item} onNavigate={onNavigate} />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -100,10 +134,7 @@ function Sidebar({ novelId, projects, onNavigate, idPrefix }) {
           <NavItem key={item.label} item={item} onNavigate={onNavigate} />
         ))}
         <div className="mx-3 my-3 h-px bg-border" role="separator" />
-        <div className="px-3 pb-1 text-xs font-semibold uppercase tracking-[0.14em] text-muted">Tools</div>
-        {NAV_TOOLS.map((item) => (
-          <NavItem key={item.label} item={item} onNavigate={onNavigate} />
-        ))}
+        <AdvancedNav onNavigate={onNavigate} idPrefix={idPrefix} />
       </nav>
 
       <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-4">

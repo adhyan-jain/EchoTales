@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, CircleAlert, CircleCheck, Clock, FlaskConical, Plus } from 'lucide-react';
+import { BookOpen, CircleAlert, CircleCheck, Clock, FlaskConical, Plus, Sparkles } from 'lucide-react';
 import { api } from '../api';
 import { Logo, PageHeader, ThemeToggle } from '../components/app/Chrome';
 import { pickPanels, thumbUrl } from '../lib/media';
@@ -14,6 +14,12 @@ export function AccountShell({ children }) {
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
           <Logo to="/projects" />
           <div className="ml-auto flex items-center gap-2">
+            <Link
+              to="/make"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-white shadow-glow transition-colors hover:bg-primary-2"
+            >
+              <Sparkles className="h-4 w-4" aria-hidden="true" /> Make a story
+            </Link>
             <Link
               to="/research"
               className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border px-3 text-sm text-muted transition-colors hover:border-accent/60 hover:text-text"
@@ -107,12 +113,20 @@ export default function Projects() {
         title="Your projects"
         description="Each project is one book: its cast, its chapters, and everything generated from them."
         actions={
-          <Link
-            to="/projects/new"
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white shadow-glow transition-colors hover:bg-primary-2"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" /> New project
-          </Link>
+          <>
+            <Link
+              to="/make"
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white shadow-glow transition-colors hover:bg-primary-2"
+            >
+              <Sparkles className="h-4 w-4" aria-hidden="true" /> Make a story
+            </Link>
+            <Link
+              to="/projects/new"
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold text-text transition-colors hover:border-accent/60"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" /> New project
+            </Link>
+          </>
         }
       />
 
@@ -127,6 +141,21 @@ export default function Projects() {
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="aspect-[4/5] animate-pulse rounded-3xl border border-border bg-surface" />
           ))}
+        </div>
+      )}
+
+      {projects && projects.length === 0 && (
+        <div className="mb-8 flex flex-col items-center rounded-3xl border border-dashed border-border px-6 py-14 text-center">
+          <h2 className="font-display text-2xl font-bold tracking-tight">Make your first story</h2>
+          <p className="mt-2 max-w-md text-sm text-muted">
+            Paste a story and get a comic, an audiobook, or both. It takes four short steps.
+          </p>
+          <Link
+            to="/make"
+            className="mt-6 inline-flex h-12 items-center gap-2 rounded-xl bg-primary px-6 text-base font-semibold text-white shadow-glow transition-colors hover:bg-primary-2"
+          >
+            <Sparkles className="h-5 w-5" aria-hidden="true" /> Make your first story
+          </Link>
         </div>
       )}
 

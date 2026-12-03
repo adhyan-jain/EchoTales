@@ -80,7 +80,7 @@ export default function Overview() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-bg via-bg/90 to-bg/40" aria-hidden="true" />
         <div className="hero-glow absolute inset-0 -z-10" aria-hidden="true" />
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-8">
-          <div className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Project overview</div>
+          <div className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Home</div>
           <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight sm:text-6xl">{title}</h1>
           <p className="mt-3 max-w-xl text-muted">
             {novel
@@ -92,7 +92,7 @@ export default function Overview() {
               <BookOpen className="h-4 w-4" aria-hidden="true" /> Start reading
             </Link>
             <Link to="studio" className="inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-surface/70 px-5 text-sm font-semibold text-text backdrop-blur transition-colors hover:border-accent/60">
-              <Clapperboard className="h-4 w-4" aria-hidden="true" /> Open studio
+              <Clapperboard className="h-4 w-4" aria-hidden="true" /> Create
             </Link>
           </div>
         </div>
@@ -100,25 +100,29 @@ export default function Overview() {
 
       <div className="mx-auto max-w-6xl space-y-10 px-4 pt-10 sm:px-8">
         <section aria-label="Book at a glance" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatCard icon={BookOpen} label="Chapters" value={num(s.chapters)} hint="in this volume" />
+          <StatCard icon={BookOpen} label="Chapters" value={num(s.chapters)} hint="How many parts your story is split into." />
           <StatCard
             icon={Users}
-            label="Characters & entities"
+            label="Characters"
             value={num(s.entities)}
-            hint={s.singleton_rate != null ? `${pct(s.singleton_rate)} appear once` : null}
+            hint={s.singleton_rate != null ? `People and places found; ${pct(s.singleton_rate)} are mentioned only once.` : 'People and places found in your story.'}
           />
           <StatCard
             icon={Link2}
-            label="Mentions linked"
+            label="Names matched"
             value={pct(s.resolution_rate)}
-            hint={`${num(s.resolved)} of ${num(s.mentions)} linked to a character`}
+            hint={`${num(s.resolved)} of ${num(s.mentions)} names in the text were matched to a character.`}
             tone="good"
           />
           <StatCard
             icon={MessageSquareQuote}
-            label="Dialogue attributed"
+            label="Speaking lines found"
             value={pct(s.attribution_rate)}
-            hint={s.dialogue_anonymous ? `${num(s.dialogue_anonymous)} lines in unknown-speaker slots` : null}
+            hint={
+              s.dialogue_anonymous
+                ? `Share of spoken lines with a known speaker; ${num(s.dialogue_anonymous)} have no speaker yet.`
+                : 'Share of spoken lines where we know who is talking.'
+            }
             tone={s.attribution_rate != null && s.attribution_rate < 0.6 ? 'warn' : 'default'}
           />
         </section>
@@ -158,9 +162,9 @@ export default function Overview() {
 
           <section className="rounded-3xl border border-border bg-surface p-6 lg:col-span-3">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-bold tracking-tight">Latest renders</h2>
+              <h2 className="font-display text-lg font-bold tracking-tight">Latest pictures</h2>
               <Link to="studio?tab=library" className="inline-flex items-center gap-1 text-sm text-accent hover:underline">
-                Output library <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                Everything made <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
             {panels.length > 1 ? (
@@ -172,7 +176,7 @@ export default function Overview() {
                 ))}
               </div>
             ) : (
-              <p className="mt-5 text-sm text-muted">No panels rendered yet. Generate some in the Studio.</p>
+              <p className="mt-5 text-sm text-muted">No pictures yet. Make some in Create.</p>
             )}
             <div className="mt-5 grid grid-cols-3 gap-3 text-sm">
               <MediaCount icon={Images} label="Panel files" value={countKind(output, 'panels', /\.(png|jpe?g|webp)$/i)} />
@@ -185,16 +189,16 @@ export default function Overview() {
         <AudiobookPanel novelId={novelId} project={project} onJobFinished={onJobFinished} />
 
         <section className="rounded-3xl border border-border bg-surface p-6">
-          <h2 className="font-display text-lg font-bold tracking-tight">Pipeline</h2>
+          <h2 className="font-display text-lg font-bold tracking-tight">Progress</h2>
           <ol className="mt-5 grid gap-3 sm:grid-cols-4">
-            <Step done={project ? project.source_uploaded : !!novel} label="Source uploaded" />
+            <Step done={project ? project.source_uploaded : !!novel} label="Story added" />
             <Step
               done={project ? project.ingested : !!novel}
-              label="Chapters ingested"
+              label="Chapters split"
               detail={project && project.ingested ? `${project.chapter_count} chapters` : null}
             />
-            <Step done={(s.entities || 0) > 0} label="Cast resolved" detail={s.entities ? `${num(s.entities)} entities` : null} />
-            <Step done={panels.length > 0} label="Media generated" detail={panels.length ? 'panels on disk' : 'not yet'} />
+            <Step done={(s.entities || 0) > 0} label="Characters found" detail={s.entities ? `${num(s.entities)} found` : null} />
+            <Step done={panels.length > 0} label="Pictures and audio made" detail={panels.length ? 'panels on disk' : 'not yet'} />
           </ol>
           {project && project.last_job && (
             <p className="mt-4 flex items-center gap-2 text-sm text-muted">

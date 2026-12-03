@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 
@@ -96,10 +96,14 @@ test('an old ?review bookmark redirects into the app', async () => {
   expect(router.state.location.pathname).toBe('/projects');
 });
 
-test('the project sidebar separates reading pages from tools', async () => {
+test('the project sidebar keeps plain-word pages up front and folds tools under Advanced', async () => {
   mount('/p/toy');
   const nav = await screen.findAllByRole('navigation', { name: 'Project' });
-  expect(nav[0]).toHaveTextContent(/Overview.*Read.*Characters.*Studio.*Tools.*Review.*Settings/);
+  expect(nav[0]).toHaveTextContent(/Make a story.*Home.*Read.*Characters.*Create.*Advanced/);
+  // Folded by default: the tools are not in the page until Advanced is opened.
+  expect(nav[0]).not.toHaveTextContent(/Review/);
+  fireEvent.click(within(nav[0]).getByRole('button', { name: 'Advanced' }));
+  expect(nav[0]).toHaveTextContent(/Advanced.*Review.*Settings.*Research/);
 });
 
 test('an old ?gallery bookmark opens the design gallery', async () => {

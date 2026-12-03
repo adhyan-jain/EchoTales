@@ -6,6 +6,7 @@ import DesignGallery from './components/DesignGallery';
 import NewProject from './components/NewProject';
 import ProjectLayout from './layouts/ProjectLayout';
 import Landing from './pages/Landing';
+import Make from './pages/Make';
 import Projects, { AccountShell } from './pages/Projects';
 import ResearchPage from './pages/ResearchPage';
 import Overview from './pages/project/Overview';
@@ -21,6 +22,7 @@ import Review from './pages/project/Review';
  *
  *   /                          landing (public)
  *   /projects                  library dashboard
+ *   /make                      guided "make a story" wizard (no jargon)
  *   /projects/new              new-project wizard
  *   /p/:projectId              overview
  *   /p/:projectId/read/:ch?    reader
@@ -92,6 +94,7 @@ export const routes = [
     element: <AuthGate />,
     children: [
       { path: '/projects', element: <Projects /> },
+      { path: '/make', element: <Make /> },
       { path: '/projects/new', element: <NewProjectPage /> },
       { path: '/research', element: <ResearchPage /> },
       {
