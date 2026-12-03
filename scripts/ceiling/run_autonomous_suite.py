@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import sqlite3
 from pathlib import Path
@@ -17,6 +18,7 @@ from scripts.ceiling.auto_panel_engine import (
     run_autonomous_scene_render,
 )
 from scripts.ceiling.run_sentinels import _vlm_check
+from scripts.ceiling.world_director import DONGHUA_STYLE_LEAD, LOTM_PALETTE
 
 
 def _load_chapter_prose(db_path: Path, novel_id: str, chapter_num: int) -> str:
@@ -125,10 +127,13 @@ def run_chapter_scenes(
     max_panels_per_scene: int = 3,
     picks: dict[str, str] | None = None,
     spec_key_map: dict[str, str] | None = None,
+    wb_overrides: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     breakdowns = [json.loads(p.read_text(encoding="utf-8")) for p in breakdown_paths]
     prose = _load_chapter_prose(db_path, novel_id, chapter_num)
     wb = extract_world_bible_from_data(novel_id, breakdowns, prose)
+    if wb_overrides:
+        wb = dataclasses.replace(wb, **wb_overrides)
 
     all_entries: list[tuple[str, Path]] = []
     panel_records: list[dict[str, Any]] = []
@@ -200,6 +205,7 @@ def main(argv: list[str] | None = None) -> int:
             3,
             ri_entity_picks,
             ri_spec_keys,
+            None,
         ),
         (
             "ri_ch20",
@@ -210,6 +216,7 @@ def main(argv: list[str] | None = None) -> int:
             8,
             ri_entity_picks,
             ri_spec_keys,
+            None,
         ),
         (
             "ri_ch150",
@@ -220,6 +227,7 @@ def main(argv: list[str] | None = None) -> int:
             8,
             ri_entity_picks,
             ri_spec_keys,
+            None,
         ),
         (
             "lotm_ch01",
@@ -230,6 +238,7 @@ def main(argv: list[str] | None = None) -> int:
             8,
             None,
             None,
+            {"style_lead": f"{DONGHUA_STYLE_LEAD} {LOTM_PALETTE}", "cinematic": True},
         ),
         (
             "orv_ch01",
@@ -240,11 +249,12 @@ def main(argv: list[str] | None = None) -> int:
             8,
             None,
             None,
+            {"style_lead": DONGHUA_STYLE_LEAD, "cinematic": True},
         ),
     ]
 
     summary: list[dict[str, Any]] = []
-    for name, novel_id, db_p, ch_num, bd_paths, max_p, picks, spec_map in jobs:
+    for name, novel_id, db_p, ch_num, bd_paths, max_p, picks, spec_map, wb_ov in jobs:
         if args.only and name not in args.only:
             continue
         if not all(p.exists() for p in bd_paths):
@@ -253,7 +263,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[auto_suite] Running {name} ({novel_id} ch {ch_num})...")
         res = run_chapter_scenes(
             name, novel_id, db_p, ch_num, bd_paths, out_root / name,
-            max_panels_per_scene=max_p, picks=picks, spec_key_map=spec_map,
+            max_panels_per_scene=max_p, picks=picks, spec_key_map=spec_map, wb_overrides=wb_ov,
         )
         summary.append(res)
         print(f"[auto_suite] Done {name} -> {res['sheet_path']} ({len(res['panels'])} panels)")

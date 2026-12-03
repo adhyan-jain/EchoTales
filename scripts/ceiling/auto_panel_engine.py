@@ -128,7 +128,7 @@ def extract_world_bible_from_data(
         "- attire_aesthetic: concrete era-authentic garments (10-16 words)\n"
         "- elder_build_default: authentic senior leader physique (8-14 words)\n"
         "- forbidden_tropes: short positive material anchor (6-12 words, e.g. 'authentic silk cultivation robes only')\n"
-        "- forbidden_props: JSON list of 3 to 8 single objects out of place in this world (e.g. 'katana', 'plate armor', 'sword')\n"
+        "- forbidden_props: JSON list of 3 to 8 single objects out of place in this world (e.g. 'katana', 'plate armor', 'sword'); for any pre-modern era also list monitor, computer screen, smartphone, electric lamp, hologram\n"
         "- positive_replacements: what is drawn instead (8-14 words, plain positive phrasing, e.g. 'bare-handed spirit energy strikes and glowing Gu worms')\n\n"
         f"Excerpt:\n{sample_prose[:2400]}"
     )
@@ -322,7 +322,14 @@ def plan_autonomous_panels(
         "- For transmigration/body-swap vs regression, depict the exact current body/clothes/wounds from the prose.\n"
         "- Assign repeated-setting panels the SAME `location_group` (`is_location_master: true` on the first panel, `false` on follow-ups).\n"
         "- Small creatures/Gu worms (e.g. Liquor worm) stay tiny thumb-to-palm-sized; state any creature size with a real-world size phrase (thumb-sized, palm-sized, toddler-sized); internal apertures are invisible inner spaces.\n"
-        "- Include a concise 1-sentence `caption_summary` (story narration for the PDF gutter OUTSIDE the art, never inside the art prompt).\n"
+        "- Use ONLY characters, clothes and objects named in the Scene Excerpt or cast list; invent no extra people, and dress the body exactly as the prose states (for example a plain linen shirt stays a linen shirt).\n"
+        "- Paper, notebooks and books show only blank or softly blurred pages, so no readable writing is drawn.\n"
+        "- Everything in frame must belong to the world's era; show no screens, monitors, electric devices or modern interfaces unless the excerpt names them.\n"
+        + (
+            "- CINEMATIC MODE: use wide frames (aspect_w 1024, aspect_h 576 to 640) for rooms and establishing shots; at least half the panels are extreme close-ups of a hand, one eye, a wound, an object or a mirror reflection, or a face half in shadow, framed like a film still.\n"
+            if world_bible.cinematic else ""
+        )
+        + "- Include a concise 1-sentence `caption_summary` (story narration for the PDF gutter OUTSIDE the art, never inside the art prompt).\n"
         "Output ONLY JSON: {\"panels\": [{\"panel_id\": str, \"beat_index\": int, \"narrative_layer\": \"present\"|\"memory\"|\"past\", \"epoch_override\": str|null, "
         "\"setting_anchor\": str, \"caption_summary\": str, \"shot_framing\": str, \"time_grade\": str, \"subject_ref\": str, \"subject_action_and_emotion\": str, \"gaze_direction\": str, \"choreography\": str, "
         "\"aspect_w\": int, \"aspect_h\": int, \"location_group\": str|null, \"is_location_master\": bool, \"is_extreme_closeup\": bool, \"forbidden_qa_props\": [str]}]}"
@@ -331,7 +338,7 @@ def plan_autonomous_panels(
     out: list[AutoPanelSpec] = []
     for i, raw in enumerate(res.get("panels", [])[:max_panels], 1):
         w = max(640, min(1024, (int(raw.get("aspect_w", 768)) // 16) * 16))
-        h = max(640, min(1152, (int(raw.get("aspect_h", 960)) // 16) * 16))
+        h = max(576, min(1152, (int(raw.get("aspect_h", 960)) // 16) * 16))
         out.append(AutoPanelSpec(
             panel_id=str(raw.get("panel_id") or f"{sc_id}_p{i:02d}"),
             beat_index=int(raw.get("beat_index", i)),
@@ -469,7 +476,7 @@ def compile_autonomous_prompt(
     choreography = _clean_prompt_fragment(panel.choreography, all_fb)
     subject_prefix = f"{spec_dna}, " if spec_dna else ""
     raw = (
-        f"{WORLD_STYLE_LEAD} {_clean_prompt_fragment(panel.shot_framing, all_fb)}. "
+        f"{world_bible.style_lead or WORLD_STYLE_LEAD} {_clean_prompt_fragment(panel.shot_framing, all_fb)}. "
         + (f"Setting: {setting_txt}. " if setting_txt else "")
         + f"{time_grade}. "
         f"{c_label}: {subject_prefix}{_clean_prompt_fragment(panel.subject_action_and_emotion, all_fb)}, {_clean_prompt_fragment(panel.gaze_direction, all_fb)}. "
@@ -500,6 +507,26 @@ def _has_hard_border_or_white_fill(path: Path) -> bool:
             return True
     white_frac = float(np.mean(np.all(arr >= 240, axis=-1)))
     return white_frac >= 0.55
+
+
+_OCR_ENGINE: Any = None
+
+
+def _has_baked_text(path: Path) -> bool:
+    """OCR gate: minicpm-v missed 'cerebral herehrthage' stamped across a LotM panel and gibberish on paper
+    (2026-12-04), so baked lettering is detected with RapidOCR (CPU, no VRAM) instead of a VLM question."""
+    global _OCR_ENGINE
+    if not path.exists():
+        return False
+    try:
+        if _OCR_ENGINE is None:
+            from rapidocr_onnxruntime import RapidOCR
+
+            _OCR_ENGINE = RapidOCR()
+        result, _ = _OCR_ENGINE(str(path))
+    except Exception:
+        return False
+    return any(float(conf) >= 0.6 and len(re.sub(r"\W", "", str(txt))) >= 4 for _, txt, conf in (result or []))
 
 
 _MALE_CUE_RE = re.compile(r"\b(?:man|boy|male|gentleman|uncle|grandfather|father|brother|husband|son|he|his|him)\b", re.I)
@@ -713,6 +740,7 @@ def run_autonomous_scene_render(
             creature_hint=_derive_creature_hint(pnl),
         )
         qa["border_or_white_fill"] = _has_hard_border_or_white_fill(img_p)
+        qa["baked_text"] = _has_baked_text(img_p)
         return qa
 
     def _needs_retry(qa: dict[str, Any]) -> bool:
@@ -722,6 +750,7 @@ def run_autonomous_scene_render(
             or qa.get("collage_error") == "FAIL"
             or qa.get("scale_error") == "FAIL"
             or bool(qa.get("border_or_white_fill"))
+            or bool(qa.get("baked_text"))
         )
 
     qa_by_id: dict[str, dict[str, Any]] = {}
@@ -745,7 +774,7 @@ def run_autonomous_scene_render(
             all_fb = tuple(dict.fromkeys([*bd_forbidden, *pnl.forbidden_qa_props, *world_bible.world_forbidden_props]))
             setting_restatement = _clean_prompt_fragment(pnl.setting_anchor, all_fb)
             retry_prompt = (
-                sanitize_cfg_free_prompt(f"{base_prompt} Scene takes place in {setting_restatement}.")
+                sanitize_cfg_free_prompt(f"{base_prompt} Scene takes place in {setting_restatement}. Paper, walls and screens are plain blank smooth surfaces.")
                 if setting_restatement
                 else base_prompt
             )

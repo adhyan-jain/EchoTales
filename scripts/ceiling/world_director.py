@@ -27,7 +27,21 @@ class WorldBible:
     # terms feed only prompt scrubbing and VLM QA; the positive replacement is what the prompt may state.
     world_forbidden_props: tuple[str, ...] = ()
     world_prop_replacements: str = ""
+    # Why: owner judged square clean-line webtoon frames off-genre for LotM against the official donghua
+    # (2026-12-04). Empty keeps WORLD_STYLE_LEAD so RI/ORV behave as before; `cinematic` also switches the
+    # planner to wide frames and close-up-heavy coverage.
+    style_lead: str = ""
+    cinematic: bool = False
 
+
+# Why: one shared cinematic look for every non-xianxia novel; palette must come from the scene's own light
+# sources (crimson moon in LotM, subway fluorescents in ORV), so no colour is named here.
+DONGHUA_STYLE_LEAD = (
+    "Hand-painted 2D anime donghua key frame with visible cel-shaded linework, painterly matte background, cinematic framing, "
+    "lighting motivated by the scene's own light sources, deep shadow, muted rich colour, "
+    "stylised illustration, full-bleed frame."
+)
+LOTM_PALETTE = "Crimson moonlight and faint green-copper gaslight glow."
 
 RI_WORLD_BIBLE = WorldBible(
     world_id="reverend-insanity",
