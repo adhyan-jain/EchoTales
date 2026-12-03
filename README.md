@@ -8,6 +8,24 @@ Everything runs on your own machine; the stub modes need no GPU and no network.
 
 A demo video is coming. None has been recorded yet, so there is no link here on purpose.
 
+## Quick start (no technical background needed)
+
+1. Run `scripts/setup.sh` once. It checks your graphics card, tells you what it will download, and asks first.
+2. Run `make serve`, then open http://127.0.0.1:8787 and press **Make a story**.
+3. Paste your story (or drop a `.txt` / `.epub`), choose **Comic**, **Audiobook** or **Both**, and wait. The page tells
+   you in plain words what it is doing, and you can download everything as one ZIP when it finishes.
+
+| Your graphics card memory | What to expect |
+|---|---|
+| 8 GB (for example RTX 4060) | works: pick **Quick preview** first, the full chapter takes longer |
+| 12 GB or more | works faster, full chapters are comfortable |
+| under 6 GB or no card | the page says so; comics need a card, text-only steps still run |
+
+Sharing is **optional and off by default**. Nothing leaves your computer unless you add these lines to `.env` and then
+tick "I wrote this or it is public domain" and press Share on the result page:
+`ECHOTALES_SHARE_BUCKET`, `ECHOTALES_SHARE_ACCESS_KEY`, `ECHOTALES_SHARE_SECRET_KEY` (any S3-compatible storage),
+plus optional `ECHOTALES_SHARE_ENDPOINT` and `ECHOTALES_SHARE_PUBLIC_URL`. Sharing also needs `pip install boto3`.
+
 ## Install and run
 
 ```bash
