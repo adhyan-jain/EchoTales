@@ -2650,10 +2650,26 @@ def make_handler(
                         )
                     except MultipartError as exc:
                         return self._json(400, {"error": str(exc)})
+                    if filename.lower().endswith(".txt"):
+                        # Plain text has no container to validate or parse later, so it is ingested at upload
+                        # time; a first-time user pastes a chapter and expects to move on without a second step.
+                        from echotales.pipeline.ingest import ingest_text
+
+                        try:
+                            text = data.decode("utf-8-sig")
+                        except UnicodeDecodeError:
+                            return self._json(400, {"error": "text files must be UTF-8"})
+                        report = ingest_text(handle.store, parts[2], handle.source.label, text, source_path=filename)
+                        if report.chapters == 0:
+                            return self._json(400, {"error": "the text file has no readable paragraphs"})
+                        handle.invalidate()
+                        return self._json(
+                            201,
+                            {"filename": filename, "bytes": len(data), "ingested": True, "chapters": report.chapters},
+                        )
                     if not filename.lower().endswith(".epub"):
-                        # CLAUDE.md: "EPUB only, never PDF" -- PDF loses
-                        # italics, an independent inner-monologue signal.
-                        return self._json(400, {"error": "only .epub sources are accepted"})
+                        # PDF stays refused: it loses italics, an independent inner-monologue signal.
+                        return self._json(400, {"error": "only .epub or .txt sources are accepted"})
                     asset_dir = registry.project_asset_dir(parts[2])
                     asset_dir.mkdir(parents=True, exist_ok=True)
                     epub_path = asset_dir / "source.epub"

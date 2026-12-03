@@ -396,6 +396,24 @@ class TestUploadSafety:
             time.sleep(0.1)
         assert job["status"] == "SUCCEEDED", job
 
+    def test_plain_text_upload_is_ingested_without_a_second_step(self, live_server: int) -> None:
+        assert self._create(live_server, "pasted", "Pasted")[0] == 201
+        boundary = "TESTBOUNDARY"
+        text = "Chapter 1\n\nThe lamp flickered.\n\nShe looked up.\n\nChapter 2\n\nMorning came.".encode()
+        body = (
+            f"--{boundary}\r\n"
+            'Content-Disposition: form-data; name="file"; filename="story.txt"\r\n'
+            "Content-Type: text/plain\r\n\r\n"
+        ).encode() + text + f"\r\n--{boundary}--\r\n".encode()
+        status, resp = _request(
+            live_server, "POST", "/api/projects/pasted/source", body=body,
+            headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+        )
+        assert status == 201, resp
+        assert resp["ingested"] is True and resp["chapters"] == 2
+        _, listed = _request(live_server, "GET", "/api/projects")
+        assert next(p for p in listed if p["id"] == "pasted")["chapter_count"] == 2
+
     def test_upload_defaults_to_the_generic_adapter_with_given_name_first(self, live_server: int) -> None:
         import tomllib
 
