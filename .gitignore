@@ -122,3 +122,6 @@ scripts/review/disclosure_validation_app/cases.json
 
 # Local video worker environment (scripts/setup_video.sh)
 .venv-video/
+
+# generated end-to-end run output (audio, logs); regenerable, too large for git
+data/eval/e2e_*/
