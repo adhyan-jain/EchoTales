@@ -414,6 +414,18 @@ class TestUploadSafety:
         _, listed = _request(live_server, "GET", "/api/projects")
         assert next(p for p in listed if p["id"] == "pasted")["chapter_count"] == 2
 
+    def test_share_is_off_by_default_and_refuses_without_rights(self, live_server: int, monkeypatch) -> None:
+        status, body = _request(live_server, "GET", "/api/share/status")
+        assert status == 200 and body["configured"] is False
+        assert self._create(live_server, "sharey", "S")[0] == 201
+        status, body = _request(live_server, "GET", "/api/projects/sharey/export")
+        assert status == 404, body  # nothing generated yet: a clear message, not an empty ZIP
+        status, body = _request(
+            live_server, "POST", "/api/projects/sharey/share", body=b"{}",
+            headers={"Content-Type": "application/json"},
+        )
+        assert status in (400, 404), body
+
     def test_upload_defaults_to_the_generic_adapter_with_given_name_first(self, live_server: int) -> None:
         import tomllib
 

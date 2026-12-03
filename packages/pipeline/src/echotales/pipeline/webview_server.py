@@ -2056,6 +2056,25 @@ def make_handler(
                     )
                     return self._json(200, _plan_json(plan))
 
+                if parts == ["api", "share", "status"]:
+                    from echotales.pipeline.share import share_status
+
+                    return self._json(200, share_status())
+                if len(parts) == 4 and parts[:2] == ["api", "projects"] and parts[3] == "export":
+                    handle = registry.handles.get(parts[2])
+                    if handle is None:
+                        return self._json(404, {"error": f"unknown project {parts[2]!r}"})
+                    from echotales.pipeline.share import build_export_zip
+
+                    try:
+                        zip_path = build_export_zip(
+                            parts[2], handle.source.label, paths.novel_root(parts[2]),
+                            paths.asset_dir(parts[2], "export") / f"{parts[2]}.zip",
+                        )
+                    except FileNotFoundError as exc:
+                        return self._json(404, {"error": str(exc)})
+                    return self._serve_file(zip_path, private=True)
+
                 if len(parts) == 4 and parts[:2] == ["api", "novels"] and parts[3] == "output":
                     handle = registry.handles.get(parts[2])
                     if handle is None:
@@ -2701,6 +2720,28 @@ def make_handler(
                         201,
                         {"filename": filename, "path": str(epub_path), "bytes": len(data), "language": LANGUAGE_SUPPORT},
                     )
+
+                if len(parts) == 4 and parts[:2] == ["api", "projects"] and parts[3] == "share":
+                    handle = registry.handles.get(parts[2])
+                    if handle is None:
+                        return self._json(404, {"error": f"unknown project {parts[2]!r}"})
+                    from echotales.pipeline.share import ShareConfig, ShareError, build_export_zip, share_bundle
+
+                    body = self._read_json()
+                    try:
+                        zip_path = build_export_zip(
+                            parts[2], handle.source.label, paths.novel_root(parts[2]),
+                            paths.asset_dir(parts[2], "export") / f"{parts[2]}.zip",
+                        )
+                        result = share_bundle(
+                            zip_path, parts[2], ShareConfig.from_env(),
+                            rights_confirmed=body.get("confirm_rights") is True,
+                        )
+                    except FileNotFoundError as exc:
+                        return self._json(404, {"error": str(exc)})
+                    except ShareError as exc:
+                        return self._json(400, {"error": str(exc)})
+                    return self._json(200, result)
 
                 if len(parts) == 4 and parts[:2] == ["api", "projects"] and parts[3] == "packs":
                     handle = registry.handles.get(parts[2])
