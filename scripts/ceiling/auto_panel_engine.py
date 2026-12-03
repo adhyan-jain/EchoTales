@@ -360,8 +360,13 @@ def plan_autonomous_panels(
         from scripts.ceiling.world_state import render_state_for_prompt, state_at
 
         last_block = max(beat_block_to.values(), default=0)
-        known = render_state_for_prompt(state_at(facts, last_block), list(state_at(facts, last_block))[:8])
-        prompt += f"\n\nCanon facts stated in the text (the ONLY source for looks, clothes, objects and era; add nothing else):\n{known}\n"
+        known = render_state_for_prompt(state_at(facts, last_block), list(state_at(facts, last_block))[:14])
+        prompt += (
+            "\n\nCanon facts stated in the text (the ONLY source for looks, clothes, objects and era; add nothing else). "
+            "Show every named key object when it is in view, keep each character's clothes and hair identical in every "
+            "panel, and draw a remembered or imagined event as an insert of the remembered object, never as new people:\n"
+            f"{known}\n"
+        )
     res = _ollama_json(prompt, model=model, max_tokens=3600, keep_alive=0)
     out: list[AutoPanelSpec] = []
     for i, raw in enumerate(res.get("panels", [])[:max_panels], 1):
