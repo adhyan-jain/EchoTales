@@ -83,6 +83,22 @@ def _ollama_json(prompt: str, *, model: str = "ministral-3:8b", max_tokens: int 
     return {}
 
 
+_ASIDE = re.compile(
+    r"\b(proverb|idiom|saying|fable|parable|legend (?:has|says)|in (?:ancient|olden) times|once upon a time|"
+    r"translator'?s? note|author'?s? note)\b",
+    re.IGNORECASE,
+)
+
+
+def is_aside(block: str) -> bool:
+    """True for a narrator's proverb, fable or note: it names things (dragons, robes) that are not in the scene.
+
+    Why: LotM ch1 block 72 explains the "Lord Ye loves dragons" proverb; its dragons became embroidered dragon robes
+    on the protagonist in 7 of 8 m9 panels (independent judge, 2026-12-04).
+    """
+    return bool(_ASIDE.search(block.replace("\u2019", "'")))
+
+
 def extract_facts(
     blocks: list[str],
     *,
@@ -119,6 +135,8 @@ def extract_facts(
                 continue
             # Hallucination guard: drop any claim not anchored by a verbatim substring of the block.
             if _norm_ws(quote) not in norm_blocks[blk]:
+                continue
+            if is_aside(blocks[blk]):
                 continue
             if kind == "era_tech":
                 subject = "world"

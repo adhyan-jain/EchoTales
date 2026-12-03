@@ -146,7 +146,9 @@ def run_chapter_scenes(
     wb_overrides: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     breakdowns = [json.loads(p.read_text(encoding="utf-8")) for p in breakdown_paths]
-    prose = _load_chapter_prose(db_path, novel_id, chapter_num)
+    from scripts.ceiling.world_state import is_aside
+
+    prose = "\n".join(b for b in _load_chapter_prose(db_path, novel_id, chapter_num).split("\n") if not is_aside(b))
     facts = _chapter_facts(db_path, novel_id, chapter_num, out_dir)
     wb = extract_world_bible_from_data(novel_id, breakdowns, prose)
     if wb_overrides:

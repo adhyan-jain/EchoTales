@@ -798,3 +798,10 @@ def test_ground_phrase_drops_garments_the_text_never_mentions() -> None:
     got = ground_phrase("Oversized mandarin coat, embroidered dragon robe, lacquered wooden shoes", text, "plain")
     assert "dragon" not in got and "coat" in got
     assert ground_phrase("silk dragon robe", text, "plain") == "plain"
+
+
+def test_is_aside_flags_proverbs_but_not_scene_prose() -> None:
+    from scripts.ceiling.world_state import is_aside
+
+    assert is_aside("This is actually a proverb that describes Lord Ye. In ancient times, Lord Ye loved dragons.")
+    assert not is_aside("He slammed onto the wooden chair and picked up the brass revolver.")
