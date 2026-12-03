@@ -181,6 +181,8 @@ def run_chapter_scenes(
         "novel_id": novel_id,
         "chapter": chapter_num,
         "world_bible": wb.genre_label,
+        # Persisted so a wrong detail (e.g. an unsupported hat) can be traced to the bible rather than guessed at.
+        "world_bible_full": dataclasses.asdict(wb),
         "sheet_path": str(sheet_path),
         "pdf_path": str(pdf_path),
         "panels": panel_records,
