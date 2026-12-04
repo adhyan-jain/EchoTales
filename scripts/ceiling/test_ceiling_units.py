@@ -820,3 +820,10 @@ def test_window_prose_is_only_the_scenes_own_blocks() -> None:
     lines = [f"line{i}" for i in range(10)]
     bd = {"beats": [{"block_from": 3, "block_to": 5}, {"block_from": 4, "block_to": 6}]}
     assert _window_prose(lines, bd) == "line3\nline4\nline5\nline6"
+
+
+def test_attire_keeps_garments_only_and_replacements_skip_style_lead_words() -> None:
+    from scripts.ceiling.auto_panel_engine import _garments_only, _novel_clauses
+
+    assert _garments_only("linen shirt, iron pot kitchenware, leather boots") == "linen shirt, leather boots"
+    assert _novel_clauses("crimson moonlight, brass lamp glow", "painterly crimson moonlight look") == "brass lamp glow"

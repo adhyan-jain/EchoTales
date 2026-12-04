@@ -109,6 +109,13 @@ class AutoPanelSpec:
     canon_facts: str = ""
 
 
+_GARMENT_RE = re.compile(
+    r"shirt|coat|robe|dress|gown|trouser|pants|boot|shoe|hat|cap|cloak|cape|uniform|jacket|vest|scarf|skirt|tunic|"
+    r"cravat|tie|sash|belt|glove|apron|armor|armour|kimono|hanfu|suit|sweater|hoodie|jeans|collar|sleeve|mask|veil",
+    re.I,
+)
+
+
 def ground_phrase(phrase: str, corpus: str, default: str) -> str:
     """Keep only comma-separated items whose content words occur in the chapter text.
 
@@ -134,6 +141,11 @@ def _spread_sample(prose: str, total: int = 2400, parts: int = 3) -> str:
     size = total // parts
     starts = [int((len(prose) - size) * i / (parts - 1)) for i in range(parts)]
     return "\n...\n".join(prose[a : a + size] for a in starts)
+
+
+def _garments_only(phrase: str) -> str:
+    """m13 carried "iron pot kitchenware" in the attire slot into every character prompt (a pot in 20 panels)."""
+    return ", ".join(i.strip() for i in re.split(r"[,;]", phrase) if _GARMENT_RE.search(i))
 
 
 def extract_world_bible_from_data(
@@ -181,7 +193,7 @@ def extract_world_bible_from_data(
         genre_label=_clean(res.get("genre_label"), "dark fantasy webtoon world"),
         combat_aesthetic=_clean(res.get("combat_aesthetic"), "authentic world combat energy and stances"),
         attire_aesthetic=ground_phrase(
-            _clean(res.get("attire_aesthetic"), ""), sample_prose, "everyday clothes of the era and place in the text"
+            _garments_only(_clean(res.get("attire_aesthetic"), "")), sample_prose, "everyday clothes of the era and place in the text"
         ),
         elder_build_default=_clean(res.get("elder_build_default"), "lean weathered martial elder build"),
         forbidden_tropes=sanitize_cfg_free_prompt(_clean(res.get("forbidden_tropes"), "authentic world robes only")),
@@ -319,6 +331,7 @@ def plan_autonomous_panels(
     model: str = "ministral-3:8b",
     max_panels: int = 5,
     facts: list[Any] | None = None,
+    already_shown: str = "",
 ) -> list[AutoPanelSpec]:
     """Autonomously generate shot list, monotonic lighting progression, gaze, and context-driven emotions."""
     def _g(obj: Any, k: str, default: Any = None) -> Any:
@@ -341,10 +354,11 @@ def plan_autonomous_panels(
     prompt = (
         f"You are an expert webtoon director adapting `{sc_id}` ({world_bible.genre_label}).\n"
         f"Time: {_g(t_spec, 'story_time', '')} ({_g(t_spec, 'time_of_day', '')}) | Primary Setting: {loc_name} ({loc_details}; {_g(l_spec, 'lighting_weather', '')})\n"
-        f"World Attire: {world_bible.attire_aesthetic} | Combat: {world_bible.combat_aesthetic}"
+        f"World Attire: {world_bible.attire_aesthetic} | {' | Combat: ' + world_bible.combat_aesthetic if re.search(r'fight|strike|sword|battle|attack|blade|punch|shoot|fired|stab', scene_text, re.I) else ''}"
         f"{' | Elder build: ' + world_bible.elder_build_default if re.search(r'elder|old man|old woman|senior', cast_txt, re.I) else ''}\n"
         f"Cast & Groups (use exact canon traits ONLY; write plain English prose, NEVER Python lists, NEVER colons like 'character:', NEVER arrows):\n{cast_txt}\n\n"
-        f"Beats:\n{beats_txt}\n\n"
+        + (f"Already drawn in earlier scenes (do NOT redraw these moments; move the story forward):\n{already_shown}\n\n" if already_shown else "")
+        + f"Beats:\n{beats_txt}\n\n"
         f"Must NOT show (keep as QA forbidden list, NEVER write negative phrases in prompts): {forbid_txt}\n\n"
         f"Scene Excerpt:\n{scene_text[:4500]}\n\n"
         f"Plan {max(3, max_panels - 1)} to {max_panels} sequential dramatic panels covering EVERY beat chronologically with smooth visual continuity so a reader can follow the story without gaps.\n"
@@ -520,6 +534,13 @@ def _scrub_invented_traits(text: str, canon_cues: str) -> str:
     return re.sub(r"\s{2,}", " ", _INVENTED_TRAIT_RE.sub(_keep, text)).strip()
 
 
+def _novel_clauses(text: str, already: str) -> str:
+    """Drop comma clauses the style lead already says; "crimson moonlight" in both put a moon in 26 of 30 panels."""
+    low = already.lower()
+    keep = [c.strip() for c in re.split(r"[,;]", text) if c.strip() and not all(w[:5] in low for w in re.findall(r"[a-z]{4,}", c.lower()))]
+    return ", ".join(keep)
+
+
 def compile_autonomous_prompt(
     panel: AutoPanelSpec,
     world_bible: WorldBible,
@@ -565,7 +586,7 @@ def compile_autonomous_prompt(
         + (f"{choreography}. " if choreography else "")
         # world_bible.forbidden_tropes is NOT appended: m12 put "modern medical tech, digital surveillance" there and
         # the CFG-free model drew a CRT monitor in 22 of 30 panels (a negative idea phrased positively is still drawn).
-        + (f"{world_bible.world_prop_replacements}." if world_bible.world_prop_replacements else "")
+        + (f"{_novel_clauses(world_bible.world_prop_replacements, world_bible.style_lead or WORLD_STYLE_LEAD)}." if _novel_clauses(world_bible.world_prop_replacements, world_bible.style_lead or WORLD_STYLE_LEAD) else "")
     )
     raw = re.sub(r"\bliquor worm\b", "tiny thumb-sized round pearl-white Liquor worm grub", raw, flags=re.I)
     return sanitize_cfg_free_prompt(raw)

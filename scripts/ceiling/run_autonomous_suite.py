@@ -169,12 +169,15 @@ def run_chapter_scenes(
 
     all_entries: list[tuple[str, Path]] = []
     panel_records: list[dict[str, Any]] = []
+    shown: list[str] = []
     for bd in breakdowns:
         sc_id = str(bd.get("scene_id", f"{novel_id}_ch{chapter_num}"))
         traits = extract_canon_cast_traits(db_path, novel_id, None, bd)
         panels = plan_autonomous_panels(
-            bd, wb, traits, _window_prose(raw_lines, bd) or prose, max_panels=max_panels_per_scene, facts=facts
+            bd, wb, traits, _window_prose(raw_lines, bd) or prose, max_panels=max_panels_per_scene, facts=facts,
+            already_shown="\n".join(shown[-12:]),
         )
+        shown.extend(f"- {p.caption_summary}" for p in panels if p.caption_summary)
         res = run_autonomous_scene_render(
             bd,
             wb,
