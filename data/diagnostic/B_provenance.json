@@ -1,0 +1,451 @@
+{
+ "groups": {
+  "RI ch1 opus (primary)": {
+   "kind": "visual",
+   "units": 9,
+   "cat": {
+    "identity": 1,
+    "extra_person": 2,
+    "attire_leak": 3,
+    "must_not_show": 3,
+    "epoch_age": 3,
+    "reveal_spoiled": 1
+   },
+   "units_failed": 6
+  },
+  "RI ch1 sonnet (second arm)": {
+   "kind": "visual",
+   "units": 9,
+   "cat": {
+    "extra_person": 2,
+    "attire_leak": 3,
+    "must_not_show": 3
+   },
+   "units_failed": 4
+  },
+  "LotM ch1 m16b": {
+   "kind": "visual",
+   "units": 23,
+   "cat": {
+    "expression": 1,
+    "composition_repetitive": 10,
+    "identity": 1,
+    "figurative_literal": 1,
+    "anatomy_artifact": 2,
+    "action_invented": 2
+   },
+   "units_failed": 14
+  },
+  "RI ch1 audio showcase (chatterbox, 2026-11-22)": {
+   "kind": "audio",
+   "units": 95,
+   "cat": {
+    "wrong_speaker_voice": 16,
+    "audio_artifact": 74,
+    "nonverbal_missing": 6,
+    "emotion_flat": 1,
+    "pacing_timing": 4,
+    "voice_inconsistent": 1
+   },
+   "units_failed": 88
+  },
+  "LotM ch1 audio (2026-09-01, p227 stack)": {
+   "kind": "audio",
+   "units": 88,
+   "cat": {
+    "emotion_flat": 30,
+    "audio_artifact": 72,
+    "pacing_timing": 29,
+    "nonverbal_missing": 2
+   },
+   "units_failed": 85
+  },
+  "RI ch1 chapter mix (audio_showcase/ch1/chapter.wav)": {
+   "kind": "audio",
+   "units": 1,
+   "cat": {
+    "mix_balance": 1,
+    "audio_artifact": 1
+   },
+   "units_failed": 1
+  },
+  "LotM ch1 chapter mix": {
+   "kind": "audio",
+   "units": 1,
+   "cat": {},
+   "units_failed": 0
+  }
+ },
+ "stage_category": {
+  "identity": {
+   "render": 1,
+   "storyboard": 1
+  },
+  "extra_person": {
+   "render": 4
+  },
+  "attire_leak": {
+   "prompt": 6
+  },
+  "must_not_show": {
+   "prompt": 6
+  },
+  "epoch_age": {
+   "render": 3
+  },
+  "reveal_spoiled": {
+   "render": 1
+  },
+  "expression": {
+   "render": 1
+  },
+  "composition_repetitive": {
+   "storyboard": 10
+  },
+  "figurative_literal": {
+   "storyboard": 1
+  },
+  "anatomy_artifact": {
+   "render": 2
+  },
+  "action_invented": {
+   "render": 2
+  },
+  "wrong_speaker_voice": {
+   "audio-script": 13,
+   "KB": 3
+  },
+  "audio_artifact": {
+   "TTS": 146,
+   "mix": 1
+  },
+  "nonverbal_missing": {
+   "audio-script": 8
+  },
+  "emotion_flat": {
+   "audio-script": 31
+  },
+  "pacing_timing": {
+   "TTS": 33
+  },
+  "voice_inconsistent": {
+   "audio-script": 1
+  },
+  "mix_balance": {
+   "mix": 1
+  }
+ },
+ "stage_totals": {
+  "render": 14,
+  "storyboard": 12,
+  "prompt": 12,
+  "audio-script": 53,
+  "KB": 3,
+  "TTS": 179,
+  "mix": 2
+ },
+ "total_labels": 275,
+ "top_visual": [
+  {
+   "kind": "visual",
+   "group": "RI ch1 opus (primary)",
+   "unit": "ri_ch01_s3_p1",
+   "path": "data/scratch/ceiling/exp_directors/frozen_opus/ri_ch01_full/ri_ch01_s3/detailed/ri_ch01_s3_p1.png",
+   "category": "attire_leak",
+   "stage": "prompt",
+   "evidence": "data/diagnostic/B_prompts_ri_opus.json: compiled prompt for ri_ch01_s3_p1 contains 'deep green robes torn to shreds; disheveled hair; body covered in blood' (adult death-scene cues from unscoped world facts via merge_fact_cues) while the plan choreography says 'plain intact robe'; correct plan text, wrong prompt text",
+   "severity": 3,
+   "confidence": "high"
+  },
+  {
+   "kind": "visual",
+   "group": "RI ch1 opus (primary)",
+   "unit": "ri_ch01_s3_p1",
+   "path": "data/scratch/ceiling/exp_directors/frozen_opus/ri_ch01_full/ri_ch01_s3/detailed/ri_ch01_s3_p1.png",
+   "category": "must_not_show",
+   "stage": "prompt",
+   "evidence": "plan ri_ch01_s3_p1 forbidden_qa_props lists 'torn bloody deep-green adult robes' yet the same compiled prompt (data/diagnostic/B_prompts_ri_opus.json) contains that attire",
+   "severity": 3,
+   "confidence": "high"
+  },
+  {
+   "kind": "visual",
+   "group": "RI ch1 sonnet (second arm)",
+   "unit": "ri_ch01_s3_p1",
+   "path": "data/scratch/ceiling/exp_directors/frozen_sonnet/ri_ch01_full/ri_ch01_s3/detailed/ri_ch01_s3_p1.png",
+   "category": "attire_leak",
+   "stage": "prompt",
+   "evidence": "data/diagnostic/ri_ch1/05_compiled_prompts.json: compiled prompt for ri_ch01_s3_p1 contains 'deep green robes torn to shreds; disheveled hair; body covered in blood' (adult death-scene cues from unscoped world facts via merge_fact_cues) while the plan choreography says 'plain intact robe'; correct plan text, wrong prompt text",
+   "severity": 3,
+   "confidence": "high"
+  },
+  {
+   "kind": "visual",
+   "group": "RI ch1 sonnet (second arm)",
+   "unit": "ri_ch01_s3_p1",
+   "path": "data/scratch/ceiling/exp_directors/frozen_sonnet/ri_ch01_full/ri_ch01_s3/detailed/ri_ch01_s3_p1.png",
+   "category": "must_not_show",
+   "stage": "prompt",
+   "evidence": "plan ri_ch01_s3_p1 forbidden_qa_props lists 'torn bloody deep-green adult robes' yet the same compiled prompt (data/diagnostic/ri_ch1/05_compiled_prompts.json) contains that attire",
+   "severity": 3,
+   "confidence": "high"
+  },
+  {
+   "kind": "visual",
+   "group": "RI ch1 opus (primary)",
+   "unit": "ri_ch01_s3_p2",
+   "path": "data/scratch/ceiling/exp_directors/frozen_opus/ri_ch01_full/ri_ch01_s3/detailed/ri_ch01_s3_p2.png",
+   "category": "attire_leak",
+   "stage": "prompt",
+   "evidence": "data/diagnostic/B_prompts_ri_opus.json: compiled prompt for ri_ch01_s3_p2 contains 'deep green robes torn to shreds; disheveled hair; body covered in blood' (adult death-scene cues from unscoped world facts via merge_fact_cues) while the plan choreography says 'plain intact robe'; correct plan text, wrong prompt text",
+   "severity": 3,
+   "confidence": "high"
+  },
+  {
+   "kind": "visual",
+   "group": "RI ch1 opus (primary)",
+   "unit": "ri_ch01_s3_p2",
+   "path": "data/scratch/ceiling/exp_directors/frozen_opus/ri_ch01_full/ri_ch01_s3/detailed/ri_ch01_s3_p2.png",
+   "category": "must_not_show",
+   "stage": "prompt",
+   "evidence": "plan ri_ch01_s3_p2 forbidden_qa_props lists 'torn bloody deep-green adult robes' yet the same compiled prompt (data/diagnostic/B_prompts_ri_opus.json) contains that attire",
+   "severity": 3,
+   "confidence": "high"
+  },
+  {
+   "kind": "visual",
+   "group": "RI ch1 sonnet (second arm)",
+   "unit": "ri_ch01_s3_p2",
+   "path": "data/scratch/ceiling/exp_directors/frozen_sonnet/ri_ch01_full/ri_ch01_s3/detailed/ri_ch01_s3_p2.png",
+   "category": "attire_leak",
+   "stage": "prompt",
+   "evidence": "data/diagnostic/ri_ch1/05_compiled_prompts.json: compiled prompt for ri_ch01_s3_p2 contains 'deep green robes torn to shreds; disheveled hair; body covered in blood' (adult death-scene cues from unscoped world facts via merge_fact_cues) while the plan choreography says 'plain intact robe'; correct plan text, wrong prompt text",
+   "severity": 3,
+   "confidence": "high"
+  },
+  {
+   "kind": "visual",
+   "group": "RI ch1 sonnet (second arm)",
+   "unit": "ri_ch01_s3_p2",
+   "path": "data/scratch/ceiling/exp_directors/frozen_sonnet/ri_ch01_full/ri_ch01_s3/detailed/ri_ch01_s3_p2.png",
+   "category": "must_not_show",
+   "stage": "prompt",
+   "evidence": "plan ri_ch01_s3_p2 forbidden_qa_props lists 'torn bloody deep-green adult robes' yet the same compiled prompt (data/diagnostic/ri_ch1/05_compiled_prompts.json) contains that attire",
+   "severity": 3,
+   "confidence": "high"
+  },
+  {
+   "kind": "visual",
+   "group": "RI ch1 opus (primary)",
+   "unit": "ri_ch01_s3_p3",
+   "path": "data/scratch/ceiling/exp_directors/frozen_opus/ri_ch01_full/ri_ch01_s3/detailed/ri_ch01_s3_p3.png",
+   "category": "attire_leak",
+   "stage": "prompt",
+   "evidence": "data/diagnostic/B_prompts_ri_opus.json: compiled prompt for ri_ch01_s3_p3 contains 'deep green robes torn to shreds; disheveled hair; body covered in blood' (adult death-scene cues from unscoped world facts via merge_fact_cues) while the plan choreography says 'plain intact robe'; correct plan text, wrong prompt text",
+   "severity": 3,
+   "confidence": "high"
+  },
+  {
+   "kind": "visual",
+   "group": "RI ch1 opus (primary)",
+   "unit": "ri_ch01_s3_p3",
+   "path": "data/scratch/ceiling/exp_directors/frozen_opus/ri_ch01_full/ri_ch01_s3/detailed/ri_ch01_s3_p3.png",
+   "category": "must_not_show",
+   "stage": "prompt",
+   "evidence": "plan ri_ch01_s3_p3 forbidden_qa_props lists 'torn bloody deep-green adult robes' yet the same compiled prompt (data/diagnostic/B_prompts_ri_opus.json) contains that attire",
+   "severity": 3,
+   "confidence": "high"
+  }
+ ],
+ "top_audio": [
+  {
+   "kind": "audio",
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:3:0",
+   "path": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_3_0.wav",
+   "category": "wrong_speaker_voice",
+   "stage": "KB",
+   "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:3:0 voice libritts_r174 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_3_0.wav: manifest speaker 'Fang Yuan' but the reference plan (data/diagnostic/C_plans/ri/sonnet_audio.json) line 3.0 speaker_ref is 'accuser_female_4'; speaker_id from KB attribution",
+   "severity": 3,
+   "confidence": "medium"
+  },
+  {
+   "kind": "audio",
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:61:0",
+   "path": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_61_0.wav",
+   "category": "wrong_speaker_voice",
+   "stage": "KB",
+   "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:61:0 voice libritts_r174 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_61_0.wav: manifest speaker 'Fang Yuan' but the reference plan (data/diagnostic/C_plans/ri/sonnet_audio.json) line 61.0 speaker_ref is 'gu_yue_bo'; speaker_id from KB attribution",
+   "severity": 3,
+   "confidence": "medium"
+  },
+  {
+   "kind": "audio",
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:71:0",
+   "path": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_71_0.wav",
+   "category": "wrong_speaker_voice",
+   "stage": "KB",
+   "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:71:0 voice libritts_r251 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_71_0.wav: manifest speaker 'Fang Yuan (unconfirmed)' but the reference plan (data/diagnostic/C_plans/ri/sonnet_audio.json) line 71.0 speaker_ref is 'slot_71_elder'; speaker_id from KB attribution",
+   "severity": 3,
+   "confidence": "medium"
+  },
+  {
+   "kind": "audio",
+   "group": "RI ch1 chapter mix (audio_showcase/ch1/chapter.wav)",
+   "unit": "chapter.wav",
+   "path": "data/novels/RI/audio_showcase/ch1/chapter.wav",
+   "category": "mix_balance",
+   "stage": "mix",
+   "evidence": "ffmpeg ebur128: integrated -21.5 LUFS vs the plan's -16 LUFS target (docs/design/diagnostic_plan.md G5); per-line spread 5.8 LU",
+   "severity": 2,
+   "confidence": "high"
+  },
+  {
+   "kind": "audio",
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:25:0",
+   "path": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_25_0.wav",
+   "category": "emotion_flat",
+   "stage": "audio-script",
+   "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:25:0 voice libritts_r174 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_25_0.wav: manifest emotion 'neutral' vs reference plan 'defiance' (data/diagnostic/C_plans/ri/sonnet_audio.json line 25.0)",
+   "severity": 2,
+   "confidence": "medium"
+  },
+  {
+   "kind": "audio",
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:37:0",
+   "path": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_37_0.wav",
+   "category": "voice_inconsistent",
+   "stage": "audio-script",
+   "evidence": "data/diagnostic/B_audio_ri_showcase.json: Clan Head lines 37 voice hifitts11697 vs lines 68/78 voice hifitts6670 (same plan speaker gu_yue_bo)",
+   "severity": 2,
+   "confidence": "medium"
+  },
+  {
+   "kind": "audio",
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:18:0",
+   "path": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_18_0.wav",
+   "category": "nonverbal_missing",
+   "stage": "audio-script",
+   "evidence": "data/diagnostic/C_plans/ri/sonnet_audio.json line 18.0 plans nonverbal 'light laugh'; data/diagnostic/B_audio_ri_showcase.json has no nonverbal field, span reverend-insanity:1:18:0 text carries none",
+   "severity": 1,
+   "confidence": "high"
+  },
+  {
+   "kind": "audio",
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:22:0",
+   "path": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_22_0.wav",
+   "category": "nonverbal_missing",
+   "stage": "audio-script",
+   "evidence": "data/diagnostic/C_plans/ri/sonnet_audio.json line 22.0 plans nonverbal 'sigh'; data/diagnostic/B_audio_ri_showcase.json has no nonverbal field, span reverend-insanity:1:22:0 text carries none",
+   "severity": 1,
+   "confidence": "high"
+  },
+  {
+   "kind": "audio",
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:45:0",
+   "path": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_45_0.wav",
+   "category": "nonverbal_missing",
+   "stage": "audio-script",
+   "evidence": "data/diagnostic/C_plans/ri/sonnet_audio.json line 45.0 plans nonverbal 'sigh'; data/diagnostic/B_audio_ri_showcase.json has no nonverbal field, span reverend-insanity:1:45:0 text carries none",
+   "severity": 1,
+   "confidence": "high"
+  },
+  {
+   "kind": "audio",
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:48:0",
+   "path": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_48_0.wav",
+   "category": "nonverbal_missing",
+   "stage": "audio-script",
+   "evidence": "data/diagnostic/C_plans/ri/sonnet_audio.json line 48.0 plans nonverbal 'sigh'; data/diagnostic/B_audio_ri_showcase.json has no nonverbal field, span reverend-insanity:1:48:0 text carries none",
+   "severity": 1,
+   "confidence": "high"
+  }
+ ],
+ "stages": [
+  "source",
+  "KB",
+  "breakdown",
+  "world",
+  "storyboard",
+  "prompt",
+  "render",
+  "audio-script",
+  "TTS",
+  "mix"
+ ],
+ "vcats": [
+  "identity",
+  "epoch_age",
+  "attire_leak",
+  "extra_person",
+  "missing_person",
+  "gender",
+  "expression",
+  "action_invented",
+  "prop_misuse",
+  "must_not_show",
+  "reveal_spoiled",
+  "setting_era",
+  "figurative_literal",
+  "composition_repetitive",
+  "lettering",
+  "caption_invented",
+  "style_drift",
+  "anatomy_artifact"
+ ],
+ "audio_status": {
+  "wrong_speaker_voice": {
+   "status": "MEASURED (vs reference Sonnet plan, not gold)",
+   "denominator_unit": "dialogue+inner lines"
+  },
+  "voice_inconsistent": {
+   "status": "MEASURED (same speaker, two voices)",
+   "denominator_unit": "voiced lines"
+  },
+  "emotion_flat": {
+   "status": "MEASURED proxy (label vs plan; missing field)",
+   "denominator_unit": "dialogue+inner lines"
+  },
+  "emotion_wrong": {
+   "status": "NOT MEASURED (needs human listening)",
+   "denominator_unit": "dialogue+inner lines"
+  },
+  "nonverbal_missing": {
+   "status": "MEASURED (planned or text-cued cue vs no field)",
+   "denominator_unit": "cue lines"
+  },
+  "pacing_timing": {
+   "status": "MEASURED proxy (words per second, >220 wpm)",
+   "denominator_unit": "lines >=4 words"
+  },
+  "pronunciation": {
+   "status": "NOT MEASURED (no local ASR installed; needs human listening)",
+   "denominator_unit": "voiced lines"
+  },
+  "audio_artifact": {
+   "status": "MEASURED proxy (sample peak > -1 dBFS); audible artifacts NOT MEASURED",
+   "denominator_unit": "voiced lines"
+  },
+  "mix_balance": {
+   "status": "MEASURED (chapter LUFS vs -16 target; per-line spread)",
+   "denominator_unit": "chapter mix"
+  }
+ },
+ "stage_totals_excl_clip": {
+  "render": 14,
+  "storyboard": 12,
+  "prompt": 12,
+  "audio-script": 53,
+  "KB": 3,
+  "TTS": 33,
+  "mix": 2
+ }
+}
