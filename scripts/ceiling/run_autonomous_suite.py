@@ -132,6 +132,18 @@ def _save_webtoon_pdf(
     return out_pdf
 
 
+def _window_prose(lines: list[str], bd: dict[str, Any]) -> str:
+    """Only this scene's own blocks: passing the whole chapter made every window re-plan the opening (m12)."""
+    ranges = [(b.get("block_from"), b.get("block_to")) for b in bd.get("beats", []) or []]
+    ranges = [(a, z) for a, z in ranges if isinstance(a, int) and isinstance(z, int)]
+    if not ranges:
+        return ""
+    from scripts.ceiling.world_state import is_aside
+
+    a, z = min(r[0] for r in ranges), max(r[1] for r in ranges)
+    return "\n".join(t for t in lines[a : z + 1] if not is_aside(t))
+
+
 def run_chapter_scenes(
     name: str,
     novel_id: str,
@@ -149,6 +161,7 @@ def run_chapter_scenes(
     from scripts.ceiling.world_state import is_aside
 
     prose = "\n".join(b for b in _load_chapter_prose(db_path, novel_id, chapter_num).split("\n") if not is_aside(b))
+    raw_lines = _load_chapter_prose(db_path, novel_id, chapter_num).split("\n")
     facts = _chapter_facts(db_path, novel_id, chapter_num, out_dir)
     wb = extract_world_bible_from_data(novel_id, breakdowns, prose)
     if wb_overrides:
@@ -159,7 +172,9 @@ def run_chapter_scenes(
     for bd in breakdowns:
         sc_id = str(bd.get("scene_id", f"{novel_id}_ch{chapter_num}"))
         traits = extract_canon_cast_traits(db_path, novel_id, None, bd)
-        panels = plan_autonomous_panels(bd, wb, traits, prose, max_panels=max_panels_per_scene, facts=facts)
+        panels = plan_autonomous_panels(
+            bd, wb, traits, _window_prose(raw_lines, bd) or prose, max_panels=max_panels_per_scene, facts=facts
+        )
         res = run_autonomous_scene_render(
             bd,
             wb,

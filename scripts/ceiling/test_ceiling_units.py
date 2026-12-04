@@ -805,3 +805,18 @@ def test_is_aside_flags_proverbs_but_not_scene_prose() -> None:
 
     assert is_aside("This is actually a proverb that describes Lord Ye. In ancient times, Lord Ye loved dragons.")
     assert not is_aside("He slammed onto the wooden chair and picked up the brass revolver.")
+
+
+def test_ground_phrase_needs_the_head_noun_not_a_colour_word() -> None:
+    from scripts.ceiling.auto_panel_engine import ground_phrase
+
+    prose = "The crimson moon hung beside the velvet curtain. He wore a linen shirt."
+    assert ground_phrase("crimson velvet coat, linen shirt", prose, "x") == "linen shirt"
+
+
+def test_window_prose_is_only_the_scenes_own_blocks() -> None:
+    from scripts.ceiling.run_autonomous_suite import _window_prose
+
+    lines = [f"line{i}" for i in range(10)]
+    bd = {"beats": [{"block_from": 3, "block_to": 5}, {"block_from": 4, "block_to": 6}]}
+    assert _window_prose(lines, bd) == "line3\nline4\nline5\nline6"

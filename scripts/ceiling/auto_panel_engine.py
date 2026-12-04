@@ -120,9 +120,20 @@ def ground_phrase(phrase: str, corpus: str, default: str) -> str:
     kept = []
     for item in re.split(r"[,;]", phrase):
         words = [w for w in re.findall(r"[a-z]{4,}", item.lower()) if w not in {"plain", "simple", "layered", "wide", "dark", "authentic"}]
-        if words and any(w[:5] in low for w in words):
+        # The head noun (last word) must be in the prose: m12 kept "crimson velvet coat" because the moon is crimson
+        # and a curtain is velvet, overriding the text's linen shirt.
+        if words and words[-1][:5] in low:
             kept.append(item.strip())
     return ", ".join(kept) or default
+
+
+def _spread_sample(prose: str, total: int = 2400, parts: int = 3) -> str:
+    """Start, middle and end of the chapter; the first 2400 characters alone are the opening scene only (m12)."""
+    if len(prose) <= total:
+        return prose
+    size = total // parts
+    starts = [int((len(prose) - size) * i / (parts - 1)) for i in range(parts)]
+    return "\n...\n".join(prose[a : a + size] for a in starts)
 
 
 def extract_world_bible_from_data(
@@ -148,7 +159,7 @@ def extract_world_bible_from_data(
         "- forbidden_tropes: short positive material anchor for this era's clothes and materials (6-12 words)\n"
         "- forbidden_props: JSON list of 3 to 8 single objects that do not exist in this excerpt's era and place; for any pre-modern era also list monitor, computer screen, smartphone, hologram\n"
         "- positive_replacements: what this world shows instead of the forbidden props (8-14 words, plain positive phrasing)\n\n"
-        f"Excerpt:\n{sample_prose[:2400]}"
+        f"Excerpt:\n{_spread_sample(sample_prose)}"
     )
     res = _ollama_json(prompt, model=model, max_tokens=600)
 
@@ -330,7 +341,8 @@ def plan_autonomous_panels(
     prompt = (
         f"You are an expert webtoon director adapting `{sc_id}` ({world_bible.genre_label}).\n"
         f"Time: {_g(t_spec, 'story_time', '')} ({_g(t_spec, 'time_of_day', '')}) | Primary Setting: {loc_name} ({loc_details}; {_g(l_spec, 'lighting_weather', '')})\n"
-        f"World Attire: {world_bible.attire_aesthetic} | Combat: {world_bible.combat_aesthetic} | Elder build: {world_bible.elder_build_default}\n"
+        f"World Attire: {world_bible.attire_aesthetic} | Combat: {world_bible.combat_aesthetic}"
+        f"{' | Elder build: ' + world_bible.elder_build_default if re.search(r'elder|old man|old woman|senior', cast_txt, re.I) else ''}\n"
         f"Cast & Groups (use exact canon traits ONLY; write plain English prose, NEVER Python lists, NEVER colons like 'character:', NEVER arrows):\n{cast_txt}\n\n"
         f"Beats:\n{beats_txt}\n\n"
         f"Must NOT show (keep as QA forbidden list, NEVER write negative phrases in prompts): {forbid_txt}\n\n"
@@ -491,7 +503,7 @@ def _resolve_world_spec_key(
 # says his vision is tinted crimson), a beard and grey hair (2026-12-04). A claim survives only if a canon cue says it.
 _INVENTED_TRAIT_RE = re.compile(
     r"[^,.;]*\b(?:glowing|glowing[- ]red|luminous|beard(?:ed)?|goatee|mustache|moustache|stubble|"
-    r"gr[ae]y(?:ing)? hair|white hair|long hair|bald|eye ?patch|scarred eye|red eyes?)\b[^,.;]*[,.;]?",
+    r"(?:gr[ae]y(?:ing)?|white|silver|blond[e]?|golden|red|blue|long)[- ]?(?:hair(?:ed)?)|silver[- ]haired|bald|eye ?patch|scarred eye|red eyes?)\b[^,.;]*[,.;]?",
     re.I,
 )
 
@@ -502,7 +514,7 @@ def _scrub_invented_traits(text: str, canon_cues: str) -> str:
 
     def _keep(m: re.Match[str]) -> str:
         clause = m.group(0)
-        hits = re.findall(r"beard|goatee|mustache|moustache|stubble|gr[ae]y|white hair|long hair|bald|glow|luminous|red eye|eye ?patch", clause, re.I)
+        hits = re.findall(r"beard|goatee|mustache|moustache|stubble|gr[ae]y|white|silver|blond|golden|long|bald|glow|luminous|red eye|eye ?patch", clause, re.I)
         return clause if any(h.lower() in canon for h in hits) else ""
 
     return re.sub(r"\s{2,}", " ", _INVENTED_TRAIT_RE.sub(_keep, text)).strip()
@@ -537,9 +549,9 @@ def compile_autonomous_prompt(
     time_grade = _clean_prompt_fragment(panel.time_grade, all_fb)
     if is_past and "memory" not in time_grade.lower():
         time_grade = f"Muted desaturated flashback memory lighting, {time_grade}"
-    setting_txt = _clean_prompt_fragment(panel.setting_anchor, all_fb)
-    choreography = _clean_prompt_fragment(panel.choreography, all_fb)
     canon_blob = f"{c_cues} {spec_dna} {panel.canon_facts}"
+    setting_txt = _scrub_invented_traits(_clean_prompt_fragment(panel.setting_anchor, all_fb), canon_blob)
+    choreography = _clean_prompt_fragment(panel.choreography, all_fb)
     action_txt = _scrub_invented_traits(_clean_prompt_fragment(panel.subject_action_and_emotion, all_fb), canon_blob)
     choreography = _scrub_invented_traits(choreography, canon_blob)
     shot_txt = _scrub_invented_traits(_clean_prompt_fragment(panel.shot_framing, all_fb), canon_blob)
@@ -551,8 +563,9 @@ def compile_autonomous_prompt(
         f"{c_label}: {subject_prefix}{c_cues + ', ' if c_cues and not is_past else ''}{action_txt}, {_clean_prompt_fragment(panel.gaze_direction, all_fb)}. "
         + (f"Appearance & attire: {c_cues}, {world_bible.attire_aesthetic}. " if c_cues else f"{world_bible.attire_aesthetic}. ")
         + (f"{choreography}. " if choreography else "")
-        + f"{world_bible.forbidden_tropes}."
-        + (f" {world_bible.world_prop_replacements}." if world_bible.world_prop_replacements else "")
+        # world_bible.forbidden_tropes is NOT appended: m12 put "modern medical tech, digital surveillance" there and
+        # the CFG-free model drew a CRT monitor in 22 of 30 panels (a negative idea phrased positively is still drawn).
+        + (f"{world_bible.world_prop_replacements}." if world_bible.world_prop_replacements else "")
     )
     raw = re.sub(r"\bliquor worm\b", "tiny thumb-sized round pearl-white Liquor worm grub", raw, flags=re.I)
     return sanitize_cfg_free_prompt(raw)
