@@ -337,7 +337,7 @@ def test_world_forbidden_props_persist_across_panels_and_stay_out_of_prompt(monk
         "forbidden_props": ["Katana", "plate armor", "sword", "x"],
         "positive_replacements": "bare-handed spirit energy strikes, no katana",
     })
-    wb = ape.extract_world_bible_from_data("ri", [{}], "prose")
+    wb = ape.extract_world_bible_from_data("ri", [{}], "Bare-handed spirit energy strikes shook the hall.")
     assert wb.world_forbidden_props == ("katana", "plate armor", "sword")
     assert "no " not in wb.world_prop_replacements.lower()
 
