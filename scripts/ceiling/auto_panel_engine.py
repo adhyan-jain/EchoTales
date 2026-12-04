@@ -296,6 +296,10 @@ def extract_canon_cast_traits(
         conn = sqlite3.connect(f"file:{db_path.resolve()}?mode=ro", uri=True)
         try:
             for _eid, info in traits.items():
+                # The DB attribute rows are not epoch-scoped: a multi-body character (RI's Fang Yuan) would get the adult's
+                # torn robe on the reborn boy (all three planner models flagged it, 2026-12-05 director comparison).
+                if len(_g(census_map.get(_eid), "epochs", []) or []) > 1:
+                    continue
                 lbl = str(info["label"]).split("(")[0].strip()
                 row = conn.execute(
                     "SELECT id FROM self_entity WHERE novel_id=? AND LOWER(canonical_label)=LOWER(?) LIMIT 1",
@@ -320,7 +324,7 @@ def extract_canon_cast_traits(
             if has_span:
                 _phys_re = re.compile(r"\b(?:hair|beard|face|pockmark|horse-faced|wrinkle|hunched|short|tall|white|red|grey|scar|old man|old woman|boy|man|woman)\b", re.I)
                 for _eid, info in traits.items():
-                    if len(info["cues"]) >= 3:
+                    if len(info["cues"]) >= 3 or len(_g(census_map.get(_eid), "epochs", []) or []) > 1:
                         continue
                     lbl = str(info["label"]).split("(")[0].strip()
                     if len(lbl) < 3:
@@ -355,6 +359,23 @@ def extract_canon_cast_traits(
     return traits
 
 
+def _planner_result(sc_id: str, prompt: str, model: str) -> dict[str, Any]:
+    """Planner call with an experiment seam: ECHOTALES_PLAN_DUMP writes the exact prompt, ECHOTALES_PLAN_FROM reads
+    a ready plan (<sc_id>.json) so another model's directions can be rendered through the same pipeline."""
+    import json as _json
+    import os
+
+    dump, src = os.environ.get("ECHOTALES_PLAN_DUMP"), os.environ.get("ECHOTALES_PLAN_FROM")
+    if dump:
+        Path(dump).mkdir(parents=True, exist_ok=True)
+        (Path(dump) / f"{sc_id}.prompt.txt").write_text(prompt, encoding="utf-8")
+        if os.environ.get("ECHOTALES_PLAN_DUMP_ONLY"):
+            return {"panels": []}
+    if src and (Path(src) / f"{sc_id}.json").exists():
+        return _json.loads((Path(src) / f"{sc_id}.json").read_text(encoding="utf-8"))
+    return _ollama_json(prompt, model=model, max_tokens=3600, keep_alive=0)
+
+
 def plan_autonomous_panels(
     breakdown: Any,
     world_bible: WorldBible,
@@ -371,6 +392,8 @@ def plan_autonomous_panels(
     def _g(obj: Any, k: str, default: Any = None) -> Any:
         return obj.get(k, default) if isinstance(obj, dict) else getattr(obj, k, default)
 
+    # 5 beats in 3 panels forced the planners to merge beats (RI s1, all three models); never plan fewer panels than beats.
+    max_panels = max(max_panels, len(_g(breakdown, "beats", []) or []))
     beats_txt = "\n".join(
         f"- Beat {_g(b, 'beat_index')} [layer={_g(b, 'narrative_layer', 'present')}] "
         f"(blocks {_g(b, 'block_from')}..{_g(b, 'block_to')}): {_g(b, 'summary')}"
@@ -395,7 +418,7 @@ def plan_autonomous_panels(
         f"You are an expert webtoon director adapting `{sc_id}` ({world_bible.genre_label}).\n"
         f"Time: {_g(t_spec, 'story_time', '')} ({_g(t_spec, 'time_of_day', '')}) | Primary Setting: {loc_name} ({loc_details}; {_g(l_spec, 'lighting_weather', '')})\n"
         + (f"World interiors: {world_bible.interiors} | Light sources: {world_bible.light_sources}\n" if world_bible.interiors or world_bible.light_sources else "")
-        + f"World Attire: {world_bible.attire_aesthetic} | {' | Combat: ' + world_bible.combat_aesthetic if re.search(r'fight|strike|sword|battle|attack|blade|punch|shoot|fired|stab', scene_text, re.I) else ''}"
+        + f"World Attire (era garments only, no character's own clothes): {re.sub(rf'\b{_COLOUR}\b\s*', '', world_bible.attire_aesthetic, flags=re.I).strip(' ,')} | {' | Combat: ' + world_bible.combat_aesthetic if re.search(r'fight|strike|sword|battle|attack|blade|punch|shoot|fired|stab', scene_text, re.I) else ''}"
         f"{' | Elder build: ' + world_bible.elder_build_default if re.search(r'elder|old man|old woman|senior', cast_txt, re.I) else ''}\n"
         f"Cast & Groups (use exact canon traits ONLY; write plain English prose, NEVER Python lists, NEVER colons like 'character:', NEVER arrows):\n{cast_txt}\n\n"
         + (f"Already drawn in earlier scenes (do NOT redraw these moments; move the story forward):\n{already_shown}\n\n" if already_shown else "")
@@ -437,7 +460,7 @@ def plan_autonomous_panels(
             "panel, and draw a remembered or imagined event as an insert of the remembered object, never as new people:\n"
             f"{known}\n"
         )
-    res = _ollama_json(prompt, model=model, max_tokens=3600, keep_alive=0)
+    res = _planner_result(sc_id, prompt, model)
     out: list[AutoPanelSpec] = []
     for i, raw in enumerate(res.get("panels", [])[:max_panels], 1):
         w = max(640, min(1024, (int(raw.get("aspect_w", 768)) // 16) * 16))
