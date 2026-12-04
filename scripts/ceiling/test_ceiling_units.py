@@ -975,3 +975,12 @@ def test_identity_anchor_pulls_hair_and_eye_colour_only() -> None:
 
     assert identity_anchor("thin build; black hair, brown eyes; linen shirt") == "black hair, brown eyes"
     assert identity_anchor("linen shirt") == ""
+
+
+def test_extra_faces_flags_solo_panels_with_two_faces_only() -> None:
+    from scripts.ceiling import auto_panel_engine as ape
+
+    def mk(ref: str) -> ape.AutoPanelSpec:
+        return ape.AutoPanelSpec("p", 1, "m", "d", ref, "", "f", "c")
+
+    assert ape.extra_faces(mk("klein"), 2) and not ape.extra_faces(mk("klein"), 1) and not ape.extra_faces(mk("GROUP:elders"), 3)

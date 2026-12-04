@@ -665,6 +665,11 @@ def identity_anchor(cues: str) -> str:
     return ", ".join(found[:3])
 
 
+def extra_faces(panel: AutoPanelSpec, n_faces: int) -> bool:
+    """A single-character panel with 2+ faces is a duplicated or invented person (m15 drew a red-haired girl beside Klein)."""
+    return not panel.subject_ref.startswith("GROUP:") and n_faces >= 2
+
+
 def compile_autonomous_prompt(
     panel: AutoPanelSpec,
     world_bible: WorldBible,
@@ -886,7 +891,8 @@ def run_autonomous_scene_render(
         if str(_g(m, "item", "")).strip()
     )
     def _qa_props(pnl: AutoPanelSpec) -> list[str]:
-        return list(dict.fromkeys([*pnl.forbidden_qa_props, *world_bible.world_forbidden_props, "speech bubble", "text box", "split panel"]))
+        # hidden_props (prop ledger) join the QA list: a prop the viewpoint has not seen yet showing up is a fail.
+        return list(dict.fromkeys([*pnl.forbidden_qa_props, *pnl.hidden_props, *world_bible.world_forbidden_props, "speech bubble", "text box", "split panel"]))
 
     for idx, pnl in enumerate(panels, 1):
         prompt = compile_autonomous_prompt(
@@ -972,6 +978,7 @@ def run_autonomous_scene_render(
         )
         qa["border_or_white_fill"] = _has_hard_border_or_white_fill(img_p)
         qa["baked_text"] = _has_baked_text(img_p)
+        qa["extra_faces"] = extra_faces(pnl, len(detect_faces(img_p)))
         return qa
 
     def _needs_retry(qa: dict[str, Any]) -> bool:
@@ -982,6 +989,7 @@ def run_autonomous_scene_render(
             or qa.get("scale_error") == "FAIL"
             or bool(qa.get("border_or_white_fill"))
             or bool(qa.get("baked_text"))
+            or bool(qa.get("extra_faces"))
         )
 
     qa_by_id: dict[str, dict[str, Any]] = {}
