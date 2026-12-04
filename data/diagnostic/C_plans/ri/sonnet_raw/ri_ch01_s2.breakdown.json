@@ -1,0 +1,229 @@
+{
+ "scene_id": "ri_ch01_s2",
+ "block_from": 31,
+ "block_to": 78,
+ "narrative_layer": "present",
+ "time": {
+  "story_time": "500 years before Fang Yuan's first-life death; the night before the annual opening ceremony",
+  "time_of_day": "late night"
+ },
+ "location": {
+  "name": "Gu Yue Village on Qing Mao Mountain: ancestral temple in the central pavilion, then its hallway and a third-floor garret window",
+  "visual_details": [
+   "tall black case with three layers of ancestor memorial tablets",
+   "copper incense burners with rising smoke",
+   "brownish yellow floor",
+   "long corridor with a window",
+   "dozens to thousands of lights from tall buildings running down the mountain like a bright band"
+  ],
+  "lighting_weather": "spring rain, light breeze, night, glowing village lights"
+ },
+ "participants": {
+  "named": [
+   {
+    "entity_id": "gu_yue_clan_head",
+    "label": "Gu Yue clan head",
+    "epoch": "default",
+    "referenced_only": false,
+    "appearance_cues": [
+     "middle-aged appearance",
+     "graying sideburns",
+     "straight posture, eyes closed in prayer",
+     "smiles with curled lips at the end"
+    ],
+    "attire_facts": [
+     {
+      "value": "ceremonial white robes"
+     }
+    ]
+   },
+   {
+    "entity_id": "fang_yuan",
+    "label": "Gu Yue Fang Yuan",
+    "epoch": "body2_young",
+    "referenced_only": true,
+    "appearance_cues": [],
+    "attire_facts": []
+   },
+   {
+    "entity_id": "bai_ning_bing",
+    "label": "Bai Ning Bing",
+    "epoch": "default",
+    "referenced_only": true,
+    "appearance_cues": [],
+    "attire_facts": []
+   },
+   {
+    "entity_id": "fang_zhi",
+    "label": "Fang Zhi (bloodline)",
+    "epoch": "default",
+    "referenced_only": true,
+    "appearance_cues": [],
+    "attire_facts": []
+   }
+  ],
+  "groups": [
+   {
+    "group_id": "clan_elders",
+    "label": "Gu Yue clan elders and important members",
+    "composition": "over 10 people behind the clan head",
+    "moods": [
+     "solemn",
+     "relieved",
+     "then wary of each other"
+    ],
+    "attire_cues": [
+     "loose white ceremonial garments"
+    ]
+   }
+  ]
+ },
+ "utterances": [
+  {
+   "line_id": "37.1",
+   "block_index": 37,
+   "text_first_8_words": "Ancestors please bless us, pray ceremony brings",
+   "speaker_ref": "gu_yue_clan_head",
+   "addressee_ref": "ancestors",
+   "tone": "sincere prayer"
+  },
+  {
+   "line_id": "45.1",
+   "block_index": 45,
+   "text_first_8_words": "time flies, a year has gone by",
+   "speaker_ref": "clan_elders",
+   "addressee_ref": "clan_elders",
+   "tone": "relaxed"
+  },
+  {
+   "line_id": "47.1",
+   "block_index": 47,
+   "text_first_8_words": "tomorrow is the opening of the ceremony",
+   "speaker_ref": "clan_elders",
+   "addressee_ref": "clan_elders",
+   "tone": "hopeful"
+  },
+  {
+   "line_id": "49.1",
+   "block_index": 49,
+   "text_first_8_words": "agreed, Bai village had geniuses",
+   "speaker_ref": "clan_elders",
+   "addressee_ref": "clan_elders",
+   "tone": "envious, uneasy"
+  },
+  {
+   "line_id": "55.1",
+   "block_index": 55,
+   "text_first_8_words": "Fang Zhi's side has a young genius",
+   "speaker_ref": "clan_elders",
+   "addressee_ref": "clan_elders",
+   "tone": "encouraging, pitying"
+  },
+  {
+   "line_id": "61.1",
+   "block_index": 61,
+   "text_first_8_words": "if this child shows A grade potential",
+   "speaker_ref": "gu_yue_clan_head",
+   "addressee_ref": "self",
+   "tone": "pleased, calculating"
+  },
+  {
+   "line_id": "62.1",
+   "block_index": 62,
+   "text_first_8_words": "Everyone the hour is late, rest well",
+   "speaker_ref": "gu_yue_clan_head",
+   "addressee_ref": "clan_elders",
+   "tone": "firm, cough first"
+  },
+  {
+   "line_id": "68.1",
+   "block_index": 68,
+   "text_first_8_words": "I'll say first, compete fair and square",
+   "speaker_ref": "gu_yue_clan_head",
+   "addressee_ref": "clan_elders",
+   "tone": "strict"
+  },
+  {
+   "line_id": "69.1",
+   "block_index": 69,
+   "text_first_8_words": "We wouldn't dare",
+   "speaker_ref": "clan_elders",
+   "addressee_ref": "gu_yue_clan_head",
+   "tone": "submissive"
+  },
+  {
+   "line_id": "78.1",
+   "block_index": 78,
+   "text_first_8_words": "This is the hopes for the clan's future",
+   "speaker_ref": "gu_yue_clan_head",
+   "addressee_ref": "self",
+   "tone": "sigh"
+  }
+ ],
+ "beats": [
+  {
+   "beat_index": 0,
+   "block_from": 31,
+   "block_to": 36,
+   "summary": "Spring rain at night over Qing Mao Mountain; village lights run down the slope; ceremony glows in the central pavilion."
+  },
+  {
+   "beat_index": 1,
+   "block_from": 37,
+   "block_to": 43,
+   "summary": "Clan head kneels praying before the tablet case, elders behind; all kowtow, then file out."
+  },
+  {
+   "beat_index": 2,
+   "block_from": 44,
+   "block_to": 56,
+   "summary": "In the hallway elders relax and gossip about talented youths, including Bai Ning Bing and the genius of Fang Zhi's line."
+  },
+  {
+   "beat_index": 3,
+   "block_from": 57,
+   "block_to": 72,
+   "summary": "Clan head closes the door, overhears, thinks of Fang Yuan, smiles, warns elders to rest and compete fairly; they disperse wary."
+  },
+  {
+   "beat_index": 4,
+   "block_from": 73,
+   "block_to": 78,
+   "summary": "Alone at the garret window, he breathes the rain air and watches the sleepless village lights, sighing about the clan's hopes."
+  }
+ ],
+ "must_not_show": [
+  {
+   "item": "ten thousand lights",
+   "reason": "numeric comparison; actual count only a few thousand"
+  },
+  {
+   "item": "elders brawling with bleeding heads",
+   "reason": "figurative description of past competition"
+  },
+  {
+   "item": "A/B grade labels or text",
+   "reason": "abstract ranking, nothing drawable"
+  },
+  {
+   "item": "Bai Ning Bing or young Fang Yuan on screen",
+   "reason": "only mentioned in conversation"
+  },
+  {
+   "item": "Fang Yuan's poems or writing",
+   "reason": "named works only; no visual"
+  }
+ ],
+ "world": {
+  "world_bible": {
+   "genre_label": "Chinese xianxia/cultivation fantasy village clan",
+   "attire_aesthetic": "ancient Chinese white ceremonial garments, premodern, wood and incense",
+   "interiors": "ancestral temple with black tablet case, copper incense burners, brownish yellow floor; long wooden corridor with windows; multi-storey garret",
+   "light_sources": [
+    "village lights",
+    "temple lights",
+    "incense"
+   ]
+  }
+ }
+}

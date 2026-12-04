@@ -1,0 +1,104 @@
+{
+ "scene_id": "ri_ch01_s3",
+ "block_from": 79,
+ "block_to": 85,
+ "narrative_layer": "present",
+ "time": {
+  "story_time": "same night, 500 years in the past relative to his first life",
+  "time_of_day": "late night"
+ },
+ "location": {
+  "name": "window overlooking Gu Yue Village",
+  "visual_details": [
+   "window sill hit by drizzle",
+   "village lights sparkling in the night"
+  ],
+  "lighting_weather": "light rain, wind, night, glittering lights"
+ },
+ "participants": {
+  "named": [
+   {
+    "entity_id": "fang_yuan",
+    "label": "Fang Yuan",
+    "epoch": "body2_young",
+    "referenced_only": false,
+    "appearance_cues": [
+     "clear eyes",
+     "young soft pale palms"
+    ],
+    "attire_facts": []
+   }
+  ],
+  "groups": []
+ },
+ "utterances": [
+  {
+   "line_id": "80.1",
+   "block_index": 80,
+   "text_first_8_words": "Gu Yue Village, this is 500 years ago",
+   "speaker_ref": "fang_yuan",
+   "addressee_ref": "self",
+   "tone": "stunned, quiet"
+  },
+  {
+   "line_id": "83.1",
+   "block_index": 83,
+   "text_first_8_words": "With the cicada I have been reborn",
+   "speaker_ref": "fang_yuan",
+   "addressee_ref": "self",
+   "tone": "realisation, resolute"
+  },
+  {
+   "line_id": "84.1",
+   "block_index": 84,
+   "text_first_8_words": "500 years of experience, feels like a dream",
+   "speaker_ref": "fang_yuan",
+   "addressee_ref": "self",
+   "tone": "sigh"
+  }
+ ],
+ "beats": [
+  {
+   "beat_index": 0,
+   "block_from": 79,
+   "block_to": 80,
+   "summary": "Clear eyes look at the village lights at the window; Fang Yuan realises it is 500 years ago and the Cicada worked, rain on his body."
+  },
+  {
+   "beat_index": 1,
+   "block_from": 81,
+   "block_to": 83,
+   "summary": "He looks at his young soft pale hands and slowly clenches them, accepting the rebirth."
+  },
+  {
+   "beat_index": 2,
+   "block_from": 84,
+   "block_to": 85,
+   "summary": "Rain taps the sill; he closes his eyes a long while, opens them, sighs, certain it is no dream."
+  }
+ ],
+ "must_not_show": [
+  {
+   "item": "Spring Autumn Cicada rank list or time reversal effect",
+   "reason": "abstract explanation, nothing visual"
+  },
+  {
+   "item": "500 years of memories as montage",
+   "reason": "inner thought"
+  },
+  {
+   "item": "clothing details",
+   "reason": "no attire stated for this body"
+  }
+ ],
+ "world": {
+  "world_bible": {
+   "genre_label": "Chinese xianxia/cultivation fantasy village clan",
+   "attire_aesthetic": "ancient Chinese premodern",
+   "interiors": "wooden building with open window onto the village",
+   "light_sources": [
+    "village lights"
+   ]
+  }
+ }
+}

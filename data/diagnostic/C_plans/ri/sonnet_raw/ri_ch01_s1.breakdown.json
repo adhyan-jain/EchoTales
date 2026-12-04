@@ -1,0 +1,211 @@
+{
+ "scene_id": "ri_ch01_s1",
+ "block_from": 0,
+ "block_to": 30,
+ "narrative_layer": "present",
+ "time": {
+  "story_time": "final day of Fang Yuan's first life, about 500 years before the village scene",
+  "time_of_day": "six-hour standoff ending at sunset/evening"
+ },
+ "location": {
+  "name": "rocky mountainside, open air, surrounded by the righteous factions",
+  "visual_details": [
+   "gray mountain rock underfoot stained deep red by blood",
+   "mountain breeze",
+   "encircling nets are mentioned but invisible"
+  ],
+  "lighting_weather": "low setting sun, afterglow on the mountain side, evening"
+ },
+ "participants": {
+  "named": [
+   {
+    "entity_id": "fang_yuan",
+    "label": "Fang Yuan",
+    "epoch": "body1_adult",
+    "referenced_only": false,
+    "appearance_cues": [
+     "disheveled hair",
+     "body covered in blood, many bleeding wounds",
+     "deathly pale face with a luster in the sunset",
+     "calm expression",
+     "deep quiet eyes",
+     "stands still like a sculpture"
+    ],
+    "attire_facts": [
+     {
+      "value": "deep green robes torn to shreds, bloody"
+     }
+    ]
+   }
+  ],
+  "groups": [
+   {
+    "group_id": "righteous_factions",
+    "label": "major factions of justice (experienced elders and young talented heroes)",
+    "composition": "elders plus young heroes encircling Fang Yuan, many warriors",
+    "moods": [
+     "roaring",
+     "sneering",
+     "gleaming eyes",
+     "wary",
+     "fearful holding wounds"
+    ],
+    "attire_cues": []
+   }
+  ]
+ },
+ "utterances": [
+  {
+   "line_id": "0.1",
+   "block_index": 0,
+   "text_first_8_words": "quietly hand over the Spring Autumn Cicada",
+   "speaker_ref": "righteous_factions",
+   "addressee_ref": "fang_yuan",
+   "tone": "demanding, threatening"
+  },
+  {
+   "line_id": "1.1",
+   "block_index": 1,
+   "text_first_8_words": "stop attempting to resist anymore",
+   "speaker_ref": "righteous_factions",
+   "addressee_ref": "fang_yuan",
+   "tone": "contemptuous, triumphant"
+  },
+  {
+   "line_id": "2.1",
+   "block_index": 2,
+   "text_first_8_words": "you damn demon, just because you",
+   "speaker_ref": "righteous_factions",
+   "addressee_ref": "fang_yuan",
+   "tone": "accusing, furious"
+  },
+  {
+   "line_id": "3.1",
+   "block_index": 3,
+   "text_first_8_words": "300 years ago you insulted me",
+   "speaker_ref": "righteous_factions",
+   "addressee_ref": "fang_yuan",
+   "tone": "hateful, vengeful (speaker is a woman wronged by him; sex of speaker inferred from purity remark)"
+  },
+  {
+   "line_id": "18.1",
+   "block_index": 18,
+   "text_first_8_words": "verse about sun setting above blue mountain",
+   "speaker_ref": "fang_yuan",
+   "addressee_ref": "self/factions",
+   "tone": "light laugh, resigned"
+  },
+  {
+   "line_id": "22.1",
+   "block_index": 22,
+   "text_first_8_words": "I failed in the end",
+   "speaker_ref": "fang_yuan",
+   "addressee_ref": "self",
+   "tone": "sigh, no regret"
+  },
+  {
+   "line_id": "25.1",
+   "block_index": 25,
+   "text_first_8_words": "if the cicada works I stay demon",
+   "speaker_ref": "fang_yuan",
+   "addressee_ref": "self",
+   "tone": "defiant, big laugh"
+  },
+  {
+   "line_id": "26.1",
+   "block_index": 26,
+   "text_first_8_words": "Wicked demon, what are you laughing about",
+   "speaker_ref": "righteous_factions",
+   "addressee_ref": "fang_yuan",
+   "tone": "alarmed"
+  },
+  {
+   "line_id": "27.1",
+   "block_index": 27,
+   "text_first_8_words": "Be careful everyone, the demon will attack",
+   "speaker_ref": "righteous_factions",
+   "addressee_ref": "righteous_factions",
+   "tone": "warning"
+  },
+  {
+   "line_id": "28.1",
+   "block_index": 28,
+   "text_first_8_words": "Hurry up and surrender the Cicada",
+   "speaker_ref": "righteous_factions",
+   "addressee_ref": "fang_yuan",
+   "tone": "urgent"
+  }
+ ],
+ "beats": [
+  {
+   "beat_index": 0,
+   "block_from": 0,
+   "block_to": 4,
+   "summary": "Unseen voices of the justice factions demand the Spring Autumn Cicada and denounce Fang Yuan."
+  },
+  {
+   "beat_index": 1,
+   "block_from": 5,
+   "block_to": 11,
+   "summary": "Fang Yuan, torn robes and bleeding, stands encircled with no escape, expression calm."
+  },
+  {
+   "beat_index": 2,
+   "block_from": 12,
+   "block_to": 17,
+   "summary": "Hours-long wary standoff; at evening he slowly turns and the warriors step back; red-stained rock, pale radiant face."
+  },
+  {
+   "beat_index": 3,
+   "block_from": 18,
+   "block_to": 25,
+   "summary": "He laughs at the setting sun, recalls his past life, accepts defeat without regret and plans to remain a demon next life."
+  },
+  {
+   "beat_index": 4,
+   "block_from": 26,
+   "block_to": 30,
+   "summary": "The warriors surge forward and a blinding burst of energy engulfs him."
+  }
+ ],
+ "must_not_show": [
+  {
+   "item": "mountain on fire",
+   "reason": "simile for sun-lit mountain side"
+  },
+  {
+   "item": "a literal war flag",
+   "reason": "robes only compared to one"
+  },
+  {
+   "item": "pools or wells in his eyes",
+   "reason": "figurative description of depth of gaze"
+  },
+  {
+   "item": "Earth memories as a separate montage/split panel",
+   "reason": "inner recollection; no concrete imagery given"
+  },
+  {
+   "item": "visible capture nets",
+   "reason": "stated inescapable nets are not described visually"
+  },
+  {
+   "item": "the Spring Autumn Cicada insect",
+   "reason": "held by Fang Yuan, never described, may be inside him"
+  },
+  {
+   "item": "faction speakers attributed to any named person",
+   "reason": "no names in this scene"
+  }
+ ],
+ "world": {
+  "world_bible": {
+   "genre_label": "Chinese xianxia/cultivation fantasy (Gu masters)",
+   "attire_aesthetic": "ancient Chinese robes and warrior garb, premodern",
+   "interiors": "none in this scene (open mountain)",
+   "light_sources": [
+    "setting sun"
+   ]
+  }
+ }
+}

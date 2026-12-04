@@ -1,0 +1,329 @@
+{
+ "scene_id": "lotm_ch01_s1",
+ "block_from": 0,
+ "block_to": 71,
+ "narrative_layer": "present",
+ "time": {
+  "story_time": "a single night, moments after the protagonist wakes in a new body",
+  "time_of_day": "night"
+ },
+ "location": {
+  "name": "Klein Moretti's small rented room (study corner, bedroom, kitchen corner in one space)",
+  "visual_details": [
+   "burly wooden study desk with open coarse yellow-paged notebook",
+   "stack of about eight neat books left of notebook",
+   "grayish-white wall pipes with classical Western wall lamps (glass inner layer, black metal grid exterior, half an adult head in size)",
+   "black ink bottle with embossed blurry angel pattern, pale red glow",
+   "dark round-bodied pen, cap beside a brass revolver",
+   "low wooden bed against far wall",
+   "cabinet with two open doors and five drawers below",
+   "pipe joined to a mechanical device with exposed gears and bearings",
+   "coal-stove-like items, soup pots, iron pots, kitchen utensils in right corner near table",
+   "dressing mirror with two cracks and plain wooden base",
+   "a brown door on each side of the room"
+  ],
+  "lighting_weather": "dark night room lit only by crimson moonlight through the window, forming a red veil over desk objects; faint pale red glow from the ink bottle; crimson moon hanging in a black night sky"
+ },
+ "participants": {
+  "named": [
+   {
+    "entity_id": "klein_moretti",
+    "label": "Zhou Mingrui, awake inside Klein Moretti's body",
+    "epoch": "Klein Moretti body (transmigrated)",
+    "referenced_only": false,
+    "appearance_cues": [
+     "black hair",
+     "brown eyes",
+     "thin build",
+     "medium height",
+     "average features with a rather deep outline",
+     "scholarly air",
+     "grotesque burn-edged wound at the temple/corner of forehead, blood around it",
+     "right palm and fingers covered in blood"
+    ],
+    "attire_facts": [
+     {
+      "value": "linen shirt"
+     }
+    ]
+   },
+   {
+    "entity_id": "klein_father",
+    "label": "Klein's father, an army sergeant (dead)",
+    "epoch": "deceased",
+    "referenced_only": true,
+    "appearance_cues": [],
+    "attire_facts": []
+   },
+   {
+    "entity_id": "klein_mother",
+    "label": "Klein's mother, devotee of the Evernight Goddess (dead)",
+    "epoch": "deceased",
+    "referenced_only": true,
+    "appearance_cues": [],
+    "attire_facts": []
+   },
+   {
+    "entity_id": "klein_elder_brother",
+    "label": "Klein's elder brother, import-export clerk",
+    "epoch": "default",
+    "referenced_only": true,
+    "appearance_cues": [],
+    "attire_facts": []
+   },
+   {
+    "entity_id": "klein_younger_sister",
+    "label": "Klein's younger sister",
+    "epoch": "default",
+    "referenced_only": true,
+    "appearance_cues": [],
+    "attire_facts": []
+   },
+   {
+    "entity_id": "zhou_manager",
+    "label": "Zhou Mingrui's work manager (only thought of)",
+    "epoch": "previous life",
+    "referenced_only": true,
+    "appearance_cues": [],
+    "attire_facts": []
+   }
+  ],
+  "groups": []
+ },
+ "utterances": [
+  {
+   "line_id": "0.1",
+   "block_index": 0,
+   "text_first_8_words": "Painful!",
+   "speaker_ref": "klein_moretti",
+   "addressee_ref": null,
+   "tone": "pained, internal"
+  },
+  {
+   "line_id": "1.1",
+   "block_index": 1,
+   "text_first_8_words": "How painful!",
+   "speaker_ref": "klein_moretti",
+   "addressee_ref": null,
+   "tone": "pained, internal"
+  },
+  {
+   "line_id": "2.1",
+   "block_index": 2,
+   "text_first_8_words": "My head hurts so badly",
+   "speaker_ref": "klein_moretti",
+   "addressee_ref": null,
+   "tone": "pained, internal"
+  },
+  {
+   "line_id": "5.1",
+   "block_index": 5,
+   "text_first_8_words": "From the looks of it, still",
+   "speaker_ref": "klein_moretti",
+   "addressee_ref": null,
+   "tone": "groggy, doubtful, internal"
+  },
+  {
+   "line_id": "10.1",
+   "block_index": 10,
+   "text_first_8_words": "Could it be a cerebral hemorrhage",
+   "speaker_ref": "klein_moretti",
+   "addressee_ref": null,
+   "tone": "anxious, internal"
+  },
+  {
+   "line_id": "11.1",
+   "block_index": 11,
+   "text_first_8_words": "curse, fear of dying young",
+   "speaker_ref": "klein_moretti",
+   "addressee_ref": null,
+   "tone": "alarmed, internal"
+  },
+  {
+   "line_id": "12.1",
+   "block_index": 12,
+   "text_first_8_words": "I need to wake up",
+   "speaker_ref": "klein_moretti",
+   "addressee_ref": null,
+   "tone": "urgent, internal"
+  },
+  {
+   "line_id": "15.1",
+   "block_index": 15,
+   "text_first_8_words": "Of course I have to take time off",
+   "speaker_ref": "klein_moretti",
+   "addressee_ref": null,
+   "tone": "wry, relieved, internal"
+  },
+  {
+   "line_id": "23.1",
+   "block_index": 23,
+   "text_first_8_words": "A gun? A revolver?",
+   "speaker_ref": "klein_moretti",
+   "addressee_ref": null,
+   "tone": "stunned, internal"
+  },
+  {
+   "line_id": "28.1",
+   "block_index": 28,
+   "text_first_8_words": "sound effect of landing on chair",
+   "speaker_ref": "klein_moretti",
+   "addressee_ref": null,
+   "tone": "comic impact, sound only"
+  },
+  {
+   "line_id": "39.1",
+   "block_index": 39,
+   "text_first_8_words": "Could I have transmigrated?",
+   "speaker_ref": "klein_moretti",
+   "addressee_ref": null,
+   "tone": "awed, whispered/internal"
+  },
+  {
+   "line_id": "43.1",
+   "block_index": 43,
+   "text_first_8_words": "Calm down, calm down, calm down",
+   "speaker_ref": "klein_moretti",
+   "addressee_ref": null,
+   "tone": "self-soothing, internal"
+  },
+  {
+   "line_id": "54.1",
+   "block_index": 54,
+   "text_first_8_words": "Everyone will die, including me",
+   "speaker_ref": "notebook_text",
+   "addressee_ref": null,
+   "tone": "ominous, written text in notebook, read silently"
+  },
+  {
+   "line_id": "55.1",
+   "block_index": 55,
+   "text_first_8_words": "Hiss! reaction to notebook line",
+   "speaker_ref": "klein_moretti",
+   "addressee_ref": null,
+   "tone": "horrified, internal"
+  },
+  {
+   "line_id": "59.1",
+   "block_index": 59,
+   "text_first_8_words": "With Klein's family situation, how can",
+   "speaker_ref": "klein_moretti",
+   "addressee_ref": null,
+   "tone": "puzzled, suspicious, internal"
+  },
+  {
+   "line_id": "65.1",
+   "block_index": 65,
+   "text_first_8_words": "Did I smash my head open?",
+   "speaker_ref": "klein_moretti",
+   "addressee_ref": null,
+   "tone": "worried, internal"
+  },
+  {
+   "line_id": "68.1",
+   "block_index": 68,
+   "text_first_8_words": "Is this the present me?",
+   "speaker_ref": "klein_moretti",
+   "addressee_ref": null,
+   "tone": "dazed, internal"
+  }
+ ],
+ "beats": [
+  {
+   "beat_index": 0,
+   "block_from": 0,
+   "block_to": 17,
+   "summary": "Zhou Mingrui, trapped in a dream with a splitting headache, reasons he is dreaming, jokes about getting time off work, and finally wills himself awake."
+  },
+  {
+   "beat_index": 1,
+   "block_from": 18,
+   "block_to": 26,
+   "summary": "He sees the desk with notebook, books, lamp, ink bottle and pen beside a brass revolver, all veiled in red light, and looks up to a crimson moon."
+  },
+  {
+   "beat_index": 2,
+   "block_from": 27,
+   "block_to": 34,
+   "summary": "He jolts upright, loses strength and drops back into the chair, then rises and surveys the small room and its furnishings."
+  },
+  {
+   "beat_index": 3,
+   "block_from": 35,
+   "block_to": 43,
+   "summary": "The dressing mirror shows an unfamiliar young man; revolver and strange moon lead him to conclude he has transmigrated, and he forces himself to calm."
+  },
+  {
+   "beat_index": 4,
+   "block_from": 44,
+   "block_to": 50,
+   "summary": "Memories of Klein Moretti flood in: his city, university degree, dead parents, siblings, family finances, and ancient-language knowledge."
+  },
+  {
+   "beat_index": 5,
+   "block_from": 51,
+   "block_to": 57,
+   "summary": "He finds he can read the notebook's script, is horrified by its line, staggers back, and grips the desk edge amid faint murmurs in the air."
+  },
+  {
+   "beat_index": 6,
+   "block_from": 58,
+   "block_to": 64,
+   "summary": "He questions how the poor family could afford the revolver, then notices a bloody handprint on the desk side and blood on his own right palm."
+  },
+  {
+   "beat_index": 7,
+   "block_from": 65,
+   "block_to": 71,
+   "summary": "He walks to the cracked mirror, examines his reflection by moonlight and sees a grotesque burned wound at his temple."
+  }
+ ],
+ "must_not_show": [
+  {
+   "item": "the dreamworld as a literal gaudy fantasy realm",
+   "reason": "it is only the sleeping state he is escaping; no waking-life visuals"
+  },
+  {
+   "item": "someone lashing his head with a pole or a sharp object piercing his temples",
+   "reason": "similes for the pain, not events"
+  },
+  {
+   "item": "a literal black velvet curtain or a physical cloth veil over objects",
+   "reason": "metaphors for the night sky and the red moonlight"
+  },
+  {
+   "item": "Zhou Mingrui's original room, body or workplace, and the manager",
+   "reason": "only recalled or compared in thought"
+  },
+  {
+   "item": "readable writing on the notebook",
+   "reason": "text is Hermes script; draw blank or blurred pages only"
+  },
+  {
+   "item": "visible murmuring figures or ghosts",
+   "reason": "faint murmurs are an unseen sensation"
+  },
+  {
+   "item": "father, mother, siblings or the Evernight Goddess as present figures",
+   "reason": "referenced in memory only, not named as in-scene people"
+  },
+  {
+   "item": "his future-self or dead-body imagery",
+   "reason": "fear of dying young is a thought"
+  },
+  {
+   "item": "explicit exposed brain matter",
+   "reason": "keep the wound stylised: burned edges and blood, not gore detail"
+  }
+ ],
+ "world_bible": {
+  "genre_label": "Victorian-era gaslit fantasy with occult undertones (steampunk-adjacent), crimson-moon night",
+  "attire_aesthetic": "plain period clothing; modest linen shirt for the protagonist; no modern clothing",
+  "interiors": "cramped modest rented room, dark-brown wood furniture, grayish-white pipes on walls, coal stove, cracked mirror, mechanical gear device",
+  "light_sources": [
+   "crimson moonlight through window",
+   "pale red glow of ink bottle",
+   "wall lamps with glass and black metal grid (unlit by description, present on the wall)"
+  ]
+ }
+}

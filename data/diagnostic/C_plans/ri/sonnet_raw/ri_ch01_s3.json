@@ -1,0 +1,85 @@
+{
+ "panels": [
+  {
+   "panel_id": "ri_ch01_s3_p1",
+   "beat_index": 0,
+   "narrative_layer": "present",
+   "epoch_override": null,
+   "setting_anchor": "beside an open window of a wooden building overlooking Gu Yue Village at night, in light rain",
+   "caption_summary": "Eyes full of complex feeling watch the village lights twinkle in the rain.",
+   "shot_framing": "tight on eyes with village lights reflected",
+   "time_grade": "night blue, warm sparkling lights, drizzle",
+   "subject_ref": "fang_yuan",
+   "subject_action_and_emotion": "eyes clear, quiet, stunned, thoughtful as rain hits his body",
+   "gaze_direction": "out the window at the village lights",
+   "choreography": "young face partly framed by window, wet breeze, bokeh lights below",
+   "aspect_w": 16,
+   "aspect_h": 9,
+   "location_group": "window",
+   "is_location_master": true,
+   "is_extreme_closeup": true,
+   "forbidden_qa_props": [
+    "screens",
+    "monitors",
+    "electric lamps",
+    "readable writing",
+    "speech bubbles",
+    "text boxes"
+   ]
+  },
+  {
+   "panel_id": "ri_ch01_s3_p2",
+   "beat_index": 1,
+   "narrative_layer": "present",
+   "epoch_override": null,
+   "setting_anchor": "beside an open window of a wooden building overlooking Gu Yue Village at night, in light rain",
+   "caption_summary": "He studies his young, soft, pale hand and slowly closes it.",
+   "shot_framing": "close-up of hand, shallow focus on face behind",
+   "time_grade": "night blue, warm glow from the window",
+   "subject_ref": "fang_yuan",
+   "subject_action_and_emotion": "stretches out a small young pale hand, stares, clenches the fingers slowly with determination",
+   "gaze_direction": "down at his own palm",
+   "choreography": "raindrops on the sill beside the hand; face softly blurred behind it",
+   "aspect_w": 3,
+   "aspect_h": 4,
+   "location_group": "window",
+   "is_location_master": false,
+   "is_extreme_closeup": true,
+   "forbidden_qa_props": [
+    "screens",
+    "monitors",
+    "electric lamps",
+    "readable writing",
+    "speech bubbles",
+    "text boxes"
+   ]
+  },
+  {
+   "panel_id": "ri_ch01_s3_p3",
+   "beat_index": 2,
+   "narrative_layer": "present",
+   "epoch_override": null,
+   "setting_anchor": "beside an open window of a wooden building overlooking Gu Yue Village at night, in light rain",
+   "caption_summary": "With rain tapping the sill, he closes his eyes, reopens them and sighs, knowing it is no dream.",
+   "shot_framing": "medium close-up, side-lit",
+   "time_grade": "night blue, warm glow, drizzle",
+   "subject_ref": "fang_yuan",
+   "subject_action_and_emotion": "eyes closed a long moment, then opening with a sigh and a steady gaze",
+   "gaze_direction": "out into the rainy night",
+   "choreography": "drizzle on the window sill, village lights softly blurred behind him",
+   "aspect_w": 3,
+   "aspect_h": 4,
+   "location_group": "window",
+   "is_location_master": false,
+   "is_extreme_closeup": false,
+   "forbidden_qa_props": [
+    "screens",
+    "monitors",
+    "electric lamps",
+    "readable writing",
+    "speech bubbles",
+    "text boxes"
+   ]
+  }
+ ]
+}
