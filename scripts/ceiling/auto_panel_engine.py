@@ -651,6 +651,20 @@ def over_limit(panels: list[AutoPanelSpec], seen: Counter[Any], prop_heads: list
     return bad
 
 
+_COLOUR = r"(?:black|brown|dark|blond|blonde|golden|red|auburn|grey|gray|white|silver|green|blue|hazel|amber|violet|purple|pink|chestnut|jet-black)"
+_IDENTITY_RE = re.compile(rf"\b(?:{_COLOUR}[- ]haired|{_COLOUR} hair|{_COLOUR}[- ]eyed|{_COLOUR} eyes)\b", re.I)
+
+
+def identity_anchor(cues: str) -> str:
+    """Stated hair and eye colour as one clause, so scene light colour has nothing to attach to.
+
+    m15 Klein came out red-haired and red-eyed in several panels because "crimson" sat in the same sentence as his
+    description; his text colouring (black hair, brown eyes) is restated on its own after the lighting.
+    """
+    found = list(dict.fromkeys(m.group(0).strip().lower() for m in _IDENTITY_RE.finditer(cues)))
+    return ", ".join(found[:3])
+
+
 def compile_autonomous_prompt(
     panel: AutoPanelSpec,
     world_bible: WorldBible,
@@ -696,6 +710,7 @@ def compile_autonomous_prompt(
         + f"{time_grade}. "
         f"{c_label}: {subject_prefix}{c_cues + ', ' if c_cues and not is_past else ''}{action_txt}, {_clean_prompt_fragment(panel.gaze_direction, all_fb)}. "
         + (f"Appearance & attire: {c_cues}, {world_bible.attire_aesthetic}. " if c_cues else f"{world_bible.attire_aesthetic}. ")
+        + (f"Natural colouring unchanged by the coloured light: {identity_anchor(c_cues)}. " if identity_anchor(c_cues) and not is_past else "")
         + (f"{choreography}. " if choreography else "")
         # world_bible.forbidden_tropes is NOT appended: m12 put "modern medical tech, digital surveillance" there and
         # the CFG-free model drew a CRT monitor in 22 of 30 panels (a negative idea phrased positively is still drawn).

@@ -968,3 +968,10 @@ def test_world_bible_interiors_and_light_are_grounded_in_the_prose() -> None:
     finally:
         ape._ollama_json = orig  # type: ignore[assignment]
     assert wb.interiors == "wooden study desk" and wb.light_sources == "glass lamp, moonlight"
+
+
+def test_identity_anchor_pulls_hair_and_eye_colour_only() -> None:
+    from scripts.ceiling.auto_panel_engine import identity_anchor
+
+    assert identity_anchor("thin build; black hair, brown eyes; linen shirt") == "black hair, brown eyes"
+    assert identity_anchor("linen shirt") == ""
