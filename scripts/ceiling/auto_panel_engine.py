@@ -6,6 +6,7 @@ import json
 import re
 import sqlite3
 import urllib.request
+from collections import Counter
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
@@ -591,6 +592,28 @@ def apply_prop_ledger(
             )
         out.append(p)
     return out
+
+
+def composition_key(panel: AutoPanelSpec, prop_heads: list[str]) -> tuple[str, tuple[str, ...], str]:
+    """(subject, props in frame, framing class): m15 had ~15 near-identical "man at a desk with a revolver" panels."""
+    blob = f"{panel.choreography} {panel.subject_action_and_emotion} {panel.setting_anchor}"
+    props = tuple(sorted(h for h in prop_heads if re.search(rf"\b{re.escape(h)}s?\b", blob, re.I)))
+    shot = panel.shot_framing.lower()
+    framing = "close" if panel.is_extreme_closeup or "close" in shot else "wide" if re.search(r"wide|establish|long", shot) else "medium"
+    return panel.subject_ref, props, framing
+
+
+def over_limit(panels: list[AutoPanelSpec], seen: Counter[Any], prop_heads: list[str], limit: int = 2) -> list[AutoPanelSpec]:
+    """Panels whose composition has already been used `limit` times (earlier windows count via `seen`)."""
+    running: Counter[Any] = Counter(seen)
+    bad: list[AutoPanelSpec] = []
+    for p in panels:
+        k = composition_key(p, prop_heads)
+        if running[k] >= limit:
+            bad.append(p)
+        else:
+            running[k] += 1
+    return bad
 
 
 def compile_autonomous_prompt(

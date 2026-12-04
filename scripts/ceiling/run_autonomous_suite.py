@@ -6,6 +6,7 @@ import argparse
 import dataclasses
 import json
 import sqlite3
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -13,8 +14,10 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from scripts.ceiling.auto_panel_engine import (
     apply_prop_ledger,
+    composition_key,
     extract_canon_cast_traits,
     extract_world_bible_from_data,
+    over_limit,
     plan_autonomous_panels,
     run_autonomous_scene_render,
 )
@@ -186,6 +189,7 @@ def run_chapter_scenes(
     all_entries: list[tuple[str, Path]] = []
     panel_records: list[dict[str, Any]] = []
     shown: list[str] = []
+    seen: Counter[Any] = Counter()
     for bd in breakdowns:
         sc_id = str(bd.get("scene_id", f"{novel_id}_ch{chapter_num}"))
         traits = extract_canon_cast_traits(db_path, novel_id, None, bd)
@@ -194,6 +198,20 @@ def run_chapter_scenes(
             already_shown="\n".join(shown[-12:]), prop_note=prop_note,
         )
         panels = apply_prop_ledger(panels, bd, ledger, perception)
+        # Same subject + props + framing more than twice is a failed plan: re-plan once naming the overused shots,
+        # then drop whatever still repeats (a repeat adds no story, only another identical image).
+        repeats = over_limit(panels, seen, list(ledger))
+        if repeats:
+            used = "; ".join(f"{k[0]} with {', '.join(k[1]) or 'no props'} in a {k[2]} shot" for k in {composition_key(p, list(ledger)) for p in repeats})
+            panels = plan_autonomous_panels(
+                bd, wb, traits, _window_prose(raw_lines, bd) or prose, max_panels=max_panels_per_scene, facts=facts,
+                already_shown="\n".join([*shown[-12:], f"Compositions already used too often, choose different subjects, props or framings: {used}"]),
+                prop_note=prop_note,
+            )
+            panels = apply_prop_ledger(panels, bd, ledger, perception)
+            dropped = {p.panel_id for p in over_limit(panels, seen, list(ledger))}
+            panels = [p for p in panels if p.panel_id not in dropped]
+        seen.update(composition_key(p, list(ledger)) for p in panels)
         shown.extend(f"- {p.caption_summary}" for p in panels if p.caption_summary)
         res = run_autonomous_scene_render(
             bd,

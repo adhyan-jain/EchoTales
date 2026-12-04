@@ -906,3 +906,21 @@ def test_apply_prop_ledger_hides_moon_caps_gun_and_collapses_dark_beats() -> Non
         wb = dataclasses.replace(wb, style_lead="Painterly crimson moonlight, cinematic", world_prop_replacements="")
         pr = ape.compile_autonomous_prompt(out[1], wb, {})
         assert "moon" not in pr.lower() and "crimson light" in pr
+
+
+def test_over_limit_flags_the_third_identical_composition_across_windows() -> None:
+    from collections import Counter
+
+    from scripts.ceiling import auto_panel_engine as ape
+
+    def mk(i: int, chor: str, framing: str = "Medium shot") -> ape.AutoPanelSpec:
+        return ape.AutoPanelSpec(
+            panel_id=f"p{i}", beat_index=1, shot_framing=framing, time_grade="Dusk", subject_ref="klein",
+            subject_action_and_emotion="", gaze_direction="f", choreography=chor,
+        )
+
+    heads = ["revolver", "moon"]
+    panels = [mk(1, "man at desk, revolver"), mk(2, "revolver on desk"), mk(3, "tense, revolver"), mk(4, "revolver", "Extreme close-up")]
+    assert [p.panel_id for p in ape.over_limit(panels, Counter(), heads)] == ["p3"]
+    seen = Counter({ape.composition_key(panels[0], heads): 2})
+    assert [p.panel_id for p in ape.over_limit(panels[:2], seen, heads)] == ["p1", "p2"]
