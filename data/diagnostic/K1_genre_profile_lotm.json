@@ -1,0 +1,178 @@
+{
+ "schema_version": "k1.0",
+ "novel_id": "lord-of-the-mysteries",
+ "induced_by": "claude-sonnet-5-5 (manual, K1 prototype)",
+ "genres": [
+  {
+   "value": "gothic occult horror",
+   "evidence": [
+    "Everyone will die, including me.",
+    "bloody handprint",
+    "grotesque wound"
+   ],
+   "weight": 0.4
+  },
+  {
+   "value": "19th-century industrial-era mystery",
+   "evidence": [
+    "classical Western style",
+    "exposed gears and bearings",
+    "Imperial Army",
+    "import and export company"
+   ],
+   "weight": 0.35
+  },
+  {
+   "value": "transmigration isekai with a modern mind in an old world",
+   "evidence": [
+    "transmigrated",
+    "cerebral hemorrhage",
+    "show up for work tomorrow"
+   ],
+   "weight": 0.25
+  }
+ ],
+ "world_bible_link": "data/scratch/ceiling/auto_suite_m13 world bible (world_id lord-of-the-mysteries); no committed constant",
+ "visual_style": {
+  "line_weight": {
+   "value": "fine to medium inked outlines with heavy ink blacks in shadow; detailed props",
+   "evidence": [
+    "exposed gears and bearings",
+    "dressing mirror with two cracks"
+   ]
+  },
+  "shading": {
+   "value": "painterly soft shading, hand-painted matte interior, glinting brass",
+   "evidence": [
+    "brass revolver",
+    "faint glint"
+   ]
+  },
+  "palette": {
+   "value": "crimson moonlight veil over desaturated browns, brass and grayish-white pipe, black ink",
+   "evidence": [
+    "a crimson moon hung high",
+    "pale red glow",
+    "grayish-white pipes"
+   ]
+  },
+  "lighting_mood": {
+   "value": "single motivated light source: moon through a window plus dim wall lamps, deep shadow, oppressive and uncanny",
+   "evidence": [
+    "black velvet curtain",
+    "wall lamps",
+    "crimson moon"
+   ]
+  },
+  "format_convention": {
+   "value": "cinematic wide frames with close-ups on props and the protagonist's reflection; closer to a donghua keyframe or manhua page than a square webtoon",
+   "evidence": [
+    "revolver in ancient European style",
+    "in the mirror"
+   ]
+  }
+ },
+ "shot_grammar": {
+  "typical_shots": {
+   "value": "establishing pan across the desk props, close-up of notebook text, over-the-shoulder to the moon, mirror reflection close-up",
+   "evidence": [
+    "Subconsciously, he looked up",
+    "dressing mirror",
+    "opened notebook"
+   ]
+  },
+  "pacing": {
+   "value": "slow dread build with long object inventory, sudden jump-scare beat at the written line, then a deliberate reveal of the wound",
+   "evidence": [
+    "Hiss!",
+    "Everyone will die, including me.",
+    "grotesque wound"
+   ]
+  }
+ },
+ "lettering_sfx": {
+  "balloon_style": {
+   "value": "mostly italic thought boxes for inner monologue; rare spoken balloons; the notebook line as framed ink lettering",
+   "evidence": [
+    "Calm down, calm down, calm down",
+    "The dark ink wrote the following"
+   ]
+  },
+  "sfx_style": {
+   "value": "short thud and gasp effects set in plain bold type",
+   "evidence": [
+    "Pa!",
+    "Hiss!"
+   ]
+  }
+ },
+ "voice_music": {
+  "voice_direction": {
+   "value": "young, panicked-then-controlled inner voice with dry humour; hushed breath on the dread beats",
+   "evidence": [
+    "How painful!",
+    "Hehe, I can end up getting some",
+    "felt inexplicably horrified"
+   ]
+  },
+  "music_direction": {
+   "value": "low strings and music-box motif, sparse drones, silence on the notebook line, faint clockwork tick",
+   "evidence": [
+    "exposed gears and bearings",
+    "Everyone will die, including me.",
+    "glowing in silence"
+   ]
+  }
+ },
+ "leak_list": [
+  {
+   "term": "smartphone",
+   "reason": "the room has gas-pipe lamps and a revolver, no electronics",
+   "contrast_evidence": [
+    "classical Western style",
+    "grayish-white pipes"
+   ]
+  },
+  {
+   "term": "neon sign",
+   "reason": "no electric signage in a gas-lit city",
+   "contrast_evidence": [
+    "wall lamps",
+    "coal stoves"
+   ]
+  },
+  {
+   "term": "hologram",
+   "reason": "futuristic display tech",
+   "contrast_evidence": [
+    "exposed gears and bearings",
+    "coal stoves"
+   ]
+  },
+  {
+   "term": "katana",
+   "reason": "Eastern blade styling conflicts with a European revolver-and-pipe setting",
+   "contrast_evidence": [
+    "revolver in ancient European style",
+    "Loen Kingdom"
+   ]
+  },
+  {
+   "term": "cultivation robes",
+   "reason": "East-Asian fantasy costume conflicts with a linen-shirt European city",
+   "contrast_evidence": [
+    "a linen shirt",
+    "Loen Kingdom"
+   ]
+  },
+  {
+   "term": "laser pistol",
+   "reason": "sci-fi weapon",
+   "contrast_evidence": [
+    "brass revolver",
+    "Imperial Army"
+   ]
+  }
+ ],
+ "notes": "Sonnet-induced by hand (the session model acted as the LLM; no local model was run). The local-model replay through genre_profile.induce with an ollama callable is PENDING. Evidence quotes are verbatim from the chapter text and machine-checked by validate_profile; the source text itself is not committed."
+}

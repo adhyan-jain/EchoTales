@@ -1,0 +1,175 @@
+{
+ "schema_version": "k1.0",
+ "novel_id": "reverend-insanity",
+ "induced_by": "claude-sonnet-5-5 (manual, K1 prototype)",
+ "genres": [
+  {
+   "value": "dark cultivation fantasy with a Gu-insect power system",
+   "evidence": [
+    "Spring Autumn Cicada",
+    "Ten Big Mystical Gu rankings",
+    "level three Gu Master"
+   ],
+   "weight": 0.45
+  },
+  {
+   "value": "ruthless antihero revenge-and-rebirth drama",
+   "evidence": [
+    "reverse time",
+    "I failed in the end.",
+    "silent as a sculpture"
+   ],
+   "weight": 0.3
+  },
+  {
+   "value": "clan-politics ritual drama in an ancient village",
+   "evidence": [
+    "memorial tablets of ancestors",
+    "fight among themselves",
+    "ceremonial white robes"
+   ],
+   "weight": 0.25
+  }
+ ],
+ "world_bible_link": "scripts/ceiling/world_director.py::RI_WORLD_BIBLE (world_id reverend-insanity)",
+ "visual_style": {
+  "line_weight": {
+   "value": "firm dark contour lines, heavier on armour-less robes and torn cloth, thin on faces",
+   "evidence": [
+    "deep green robes",
+    "like a war flag"
+   ]
+  },
+  "shading": {
+   "value": "hard cel shading plus painted blood and dusk glow; matte stone and wood surfaces",
+   "evidence": [
+    "gray mountain rock",
+    "brownish yellow floor"
+   ]
+  },
+  "palette": {
+   "value": "dusk blood-orange and deep red against gray rock in the prologue; night blue-black with warm village lights after",
+   "evidence": [
+    "as if the place was on fire",
+    "tiny lights shone like a bright band"
+   ]
+  },
+  "lighting_mood": {
+   "value": "low-key and tense: sunset afterglow on a dying man, then rain-soft night with scattered warm lamps",
+   "evidence": [
+    "spring rain quietly rained down",
+    "In that moment"
+   ]
+  },
+  "format_convention": {
+   "value": "vertical-scroll colour manhwa framing with wide establishing panels for mountain and village, tight close-ups for Fang Yuan's calm stare",
+   "evidence": [
+    "his eyes like deep pools of water",
+    "quietly gazed"
+   ]
+  }
+ },
+ "shot_grammar": {
+  "typical_shots": {
+   "value": "wide ring shot of the surrounding crowd, medium shot of the lone figure, extreme close-up of eyes; ritual scene as symmetric hall shot",
+   "evidence": [
+    "Enemies surrounded him all around",
+    "eyes like deep pools",
+    "kowtowed"
+   ]
+  },
+  "pacing": {
+   "value": "slow held tension in the stand-off (hours pass in one panel), one fast burst at the blast, then quiet dialogue-driven village scene",
+   "evidence": [
+    "For 6 hours this tense moment",
+    "a blinding surge of energy",
+    "slowly closed his eyes"
+   ]
+  }
+ },
+ "lettering_sfx": {
+  "balloon_style": {
+   "value": "shouted accusations in jagged balloons from off-panel crowd; calm narration boxes for inner monologue",
+   "evidence": [
+    "quietly hand over the Spring Autumn",
+    "Fang Yuan sighed in his heart"
+   ]
+  },
+  "sfx_style": {
+   "value": "sparse: a heavy bang and soft thuds, no comic-style onomatopoeia in the prose",
+   "evidence": [
+    "with a loud bang",
+    "light thuds could be heard"
+   ]
+  }
+ },
+ "voice_music": {
+  "voice_direction": {
+   "value": "cold, level, unhurried lead voice that laughs rather than rages; shouting extras; hushed, formal elders",
+   "evidence": [
+    "his expression did not change",
+    "lightly laughed",
+    "the clan head strictly instructed"
+   ]
+  },
+  "music_direction": {
+   "value": "sparse guzheng and low drum, a swelling dirge for the stand-off, soft rain ambience for the village night",
+   "evidence": [
+    "The sun sets above the blue mountain",
+    "spring rain quietly rained down",
+    "copper incense"
+   ]
+  }
+ },
+ "leak_list": [
+  {
+   "term": "smartphone",
+   "reason": "post-dates a pre-industrial clan village",
+   "contrast_evidence": [
+    "memorial tablets of ancestors",
+    "copper incense"
+   ]
+  },
+  {
+   "term": "neon sign",
+   "reason": "electric signage has no place among lamp-lit village buildings",
+   "contrast_evidence": [
+    "tiny lights shone like a bright band",
+    "ceremonial white robes"
+   ]
+  },
+  {
+   "term": "pistol",
+   "reason": "firearms are absent from a Gu-and-martial-art world",
+   "contrast_evidence": [
+    "level three Gu Master",
+    "the major factions of justice"
+   ]
+  },
+  {
+   "term": "katana",
+   "reason": "Japanese blade styling conflicts with the Chinese-flavoured sect world",
+   "contrast_evidence": [
+    "deep green robes",
+    "ceremonial white robes"
+   ]
+  },
+  {
+   "term": "armored knight",
+   "reason": "Western plate armour conflicts with cloth robes and Gu energy",
+   "contrast_evidence": [
+    "deep green robes",
+    "level three Gu Master"
+   ]
+  },
+  {
+   "term": "hologram",
+   "reason": "futuristic display tech",
+   "contrast_evidence": [
+    "memorial tablets of ancestors",
+    "copper incense"
+   ]
+  }
+ ],
+ "notes": "Sonnet-induced by hand (the session model acted as the LLM; no local model was run). The local-model replay through genre_profile.induce with an ollama callable is PENDING. Evidence quotes are verbatim from the chapter text and machine-checked by validate_profile; the source text itself is not committed."
+}
