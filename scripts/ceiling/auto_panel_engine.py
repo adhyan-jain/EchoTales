@@ -6,11 +6,12 @@ import json
 import re
 import sqlite3
 import urllib.request
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
 from scripts.ceiling.ccip_utils import detect_faces, embed_ccip
+from scripts.ceiling.prop_ledger import strip_hidden
 from scripts.ceiling.run_sentinels import _vlm_check
 from scripts.ceiling.world_director import (
     WORLD_CHARACTER_SPECS,
@@ -107,6 +108,8 @@ class AutoPanelSpec:
     forbidden_qa_props: list[str] = field(default_factory=list)
     # Facts the chapter text has stated by this panel's beat (world_state.state_at); empty = no tracker run.
     canon_facts: str = ""
+    # Head nouns of props the viewpoint has not perceived by this panel (prop_ledger); stripped from the prompt.
+    hidden_props: list[str] = field(default_factory=list)
 
 
 _GARMENT_RE = re.compile(
@@ -333,6 +336,7 @@ def plan_autonomous_panels(
     max_panels: int = 5,
     facts: list[Any] | None = None,
     already_shown: str = "",
+    prop_note: str = "",
 ) -> list[AutoPanelSpec]:
     """Autonomously generate shot list, monotonic lighting progression, gaze, and context-driven emotions."""
     def _g(obj: Any, k: str, default: Any = None) -> Any:
@@ -359,6 +363,7 @@ def plan_autonomous_panels(
         f"{' | Elder build: ' + world_bible.elder_build_default if re.search(r'elder|old man|old woman|senior', cast_txt, re.I) else ''}\n"
         f"Cast & Groups (use exact canon traits ONLY; write plain English prose, NEVER Python lists, NEVER colons like 'character:', NEVER arrows):\n{cast_txt}\n\n"
         + (f"Already drawn in earlier scenes (do NOT redraw these moments; move the story forward):\n{already_shown}\n\n" if already_shown else "")
+        + (f"Props and how far the text lets anyone interact with them (never draw a stronger interaction):\n{prop_note}\n\n" if prop_note else "")
         + f"Beats:\n{beats_txt}\n\n"
         f"Must NOT show (keep as QA forbidden list, NEVER write negative phrases in prompts): {forbid_txt}\n\n"
         f"Scene Excerpt:\n{scene_text[:4500]}\n\n"
@@ -542,6 +547,52 @@ def _novel_clauses(text: str, already: str) -> str:
     return ", ".join(keep)
 
 
+_DARK_SETTING = "total darkness seen from behind closed eyes"
+_DARK_SCENE = "near-total blackness with faint blurred shapes and one dim smudge of light"
+
+
+def apply_prop_ledger(
+    panels: list[AutoPanelSpec],
+    breakdown: Any,
+    ledger: dict[str, Any],
+    perception_block: int | None = None,
+) -> list[AutoPanelSpec]:
+    """Stage panels in the order the viewpoint discovers things, and cap what anyone does with a prop.
+
+    m15: the moon (revealed at block 26) was in every panel and Klein aimed a revolver he only looks at. A beat
+    that ends before the first perception is felt, not seen, so it becomes one darkness panel (not five).
+    """
+    from scripts.ceiling.prop_ledger import cap_pose, hidden_at
+
+    def _g(obj: Any, k: str, default: Any = None) -> Any:
+        return obj.get(k, default) if isinstance(obj, dict) else getattr(obj, k, default)
+
+    beat_to = {int(_g(b, "beat_index", 0) or 0): int(_g(b, "block_to", 0) or 0) for b in (_g(breakdown, "beats", []) or [])}
+    out: list[AutoPanelSpec] = []
+    dark_beats: set[int] = set()
+    for p in panels:
+        block = beat_to.get(p.beat_index, 0)
+        if perception_block is not None and block < perception_block:
+            if p.beat_index in dark_beats:
+                continue
+            dark_beats.add(p.beat_index)
+            p = replace(
+                p, shot_framing="Extreme close-up", setting_anchor=_DARK_SETTING, choreography=_DARK_SCENE,
+                subject_ref="none", subject_action_and_emotion="", is_extreme_closeup=True,
+                hidden_props=[e.head for e in hidden_at(ledger, block)],
+            )
+        else:
+            p = replace(
+                p,
+                hidden_props=[e.head for e in hidden_at(ledger, block)],
+                choreography=cap_pose(p.choreography, ledger),
+                subject_action_and_emotion=cap_pose(p.subject_action_and_emotion, ledger),
+                shot_framing=cap_pose(p.shot_framing, ledger),
+            )
+        out.append(p)
+    return out
+
+
 def compile_autonomous_prompt(
     panel: AutoPanelSpec,
     world_bible: WorldBible,
@@ -577,9 +628,12 @@ def compile_autonomous_prompt(
     action_txt = _scrub_invented_traits(_clean_prompt_fragment(panel.subject_action_and_emotion, all_fb), canon_blob)
     choreography = _scrub_invented_traits(choreography, canon_blob)
     shot_txt = _scrub_invented_traits(_clean_prompt_fragment(panel.shot_framing, all_fb), canon_blob)
+    setting_txt, choreography, action_txt = (strip_hidden(x, panel.hidden_props) for x in (setting_txt, choreography, action_txt))
     subject_prefix = f"{spec_dna}, " if spec_dna else ""
+    style_lead = strip_hidden(world_bible.style_lead or WORLD_STYLE_LEAD, panel.hidden_props)
+    replacements = strip_hidden(world_bible.world_prop_replacements, panel.hidden_props)
     raw = (
-        f"{world_bible.style_lead or WORLD_STYLE_LEAD} {shot_txt}. "
+        f"{style_lead} {shot_txt}. "
         + (f"Setting: {setting_txt}. " if setting_txt else "")
         + f"{time_grade}. "
         f"{c_label}: {subject_prefix}{c_cues + ', ' if c_cues and not is_past else ''}{action_txt}, {_clean_prompt_fragment(panel.gaze_direction, all_fb)}. "
@@ -587,7 +641,7 @@ def compile_autonomous_prompt(
         + (f"{choreography}. " if choreography else "")
         # world_bible.forbidden_tropes is NOT appended: m12 put "modern medical tech, digital surveillance" there and
         # the CFG-free model drew a CRT monitor in 22 of 30 panels (a negative idea phrased positively is still drawn).
-        + (f"{_novel_clauses(world_bible.world_prop_replacements, world_bible.style_lead or WORLD_STYLE_LEAD)}." if _novel_clauses(world_bible.world_prop_replacements, world_bible.style_lead or WORLD_STYLE_LEAD) else "")
+        + (f"{_novel_clauses(replacements, style_lead)}." if _novel_clauses(replacements, style_lead) else "")
     )
     raw = re.sub(r"\bliquor worm\b", "tiny thumb-sized round pearl-white Liquor worm grub", raw, flags=re.I)
     return sanitize_cfg_free_prompt(raw)

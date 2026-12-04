@@ -833,3 +833,76 @@ def test_ground_phrase_drops_unmentioned_replacement_props() -> None:
     from scripts.ceiling.auto_panel_engine import ground_phrase
 
     assert ground_phrase("brass revolver, crimson veil", "He lifted the brass revolver.", "") == "brass revolver"
+
+
+_LEDGER_LINES = [
+    "Painful! How painful!",
+    "The sound asleep Mingrui felt a throbbing pain, trapped in darkness.",
+    "He finally managed to open his eyes. All he could see was a desk.",
+    "A revolver lay beside the notebook. He looked at the revolver in shock.",
+    "Subconsciously, he looked up bit by bit.",
+    "In midair, a crimson moon hung high, glowing in silence.",
+    "He never held the revolver.",
+]
+
+
+def test_ledger_first_sighting_and_interaction_cap() -> None:
+    from scripts.ceiling.prop_ledger import build_prop_ledger
+
+    led = build_prop_ledger(["crimson moon", "brass revolver", "dragon"], _LEDGER_LINES)
+    assert led["moon"].first_block == 5 and led["revolver"].first_block == 3
+    assert led["revolver"].max_interaction == "looked_at"
+    assert "dragon" not in led
+
+
+def test_hidden_props_are_stripped_before_their_reveal_and_moonlight_becomes_light() -> None:
+    from scripts.ceiling.prop_ledger import build_prop_ledger, hidden_at, strip_hidden
+
+    led = build_prop_ledger(["crimson moon", "brass revolver"], _LEDGER_LINES)
+    hid = hidden_at(led, 3)
+    assert [e.head for e in hid] == ["moon"]
+    assert strip_hidden("crimson moonlight on the wall, a moon over the desk", [e.head for e in hid]) == "crimson light on the wall,"
+    assert hidden_at(led, 5) == []
+
+
+def test_pose_above_the_ledger_cap_is_replaced() -> None:
+    from scripts.ceiling.prop_ledger import build_prop_ledger, cap_pose
+
+    led = build_prop_ledger(["brass revolver"], _LEDGER_LINES)
+    out = cap_pose("man aiming the revolver at a window, tense face", led)
+    assert "aiming" not in out and "brass revolver resting in view" in out and "tense face" in out
+    assert cap_pose("staring at the revolver, wide eyes", led) == "staring at the revolver, wide eyes"
+
+
+def test_darkness_before_first_perception_only_when_the_text_is_dark() -> None:
+    from scripts.ceiling.prop_ledger import first_perception_block
+
+    assert first_perception_block(_LEDGER_LINES) == 2
+    assert first_perception_block(["He opened his eyes in the sunny garden.", "Birds sang."]) is None
+
+
+def test_apply_prop_ledger_hides_moon_caps_gun_and_collapses_dark_beats() -> None:
+    from scripts.ceiling import auto_panel_engine as ape
+    from scripts.ceiling.prop_ledger import build_prop_ledger
+
+    led = build_prop_ledger(["crimson moon", "brass revolver"], _LEDGER_LINES)
+    bd = {"beats": [{"beat_index": 1, "block_to": 1}, {"beat_index": 2, "block_to": 3}, {"beat_index": 3, "block_to": 5}]}
+
+    def mk(i: int, beat: int, chor: str) -> ape.AutoPanelSpec:
+        return ape.AutoPanelSpec(
+            panel_id=f"p{i}", beat_index=beat, shot_framing="Wide", time_grade="Dusk", subject_ref="klein",
+            subject_action_and_emotion="aiming the revolver", gaze_direction="forward", choreography=chor,
+        )
+
+    out = ape.apply_prop_ledger([mk(1, 1, "a bed"), mk(2, 1, "a gun"), mk(3, 2, "crimson moon, desk"), mk(4, 3, "crimson moon")], bd, led, 2)
+    assert [p.panel_id for p in out] == ["p1", "p3", "p4"]
+    assert out[0].subject_ref == "none" and "darkness" in out[0].setting_anchor
+    assert out[1].hidden_props == ["moon"] and "aiming" not in out[1].subject_action_and_emotion
+    assert out[2].hidden_props == []
+    wb = ape.RI_WORLD_BIBLE if hasattr(ape, "RI_WORLD_BIBLE") else None
+    if wb is not None:
+        import dataclasses
+
+        wb = dataclasses.replace(wb, style_lead="Painterly crimson moonlight, cinematic", world_prop_replacements="")
+        pr = ape.compile_autonomous_prompt(out[1], wb, {})
+        assert "moon" not in pr.lower() and "crimson light" in pr

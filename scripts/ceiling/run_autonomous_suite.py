@@ -12,6 +12,7 @@ from typing import Any
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from scripts.ceiling.auto_panel_engine import (
+    apply_prop_ledger,
     extract_canon_cast_traits,
     extract_world_bible_from_data,
     plan_autonomous_panels,
@@ -167,6 +168,21 @@ def run_chapter_scenes(
     if wb_overrides:
         wb = dataclasses.replace(wb, **wb_overrides)
 
+    # Prop ledger from the prose itself: first sighting per prop and the strongest interaction the text allows.
+    # m15 drew the moon in every panel (revealed at block 26) and a brandished revolver (only ever looked at).
+    from scripts.ceiling.prop_ledger import build_prop_ledger, first_perception_block
+
+    prop_names = [str(o.get("name", "")) for bd in breakdowns for o in bd.get("object_states", [])]
+    prop_names += [c.strip() for c in wb.world_prop_replacements.split(",")]
+    ledger = build_prop_ledger(
+        [n for n in prop_names if n], raw_lines, skip=frozenset(i for i, ln in enumerate(raw_lines) if is_aside(ln))
+    )
+    perception = first_perception_block(raw_lines)
+    prop_note = "\n".join(
+        f"- {e.name}: first noticed at block {e.first_block}; the text only has anyone {e.max_interaction.replace('_', ' ')} it"
+        for e in ledger.values()
+    )
+
     all_entries: list[tuple[str, Path]] = []
     panel_records: list[dict[str, Any]] = []
     shown: list[str] = []
@@ -175,8 +191,9 @@ def run_chapter_scenes(
         traits = extract_canon_cast_traits(db_path, novel_id, None, bd)
         panels = plan_autonomous_panels(
             bd, wb, traits, _window_prose(raw_lines, bd) or prose, max_panels=max_panels_per_scene, facts=facts,
-            already_shown="\n".join(shown[-12:]),
+            already_shown="\n".join(shown[-12:]), prop_note=prop_note,
         )
+        panels = apply_prop_ledger(panels, bd, ledger, perception)
         shown.extend(f"- {p.caption_summary}" for p in panels if p.caption_summary)
         res = run_autonomous_scene_render(
             bd,
