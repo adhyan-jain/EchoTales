@@ -827,3 +827,9 @@ def test_attire_keeps_garments_only_and_replacements_skip_style_lead_words() -> 
 
     assert _garments_only("linen shirt, iron pot kitchenware, leather boots") == "linen shirt, leather boots"
     assert _novel_clauses("crimson moonlight, brass lamp glow", "painterly crimson moonlight look") == "brass lamp glow"
+
+
+def test_ground_phrase_drops_unmentioned_replacement_props() -> None:
+    from scripts.ceiling.auto_panel_engine import ground_phrase
+
+    assert ground_phrase("brass revolver, crimson veil", "He lifted the brass revolver.", "") == "brass revolver"

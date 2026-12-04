@@ -188,7 +188,8 @@ def extract_world_bible_from_data(
     ))[:8]
     return WorldBible(
         world_forbidden_props=world_props,
-        world_prop_replacements=sanitize_cfg_free_prompt(_clean(res.get("positive_replacements"), "")) if world_props else "",
+        # Grounded like attire: m14 kept an LLM-guessed "crimson veil" that the text never mentions, and every panel got red cloth on heads.
+        world_prop_replacements=ground_phrase(sanitize_cfg_free_prompt(_clean(res.get("positive_replacements"), "")), sample_prose, "") if world_props else "",
         world_id=novel_id,
         genre_label=_clean(res.get("genre_label"), "dark fantasy webtoon world"),
         combat_aesthetic=_clean(res.get("combat_aesthetic"), "authentic world combat energy and stances"),
