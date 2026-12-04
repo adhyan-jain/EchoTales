@@ -924,3 +924,19 @@ def test_over_limit_flags_the_third_identical_composition_across_windows() -> No
     assert [p.panel_id for p in ape.over_limit(panels, Counter(), heads)] == ["p3"]
     seen = Counter({ape.composition_key(panels[0], heads): 2})
     assert [p.panel_id for p in ape.over_limit(panels[:2], seen, heads)] == ["p1", "p2"]
+
+
+def test_clean_facts_drops_similes_wrong_kinds_and_binds_generic_subjects() -> None:
+    from scripts.ceiling.world_state import Fact, clean_facts
+
+    facts = [
+        Fact(13, "wound", "wound", "blunt knife slicing through brain", "like a blunt knife slicing through his brain"),
+        Fact(4, "location", "location", "unable to move limbs", "he could not move his limbs"),
+        Fact(27, "clothing", "clothing", "buttocks hit burly wood chair", "his buttocks hit the burly wood chair"),
+        Fact(63, "person", "wound", "blood on palm and fingers", "blood on his palm and fingers"),
+        Fact(30, "bed", "object", "low wooden bed near opposite wall", "a low wooden bed"),
+        Fact(18, "desk", "object", "material and appearance", "the desk"),
+        Fact(39, "world", "era_tech", "Transmigration scenario", "transmigrated"),
+    ]
+    out = clean_facts(facts, ["like a blunt knife slicing through his brain"], "Klein")
+    assert [(f.block, f.subject) for f in out] == [(63, "Klein"), (30, "bed")]

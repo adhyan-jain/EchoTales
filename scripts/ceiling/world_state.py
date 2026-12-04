@@ -144,6 +144,73 @@ def extract_facts(
     return facts
 
 
+_GENERIC_SUBJECT = frozenset({"appearance", "wound", "person", "name", "someone", "character", "figure", "clothing", "body"})
+_META_WORDS = frozenset(
+    ["material", "appearance", "state", "style", "size", "location", "glow", "design", "pattern", "patterns", "quantity", "arrangement", "reaction", "lettering", "color", "colour", "tip", "cap"]
+)
+_INJURY_RE = re.compile(r"blood|bleed|\bcut\b|gash|bruis|burn|scar|wound|bullet|\bhole|fractur|bandag|stab|swollen|gunshot|injur", re.I)
+_SIMILE_RE = re.compile(r"\b(?:like|as though|as if|resembl\w*|seemed|similar to)\b", re.I)
+_GARMENT = re.compile(
+    r"shirt|coat|robe|dress|gown|trouser|pants|boot|shoe|hat|cap|cloak|cape|uniform|jacket|vest|scarf|skirt|tunic|"
+    r"cravat|tie|sash|belt|glove|apron|armor|armour|kimono|sweater|collar|sleeve|mask|veil|pajama|nightgown|pyjama",
+    re.I,
+)
+_PLACE_RE = re.compile(
+    r"room|hall|house|home|street|city|town|village|kingdom|county|country|apartment|chamber|study|corridor|forest|"
+    r"mountain|river|school|universit|palace|temple|shop|inn\b|garden|building|floor|window|door|wall|light|night|day|"
+    r"cave|hill|road|bridge|market|harbou?r|ship|train|carriage|desk|bed",
+    re.I,
+)
+_STATE_RE = re.compile(r"\bfelt\b|\bfeel|horrif|headache|\bpain\b|\bgaze\b|stupor|thinking|self-question|throbbing", re.I)
+_ERA_RE = re.compile(
+    r"revolver|\bgun|gas|pipe|lamp|steam|gear|machine|mechanical|carriage|railway|train|rifle|cannon|sword|armou?r|"
+    r"castle|telegraph|candle|electric|phone|computer|subway|\bcar\b|era\b|century|ancient|western|european|medieval|"
+    r"futur|modern|industrial|cultivat",
+    re.I,
+)
+
+
+def _tokens(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z]{4,}", text.lower())}
+
+
+def clean_facts(facts: list[Fact], figurative_spans: Iterable[str] = (), pov_subject: str = "") -> list[Fact]:
+    """Drop facts that are not what their kind says, and bind generic subjects to the viewpoint character.
+
+    m15 world_facts.json (72 facts) stored similes as wounds ("a blunt knife slicing through brain"), a sentence
+    about sitting down as clothing, "unable to move limbs" as a location, "Klein Moretti" as an appearance, and
+    subjects like "person"/"wound"/"world" with no owner. Every fact reaches the planner as canon, so each wrong one
+    is drawn. The checks are structural (kind needs its own noun class), never per novel.
+    """
+    spans = [_tokens(x) for x in figurative_spans]
+    out: list[Fact] = []
+    for f in facts:
+        q, v = _tokens(f.quote), _tokens(f.value)
+        if q and any(sp and len(q & sp) / len(q) >= 0.6 for sp in spans):
+            continue
+        content = v or _tokens(f.value + " " + f.quote)
+        if content and content <= _META_WORDS:
+            continue
+        subject = f.subject
+        if f.kind in ("appearance", "wound", "clothing") and subject.strip().lower() in _GENERIC_SUBJECT:
+            if not pov_subject:
+                continue
+            subject = pov_subject
+        text = f"{f.value} {f.quote}"
+        if f.kind == "wound" and (not _INJURY_RE.search(f.value) or (_SIMILE_RE.search(f.quote) and not _INJURY_RE.search(f.quote))):
+            continue
+        if f.kind == "clothing" and not _GARMENT.search(f.value):
+            continue
+        if f.kind == "location" and not (_PLACE_RE.search(f.value) or re.search(r"\b[A-Z][a-z]+ [A-Z][a-z]+", f.value)):
+            continue
+        if f.kind == "appearance" and (_STATE_RE.search(f.value) or re.fullmatch(r"(?:[A-Z][\w'-]*\s?)+(?:\(.*\))?", f.value.strip())):
+            continue
+        if f.kind == "era_tech" and not _ERA_RE.search(text):
+            continue
+        out.append(Fact(block=f.block, subject=subject, kind=f.kind, value=f.value, quote=f.quote))
+    return out
+
+
 def state_at(facts: list[Fact], block: int) -> dict[str, dict[str, str]]:
     """Return latest known value per kind for each subject up to `block` inclusive."""
     state: dict[str, dict[str, str]] = {}

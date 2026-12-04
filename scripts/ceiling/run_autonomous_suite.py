@@ -167,6 +167,15 @@ def run_chapter_scenes(
     prose = "\n".join(b for b in _load_chapter_prose(db_path, novel_id, chapter_num).split("\n") if not is_aside(b))
     raw_lines = _load_chapter_prose(db_path, novel_id, chapter_num).split("\n")
     facts = _chapter_facts(db_path, novel_id, chapter_num, out_dir)
+    # Structural clean-up of the extractor output: similes, wrong-kind and ownerless facts never reach the planner.
+    from scripts.ceiling.world_state import clean_facts
+
+    labels = Counter(n.get("label", "") for b in breakdowns for n in b.get("participants", {}).get("named", []) if not n.get("referenced_only"))
+    facts = clean_facts(
+        facts,
+        [sp.get("span_text", "") for b in breakdowns for sp in b.get("figurative_spans", [])],
+        labels.most_common(1)[0][0] if labels else "",
+    )
     wb = extract_world_bible_from_data(novel_id, breakdowns, prose)
     if wb_overrides:
         wb = dataclasses.replace(wb, **wb_overrides)
