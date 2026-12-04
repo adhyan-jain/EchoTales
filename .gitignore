@@ -23,6 +23,10 @@ data/*
 # Evaluation results (small JSON/CSV, every paper number cites one). The
 # human-review sheets contain windows of copyrighted text: local only.
 !data/eval/
+!data/diagnostic/
+data/diagnostic/**/00_source.md
+data/diagnostic/**/08_images/
+data/diagnostic/**/09_audio/
 data/eval/*/sentinel_sheet.png
 data/eval/human_review_*.csv
 data/eval/hardcase_review_*.csv
