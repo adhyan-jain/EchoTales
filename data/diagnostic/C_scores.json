@@ -1,0 +1,488 @@
+{
+ "storyboard": {
+  "ri/haiku": {
+   "beat_cov": [
+    8,
+    10
+   ],
+   "subject_in_gold_cast": [
+    9,
+    9
+   ],
+   "attire_per_person": [
+    2,
+    2
+   ],
+   "epoch_ok_no_adult_leak": [
+    3,
+    3
+   ],
+   "must_not_show_clean": [
+    9,
+    9
+   ],
+   "panels_vs_beats": [
+    9,
+    10
+   ],
+   "checklist": [
+    18,
+    20
+   ]
+  },
+  "ri/sonnet_pack": {
+   "beat_cov": [
+    8,
+    10
+   ],
+   "subject_in_gold_cast": [
+    9,
+    9
+   ],
+   "attire_per_person": [
+    2,
+    2
+   ],
+   "epoch_ok_no_adult_leak": [
+    3,
+    3
+   ],
+   "must_not_show_clean": [
+    9,
+    9
+   ],
+   "panels_vs_beats": [
+    9,
+    10
+   ],
+   "checklist": [
+    19,
+    20
+   ]
+  },
+  "ri/opus": {
+   "beat_cov": [
+    8,
+    10
+   ],
+   "subject_in_gold_cast": [
+    9,
+    9
+   ],
+   "attire_per_person": [
+    2,
+    2
+   ],
+   "epoch_ok_no_adult_leak": [
+    3,
+    3
+   ],
+   "must_not_show_clean": [
+    9,
+    9
+   ],
+   "panels_vs_beats": [
+    9,
+    10
+   ],
+   "checklist": [
+    19,
+    20
+   ]
+  },
+  "ri/sonnet_raw": {
+   "beat_cov": [
+    6,
+    10
+   ],
+   "subject_in_gold_cast": [
+    12,
+    13
+   ],
+   "attire_per_person": [
+    1,
+    2
+   ],
+   "epoch_ok_no_adult_leak": [
+    3,
+    3
+   ],
+   "must_not_show_clean": [
+    13,
+    13
+   ],
+   "panels_vs_beats": [
+    13,
+    10
+   ],
+   "checklist": [
+    19,
+    20
+   ]
+  },
+  "ri/local_ministral": "NOT RUN",
+  "lotm/sonnet_pack": {
+   "beat_cov": [
+    4,
+    4
+   ],
+   "subject_in_gold_cast": [
+    8,
+    8
+   ],
+   "attire_per_person": [
+    0,
+    0
+   ],
+   "epoch_ok_no_adult_leak": [
+    0,
+    0
+   ],
+   "must_not_show_clean": [
+    8,
+    8
+   ],
+   "panels_vs_beats": [
+    8,
+    4
+   ],
+   "checklist": [
+    20,
+    20
+   ]
+  },
+  "lotm/sonnet_raw": {
+   "beat_cov": [
+    4,
+    4
+   ],
+   "subject_in_gold_cast": [
+    9,
+    9
+   ],
+   "attire_per_person": [
+    0,
+    0
+   ],
+   "epoch_ok_no_adult_leak": [
+    0,
+    0
+   ],
+   "must_not_show_clean": [
+    9,
+    9
+   ],
+   "panels_vs_beats": [
+    9,
+    4
+   ],
+   "checklist": [
+    19,
+    20
+   ]
+  },
+  "lotm/local_ministral": "NOT RUN"
+ },
+ "breakdown": {
+  "ri/ministral-3_8b": {
+   "speaker_named": [
+    9,
+    11
+   ],
+   "speaker_unnamed": [
+    17,
+    18
+   ],
+   "epoch": [
+    0,
+    6
+   ],
+   "attire_per_person": [
+    2,
+    2
+   ],
+   "must_not_show_recall": [
+    3,
+    6
+   ],
+   "dialogue_kept": [
+    29,
+    29
+   ],
+   "beats": [
+    12,
+    10
+   ]
+  },
+  "ri/qwen3.5_9b": {
+   "speaker_named": [
+    9,
+    11
+   ],
+   "speaker_unnamed": [
+    17,
+    18
+   ],
+   "epoch": [
+    0,
+    6
+   ],
+   "attire_per_person": [
+    2,
+    2
+   ],
+   "must_not_show_recall": [
+    5,
+    6
+   ],
+   "dialogue_kept": [
+    29,
+    29
+   ],
+   "beats": [
+    14,
+    10
+   ]
+  },
+  "ri/qwen3_8b": {
+   "speaker_named": [
+    7,
+    11
+   ],
+   "speaker_unnamed": [
+    7,
+    18
+   ],
+   "epoch": [
+    0,
+    6
+   ],
+   "attire_per_person": [
+    2,
+    2
+   ],
+   "must_not_show_recall": [
+    3,
+    6
+   ],
+   "dialogue_kept": [
+    29,
+    29
+   ],
+   "beats": [
+    11,
+    10
+   ]
+  },
+  "ri/qwen2.5_7b": {
+   "speaker_named": [
+    4,
+    11
+   ],
+   "speaker_unnamed": [
+    16,
+    18
+   ],
+   "epoch": [
+    0,
+    6
+   ],
+   "attire_per_person": [
+    2,
+    2
+   ],
+   "must_not_show_recall": [
+    2,
+    6
+   ],
+   "dialogue_kept": [
+    29,
+    29
+   ],
+   "beats": [
+    7,
+    10
+   ]
+  },
+  "ri/sonnet_raw": {
+   "speaker_named": [
+    6,
+    11
+   ],
+   "speaker_unnamed": [
+    12,
+    18
+   ],
+   "epoch": [
+    1,
+    6
+   ],
+   "attire_per_person": [
+    1,
+    2
+   ],
+   "must_not_show_recall": [
+    4,
+    6
+   ],
+   "dialogue_kept": [
+    23,
+    29
+   ],
+   "beats": [
+    13,
+    10
+   ]
+  },
+  "lotm/ministral-3_8b": {
+   "speaker_named": [
+    0,
+    0
+   ],
+   "speaker_unnamed": [
+    1,
+    1
+   ],
+   "epoch": [
+    0,
+    5
+   ],
+   "attire_per_person": [
+    0,
+    0
+   ],
+   "must_not_show_recall": [
+    1,
+    2
+   ],
+   "dialogue_kept": [
+    1,
+    1
+   ],
+   "beats": [
+    5,
+    4
+   ]
+  },
+  "lotm/qwen3.5_9b": {
+   "speaker_named": [
+    0,
+    0
+   ],
+   "speaker_unnamed": [
+    1,
+    1
+   ],
+   "epoch": [
+    0,
+    5
+   ],
+   "attire_per_person": [
+    0,
+    0
+   ],
+   "must_not_show_recall": [
+    1,
+    2
+   ],
+   "dialogue_kept": [
+    1,
+    1
+   ],
+   "beats": [
+    5,
+    4
+   ]
+  },
+  "lotm/qwen3_8b": {
+   "speaker_named": [
+    0,
+    0
+   ],
+   "speaker_unnamed": [
+    0,
+    1
+   ],
+   "epoch": [
+    0,
+    5
+   ],
+   "attire_per_person": [
+    0,
+    0
+   ],
+   "must_not_show_recall": [
+    1,
+    2
+   ],
+   "dialogue_kept": [
+    1,
+    1
+   ],
+   "beats": [
+    1,
+    4
+   ]
+  },
+  "lotm/qwen2.5_7b": {
+   "speaker_named": [
+    0,
+    0
+   ],
+   "speaker_unnamed": [
+    0,
+    1
+   ],
+   "epoch": [
+    0,
+    5
+   ],
+   "attire_per_person": [
+    0,
+    0
+   ],
+   "must_not_show_recall": [
+    2,
+    2
+   ],
+   "dialogue_kept": [
+    1,
+    1
+   ],
+   "beats": [
+    1,
+    4
+   ]
+  },
+  "lotm/sonnet_raw": {
+   "speaker_named": [
+    0,
+    0
+   ],
+   "speaker_unnamed": [
+    1,
+    1
+   ],
+   "epoch": [
+    2,
+    5
+   ],
+   "attire_per_person": [
+    0,
+    0
+   ],
+   "must_not_show_recall": [
+    1,
+    2
+   ],
+   "dialogue_kept": [
+    1,
+    1
+   ],
+   "beats": [
+    8,
+    4
+   ]
+  }
+ }
+}
