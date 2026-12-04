@@ -1,0 +1,143 @@
+[
+ {
+  "panel_id": "ri_ch01_s1_p1",
+  "prompt": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. high-angle wide establishing shot. Setting: Open-air mountainside ledge of gray rock at Fang Yuan's devil lair, under the wide open dusk sky, the rock beneath him stained deep red. Late-afternoon slanted amber-gold raking sunlight casting long hard slate shadows. Fang Yuan: strong chiseled masculine jawline, sharp angular cheekbones, thick straight masculine brow ridge, deep-set piercing narrow dark obsidian eyes, straight nose bridge, thin firm unsmiling lips, weathered cool pale skin, sturdy masculine neck, hollow weathered adult cheeks, long waist-length glossy jet-black hair partially loose and wind-swept around his broad shoulders, completely clean-shaven sharp masculine jaw,,, tall broad-shouldered sinewy martial man physique, deep green robes torn to shreds; disheveled hair; body covered in blood; calm expression despite facing death, Fang Yuan stands motionless as a sculpture, deep green robes torn to shreds and soaked in blood, hair disheveled, a large pool of blood beneath his feet, face deathly pale yet calm, eyes quiet and deep as a well, level, calmly surveying the ring of enemies around him. Appearance & attire: deep green robes torn to shreds; disheveled hair; body covered in blood; calm expression despite facing death, Silk-lined deep robes. On the open mountain ledge under the dusk sky, Fang Yuan stands isolated at the centre of the frame; at a wary distance the righteous factions form an unbroken ring around him, experienced elders and young heroes in varied sect martial robes of blue, white, gray and brown, some roaring, some sneering, eyes gleaming, wounded warriors clutching their wounds and watching fearfully; every one of them faces inward toward him and holds their ground while his torn robes ripple lightly in the mountain breeze.",
+  "must_not_show": [
+   "literal war flag or banner pole",
+   "floating physical cicada insect"
+  ],
+  "cues": [
+   "deep green robes torn to shreds",
+   "disheveled hair",
+   "body covered in blood",
+   "calm expression despite facing death",
+   "face has brilliant luster in sunset afterglow",
+   "Chinese scholar"
+  ]
+ },
+ {
+  "panel_id": "ri_ch01_s1_p2",
+  "prompt": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. medium close-up, low angle, three-quarter profile against the sun. Setting: Open-air mountainside ledge of gray rock at Fang Yuan's devil lair, under the open dusk sky facing the setting sun over the far blue mountains. Blazing bronze-orange late sunset sky, warm crimson rim light. Fang Yuan: strong chiseled masculine jawline, sharp angular cheekbones, thick straight masculine brow ridge, deep-set piercing narrow dark obsidian eyes, straight nose bridge, thin firm unsmiling lips, weathered cool pale skin, sturdy masculine neck, hollow weathered adult cheeks, long waist-length glossy jet-black hair partially loose and wind-swept around his broad shoulders, completely clean-shaven sharp masculine jaw,,, tall broad-shouldered sinewy martial man physique, deep green robes torn to shreds; disheveled hair; body covered in blood; calm expression despite facing death, Fang Yuan has slowly turned his body toward the sinking sun and laughs lightly, a serene, wistful, faraway look in his deep eyes as old memories rise, deathly pale face glowing in the afterglow, torn blood-soaked deep green robes, disheveled hair, toward the setting sun on the horizon, unfocused with memory. Appearance & attire: deep green robes torn to shreds; disheveled hair; body covered in blood; calm expression despite facing death, Silk-lined deep robes. On the same open mountain ledge under the dusk sky, Fang Yuan fills the foreground facing the sun; behind him in the midground the nearest arc of warriors in varied sect martial robes has jolted a big step backwards, bodies leaning away, faces startled, tense and hostile, all still facing him.",
+  "must_not_show": [
+   "literal war flag or banner pole",
+   "floating physical cicada insect"
+  ],
+  "cues": [
+   "deep green robes torn to shreds",
+   "disheveled hair",
+   "body covered in blood",
+   "calm expression despite facing death",
+   "face has brilliant luster in sunset afterglow",
+   "Chinese scholar"
+  ]
+ },
+ {
+  "panel_id": "ri_ch01_s1_p3",
+  "prompt": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. wide dynamic shot, slight Dutch angle. Setting: Open-air mountainside ledge of gray rock at Fang Yuan's devil lair, under the open dusk sky. Deepening blood-red dusk twilight sky with heavy violet-crimson shadows. Fang Yuan: strong chiseled masculine jawline, sharp angular cheekbones, thick straight masculine brow ridge, deep-set piercing narrow dark obsidian eyes, straight nose bridge, thin firm unsmiling lips, weathered cool pale skin, sturdy masculine neck, hollow weathered adult cheeks, long waist-length glossy jet-black hair partially loose and wind-swept around his broad shoulders, completely clean-shaven sharp masculine jaw,,, tall broad-shouldered sinewy martial man physique, deep green robes torn to shreds; disheveled hair; body covered in blood; calm expression despite facing death, Fang Yuan throws his head back in a big defiant laugh, fearless and exultant, torn blood-soaked deep green robes and disheveled hair whipping outward as a blinding surge of energy erupts from his body and engulfs him, upward toward the sky. Appearance & attire: deep green robes torn to shreds; disheveled hair; body covered in blood; calm expression despite facing death, Silk-lined deep robes. On the open mountain ledge under the dusk sky, the ring of righteous warriors in varied sect martial robes surges inward from all sides, mouths open in alarmed shouts, arms thrown up to shield their eyes as the blast flares; Fang Yuan remains alone at the exact centre, half swallowed by the white-gold light.",
+  "must_not_show": [
+   "literal war flag or banner pole",
+   "floating physical cicada insect"
+  ],
+  "cues": [
+   "deep green robes torn to shreds",
+   "disheveled hair",
+   "body covered in blood",
+   "calm expression despite facing death",
+   "face has brilliant luster in sunset afterglow",
+   "Chinese scholar"
+  ]
+ },
+ {
+  "panel_id": "ri_ch01_s2_p1",
+  "prompt": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. wide shot from behind and slightly above the kneeling rows, looking toward the shrine. Setting: Inside the Gu Yue ancestral temple hall in the grand pavilion at the centre of Gu Yue Village, under the covered temple roof on a brownish yellow floor, spring night rain falling outside. spring night rain outside; bright indoor ceremonial lights inside. Gu Yue clan head: heavy broad square authoritative jaw, thick stern brows, firm steady eyes with faint lines, strong straight nose, grizzled white and iron-silver hair combed upward into a tall topknot bound inside a formal carved jade-and-silver guan hair crown, neatly trimmed grizzled white-and-grey short beard and moustache, lean sturdy authoritative middle-aged martial patriarch torso, upright regal stance, many lights dancing in his eyes; middle-aged appearance; graying sideburns; ceremonial white robes, The Gu Yue clan head, middle-aged with graying sideburns, in ceremonial white robes, kowtows with both hands pressed against the brownish yellow floor and his forehead touching it, sincere and solemn, down to the floor, eyes tightly shut. Appearance & attire: many lights dancing in his eyes; middle-aged appearance; graying sideburns; ceremonial white robes, Silk-lined deep robes. Inside the covered temple hall, the clan head kneels alone at the front facing a tall black shrine case with three tiers of ancestral memorial tablets, copper incense burners on both sides sending thin smoke upward; behind him over ten clan elders and important members in loose white ceremonial garments kneel in quiet rows and follow his kowtow in unison.",
+  "must_not_show": [
+   "500 years ago time spoiler caption",
+   "bleeding elders"
+  ],
+  "cues": [
+   "many lights dancing in his eyes",
+   "middle-aged appearance",
+   "graying sideburns",
+   "ceremonial white robes",
+   "leads ancestral prayer and instructs elders"
+  ]
+ },
+ {
+  "panel_id": "ri_ch01_s2_p2",
+  "prompt": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. medium-wide shot along the corridor. Setting: Covered lamplit corridor just outside the ancestral temple doors, inside the Gu Yue pavilion under its roof, spring night rain beyond the eaves. spring night rain outside; bright indoor ceremonial lights inside. Gu Yue clan head: heavy broad square authoritative jaw, thick stern brows, firm steady eyes with faint lines, strong straight nose, grizzled white and iron-silver hair combed upward into a tall topknot bound inside a formal carved jade-and-silver guan hair crown, neatly trimmed grizzled white-and-grey short beard and moustache, lean sturdy authoritative middle-aged martial patriarch torso, upright regal stance, many lights dancing in his eyes; middle-aged appearance; graying sideburns; ceremonial white robes, The clan head, having just closed the temple door behind him, faces the elders with a composed, firm, fair-minded expression, one hand raised in measured instruction, toward the gathered elders. Appearance & attire: many lights dancing in his eyes; middle-aged appearance; graying sideburns; ceremonial white robes, Silk-lined deep robes. In the covered corridor, the clan head in ceremonial white robes stands by the closed temple door at the edge of the frame; a loose cluster of elders in loose white ceremonial garments stands in conversation, faces mixing worry and hopeful approval, several turning toward him and bowing slightly to acknowledge his instruction.",
+  "must_not_show": [
+   "500 years ago time spoiler caption",
+   "bleeding elders"
+  ],
+  "cues": [
+   "many lights dancing in his eyes",
+   "middle-aged appearance",
+   "graying sideburns",
+   "ceremonial white robes",
+   "leads ancestral prayer and instructs elders"
+  ]
+ },
+ {
+  "panel_id": "ri_ch01_s2_p3",
+  "prompt": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. over-the-shoulder medium-wide shot from behind the clan head, framing the window view. Setting: Third-floor garret of the Gu Yue pavilion, indoors under the garret roof at an open wooden window overlooking the lit village on Qing Mao Mountain in the spring night rain. spring night rain outside; bright indoor ceremonial lights inside. Gu Yue clan head: heavy broad square authoritative jaw, thick stern brows, firm steady eyes with faint lines, strong straight nose, grizzled white and iron-silver hair combed upward into a tall topknot bound inside a formal carved jade-and-silver guan hair crown, neatly trimmed grizzled white-and-grey short beard and moustache, lean sturdy authoritative middle-aged martial patriarch torso, upright regal stance, many lights dancing in his eyes; middle-aged appearance; graying sideburns; ceremonial white robes, The clan head stands alone at the open window, hands resting on the sill, thoughtful and quietly hopeful, many lights dancing in his eyes, outward and down over the village lights. Appearance & attire: many lights dancing in his eyes; middle-aged appearance; graying sideburns; ceremonial white robes, Silk-lined deep robes. Inside the dim third-floor garret, the clan head in ceremonial white robes, middle-aged with graying sideburns, stands alone at the open wooden window in the left third of the frame;.",
+  "must_not_show": [
+   "500 years ago time spoiler caption",
+   "bleeding elders"
+  ],
+  "cues": [
+   "many lights dancing in his eyes",
+   "middle-aged appearance",
+   "graying sideburns",
+   "ceremonial white robes",
+   "leads ancestral prayer and instructs elders"
+  ]
+ },
+ {
+  "panel_id": "ri_ch01_s3_p1",
+  "prompt": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. extreme close-up on a pair of eyes. Setting: At an open wooden window inside a room in Gu Yue Village, sheltered under the room's roof, spring night drizzle blowing in. drizzling spring night rain, cool night air, distant glowing village lights. Fang Yuan: younger 15-year-old teenage version of Fang Yuan, pale chiseled diamond-oval masculine face, sharp youthful jawline, deep-set piercing narrow dark obsidian eyes, straight nose bridge, thin firm lips, cool pale skin, sturdy teenage neck, long straight glossy jet-black hair hanging loose past his shoulders around his face, clean-shaven pale teenage boy jawline, lean athletic 15-year-old teenage boy shoulders and upright posture, deep green robes torn to shreds; disheveled hair; body covered in blood; calm expression despite facing death, A pair of clear young eyes gazes quietly, full of complex feelings, fine raindrops beading on the lashes, outward through the window toward the distant village lights. Appearance & attire: deep green robes torn to shreds; disheveled hair; body covered in blood; calm expression despite facing death, Silk-lined deep robes. Inside the room at the open wooden window, the frame holds only the eyes and the bridge of the nose, the rest of the face falls into shadow so the identity stays withheld.",
+  "must_not_show": [
+   "floating cicada insect in bedroom",
+   "old bearded man or torn bloody deep-green adult robes"
+  ],
+  "cues": [
+   "deep green robes torn to shreds",
+   "disheveled hair",
+   "body covered in blood",
+   "calm expression despite facing death",
+   "face has brilliant luster in sunset afterglow",
+   "Chinese scholar"
+  ]
+ },
+ {
+  "panel_id": "ri_ch01_s3_p2",
+  "prompt": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. medium side-profile shot with the window and the village lights beyond. Setting: At an open wooden window inside a room in Gu Yue Village, sheltered under the room's roof,. drizzling spring night rain, cool night air, distant glowing village lights. Fang Yuan: younger 15-year-old teenage version of Fang Yuan, pale chiseled diamond-oval masculine face, sharp youthful jawline, deep-set piercing narrow dark obsidian eyes, straight nose bridge, thin firm lips, cool pale skin, sturdy teenage neck, long straight glossy jet-black hair hanging loose past his shoulders around his face, clean-shaven pale teenage boy jawline, lean athletic 15-year-old teenage boy shoulders and upright posture, deep green robes torn to shreds; disheveled hair; body covered in blood; calm expression despite facing death, Young Fang Yuan stands by the window letting the wind-blown rain wet him, one hand stretched out before him, staring fixedly at his young, soft, pale palm, quietly stunned and intensely focused, down at his own open palm. Appearance & attire: deep green robes torn to shreds; disheveled hair; body covered in blood; calm expression despite facing death, Silk-lined deep robes. Inside the room at the open wooden window, Fang Yuan stands alone close to the sill, a slender youth in a plain intact robe darkened by rain, dark hair damp; raindrops strike and spatter on the wooden sill; beyond the window the village lights glow softly down the rainy mountainside.",
+  "must_not_show": [
+   "floating cicada insect in bedroom",
+   "old bearded man or torn bloody deep-green adult robes"
+  ],
+  "cues": [
+   "deep green robes torn to shreds",
+   "disheveled hair",
+   "body covered in blood",
+   "calm expression despite facing death",
+   "face has brilliant luster in sunset afterglow",
+   "Chinese scholar"
+  ]
+ },
+ {
+  "panel_id": "ri_ch01_s3_p3",
+  "prompt": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. close-up, clenched hand in sharp foreground, face soft behind. Setting: At an open wooden window inside a room in Gu Yue Village, sheltered under the room's roof, spring night drizzle softly hitting the sill. drizzling spring night rain, cool night air, distant glowing village lights. Fang Yuan: younger 15-year-old teenage version of Fang Yuan, pale chiseled diamond-oval masculine face, sharp youthful jawline, deep-set piercing narrow dark obsidian eyes, straight nose bridge, thin firm lips, cool pale skin, sturdy teenage neck, long straight glossy jet-black hair hanging loose past his shoulders around his face, clean-shaven pale teenage boy jawline, lean athletic 15-year-old teenage boy shoulders and upright posture, deep green robes torn to shreds; disheveled hair; body covered in blood; calm expression despite facing death, Fang Yuan slowly clenches his young pale hand into a tight fist with all his might, then closes his eyes, calmly embracing that this is real, eyes closed, face tilted slightly down toward the fist. Appearance & attire: deep green robes torn to shreds; disheveled hair; body covered in blood; calm expression despite facing death, Silk-lined deep robes. Inside the room at the open wooden window, the tightly clenched young fist fills the foreground above the wet wooden sill where raindrops land softly; behind it Fang Yuan's calm young face sits in soft focus, eyes closed, dark hair damp, the same plain rain-darkened robe at his shoulders.",
+  "must_not_show": [
+   "floating cicada insect in bedroom",
+   "old bearded man or torn bloody deep-green adult robes"
+  ],
+  "cues": [
+   "deep green robes torn to shreds",
+   "disheveled hair",
+   "body covered in blood",
+   "calm expression despite facing death",
+   "face has brilliant luster in sunset afterglow",
+   "Chinese scholar"
+  ]
+ }
+]
