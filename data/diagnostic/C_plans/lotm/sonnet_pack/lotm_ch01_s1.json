@@ -1,0 +1,191 @@
+{
+ "panels": [
+  {
+   "panel_id": "lotm_ch01_s1_p1",
+   "beat_index": 1,
+   "narrative_layer": "present",
+   "epoch_override": null,
+   "setting_anchor": "Inside Klein Moretti's small rented apartment room, sheltered indoors in near total darkness",
+   "caption_summary": "Zhou Mingrui wakes into a blind, throbbing darkness.",
+   "shot_framing": "Extreme close-up of a young black-haired man's face, half in deep shadow, eyes shut, framed like a film still",
+   "time_grade": "deep night, near black with a barely perceptible crimson tint",
+   "subject_ref": "zhou_mingrui",
+   "subject_action_and_emotion": "Zhou Mingrui, black hair, brown eyes, thin build, grimaces with eyes shut, brow knotted in throbbing pain and bewilderment",
+   "gaze_direction": "eyes closed, no gaze",
+   "choreography": "Only the face fills the frame against pure darkness, one cheek lit by the faintest crimson glow, nothing else visible indoors",
+   "aspect_w": 1024,
+   "aspect_h": 576,
+   "location_group": "klein_room",
+   "is_location_master": true,
+   "is_extreme_closeup": true,
+   "forbidden_qa_props": [
+    "bedroom furniture",
+    "brass revolver",
+    "desk",
+    "notebook"
+   ]
+  },
+  {
+   "panel_id": "lotm_ch01_s1_p2",
+   "beat_index": 1,
+   "narrative_layer": "present",
+   "epoch_override": null,
+   "setting_anchor": "Inside Klein Moretti's small rented apartment room, sheltered indoors in near total darkness",
+   "caption_summary": "He cannot yet move his limbs in the stupor.",
+   "shot_framing": "Extreme close-up of a thin hand with fingers trembling and barely curling, in darkness",
+   "time_grade": "deep night, near black",
+   "subject_ref": "zhou_mingrui",
+   "subject_action_and_emotion": "Zhou Mingrui's hand twitches weakly, fingers straining and failing to close, a feeling of helpless struggle",
+   "gaze_direction": "no gaze, hand only",
+   "choreography": "A single pale hand in the dark in a plain linen sleeve cuff, fingers half curled, black void around it",
+   "aspect_w": 1024,
+   "aspect_h": 576,
+   "location_group": "klein_room",
+   "is_location_master": false,
+   "is_extreme_closeup": true,
+   "forbidden_qa_props": [
+    "bedroom furniture",
+    "brass revolver",
+    "desk",
+    "notebook"
+   ]
+  },
+  {
+   "panel_id": "lotm_ch01_s1_p3",
+   "beat_index": 2,
+   "narrative_layer": "present",
+   "epoch_override": null,
+   "setting_anchor": "Klein Moretti's small rented apartment room in Tingen at night, a dark room indoors with faint crimson moonlight from the window",
+   "caption_summary": "His eyes open on a study desk washed in crimson light.",
+   "shot_framing": "Wide establishing shot over the shoulder of a black-haired man in a linen shirt, looking across a burly wood study desk",
+   "time_grade": "night, crimson moonlight veil over everything",
+   "subject_ref": "zhou_mingrui",
+   "subject_action_and_emotion": "Zhou Mingrui sits slumped at the desk in a linen shirt, blinking, dazed and startled",
+   "gaze_direction": "toward the desk",
+   "choreography": "On the burly wood desk an opened coarse yellow-page notebook with blurred blank pages, a stack of eight books to its left, grayish-white wall pipes with a glass-and-black-metal-grid wall lamp on the right, a black angel-embossed ink bottle with a pale red glow diagonally beneath the lamp, all under a crimson veil",
+   "aspect_w": 1024,
+   "aspect_h": 576,
+   "location_group": "klein_room",
+   "is_location_master": false,
+   "is_extreme_closeup": false,
+   "forbidden_qa_props": [
+    "Earth body",
+    "readable writing"
+   ]
+  },
+  {
+   "panel_id": "lotm_ch01_s1_p4",
+   "beat_index": 2,
+   "narrative_layer": "present",
+   "epoch_override": null,
+   "setting_anchor": "Klein Moretti's small rented apartment room in Tingen at night, a dark room indoors with faint crimson moonlight from the window",
+   "caption_summary": "A brass revolver rests beside the pen, and he stares in shock.",
+   "shot_framing": "Extreme close-up of a brass revolver lying beside a dark round pen and its cap on the desk",
+   "time_grade": "night, crimson veil, glints on metal",
+   "subject_ref": "zhou_mingrui",
+   "subject_action_and_emotion": "Zhou Mingrui is out of frame, the mood is shock and alien dread",
+   "gaze_direction": "toward the revolver",
+   "choreography": "Brass revolver on burly wood, round dark pen with a faint glint on its tip and its cap beside the revolver, crimson light across both",
+   "aspect_w": 1024,
+   "aspect_h": 576,
+   "location_group": "klein_room",
+   "is_location_master": false,
+   "is_extreme_closeup": true,
+   "forbidden_qa_props": [
+    "Earth body",
+    "readable writing"
+   ]
+  },
+  {
+   "panel_id": "lotm_ch01_s1_p5",
+   "beat_index": 2,
+   "narrative_layer": "present",
+   "epoch_override": null,
+   "setting_anchor": "Klein Moretti's small rented apartment room in Tingen at night, a dark room indoors with faint crimson moonlight from the window",
+   "caption_summary": "Looking up, he sees a crimson moon hanging in the black sky.",
+   "shot_framing": "Low-angle wide shot of a crimson moon through the window above the desk, seen from his point of view",
+   "time_grade": "night, crimson moon on black velvet sky",
+   "subject_ref": "zhou_mingrui",
+   "subject_action_and_emotion": "Zhou Mingrui, small in the lower frame, looks up frozen with horror",
+   "gaze_direction": "upward at the crimson moon",
+   "choreography": "A crimson moon hangs high in a black velvet sky framed by the window of the dim room, red light spilling down onto the desk below",
+   "aspect_w": 1024,
+   "aspect_h": 640,
+   "location_group": "klein_room",
+   "is_location_master": false,
+   "is_extreme_closeup": false,
+   "forbidden_qa_props": [
+    "Earth body"
+   ]
+  },
+  {
+   "panel_id": "lotm_ch01_s1_p6",
+   "beat_index": 3,
+   "narrative_layer": "present",
+   "epoch_override": null,
+   "setting_anchor": "Klein Moretti's small rented apartment room in Tingen at night, a dark room indoors with faint crimson moonlight from the window",
+   "caption_summary": "Rising on shaky legs, he surveys the strange room.",
+   "shot_framing": "Wide shot of the room from the desk, Zhou Mingrui standing in a linen shirt turning to look around",
+   "time_grade": "night, dim crimson moonlight",
+   "subject_ref": "zhou_mingrui",
+   "subject_action_and_emotion": "Zhou Mingrui stands unsteadily, one hand on the chair, flustered and confused, black hair and thin build, linen shirt",
+   "gaze_direction": "across the room",
+   "choreography": "Low wooden bed near the far wall, open two-door cabinet with five drawers beneath, a brown door on each side, grayish-white wall pipe at person height joined to a gear-and-bearing mechanical device, coal stoves and soup pots in the right corner, crimson light from the window",
+   "aspect_w": 1024,
+   "aspect_h": 576,
+   "location_group": "klein_room",
+   "is_location_master": false,
+   "is_extreme_closeup": false,
+   "forbidden_qa_props": [
+    "Earth body",
+    "literal knife"
+   ]
+  },
+  {
+   "panel_id": "lotm_ch01_s1_p7",
+   "beat_index": 4,
+   "narrative_layer": "present",
+   "epoch_override": null,
+   "setting_anchor": "Klein Moretti's small rented apartment room in Tingen at night, a dark room indoors with faint crimson moonlight from the window",
+   "caption_summary": "Blood stains his palm and the desk beside the note.",
+   "shot_framing": "Extreme close-up of an open palm smeared with blood above a bloody handprint on the desk",
+   "time_grade": "night, crimson light, dark red stains",
+   "subject_ref": "zhou_mingrui",
+   "subject_action_and_emotion": "Zhou Mingrui stares at his bloody palm in dread",
+   "gaze_direction": "downward at his palm",
+   "choreography": "A bloody palm hovering over a bloody handprint on burly wood, a blurred blank-paged note beside it",
+   "aspect_w": 1024,
+   "aspect_h": 576,
+   "location_group": "klein_room",
+   "is_location_master": false,
+   "is_extreme_closeup": true,
+   "forbidden_qa_props": [
+    "readable writing",
+    "Earth body"
+   ]
+  },
+  {
+   "panel_id": "lotm_ch01_s1_p8",
+   "beat_index": 4,
+   "narrative_layer": "present",
+   "epoch_override": null,
+   "setting_anchor": "Klein Moretti's small rented apartment room in Tingen at night, a dark room indoors with faint crimson moonlight from the window",
+   "caption_summary": "In the cracked mirror he finds the burn-rimmed wound at his temple.",
+   "shot_framing": "Extreme close-up of a cracked dressing mirror reflection showing the temple wound of a black-haired man in a linen shirt",
+   "time_grade": "night, crimson moonlight on glass",
+   "subject_ref": "zhou_mingrui",
+   "subject_action_and_emotion": "Zhou Mingrui's reflection, brown eyes wide, touches a fatal burn-rimmed temple wound in disbelief",
+   "gaze_direction": "at the mirror reflection",
+   "choreography": "Two cracks run across the wood-bottomed dressing mirror, the reflected black hair and linen collar visible, the wound with a scorched rim at the temple",
+   "aspect_w": 1024,
+   "aspect_h": 576,
+   "location_group": "klein_room",
+   "is_location_master": false,
+   "is_extreme_closeup": true,
+   "forbidden_qa_props": [
+    "Earth body",
+    "literal knife"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "scenes": [
+  {
+   "scene_id": "lotm_ch01_s1",
+   "utterances": [
+    {
+     "line_id": "54.0",
+     "scene_id": "lotm_ch01_s1",
+     "speaker_ref": "notebook_author_prior",
+     "voice_class": "adult_male_whisper",
+     "emotion": "dread",
+     "intensity": 0.7,
+     "delivery": "slow, flat, low, hushed, deliberate, ominous",
+     "nonverbals": [],
+     "pause_before_ms": 900,
+     "text_hash_prefix": "Everyone will die, including me."
+    }
+   ],
+   "narration": [
+    {
+     "after_line_id": "54.0",
+     "emotion": "dread",
+     "intensity": 0.7,
+     "delivery": "slow, low, hushed, eerie"
+    }
+   ]
+  }
+ ]
+}

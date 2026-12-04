@@ -1,0 +1,451 @@
+{
+ "scenes": [
+  {
+   "scene_id": "ri_ch01_s1",
+   "utterances": [
+    {
+     "line_id": "0.0",
+     "scene_id": "ri_ch01_s1",
+     "speaker_ref": "accuser_1",
+     "voice_class": "adult_male_hostile",
+     "emotion": "menace",
+     "intensity": 0.7,
+     "delivery": "low steady pace, clipped, loud, hard edge",
+     "nonverbals": [],
+     "pause_before_ms": 0,
+     "text_hash_prefix": "Fang Yuan, quietly hand over the"
+    },
+    {
+     "line_id": "1.0",
+     "scene_id": "ri_ch01_s1",
+     "speaker_ref": "accuser_2",
+     "voice_class": "elder_male_gruff",
+     "emotion": "contempt",
+     "intensity": 0.75,
+     "delivery": "fast, rough, raised volume, sneering",
+     "nonverbals": [],
+     "pause_before_ms": 300,
+     "text_hash_prefix": "Old bastard Fang, stop attempting to"
+    },
+    {
+     "line_id": "2.0",
+     "scene_id": "ri_ch01_s1",
+     "speaker_ref": "accuser_3",
+     "voice_class": "adult_male_righteous",
+     "emotion": "condemnation",
+     "intensity": 0.8,
+     "delivery": "measured then rising, loud, accusing",
+     "nonverbals": [],
+     "pause_before_ms": 300,
+     "text_hash_prefix": "Fang Yuan you damn demon, just"
+    },
+    {
+     "line_id": "3.0",
+     "scene_id": "ri_ch01_s1",
+     "speaker_ref": "accuser_female_4",
+     "voice_class": "adult_female_fierce",
+     "emotion": "rage",
+     "intensity": 0.9,
+     "delivery": "shaking, high pitch, loud, trembling bitterness",
+     "nonverbals": [],
+     "pause_before_ms": 400,
+     "text_hash_prefix": "Demon, 300 years ago you insulted"
+    },
+    {
+     "line_id": "18.0",
+     "scene_id": "ri_ch01_s1",
+     "speaker_ref": "fang_yuan",
+     "voice_class": "adult_male_dark_lead",
+     "emotion": "serenity",
+     "intensity": 0.5,
+     "delivery": "slow, low pitch, soft, recited like verse, slightly breathy",
+     "nonverbals": [
+      "light laugh"
+     ],
+     "pause_before_ms": 900,
+     "text_hash_prefix": "The sun sets above the blue"
+    },
+    {
+     "line_id": "22.0",
+     "scene_id": "ri_ch01_s1",
+     "speaker_ref": "fang_yuan",
+     "voice_class": "adult_male_dark_lead",
+     "emotion": "resignation",
+     "intensity": 0.35,
+     "delivery": "slow, low, quiet, inner voice, exhale",
+     "nonverbals": [
+      "sigh"
+     ],
+     "pause_before_ms": 600,
+     "text_hash_prefix": "I failed in the end."
+    },
+    {
+     "line_id": "25.0",
+     "scene_id": "ri_ch01_s1",
+     "speaker_ref": "fang_yuan",
+     "voice_class": "adult_male_dark_lead",
+     "emotion": "defiance",
+     "intensity": 0.7,
+     "delivery": "building pace, low then firmer, intense whisper",
+     "nonverbals": [],
+     "pause_before_ms": 500,
+     "text_hash_prefix": "If the Spring Autumn Cicada that"
+    },
+    {
+     "line_id": "26.0",
+     "scene_id": "ri_ch01_s1",
+     "speaker_ref": "crowd_speaker_5",
+     "voice_class": "young_male_warrior",
+     "emotion": "alarm",
+     "intensity": 0.7,
+     "delivery": "fast, high pitch, loud, startled",
+     "nonverbals": [],
+     "pause_before_ms": 200,
+     "text_hash_prefix": "Wicked demon, what are you laughing"
+    },
+    {
+     "line_id": "27.0",
+     "scene_id": "ri_ch01_s1",
+     "speaker_ref": "crowd_speaker_6",
+     "voice_class": "adult_male_warrior",
+     "emotion": "fear",
+     "intensity": 0.8,
+     "delivery": "urgent, loud, tight voice",
+     "nonverbals": [],
+     "pause_before_ms": 150,
+     "text_hash_prefix": "Be careful everyone, the demon is"
+    },
+    {
+     "line_id": "28.0",
+     "scene_id": "ri_ch01_s1",
+     "speaker_ref": "crowd_speaker_7",
+     "voice_class": "adult_male_warlord",
+     "emotion": "desperation",
+     "intensity": 0.9,
+     "delivery": "shouted, fast, ragged, very loud",
+     "nonverbals": [],
+     "pause_before_ms": 150,
+     "text_hash_prefix": "Hurry up and surrender the Spring"
+    }
+   ],
+   "narration": [
+    {
+     "after_line_id": "3.0",
+     "emotion": "tension",
+     "intensity": 0.7,
+     "delivery": "taut, steady, slowly building, low"
+    },
+    {
+     "after_line_id": "18.0",
+     "emotion": "awe",
+     "intensity": 0.5,
+     "delivery": "slow, hushed, sunset stillness"
+    },
+    {
+     "after_line_id": "25.0",
+     "emotion": "defiance",
+     "intensity": 0.7,
+     "delivery": "rising, sharper, driven"
+    },
+    {
+     "after_line_id": "28.0",
+     "emotion": "chaos",
+     "intensity": 0.9,
+     "delivery": "fast, loud, climactic surge"
+    }
+   ]
+  },
+  {
+   "scene_id": "ri_ch01_s2",
+   "utterances": [
+    {
+     "line_id": "37.0",
+     "scene_id": "ri_ch01_s2",
+     "speaker_ref": "gu_yue_bo",
+     "voice_class": "middle_aged_male_authority",
+     "emotion": "reverence",
+     "intensity": 0.6,
+     "delivery": "slow, low, solemn, resonant, hushed",
+     "nonverbals": [],
+     "pause_before_ms": 700,
+     "text_hash_prefix": "Ancestors, please bless us! We pray"
+    },
+    {
+     "line_id": "45.0",
+     "scene_id": "ri_ch01_s2",
+     "speaker_ref": "slot_45_elder",
+     "voice_class": "elder_male",
+     "emotion": "nostalgia",
+     "intensity": 0.35,
+     "delivery": "slow, mellow, soft, wistful",
+     "nonverbals": [
+      "sigh"
+     ],
+     "pause_before_ms": 900,
+     "text_hash_prefix": "Time flies too quickly, in the"
+    },
+    {
+     "line_id": "46.0",
+     "scene_id": "ri_ch01_s2",
+     "speaker_ref": "slot_46_elder",
+     "voice_class": "elder_female",
+     "emotion": "reminiscence",
+     "intensity": 0.35,
+     "delivery": "unhurried, warm, soft",
+     "nonverbals": [],
+     "pause_before_ms": 350,
+     "text_hash_prefix": "The previous ceremony feels like it"
+    },
+    {
+     "line_id": "47.0",
+     "scene_id": "ri_ch01_s2",
+     "speaker_ref": "slot_47_elder",
+     "voice_class": "elder_male",
+     "emotion": "hope",
+     "intensity": 0.45,
+     "delivery": "moderate pace, lightly lifted pitch",
+     "nonverbals": [],
+     "pause_before_ms": 350,
+     "text_hash_prefix": "Tomorrow is the opening of the"
+    },
+    {
+     "line_id": "48.0",
+     "scene_id": "ri_ch01_s2",
+     "speaker_ref": "slot_48_elder",
+     "voice_class": "elder_male_stern",
+     "emotion": "worry",
+     "intensity": 0.5,
+     "delivery": "slower, low pitch, heavy, troubled",
+     "nonverbals": [
+      "sigh"
+     ],
+     "pause_before_ms": 400,
+     "text_hash_prefix": "Ah, I hope that some highly"
+    },
+    {
+     "line_id": "49.0",
+     "scene_id": "ri_ch01_s2",
+     "speaker_ref": "slot_49_elder",
+     "voice_class": "adult_male",
+     "emotion": "concern",
+     "intensity": 0.5,
+     "delivery": "measured, low, serious",
+     "nonverbals": [],
+     "pause_before_ms": 350,
+     "text_hash_prefix": "Agreed. The Bai Village, Xiong Village"
+    },
+    {
+     "line_id": "54.0",
+     "scene_id": "ri_ch01_s2",
+     "speaker_ref": "slot_54_elder",
+     "voice_class": "elder_female",
+     "emotion": "encouragement",
+     "intensity": 0.45,
+     "delivery": "warmer, brighter pitch, steady",
+     "nonverbals": [],
+     "pause_before_ms": 500,
+     "text_hash_prefix": "But for this year’s youths that"
+    },
+    {
+     "line_id": "55.0",
+     "scene_id": "ri_ch01_s2",
+     "speaker_ref": "slot_55_elder",
+     "voice_class": "adult_male",
+     "emotion": "admiration",
+     "intensity": 0.55,
+     "delivery": "quicker, raised pitch, animated",
+     "nonverbals": [],
+     "pause_before_ms": 300,
+     "text_hash_prefix": "You’re right, Fang Zhi’s side has"
+    },
+    {
+     "line_id": "56.0",
+     "scene_id": "ri_ch01_s2",
+     "speaker_ref": "slot_56_elder",
+     "voice_class": "elder_male",
+     "emotion": "impression",
+     "intensity": 0.5,
+     "delivery": "thoughtful, even pace, clear",
+     "nonverbals": [],
+     "pause_before_ms": 300,
+     "text_hash_prefix": "Yes, this one has wisdom at"
+    },
+    {
+     "line_id": "61.0",
+     "scene_id": "ri_ch01_s2",
+     "speaker_ref": "gu_yue_bo",
+     "voice_class": "middle_aged_male_authority",
+     "emotion": "calculation",
+     "intensity": 0.45,
+     "delivery": "slow inner voice, low, quiet, flat",
+     "nonverbals": [],
+     "pause_before_ms": 800,
+     "text_hash_prefix": "If this child shows A grade"
+    },
+    {
+     "line_id": "62.0",
+     "scene_id": "ri_ch01_s2",
+     "speaker_ref": "gu_yue_bo",
+     "voice_class": "middle_aged_male_authority",
+     "emotion": "composure",
+     "intensity": 0.4,
+     "delivery": "calm, measured, medium volume",
+     "nonverbals": [],
+     "pause_before_ms": 600,
+     "text_hash_prefix": "Everyone, the hour is late, for"
+    },
+    {
+     "line_id": "68.0",
+     "scene_id": "ri_ch01_s2",
+     "speaker_ref": "gu_yue_bo",
+     "voice_class": "middle_aged_male_authority",
+     "emotion": "sternness",
+     "intensity": 0.6,
+     "delivery": "slower, firm, lower pitch, weighty",
+     "nonverbals": [],
+     "pause_before_ms": 500,
+     "text_hash_prefix": "However, I’m going to go ahead"
+    },
+    {
+     "line_id": "69.0",
+     "scene_id": "ri_ch01_s2",
+     "speaker_ref": "GROUP:clan_elders",
+     "voice_class": "mixed_elder_chorus",
+     "emotion": "deference",
+     "intensity": 0.4,
+     "delivery": "overlapping, quick, subdued",
+     "nonverbals": [],
+     "pause_before_ms": 400,
+     "text_hash_prefix": "We wouldn’t dare, we wouldn’t dare."
+    },
+    {
+     "line_id": "70.0",
+     "scene_id": "ri_ch01_s2",
+     "speaker_ref": "GROUP:clan_elders",
+     "voice_class": "mixed_elder_chorus",
+     "emotion": "respect",
+     "intensity": 0.35,
+     "delivery": "even, quiet, murmured",
+     "nonverbals": [],
+     "pause_before_ms": 300,
+     "text_hash_prefix": "We’ll keep it in mind."
+    },
+    {
+     "line_id": "71.0",
+     "scene_id": "ri_ch01_s2",
+     "speaker_ref": "slot_71_elder",
+     "voice_class": "elder_male",
+     "emotion": "politeness",
+     "intensity": 0.25,
+     "delivery": "light, soft, courteous",
+     "nonverbals": [],
+     "pause_before_ms": 500,
+     "text_hash_prefix": "Then this is good night, please"
+    },
+    {
+     "line_id": "78.0",
+     "scene_id": "ri_ch01_s2",
+     "speaker_ref": "gu_yue_bo",
+     "voice_class": "middle_aged_male_authority",
+     "emotion": "hope",
+     "intensity": 0.4,
+     "delivery": "slow, quiet, low, almost to himself",
+     "nonverbals": [],
+     "pause_before_ms": 1000,
+     "text_hash_prefix": "This is the hopes for the"
+    }
+   ],
+   "narration": [
+    {
+     "after_line_id": "37.0",
+     "emotion": "solemnity",
+     "intensity": 0.5,
+     "delivery": "slow, hushed, rain atmosphere"
+    },
+    {
+     "after_line_id": "49.0",
+     "emotion": "unease",
+     "intensity": 0.4,
+     "delivery": "quiet, low, corridor murmurs"
+    },
+    {
+     "after_line_id": "71.0",
+     "emotion": "stillness",
+     "intensity": 0.3,
+     "delivery": "slow, soft, closing"
+    },
+    {
+     "after_line_id": "78.0",
+     "emotion": "wistful",
+     "intensity": 0.4,
+     "delivery": "slow, hushed, lingering"
+    }
+   ]
+  },
+  {
+   "scene_id": "ri_ch01_s3",
+   "utterances": [
+    {
+     "line_id": "80.0",
+     "scene_id": "ri_ch01_s3",
+     "speaker_ref": "fang_yuan",
+     "voice_class": "young_male_reborn",
+     "emotion": "astonishment",
+     "intensity": 0.75,
+     "delivery": "halting, rising pitch, breathy, hushed disbelief",
+     "nonverbals": [
+      "sharp inhale"
+     ],
+     "pause_before_ms": 800,
+     "text_hash_prefix": "Gu Yue Village, this is 500"
+    },
+    {
+     "line_id": "83.0",
+     "scene_id": "ri_ch01_s3",
+     "speaker_ref": "fang_yuan",
+     "voice_class": "young_male_reborn",
+     "emotion": "resolve",
+     "intensity": 0.7,
+     "delivery": "slower, low pitch, firm, controlled",
+     "nonverbals": [],
+     "pause_before_ms": 700,
+     "text_hash_prefix": "With the use of the Spring"
+    },
+    {
+     "line_id": "84.0",
+     "scene_id": "ri_ch01_s3",
+     "speaker_ref": "fang_yuan",
+     "voice_class": "young_male_reborn",
+     "emotion": "reflection",
+     "intensity": 0.4,
+     "delivery": "slow, soft, quiet, breath between phrases",
+     "nonverbals": [
+      "exhale"
+     ],
+     "pause_before_ms": 700,
+     "text_hash_prefix": "500 years of experience, it really"
+    }
+   ],
+   "narration": [
+    {
+     "after_line_id": "80.0",
+     "emotion": "wonder",
+     "intensity": 0.5,
+     "delivery": "slow, soft, quiet awe"
+    },
+    {
+     "after_line_id": "83.0",
+     "emotion": "resolve",
+     "intensity": 0.6,
+     "delivery": "measured, firm, gathering strength"
+    },
+    {
+     "after_line_id": "84.0",
+     "emotion": "calm",
+     "intensity": 0.4,
+     "delivery": "slow, soft, closing"
+    }
+   ]
+  }
+ ]
+}
