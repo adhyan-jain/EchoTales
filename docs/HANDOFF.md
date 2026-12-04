@@ -29,3 +29,16 @@
   - Root cause of the robes: the world bible LLM guessed "embroidered dragon robe", and block 72 is a narrator proverb about dragons. Fixes: `ground_phrase` (attire must appear in the text), `is_aside` (proverb/fable blocks are dropped from facts and the bible), planner rule to keep key objects in view and lock costume. Re-render m11/m12 pending review.
 - **Product surface:** plain-text ingest (`echotales ingest --text`, `.txt` upload), `/make` wizard, plain-language nav with an Advanced group, ZIP export (`GET /api/projects/<id>/export`), and opt-in S3-compatible sharing (`share.py`; off unless `ECHOTALES_SHARE_*` is set, rights tick-box required, mock-tested only, boto3 optional and never exercised against a real bucket).
 - **Not verified:** wizard steps 2-4 against a live backend; no real S3 upload; the m11/m12 outputs.
+
+## Whole-chapter autonomous run, LotM ch1 (2026-12-04)
+
+`lotm_ch01_full` (6 breakdown windows from `scripts/maintenance/chapter_breakdowns.py`, 5 panels each, 30 panels) in `scripts/ceiling/run_autonomous_suite.py`. Independent judge (Opus) scores: m12 4.5, m13 6.0; m14 and m15 judged by eye only (m15 best so far, not re-scored).
+
+Root causes found and fixed, each a generic bug, not a LotM rule:
+- `forbidden_tropes` ("modern medical tech, digital surveillance") was appended to every positive prompt: a CRT monitor in 22/30 panels (m12). Removed from prompts.
+- Whole-chapter prose went to every window's planner: each window replanned the opening. Now `_window_prose` + an "already drawn" caption list.
+- World bible read only the first 2400 characters; now samples start/middle/end.
+- `ground_phrase` matched colour words ("crimson velvet coat"); now head noun must be in the prose. Attire keeps garment items only (an "iron pot" was in 20 panels).
+- `world_prop_replacements` is grounded in the prose and loses words the style lead already says (an unmentioned "crimson veil" put red cloth on heads in m14).
+
+Open: QA does not gate (prop-check FAIL panels are kept, no redraw); red glowing eyes/red hair in a few close-ups; one shirtless panel; no chapter-level identity lock or shared room/moon-position list; ORV not re-run with these fixes. Outputs: `data/scratch/ceiling/auto_suite_m12..m15/`.
