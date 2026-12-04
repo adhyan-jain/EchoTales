@@ -1,0 +1,3590 @@
+{
+ "meta": {
+  "date": "2026-12-05",
+  "visual_categories": [
+   "identity",
+   "epoch_age",
+   "attire_leak",
+   "extra_person",
+   "missing_person",
+   "gender",
+   "expression",
+   "action_invented",
+   "prop_misuse",
+   "must_not_show",
+   "reveal_spoiled",
+   "setting_era",
+   "figurative_literal",
+   "composition_repetitive",
+   "lettering",
+   "caption_invented",
+   "style_drift",
+   "anatomy_artifact"
+  ],
+  "stages": [
+   "source",
+   "KB",
+   "breakdown",
+   "world",
+   "storyboard",
+   "prompt",
+   "render",
+   "audio-script",
+   "TTS",
+   "mix"
+  ],
+  "audio_status": {
+   "wrong_speaker_voice": {
+    "status": "MEASURED (vs reference Sonnet plan, not gold)",
+    "denominator_unit": "dialogue+inner lines"
+   },
+   "voice_inconsistent": {
+    "status": "MEASURED (same speaker, two voices)",
+    "denominator_unit": "voiced lines"
+   },
+   "emotion_flat": {
+    "status": "MEASURED proxy (label vs plan; missing field)",
+    "denominator_unit": "dialogue+inner lines"
+   },
+   "emotion_wrong": {
+    "status": "NOT MEASURED (needs human listening)",
+    "denominator_unit": "dialogue+inner lines"
+   },
+   "nonverbal_missing": {
+    "status": "MEASURED (planned or text-cued cue vs no field)",
+    "denominator_unit": "cue lines"
+   },
+   "pacing_timing": {
+    "status": "MEASURED proxy (words per second, >220 wpm)",
+    "denominator_unit": "lines >=4 words"
+   },
+   "pronunciation": {
+    "status": "NOT MEASURED (no local ASR installed; needs human listening)",
+    "denominator_unit": "voiced lines"
+   },
+   "audio_artifact": {
+    "status": "MEASURED proxy (sample peak > -1 dBFS); audible artifacts NOT MEASURED",
+    "denominator_unit": "voiced lines"
+   },
+   "mix_balance": {
+    "status": "MEASURED (chapter LUFS vs -16 target; per-line spread)",
+    "denominator_unit": "chapter mix"
+   }
+  },
+  "labeller": "single labeller (Claude), sheet-resolution viewing, no VLM, no independent judge (GPU not allowed)"
+ },
+ "audio_denominators": {
+  "RI ch1 audio showcase (chatterbox, 2026-11-22)": {
+   "wrong_speaker_voice": 29,
+   "voice_inconsistent": 29,
+   "emotion_flat": 29,
+   "nonverbal_missing": 6,
+   "pacing_timing": 95,
+   "audio_artifact": 95
+  },
+  "LotM ch1 audio (2026-09-01, p227 stack)": {
+   "emotion_flat": 30,
+   "nonverbal_missing": 2,
+   "pacing_timing": 75,
+   "audio_artifact": 88
+  },
+  "RI ch1 chapter mix (audio_showcase/ch1/chapter.wav)": {
+   "mix_balance": 1,
+   "audio_artifact": 1
+  }
+ },
+ "visual": [
+  {
+   "group": "RI ch1 opus (primary)",
+   "panel": "ri_ch01_s1_p1",
+   "image": "data/scratch/ceiling/exp_directors/frozen_opus/ri_ch01_full/ri_ch01_s1/detailed/ri_ch01_s1_p1.png",
+   "failures": []
+  },
+  {
+   "group": "RI ch1 opus (primary)",
+   "panel": "ri_ch01_s1_p2",
+   "image": "data/scratch/ceiling/exp_directors/frozen_opus/ri_ch01_full/ri_ch01_s1/detailed/ri_ch01_s1_p2.png",
+   "failures": [
+    {
+     "category": "identity",
+     "stage": "render",
+     "evidence": "image shows tan/brown skin; compiled prompt says 'weathered cool pale skin' (data/diagnostic/B_prompts_ri_opus.json)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 opus (primary)",
+   "panel": "ri_ch01_s1_p3",
+   "image": "data/scratch/ceiling/exp_directors/frozen_opus/ri_ch01_full/ri_ch01_s1/detailed/ri_ch01_s1_p3.png",
+   "failures": []
+  },
+  {
+   "group": "RI ch1 opus (primary)",
+   "panel": "ri_ch01_s2_p1",
+   "image": "data/scratch/ceiling/exp_directors/frozen_opus/ri_ch01_full/ri_ch01_s2/detailed/ri_ch01_s2_p1.png",
+   "failures": [
+    {
+     "category": "extra_person",
+     "stage": "render",
+     "evidence": "prompt: 'the clan head kneels alone at the front ... behind him over ten clan elders'; image draws a crowned seated head behind the shrine AND a second kowtowing man in front (clan head duplicated). data/diagnostic/B_prompts_ri_opus.json",
+     "severity": 2,
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 opus (primary)",
+   "panel": "ri_ch01_s2_p2",
+   "image": "data/scratch/ceiling/exp_directors/frozen_opus/ri_ch01_full/ri_ch01_s2/detailed/ri_ch01_s2_p2.png",
+   "failures": []
+  },
+  {
+   "group": "RI ch1 opus (primary)",
+   "panel": "ri_ch01_s2_p3",
+   "image": "data/scratch/ceiling/exp_directors/frozen_opus/ri_ch01_full/ri_ch01_s2/detailed/ri_ch01_s2_p3.png",
+   "failures": [
+    {
+     "category": "extra_person",
+     "stage": "render",
+     "evidence": "prompt/plan: 'stands alone at the open window'; report faces=2 (data/scratch/ceiling/exp_directors/frozen_opus/autonomous_suite_report.json extra_faces=True); a second man appears in the window",
+     "severity": 2,
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 opus (primary)",
+   "panel": "ri_ch01_s3_p1",
+   "image": "data/scratch/ceiling/exp_directors/frozen_opus/ri_ch01_full/ri_ch01_s3/detailed/ri_ch01_s3_p1.png",
+   "failures": [
+    {
+     "category": "attire_leak",
+     "stage": "prompt",
+     "evidence": "data/diagnostic/B_prompts_ri_opus.json: compiled prompt for ri_ch01_s3_p1 contains 'deep green robes torn to shreds; disheveled hair; body covered in blood' (adult death-scene cues from unscoped world facts via merge_fact_cues) while the plan choreography says 'plain intact robe'; correct plan text, wrong prompt text",
+     "severity": 3,
+     "confidence": "high"
+    },
+    {
+     "category": "must_not_show",
+     "stage": "prompt",
+     "evidence": "plan ri_ch01_s3_p1 forbidden_qa_props lists 'torn bloody deep-green adult robes' yet the same compiled prompt (data/diagnostic/B_prompts_ri_opus.json) contains that attire",
+     "severity": 3,
+     "confidence": "high"
+    },
+    {
+     "category": "epoch_age",
+     "stage": "render",
+     "evidence": "prompt says '15-year-old teenage ... boy'; image reads as a 20s adult with waist-length hair (visual judgement from sheet)",
+     "severity": 2,
+     "confidence": "low"
+    },
+    {
+     "category": "reveal_spoiled",
+     "stage": "render",
+     "evidence": "plan shot is an extreme close-up of eyes only ('identity stays withheld', is_extreme_closeup=true); image shows the full face and torn-robe shoulders",
+     "severity": 2,
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 opus (primary)",
+   "panel": "ri_ch01_s3_p2",
+   "image": "data/scratch/ceiling/exp_directors/frozen_opus/ri_ch01_full/ri_ch01_s3/detailed/ri_ch01_s3_p2.png",
+   "failures": [
+    {
+     "category": "attire_leak",
+     "stage": "prompt",
+     "evidence": "data/diagnostic/B_prompts_ri_opus.json: compiled prompt for ri_ch01_s3_p2 contains 'deep green robes torn to shreds; disheveled hair; body covered in blood' (adult death-scene cues from unscoped world facts via merge_fact_cues) while the plan choreography says 'plain intact robe'; correct plan text, wrong prompt text",
+     "severity": 3,
+     "confidence": "high"
+    },
+    {
+     "category": "must_not_show",
+     "stage": "prompt",
+     "evidence": "plan ri_ch01_s3_p2 forbidden_qa_props lists 'torn bloody deep-green adult robes' yet the same compiled prompt (data/diagnostic/B_prompts_ri_opus.json) contains that attire",
+     "severity": 3,
+     "confidence": "high"
+    },
+    {
+     "category": "epoch_age",
+     "stage": "render",
+     "evidence": "prompt says '15-year-old teenage ... boy'; image reads as a 20s adult with waist-length hair (visual judgement from sheet)",
+     "severity": 2,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 opus (primary)",
+   "panel": "ri_ch01_s3_p3",
+   "image": "data/scratch/ceiling/exp_directors/frozen_opus/ri_ch01_full/ri_ch01_s3/detailed/ri_ch01_s3_p3.png",
+   "failures": [
+    {
+     "category": "attire_leak",
+     "stage": "prompt",
+     "evidence": "data/diagnostic/B_prompts_ri_opus.json: compiled prompt for ri_ch01_s3_p3 contains 'deep green robes torn to shreds; disheveled hair; body covered in blood' (adult death-scene cues from unscoped world facts via merge_fact_cues) while the plan choreography says 'plain intact robe'; correct plan text, wrong prompt text",
+     "severity": 3,
+     "confidence": "high"
+    },
+    {
+     "category": "must_not_show",
+     "stage": "prompt",
+     "evidence": "plan ri_ch01_s3_p3 forbidden_qa_props lists 'torn bloody deep-green adult robes' yet the same compiled prompt (data/diagnostic/B_prompts_ri_opus.json) contains that attire",
+     "severity": 3,
+     "confidence": "high"
+    },
+    {
+     "category": "epoch_age",
+     "stage": "render",
+     "evidence": "prompt says '15-year-old teenage ... boy'; image reads as a 20s adult with waist-length hair (visual judgement from sheet)",
+     "severity": 2,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 sonnet (second arm)",
+   "panel": "ri_ch01_s1_p1",
+   "image": "data/scratch/ceiling/exp_directors/frozen_sonnet/ri_ch01_full/ri_ch01_s1/detailed/ri_ch01_s1_p1.png",
+   "failures": []
+  },
+  {
+   "group": "RI ch1 sonnet (second arm)",
+   "panel": "ri_ch01_s1_p2",
+   "image": "data/scratch/ceiling/exp_directors/frozen_sonnet/ri_ch01_full/ri_ch01_s1/detailed/ri_ch01_s1_p2.png",
+   "failures": []
+  },
+  {
+   "group": "RI ch1 sonnet (second arm)",
+   "panel": "ri_ch01_s1_p3",
+   "image": "data/scratch/ceiling/exp_directors/frozen_sonnet/ri_ch01_full/ri_ch01_s1/detailed/ri_ch01_s1_p3.png",
+   "failures": []
+  },
+  {
+   "group": "RI ch1 sonnet (second arm)",
+   "panel": "ri_ch01_s2_p1",
+   "image": "data/scratch/ceiling/exp_directors/frozen_sonnet/ri_ch01_full/ri_ch01_s2/detailed/ri_ch01_s2_p1.png",
+   "failures": [
+    {
+     "category": "extra_person",
+     "stage": "render",
+     "evidence": "clan head stands and a second unnamed man kowtows at the front; Sonnet plan staged the head kneeling (same duplication as the opus arm)",
+     "severity": 2,
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 sonnet (second arm)",
+   "panel": "ri_ch01_s2_p2",
+   "image": "data/scratch/ceiling/exp_directors/frozen_sonnet/ri_ch01_full/ri_ch01_s2/detailed/ri_ch01_s2_p2.png",
+   "failures": []
+  },
+  {
+   "group": "RI ch1 sonnet (second arm)",
+   "panel": "ri_ch01_s2_p3",
+   "image": "data/scratch/ceiling/exp_directors/frozen_sonnet/ri_ch01_full/ri_ch01_s2/detailed/ri_ch01_s2_p3.png",
+   "failures": []
+  },
+  {
+   "group": "RI ch1 sonnet (second arm)",
+   "panel": "ri_ch01_s3_p1",
+   "image": "data/scratch/ceiling/exp_directors/frozen_sonnet/ri_ch01_full/ri_ch01_s3/detailed/ri_ch01_s3_p1.png",
+   "failures": [
+    {
+     "category": "attire_leak",
+     "stage": "prompt",
+     "evidence": "data/diagnostic/ri_ch1/05_compiled_prompts.json: compiled prompt for ri_ch01_s3_p1 contains 'deep green robes torn to shreds; disheveled hair; body covered in blood' (adult death-scene cues from unscoped world facts via merge_fact_cues) while the plan choreography says 'plain intact robe'; correct plan text, wrong prompt text",
+     "severity": 3,
+     "confidence": "high"
+    },
+    {
+     "category": "must_not_show",
+     "stage": "prompt",
+     "evidence": "plan ri_ch01_s3_p1 forbidden_qa_props lists 'torn bloody deep-green adult robes' yet the same compiled prompt (data/diagnostic/ri_ch1/05_compiled_prompts.json) contains that attire",
+     "severity": 3,
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 sonnet (second arm)",
+   "panel": "ri_ch01_s3_p2",
+   "image": "data/scratch/ceiling/exp_directors/frozen_sonnet/ri_ch01_full/ri_ch01_s3/detailed/ri_ch01_s3_p2.png",
+   "failures": [
+    {
+     "category": "attire_leak",
+     "stage": "prompt",
+     "evidence": "data/diagnostic/ri_ch1/05_compiled_prompts.json: compiled prompt for ri_ch01_s3_p2 contains 'deep green robes torn to shreds; disheveled hair; body covered in blood' (adult death-scene cues from unscoped world facts via merge_fact_cues) while the plan choreography says 'plain intact robe'; correct plan text, wrong prompt text",
+     "severity": 3,
+     "confidence": "high"
+    },
+    {
+     "category": "must_not_show",
+     "stage": "prompt",
+     "evidence": "plan ri_ch01_s3_p2 forbidden_qa_props lists 'torn bloody deep-green adult robes' yet the same compiled prompt (data/diagnostic/ri_ch1/05_compiled_prompts.json) contains that attire",
+     "severity": 3,
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 sonnet (second arm)",
+   "panel": "ri_ch01_s3_p3",
+   "image": "data/scratch/ceiling/exp_directors/frozen_sonnet/ri_ch01_full/ri_ch01_s3/detailed/ri_ch01_s3_p3.png",
+   "failures": [
+    {
+     "category": "attire_leak",
+     "stage": "prompt",
+     "evidence": "data/diagnostic/ri_ch1/05_compiled_prompts.json: compiled prompt for ri_ch01_s3_p3 contains 'deep green robes torn to shreds; disheveled hair; body covered in blood' (adult death-scene cues from unscoped world facts via merge_fact_cues) while the plan choreography says 'plain intact robe'; correct plan text, wrong prompt text",
+     "severity": 3,
+     "confidence": "high"
+    },
+    {
+     "category": "must_not_show",
+     "stage": "prompt",
+     "evidence": "plan ri_ch01_s3_p3 forbidden_qa_props lists 'torn bloody deep-green adult robes' yet the same compiled prompt (data/diagnostic/ri_ch1/05_compiled_prompts.json) contains that attire",
+     "severity": 3,
+     "confidence": "high"
+    },
+    {
+     "category": "extra_person",
+     "stage": "render",
+     "evidence": "a ghosted second face/reflection at left of the frame; report faces=2; plan has one person",
+     "severity": 1,
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w01/panel_001",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w01/detailed/panel_001.png",
+   "failures": []
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w01/panel_003",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w01/detailed/panel_003.png",
+   "failures": [
+    {
+     "category": "expression",
+     "stage": "render",
+     "evidence": "caption: 'clutches his temple, convinced he is dying'; image: dark face, eyes closed, no hand at temple",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "composition_repetitive",
+     "stage": "storyboard",
+     "evidence": "10/23 captions in data/scratch/ceiling/auto_suite_m16b/autonomous_suite_report.json build the panel around the same cracked-mirror reflection",
+     "severity": 1,
+     "confidence": "medium"
+    }
+   ],
+   "mirror_caption": true
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w02/002",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w02/detailed/002.png",
+   "failures": []
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w03/panel_001",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w03/detailed/panel_001.png",
+   "failures": [
+    {
+     "category": "identity",
+     "stage": "storyboard",
+     "evidence": "caption (report) says 'the crimson veil of the desk and window shatters ...'; breakdown cue is 'black hair' (data/diagnostic/ri_ch1/02_scene_breakdowns.md line 57) but the image draws a red hood/red hair; compiled prompt NOT PRODUCED (data/diagnostic/lotm_ch1/05_compiled_prompts.md) so stage is bounded to storyboard-or-later",
+     "severity": 3,
+     "confidence": "medium"
+    },
+    {
+     "category": "figurative_literal",
+     "stage": "storyboard",
+     "evidence": "source says the objects are covered by a crimson 'veil' of light (quoted figure); caption keeps 'veil' as a thing, image renders red cloth",
+     "severity": 2,
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w03/panel_002",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w03/detailed/panel_002.png",
+   "failures": [
+    {
+     "category": "anatomy_artifact",
+     "stage": "render",
+     "evidence": "caption: 'knees buckle ... collapsing into the heavy wooden chair'; image: man sprawled with legs in the air, tangled limbs; data/scratch/ceiling/auto_suite_m16b/autonomous_suite_report.json qa.prop_error=FAIL",
+     "severity": 2,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w03/panel_003",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w03/detailed/panel_003.png",
+   "failures": [
+    {
+     "category": "composition_repetitive",
+     "stage": "storyboard",
+     "evidence": "10/23 captions in data/scratch/ceiling/auto_suite_m16b/autonomous_suite_report.json build the panel around the same cracked-mirror reflection",
+     "severity": 1,
+     "confidence": "medium"
+    }
+   ],
+   "mirror_caption": true
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w03/panel_004",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w03/detailed/panel_004.png",
+   "failures": [
+    {
+     "category": "composition_repetitive",
+     "stage": "storyboard",
+     "evidence": "10/23 captions in data/scratch/ceiling/auto_suite_m16b/autonomous_suite_report.json build the panel around the same cracked-mirror reflection",
+     "severity": 1,
+     "confidence": "medium"
+    }
+   ],
+   "mirror_caption": true
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w03/panel_005",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w03/detailed/panel_005.png",
+   "failures": [
+    {
+     "category": "action_invented",
+     "stage": "render",
+     "evidence": "caption: 'fingers trace the cold brass of the revolver'; image: he aims/holds the revolver outward",
+     "severity": 2,
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w04/panel_001",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w04/detailed/panel_001.png",
+   "failures": []
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w04/panel_002",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w04/detailed/panel_002.png",
+   "failures": [
+    {
+     "category": "composition_repetitive",
+     "stage": "storyboard",
+     "evidence": "10/23 captions in data/scratch/ceiling/auto_suite_m16b/autonomous_suite_report.json build the panel around the same cracked-mirror reflection",
+     "severity": 1,
+     "confidence": "medium"
+    }
+   ],
+   "mirror_caption": true
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w04/panel_003",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w04/detailed/panel_003.png",
+   "failures": []
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w04/panel_004",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w04/detailed/panel_004.png",
+   "failures": []
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w04/panel_005",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w04/detailed/panel_005.png",
+   "failures": []
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w05/panel_001",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w05/detailed/panel_001.png",
+   "failures": [
+    {
+     "category": "action_invented",
+     "stage": "render",
+     "evidence": "caption: 'fingers tremble as he reaches for the yellowed notebook'; image: a hand writing with a pen, no face (faces=0)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "composition_repetitive",
+     "stage": "storyboard",
+     "evidence": "10/23 captions in data/scratch/ceiling/auto_suite_m16b/autonomous_suite_report.json build the panel around the same cracked-mirror reflection",
+     "severity": 1,
+     "confidence": "medium"
+    }
+   ],
+   "mirror_caption": true
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w05/panel_002",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w05/detailed/panel_002.png",
+   "failures": []
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w05/panel_003",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w05/detailed/panel_003.png",
+   "failures": [
+    {
+     "category": "composition_repetitive",
+     "stage": "storyboard",
+     "evidence": "10/23 captions in data/scratch/ceiling/auto_suite_m16b/autonomous_suite_report.json build the panel around the same cracked-mirror reflection",
+     "severity": 1,
+     "confidence": "medium"
+    }
+   ],
+   "mirror_caption": true
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w05/panel_004",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w05/detailed/panel_004.png",
+   "failures": [
+    {
+     "category": "anatomy_artifact",
+     "stage": "render",
+     "evidence": "oversized red hand in the foreground, merged with the revolver",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w05/panel_005",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w05/detailed/panel_005.png",
+   "failures": [
+    {
+     "category": "composition_repetitive",
+     "stage": "storyboard",
+     "evidence": "10/23 captions in data/scratch/ceiling/auto_suite_m16b/autonomous_suite_report.json build the panel around the same cracked-mirror reflection",
+     "severity": 1,
+     "confidence": "medium"
+    }
+   ],
+   "mirror_caption": true
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w06/panel_001",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w06/detailed/panel_001.png",
+   "failures": []
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w06/panel_002",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w06/detailed/panel_002.png",
+   "failures": []
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w06/panel_003",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w06/detailed/panel_003.png",
+   "failures": [
+    {
+     "category": "composition_repetitive",
+     "stage": "storyboard",
+     "evidence": "10/23 captions in data/scratch/ceiling/auto_suite_m16b/autonomous_suite_report.json build the panel around the same cracked-mirror reflection",
+     "severity": 1,
+     "confidence": "medium"
+    }
+   ],
+   "mirror_caption": true
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w06/panel_004",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w06/detailed/panel_004.png",
+   "failures": [
+    {
+     "category": "composition_repetitive",
+     "stage": "storyboard",
+     "evidence": "10/23 captions in data/scratch/ceiling/auto_suite_m16b/autonomous_suite_report.json build the panel around the same cracked-mirror reflection",
+     "severity": 1,
+     "confidence": "medium"
+    }
+   ],
+   "mirror_caption": true
+  },
+  {
+   "group": "LotM ch1 m16b",
+   "panel": "w06/panel_005",
+   "image": "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/w06/detailed/panel_005.png",
+   "failures": [
+    {
+     "category": "composition_repetitive",
+     "stage": "storyboard",
+     "evidence": "10/23 captions in data/scratch/ceiling/auto_suite_m16b/autonomous_suite_report.json build the panel around the same cracked-mirror reflection",
+     "severity": 1,
+     "confidence": "medium"
+    }
+   ],
+   "mirror_caption": true
+  }
+ ],
+ "audio": [
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:0:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_0_0.wav",
+   "failures": [
+    {
+     "category": "wrong_speaker_voice",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:0:0 voice hifitts8051 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_0_0.wav: unnamed speaker cast to the shared fallback voice hifitts8051 while the plan has distinct ref 'accuser_1'",
+     "severity": 1,
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:1:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_1_0.wav",
+   "failures": [
+    {
+     "category": "wrong_speaker_voice",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:1:0 voice hifitts8051 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_1_0.wav: unnamed speaker cast to the shared fallback voice hifitts8051 while the plan has distinct ref 'accuser_2'",
+     "severity": 1,
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:2:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_2_0.wav",
+   "failures": [
+    {
+     "category": "wrong_speaker_voice",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:2:0 voice hifitts8051 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_2_0.wav: unnamed speaker cast to the shared fallback voice hifitts8051 while the plan has distinct ref 'accuser_3'",
+     "severity": 1,
+     "confidence": "medium"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:2:0 voice hifitts8051 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_2_0.wav: sample peak -0.9 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:3:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_3_0.wav",
+   "failures": [
+    {
+     "category": "wrong_speaker_voice",
+     "stage": "KB",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:3:0 voice libritts_r174 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_3_0.wav: manifest speaker 'Fang Yuan' but the reference plan (data/diagnostic/C_plans/ri/sonnet_audio.json) line 3.0 speaker_ref is 'accuser_female_4'; speaker_id from KB attribution",
+     "severity": 3,
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:5:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_5_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:5:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_5_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:6:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_6_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:6:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_6_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:7:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_7_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:7:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_7_0.wav: sample peak -0.2 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:8:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_8_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:8:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_8_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:9:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_9_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:9:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_9_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:10:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_10_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:10:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_10_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:11:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_11_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:11:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_11_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:12:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_12_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:12:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_12_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:13:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_13_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:13:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_13_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:14:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_14_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:14:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_14_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:15:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_15_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:15:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_15_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:16:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_16_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:16:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_16_0.wav: sample peak -0.0 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:17:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_17_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:17:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_17_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:18:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_18_0.wav",
+   "failures": [
+    {
+     "category": "nonverbal_missing",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/C_plans/ri/sonnet_audio.json line 18.0 plans nonverbal 'light laugh'; data/diagnostic/B_audio_ri_showcase.json has no nonverbal field, span reverend-insanity:1:18:0 text carries none",
+     "severity": 1,
+     "confidence": "high"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:18:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_18_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:18:1",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_18_1.wav",
+   "failures": []
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:19:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_19_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:19:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_19_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:20:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_20_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:20:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_20_0.wav: sample peak 0.0 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:21:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_21_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:21:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_21_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:22:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_22_0.wav",
+   "failures": [
+    {
+     "category": "nonverbal_missing",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/C_plans/ri/sonnet_audio.json line 22.0 plans nonverbal 'sigh'; data/diagnostic/B_audio_ri_showcase.json has no nonverbal field, span reverend-insanity:1:22:0 text carries none",
+     "severity": 1,
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:22:1",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_22_1.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:22:1 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_22_1.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:23:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_23_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:23:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_23_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:24:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_24_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:24:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_24_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:25:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_25_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:25:0 voice libritts_r174 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_25_0.wav: manifest emotion 'neutral' vs reference plan 'defiance' (data/diagnostic/C_plans/ri/sonnet_audio.json line 25.0)",
+     "severity": 2,
+     "confidence": "medium"
+    },
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:25:0 voice libritts_r174 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_25_0.wav: 22 words in 5.25s = 251.4 wpm (>220 wpm; narration median 167)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:25:0 voice libritts_r174 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_25_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:25:1",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_25_1.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:25:1 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_25_1.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:26:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_26_0.wav",
+   "failures": [
+    {
+     "category": "wrong_speaker_voice",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:26:0 voice hifitts8051 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_26_0.wav: unnamed speaker cast to the shared fallback voice hifitts8051 while the plan has distinct ref 'crowd_speaker_5'",
+     "severity": 1,
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:27:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_27_0.wav",
+   "failures": [
+    {
+     "category": "wrong_speaker_voice",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:27:0 voice hifitts8051 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_27_0.wav: unnamed speaker cast to the shared fallback voice hifitts8051 while the plan has distinct ref 'crowd_speaker_6'",
+     "severity": 1,
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:28:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_28_0.wav",
+   "failures": [
+    {
+     "category": "wrong_speaker_voice",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:28:0 voice hifitts8051 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_28_0.wav: unnamed speaker cast to the shared fallback voice hifitts8051 while the plan has distinct ref 'crowd_speaker_7'",
+     "severity": 1,
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:29:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_29_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:29:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_29_0.wav: sample peak -0.2 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:31:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_31_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:31:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_31_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:32:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_32_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:32:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_32_0.wav: sample peak -0.3 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:33:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_33_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:33:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_33_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:34:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_34_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:34:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_34_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:35:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_35_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:35:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_35_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:36:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_36_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:36:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_36_0.wav: sample peak -0.3 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:37:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_37_0.wav",
+   "failures": [
+    {
+     "category": "voice_inconsistent",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json: Clan Head lines 37 voice hifitts11697 vs lines 68/78 voice hifitts6670 (same plan speaker gu_yue_bo)",
+     "severity": 2,
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:37:1",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_37_1.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:37:1 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_37_1.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:38:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_38_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:38:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_38_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:39:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_39_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:39:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_39_0.wav: sample peak 0.2 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:40:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_40_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:40:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_40_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:41:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_41_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:41:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_41_0.wav: sample peak 0.0 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:42:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_42_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:42:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_42_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:43:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_43_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:43:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_43_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:44:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_44_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:44:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_44_0.wav: sample peak -0.3 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:45:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_45_0.wav",
+   "failures": [
+    {
+     "category": "wrong_speaker_voice",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:45:0 voice hifitts8051 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_45_0.wav: unnamed speaker cast to the shared fallback voice hifitts8051 while the plan has distinct ref 'slot_45_elder'",
+     "severity": 1,
+     "confidence": "medium"
+    },
+    {
+     "category": "nonverbal_missing",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/C_plans/ri/sonnet_audio.json line 45.0 plans nonverbal 'sigh'; data/diagnostic/B_audio_ri_showcase.json has no nonverbal field, span reverend-insanity:1:45:0 text carries none",
+     "severity": 1,
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:46:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_46_0.wav",
+   "failures": [
+    {
+     "category": "wrong_speaker_voice",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:46:0 voice hifitts8051 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_46_0.wav: unnamed speaker cast to the shared fallback voice hifitts8051 while the plan has distinct ref 'slot_46_elder'",
+     "severity": 1,
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:47:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_47_0.wav",
+   "failures": [
+    {
+     "category": "wrong_speaker_voice",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:47:0 voice hifitts8051 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_47_0.wav: unnamed speaker cast to the shared fallback voice hifitts8051 while the plan has distinct ref 'slot_47_elder'",
+     "severity": 1,
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:48:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_48_0.wav",
+   "failures": [
+    {
+     "category": "wrong_speaker_voice",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:48:0 voice hifitts8051 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_48_0.wav: unnamed speaker cast to the shared fallback voice hifitts8051 while the plan has distinct ref 'slot_48_elder'",
+     "severity": 1,
+     "confidence": "medium"
+    },
+    {
+     "category": "nonverbal_missing",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/C_plans/ri/sonnet_audio.json line 48.0 plans nonverbal 'sigh'; data/diagnostic/B_audio_ri_showcase.json has no nonverbal field, span reverend-insanity:1:48:0 text carries none",
+     "severity": 1,
+     "confidence": "high"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:48:0 voice hifitts8051 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_48_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:49:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_49_0.wav",
+   "failures": [
+    {
+     "category": "wrong_speaker_voice",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:49:0 voice hifitts8051 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_49_0.wav: unnamed speaker cast to the shared fallback voice hifitts8051 while the plan has distinct ref 'slot_49_elder'",
+     "severity": 1,
+     "confidence": "medium"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:49:0 voice hifitts8051 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_49_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:50:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_50_0.wav",
+   "failures": [
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:50:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_50_0.wav: 22 words in 5.90s = 223.7 wpm (>220 wpm; narration median 167)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:50:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_50_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:51:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_51_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:51:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_51_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:52:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_52_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:52:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_52_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:53:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_53_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:53:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_53_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:54:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_54_0.wav",
+   "failures": []
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:55:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_55_0.wav",
+   "failures": []
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:56:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_56_0.wav",
+   "failures": []
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:57:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_57_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:57:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_57_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:58:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_58_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:58:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_58_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:59:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_59_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:59:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_59_0.wav: sample peak -0.2 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:60:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_60_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:60:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_60_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:61:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_61_0.wav",
+   "failures": [
+    {
+     "category": "wrong_speaker_voice",
+     "stage": "KB",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:61:0 voice libritts_r174 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_61_0.wav: manifest speaker 'Fang Yuan' but the reference plan (data/diagnostic/C_plans/ri/sonnet_audio.json) line 61.0 speaker_ref is 'gu_yue_bo'; speaker_id from KB attribution",
+     "severity": 3,
+     "confidence": "medium"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:61:0 voice libritts_r174 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_61_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:61:1",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_61_1.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:61:1 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_61_1.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:62:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_62_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:62:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_62_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:62:1",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_62_1.wav",
+   "failures": []
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:63:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_63_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:63:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_63_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:64:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_64_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:64:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_64_0.wav: sample peak -0.2 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:65:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_65_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:65:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_65_0.wav: sample peak -0.3 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:66:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_66_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:66:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_66_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:67:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_67_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:67:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_67_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:68:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_68_0.wav",
+   "failures": []
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:68:1",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_68_1.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:68:1 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_68_1.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:69:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_69_0.wav",
+   "failures": [
+    {
+     "category": "wrong_speaker_voice",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:69:0 voice hifitts8051 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_69_0.wav: unnamed speaker cast to the shared fallback voice hifitts8051 while the plan has distinct ref 'GROUP:clan_elders'",
+     "severity": 1,
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:70:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_70_0.wav",
+   "failures": [
+    {
+     "category": "wrong_speaker_voice",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:70:0 voice hifitts8051 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_70_0.wav: unnamed speaker cast to the shared fallback voice hifitts8051 while the plan has distinct ref 'GROUP:clan_elders'",
+     "severity": 1,
+     "confidence": "medium"
+    },
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:70:0 voice hifitts8051 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_70_0.wav: 5 words in 1.22s = 245.9 wpm (>220 wpm; narration median 167)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:71:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_71_0.wav",
+   "failures": [
+    {
+     "category": "wrong_speaker_voice",
+     "stage": "KB",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:71:0 voice libritts_r251 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_71_0.wav: manifest speaker 'Fang Yuan (unconfirmed)' but the reference plan (data/diagnostic/C_plans/ri/sonnet_audio.json) line 71.0 speaker_ref is 'slot_71_elder'; speaker_id from KB attribution",
+     "severity": 3,
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:72:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_72_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:72:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_72_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:73:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_73_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:73:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_73_0.wav: sample peak 0.2 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:74:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_74_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:74:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_74_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:75:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_75_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:75:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_75_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:76:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_76_0.wav",
+   "failures": [
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:76:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_76_0.wav: 22 words in 5.88s = 224.5 wpm (>220 wpm; narration median 167)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:76:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_76_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:77:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_77_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:77:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_77_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:78:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_78_0.wav",
+   "failures": []
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:78:1",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_78_1.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:78:1 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_78_1.wav: sample peak -0.3 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:79:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_79_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:79:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_79_0.wav: sample peak -0.2 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:80:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_80_0.wav",
+   "failures": [
+    {
+     "category": "nonverbal_missing",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/C_plans/ri/sonnet_audio.json line 80.0 plans nonverbal 'sharp inhale'; data/diagnostic/B_audio_ri_showcase.json has no nonverbal field, span reverend-insanity:1:80:0 text carries none",
+     "severity": 1,
+     "confidence": "high"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:80:0 voice libritts_r174 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_80_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:80:1",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_80_1.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:80:1 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_80_1.wav: sample peak 0.2 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:81:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_81_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:81:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_81_0.wav: sample peak 0.3 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:82:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_82_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:82:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_82_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:83:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_83_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:83:0 voice libritts_r174 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_83_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:83:1",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_83_1.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:83:1 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_83_1.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:84:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_84_0.wav",
+   "failures": [
+    {
+     "category": "nonverbal_missing",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/C_plans/ri/sonnet_audio.json line 84.0 plans nonverbal 'exhale'; data/diagnostic/B_audio_ri_showcase.json has no nonverbal field, span reverend-insanity:1:84:0 text carries none",
+     "severity": 1,
+     "confidence": "high"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:84:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_84_0.wav: sample peak -0.2 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:84:1",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_84_1.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:84:1 voice libritts_r174 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_84_1.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 audio showcase (chatterbox, 2026-11-22)",
+   "unit": "reverend-insanity:1:85:0",
+   "audio": "data/novels/RI/audio_showcase/ch1/reverend-insanity_1_85_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_ri_showcase.json span reverend-insanity:1:85:0 voice hifitts9136 wav data/novels/RI/audio_showcase/ch1/reverend-insanity_1_85_0.wav: sample peak -0.4 dBFS (clip risk, per-line file normalised to full scale)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:0:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_0_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:0:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_0_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower; exclamation')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:0:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_0_0.wav: sample peak -0.1 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:1:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_1_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:1:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_1_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower; exclamation')",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:2:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_2_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:2:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_2_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower; exclamation')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:2:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_2_0.wav: sample peak -0.6 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:3:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_3_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:3:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_3_0.wav: sample peak -0.2 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:4:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_4_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:4:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_4_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:4:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_4_0.wav: sample peak 0.0 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:4:1",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_4_1.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:4:1 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_4_1.wav: sample peak -0.9 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:5:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_5_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:5:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_5_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:5:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_5_0.wav: 245.9 wpm for 35 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:5:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_5_0.wav: sample peak 0.1 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:6:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_6_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:6:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_6_0.wav: sample peak -0.4 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:7:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_7_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:7:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_7_0.wav: sample peak 0.3 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:8:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_8_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:8:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_8_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower; question')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:8:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_8_0.wav: 286.6 wpm for 15 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:9:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_9_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:9:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_9_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower; exclamation')",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:10:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_10_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:10:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_10_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower; question')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:10:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_10_0.wav: 237.6 wpm for 8 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:10:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_10_0.wav: sample peak -0.8 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:11:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_11_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:11:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_11_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower; question')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:11:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_11_0.wav: 230.8 wpm for 9 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:11:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_11_0.wav: sample peak -0.2 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:12:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_12_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:12:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_12_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower; exclamation')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:12:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_12_0.wav: 240.0 wpm for 6 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:12:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_12_0.wav: sample peak 0.2 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:13:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_13_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:13:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_13_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:13:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_13_0.wav: 224.8 wpm for 26 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:13:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_13_0.wav: sample peak -0.1 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:14:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_14_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:14:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_14_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower; question')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:14:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_14_0.wav: 283.3 wpm for 22 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:15:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_15_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:15:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_15_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower; exclamation')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:15:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_15_0.wav: 227.2 wpm for 29 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:15:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_15_0.wav: sample peak 0.0 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:16:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_16_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:16:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_16_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower; exclamation')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "nonverbal_missing",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:16:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_16_0.wav: text contains a laugh/gasp/sigh cue, manifest has no nonverbal field",
+     "severity": 1,
+     "confidence": "medium"
+    },
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:16:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_16_0.wav: 253.0 wpm for 21 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:16:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_16_0.wav: sample peak 0.4 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:17:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_17_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:17:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_17_0.wav: sample peak 0.2 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:18:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_18_0.wav",
+   "failures": [
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:18:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_18_0.wav: 230.1 wpm for 51 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:18:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_18_0.wav: sample peak 0.2 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:19:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_19_0.wav",
+   "failures": [
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:19:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_19_0.wav: 239.4 wpm for 32 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:19:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_19_0.wav: sample peak -0.3 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:20:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_20_0.wav",
+   "failures": [
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:20:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_20_0.wav: 229.7 wpm for 33 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:20:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_20_0.wav: sample peak 0.2 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:21:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_21_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:21:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_21_0.wav: sample peak 0.1 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:22:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_22_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:22:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_22_0.wav: sample peak 0.2 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:23:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_23_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:23:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_23_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower; question')",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:23:1",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_23_1.wav",
+   "failures": [
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:23:1 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_23_1.wav: 222.6 wpm for 21 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:23:1 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_23_1.wav: sample peak 0.2 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:24:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_24_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:24:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_24_0.wav: sample peak -0.2 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:24:1",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_24_1.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:24:1 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_24_1.wav: manifest has no emotion field (rationale only: 'neutral')",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:24:2",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_24_2.wav",
+   "failures": [
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:24:2 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_24_2.wav: 278.4 wpm for 9 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:24:2 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_24_2.wav: sample peak -0.6 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:25:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_25_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:25:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_25_0.wav: sample peak 0.2 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:26:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_26_0.wav",
+   "failures": [
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:26:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_26_0.wav: 226.4 wpm for 12 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:26:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_26_0.wav: sample peak -0.3 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:26:1",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_26_1.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:26:1 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_26_1.wav: manifest has no emotion field (rationale only: 'neutral')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:26:1 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_26_1.wav: sample peak -0.9 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:26:2",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_26_2.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:26:2 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_26_2.wav: sample peak -0.7 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:27:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_27_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:27:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_27_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower')",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:27:1",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_27_1.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:27:1 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_27_1.wav: sample peak 0.2 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:28:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_28_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:28:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_28_0.wav: sample peak -0.2 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:29:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_29_0.wav",
+   "failures": [
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:29:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_29_0.wav: 243.9 wpm for 30 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:29:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_29_0.wav: sample peak -0.4 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:30:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_30_0.wav",
+   "failures": [
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:30:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_30_0.wav: 313.3 wpm for 26 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:30:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_30_0.wav: sample peak 0.1 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:31:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_31_0.wav",
+   "failures": [
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:31:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_31_0.wav: 267.2 wpm for 22 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:31:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_31_0.wav: sample peak -0.5 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:32:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_32_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:32:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_32_0.wav: sample peak 0.2 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:33:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_33_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:33:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_33_0.wav: sample peak -0.0 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:34:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_34_0.wav",
+   "failures": [
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:34:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_34_0.wav: 252.6 wpm for 24 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:34:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_34_0.wav: sample peak -0.0 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:35:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_35_0.wav",
+   "failures": [
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:35:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_35_0.wav: 226.7 wpm for 17 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:36:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_36_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:36:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_36_0.wav: sample peak -0.1 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:37:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_37_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:37:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_37_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower')",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:37:1",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_37_1.wav",
+   "failures": [
+    {
+     "category": "nonverbal_missing",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:37:1 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_37_1.wav: text contains a laugh/gasp/sigh cue, manifest has no nonverbal field",
+     "severity": 1,
+     "confidence": "medium"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:37:1 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_37_1.wav: sample peak -0.8 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:38:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_38_0.wav",
+   "failures": []
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:39:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_39_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:39:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_39_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower; question')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:39:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_39_0.wav: sample peak -0.1 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:39:1",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_39_1.wav",
+   "failures": []
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:40:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_40_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:40:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_40_0.wav: sample peak 0.1 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:41:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_41_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:41:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_41_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:41:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_41_0.wav: 291.3 wpm for 10 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:41:1",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_41_1.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:41:1 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_41_1.wav: sample peak -0.3 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:42:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_42_0.wav",
+   "failures": [
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:42:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_42_0.wav: 234.5 wpm for 24 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:42:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_42_0.wav: sample peak -0.1 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:43:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_43_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:43:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_43_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:43:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_43_0.wav: sample peak -0.7 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:43:1",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_43_1.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:43:1 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_43_1.wav: sample peak -0.0 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:44:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_44_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:44:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_44_0.wav: sample peak -0.6 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:45:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_45_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:45:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_45_0.wav: sample peak 0.1 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:46:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_46_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:46:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_46_0.wav: sample peak 0.2 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:47:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_47_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:47:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_47_0.wav: sample peak 0.0 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:48:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_48_0.wav",
+   "failures": [
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:48:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_48_0.wav: 246.6 wpm for 18 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:48:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_48_0.wav: sample peak -0.3 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:49:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_49_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:49:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_49_0.wav: sample peak -0.1 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:50:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_50_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:50:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_50_0.wav: sample peak 0.0 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:51:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_51_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:51:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_51_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower; question')",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:51:1",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_51_1.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:51:1 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_51_1.wav: sample peak -0.0 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:52:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_52_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:52:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_52_0.wav: sample peak 0.0 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:53:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_53_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:53:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_53_0.wav: sample peak 0.1 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:54:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_54_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:54:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_54_0.wav: manifest has no emotion field (rationale only: 'neutral')",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:55:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_55_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:55:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_55_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower; exclamation')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:55:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_55_0.wav: sample peak 0.1 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:55:1",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_55_1.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:55:1 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_55_1.wav: sample peak -0.4 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:56:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_56_0.wav",
+   "failures": [
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:56:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_56_0.wav: 247.5 wpm for 57 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:56:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_56_0.wav: sample peak 0.0 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:57:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_57_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:57:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_57_0.wav: sample peak 0.2 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:58:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_58_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:58:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_58_0.wav: sample peak 0.0 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:59:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_59_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:59:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_59_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower; question')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:59:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_59_0.wav: 231.9 wpm for 16 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:59:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_59_0.wav: sample peak -0.0 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:60:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_60_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:60:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_60_0.wav: sample peak 0.2 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:61:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_61_0.wav",
+   "failures": [
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:61:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_61_0.wav: 230.1 wpm for 28 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:61:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_61_0.wav: sample peak 0.1 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:61:1",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_61_1.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:61:1 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_61_1.wav: manifest has no emotion field (rationale only: 'neutral')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:61:1 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_61_1.wav: sample peak 0.1 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:62:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_62_0.wav",
+   "failures": []
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:63:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_63_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:63:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_63_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower; question')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:63:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_63_0.wav: sample peak -0.3 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:63:1",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_63_1.wav",
+   "failures": [
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:63:1 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_63_1.wav: 232.0 wpm for 29 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:63:1 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_63_1.wav: sample peak 0.3 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:64:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_64_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:64:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_64_0.wav: sample peak -0.1 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:65:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_65_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:65:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_65_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower; question')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:65:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_65_0.wav: 222.2 wpm for 6 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:65:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_65_0.wav: sample peak -0.2 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:66:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_66_0.wav",
+   "failures": [
+    {
+     "category": "pacing_timing",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:66:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_66_0.wav: 232.0 wpm for 14 words (>220)",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:67:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_67_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:67:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_67_0.wav: sample peak -0.1 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:68:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_68_0.wav",
+   "failures": [
+    {
+     "category": "emotion_flat",
+     "stage": "audio-script",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:68:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_68_0.wav: manifest has no emotion field (rationale only: 'inner monologue: closer, slower; question')",
+     "severity": 1,
+     "confidence": "low"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:68:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_68_0.wav: sample peak -0.6 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:69:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_69_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:69:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_69_0.wav: sample peak 0.2 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:70:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_70_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:70:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_70_0.wav: sample peak -0.3 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:71:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_71_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:71:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_71_0.wav: sample peak -0.4 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 audio (2026-09-01, p227 stack)",
+   "unit": "lord-of-the-mysteries:1:72:0",
+   "audio": "data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_72_0.wav",
+   "failures": [
+    {
+     "category": "audio_artifact",
+     "stage": "TTS",
+     "evidence": "data/diagnostic/B_audio_lotm.json span lord-of-the-mysteries:1:72:0 wav data/novels/LOTM/audio/ch1/lord-of-the-mysteries_1_72_0.wav: sample peak 0.1 dBFS",
+     "severity": 1,
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "group": "RI ch1 chapter mix (audio_showcase/ch1/chapter.wav)",
+   "unit": "chapter.wav",
+   "audio": "data/novels/RI/audio_showcase/ch1/chapter.wav",
+   "failures": [
+    {
+     "category": "mix_balance",
+     "stage": "mix",
+     "evidence": "ffmpeg ebur128: integrated -21.5 LUFS vs the plan's -16 LUFS target (docs/design/diagnostic_plan.md G5); per-line spread 5.8 LU",
+     "severity": 2,
+     "confidence": "high"
+    },
+    {
+     "category": "audio_artifact",
+     "stage": "mix",
+     "evidence": "ffmpeg ebur128: true peak +0.3 dBFS on chapter.wav (inter-sample clipping)",
+     "severity": 2,
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "group": "LotM ch1 chapter mix",
+   "unit": "chapter mix",
+   "audio": null,
+   "not_measured": "no chapter.wav exists for LotM ch1 (only 88 per-line files); per-line spread -28.0..-16.7 LUFS = 11.3 LU measured",
+   "failures": []
+  }
+ ]
+}
