@@ -174,6 +174,8 @@ def extract_world_bible_from_data(
         "- elder_build_default: authentic senior leader physique (8-14 words)\n"
         "- forbidden_tropes: short positive material anchor for this era's clothes and materials (6-12 words)\n"
         "- forbidden_props: JSON list of 3 to 8 single objects that do not exist in this excerpt's era and place; for any pre-modern era also list monitor, computer screen, smartphone, hologram\n"
+        "- interiors: building style, materials and furniture of the rooms in this excerpt (8-14 words)\n"
+        "- light_sources: the light sources the excerpt names, such as lamps, moon, fire, window (6-12 words)\n"
         "- positive_replacements: what this world shows instead of the forbidden props (8-14 words, plain positive phrasing)\n\n"
         f"Excerpt:\n{_spread_sample(sample_prose)}"
     )
@@ -195,6 +197,8 @@ def extract_world_bible_from_data(
         # Grounded like attire: m14 kept an LLM-guessed "crimson veil" that the text never mentions, and every panel got red cloth on heads.
         world_prop_replacements=ground_phrase(sanitize_cfg_free_prompt(_clean(res.get("positive_replacements"), "")), sample_prose, "") if world_props else "",
         world_id=novel_id,
+        interiors=ground_phrase(_clean(res.get("interiors"), ""), sample_prose, ""),
+        light_sources=ground_phrase(_clean(res.get("light_sources"), ""), sample_prose, ""),
         genre_label=_clean(res.get("genre_label"), "dark fantasy webtoon world"),
         combat_aesthetic=_clean(res.get("combat_aesthetic"), "authentic world combat energy and stances"),
         attire_aesthetic=ground_phrase(
@@ -383,7 +387,8 @@ def plan_autonomous_panels(
     prompt = (
         f"You are an expert webtoon director adapting `{sc_id}` ({world_bible.genre_label}).\n"
         f"Time: {_g(t_spec, 'story_time', '')} ({_g(t_spec, 'time_of_day', '')}) | Primary Setting: {loc_name} ({loc_details}; {_g(l_spec, 'lighting_weather', '')})\n"
-        f"World Attire: {world_bible.attire_aesthetic} | {' | Combat: ' + world_bible.combat_aesthetic if re.search(r'fight|strike|sword|battle|attack|blade|punch|shoot|fired|stab', scene_text, re.I) else ''}"
+        + (f"World interiors: {world_bible.interiors} | Light sources: {world_bible.light_sources}\n" if world_bible.interiors or world_bible.light_sources else "")
+        + f"World Attire: {world_bible.attire_aesthetic} | {' | Combat: ' + world_bible.combat_aesthetic if re.search(r'fight|strike|sword|battle|attack|blade|punch|shoot|fired|stab', scene_text, re.I) else ''}"
         f"{' | Elder build: ' + world_bible.elder_build_default if re.search(r'elder|old man|old woman|senior', cast_txt, re.I) else ''}\n"
         f"Cast & Groups (use exact canon traits ONLY; write plain English prose, NEVER Python lists, NEVER colons like 'character:', NEVER arrows):\n{cast_txt}\n\n"
         + (f"Already drawn in earlier scenes (do NOT redraw these moments; move the story forward):\n{already_shown}\n\n" if already_shown else "")

@@ -32,6 +32,10 @@ class WorldBible:
     # planner to wide frames and close-up-heavy coverage.
     style_lead: str = ""
     cinematic: bool = False
+    # Why: m15 invented a thatched hut and a classroom for a gaslit Victorian-style room. Interiors and light
+    # sources are induced from the volume text (grounded in it), then stated positively in the planner prompt.
+    interiors: str = ""
+    light_sources: str = ""
 
 
 # Why: one shared cinematic look for every non-xianxia novel; palette must come from the scene's own light

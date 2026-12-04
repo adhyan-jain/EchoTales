@@ -951,3 +951,20 @@ def test_merge_fact_cues_binds_body_appearance_under_either_name() -> None:
     out = merge_fact_cues(traits, facts)
     assert out["zhou_mingrui_klein_moretti"]["cues"] == ["black hair, brown eyes", "red light"]
     assert traits["zhou_mingrui_klein_moretti"]["cues"] == ["red light"]
+
+
+def test_world_bible_interiors_and_light_are_grounded_in_the_prose() -> None:
+    from scripts.ceiling import auto_panel_engine as ape
+
+    prose = "A burly wooden desk stood beside a glass lamp with a black metal grid. Moonlight fell across the floor."
+    fake = {
+        "interiors": "wooden study desk, thatched hut, classroom benches", "light_sources": "glass lamp, moonlight, torches",
+        "genre_label": "x", "positive_replacements": "", "forbidden_props": [],
+    }
+    orig = ape._ollama_json
+    ape._ollama_json = lambda *a, **k: fake  # type: ignore[assignment]
+    try:
+        wb = ape.extract_world_bible_from_data("n", [], prose)
+    finally:
+        ape._ollama_json = orig  # type: ignore[assignment]
+    assert wb.interiors == "wooden study desk" and wb.light_sources == "glass lamp, moonlight"
