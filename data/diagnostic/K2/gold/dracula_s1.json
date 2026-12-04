@@ -1,0 +1,357 @@
+{
+ "schema_version": "1.0",
+ "novel_id": "dracula",
+ "chapter": 1,
+ "scene_id": "dracula_s1",
+ "block_from": 0,
+ "block_to": 7,
+ "narrative_layer": "present",
+ "model_id": "sonnet_gold_k2",
+ "source": "Project Gutenberg public domain: Dracula, chapter 1 (Jonathan Harker's journal). Blocks are paragraph indices of the scene excerpt (blank-line separated) starting at 0; the excerpt text lives in data/scratch/diagnostic/texts (ignored).",
+ "genre_held_out": true,
+ "time": {
+  "story_time": "night of 4-5 May, arrival at the castle",
+  "time_of_day": "night",
+  "relation_to_previous": "opening",
+  "evidence": {
+   "block_index": 0,
+   "quote": "heard a heavy step approaching behind the great door"
+  }
+ },
+ "location": {
+  "name": "Castle entrance hall and passage",
+  "location_provenance": "text",
+  "scale": "interior_castle",
+  "parent_location": null,
+  "lighting_weather": "single flickering antique lamp, then log fires in lit rooms",
+  "visual_details": [
+   "great door with chains and bolts",
+   "winding stone stair",
+   "stone floor ringing underfoot",
+   "octagonal room without a window",
+   "great hearth with logs"
+  ],
+  "visual_facts": [
+   {
+    "value": "great door secured by chains and massive bolts",
+    "provenance": "text",
+    "note": "block 0"
+   },
+   {
+    "value": "stone floor that rings",
+    "provenance": "text",
+    "note": "block 6"
+   },
+   {
+    "value": "octagonal room with a single lamp and no window",
+    "provenance": "text",
+    "note": "block 7"
+   }
+  ],
+  "evidence": {
+   "block_index": 6,
+   "quote": "a well-lit room in which a table was spread"
+  }
+ },
+ "participants": {
+  "named": [
+   {
+    "entity_id": "jonathan_harker",
+    "label": "Jonathan Harker",
+    "epoch": "default",
+    "epoch_provenance": "text",
+    "age_fact": null,
+    "role_in_scene": "English solicitor, a guest at the door, anxious",
+    "entry_block": 0,
+    "referenced_only": false,
+    "appearance_cues": [
+     "uneasy, nightmare-like disbelief"
+    ],
+    "attire_facts": [],
+    "evidence": {
+     "block_index": 0,
+     "quote": "I heard a heavy step approaching"
+    }
+   },
+   {
+    "entity_id": "count_dracula",
+    "label": "Count Dracula",
+    "epoch": "default",
+    "epoch_provenance": "text",
+    "age_fact": null,
+    "role_in_scene": "courtly old host opening the door",
+    "entry_block": 1,
+    "referenced_only": false,
+    "appearance_cues": [
+     "tall old man",
+     "clean shaven save for a long white moustache",
+     "strength in his hand, ice-cold"
+    ],
+    "attire_facts": [
+     {
+      "value": "clad in black from head to foot, no speck of colour",
+      "provenance": "text",
+      "note": "block 1"
+     }
+    ],
+    "evidence": {
+     "block_index": 1,
+     "quote": "a tall old man, clean shaven save for a long white"
+    }
+   }
+  ],
+  "groups": [],
+  "speaker_slots": []
+ },
+ "utterances": [
+  {
+   "line_id": "2.0",
+   "block_index": 2,
+   "q_index": 0,
+   "text": "Welcome to my house! Enter freely and of your own will!",
+   "kind": "speech",
+   "speaker_ref": "count_dracula",
+   "addressee_ref": "jonathan_harker",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "courtly_formal",
+   "evidence": {
+    "block_index": 2,
+    "quote": "“Welcome to my house! Enter freely and of your own will!"
+   }
+  },
+  {
+   "line_id": "3.0",
+   "block_index": 3,
+   "q_index": 0,
+   "text": "Welcome to my house. Come freely. Go safely; and leave something of the happiness you bring!",
+   "kind": "speech",
+   "speaker_ref": "count_dracula",
+   "addressee_ref": "jonathan_harker",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "courtly_formal",
+   "evidence": {
+    "block_index": 3,
+    "quote": "“Welcome to my house. Come freely. Go safely; and leave something of the happine"
+   }
+  },
+  {
+   "line_id": "4.0",
+   "block_index": 4,
+   "q_index": 0,
+   "text": "Count Dracula?",
+   "kind": "speech",
+   "speaker_ref": "jonathan_harker",
+   "addressee_ref": "count_dracula",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "uncertain_questioning",
+   "evidence": {
+    "block_index": 4,
+    "quote": "“Count Dracula?"
+   }
+  },
+  {
+   "line_id": "5.0",
+   "block_index": 5,
+   "q_index": 0,
+   "text": "I am Dracula; and I bid you welcome, Mr. Harker, to my house. Come in; the night air is chill, and you must need to eat and rest.",
+   "kind": "speech",
+   "speaker_ref": "count_dracula",
+   "addressee_ref": "jonathan_harker",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "gracious_cold",
+   "evidence": {
+    "block_index": 5,
+    "quote": "“I am Dracula; and I bid you welcome, Mr. Harker, to my house. Come in; the nigh"
+   }
+  },
+  {
+   "line_id": "6.0",
+   "block_index": 6,
+   "q_index": 0,
+   "text": "Nay, sir, you are my guest. It is late, and my people are not available. Let me see to your comfort myself.",
+   "kind": "speech",
+   "speaker_ref": "count_dracula",
+   "addressee_ref": "jonathan_harker",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "insistent_courteous",
+   "evidence": {
+    "block_index": 6,
+    "quote": "“Nay, sir, you are my guest. It is late, and my people are not available. Let me"
+   }
+  }
+ ],
+ "spatial_layout": [
+  {
+   "subject_ref": "count_dracula",
+   "posture_or_action": "stands in the open doorway holding the lamp, motionless like a statue",
+   "position_relation": "in_front_of",
+   "relative_to": "great door",
+   "evidence": {
+    "block_index": 2,
+    "quote": "stood like a statue"
+   }
+  },
+  {
+   "subject_ref": "jonathan_harker",
+   "posture_or_action": "stands outside, then steps over the threshold",
+   "position_relation": "outside_then_inside",
+   "relative_to": "threshold",
+   "evidence": {
+    "block_index": 2,
+    "quote": "that I had stepped over the threshold"
+   }
+  },
+  {
+   "subject_ref": "count_dracula",
+   "posture_or_action": "carries the luggage along the passage and up the stair",
+   "position_relation": "ahead_of",
+   "relative_to": "jonathan_harker",
+   "evidence": {
+    "block_index": 6,
+    "quote": "carrying my traps along the passage"
+   }
+  }
+ ],
+ "beats": [
+  {
+   "beat_index": 0,
+   "block_from": 0,
+   "block_to": 0,
+   "summary": "Harker waits, doubting whether he is awake; heavy step, chains, bolts, great door opens",
+   "reveal_withheld_until_block": null,
+   "evidence": {
+    "block_index": 0,
+    "quote": "the great door swung back"
+   }
+  },
+  {
+   "beat_index": 1,
+   "block_from": 1,
+   "block_to": 1,
+   "summary": "The Count revealed: tall, black-clad, with an antique lamp",
+   "reveal_withheld_until_block": null,
+   "evidence": {
+    "block_index": 1,
+    "quote": "an antique silver lamp"
+   }
+  },
+  {
+   "beat_index": 2,
+   "block_from": 2,
+   "block_to": 5,
+   "summary": "Formal welcome, the cold crushing handshake, the introduction",
+   "reveal_withheld_until_block": null,
+   "evidence": {
+    "block_index": 2,
+    "quote": "grasped mine with a strength which made me wince"
+   }
+  },
+  {
+   "beat_index": 3,
+   "block_from": 6,
+   "block_to": 7,
+   "summary": "The Count insists on carrying the luggage and leads Harker to a lit supper room and bedroom",
+   "reveal_withheld_until_block": null,
+   "evidence": {
+    "block_index": 6,
+    "quote": "a table was spread for supper"
+   }
+  }
+ ],
+ "object_states": [
+  {
+   "object_id": "antique_silver_lamp",
+   "name": "antique silver lamp with a flame and no chimney or globe",
+   "holder_or_location": "count_dracula",
+   "state_description": "held in hand, then set on a wall bracket",
+   "later_canon_constraints": [],
+   "evidence": {
+    "block_index": 1,
+    "quote": "an antique silver lamp"
+   }
+  },
+  {
+   "object_id": "luggage",
+   "name": "Harker's bags",
+   "holder_or_location": "count_dracula",
+   "state_description": "carried by the Count before Harker can stop him",
+   "later_canon_constraints": [],
+   "evidence": {
+    "block_index": 5,
+    "quote": "took my luggage"
+   }
+  }
+ ],
+ "figurative_spans": [
+  {
+   "span_text": "stood like a statue",
+   "device": "simile",
+   "literal_subject": "the Count's stillness at the door",
+   "non_literal_vehicle": "stone statue",
+   "why_not_physical": "describes his motionless pose; no statue is present",
+   "evidence": {
+    "block_index": 2,
+    "quote": "stood like a statue"
+   }
+  },
+  {
+   "span_text": "as cold as ice",
+   "device": "simile",
+   "literal_subject": "the Count's handshake",
+   "non_literal_vehicle": "ice",
+   "why_not_physical": "touch sensation, no ice shown",
+   "evidence": {
+    "block_index": 2,
+    "quote": "as cold as ice"
+   }
+  }
+ ],
+ "must_not_show": [
+  {
+   "item": "fangs or visible vampire features",
+   "reason": "Not mentioned in this scene; the reveal is withheld.",
+   "applies_to_blocks": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "evidence": {
+    "block_index": 1,
+    "quote": "tall old man, clean shaven"
+   }
+  },
+  {
+   "item": "coloured costume on the Count",
+   "reason": "He is clad in black with not a single speck of colour.",
+   "applies_to_blocks": [
+    1
+   ],
+   "evidence": {
+    "block_index": 1,
+    "quote": "without a single speck of colour"
+   }
+  },
+  {
+   "item": "electric light or modern lamp",
+   "reason": "Lamp is an antique silver oil lamp with open flame.",
+   "applies_to_blocks": [
+    1,
+    5
+   ],
+   "evidence": {
+    "block_index": 1,
+    "quote": "burned without chimney or globe"
+   }
+  }
+ ],
+ "review_flags": [
+  "HELD-OUT genre: final evaluation only, never used for tuning."
+ ]
+}

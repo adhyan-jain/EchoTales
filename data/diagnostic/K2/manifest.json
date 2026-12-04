@@ -1,0 +1,107 @@
+{
+ "schema": "k2.0",
+ "note": "Genre set for K2/K3. Gold breakdowns use the data/gold/breakdowns schema. HELD-OUT entries are for final evaluation only and must never be used for tuning, prompt iteration or fix selection. Full texts are fetched into data/scratch/diagnostic/texts (ignored); the gold files hold short quote evidence only.",
+ "genres": [
+  {
+   "genre": "xianxia_cultivation",
+   "novel": "reverend-insanity (RI)",
+   "gold": "data/gold/breakdowns/ri_ch01_s1.json",
+   "split": "dev",
+   "source": "owned, copyrighted, not committed",
+   "k1_profile": "data/diagnostic/K1_genre_profile_ri.json"
+  },
+  {
+   "genre": "gothic_occult_victorian",
+   "novel": "lord-of-the-mysteries (LotM)",
+   "gold": "data/gold/breakdowns/lotm_ch01_s1.json",
+   "split": "dev",
+   "source": "owned, copyrighted, not committed",
+   "k1_profile": "data/diagnostic/K1_genre_profile_lotm.json"
+  },
+  {
+   "genre": "regency_romance_comedy_of_manners",
+   "novel": "Pride and Prejudice",
+   "gutenberg_id": 1342,
+   "scene": "chapter 3, Meryton assembly ball (Bingley urges Darcy to dance)",
+   "gold": "data/diagnostic/K2/gold/pride_prejudice_s1.json",
+   "split": "dev",
+   "origin": "copy of data/gold/breakdowns/pnp_ch03_s1.json (pre-existing gold from earlier work, so it may have informed earlier pipeline fixes)",
+   "stats": {
+    "utterances": 10,
+    "beats": 2,
+    "named": 8,
+    "must_not_show": 1
+   }
+  },
+  {
+   "genre": "detective_victorian_london",
+   "novel": "The Adventures of Sherlock Holmes",
+   "gutenberg_id": 1661,
+   "scene": "A Scandal in Bohemia: Watson visits Baker Street, Holmes deduces, the stairs test (716 words)",
+   "gold": "data/diagnostic/K2/gold/sherlock_s1.json",
+   "split": "dev",
+   "stats": {
+    "utterances": 19,
+    "beats": 4,
+    "named": 2,
+    "must_not_show": 3
+   }
+  },
+  {
+   "genre": "fantasy_nonsense_children",
+   "novel": "Alice's Adventures in Wonderland",
+   "gutenberg_id": 11,
+   "scene": "chapter 1: the White Rabbit and the fall (about 600 words, blocks 0-7)",
+   "gold": "data/diagnostic/K2/gold/alice_s1.json",
+   "split": "dev",
+   "stats": {
+    "utterances": 9,
+    "beats": 3,
+    "named": 2,
+    "must_not_show": 3
+   }
+  },
+  {
+   "genre": "gothic_horror_epistolary",
+   "novel": "Dracula",
+   "gutenberg_id": 345,
+   "scene": "chapter 1, Harker's arrival at the castle and first meeting with the Count (530 words)",
+   "gold": "data/diagnostic/K2/gold/dracula_s1.json",
+   "split": "HELD-OUT",
+   "held_out_rule": "final evaluation only; never used for tuning",
+   "stats": {
+    "utterances": 5,
+    "beats": 4,
+    "named": 2,
+    "must_not_show": 3
+   }
+  },
+  {
+   "genre": "early_scifi_invasion",
+   "novel": "The War of the Worlds",
+   "gutenberg_id": 36,
+   "scene": "book 1 chapter 4, the cylinder opens (about 800 words, blocks 1-17)",
+   "gold": "data/diagnostic/K2/gold/wotw_s1.json",
+   "split": "HELD-OUT",
+   "held_out_rule": "final evaluation only; never used for tuning",
+   "stats": {
+    "utterances": 7,
+    "beats": 4,
+    "named": 4,
+    "must_not_show": 3
+   }
+  },
+  {
+   "genre": "modern_urban",
+   "novel": null,
+   "split": "NOT AVAILABLE",
+   "status": "NOT AVAILABLE: no owned or CC modern text",
+   "justification": "Public-domain Gutenberg text stops around 1928 in the US and earlier elsewhere, so the nearest city or detective pieces (early-1900s London or New York) are period settings, not modern ones, and would not test contemporary props (phones, cars, glass offices, branded signage). Using them would mislabel the slot. The remaining route is a CC-BY or CC0 contemporary text; none is owned or located, and a modern slot must not be filled with text written by the evaluator, which would be circular. The modern pass-rate and leak numbers are therefore reported as 0/0 = FAIL rather than skipped."
+  }
+ ],
+ "counts": {
+  "genres_with_gold": 7,
+  "held_out": 2,
+  "unavailable": 1
+ }
+}

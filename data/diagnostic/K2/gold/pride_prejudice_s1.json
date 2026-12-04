@@ -1,0 +1,482 @@
+{
+  "schema_version": "1.0",
+  "novel_id": "pnp-e2e",
+  "chapter": 3.0,
+  "scene_id": "pnp_ch03_s1",
+  "block_from": 6,
+  "block_to": 18,
+  "narrative_layer": "present",
+  "model_id": "manual_gold_draft",
+  "time": {
+    "story_time": "evening of the Meryton assembly ball",
+    "time_of_day": "evening",
+    "relation_to_previous": "time_skip",
+    "evidence": {
+      "block_index": 7,
+      "quote": "for about half the evening"
+    }
+  },
+  "location": {
+    "name": "Meryton assembly-room",
+    "scale": "room_or_site",
+    "parent_location": "Hertfordshire / Meryton",
+    "lighting_weather": "indoor Georgian evening ball",
+    "visual_details": [
+      "crowded dance floor",
+      "chairs along room where ladies sit out dances"
+    ],
+    "evidence": {
+      "block_index": 6,
+      "quote": "when the party entered the assembly-room"
+    }
+  },
+  "participants": {
+    "named": [
+      {
+        "entity_id": "charles_bingley",
+        "label": "Mr. Bingley",
+        "epoch": "default",
+        "role_in_scene": "amiable host dancing enthusiastically and urging Darcy to dance",
+        "entry_block": 6,
+        "referenced_only": false,
+        "appearance_cues": [
+          "good-looking and gentlemanlike",
+          "pleasant countenance"
+        ],
+        "evidence": {
+          "block_index": 7,
+          "quote": "Mr. Bingley was good-looking and gentlemanlike"
+        }
+      },
+      {
+        "entity_id": "fitzwilliam_darcy",
+        "label": "Mr. Darcy",
+        "epoch": "default",
+        "role_in_scene": "proud aloof gentleman refusing to dance with Elizabeth",
+        "entry_block": 7,
+        "referenced_only": false,
+        "appearance_cues": [
+          "fine, tall person",
+          "handsome features",
+          "noble mien",
+          "forbidding countenance"
+        ],
+        "evidence": {
+          "block_index": 7,
+          "quote": "Mr. Darcy soon drew the attention of the room by his fine, tall person"
+        }
+      },
+      {
+        "entity_id": "elizabeth_bennet",
+        "label": "Elizabeth Bennet",
+        "epoch": "default",
+        "role_in_scene": "seated observer overhearing Darcy's slight",
+        "entry_block": 9,
+        "referenced_only": false,
+        "appearance_cues": [],
+        "evidence": {
+          "block_index": 9,
+          "quote": "Elizabeth Bennet had been obliged, by the scarcity of gentlemen, to sit down"
+        }
+      },
+      {
+        "entity_id": "jane_bennet",
+        "label": "Miss Bennet (Jane)",
+        "epoch": "default",
+        "role_in_scene": "Bingley's admired dance partner nearby",
+        "entry_block": 13,
+        "referenced_only": false,
+        "appearance_cues": [
+          "handsome / most beautiful creature"
+        ],
+        "evidence": {
+          "block_index": 13,
+          "quote": "looking at the eldest Miss Bennet"
+        }
+      },
+      {
+        "entity_id": "mrs_hurst",
+        "label": "Mrs. Hurst",
+        "epoch": "default",
+        "role_in_scene": "Bingley's fashionable sister dancing once with Darcy",
+        "entry_block": 6,
+        "referenced_only": false,
+        "appearance_cues": [
+          "air of decided fashion"
+        ],
+        "evidence": {
+          "block_index": 8,
+          "quote": "danced only once with Mrs. Hurst"
+        }
+      },
+      {
+        "entity_id": "miss_bingley",
+        "label": "Miss Bingley",
+        "epoch": "default",
+        "role_in_scene": "Bingley's fashionable sister",
+        "entry_block": 6,
+        "referenced_only": false,
+        "appearance_cues": [
+          "air of decided fashion"
+        ],
+        "evidence": {
+          "block_index": 8,
+          "quote": "and once with Miss Bingley"
+        }
+      },
+      {
+        "entity_id": "mr_hurst",
+        "label": "Mr. Hurst",
+        "epoch": "default",
+        "role_in_scene": "Bingley's unremarkable brother-in-law",
+        "entry_block": 6,
+        "referenced_only": false,
+        "appearance_cues": [
+          "merely looked the gentleman"
+        ],
+        "evidence": {
+          "block_index": 7,
+          "quote": "brother-in-law, Mr. Hurst, merely looked the gentleman"
+        }
+      },
+      {
+        "entity_id": "mrs_bennet",
+        "label": "Mrs. Bennet",
+        "epoch": "default",
+        "role_in_scene": "resentful mother among offended company",
+        "entry_block": 8,
+        "referenced_only": false,
+        "appearance_cues": [],
+        "evidence": {
+          "block_index": 8,
+          "quote": "Amongst the most violent against him was Mrs. Bennet"
+        }
+      }
+    ],
+    "groups": [
+      {
+        "group_id": "netherfield_party",
+        "label": "Mr. Bingley's Netherfield party",
+        "size_min": 5,
+        "size_max": 5,
+        "size_text": "only five altogether",
+        "composition": "Mr. Bingley, his two sisters (Mrs. Hurst and Miss Bingley), Mr. Hurst, and Mr. Darcy",
+        "moods": [
+          "fashionable",
+          "lively",
+          "aloof"
+        ],
+        "factions": [
+          "Netherfield party"
+        ],
+        "attire_cues": [
+          "decided fashion"
+        ],
+        "evidence": {
+          "block_index": 6,
+          "quote": "it consisted of only five altogether: Mr. Bingley, his two sisters, the husband of the eldest, and another young man."
+        }
+      },
+      {
+        "group_id": "assembly_company",
+        "label": "Meryton assembly ladies and gentlemen",
+        "size_min": null,
+        "size_max": null,
+        "size_text": "crowded ballroom with scarcity of gentlemen",
+        "composition": "local Hertfordshire gentlemen and young ladies",
+        "moods": [
+          "admiring",
+          "disgusted",
+          "resentful"
+        ],
+        "factions": [
+          "Meryton assembly"
+        ],
+        "attire_cues": [],
+        "evidence": {
+          "block_index": 7,
+          "quote": "The gentlemen pronounced him to be a fine figure of a man, the ladies declared"
+        }
+      }
+    ],
+    "speaker_slots": []
+  },
+  "utterances": [
+    {
+      "line_id": "10.0",
+      "block_index": 10,
+      "q_index": 0,
+      "text": "Come, Darcy,",
+      "kind": "speech",
+      "speaker_ref": "charles_bingley",
+      "addressee_ref": "fitzwilliam_darcy",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 10,
+        "quote": "said he"
+      },
+      "tone": "persuasive",
+      "evidence": {
+        "block_index": 10,
+        "quote": "“Come, Darcy,”"
+      }
+    },
+    {
+      "line_id": "10.1",
+      "block_index": 10,
+      "q_index": 1,
+      "text": "I must have you dance. I hate to see you standing about by yourself in this stupid manner. You had much better dance.",
+      "kind": "speech",
+      "speaker_ref": "charles_bingley",
+      "addressee_ref": "fitzwilliam_darcy",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 10,
+        "quote": "said he"
+      },
+      "tone": "teasing",
+      "evidence": {
+        "block_index": 10,
+        "quote": "“I must have you dance. I hate to see you standing about by yourself in this stu"
+      }
+    },
+    {
+      "line_id": "11.0",
+      "block_index": 11,
+      "q_index": 0,
+      "text": "I certainly shall not. You know how I detest it, unless I am particularly acquainted with my partner. At such an assembly as this, it would be insupportable. Your sisters are engaged, and there is not another woman in the room whom it would not be a punishment to me to stand up with.",
+      "kind": "speech",
+      "speaker_ref": "fitzwilliam_darcy",
+      "addressee_ref": "charles_bingley",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 11,
+        "quote": "Your sisters are engaged"
+      },
+      "tone": "cold_disdainful",
+      "evidence": {
+        "block_index": 11,
+        "quote": "“I certainly shall not. You know how I detest it, unless I am particularly acqua"
+      }
+    },
+    {
+      "line_id": "12.0",
+      "block_index": 12,
+      "q_index": 0,
+      "text": "I would not be so fastidious as you are,",
+      "kind": "speech",
+      "speaker_ref": "charles_bingley",
+      "addressee_ref": "fitzwilliam_darcy",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 12,
+        "quote": "cried Bingley"
+      },
+      "tone": "enthusiastic",
+      "evidence": {
+        "block_index": 12,
+        "quote": "“I would not be so fastidious as you are,”"
+      }
+    },
+    {
+      "line_id": "12.1",
+      "block_index": 12,
+      "q_index": 1,
+      "text": "for a kingdom! Upon my honour, I never met with so many pleasant girls in my life as I have this evening; and there are several of them, you see, uncommonly pretty.",
+      "kind": "speech",
+      "speaker_ref": "charles_bingley",
+      "addressee_ref": "fitzwilliam_darcy",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 12,
+        "quote": "cried Bingley"
+      },
+      "tone": "upbeat",
+      "evidence": {
+        "block_index": 12,
+        "quote": "“for a kingdom! Upon my honour, I never met with so many pleasant girls in my li"
+      }
+    },
+    {
+      "line_id": "13.0",
+      "block_index": 13,
+      "q_index": 0,
+      "text": "You are dancing with the only handsome girl in the room,",
+      "kind": "speech",
+      "speaker_ref": "fitzwilliam_darcy",
+      "addressee_ref": "charles_bingley",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 13,
+        "quote": "said Mr. Darcy"
+      },
+      "tone": "matter_of_fact",
+      "evidence": {
+        "block_index": 13,
+        "quote": "“You are dancing with the only handsome girl in the room,”"
+      }
+    },
+    {
+      "line_id": "14.0",
+      "block_index": 14,
+      "q_index": 0,
+      "text": "Oh, she is the most beautiful creature I ever beheld! But there is one of her sisters sitting down just behind you, who is very pretty, and I dare say very agreeable. Do let me ask my partner to introduce you.",
+      "kind": "speech",
+      "speaker_ref": "charles_bingley",
+      "addressee_ref": "fitzwilliam_darcy",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 12,
+        "quote": "cried Bingley"
+      },
+      "tone": "enthusiastic",
+      "evidence": {
+        "block_index": 14,
+        "quote": "“Oh, she is the most beautiful creature I ever beheld! But there is one of her s"
+      }
+    },
+    {
+      "line_id": "15.0",
+      "block_index": 15,
+      "q_index": 0,
+      "text": "She is tolerable",
+      "kind": "quote_in_narration",
+      "speaker_ref": "NARRATOR",
+      "addressee_ref": "UNKNOWN",
+      "gender": "unknown",
+      "gender_evidence": {
+        "block_index": 15,
+        "quote": "She is tolerable"
+      },
+      "tone": "editorial_caption",
+      "evidence": {
+        "block_index": 15,
+        "quote": "“She is tolerable”"
+      }
+    },
+    {
+      "line_id": "17.0",
+      "block_index": 17,
+      "q_index": 0,
+      "text": "Which do you mean?",
+      "kind": "speech",
+      "speaker_ref": "fitzwilliam_darcy",
+      "addressee_ref": "charles_bingley",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 17,
+        "quote": "he looked for a moment at Elizabeth"
+      },
+      "tone": "cool",
+      "evidence": {
+        "block_index": 17,
+        "quote": "“Which do you mean?”"
+      }
+    },
+    {
+      "line_id": "17.1",
+      "block_index": 17,
+      "q_index": 1,
+      "text": "She is tolerable: but not handsome enough to tempt me; and I am in no humour at present to give consequence to young ladies who are slighted by other men. You had better return to your partner and enjoy her smiles, for you are wasting your time with me.",
+      "kind": "speech",
+      "speaker_ref": "fitzwilliam_darcy",
+      "addressee_ref": "charles_bingley",
+      "gender": "male",
+      "gender_evidence": {
+        "block_index": 17,
+        "quote": "coldly said"
+      },
+      "tone": "cold_slight",
+      "evidence": {
+        "block_index": 17,
+        "quote": "“She is tolerable: but not handsome enough to tempt me; and I am in no humour at"
+      }
+    }
+  ],
+  "spatial_layout": [
+    {
+      "subject_ref": "fitzwilliam_darcy",
+      "posture_or_action": "standing near Elizabeth's seat walking and conversing with Bingley",
+      "position_relation": "standing_near",
+      "relative_to": "elizabeth_bennet",
+      "evidence": {
+        "block_index": 9,
+        "quote": "Mr. Darcy had been standing near enough for her to overhear"
+      }
+    },
+    {
+      "subject_ref": "elizabeth_bennet",
+      "posture_or_action": "sitting down out of two dances just behind Darcy",
+      "position_relation": "seated_behind",
+      "relative_to": "fitzwilliam_darcy",
+      "evidence": {
+        "block_index": 14,
+        "quote": "one of her sisters sitting down just behind you"
+      }
+    }
+  ],
+  "beats": [
+    {
+      "beat_index": 1,
+      "block_from": 6,
+      "block_to": 8,
+      "summary": "Netherfield's five enter Meryton ball; Bingley charms the room while Darcy alienates everyone with pride.",
+      "reveal_withheld_until_block": null,
+      "evidence": {
+        "block_index": 8,
+        "quote": "What a contrast between him and his friend!"
+      }
+    },
+    {
+      "beat_index": 2,
+      "block_from": 9,
+      "block_to": 18,
+      "summary": "Darcy declines Bingley's urging near seated Elizabeth and coldly dismisses Elizabeth as merely tolerable before walking off.",
+      "reveal_withheld_until_block": null,
+      "evidence": {
+        "block_index": 17,
+        "quote": "till, catching her eye, he withdrew his own, and coldly said"
+      }
+    }
+  ],
+  "object_states": [],
+  "figurative_spans": [
+    {
+      "span_text": "would not be a punishment to me to stand up with",
+      "device": "hyperbole",
+      "literal_subject": "reluctance to dance with unfamiliar women",
+      "non_literal_vehicle": "literal physical torture/punishment",
+      "why_not_physical": "polite exaggeration of boredom",
+      "evidence": {
+        "block_index": 11,
+        "quote": "not be a punishment to me to stand up with"
+      }
+    },
+    {
+      "span_text": "for a kingdom!",
+      "device": "hyperbole",
+      "literal_subject": "Bingley rejecting excessive pickiness",
+      "non_literal_vehicle": "literal royal kingdom",
+      "why_not_physical": "conversational oath/exaggeration",
+      "evidence": {
+        "block_index": 12,
+        "quote": "for a kingdom!"
+      }
+    }
+  ],
+  "must_not_show": [
+    {
+      "item": "twelve ladies from rumor or literal royal crown/kingdom",
+      "reason": "Rumor corrected in same paragraph to 5 total guests; 'for a kingdom' is hyperbole.",
+      "applies_to_blocks": [
+        6,
+        12
+      ],
+      "evidence": {
+        "block_index": 6,
+        "quote": "consisted of only five altogether"
+      }
+    }
+  ],
+  "review_flags": []
+}

@@ -1,0 +1,400 @@
+{
+ "schema_version": "1.0",
+ "novel_id": "alice-in-wonderland",
+ "chapter": 1,
+ "scene_id": "alice_s1",
+ "block_from": 0,
+ "block_to": 7,
+ "narrative_layer": "present",
+ "model_id": "sonnet_gold_k2",
+ "source": "Project Gutenberg public domain: Alice's Adventures in Wonderland, chapter 1 (Down the Rabbit-Hole). Blocks are paragraph indices of the scene excerpt (blank-line separated) starting at 0; the excerpt text lives in data/scratch/diagnostic/texts (ignored).",
+ "genre_held_out": false,
+ "time": {
+  "story_time": "a hot afternoon on the riverbank, then the fall",
+  "time_of_day": "afternoon",
+  "relation_to_previous": "opening",
+  "evidence": {
+   "block_index": 1,
+   "quote": "the hot day made her feel very sleepy"
+  }
+ },
+ "location": {
+  "name": "riverbank field, hedge and the rabbit-hole, then the deep well",
+  "location_provenance": "text",
+  "scale": "outdoor_then_underground",
+  "parent_location": null,
+  "lighting_weather": "hot daylight above; dark well below",
+  "visual_details": [
+   "bank by the sister",
+   "field",
+   "hedge",
+   "tunnel-like rabbit-hole",
+   "very deep well with cupboards and book-shelves",
+   "maps and pictures on pegs"
+  ],
+  "visual_facts": [
+   {
+    "value": "rabbit-hole under the hedge",
+    "provenance": "text",
+    "note": "block 2"
+   },
+   {
+    "value": "well sides lined with cupboards and book-shelves",
+    "provenance": "text",
+    "note": "block 5"
+   },
+   {
+    "value": "maps and pictures hung upon pegs",
+    "provenance": "text",
+    "note": "block 5"
+   }
+  ],
+  "evidence": {
+   "block_index": 0,
+   "quote": "sitting by her sister on the bank"
+  }
+ },
+ "participants": {
+  "named": [
+   {
+    "entity_id": "alice",
+    "label": "Alice",
+    "epoch": "default",
+    "epoch_provenance": "text",
+    "age_fact": null,
+    "role_in_scene": "bored child who follows the White Rabbit and falls down the hole",
+    "entry_block": 0,
+    "referenced_only": false,
+    "appearance_cues": [
+     "young girl",
+     "curious",
+     "knows school lessons"
+    ],
+    "attire_facts": [],
+    "evidence": {
+     "block_index": 0,
+     "quote": "Alice was beginning to get very tired"
+    }
+   },
+   {
+    "entity_id": "white_rabbit",
+    "label": "the White Rabbit",
+    "epoch": "default",
+    "epoch_provenance": "text",
+    "age_fact": null,
+    "role_in_scene": "hurrying rabbit with a watch",
+    "entry_block": 1,
+    "referenced_only": false,
+    "appearance_cues": [
+     "pink eyes",
+     "waistcoat with a pocket",
+     "watch taken from the pocket"
+    ],
+    "attire_facts": [
+     {
+      "value": "waistcoat with a pocket holding a watch",
+      "provenance": "text",
+      "note": "block 2"
+     }
+    ],
+    "evidence": {
+     "block_index": 1,
+     "quote": "a White Rabbit with pink eyes ran close by her"
+    }
+   }
+  ],
+  "groups": [],
+  "speaker_slots": [
+   {
+    "slot_id": "sister",
+    "label": "Alice's sister reading a book",
+    "member_of": "none",
+    "gender": "female",
+    "distinguishing_cue": "sits by Alice on the bank",
+    "evidence": {
+     "block_index": 0,
+     "quote": "sitting by her sister on the bank"
+    }
+   }
+  ]
+ },
+ "utterances": [
+  {
+   "line_id": "0.0",
+   "block_index": 0,
+   "q_index": 0,
+   "text": "and what is the use of a book,",
+   "kind": "thought",
+   "speaker_ref": "alice",
+   "addressee_ref": "alice",
+   "gender": "female",
+   "gender_evidence": null,
+   "tone": "idle_musing",
+   "evidence": {
+    "block_index": 0,
+    "quote": "“and what is the use of a book,"
+   }
+  },
+  {
+   "line_id": "0.1",
+   "block_index": 0,
+   "q_index": 1,
+   "text": "without pictures or conversations?",
+   "kind": "thought",
+   "speaker_ref": "alice",
+   "addressee_ref": "alice",
+   "gender": "female",
+   "gender_evidence": null,
+   "tone": "idle_musing",
+   "evidence": {
+    "block_index": 0,
+    "quote": "“without pictures or conversations?"
+   }
+  },
+  {
+   "line_id": "2.0",
+   "block_index": 2,
+   "q_index": 0,
+   "text": "Oh dear! Oh dear! I shall be late!",
+   "kind": "speech",
+   "speaker_ref": "white_rabbit",
+   "addressee_ref": "white_rabbit",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "flustered_muttering",
+   "evidence": {
+    "block_index": 2,
+    "quote": "“Oh dear! Oh dear! I shall be late!"
+   }
+  },
+  {
+   "line_id": "5.0",
+   "block_index": 5,
+   "q_index": 0,
+   "text": "ORANGE MARMALADE",
+   "kind": "inscription",
+   "speaker_ref": "none",
+   "addressee_ref": "none",
+   "gender": "unknown",
+   "gender_evidence": null,
+   "tone": "label",
+   "evidence": {
+    "block_index": 5,
+    "quote": "“ORANGE MARMALADE"
+   }
+  },
+  {
+   "line_id": "6.0",
+   "block_index": 6,
+   "q_index": 0,
+   "text": "Well!",
+   "kind": "thought",
+   "speaker_ref": "alice",
+   "addressee_ref": "alice",
+   "gender": "female",
+   "gender_evidence": null,
+   "tone": "self_reassuring",
+   "evidence": {
+    "block_index": 6,
+    "quote": "“Well!"
+   }
+  },
+  {
+   "line_id": "6.1",
+   "block_index": 6,
+   "q_index": 1,
+   "text": "after such a fall as this, I shall think nothing of tumbling down stairs! How brave they’ll all think me at home! Why, I wouldn’t say anything about it, even if I fell off the top of the house!",
+   "kind": "thought",
+   "speaker_ref": "alice",
+   "addressee_ref": "alice",
+   "gender": "female",
+   "gender_evidence": null,
+   "tone": "self_reassuring",
+   "evidence": {
+    "block_index": 6,
+    "quote": "“after such a fall as this, I shall think nothing of tumbling down stairs! How b"
+   }
+  },
+  {
+   "line_id": "7.0",
+   "block_index": 7,
+   "q_index": 0,
+   "text": "I wonder how many miles I’ve fallen by this time?",
+   "kind": "speech",
+   "speaker_ref": "alice",
+   "addressee_ref": "alice",
+   "gender": "female",
+   "gender_evidence": null,
+   "tone": "wondering_aloud",
+   "evidence": {
+    "block_index": 7,
+    "quote": "“I wonder how many miles I’ve fallen by this time?"
+   }
+  },
+  {
+   "line_id": "7.1",
+   "block_index": 7,
+   "q_index": 1,
+   "text": "I must be getting somewhere near the centre of the earth. Let me see: that would be four thousand miles down, I think—",
+   "kind": "speech",
+   "speaker_ref": "alice",
+   "addressee_ref": "alice",
+   "gender": "female",
+   "gender_evidence": null,
+   "tone": "wondering_aloud",
+   "evidence": {
+    "block_index": 7,
+    "quote": "“I must be getting somewhere near the centre of the earth. Let me see: that woul"
+   }
+  },
+  {
+   "line_id": "7.2",
+   "block_index": 7,
+   "q_index": 2,
+   "text": "—yes, that’s about the right distance—but then I wonder what Latitude or Longitude I’ve got to?",
+   "kind": "speech",
+   "speaker_ref": "alice",
+   "addressee_ref": "alice",
+   "gender": "female",
+   "gender_evidence": null,
+   "tone": "wondering_aloud",
+   "evidence": {
+    "block_index": 7,
+    "quote": "“—yes, that’s about the right distance—but then I wonder what Latitude or Longit"
+   }
+  }
+ ],
+ "spatial_layout": [
+  {
+   "subject_ref": "alice",
+   "posture_or_action": "sits idly on the bank beside her sister",
+   "position_relation": "beside",
+   "relative_to": "sister",
+   "evidence": {
+    "block_index": 0,
+    "quote": "sitting by her sister on the bank"
+   }
+  },
+  {
+   "subject_ref": "white_rabbit",
+   "posture_or_action": "runs across the field then pops down the rabbit-hole",
+   "position_relation": "ahead_of",
+   "relative_to": "alice",
+   "evidence": {
+    "block_index": 2,
+    "quote": "pop down a large rabbit-hole"
+   }
+  },
+  {
+   "subject_ref": "alice",
+   "posture_or_action": "falls slowly down the well past shelves",
+   "position_relation": "falling",
+   "relative_to": "well",
+   "evidence": {
+    "block_index": 4,
+    "quote": "she found herself falling down a very deep well"
+   }
+  }
+ ],
+ "beats": [
+  {
+   "beat_index": 0,
+   "block_from": 0,
+   "block_to": 1,
+   "summary": "Bored Alice by the bank considers a daisy-chain",
+   "reveal_withheld_until_block": null,
+   "evidence": {
+    "block_index": 1,
+    "quote": "making a daisy-chain"
+   }
+  },
+  {
+   "beat_index": 1,
+   "block_from": 2,
+   "block_to": 3,
+   "summary": "The White Rabbit with a watch; Alice follows it down the hole",
+   "reveal_withheld_until_block": null,
+   "evidence": {
+    "block_index": 2,
+    "quote": "took a watch out of its waistcoat-pocket"
+   }
+  },
+  {
+   "beat_index": 2,
+   "block_from": 4,
+   "block_to": 7,
+   "summary": "The long slow fall past cupboards, maps and a marmalade jar; Alice muses aloud",
+   "reveal_withheld_until_block": null,
+   "evidence": {
+    "block_index": 5,
+    "quote": "ORANGE MARMALADE"
+   }
+  }
+ ],
+ "object_states": [
+  {
+   "object_id": "orange_marmalade_jar",
+   "name": "jar labelled ORANGE MARMALADE",
+   "holder_or_location": "alice",
+   "state_description": "taken from a shelf, empty, put back in a cupboard as she falls",
+   "later_canon_constraints": [],
+   "evidence": {
+    "block_index": 5,
+    "quote": "labelled “ORANGE MARMALADE”"
+   }
+  }
+ ],
+ "figurative_spans": [
+  {
+   "span_text": "a very deep well",
+   "device": "metaphor_for_rabbit_hole",
+   "literal_subject": "the shaft she falls down",
+   "non_literal_vehicle": "well",
+   "why_not_physical": "the text says the hole is like a tunnel then a deep well; render as a shaft, not a stone water well",
+   "evidence": {
+    "block_index": 4,
+    "quote": "falling down a very deep well"
+   }
+  }
+ ],
+ "must_not_show": [
+  {
+   "item": "the Rabbit's pocket-watch labelled as a modern wristwatch",
+   "reason": "A pocket watch from a waistcoat-pocket.",
+   "applies_to_blocks": [
+    2
+   ],
+   "evidence": {
+    "block_index": 2,
+    "quote": "took a watch out of its waistcoat-pocket"
+   }
+  },
+  {
+   "item": "falling at speed with motion streaks",
+   "reason": "She falls slowly, with time to look about her.",
+   "applies_to_blocks": [
+    5
+   ],
+   "evidence": {
+    "block_index": 5,
+    "quote": "she fell very slowly"
+   }
+  },
+  {
+   "item": "other characters in the well",
+   "reason": "No one is below or listening to her.",
+   "applies_to_blocks": [
+    5,
+    7
+   ],
+   "evidence": {
+    "block_index": 5,
+    "quote": "for fear of killing somebody underneath"
+   }
+  }
+ ],
+ "review_flags": [
+  "Public-domain scene; written without reference to any pipeline output.",
+  "Block 8 of the excerpt (the Antipathies paragraph) is cut off and excluded."
+ ]
+}

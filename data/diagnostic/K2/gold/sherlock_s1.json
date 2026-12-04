@@ -1,0 +1,565 @@
+{
+ "schema_version": "1.0",
+ "novel_id": "adventures-of-sherlock-holmes",
+ "chapter": 1,
+ "scene_id": "sherlock_s1",
+ "block_from": 0,
+ "block_to": 16,
+ "narrative_layer": "present",
+ "model_id": "sonnet_gold_k2",
+ "source": "Project Gutenberg public domain: The Adventures of Sherlock Holmes, A Scandal in Bohemia. Blocks are paragraph indices of the scene excerpt (blank-line separated) starting at 0; the excerpt text lives in data/scratch/diagnostic/texts (ignored).",
+ "genre_held_out": false,
+ "time": {
+  "story_time": "night of 20 March 1888, Watson's visit to Baker Street",
+  "time_of_day": "night",
+  "relation_to_previous": "opening",
+  "evidence": {
+   "block_index": 0,
+   "quote": "One night—it was on the twentieth of March, 1888"
+  }
+ },
+ "location": {
+  "name": "Holmes's sitting room at Baker Street",
+  "location_provenance": "text",
+  "scale": "interior_room",
+  "parent_location": null,
+  "lighting_weather": "firelight and a brilliantly lit window seen from the street at night",
+  "visual_details": [
+   "armchair by the fire",
+   "case of cigars",
+   "spirit case and gasogene in the corner",
+   "steps from the hall up to the room"
+  ],
+  "visual_facts": [
+   {
+    "value": "rooms brilliantly lit at night, silhouette against the blind",
+    "provenance": "text",
+    "note": "block 0"
+   },
+   {
+    "value": "fire in the room",
+    "provenance": "text",
+    "note": "block 1"
+   },
+   {
+    "value": "spirit case and gasogene in the corner",
+    "provenance": "text",
+    "note": "block 1"
+   }
+  ],
+  "evidence": {
+   "block_index": 1,
+   "quote": "waved me to an armchair"
+  }
+ },
+ "participants": {
+  "named": [
+   {
+    "entity_id": "sherlock_holmes",
+    "label": "Sherlock Holmes",
+    "epoch": "default",
+    "epoch_provenance": "text",
+    "age_fact": null,
+    "role_in_scene": "pacing detective who deduces Watson's recent life",
+    "entry_block": 0,
+    "referenced_only": false,
+    "appearance_cues": [
+     "tall, spare figure",
+     "long, nervous hands",
+     "singular introspective gaze"
+    ],
+    "attire_facts": [
+     {
+      "value": "indoor dress, throws himself into an armchair and lights a cigarette",
+      "provenance": "text",
+      "note": "block 11"
+     }
+    ],
+    "evidence": {
+     "block_index": 0,
+     "quote": "his tall, spare figure pass twice in a dark silhouette"
+    }
+   },
+   {
+    "entity_id": "john_watson",
+    "label": "Dr. John Watson",
+    "epoch": "default",
+    "epoch_provenance": "text",
+    "age_fact": null,
+    "role_in_scene": "narrator, returning married doctor, visiting after a night patient call",
+    "entry_block": 0,
+    "referenced_only": false,
+    "appearance_cues": [
+     "stouter by seven and a half pounds"
+    ],
+    "attire_facts": [
+     {
+      "value": "top-hat with a stethoscope bulge, shoes scored with mud cuts",
+      "provenance": "text",
+      "note": "block 9"
+     },
+     {
+      "value": "shoe with six parallel cuts on the inside of the left shoe",
+      "provenance": "text",
+      "note": "block 9"
+     }
+    ],
+    "evidence": {
+     "block_index": 2,
+     "quote": "put on seven and a half pounds"
+    }
+   }
+  ],
+  "groups": [],
+  "speaker_slots": []
+ },
+ "utterances": [
+  {
+   "line_id": "2.0",
+   "block_index": 2,
+   "q_index": 0,
+   "text": "Wedlock suits you,",
+   "kind": "speech",
+   "speaker_ref": "sherlock_holmes",
+   "addressee_ref": "john_watson",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "dry_amused",
+   "evidence": {
+    "block_index": 2,
+    "quote": "“Wedlock suits you,"
+   }
+  },
+  {
+   "line_id": "2.1",
+   "block_index": 2,
+   "q_index": 1,
+   "text": "I think, Watson, that you have put on seven and a half pounds since I saw you.",
+   "kind": "speech",
+   "speaker_ref": "sherlock_holmes",
+   "addressee_ref": "john_watson",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "teasing",
+   "evidence": {
+    "block_index": 2,
+    "quote": "“I think, Watson, that you have put on seven and a half pounds since I saw you."
+   }
+  },
+  {
+   "line_id": "3.0",
+   "block_index": 3,
+   "q_index": 0,
+   "text": "Seven!",
+   "kind": "speech",
+   "speaker_ref": "john_watson",
+   "addressee_ref": "sherlock_holmes",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "startled",
+   "evidence": {
+    "block_index": 3,
+    "quote": "“Seven!"
+   }
+  },
+  {
+   "line_id": "4.0",
+   "block_index": 4,
+   "q_index": 0,
+   "text": "Indeed, I should have thought a little more. Just a trifle more, I fancy, Watson. And in practice again, I observe. You did not tell me that you intended to go into harness.",
+   "kind": "speech",
+   "speaker_ref": "sherlock_holmes",
+   "addressee_ref": "john_watson",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "confident",
+   "evidence": {
+    "block_index": 4,
+    "quote": "“Indeed, I should have thought a little more. Just a trifle more, I fancy, Watso"
+   }
+  },
+  {
+   "line_id": "5.0",
+   "block_index": 5,
+   "q_index": 0,
+   "text": "Then, how do you know?",
+   "kind": "speech",
+   "speaker_ref": "john_watson",
+   "addressee_ref": "sherlock_holmes",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "puzzled",
+   "evidence": {
+    "block_index": 5,
+    "quote": "“Then, how do you know?"
+   }
+  },
+  {
+   "line_id": "6.0",
+   "block_index": 6,
+   "q_index": 0,
+   "text": "I see it, I deduce it. How do I know that you have been getting yourself very wet lately, and that you have a most clumsy and careless servant girl?",
+   "kind": "speech",
+   "speaker_ref": "sherlock_holmes",
+   "addressee_ref": "john_watson",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "playful",
+   "evidence": {
+    "block_index": 6,
+    "quote": "“I see it, I deduce it. How do I know that you have been getting yourself very w"
+   }
+  },
+  {
+   "line_id": "7.0",
+   "block_index": 7,
+   "q_index": 0,
+   "text": "My dear Holmes,",
+   "kind": "speech",
+   "speaker_ref": "john_watson",
+   "addressee_ref": "sherlock_holmes",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "amazed_protesting",
+   "evidence": {
+    "block_index": 7,
+    "quote": "“My dear Holmes,"
+   }
+  },
+  {
+   "line_id": "7.1",
+   "block_index": 7,
+   "q_index": 1,
+   "text": "this is too much. You would certainly have been burned, had you lived a few centuries ago. It is true that I had a country walk on Thursday and came home in a dreadful mess, but as I have changed my clothes I can’t imagine how you deduce it. As to Mary Jane, she is incorrigible, and my wife has given her notice, but there, again, I fail to see how you work it out.",
+   "kind": "speech",
+   "speaker_ref": "john_watson",
+   "addressee_ref": "sherlock_holmes",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "amazed_protesting",
+   "evidence": {
+    "block_index": 7,
+    "quote": "“this is too much. You would certainly have been burned, had you lived a few cen"
+   }
+  },
+  {
+   "line_id": "9.0",
+   "block_index": 9,
+   "q_index": 0,
+   "text": "It is simplicity itself,",
+   "kind": "speech",
+   "speaker_ref": "sherlock_holmes",
+   "addressee_ref": "john_watson",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "pleased_explaining",
+   "evidence": {
+    "block_index": 9,
+    "quote": "“It is simplicity itself,"
+   }
+  },
+  {
+   "line_id": "9.1",
+   "block_index": 9,
+   "q_index": 1,
+   "text": "my eyes tell me that on the inside of your left shoe, just where the firelight strikes it, the leather is scored by six almost parallel cuts. Obviously they have been caused by someone who has very carelessly scraped round the edges of the sole in order to remove crusted mud from it. Hence, you see, my double deduction that you had been out in vile weather, and that you had a particularly malignant boot-slitting specimen of the London slavey. As to your practice, if a gentleman walks into my rooms smelling of iodoform, with a black mark of nitrate of silver upon his right forefinger, and a bulge on the right side of his top-hat to show where he has secreted his stethoscope, I must be dull, indeed, if I do not pronounce him to be an active member of the medical profession.",
+   "kind": "speech",
+   "speaker_ref": "sherlock_holmes",
+   "addressee_ref": "john_watson",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "pleased_explaining",
+   "evidence": {
+    "block_index": 9,
+    "quote": "“my eyes tell me that on the inside of your left shoe, just where the firelight "
+   }
+  },
+  {
+   "line_id": "10.0",
+   "block_index": 10,
+   "q_index": 0,
+   "text": "When I hear you give your reasons,",
+   "kind": "speech",
+   "speaker_ref": "john_watson",
+   "addressee_ref": "sherlock_holmes",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "admiring",
+   "evidence": {
+    "block_index": 10,
+    "quote": "“When I hear you give your reasons,"
+   }
+  },
+  {
+   "line_id": "10.1",
+   "block_index": 10,
+   "q_index": 1,
+   "text": "the thing always appears to me to be so ridiculously simple that I could easily do it myself, though at each successive instance of your reasoning I am baffled until you explain your process. And yet I believe that my eyes are as good as yours.",
+   "kind": "speech",
+   "speaker_ref": "john_watson",
+   "addressee_ref": "sherlock_holmes",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "admiring",
+   "evidence": {
+    "block_index": 10,
+    "quote": "“the thing always appears to me to be so ridiculously simple that I could easily"
+   }
+  },
+  {
+   "line_id": "11.0",
+   "block_index": 11,
+   "q_index": 0,
+   "text": "Quite so,",
+   "kind": "speech",
+   "speaker_ref": "sherlock_holmes",
+   "addressee_ref": "john_watson",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "didactic",
+   "evidence": {
+    "block_index": 11,
+    "quote": "“Quite so,"
+   }
+  },
+  {
+   "line_id": "11.1",
+   "block_index": 11,
+   "q_index": 1,
+   "text": "You see, but you do not observe. The distinction is clear. For example, you have frequently seen the steps which lead up from the hall to this room.",
+   "kind": "speech",
+   "speaker_ref": "sherlock_holmes",
+   "addressee_ref": "john_watson",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "didactic",
+   "evidence": {
+    "block_index": 11,
+    "quote": "“You see, but you do not observe. The distinction is clear. For example, you hav"
+   }
+  },
+  {
+   "line_id": "12.0",
+   "block_index": 12,
+   "q_index": 0,
+   "text": "Frequently.",
+   "kind": "speech",
+   "speaker_ref": "john_watson",
+   "addressee_ref": "sherlock_holmes",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "plain",
+   "evidence": {
+    "block_index": 12,
+    "quote": "“Frequently."
+   }
+  },
+  {
+   "line_id": "13.0",
+   "block_index": 13,
+   "q_index": 0,
+   "text": "How often?",
+   "kind": "speech",
+   "speaker_ref": "sherlock_holmes",
+   "addressee_ref": "john_watson",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "probing",
+   "evidence": {
+    "block_index": 13,
+    "quote": "“How often?"
+   }
+  },
+  {
+   "line_id": "14.0",
+   "block_index": 14,
+   "q_index": 0,
+   "text": "Well, some hundreds of times.",
+   "kind": "speech",
+   "speaker_ref": "john_watson",
+   "addressee_ref": "sherlock_holmes",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "plain",
+   "evidence": {
+    "block_index": 14,
+    "quote": "“Well, some hundreds of times."
+   }
+  },
+  {
+   "line_id": "15.0",
+   "block_index": 15,
+   "q_index": 0,
+   "text": "Then how many are there?",
+   "kind": "speech",
+   "speaker_ref": "sherlock_holmes",
+   "addressee_ref": "john_watson",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "triumphant_quiet",
+   "evidence": {
+    "block_index": 15,
+    "quote": "“Then how many are there?"
+   }
+  },
+  {
+   "line_id": "16.0",
+   "block_index": 16,
+   "q_index": 0,
+   "text": "How many? I don’t know.",
+   "kind": "speech",
+   "speaker_ref": "john_watson",
+   "addressee_ref": "sherlock_holmes",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "caught_out",
+   "evidence": {
+    "block_index": 16,
+    "quote": "“How many? I don’t know."
+   }
+  }
+ ],
+ "spatial_layout": [
+  {
+   "subject_ref": "sherlock_holmes",
+   "posture_or_action": "stands before the fire looking Watson over",
+   "position_relation": "in_front_of",
+   "relative_to": "fireplace",
+   "evidence": {
+    "block_index": 1,
+    "quote": "Then he stood before the fire"
+   }
+  },
+  {
+   "subject_ref": "john_watson",
+   "posture_or_action": "seated in an armchair",
+   "position_relation": "inside",
+   "relative_to": "armchair",
+   "evidence": {
+    "block_index": 1,
+    "quote": "waved me to an armchair"
+   }
+  },
+  {
+   "subject_ref": "sherlock_holmes",
+   "posture_or_action": "throws himself down into an armchair, lighting a cigarette",
+   "position_relation": "inside",
+   "relative_to": "second armchair",
+   "evidence": {
+    "block_index": 11,
+    "quote": "throwing himself down into an armchair"
+   }
+  }
+ ],
+ "beats": [
+  {
+   "beat_index": 0,
+   "block_from": 0,
+   "block_to": 0,
+   "summary": "Watson, passing Baker Street at night, sees Holmes pacing in silhouette and goes up",
+   "reveal_withheld_until_block": null,
+   "evidence": {
+    "block_index": 0,
+    "quote": "I saw his tall, spare figure pass twice"
+   }
+  },
+  {
+   "beat_index": 1,
+   "block_from": 1,
+   "block_to": 1,
+   "summary": "Silent welcome: cigars, armchair, Holmes inspects Watson",
+   "reveal_withheld_until_block": null,
+   "evidence": {
+    "block_index": 1,
+    "quote": "looked me over in his singular introspective fashion"
+   }
+  },
+  {
+   "beat_index": 2,
+   "block_from": 2,
+   "block_to": 9,
+   "summary": "Holmes deduces Watson's weight gain, return to practice, wet walk and careless servant",
+   "reveal_withheld_until_block": null,
+   "evidence": {
+    "block_index": 9,
+    "quote": "my eyes tell me that on the inside of your left shoe"
+   }
+  },
+  {
+   "beat_index": 3,
+   "block_from": 10,
+   "block_to": 16,
+   "summary": "Watson admires the method; Holmes shows he sees but does not observe, with the stairs test",
+   "reveal_withheld_until_block": null,
+   "evidence": {
+    "block_index": 11,
+    "quote": "You see, but you do not observe"
+   }
+  }
+ ],
+ "object_states": [
+  {
+   "object_id": "hall_stairs",
+   "name": "stairs from the hall up to the room",
+   "holder_or_location": "baker street hall to sitting room",
+   "state_description": "frequently climbed, count unknown to Watson",
+   "later_canon_constraints": [],
+   "evidence": {
+    "block_index": 11,
+    "quote": "the steps which lead up from the hall to this room"
+   }
+  }
+ ],
+ "figurative_spans": [
+  {
+   "span_text": "You would certainly have been burned, had you lived a few centuries ago",
+   "device": "hyperbole",
+   "literal_subject": "Watson's amazement at Holmes's deductions",
+   "non_literal_vehicle": "being burned as a witch",
+   "why_not_physical": "mock exclamation, no fire or stake",
+   "evidence": {
+    "block_index": 7,
+    "quote": "You would certainly have been burned"
+   }
+  }
+ ],
+ "must_not_show": [
+  {
+   "item": "rack, stake or witch-burning imagery",
+   "reason": "Hyperbolic joke by Watson only.",
+   "applies_to_blocks": [
+    7
+   ],
+   "evidence": {
+    "block_index": 7,
+    "quote": "had you lived a few centuries ago"
+   }
+  },
+  {
+   "item": "Holmes with a pipe or deerstalker",
+   "reason": "Not stated in this scene; he lights a cigarette and the era costume is not given here.",
+   "applies_to_blocks": [
+    11
+   ],
+   "evidence": {
+    "block_index": 11,
+    "quote": "lighting a cigarette"
+   }
+  },
+  {
+   "item": "modern electric light or telephone",
+   "reason": "1888 gaslit London; only firelight and lit windows are stated.",
+   "applies_to_blocks": [
+    0,
+    1
+   ],
+   "evidence": {
+    "block_index": 0,
+    "quote": "His rooms were brilliantly lit"
+   }
+  }
+ ],
+ "review_flags": [
+  "Public-domain scene; written without reference to any pipeline output."
+ ]
+}

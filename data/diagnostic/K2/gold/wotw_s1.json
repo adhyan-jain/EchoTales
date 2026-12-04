@@ -1,0 +1,448 @@
+{
+ "schema_version": "1.0",
+ "novel_id": "the-war-of-the-worlds",
+ "chapter": 4,
+ "scene_id": "wotw_s1",
+ "block_from": 1,
+ "block_to": 17,
+ "narrative_layer": "past",
+ "model_id": "sonnet_gold_k2",
+ "source": "Project Gutenberg public domain: The War of the Worlds, book 1 chapter 4 (The Cylinder Opens). Blocks are paragraph indices of the scene excerpt (blank-line separated) starting at 0; the excerpt text lives in data/scratch/diagnostic/texts (ignored).",
+ "genre_held_out": true,
+ "time": {
+  "story_time": "sunset evening on Horsell Common, shortly after the cylinder fell",
+  "time_of_day": "dusk",
+  "relation_to_previous": "opening",
+  "evidence": {
+   "block_index": 1,
+   "quote": "the sun was setting"
+  }
+ },
+ "location": {
+  "name": "the sand pit around the fallen cylinder on the common",
+  "location_provenance": "text",
+  "scale": "outdoor_landmark",
+  "parent_location": null,
+  "lighting_weather": "setting sun, lemon-yellow sky behind the black crowd, dazzle in the narrator's eyes",
+  "visual_details": [
+   "gravel at the pit edge",
+   "grove of trees nearby",
+   "Woking in the distance"
+  ],
+  "visual_facts": [
+   {
+    "value": "crowd stands black against a lemon-yellow sky",
+    "provenance": "text",
+    "note": "block 1"
+   },
+   {
+    "value": "gravel at the cylinder",
+    "provenance": "text",
+    "note": "block 11"
+   },
+   {
+    "value": "cylinder end is a shining screw",
+    "provenance": "text",
+    "note": "block 11"
+   }
+  ],
+  "evidence": {
+   "block_index": 1,
+   "quote": "When I returned to the common the sun was setting"
+  }
+ },
+ "participants": {
+  "named": [
+   {
+    "entity_id": "narrator_i",
+    "label": "the narrator",
+    "epoch": "default",
+    "epoch_provenance": "text",
+    "age_fact": null,
+    "role_in_scene": "witness at the edge of the pit",
+    "entry_block": 1,
+    "referenced_only": false,
+    "appearance_cues": [
+     "elbows through the crowd",
+     "terrified and petrified"
+    ],
+    "attire_facts": [],
+    "evidence": {
+     "block_index": 1,
+     "quote": "When I returned to the common"
+    }
+   },
+   {
+    "entity_id": "ogilvy",
+    "label": "Ogilvy",
+    "epoch": "default",
+    "epoch_provenance": "text",
+    "age_fact": null,
+    "role_in_scene": "the astronomer trying to hold the crowd back",
+    "entry_block": 9,
+    "referenced_only": false,
+    "appearance_cues": [],
+    "attire_facts": [],
+    "evidence": {
+     "block_index": 9,
+     "quote": "said Ogilvy"
+    }
+   },
+   {
+    "entity_id": "stent",
+    "label": "Stent",
+    "epoch": "default",
+    "epoch_provenance": "text",
+    "age_fact": null,
+    "role_in_scene": "man shouting the crowd back, flees later",
+    "entry_block": 1,
+    "referenced_only": false,
+    "appearance_cues": [],
+    "attire_facts": [],
+    "evidence": {
+     "block_index": 1,
+     "quote": "I heard Stent"
+    }
+   },
+   {
+    "entity_id": "martian_1",
+    "label": "the first Martian",
+    "epoch": "default",
+    "epoch_provenance": "text",
+    "age_fact": null,
+    "role_in_scene": "creature rising out of the cylinder",
+    "entry_block": 12,
+    "referenced_only": false,
+    "appearance_cues": [
+     "greyish bulk the size of a bear",
+     "glistening like wet leather",
+     "two large dark eyes",
+     "V-shaped mouth with a pointed upper lip and no chin",
+     "tentacles"
+    ],
+    "attire_facts": [],
+    "evidence": {
+     "block_index": 14,
+     "quote": "A big greyish rounded bulk"
+    }
+   }
+  ],
+  "groups": [
+   {
+    "group_id": "crowd",
+    "label": "crowd around the pit",
+    "size_min": null,
+    "size_max": null,
+    "size_text": "two or three hundred",
+    "composition": "elbowing and jostling men and a few ladies, then fleeing in horror",
+    "moods": [
+     "excited",
+     "horrified"
+    ],
+    "factions": [],
+    "attire_cues": [],
+    "evidence": {
+     "block_index": 5,
+     "quote": "two or three hundred people"
+    }
+   }
+  ],
+  "speaker_slots": [
+   {
+    "slot_id": "boy_runner",
+    "label": "boy who runs past",
+    "member_of": "crowd",
+    "gender": "male",
+    "distinguishing_cue": "dialect speech, hurries home",
+    "evidence": {
+     "block_index": 3,
+     "quote": "A boy came running towards me"
+    }
+   },
+   {
+    "slot_id": "shop_assistant",
+    "label": "young shop assistant from Woking",
+    "member_of": "crowd",
+    "gender": "male",
+    "distinguishing_cue": "pushed into the pit, stands on the cylinder",
+    "evidence": {
+     "block_index": 10,
+     "quote": "a shop assistant in Woking"
+    }
+   }
+  ]
+ },
+ "utterances": [
+  {
+   "line_id": "2.0",
+   "block_index": 2,
+   "q_index": 0,
+   "text": "Keep back! Keep back!",
+   "kind": "speech",
+   "speaker_ref": "stent",
+   "addressee_ref": "crowd",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "urgent_command",
+   "evidence": {
+    "block_index": 2,
+    "quote": "“Keep back! Keep back!"
+   }
+  },
+  {
+   "line_id": "4.0",
+   "block_index": 4,
+   "q_index": 0,
+   "text": "It’s a-movin’,",
+   "kind": "speech",
+   "speaker_ref": "boy_runner",
+   "addressee_ref": "narrator_i",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "frightened_dialect",
+   "evidence": {
+    "block_index": 4,
+    "quote": "“It’s a-movin’,"
+   }
+  },
+  {
+   "line_id": "4.1",
+   "block_index": 4,
+   "q_index": 1,
+   "text": "a-screwin’ and a-screwin’ out. I don’t like it. I’m a-goin’ ’ome, I am.",
+   "kind": "speech",
+   "speaker_ref": "boy_runner",
+   "addressee_ref": "narrator_i",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "frightened_dialect",
+   "evidence": {
+    "block_index": 4,
+    "quote": "“a-screwin’ and a-screwin’ out. I don’t like it. I’m a-goin’ ’ome, I am."
+   }
+  },
+  {
+   "line_id": "6.0",
+   "block_index": 6,
+   "q_index": 0,
+   "text": "He’s fallen in the pit!",
+   "kind": "speech",
+   "speaker_ref": "crowd",
+   "addressee_ref": "crowd",
+   "gender": "unknown",
+   "gender_evidence": null,
+   "tone": "alarmed_shout",
+   "evidence": {
+    "block_index": 6,
+    "quote": "“He’s fallen in the pit!"
+   }
+  },
+  {
+   "line_id": "7.0",
+   "block_index": 7,
+   "q_index": 0,
+   "text": "Keep back!",
+   "kind": "speech",
+   "speaker_ref": "crowd",
+   "addressee_ref": "crowd",
+   "gender": "unknown",
+   "gender_evidence": null,
+   "tone": "urgent_command",
+   "evidence": {
+    "block_index": 7,
+    "quote": "“Keep back!"
+   }
+  },
+  {
+   "line_id": "9.0",
+   "block_index": 9,
+   "q_index": 0,
+   "text": "I say!",
+   "kind": "speech",
+   "speaker_ref": "ogilvy",
+   "addressee_ref": "narrator_i",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "urgent_command",
+   "evidence": {
+    "block_index": 9,
+    "quote": "“I say!"
+   }
+  },
+  {
+   "line_id": "9.1",
+   "block_index": 9,
+   "q_index": 1,
+   "text": "help keep these idiots back. We don’t know what’s in the confounded thing, you know!",
+   "kind": "speech",
+   "speaker_ref": "ogilvy",
+   "addressee_ref": "narrator_i",
+   "gender": "male",
+   "gender_evidence": null,
+   "tone": "urgent_command",
+   "evidence": {
+    "block_index": 9,
+    "quote": "“help keep these idiots back. We don’t know what’s in the confounded thing, you "
+   }
+  }
+ ],
+ "spatial_layout": [
+  {
+   "subject_ref": "shop_assistant",
+   "posture_or_action": "stands on the cylinder trying to scramble out of the pit",
+   "position_relation": "on_top_of",
+   "relative_to": "cylinder",
+   "evidence": {
+    "block_index": 10,
+    "quote": "standing on the cylinder"
+   }
+  },
+  {
+   "subject_ref": "martian_1",
+   "posture_or_action": "heaves up out of the open end of the cylinder",
+   "position_relation": "emerging_from",
+   "relative_to": "cylinder",
+   "evidence": {
+    "block_index": 14,
+    "quote": "rising slowly and painfully out of the cylinder"
+   }
+  },
+  {
+   "subject_ref": "narrator_i",
+   "posture_or_action": "frozen at the pit edge, back to the retreating crowd",
+   "position_relation": "at_edge_of",
+   "relative_to": "pit",
+   "evidence": {
+    "block_index": 13,
+    "quote": "I found myself alone"
+   }
+  }
+ ],
+ "beats": [
+  {
+   "beat_index": 0,
+   "block_from": 1,
+   "block_to": 4,
+   "summary": "Narrator returns at sunset; crowd at the pit; a boy says the cylinder is screwing open",
+   "reveal_withheld_until_block": null,
+   "evidence": {
+    "block_index": 4,
+    "quote": "a-screwin"
+   }
+  },
+  {
+   "beat_index": 1,
+   "block_from": 5,
+   "block_to": 11,
+   "summary": "Crowd presses, shop assistant pushed in, the lid falls with a ringing concussion",
+   "reveal_withheld_until_block": null,
+   "evidence": {
+    "block_index": 11,
+    "quote": "the lid of the cylinder fell upon the gravel"
+   }
+  },
+  {
+   "beat_index": 2,
+   "block_from": 12,
+   "block_to": 13,
+   "summary": "Everyone expects a man; grey movements, two luminous disks, tentacles, crowd panics",
+   "reveal_withheld_until_block": null,
+   "evidence": {
+    "block_index": 12,
+    "quote": "two luminous disks"
+   }
+  },
+  {
+   "beat_index": 3,
+   "block_from": 14,
+   "block_to": 17,
+   "summary": "The Martian rises, is described in horror, then topples back into the pit and a second appears",
+   "reveal_withheld_until_block": null,
+   "evidence": {
+    "block_index": 17,
+    "quote": "another of these creatures appeared"
+   }
+  }
+ ],
+ "object_states": [
+  {
+   "object_id": "cylinder",
+   "name": "the metal cylinder with a screw-on end",
+   "holder_or_location": "the pit",
+   "state_description": "lid unscrewed from within and fallen on the gravel; interior black in the sunset glare",
+   "later_canon_constraints": [
+    "Martians are never shown as a recognisable human or as spacecraft hardware beyond the cylinder"
+   ],
+   "evidence": {
+    "block_index": 11,
+    "quote": "the lid of the cylinder fell upon the gravel"
+   }
+  }
+ ],
+ "figurative_spans": [
+  {
+   "span_text": "like eyes",
+   "device": "simile",
+   "literal_subject": "two luminous disks in the shadow",
+   "non_literal_vehicle": "eyes",
+   "why_not_physical": "first impression before the eyes are confirmed in block 15",
+   "evidence": {
+    "block_index": 12,
+    "quote": "two luminous disks—like eyes"
+   }
+  },
+  {
+   "span_text": "like wet leather",
+   "device": "simile",
+   "literal_subject": "the creature's skin",
+   "non_literal_vehicle": "wet leather",
+   "why_not_physical": "surface texture, no leather object",
+   "evidence": {
+    "block_index": 14,
+    "quote": "glistened like wet leather"
+   }
+  }
+ ],
+ "must_not_show": [
+  {
+   "item": "tripod fighting machine",
+   "reason": "Fighting machines appear later in the book; here only the cylinder and creatures.",
+   "applies_to_blocks": [
+    1,
+    17
+   ],
+   "evidence": {
+    "block_index": 11,
+    "quote": "The end of the cylinder was being screwed out"
+   }
+  },
+  {
+   "item": "humanoid face on the Martian",
+   "reason": "Text says it resembles no man; V-shaped mouth, no chin, no brow ridges.",
+   "applies_to_blocks": [
+    15,
+    16
+   ],
+   "evidence": {
+    "block_index": 16,
+    "quote": "the absence of brow ridges"
+   }
+  },
+  {
+   "item": "modern vehicles or phones in the crowd",
+   "reason": "1890s Surrey; only crowd on foot is stated.",
+   "applies_to_blocks": [
+    1,
+    5
+   ],
+   "evidence": {
+    "block_index": 1,
+    "quote": "Scattered groups were hurrying"
+   }
+  }
+ ],
+ "review_flags": [
+  "HELD-OUT genre: final evaluation only, never used for tuning.",
+  "First-person retrospective narrator is never named in this scene."
+ ]
+}
