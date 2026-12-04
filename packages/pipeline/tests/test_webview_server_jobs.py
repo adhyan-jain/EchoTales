@@ -399,7 +399,7 @@ class TestUploadSafety:
     def test_plain_text_upload_is_ingested_without_a_second_step(self, live_server: int) -> None:
         assert self._create(live_server, "pasted", "Pasted")[0] == 201
         boundary = "TESTBOUNDARY"
-        text = "Chapter 1\n\nThe lamp flickered.\n\nShe looked up.\n\nChapter 2\n\nMorning came.".encode()
+        text = b"Chapter 1\n\nThe lamp flickered.\n\nShe looked up.\n\nChapter 2\n\nMorning came."
         body = (
             f"--{boundary}\r\n"
             'Content-Disposition: form-data; name="file"; filename="story.txt"\r\n'

@@ -806,3 +806,10 @@ def test_mixed_scene_flashback_beat_and_census_isolation() -> None:
     # Present appearance cues should NOT be polluted by past-life tattered blood-soaked robes
     assert fy.appearance_cues == ["black clan elder robes"]
     assert {e.epoch for e in fy.epochs} == {"rank3_clan_elder", "reborn_500_years_ago"}
+
+
+def test_breakdown_schema_accepts_implied_facts_and_old_files_still_load() -> None:
+    from echotales.pipeline.knowledge.breakdown.schema import ImpliedFact
+
+    im = ImpliedFact(conclusion="a gunshot wound", clues=["burn marks"], keep_implied="the shot", evidence={"block_index": 1, "quote": "burn marks"})
+    assert im.show_instead == "" and im.clues == ["burn marks"]

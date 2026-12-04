@@ -168,7 +168,16 @@ def test_cli_draw_stub_writes_prompts_and_slices(tmp_path):
 
 def test_bidirectional_cast_gate_catches_missing_and_overfilled():
     from echotales.pipeline.pages.storyboard_art import audit_compiled_prompts
-    from echotales.pipeline.storyboard.schema import CastMember, Letter, LetterKind, Panel, Purpose, Segment, Shape, Storyboard
+    from echotales.pipeline.storyboard.schema import (
+        CastMember,
+        Letter,
+        LetterKind,
+        Panel,
+        Purpose,
+        Segment,
+        Shape,
+        Storyboard,
+    )
 
     hero = CastMember(entity_id="n:hero", name="Hero", persona_id="n:hero:body1")
     outsider = CastMember(entity_id="n:outsider", name="Outsider")
@@ -194,7 +203,14 @@ def test_bidirectional_cast_gate_catches_missing_and_overfilled():
 
 def test_reference_and_lora_plumbing_honest_conditioned_flag(tmp_path):
     from echotales.pipeline.pages.storyboard_art import StubZImageWorker, draw_storyboard
-    from echotales.pipeline.storyboard.schema import CastMember, Panel, Purpose, Segment, Shape, Storyboard
+    from echotales.pipeline.storyboard.schema import (
+        CastMember,
+        Panel,
+        Purpose,
+        Segment,
+        Shape,
+        Storyboard,
+    )
 
     ref_img = tmp_path / "ref_hero.png"
     ref_img.write_bytes(b"\x89PNG\r\n\x1a\nfakeref")
@@ -237,11 +253,23 @@ def test_reference_and_lora_plumbing_honest_conditioned_flag(tmp_path):
 
 
 def test_phase1_void_gate_bubble_cap_and_youth_style(tmp_path):
-    from echotales.pipeline.pages.storyboard_render import choose_cuts, find_empty_voids, render_storyboard_webtoon
+    from echotales.pipeline.pages.storyboard_render import (
+        choose_cuts,
+        find_empty_voids,
+        render_storyboard_webtoon,
+    )
     from echotales.pipeline.pages.storyboard_style import StyleTable
     from echotales.pipeline.persona.genre import style_lead
     from echotales.pipeline.storyboard.critic import enforce_bubble_word_limit
-    from echotales.pipeline.storyboard.schema import Letter, LetterKind, Panel, Purpose, Segment, Shape, Storyboard
+    from echotales.pipeline.storyboard.schema import (
+        Letter,
+        LetterKind,
+        Panel,
+        Purpose,
+        Segment,
+        Shape,
+        Storyboard,
+    )
     from PIL import Image
 
     assert "adult proportions" not in style_lead("reverend-insanity", young=True)
@@ -285,7 +313,14 @@ def test_phase1_void_gate_bubble_cap_and_youth_style(tmp_path):
 
 def test_point0_cache_key_invalidates_and_tracks_reused_vs_rerendered(tmp_path):
     from echotales.pipeline.pages.storyboard_art import StubZImageWorker, draw_storyboard
-    from echotales.pipeline.storyboard.schema import CastMember, Panel, Purpose, Segment, Shape, Storyboard
+    from echotales.pipeline.storyboard.schema import (
+        CastMember,
+        Panel,
+        Purpose,
+        Segment,
+        Shape,
+        Storyboard,
+    )
 
     hero = CastMember(entity_id="n:hero", name="Hero", persona_id="n:hero:body1")
     seg = Segment(segment_id="s1", chapter=1.0, block_from=0, block_to=5, layer="present", place="hall", present_cast=[hero])

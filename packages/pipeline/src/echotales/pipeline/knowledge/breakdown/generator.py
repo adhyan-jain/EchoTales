@@ -76,6 +76,8 @@ _STRUCTURED_SYSTEM = (
     "- object_states: [{object_id,name,holder_or_location,state_description,later_canon_constraints:[str],evidence}] (max 6)\n"
     "- figurative_spans: [{span_text,device:'simile'|'metaphor'|'idiom'|'hyperbole',literal_subject,non_literal_vehicle,why_not_physical,evidence}]\n"
     "- must_not_show: [{item,reason,applies_to_blocks:[int],evidence}]\n"
+    "- implied_facts: [{conclusion,clues:[str],show_instead,keep_implied,evidence}] (answer: what do the stated clues imply, and what must stay implied? "
+    "Draw the clues, never the act; empty list when nothing is implied)\n"
     "HARD RULES:\n"
     "1. Analyze ONLY Target Scene; NEVER copy entity names, quotes, or figurative phrases from Demo Examples.\n"
     "2. Every evidence.quote MUST be an exact 4-to-12 word verbatim substring from ONE single block `blocks[block_index]` — NEVER paraphrase or splice blocks.\n"
@@ -568,6 +570,17 @@ def _coerce_breakdown_dict(data: dict[str, Any], pack: SceneContextPack, model_i
         mn["reason"] = _coerce_str(mn.get("reason")) or "prohibited visual detail"
         mns_clean.append(mn)
     d["must_not_show"] = mns_clean
+
+    imp_clean: list[dict[str, Any]] = []
+    for im in d.get("implied_facts", []) if isinstance(d.get("implied_facts"), list) else []:
+        if not isinstance(im, dict) or not _has_ev(im) or not _coerce_str(im.get("conclusion")):
+            continue
+        im["conclusion"] = _coerce_str(im.get("conclusion"))
+        im["clues"] = _coerce_str_list(im.get("clues"))
+        im["show_instead"] = _coerce_str(im.get("show_instead"))
+        im["keep_implied"] = _coerce_str(im.get("keep_implied"))
+        imp_clean.append(im)
+    d["implied_facts"] = imp_clean
 
     for o in d["object_states"]:
         o["later_canon_constraints"] = _coerce_str_list(o.get("later_canon_constraints"))

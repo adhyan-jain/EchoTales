@@ -214,6 +214,16 @@ class MustNotShow(BaseModel):
     evidence: EvidenceSpan
 
 
+class ImpliedFact(BaseModel):
+    """What the stated clues add up to, and what must stay implied (the clues are drawn, the conclusion is not)."""
+
+    conclusion: str = Field(..., description="What the clues together imply, in plain words (e.g. 'a gunshot wound').")
+    clues: list[str] = Field(default_factory=list, description="Stated visible clues that point to it.")
+    show_instead: str = Field(default="", description="What can be drawn: the clues themselves, never the act.")
+    keep_implied: str = Field(default="", description="The event or detail that must not be depicted.")
+    evidence: EvidenceSpan
+
+
 class ReviewFlag(BaseModel):
     """Non-blocking diagnostic raised when 3-sample voting disagrees or soft validation warns."""
 
@@ -255,6 +265,7 @@ class SceneBreakdown(BaseModel):
     object_states: list[ObjectState] = Field(default_factory=list)
     figurative_spans: list[FigurativeSpan] = Field(default_factory=list)
     must_not_show: list[MustNotShow] = Field(default_factory=list)
+    implied_facts: list[ImpliedFact] = Field(default_factory=list)
     review_flags: list[ReviewFlag] = Field(default_factory=list)
 
     @model_validator(mode="after")

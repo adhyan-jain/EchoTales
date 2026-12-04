@@ -30,7 +30,11 @@ from echotales.core.store import Store
 from echotales.pipeline.llm import StubProvider
 from echotales.pipeline.segment.cuts import CutType, SceneCut, TimeRelation
 from echotales.pipeline.segment.discontinuity import canonical_position, score_chapter
-from echotales.pipeline.segment.implicit import CutJudgement, propose_implicit_cuts, resolve_story_order
+from echotales.pipeline.segment.implicit import (
+    CutJudgement,
+    propose_implicit_cuts,
+    resolve_story_order,
+)
 from echotales.pipeline.segment.induce import (
     block_shapes,
     find_induced_cuts,

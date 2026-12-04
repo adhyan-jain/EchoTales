@@ -378,6 +378,12 @@ def plan_autonomous_panels(
     )
     cast_txt = "\n".join(f"- {k} ({v['label']}): {', '.join(v['cues'])}" for k, v in cast_traits.items())
     forbid_txt = ", ".join(str(_g(m, "item", "")) for m in (_g(breakdown, "must_not_show", []) or [])) or "none"
+    implied = [i for i in (_g(breakdown, "implied_facts", []) or []) if _g(i, "keep_implied", "")]
+    implied_txt = "; ".join(
+        f"clues {', '.join(_g(i, 'clues', []) or [])} point to {_g(i, 'conclusion', '')}: draw {_g(i, 'show_instead', '') or 'the clues'}, "
+        f"leave {_g(i, 'keep_implied', '')} undrawn"
+        for i in implied
+    )
     t_spec = _g(breakdown, "time", {})
     l_spec = _g(breakdown, "location", {})
     loc_name = str(_g(l_spec, "name", "") or "")
@@ -392,6 +398,7 @@ def plan_autonomous_panels(
         f"{' | Elder build: ' + world_bible.elder_build_default if re.search(r'elder|old man|old woman|senior', cast_txt, re.I) else ''}\n"
         f"Cast & Groups (use exact canon traits ONLY; write plain English prose, NEVER Python lists, NEVER colons like 'character:', NEVER arrows):\n{cast_txt}\n\n"
         + (f"Already drawn in earlier scenes (do NOT redraw these moments; move the story forward):\n{already_shown}\n\n" if already_shown else "")
+        + (f"Implied by the text (draw only the visible clues; the event itself stays implied): {implied_txt}\n\n" if implied_txt else "")
         + (f"Props and how far the text lets anyone interact with them (never draw a stronger interaction):\n{prop_note}\n\n" if prop_note else "")
         + f"Beats:\n{beats_txt}\n\n"
         f"Must NOT show (keep as QA forbidden list, NEVER write negative phrases in prompts): {forbid_txt}\n\n"

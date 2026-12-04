@@ -19,7 +19,10 @@ from echotales.core.models import (
 )
 from echotales.core.store import Store
 from echotales.pipeline.jobs import JobQueue
-from echotales.pipeline.knowledge.affiliation_extract import character_checkpoints, expand_group_cast
+from echotales.pipeline.knowledge.affiliation_extract import (
+    character_checkpoints,
+    expand_group_cast,
+)
 from echotales.pipeline.pages.storyboard_render import choose_cuts
 from echotales.pipeline.pages.storyboard_style import DEFAULT_STYLE
 from echotales.pipeline.render.drama import drama_spec
@@ -196,7 +199,7 @@ def test_repair_v2_poem_guard_cold_open_and_inset_cap() -> None:
 
 
 def test_deterministic_critic_pass_common_sense_fixes(tmp_path: Path) -> None:
-    from echotales.pipeline.storyboard.qa_audits import audit_story_coverage, compute_phase2_metrics
+    from echotales.pipeline.storyboard.qa_audits import compute_phase2_metrics
     from echotales.pipeline.storyboard.story_grounding import (
         LedgerCharacterCondition,
         LedgerProp,
@@ -283,7 +286,6 @@ def test_deterministic_critic_pass_common_sense_fixes(tmp_path: Path) -> None:
             visual="Council B holds a dormant heirloom glowing in his bedroom",
         )),
     ]
-    from echotales.core.models import DiscoursePosition
     st = Store(str(tmp_path / "p2.db"))
     st.add_novel("generic_test", "Generic Novel", "g.epub", "generic")
     inp_lines_map = {
