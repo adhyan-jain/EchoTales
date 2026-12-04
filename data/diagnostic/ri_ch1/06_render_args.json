@@ -1,0 +1,259 @@
+{
+ "source": "derived from the suite report, panel PNG headers and constants read from scripts/ceiling (no per-job args file was persisted)",
+ "suite_dir": "data/scratch/ceiling/auto_suite_m17/ri_ch01_full",
+ "renderer": {
+  "transformer": "gguf/z-image-turbo-Q4_K_M.gguf",
+  "text_encoder": "te/Qwen3-4B-Q4_K_M.gguf",
+  "steps": 9,
+  "guidance": 0.0,
+  "max_prompt_tokens": 512,
+  "detailer_strength": 0.45,
+  "detailer_anchor_blend": 0.48,
+  "controlnet_scale": 0.38,
+  "seed_rule": {
+   "t2i": "9100 + idx*17",
+   "controlnet": "9500 + idx*19",
+   "detailer": "9900 + idx*23",
+   "anchor_portrait": "8100 + a_idx*13"
+  },
+  "lora": "wired (mc_lora_path), None by default"
+ },
+ "log_present": true,
+ "panels": [
+  {
+   "panel_id": "beat_1_present_01",
+   "scene_dir": "ri_ch01_s1",
+   "detailed": "data/scratch/ceiling/auto_suite_m17/ri_ch01_full/ri_ch01_s1/detailed/beat_1_present_01.png",
+   "raw_size": [
+    640,
+    576
+   ],
+   "detailed_size": [
+    640,
+    576
+   ],
+   "faces": 2,
+   "qa": {
+    "prop_error": "FAIL",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false,
+    "extra_faces": true
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "beat_2_present_02",
+   "scene_dir": "ri_ch01_s1",
+   "detailed": "data/scratch/ceiling/auto_suite_m17/ri_ch01_full/ri_ch01_s1/detailed/beat_2_present_02.png",
+   "raw_size": [
+    640,
+    576
+   ],
+   "detailed_size": [
+    640,
+    576
+   ],
+   "faces": 5,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false,
+    "extra_faces": true
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "beat_3_memory_03",
+   "scene_dir": "ri_ch01_s1",
+   "detailed": "data/scratch/ceiling/auto_suite_m17/ri_ch01_full/ri_ch01_s1/detailed/beat_3_memory_03.png",
+   "raw_size": [
+    640,
+    576
+   ],
+   "detailed_size": [
+    640,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "FAIL",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false,
+    "extra_faces": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "p1_beat1",
+   "scene_dir": "ri_ch01_s2",
+   "detailed": "data/scratch/ceiling/auto_suite_m17/ri_ch01_full/ri_ch01_s2/detailed/p1_beat1.png",
+   "raw_size": [
+    640,
+    576
+   ],
+   "detailed_size": [
+    640,
+    576
+   ],
+   "faces": 6,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false,
+    "extra_faces": true
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": false
+  },
+  {
+   "panel_id": "p2_beat2",
+   "scene_dir": "ri_ch01_s2",
+   "detailed": "data/scratch/ceiling/auto_suite_m17/ri_ch01_full/ri_ch01_s2/detailed/p2_beat2.png",
+   "raw_size": [
+    640,
+    576
+   ],
+   "detailed_size": [
+    640,
+    576
+   ],
+   "faces": 8,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false,
+    "extra_faces": true
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": false
+  },
+  {
+   "panel_id": "p3_beat3",
+   "scene_dir": "ri_ch01_s2",
+   "detailed": "data/scratch/ceiling/auto_suite_m17/ri_ch01_full/ri_ch01_s2/detailed/p3_beat3.png",
+   "raw_size": [
+    640,
+    576
+   ],
+   "detailed_size": [
+    640,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false,
+    "extra_faces": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": false
+  },
+  {
+   "panel_id": "p1_beat1",
+   "scene_dir": "ri_ch01_s3",
+   "detailed": "data/scratch/ceiling/auto_suite_m17/ri_ch01_full/ri_ch01_s3/detailed/p1_beat1.png",
+   "raw_size": [
+    640,
+    576
+   ],
+   "detailed_size": [
+    640,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false,
+    "extra_faces": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "p2_beat2",
+   "scene_dir": "ri_ch01_s3",
+   "detailed": "data/scratch/ceiling/auto_suite_m17/ri_ch01_full/ri_ch01_s3/detailed/p2_beat2.png",
+   "raw_size": [
+    640,
+    576
+   ],
+   "detailed_size": [
+    640,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false,
+    "extra_faces": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "p3_beat2",
+   "scene_dir": "ri_ch01_s3",
+   "detailed": "data/scratch/ceiling/auto_suite_m17/ri_ch01_full/ri_ch01_s3/detailed/p3_beat2.png",
+   "raw_size": [
+    640,
+    576
+   ],
+   "detailed_size": [
+    640,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false,
+    "extra_faces": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  }
+ ],
+ "note": "per-job prompt/seed lists are not stored; compiled prompts for RI are in 05_compiled_prompts.md (reconstructed)"
+}

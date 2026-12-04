@@ -1,0 +1,1 @@
+NOT PRODUCED: no planner output for LotM ch1 is stored (auto_suite_m11-m13 reports keep only caption_summary; ECHOTALES_PLAN_DUMP was never set and there is no exp_directors plan for LotM). Regenerating needs the local director (ollama), which this run may not use.

@@ -1,0 +1,775 @@
+{
+ "source": "derived from the suite report, panel PNG headers and constants read from scripts/ceiling (no per-job args file was persisted)",
+ "suite_dir": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full",
+ "renderer": {
+  "transformer": "gguf/z-image-turbo-Q4_K_M.gguf",
+  "text_encoder": "te/Qwen3-4B-Q4_K_M.gguf",
+  "steps": 9,
+  "guidance": 0.0,
+  "max_prompt_tokens": 512,
+  "detailer_strength": 0.45,
+  "detailer_anchor_blend": 0.48,
+  "controlnet_scale": 0.38,
+  "seed_rule": {
+   "t2i": "9100 + idx*17",
+   "controlnet": "9500 + idx*19",
+   "detailer": "9900 + idx*23",
+   "anchor_portrait": "8100 + a_idx*13"
+  },
+  "lora": "wired (mc_lora_path), None by default"
+ },
+ "log_present": false,
+ "panels": [
+  {
+   "panel_id": "001",
+   "scene_dir": "w01",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w01/detailed/001.png",
+   "raw_size": [
+    1024,
+    640
+   ],
+   "detailed_size": [
+    1024,
+    640
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "002",
+   "scene_dir": "w01",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w01/detailed/002.png",
+   "raw_size": [
+    1024,
+    576
+   ],
+   "detailed_size": [
+    1024,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "003",
+   "scene_dir": "w01",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w01/detailed/003.png",
+   "raw_size": [
+    800,
+    592
+   ],
+   "detailed_size": [
+    800,
+    592
+   ],
+   "faces": 0,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "004",
+   "scene_dir": "w01",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w01/detailed/004.png",
+   "raw_size": [
+    960,
+    576
+   ],
+   "detailed_size": [
+    960,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "005",
+   "scene_dir": "w01",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w01/detailed/005.png",
+   "raw_size": [
+    1024,
+    576
+   ],
+   "detailed_size": [
+    1024,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "001",
+   "scene_dir": "w02",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w02/detailed/001.png",
+   "raw_size": [
+    1024,
+    576
+   ],
+   "detailed_size": [
+    1024,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": false
+  },
+  {
+   "panel_id": "002",
+   "scene_dir": "w02",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w02/detailed/002.png",
+   "raw_size": [
+    1024,
+    576
+   ],
+   "detailed_size": [
+    1024,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": false
+  },
+  {
+   "panel_id": "003",
+   "scene_dir": "w02",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w02/detailed/003.png",
+   "raw_size": [
+    1024,
+    640
+   ],
+   "detailed_size": [
+    1024,
+    640
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": false
+  },
+  {
+   "panel_id": "004",
+   "scene_dir": "w02",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w02/detailed/004.png",
+   "raw_size": [
+    1024,
+    576
+   ],
+   "detailed_size": [
+    1024,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": false
+  },
+  {
+   "panel_id": "005",
+   "scene_dir": "w02",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w02/detailed/005.png",
+   "raw_size": [
+    1024,
+    576
+   ],
+   "detailed_size": [
+    1024,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": false
+  },
+  {
+   "panel_id": "panel_001",
+   "scene_dir": "w03",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w03/detailed/panel_001.png",
+   "raw_size": [
+    1024,
+    576
+   ],
+   "detailed_size": [
+    1024,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "FAIL",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "panel_002",
+   "scene_dir": "w03",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w03/detailed/panel_002.png",
+   "raw_size": [
+    1024,
+    640
+   ],
+   "detailed_size": [
+    1024,
+    640
+   ],
+   "faces": 2,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "panel_003",
+   "scene_dir": "w03",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w03/detailed/panel_003.png",
+   "raw_size": [
+    640,
+    576
+   ],
+   "detailed_size": [
+    640,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "panel_004",
+   "scene_dir": "w03",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w03/detailed/panel_004.png",
+   "raw_size": [
+    768,
+    576
+   ],
+   "detailed_size": [
+    768,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "panel_005",
+   "scene_dir": "w03",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w03/detailed/panel_005.png",
+   "raw_size": [
+    1024,
+    640
+   ],
+   "detailed_size": [
+    1024,
+    640
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "001",
+   "scene_dir": "w04",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w04/detailed/001.png",
+   "raw_size": [
+    1024,
+    640
+   ],
+   "detailed_size": [
+    1024,
+    640
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "002",
+   "scene_dir": "w04",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w04/detailed/002.png",
+   "raw_size": [
+    1024,
+    576
+   ],
+   "detailed_size": [
+    1024,
+    576
+   ],
+   "faces": 0,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "003",
+   "scene_dir": "w04",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w04/detailed/003.png",
+   "raw_size": [
+    1024,
+    640
+   ],
+   "detailed_size": [
+    1024,
+    640
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "004",
+   "scene_dir": "w04",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w04/detailed/004.png",
+   "raw_size": [
+    1024,
+    576
+   ],
+   "detailed_size": [
+    1024,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "005",
+   "scene_dir": "w04",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w04/detailed/005.png",
+   "raw_size": [
+    1024,
+    640
+   ],
+   "detailed_size": [
+    1024,
+    640
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "panel_001",
+   "scene_dir": "w05",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w05/detailed/panel_001.png",
+   "raw_size": [
+    1024,
+    576
+   ],
+   "detailed_size": [
+    1024,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "panel_002",
+   "scene_dir": "w05",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w05/detailed/panel_002.png",
+   "raw_size": [
+    1024,
+    640
+   ],
+   "detailed_size": [
+    1024,
+    640
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "FAIL",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": true
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "panel_003",
+   "scene_dir": "w05",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w05/detailed/panel_003.png",
+   "raw_size": [
+    1024,
+    576
+   ],
+   "detailed_size": [
+    1024,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "panel_004",
+   "scene_dir": "w05",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w05/detailed/panel_004.png",
+   "raw_size": [
+    1024,
+    576
+   ],
+   "detailed_size": [
+    1024,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "panel_005",
+   "scene_dir": "w05",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w05/detailed/panel_005.png",
+   "raw_size": [
+    1024,
+    640
+   ],
+   "detailed_size": [
+    1024,
+    640
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "panel_001",
+   "scene_dir": "w06",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w06/detailed/panel_001.png",
+   "raw_size": [
+    1024,
+    576
+   ],
+   "detailed_size": [
+    1024,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "panel_002",
+   "scene_dir": "w06",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w06/detailed/panel_002.png",
+   "raw_size": [
+    1024,
+    640
+   ],
+   "detailed_size": [
+    1024,
+    640
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "panel_003",
+   "scene_dir": "w06",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w06/detailed/panel_003.png",
+   "raw_size": [
+    1024,
+    576
+   ],
+   "detailed_size": [
+    1024,
+    576
+   ],
+   "faces": 2,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "panel_004",
+   "scene_dir": "w06",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w06/detailed/panel_004.png",
+   "raw_size": [
+    1024,
+    576
+   ],
+   "detailed_size": [
+    1024,
+    576
+   ],
+   "faces": 1,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  },
+  {
+   "panel_id": "panel_005",
+   "scene_dir": "w06",
+   "detailed": "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w06/detailed/panel_005.png",
+   "raw_size": [
+    1024,
+    640
+   ],
+   "detailed_size": [
+    1024,
+    640
+   ],
+   "faces": 2,
+   "qa": {
+    "prop_error": "PASS",
+    "setting_error": "PASS",
+    "collage_error": "PASS",
+    "border_or_white_fill": false,
+    "baked_text": false
+   },
+   "vlm_qa": {
+    "prop_error": "PASS"
+   },
+   "controlnet_geometry_lock": true
+  }
+ ],
+ "note": "NOT PRODUCED: per-job prompt strings (see 05)"
+}
