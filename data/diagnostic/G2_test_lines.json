@@ -1,0 +1,306 @@
+{
+ "schema": "g2_test_lines_v1",
+ "note": "Short quotes from data/gold/breakdowns; non-verbal lines synthetic. Engines without tags get text only (recorded).",
+ "lines": [
+  {
+   "id": "L01",
+   "category": "calm",
+   "text": "I failed in the end.",
+   "source": "data/gold/breakdowns/ri_ch01_s1.json#22.0",
+   "breakdown_tone": "calm_no_regret",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": ""
+  },
+  {
+   "id": "L02",
+   "category": "calm",
+   "text": "500 years of experience, it really feels like a dream.",
+   "source": "data/gold/breakdowns/ri_ch01_s3.json#84.0",
+   "breakdown_tone": "reflective_calm",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": ""
+  },
+  {
+   "id": "L03",
+   "category": "calm",
+   "text": "It's nothing.",
+   "source": "data/gold/breakdowns/lotm_ch07_s1.json#5.0",
+   "breakdown_tone": "calm_aloof",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": ""
+  },
+  {
+   "id": "L04",
+   "category": "light_laugh",
+   "text": "The sun sets above the blue mountain, the autumn moon with the wind of spring.",
+   "source": "data/gold/breakdowns/ri_ch01_s1.json#18.0",
+   "breakdown_tone": "serene_wistful",
+   "nonverbal_tag": "[laugh]",
+   "is_nonverbal_only": "",
+   "note": ""
+  },
+  {
+   "id": "L05",
+   "category": "light_laugh",
+   "text": "Looks like the Spring Autumn Cicada really worked.",
+   "source": "data/gold/breakdowns/ri_ch01_s3.json#80.0 (shortened)",
+   "breakdown_tone": "stunned_awestruck",
+   "nonverbal_tag": "[chuckle]",
+   "is_nonverbal_only": false,
+   "note": "cue synthetic"
+  },
+  {
+   "id": "L06",
+   "category": "maniacal_laugh",
+   "text": "If the Spring Autumn Cicada that I have just cultivated is effective, I shall still be a demon in my next life!",
+   "source": "data/gold/breakdowns/ri_ch01_s1.json#25.0",
+   "breakdown_tone": "determined_defiant",
+   "nonverbal_tag": "[laugh]",
+   "is_nonverbal_only": false,
+   "note": "cue synthetic; the scene has the demon laughing (line 26 asks why)"
+  },
+  {
+   "id": "L07",
+   "category": "rage",
+   "text": "Fang Yuan, quietly hand over the Spring Autumn Cicada and I'll give you a quick death!",
+   "source": "data/gold/breakdowns/ri_ch01_s1.json#0.0",
+   "breakdown_tone": "threatening",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": ""
+  },
+  {
+   "id": "L08",
+   "category": "rage",
+   "text": "Demon, 300 years ago you insulted me and killed my entire family!",
+   "source": "data/gold/breakdowns/ri_ch01_s1.json#3.0 (shortened)",
+   "breakdown_tone": "furious",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": ""
+  },
+  {
+   "id": "L09",
+   "category": "fear",
+   "text": "Be careful everyone, the demon is going to attack before his final moments!",
+   "source": "data/gold/breakdowns/ri_ch01_s1.json#27.0",
+   "breakdown_tone": "fearful",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": ""
+  },
+  {
+   "id": "L10",
+   "category": "fear",
+   "text": "Everyone will die, including me.",
+   "source": "data/gold/breakdowns/lotm_ch01_s1.json#54.0",
+   "breakdown_tone": "dread_ominous",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": ""
+  },
+  {
+   "id": "L11",
+   "category": "grief",
+   "text": "I failed in the end.",
+   "source": "data/gold/breakdowns/ri_ch01_s1.json#22.0",
+   "breakdown_tone": "calm_no_regret",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": "same words as L01; grief delivery vs calm"
+  },
+  {
+   "id": "L12",
+   "category": "grief",
+   "text": "Time flies too quickly, in the blink of an eye, a year has gone by.",
+   "source": "data/gold/breakdowns/ri_ch01_s2.json#45.0",
+   "breakdown_tone": "nostalgic",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": ""
+  },
+  {
+   "id": "L13",
+   "category": "whisper",
+   "text": "We wouldn't dare, we wouldn't dare.",
+   "source": "data/gold/breakdowns/ri_ch01_s2.json#69.0",
+   "breakdown_tone": "deferential",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": "whispered target"
+  },
+  {
+   "id": "L14",
+   "category": "whisper",
+   "text": "Everyone will die, including me.",
+   "source": "data/gold/breakdowns/lotm_ch01_s1.json#54.0",
+   "breakdown_tone": "dread_ominous",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": "same words as L10; whispered"
+  },
+  {
+   "id": "L15",
+   "category": "shout",
+   "text": "Hurry up and surrender the Spring Autumn Cicada!!",
+   "source": "data/gold/breakdowns/ri_ch01_s1.json#28.0",
+   "breakdown_tone": "desperate",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": ""
+  },
+  {
+   "id": "L16",
+   "category": "shout",
+   "text": "Wicked demon, what are you laughing about?",
+   "source": "data/gold/breakdowns/ri_ch01_s1.json#26.0",
+   "breakdown_tone": "alarmed",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": ""
+  },
+  {
+   "id": "L17",
+   "category": "sarcasm",
+   "text": "You can address me as The Fool.",
+   "source": "data/gold/breakdowns/lotm_ch07_s1.json#0.0",
+   "breakdown_tone": "enigmatic_authoritative",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": "dry, amused authority"
+  },
+  {
+   "id": "L18",
+   "category": "sarcasm",
+   "text": "Honorable Mr. Fool, would you please permit me to take the liberty?",
+   "source": "data/gold/breakdowns/lotm_ch07_s1.json#4.0 (shortened)",
+   "breakdown_tone": "respectful",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": "target ironic politeness; source tone sincere, stress test"
+  },
+  {
+   "id": "L19",
+   "category": "prayer",
+   "text": "Ancestors, please bless us!",
+   "source": "data/gold/breakdowns/ri_ch01_s2.json#37.0 (shortened)",
+   "breakdown_tone": "solemn_prayer",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": ""
+  },
+  {
+   "id": "L20",
+   "category": "prayer",
+   "text": "We pray that this ceremony will bring many young men of outstanding talent.",
+   "source": "data/gold/breakdowns/ri_ch01_s2.json#37.0 (shortened)",
+   "breakdown_tone": "solemn_prayer",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": ""
+  },
+  {
+   "id": "L21",
+   "category": "calm",
+   "text": "Gu Yue Village, this is 500 years ago?",
+   "source": "data/gold/breakdowns/ri_ch01_s3.json#80.0 (shortened)",
+   "breakdown_tone": "stunned_awestruck",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": "target stunned, quiet"
+  },
+  {
+   "id": "L22",
+   "category": "fear",
+   "text": "Ah, I hope that some highly talented youths will appear.",
+   "source": "data/gold/breakdowns/ri_ch01_s2.json#48.0",
+   "breakdown_tone": "worried",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": "worried, light fear"
+  },
+  {
+   "id": "L23",
+   "category": "rage",
+   "text": "However, I'm going to go ahead and say what needs to be said first.",
+   "source": "data/gold/breakdowns/ri_ch01_s2.json#68.0",
+   "breakdown_tone": "strict",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": "cold anger"
+  },
+  {
+   "id": "L24",
+   "category": "shout",
+   "text": "Once I acknowledge receipt, will you be giving me an address?",
+   "source": "data/gold/breakdowns/lotm_ch07_s1.json#11.0 (shortened)",
+   "breakdown_tone": "direct",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": "control: must NOT shout; emotion-leak check"
+  },
+  {
+   "id": "L25",
+   "category": "nv_laugh",
+   "text": "Ha ha ha ha!",
+   "source": "synthetic",
+   "breakdown_tone": null,
+   "nonverbal_tag": "[laugh]",
+   "is_nonverbal_only": true,
+   "note": "no source line: breakdowns have no non-verbal field; cue implied by B_provenance nonverbal_missing (sighs 22/45/48, light laugh 18)"
+  },
+  {
+   "id": "L26",
+   "category": "nv_gasp",
+   "text": "Ah!",
+   "source": "synthetic",
+   "breakdown_tone": null,
+   "nonverbal_tag": "[gasp]",
+   "is_nonverbal_only": true,
+   "note": "no source line: breakdowns have no non-verbal field; cue implied by B_provenance nonverbal_missing (sighs 22/45/48, light laugh 18)"
+  },
+  {
+   "id": "L27",
+   "category": "nv_sob",
+   "text": "I... I can't...",
+   "source": "synthetic",
+   "breakdown_tone": null,
+   "nonverbal_tag": "[sob]",
+   "is_nonverbal_only": true,
+   "note": "no source line: breakdowns have no non-verbal field; cue implied by B_provenance nonverbal_missing (sighs 22/45/48, light laugh 18)"
+  },
+  {
+   "id": "L28",
+   "category": "nv_scream",
+   "text": "Aaaaah!",
+   "source": "synthetic",
+   "breakdown_tone": null,
+   "nonverbal_tag": "[scream]",
+   "is_nonverbal_only": true,
+   "note": "no source line: breakdowns have no non-verbal field; cue implied by B_provenance nonverbal_missing (sighs 22/45/48, light laugh 18)"
+  },
+  {
+   "id": "L29",
+   "category": "nv_sigh",
+   "text": "Haah...",
+   "source": "synthetic",
+   "breakdown_tone": null,
+   "nonverbal_tag": "[sigh]",
+   "is_nonverbal_only": true,
+   "note": "no source line: breakdowns have no non-verbal field; cue implied by B_provenance nonverbal_missing (sighs 22/45/48, light laugh 18)"
+  },
+  {
+   "id": "L30",
+   "category": "whisper",
+   "text": "Then this is good night, please take care.",
+   "source": "data/gold/breakdowns/ri_ch01_s2.json#71.0",
+   "breakdown_tone": "polite",
+   "nonverbal_tag": "",
+   "is_nonverbal_only": false,
+   "note": "whispered, close"
+  }
+ ]
+}
