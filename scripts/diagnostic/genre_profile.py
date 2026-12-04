@@ -20,7 +20,9 @@ SCHEMA_VERSION = "k1.0"
 
 
 def _norm(s: str) -> str:
-    return re.sub(r"\s+", " ", s.replace("’", "'").replace("“", '"').replace("”", '"')).strip().lower()
+    return (
+        re.sub(r"\s+", " ", s.replace("’", "'").replace("“", '"').replace("”", '"')).strip().lower()
+    )
 
 
 class Claim(BaseModel):
@@ -86,7 +88,9 @@ class GenreProfile(BaseModel):
     novel_id: str
     induced_by: str = ""
     genres: list[GenreWeight]
-    world_bible_link: str = ""  # a world_id or path; the profile does not duplicate WorldBible fields
+    world_bible_link: str = (
+        ""  # a world_id or path; the profile does not duplicate WorldBible fields
+    )
     visual_style: VisualStyle
     shot_grammar: ShotGrammar
     lettering_sfx: Lettering
@@ -133,7 +137,9 @@ def validate_profile(p: GenreProfile, excerpts: Sequence[str] | None = None) -> 
     if hay is not None:
         for i, lt in enumerate(p.leak_list):
             if re.search(rf"\b{re.escape(_norm(lt.term))}\b", hay):
-                errs.append(f"leak_list[{i}]: term {lt.term!r} occurs in the source text, so it is in-world")
+                errs.append(
+                    f"leak_list[{i}]: term {lt.term!r} occurs in the source text, so it is in-world"
+                )
     return errs
 
 

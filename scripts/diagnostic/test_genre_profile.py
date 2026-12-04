@@ -21,12 +21,29 @@ def good() -> dict:
             {**_claim("period thriller", "brass revolver"), "weight": 0.4},
         ],
         "world_bible_link": "w",
-        "visual_style": {k: _claim("x", "gaslit street") for k in
-                         ("line_weight", "shading", "palette", "lighting_mood", "format_convention")},
-        "shot_grammar": {"typical_shots": _claim("close", "brass revolver"), "pacing": _claim("slow", "gaslit street")},
-        "lettering_sfx": {"balloon_style": _claim("a", "crimson moon"), "sfx_style": _claim("b", "crimson moon")},
-        "voice_music": {"voice_direction": _claim("a", "crimson moon"), "music_direction": _claim("b", "crimson moon")},
-        "leak_list": [{"term": "smartphone", "reason": "post-dates the setting", "contrast_evidence": ["gaslit street"]}],
+        "visual_style": {
+            k: _claim("x", "gaslit street")
+            for k in ("line_weight", "shading", "palette", "lighting_mood", "format_convention")
+        },
+        "shot_grammar": {
+            "typical_shots": _claim("close", "brass revolver"),
+            "pacing": _claim("slow", "gaslit street"),
+        },
+        "lettering_sfx": {
+            "balloon_style": _claim("a", "crimson moon"),
+            "sfx_style": _claim("b", "crimson moon"),
+        },
+        "voice_music": {
+            "voice_direction": _claim("a", "crimson moon"),
+            "music_direction": _claim("b", "crimson moon"),
+        },
+        "leak_list": [
+            {
+                "term": "smartphone",
+                "reason": "post-dates the setting",
+                "contrast_evidence": ["gaslit street"],
+            }
+        ],
     }
 
 
@@ -53,7 +70,9 @@ def test_long_quote_rejected_by_schema():
 
 def test_leak_term_in_source_rejected():
     d = good()
-    d["leak_list"].append({"term": "revolver", "reason": "r", "contrast_evidence": ["brass revolver"]})
+    d["leak_list"].append(
+        {"term": "revolver", "reason": "r", "contrast_evidence": ["brass revolver"]}
+    )
     errs = gp.validate_profile(gp.GenreProfile.model_validate(d), EXC)
     assert any("in-world" in e for e in errs)
 
@@ -85,5 +104,13 @@ def test_induce_raises_when_never_valid():
 
 def test_module_has_no_genre_vocabulary():
     src = Path(gp.__file__).read_text().lower()
-    for w in ("xianxia", "xuanhuan", "victorian", "cyberpunk", "steampunk", "cultivation", "gaslight"):
+    for w in (
+        "xianxia",
+        "xuanhuan",
+        "victorian",
+        "cyberpunk",
+        "steampunk",
+        "cultivation",
+        "gaslight",
+    ):
         assert w not in src
