@@ -984,3 +984,15 @@ def test_extra_faces_flags_solo_panels_with_two_faces_only() -> None:
         return ape.AutoPanelSpec("p", 1, "m", "d", ref, "", "f", "c")
 
     assert ape.extra_faces(mk("klein"), 2) and not ape.extra_faces(mk("klein"), 1) and not ape.extra_faces(mk("GROUP:elders"), 3)
+
+
+def test_scorecard_counts_duplicates_and_failures() -> None:
+    from scripts.ceiling.scorecard import score
+
+    job = {"name": "j", "panels": [
+        {"caption_summary": "He stares at the revolver on the desk", "faces": 1, "qa": {"prop_error": "FAIL"}},
+        {"caption_summary": "He stares at the revolver on the desk again", "faces": 2, "qa": {"baked_text": True}},
+        {"caption_summary": "A cracked mirror reflects his face", "faces": 1, "qa": {}},
+    ]}
+    s = score(job, ("revolver",))
+    assert (s["qa_fail"], s["baked_text"], s["multi_face"], s["near_duplicate_caption_pairs"], s["caption_mentions_revolver"]) == (1, 1, 1, 1, 2)
