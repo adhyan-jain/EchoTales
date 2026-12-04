@@ -220,7 +220,9 @@ def run_chapter_scenes(
             )
             panels = apply_prop_ledger(panels, bd, ledger, perception)
             dropped = {p.panel_id for p in over_limit(panels, seen, list(ledger))}
-            panels = [p for p in panels if p.panel_id not in dropped]
+            # never empty a beat: a beat with one panel keeps it, a missing beat is worse than a repeated shot
+            per_beat = Counter(p.beat_index for p in panels)
+            panels = [p for p in panels if p.panel_id not in dropped or per_beat[p.beat_index] == 1]
         seen.update(composition_key(p, list(ledger)) for p in panels)
         shown.extend(f"- {p.caption_summary}" for p in panels if p.caption_summary)
         res = run_autonomous_scene_render(

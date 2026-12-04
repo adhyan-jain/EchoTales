@@ -267,8 +267,9 @@ def extract_canon_cast_traits(
             for ep in _g(centry, "epochs", []) or []:
                 ep_name = str(_g(ep, "epoch", ""))
                 ep_chs = [float(x) for x in (_g(ep, "chapters", []) or [])]
-                if ep_chs and min(ep_chs) > cur_chapter:
-                    continue
+                # Later-chapter descriptions are used, after the present ones: RI ch1's elders are only described
+                # in later chapters, and the owner wants a whole-volume reading (2026-12-04 m16c review).
+                later = bool(ep_chs and min(ep_chs) > cur_chapter)
                 ep_cues = [str(x) for x in (_g(ep, "appearance_cues", []) or []) if str(x).strip()]
                 if _is_past_tag(ep_name):
                     for ac in ep_cues:
@@ -276,7 +277,7 @@ def extract_canon_cast_traits(
                             past_cues.append(ac)
                 elif ep_name == cur_epoch or not _is_past_tag(cur_epoch):
                     for ac in ep_cues:
-                        if ac not in cues:
+                        if ac not in cues and (not later or len(cues) < 4):
                             cues.append(ac)
             if not cues:
                 for ac in _g(centry, "appearance_cues", []) or []:
@@ -406,6 +407,7 @@ def plan_autonomous_panels(
         f"Plan {max(3, max_panels - 1)} to {max_panels} sequential dramatic panels covering EVERY beat chronologically with smooth visual continuity so a reader can follow the story without gaps.\n"
         "Strict rules:\n"
         "- Write PURE single-frame visual descriptions ONLY (NEVER split-panel/two-panel/montage layouts, NEVER speech bubbles, NEVER text boxes, NEVER quoted dialogue).\n"
+        "- Relationships must read from the staging: when one side opposes another, the opposing group stands apart, faces the subject and shows hostility (weapons ready, encircling, sneering); the subject is isolated at the centre or edge, never lined up beside them as their leader. Give each group its own clothing from its own cues.\n"
         "- Ground `setting_anchor` explicitly in every panel: present panels MUST stay in the Primary Setting (e.g. subway train car vs dormitory vs ancestral hall), while brief memory/flashback panels use their own past setting and `narrative_layer: 'memory'|'past'`.\n"
         "- Name the enclosing space explicitly in every setting_anchor and choreography (e.g. inside a moving subway car, under a covered hall roof, sheltered indoors with dry wooden floors) phrased positively in outputs.\n"
         "- For transmigration/body-swap vs regression, depict the exact current body/clothes/wounds from the prose.\n"
@@ -644,7 +646,9 @@ def over_limit(panels: list[AutoPanelSpec], seen: Counter[Any], prop_heads: list
     bad: list[AutoPanelSpec] = []
     for p in panels:
         k = composition_key(p, prop_heads)
-        if running[k] >= limit:
+        # RI m16: with no prop in frame every Fang Yuan medium shot shared one key, so whole beats (the cliff death,
+        # the mirror pool) were dropped. Repeats only matter around a prop (the m15 desk-and-revolver shot).
+        if k[1] and running[k] >= limit:
             bad.append(p)
         else:
             running[k] += 1
@@ -706,6 +710,11 @@ def compile_autonomous_prompt(
     choreography = _scrub_invented_traits(choreography, canon_blob)
     shot_txt = _scrub_invented_traits(_clean_prompt_fragment(panel.shot_framing, all_fb), canon_blob)
     setting_txt, choreography, action_txt = (strip_hidden(x, panel.hidden_props) for x in (setting_txt, choreography, action_txt))
+    # RI m16c: the bible's "Deep green frayed robes" (Fang Yuan's ch1 robe) was appended to every panel, so elders,
+    # clan heads and extras all came out in green. The bible only supplies material/era feel, never a colour, and
+    # only to a subject whose own cues name no garment.
+    own_garment = bool(re.search(r"\b(?:robe|tunic|armou?r|gown|dress|jacket|coat|shirt|cloak|uniform|garb|attire|clothes|clad|wearing|wears)\b", c_cues, re.I))
+    era_attire = "" if own_garment else re.sub(rf"\b{_COLOUR}\b\s*", "", world_bible.attire_aesthetic, flags=re.I).strip(" ,")
     subject_prefix = f"{spec_dna}, " if spec_dna else ""
     style_lead = strip_hidden(world_bible.style_lead or WORLD_STYLE_LEAD, panel.hidden_props)
     replacements = strip_hidden(world_bible.world_prop_replacements, panel.hidden_props)
@@ -714,7 +723,7 @@ def compile_autonomous_prompt(
         + (f"Setting: {setting_txt}. " if setting_txt else "")
         + f"{time_grade}. "
         f"{c_label}: {subject_prefix}{c_cues + ', ' if c_cues and not is_past else ''}{action_txt}, {_clean_prompt_fragment(panel.gaze_direction, all_fb)}. "
-        + (f"Appearance & attire: {c_cues}, {world_bible.attire_aesthetic}. " if c_cues else f"{world_bible.attire_aesthetic}. ")
+        + (f"Appearance & attire: {c_cues}{', ' + era_attire if era_attire else ''}. " if c_cues else (f"{era_attire}. " if era_attire else ""))
         + (f"Natural colouring unchanged by the coloured light: {identity_anchor(c_cues)}. " if identity_anchor(c_cues) and not is_past else "")
         + (f"{choreography}. " if choreography else "")
         # world_bible.forbidden_tropes is NOT appended: m12 put "modern medical tech, digital surveillance" there and
