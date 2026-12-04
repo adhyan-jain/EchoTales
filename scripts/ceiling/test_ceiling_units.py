@@ -940,3 +940,14 @@ def test_clean_facts_drops_similes_wrong_kinds_and_binds_generic_subjects() -> N
     ]
     out = clean_facts(facts, ["like a blunt knife slicing through his brain"], "Klein")
     assert [(f.block, f.subject) for f in out] == [(63, "Klein"), (30, "bed")]
+
+
+def test_merge_fact_cues_binds_body_appearance_under_either_name() -> None:
+    from scripts.ceiling.auto_panel_engine import merge_fact_cues
+    from scripts.ceiling.world_state import Fact
+
+    traits = {"zhou_mingrui_klein_moretti": {"label": "Zhou Mingrui", "cues": ["red light"], "past_cues": []}}
+    facts = [Fact(36, "Klein", "appearance", "black hair, brown eyes", "q"), Fact(9, "bed", "object", "low bed", "q")]
+    out = merge_fact_cues(traits, facts)
+    assert out["zhou_mingrui_klein_moretti"]["cues"] == ["black hair, brown eyes", "red light"]
+    assert traits["zhou_mingrui_klein_moretti"]["cues"] == ["red light"]

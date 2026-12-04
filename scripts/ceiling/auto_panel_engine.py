@@ -205,6 +205,29 @@ def extract_world_bible_from_data(
     )
 
 
+def merge_fact_cues(traits: dict[str, dict[str, Any]], facts: list[Any]) -> dict[str, dict[str, Any]]:
+    """Put stated body appearance first in each character's cues, matched on any name the entity goes by.
+
+    Why: m15's Klein came out red-haired, red-eyed and shirtless because "black hair, brown eyes, linen shirt" sat in
+    world_facts under the other name of the same person (the mind that woke up in the body) while the cast cues came
+    from a different epoch row. Appearance belongs to the body, thoughts to the self; the entity id of a body-swap
+    row carries both names, so a fact under either name is a fact about that body.
+    """
+    out = {k: dict(v) for k, v in traits.items()}
+    for eid, info in out.items():
+        names = {str(info.get("label", "")).split("(")[0].strip().lower(), *[w for w in eid.split("_") if len(w) > 3]}
+        names |= {w for lbl in list(names) for w in lbl.split() if len(w) > 3}
+        stated = []
+        for f in facts:
+            subj = str(f.subject).lower()
+            mine = subj in names or any(w in names for w in subj.split() if len(w) > 3)
+            if f.kind in ("appearance", "clothing") and mine and f.value not in stated:
+                stated.append(f.value)
+        if stated:
+            info["cues"] = [*stated, *[c for c in info.get("cues", []) if c not in stated]][:6]
+    return out
+
+
 def extract_canon_cast_traits(
     db_path: Path | None,
     novel_id: str,
