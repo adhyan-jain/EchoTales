@@ -496,6 +496,106 @@ def cmd_sheets(a: argparse.Namespace) -> None:
     print(len(ids), "images,", len(sheets), "sheets in", sheets[0].parent)
 
 
+def cmd_judge_apply(a: argparse.Namespace) -> None:
+    """Decode blind ids to arms only now, after the judgments are written, and store the joined rows.
+
+    Judgments are authored against shuffled ids so the judge cannot know the arm; this is the only place the map is read.
+    """
+    guard(a.genre, a.final)
+    raw = json.loads((wdir(a.genre) / "judgments_blind.json").read_text())
+    bmap = json.loads((wdir(a.genre) / "blind_map.json").read_text())
+    plan = {(x["arm"], x["shot"], x["k"]): x for x in image_plan(a.genre)}
+    rows = []
+    for bid, j in raw.items():
+        m = bmap[bid]
+        x = plan[(m["arm"], m["shot"], m["k"])]
+        rows.append(
+            {"id": bid, "arm": m["arm"], "shot": m["shot"], "k": m["k"], "prompt": x["prompt"], **j}
+        )
+    (gdir(a.genre) / "judgments.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
+    print(a.genre, len(rows), "judged rows joined")
+
+
+def _leak_sources(row: dict, a_rows: list[dict]) -> list[str]:
+    """Where a leaked item entered: the prompt text, a named compiler constant, or the renderer prior (prompt never said it)."""
+    out = []
+    consts = {}
+    if row["arm"] == "A0":
+        consts = json.loads(json.dumps(a_rows[row["shot"] - 1].get("A0_constants", {})))
+    for term in row.get("leak_items", []):
+        src = []
+        if k.attribute_leak(term, {"prompt": row["prompt"]}):
+            src.append("prompt text")
+        if consts:
+            src.append("compiler constant " + ",".join(consts))
+        out.append(f"{term}: " + ("; ".join(src) if src else "renderer prior (not in prompt)"))
+    return out
+
+
+def cmd_report(a: argparse.Namespace) -> None:
+    lines = []
+    for g in a.genres:
+        guard(g, a.final)
+        rows = json.loads((gdir(g) / "judgments.json").read_text())
+        a_rows = json.loads((gdir(g) / "arm_A.json").read_text())["rows"]
+        lines.append(f"### {g}")
+        lines.append("| arm | images | " + " | ".join(k.CHECKS) + " | overall |")
+        lines.append("|---|---|" + "---|" * (len(k.CHECKS) + 1))
+        for arm in ("A0", "A1", "B"):
+            rs = [r for r in rows if r["arm"] == arm]
+            pr = k.pass_rates(rs)
+            lines.append(
+                f"| {arm} | {len(rs)} | "
+                + " | ".join(pr[c].text for c in k.CHECKS)
+                + f" | {pr['overall'].text} |"
+            )
+        leaks = [
+            f"- {r['arm']} shot {r['shot']} k{r['k']}: {x}"
+            for r in rows
+            for x in _leak_sources(r, a_rows)
+        ]
+        lines += ["", "leaks:", *(leaks or ["- none"]), ""]
+    out = "\n".join(lines)
+    print(out)
+    (OUT / f"K3_report_{'_'.join(a.genres)}.md").write_text(out, encoding="utf-8")
+
+
+def cmd_regress_ri(a: argparse.Namespace) -> None:
+    """Re-score the stored RI ch1 C4 comparison (14 shots, compiler vs direct) under the K3 metric set.
+
+    Visual judgments are the existing C4 ones (single judge, blind to arm at the time), mapped to K3 checks:
+    extra_person -> cast, attire -> attire, must_not_show -> must_not_show. Tags expression/action/shot have no K3 check
+    and are not counted. setting/leak/style were not judged in C4, so they are None (not applicable), never a pass.
+    """
+    prompts = json.loads((OUT / "C4_prompts.json").read_text())
+    judg = json.loads((OUT / "C4_judgments.json").read_text())
+    prof = GenreProfile.model_validate_json((OUT / "K1_genre_profile_ri.json").read_text())
+    lines = [
+        "| arm | shots | prompts with a leak term | cast | attire | must_not_show | overall |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for arm in ("compiled", "direct"):
+        ps = [prompts[sid][arm] for sid in prompts]
+        text = gl.aggregate_text(ps, prof)
+        rows = []
+        for tags in judg.values():
+            t = tags[arm]
+            rows.append(
+                {
+                    "cast": "extra_person" not in t,
+                    "attire": "attire" not in t,
+                    "must_not_show": "must_not_show" not in t,
+                }
+            )
+        pr = k.pass_rates(rows)
+        lines.append(
+            f"| {arm} | {len(rows)} | {text['prompts_with_leak']}/{text['denominator_prompts']} ({text['status']}) | {pr['cast'].text} | {pr['attire'].text} | {pr['must_not_show'].text} | {pr['overall'].text} |"
+        )
+    out = "\n".join(lines)
+    print(out)
+    (OUT / "K3_regress_ri.md").write_text(out + "\n", encoding="utf-8")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -520,6 +620,13 @@ def main() -> None:
     p.add_argument("--final", action="store_true")
     p = sub.add_parser("sheets")
     p.add_argument("--genre", required=True)
+    p.add_argument("--final", action="store_true")
+    p = sub.add_parser("judge-apply")
+    p.add_argument("--genre", required=True)
+    p.add_argument("--final", action="store_true")
+    sub.add_parser("regress-ri")
+    p = sub.add_parser("report")
+    p.add_argument("--genres", nargs="+", required=True)
     p.add_argument("--final", action="store_true")
     a = ap.parse_args()
     globals()["cmd_" + a.cmd.replace("-", "_")](a)

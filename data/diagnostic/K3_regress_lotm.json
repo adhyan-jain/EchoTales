@@ -1,0 +1,56 @@
+[
+ {
+  "image": "lotm_ch01_full/w01/detailed/001.png",
+  "cast": true,
+  "setting": true,
+  "attire": true,
+  "must_not_show": null,
+  "leak": true,
+  "style": null
+ },
+ {
+  "image": "lotm_ch01_full/w01/detailed/002.png",
+  "cast": true,
+  "setting": true,
+  "attire": true,
+  "must_not_show": null,
+  "leak": true,
+  "style": null
+ },
+ {
+  "image": "lotm_ch01_full/w01/detailed/003.png",
+  "cast": true,
+  "setting": true,
+  "attire": true,
+  "must_not_show": null,
+  "leak": true,
+  "style": null
+ },
+ {
+  "image": "lotm_ch01_full/w01/detailed/004.png",
+  "cast": true,
+  "setting": true,
+  "attire": true,
+  "must_not_show": null,
+  "leak": true,
+  "style": null
+ },
+ {
+  "image": "lotm_ch01_full/w01/detailed/005.png",
+  "cast": true,
+  "setting": true,
+  "attire": true,
+  "must_not_show": null,
+  "leak": true,
+  "style": null
+ },
+ {
+  "image": "lotm_ch01_full/w02/detailed/001.png",
+  "cast": true,
+  "setting": true,
+  "attire": true,
+  "must_not_show": null,
+  "leak": true,
+  "style": null
+ }
+]
