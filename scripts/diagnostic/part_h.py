@@ -543,13 +543,72 @@ def cmd_ltx(_: argparse.Namespace) -> None:
          "results": {k: v for k, v in r.items() if k.endswith("_t3")}})
 
 
+def cmd_mix(_: argparse.Namespace) -> None:
+    """Concatenate the shot clips (tier 3 for h03, tier 1 otherwise), lay each voice line `lead` s after its cut, normalise
+    the dialogue to -16 LUFS and mux with NVENC. No music or sfx: none that is licence-clean exists in the repo."""
+    import pyloudnorm as pyln
+    import soundfile as sf
+
+    durs = shot_seconds()
+    sr = 24000
+    starts, t = {}, 0.0
+    for sid in SHOTS_H:
+        starts[sid] = t
+        t += durs[sid]
+    total = t
+    track = np.zeros(int(total * sr) + sr, np.float32)
+    placed = []
+    for sid, who, _text, _ex in VOICE_LINES:
+        y, r = sf.read(str(SCR / "audio" / f"{sid}.wav"), dtype="float32")
+        y = y if y.ndim == 1 else y.mean(axis=1)
+        if r != sr:
+            import librosa
+
+            y = librosa.resample(y, orig_sr=r, target_sr=sr)
+        i0 = int((starts[sid] + 0.35) * sr)
+        track[i0:i0 + len(y)] += y
+        placed.append((sid, who, round(starts[sid] + 0.35, 2), round(len(y) / sr, 2)))
+    meter = pyln.Meter(sr)
+    before = float(meter.integrated_loudness(track))
+    track = pyln.normalize.loudness(track, before, -16.0)
+    peak_pre = float(np.abs(track).max())
+    wav = SCR / "mix.wav"
+    # float wav + ffmpeg alimiter below: scaling by the peak instead pulled the dialogue to -19.3 LUFS, because sparse
+    # speech with a shouted "NO!" has a high crest factor; the limiter keeps -16 without clipping
+    sf.write(str(wav), track[:int(total * sr)], sr, subtype="FLOAT")
+    ins, fc = [], ""
+    for i, sid in enumerate(SHOTS_H):
+        mp = SCR / "ltx" / f"{sid}_t3.mp4" if SHOTS_H[sid]["tier"] == 3 else SCR / "clips" / f"{sid}_t1.mp4"
+        ins += ["-i", str(mp)]
+        # tpad clone: LTX gives 2.04 s and the shot is held 3.0 s, so the last frame is frozen for the remainder
+        fc += f"[{i}:v]scale={W16}:{H16}:flags=lanczos,setsar=1,fps=24,tpad=stop_mode=clone:stop_duration=1.2,trim=duration={durs[sid]},setpts=PTS-STARTPTS[v{i}];"
+    fc += "".join(f"[v{i}]" for i in range(len(SHOTS_H))) + f"concat=n={len(SHOTS_H)}:v=1:a=0[o]"
+    out = OUT / "H_clip.mp4"
+    t0 = time.time()
+    with VramSampler() as vs:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *ins, "-i", str(wav), "-filter_complex", fc, "-map", "[o]", "-map", f"{len(ins) // 2}:a",
+                        "-c:v", "h264_nvenc", "-preset", "p5", "-rc", "vbr", "-cq", "19", "-b:v", "0", "-pix_fmt", "yuv420p",
+                        "-af", "alimiter=limit=0.95:level=disabled", "-c:a", "aac", "-b:a", "160k", "-shortest", str(out)], check=True)
+        dec = SCR / "mix_out.wav"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(out), "-vn", "-ar", str(sr), "-ac", "1", str(dec)], check=True)
+    y_out, _ = sf.read(str(dec), dtype="float32")
+    after = float(meter.integrated_loudness(y_out))
+    probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,duration", "-of", "json", str(out)],
+                           capture_output=True, text=True, check=True).stdout
+    log({"label": "h mix", "seconds": round(time.time() - t0, 1), "clip_s": round(total, 2), "bytes": out.stat().st_size,
+         "lufs_before": round(before, 2), "lufs_after_limiter_decoded": round(after, 2), "peak_pre_limiter": round(peak_pre, 2),
+         "peak_out": round(float(np.abs(y_out).max()), 3), "lines_placed": placed,
+         "shots": {sid: ("t3" if SHOTS_H[sid]["tier"] == 3 else "t1") for sid in SHOTS_H}, "ffprobe": json.loads(probe),
+         "peak_smi_gib": vs.peak_gib, "smi_over_base_gib": vs.over_base_gib})
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for c in ("panels", "textrm", "faces", "cluster", "outpaint", "voice", "layers", "motion", "ltx"):
+    for c in ("panels", "textrm", "faces", "cluster", "outpaint", "voice", "layers", "motion", "ltx", "mix"):
         sub.add_parser(c)
     a = ap.parse_args()
-    {"panels": cmd_panels, "textrm": cmd_textrm, "faces": cmd_faces, "cluster": cmd_cluster, "outpaint": cmd_outpaint, "voice": cmd_voice, "layers": cmd_layers, "motion": cmd_motion, "ltx": cmd_ltx}[a.cmd](a)
+    {"panels": cmd_panels, "textrm": cmd_textrm, "faces": cmd_faces, "cluster": cmd_cluster, "outpaint": cmd_outpaint, "voice": cmd_voice, "layers": cmd_layers, "motion": cmd_motion, "ltx": cmd_ltx, "mix": cmd_mix}[a.cmd](a)
 
 
 if __name__ == "__main__":
