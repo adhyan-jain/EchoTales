@@ -6,7 +6,7 @@ Date 2026-12-05. Scorer: `scripts/diagnostic/score_plans.py` (checklists in `scr
 - C1 plan files: `data/diagnostic/C_plans/{ri,lotm}/<arm>/`. RI Haiku/Sonnet/Opus reuse `data/scratch/ceiling/exp_directors/{haiku,sonnet,opus}`. LotM Sonnet (pack) written from the dumped local planner prompt `data/scratch/diag_c/prompts_lotm/lotm_ch01_s1.prompt.txt` (same prompt, schema, rules). Audio scripts (speaker, emotion, intensity, delivery, non-verbals) for both chapters: `C_plans/{ri,lotm}/sonnet_audio.json` (RI 29 lines, LotM 1 line, written from gold utterances).
 - C3 raw arm: Sonnet given the full chapter text and only the planner rules, no context pack: `C_plans/{ri,lotm}/sonnet_raw/` (breakdown + storyboard).
 - Local ministral planner arm: NOT RUN. The local planner replay needs ollama inference and was denied by the permission classifier; the plan JSON of earlier local runs was never persisted (only panel ids and captions in `autonomous_suite_report.json`). The breakdown stage of four local models is scored from existing outputs in `data/scratch/breakdown_bakeoff_v2/` (no run needed).
-- C4 (compiler vs Sonnet-direct prompts on the 14 sentinels): PENDING GPU.
+- C4 (compiler vs Sonnet-direct prompts on the 14 sentinels): RUN 2026-12-05 on the frozen renderer, one sample per cell. Compiled 5/14, Sonnet-direct 9/14 (baseline-v3 6/14, D1 best-of-1 7/14). See `C4_compiler_vs_direct.md`.
 
 ## Storyboard scores (gold = `data/gold/breakdowns`)
 | arm | beats covered | subject in gold cast | attire per person | adult-robe leak avoided (RI s3) | must_not_show clean panels | panels/beats | 20-item checklist |
@@ -47,4 +47,4 @@ Closest <=9B model on this scorer: qwen3.5:9b and ministral-3:8b tie on RI speak
 | Sonnet breakdown from raw text beats local breakdown | speaker named 6/11 vs 9/11, dialogue kept 23/29 vs 29/29 | NOT supported on this scorer; local ministral/qwen3.5 are at or above Sonnet-without-schema |
 | Epoch labelling is a data/vocabulary problem | exact epoch 0/6 for all local, 1/6 Sonnet | all models fail without a given epoch vocabulary; fix is data side |
 | Input defects shared by every arm | `exp_directors/REPORT.md`, `C_plans/lotm/sonnet_pack/notes.md` (family members carry the protagonist's traits, truncated excerpt, unscoped facts) | data/compiler layer, not model |
-| C4 compiler vs Sonnet-direct prompts | not started | PENDING GPU |
+| C4 compiler vs Sonnet-direct prompts | compiled 5/14, direct 9/14 (baseline 6/14, D1 best-of-1 7/14); compiled arm leaks the adult green robe onto the reborn boy (s12-s14) and crowds single-person shots; direct fails are mostly CCIP identity (s01, s02, s07, s14) plus no laugh (s04) | measured, single sample per cell, my own read (not blind); see `C4_compiler_vs_direct.md` |

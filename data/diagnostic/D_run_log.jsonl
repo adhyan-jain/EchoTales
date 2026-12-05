@@ -10,3 +10,9 @@
 {"label": "d2 (c) face+attire detailer R", "seconds": 447.7, "peak_alloc_gib": 5.67, "peak_reserved_gib": 7.33, "t": "2026-12-05 07:51:44"}
 {"label": "d3 t2i", "seconds": 1320.4, "peak_alloc_gib": 5.63, "peak_reserved_gib": 7.26, "t": "2026-12-05 08:14:23"}
 {"label": "d3 detail", "seconds": 628.6, "peak_alloc_gib": 5.67, "peak_reserved_gib": 6.43, "t": "2026-12-05 08:24:59"}
+{"label": "c4 t2i compiled", "seconds": 436.7, "peak_alloc_gib": 5.63, "peak_reserved_gib": 7.26, "t": "2026-12-05 08:37:52"}
+{"label": "c4 controlnet compiled", "seconds": 82.4, "peak_alloc_gib": 6.73, "peak_reserved_gib": 7.21, "t": "2026-12-05 08:39:14"}
+{"label": "c4 detail compiled", "seconds": 344.4, "peak_alloc_gib": 5.67, "peak_reserved_gib": 6.43, "t": "2026-12-05 08:45:01"}
+{"label": "c4 t2i direct", "seconds": 362.1, "peak_alloc_gib": 5.63, "peak_reserved_gib": 7.26, "t": "2026-12-05 08:51:03"}
+{"label": "c4 controlnet direct", "seconds": 83.2, "peak_alloc_gib": 6.73, "peak_reserved_gib": 7.22, "t": "2026-12-05 08:52:26"}
+{"label": "c4 detail direct", "seconds": 284.1, "peak_alloc_gib": 5.67, "peak_reserved_gib": 7.53, "t": "2026-12-05 08:57:13"}

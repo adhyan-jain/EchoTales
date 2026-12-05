@@ -1,0 +1,81 @@
+{
+ "s01_accuser1": {
+  "compiled": [
+   "attire",
+   "extra_person"
+  ],
+  "direct": []
+ },
+ "s02_accuser4_female": {
+  "compiled": [
+   "extra_person"
+  ],
+  "direct": []
+ },
+ "s03_fy_cliff_calm": {
+  "compiled": [],
+  "direct": []
+ },
+ "s04_fy_laughing": {
+  "compiled": [
+   "expression"
+  ],
+  "direct": [
+   "expression"
+  ]
+ },
+ "s05_crowd_reaction_laugh": {
+  "compiled": [
+   "must_not_show",
+   "expression"
+  ],
+  "direct": []
+ },
+ "s06_energy_surge_boom": {
+  "compiled": [],
+  "direct": []
+ },
+ "s07_clan_head_prayer": {
+  "compiled": [
+   "action",
+   "extra_person"
+  ],
+  "direct": []
+ },
+ "s08_elders_kowtow": {
+  "compiled": [],
+  "direct": []
+ },
+ "s09_corridor_elder": {
+  "compiled": [],
+  "direct": []
+ },
+ "s10_bai_ning_bing_inset": {
+  "compiled": [
+   "attire"
+  ],
+  "direct": []
+ },
+ "s11_clan_head_window": {
+  "compiled": [],
+  "direct": []
+ },
+ "s12_reborn_eyes_match_cut": {
+  "compiled": [
+   "shot"
+  ],
+  "direct": []
+ },
+ "s13_young_palms_fist": {
+  "compiled": [
+   "attire"
+  ],
+  "direct": []
+ },
+ "s14_reborn_window": {
+  "compiled": [
+   "attire"
+  ],
+  "direct": []
+ }
+}

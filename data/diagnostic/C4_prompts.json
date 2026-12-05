@@ -1,0 +1,198 @@
+{
+ "s01_accuser1": {
+  "panel_id": "s01_accuser1",
+  "mapping": "extra panel written by Sonnet sub-agent in planner schema",
+  "compiled": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. medium close-up low angle on one righteous cultivator in the foreground, the cliff and sunset sky behind him. Setting: open mountainside clearing on the devil lair mountain at sunset, gray rock floor under open sky, seen from the encircling ring toward the cliff centre. Deepening blood-red dusk twilight sky with heavy violet-crimson shadows. Major factions of justice: experienced elders, young talented heroes, wounded warriors; varied sect martial attire (NOT Fang Yuan green); eager; wary, A single righteous male cultivator in sect martial attire of his own colours, none of it green, stands braced with his jaw clenched and brows drawn down, one hand outstretched palm up as if demanding something to be handed over, face angry and accusing, roaring at his enemy, straight toward Fang Yuan just beyond the frame, eyes hard and gleaming with light. Appearance & attire: experienced elders, young talented heroes, wounded warriors; varied sect martial attire (NOT Fang Yuan green); eager; wary. He stands apart from his enemy on the gray rock under open sky, leaning forward in a hostile stance with his other hand on his weapon; a few blurred fellow warriors in varied sect martial attire stand ringed behind his shoulders, all facing the same unseen target at the centre,.",
+  "direct": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. Medium close shot of a stern middle-aged male warrior of a righteous sect, square jaw, short black topknot, scarred brow, wearing slate-grey and white martial robes with a black leather sash and armguards, a straight sword raised and pointed forward at the viewer, mouth open shouting a threat, eyes hard and cold. Rocky mountain ledge at sunset behind him, blood-orange sky, red rim light on his face and shoulders, dark shadow on the other side.",
+  "tokens": {
+   "compiled": 312,
+   "direct": 151
+  },
+  "words": {
+   "compiled": 230,
+   "direct": 99
+  }
+ },
+ "s02_accuser4_female": {
+  "panel_id": "s02_accuser4_female",
+  "mapping": "extra panel written by Sonnet sub-agent in planner schema",
+  "compiled": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. medium close-up from slightly below on one female righteous cultivator, cliff edge and sunset sky behind her. Setting: open mountainside clearing on the devil lair mountain at sunset, gray rock floor under open sky, seen from the encircling ring toward the cliff centre. Deepening blood-red dusk twilight sky with heavy violet-crimson shadows. Major factions of justice: experienced elders, young talented heroes, wounded warriors; varied sect martial attire (NOT Fang Yuan green); eager; wary, A single female righteous cultivator in sect martial attire of her own colours, none of it green, stands rigid and shaking with fury, mouth open in a furious shout, eyes blazing with a burning old hatred, one hand pointing at her enemy, locked straight onto Fang Yuan just beyond the frame, eyes gleaming with light. Appearance & attire: experienced elders, young talented heroes, wounded warriors; varied sect martial attire (NOT Fang Yuan green); eager; wary. She stands apart from her enemy on the gray rock under open sky, leaning forward in a hostile stance with her other hand gripping a weapon; a few blurred warriors in varied sect martial attire stand ringed behind her, all facing the same unseen target at the centre,.",
+  "direct": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. Medium close shot of a furious adult woman about thirty, a female martial artist with long black hair tied in a high ponytail with loose strands across her face, tear-bright burning eyes, teeth bared, one hand clenched at her chest, the other pointing accusingly forward. She wears white and deep violet sect martial robes with a silver clasp. Rocky mountain edge at dusk, blood-orange sunset glow behind her, crimson rim light on her cheek, deep shadow on the far side of her face.",
+  "tokens": {
+   "compiled": 299,
+   "direct": 158
+  },
+  "words": {
+   "compiled": 220,
+   "direct": 107
+  }
+ },
+ "s03_fy_cliff_calm": {
+  "panel_id": "ri_ch01_s1_p1",
+  "mapping": "plan panel (beat/entity match)",
+  "compiled": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. wide high-angle establishing shot looking down on the encirclement. Setting: open mountainside clearing on the devil lair mountain at sunset, gray rock floor stained dark red under open sky. Late-afternoon slanted amber-gold raking sunlight casting long hard slate shadows. Fang Yuan: strong chiseled masculine jawline, sharp angular cheekbones, thick straight masculine brow ridge, deep-set piercing narrow dark obsidian eyes, straight nose bridge, thin firm unsmiling lips, weathered cool pale skin, sturdy masculine neck, hollow weathered adult cheeks, long waist-length glossy jet-black hair partially loose and wind-swept around his broad shoulders, completely clean-shaven sharp masculine jaw,,, tall broad-shouldered sinewy martial man physique, deep green robes torn to shreds; disheveled hair; calm expression despite death; face appears deathly pale, Fang Yuan stands motionless at the centre in torn deep green robes soaked in blood, hair disheveled, face calm, a pool of blood spreading beneath his feet, eyes level and quiet, sweeping slowly over the ring of enemies. Appearance & attire: deep green robes torn to shreds; disheveled hair; calm expression despite death; face appears deathly pale, layered brocade robes. Four righteous accusers, a wounded warrior clutching his side, a young hero and a sneering swordsman, form a tight ring on the gray rock, each in different sect martial attire of their own colours and none in green, hands on weapons, faces wary and fierce, standing apart from Fang Yuan who is alone at the centre; the torn blood-soaked green robes stir in the mountain breeze.",
+  "direct": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. Wide shot of one adult man in his thirties, Fang Yuan, standing alone at the centre in a large pool of blood on gray mountain rock, wearing deep green robes torn to shreds and soaked in blood, fluttering in the breeze, long black hair disheveled, deathly pale face, perfectly calm expression, deep quiet eyes. A ring of wary martial warriors in varied sect robes, elders and young heroes, surrounds him at a distance, some gripping their wounds, weapons ready. Blazing blood-orange sunset on the mountainside, red-stained rock.",
+  "tokens": {
+   "compiled": 394,
+   "direct": 170
+  },
+  "words": {
+   "compiled": 267,
+   "direct": 111
+  }
+ },
+ "s04_fy_laughing": {
+  "panel_id": "ri_ch01_s1_p2",
+  "mapping": "plan panel (beat/entity match)",
+  "compiled": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. medium close-up from the side, sunset behind him. Setting: open mountainside clearing on the devil lair mountain at sunset, gray rock floor stained deep red under open sky. Blazing bronze-orange late sunset sky, warm crimson rim light. Fang Yuan: strong chiseled masculine jawline, sharp angular cheekbones, thick straight masculine brow ridge, deep-set piercing narrow dark obsidian eyes, straight nose bridge, thin firm unsmiling lips, weathered cool pale skin, sturdy masculine neck, hollow weathered adult cheeks, long waist-length glossy jet-black hair partially loose and wind-swept around his broad shoulders, completely clean-shaven sharp masculine jaw,,, tall broad-shouldered sinewy martial man physique, deep green robes torn to shreds; disheveled hair; calm expression despite death; face appears deathly pale, Fang Yuan turns his body slowly toward the sun, deathly pale face lit with a brilliant luster, a light wistful laugh on his lips, deep still eyes reflecting the burning sky and faint glimmers of his remembered past, toward the setting sun on the horizon, past the enemies. Appearance & attire: deep green robes torn to shreds; disheveled hair; calm expression despite death; face appears deathly pale, layered brocade robes. Fang Yuan in torn deep green robes and disheveled hair fills the foreground; behind him the righteous warriors in varied sect martial attire take a startled big step backward, weapons half raised, still ringed around him on the red-stained gray rock under open sky.",
+  "direct": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. Close-up of an adult man in his thirties, Fang Yuan, laughing with his head tilted back and mouth wide open in a big defiant laugh, eyes narrowed and glinting, deathly pale face with blood smeared on cheek and brow, long disheveled black hair blowing, torn deep green robes at his collar. Facing the huge setting sun, brilliant blood-orange afterglow lighting his pale face with a radiant luster, dark red mountain sky behind.",
+  "tokens": {
+   "compiled": 371,
+   "direct": 152
+  },
+  "words": {
+   "compiled": 253,
+   "direct": 96
+  }
+ },
+ "s05_crowd_reaction_laugh": {
+  "panel_id": "s05_crowd_reaction_laugh",
+  "mapping": "extra panel written by Sonnet sub-agent in planner schema",
+  "compiled": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. wide reverse shot from Fang Yuan's side of the clearing, the crowd filling the frame facing the camera, a sliver of his torn green shoulder at the edge. Setting: open mountainside clearing on the devil lair mountain at sunset, gray rock floor stained dark red under open sky, seen from behind Fang Yuan toward the ring. Dark crimson-and-black final twilight sky with dramatic hard shadows. Major factions of justice: experienced elders, young talented heroes, wounded warriors; varied sect martial attire (NOT Fang Yuan green); eager; wary, The warriors of the major factions of justice, experienced elders and young talented heroes together, take a big step backwards with weapons half raised, some roaring or sneering, some holding onto their wounds and looking on fearfully, eyes gleaming with light, all wary of a final attack, every face turned toward the camera position where Fang Yuan stands, fixed on him. Appearance & attire: experienced elders, young talented heroes, wounded warriors; varied sect martial attire (NOT Fang Yuan green); eager; wary. The crowd forms a ragged arc facing the camera on the gray rock under open sky, each in varied sect martial attire of their own colours and none in green, feet shifting back in unison, standing apart from the lone figure at the centre; the dark red stained rock lies between them and the lens.",
+  "direct": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. Low-angle shot of a group of alarmed martial warriors in varied grey, white and navy sect robes, men and women, elders and young heroes, all taking a big step backward, eyes wide with fear, faces tense, weapons half raised, some holding bleeding wounds, mouths open shouting. Far beyond them a small lone figure in torn deep green robes stands on blood-stained mountain rock. Blood-orange sunset sky, red rim light on their shoulders.",
+  "tokens": {
+   "compiled": 328,
+   "direct": 147
+  },
+  "words": {
+   "compiled": 246,
+   "direct": 96
+  }
+ },
+ "s06_energy_surge_boom": {
+  "panel_id": "ri_ch01_s1_p3",
+  "mapping": "plan panel (beat/entity match)",
+  "compiled": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. dynamic low-angle wide shot as the burst erupts. Setting: open mountainside clearing on the devil lair mountain at sunset, gray rock floor stained deep red under open sky. Deepening blood-red dusk twilight sky with heavy violet-crimson shadows. Fang Yuan: strong chiseled masculine jawline, sharp angular cheekbones, thick straight masculine brow ridge, deep-set piercing narrow dark obsidian eyes, straight nose bridge, thin firm unsmiling lips, weathered cool pale skin, sturdy masculine neck, hollow weathered adult cheeks, long waist-length glossy jet-black hair partially loose and wind-swept around his broad shoulders, completely clean-shaven sharp masculine jaw,,, tall broad-shouldered sinewy martial man physique, deep green robes torn to shreds; disheveled hair; calm expression despite death; face appears deathly pale, Fang Yuan throws his head back in a big defiant laugh,, his torn deep green robes whipped outward as a blinding surge of energy engulfs his whole body, upward and outward, unafraid. Appearance & attire: deep green robes torn to shreds; disheveled hair; calm expression despite death; face appears deathly pale, layered brocade robes. Warriors in varied sect martial attire lunge in from every side with alarmed shouting faces, then are thrown back by the light; the energy erupts from Fang Yuan at the centre of the red-stained gray rock under open sky, rays of white-gold light fanning outward.",
+  "direct": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. Explosive wide shot: a blinding white-gold burst of energy swallows the central figure of a man in torn deep green robes, light rays radiating outward, shockwave rings, the ring of martial warriors in sect robes flung backward with robes and hair whipping, arms thrown up shielding their eyes, rock fragments and dust flying. Mountain at sunset, deep crimson sky, crushing contrast between white glare and black shadow.",
+  "tokens": {
+   "compiled": 359,
+   "direct": 140
+  },
+  "words": {
+   "compiled": 238,
+   "direct": 91
+  }
+ },
+ "s07_clan_head_prayer": {
+  "panel_id": "ri_ch01_s2_p1",
+  "mapping": "plan panel (beat/entity match)",
+  "compiled": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. wide shot from behind the kneeling group toward the shrine. Setting: inside the Gu Yue Village ancestral temple hall under a covered roof, brownish yellow floor, spring rain falling outside. spring night rain outside; bright indoor ceremonial lights inside. Gu Yue clan head: heavy broad square authoritative jaw, thick stern brows, firm steady eyes with faint lines, strong straight nose, grizzled white and iron-silver hair combed upward into a tall topknot bound inside a formal carved jade-and-silver guan hair crown, neatly trimmed grizzled white-and-grey short beard and moustache, lean sturdy authoritative middle-aged martial patriarch torso, upright regal stance, eyes dancing with many lights; middle-aged appearance; graying sideburns; ceremonial white robes, The middle-aged clan head with graying sideburns kneels straight in ceremonial white robes, hands pressed together, eyes tightly shut in sincere prayer, then bows his forehead to the brownish yellow floor, eyes closed, face turned toward the shrine case. Appearance & attire: eyes dancing with many lights; middle-aged appearance; graying sideburns; ceremonial white robes, layered brocade robes. He kneels at the front facing a tall black case of three tiers of memorial tablets with copper incense burners on both sides and smoke rising; behind him more than ten elders in loose white ceremonial garments kneel in rows and kowtow in unison, all sheltered inside the temple hall with dry floors.",
+  "direct": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. Rear three-quarter view of a middle-aged man, the Gu Yue clan head, kneeling upright on a brownish-yellow wooden floor, graying sideburns, black hair in a topknot, wearing ceremonial white robes, hands pressed together, eyes tightly shut in sincere prayer. Before him stands a tall black case with three tiers of ancestral memorial tablets, copper incense burners on both sides with smoke rising. Warm bright ceremonial lamplight in a grand temple pavilion, dark shadowed corners.",
+  "tokens": {
+   "compiled": 353,
+   "direct": 156
+  },
+  "words": {
+   "compiled": 244,
+   "direct": 98
+  }
+ },
+ "s08_elders_kowtow": {
+  "panel_id": "s08_elders_kowtow",
+  "mapping": "extra panel written by Sonnet sub-agent in planner schema",
+  "compiled": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. high-angle wide shot from behind and above the kneeling rows toward the shrine case. Setting: inside the Gu Yue Village ancestral temple hall under a covered roof, brownish yellow floor, spring rain falling outside. spring night rain outside; bright indoor ceremonial lights inside. Gu Yue clan elders and important members: elders engage in physical altercations during competition; eyes dancing with many lights; elders and authoritative clan members of varied seniority; loose white ceremonial garments, More than ten elders and important clan members in loose white ceremonial garments kneel in rows behind the clan head, bent at the waist with their hands pressed to the brownish yellow floor and their foreheads touching it in unison, solemn and silent, heads bowed to the floor, the whole group facing the tall black shrine case. Appearance & attire: elders engage in physical altercations during competition; eyes dancing with many lights; elders and authoritative clan members of varied seniority; loose white ceremonial garments, layered brocade robes. At the front the middle-aged clan head with graying sideburns in ceremonial white robes kneels straight then bows; behind him the elders kneel in even rows in loose white ceremonial garments, all sheltered inside the temple hall with dry floors, facing a tall black three-tiered case of memorial tablets with copper incense burners on both sides and smoke rising.",
+  "direct": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. High-angle view of over ten elderly and middle-aged men kneeling in neat rows on a brownish-yellow wooden floor, all in loose white ceremonial garments, foreheads pressed to the floor in a solemn kowtow in unison. In front of them the middle-aged clan head with graying sideburns also bows low. In the far background a tall black three-tiered case of ancestral tablets with copper incense and rising smoke. Warm bright lamplight, long dark shadows.",
+  "tokens": {
+   "compiled": 331,
+   "direct": 154
+  },
+  "words": {
+   "compiled": 244,
+   "direct": 97
+  }
+ },
+ "s09_corridor_elder": {
+  "panel_id": "ri_ch01_s2_p2",
+  "mapping": "plan panel (beat/entity match)",
+  "compiled": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. medium shot down the corridor, elders in the foreground, clan head small in the doorway behind. Setting: inside the covered temple corridor of Gu Yue Village beside the ancestral temple door, brownish yellow floor, rain falling beyond the eaves. spring night rain outside; bright indoor ceremonial lights inside. gu_yue_clan_elders: A cluster of elders in loose white ceremonial garments talk in low voices, some sighing with relief, some worried, one nodding with admiration, elders glance at one another and some toward the rain outside. layered brocade robes. The elders stand grouped close in the corridor in loose white garments while the clan head in ceremonial white robes closes the temple door behind them and listens, graying sideburns visible, calm and attentive, all under the corridor roof.",
+  "direct": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. Medium shot of an elderly male clan elder in the foreground, gaunt face, silver-streaked gray hair and thin beard, wearing loose white ceremonial garments, mid-conversation with a relieved half-smile and a lifted hand, a small group of other white-robed elders chatting softly behind him. A long wooden temple hallway with red lanterns, brownish-yellow floor, relaxed loosened mood, warm amber light against dark wood pillars.",
+  "tokens": {
+   "compiled": 217,
+   "direct": 145
+  },
+  "words": {
+   "compiled": 149,
+   "direct": 88
+  }
+ },
+ "s10_bai_ning_bing_inset": {
+  "panel_id": "s10_bai_ning_bing_inset",
+  "mapping": "extra panel written by Sonnet sub-agent in planner schema",
+  "compiled": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. soft-edged oval vignette inset, medium close-up of the boy, over a blurred corridor background. Setting: inside the covered temple corridor of Gu Yue Village beside the ancestral temple door, brownish yellow floor, rain falling beyond the eaves. spring night rain outside; bright indoor ceremonial lights inside. Bai Ning Bing: ; Younger generation's most outstanding; rival Bai clan prodigy feared by elders; The colorful light from the fireworks shone upon Bai Ning Bing\u2019s face., The gifted Bai clan boy stands upright and confident, a promising and outstanding young Gu Master whose presence alone would press even older warriors, calm and self-assured, level and forward, out of the vignette toward the viewer. Appearance & attire: ; Younger generation's most outstanding; rival Bai clan prodigy feared by elders; The colorful light from the fireworks shone upon Bai Ning Bing\u2019s face., layered brocade robes. The boy is framed in a soft-edged oval inset in the foreground; behind it the covered corridor under its roof glows with lamplight, with the white-garbed elders blurred and worried-faced in the distance, brownish yellow floor and rain beyond the eaves.",
+  "direct": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. Vignette portrait inset of Bai Ning Bing, a gifted teenage boy about fourteen, slender, short neat black hair, pale skin, calm confident piercing eyes with a faint proud smile, wearing white and pale-blue clan robes with a silver collar. Bust framed in a soft dark oval vignette that fades into deep ink-black edges, cool moonlit rim light on one side, a faint aura of quiet talent around him.",
+  "tokens": {
+   "compiled": 295,
+   "direct": 141
+  },
+  "words": {
+   "compiled": 205,
+   "direct": 92
+  }
+ },
+ "s11_clan_head_window": {
+  "panel_id": "ri_ch01_s2_p3",
+  "mapping": "plan panel (beat/entity match)",
+  "compiled": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. medium shot from behind and slightly to the side at the window, village lights beyond. Setting: inside the third-floor garret of the Gu Yue Village temple, sheltered by the roof, window overlooking the lit village on a rainy spring night. spring night rain outside; bright indoor ceremonial lights inside. Gu Yue clan head: heavy broad square authoritative jaw, thick stern brows, firm steady eyes with faint lines, strong straight nose, grizzled white and iron-silver hair combed upward into a tall topknot bound inside a formal carved jade-and-silver guan hair crown, neatly trimmed grizzled white-and-grey short beard and moustache, lean sturdy authoritative middle-aged martial patriarch torso, upright regal stance, eyes dancing with many lights; middle-aged appearance; graying sideburns; ceremonial white robes, The clan head in ceremonial white robes stands at the garret window, thoughtful and quietly hopeful, many small lights dancing in his eyes, out of the window over the lit village below. Appearance & attire: eyes dancing with many lights; middle-aged appearance; graying sideburns; ceremonial white robes, layered brocade robes. He stands alone at the open garret window; beyond it dozens of tiny lights from tall buildings run down the mountainside like a bright band under light spring rain, all while he stays dry indoors under the roof.",
+  "direct": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. Rear three-quarter shot of a middle-aged man, the Gu Yue clan head, graying sideburns, ceremonial white robes, standing at an open third-floor garret window, breathing in the moist air with a quiet sigh and hopeful gaze. Below him half of the mountain village glows with many warm lights in tiled-roof buildings, a bright band of lamps down the mountainside, fine spring rain streaking through the night, lights dancing in his eyes.",
+  "tokens": {
+   "compiled": 334,
+   "direct": 151
+  },
+  "words": {
+   "compiled": 232,
+   "direct": 95
+  }
+ },
+ "s12_reborn_eyes_match_cut": {
+  "panel_id": "ri_ch01_s3_p1",
+  "mapping": "plan panel (beat/entity match)",
+  "compiled": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. extreme close-up on a pair of eyes in profile. Setting: inside a room at an open wooden window of Gu Yue Village on a drizzling spring night, sheltered under the roof. drizzling spring night rain, cool night air, distant glowing village lights. Fang Yuan: younger 15-year-old teenage version of Fang Yuan, pale chiseled diamond-oval masculine face, sharp youthful jawline, deep-set piercing narrow dark obsidian eyes, straight nose bridge, thin firm lips, cool pale skin, sturdy teenage neck, long straight glossy jet-black hair hanging loose past his shoulders around his face, clean-shaven pale teenage boy jawline, lean athletic 15-year-old teenage boy shoulders and upright posture, deep green robes torn to shreds; disheveled hair; calm expression despite death; face appears deathly pale, A pair of clear young eyes, full of complex feeling, with the glittering village lights reflected in them, out of the window toward the distant village lights. Appearance & attire: deep green robes torn to shreds; disheveled hair; calm expression despite death; face appears deathly pale, layered brocade robes. Only the eyes and brow fill the frame, the blurred wooden window frame and a few raindrops on the sill at the edge.",
+  "direct": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. Extreme close-up of the clear dark eyes of a fifteen-year-old boy, smooth youthful skin, fine black eyebrows, the pair of eyes quietly gazing, full of complex feelings, reflecting many tiny glittering warm village lights of the night, faint raindrops on the lashes. Cinematic wide aspect crop of only the eyes and brow, deep ink shadow around, soft golden-orange sparkle in the irises.",
+  "tokens": {
+   "compiled": 324,
+   "direct": 138
+  },
+  "words": {
+   "compiled": 216,
+   "direct": 86
+  }
+ },
+ "s13_young_palms_fist": {
+  "panel_id": "ri_ch01_s3_p3",
+  "mapping": "plan panel (beat/entity match)",
+  "compiled": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. close-up on a small pale hand slowly clenching into a fist, face softly blurred behind. Setting: inside a room at an open wooden window of Gu Yue Village on a drizzling spring night, sheltered under the roof. drizzling spring night rain, cool night air, distant glowing village lights. Fang Yuan: younger 15-year-old teenage version of Fang Yuan, pale chiseled diamond-oval masculine face, sharp youthful jawline, deep-set piercing narrow dark obsidian eyes, straight nose bridge, thin firm lips, cool pale skin, sturdy teenage neck, long straight glossy jet-black hair hanging loose past his shoulders around his face, clean-shaven pale teenage boy jawline, lean athletic 15-year-old teenage boy shoulders and upright posture, deep green robes torn to shreds; disheveled hair; calm expression despite death; face appears deathly pale, A young soft pale hand tightens into a fist, with a determined, resolute young face just visible behind it, eyes opened after a long closed pause, toward the clenched fist, then firmly ahead. Appearance & attire: deep green robes torn to shreds; disheveled hair; calm expression despite death; face appears deathly pale, layered brocade robes. The fist is raised near the open window sill with raindrops on the wood, village lights blurred behind it.",
+  "direct": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. Close-up of the young soft pale hands of a fifteen-year-old boy, outstretched palms facing up, smooth unscarred skin, slender fingers beginning to curl slowly into a tight fist, a thin pale sleeve of an off-white sleeping robe at the wrists. Behind them out of focus an open wooden window with drizzling night rain and glowing village lights, cool blue rain light on the palms with warm gold bokeh.",
+  "tokens": {
+   "compiled": 339,
+   "direct": 145
+  },
+  "words": {
+   "compiled": 224,
+   "direct": 92
+  }
+ },
+ "s14_reborn_window": {
+  "panel_id": "ri_ch01_s3_p2",
+  "mapping": "plan panel (beat/entity match)",
+  "compiled": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. medium shot from inside the room, boy at the window with village lights beyond. Setting: inside a room at an open wooden window of Gu Yue Village on a drizzling spring night, sheltered under the roof. drizzling spring night rain, cool night air, distant glowing village lights. Fang Yuan: younger 15-year-old teenage version of Fang Yuan, pale chiseled diamond-oval masculine face, sharp youthful jawline, deep-set piercing narrow dark obsidian eyes, straight nose bridge, thin firm lips, cool pale skin, sturdy teenage neck, long straight glossy jet-black hair hanging loose past his shoulders around his face, clean-shaven pale teenage boy jawline, lean athletic 15-year-old teenage boy shoulders and upright posture, deep green robes torn to shreds; disheveled hair; calm expression despite death; face appears deathly pale, A young smooth-faced boy in a plain simple garment stands at the window, rain blown onto him by the wind, stretching out one hand and gazing at his own soft pale young palm with quiet astonishment, down at his open palm. Appearance & attire: deep green robes torn to shreds; disheveled hair; calm expression despite death; face appears deathly pale, layered brocade robes. He stands at the open wooden window sill where raindrops patter, his open hand held out in front of his chest.",
+  "direct": "Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon artwork, uniform crisp sepia-black ink lineart, deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration. Medium shot of Fang Yuan reborn, a slender fifteen-year-old boy with smooth pale youthful face, black hair slightly damp, wearing a simple off-white loose sleeping robe, standing by an open wooden window, eyes calm and deep with quiet resolve, rain from the spring night breeze wetting his face and shoulders. Raindrops on the wooden window sill, the village below glowing with many warm lights, cool blue night air with golden lamplight.",
+  "tokens": {
+   "compiled": 343,
+   "direct": 145
+  },
+  "words": {
+   "compiled": 233,
+   "direct": 95
+  }
+ }
+}
