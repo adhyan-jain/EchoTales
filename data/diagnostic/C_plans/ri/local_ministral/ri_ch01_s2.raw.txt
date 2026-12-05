@@ -1,0 +1,59 @@
+{
+"panels": [
+    {
+        "panel_id": "beat_1_1",
+        "beat_index": 1,
+        "narrative_layer": "present",
+        "epoch_override": null,
+        "setting_anchor": "inside the ancestral temple of Gu Yue Village, sheltered indoors with brownish-yellow stone tile floors, illuminated by rising incense smoke and ceremonial lights",
+        "caption_summary": "The Gu Yue clan head and elders kneel in solemn prayer before the ancestral tablets, their heads thudding against the floor in reverence.",
+        "shot_framing": "extreme wide shot",
+        "time_grade": "slow",
+        "subject_ref": "Gu Yue clan head (center front), clan elders (flanking both sides)",
+        "subject_action_and_emotion": "The clan head kneels with eyes closed, hands clasped, forehead pressed to the floor in prayer. Elders follow in unison, their white ceremonial robes pooling around them as they kowtow in silence. The tall black three-tiered shrine case looms behind them, its copper incense burners casting flickering smoke.",
+        "gaze_direction": "downward (toward the floor and ancestral tablets)",
+        "choreography": "The clan head leads the ritual with deliberate precision. Elders mirror his movements, their bodies aligned in a straight line, creating a visual rhythm of thuds as each forehead strikes the floor. The incense smoke curls upward, obscuring the lower half of their faces, emphasizing the sacred weight of the moment.",
+        "aspect_w": 16,
+        "aspect_h": 9,
+        "location_group": "ancestral_temple_ritual",
+        "is_location_master": true,
+        "is_extreme_closeup": false,
+        "forbidden_qa_props": [
+            "500 years ago time spoiler",
+            "bleeding elders"
+        ]
+    },
+    {
+        "panel_id": "beat_2_1",
+        "beat_index": 2,
+        "narrative_layer": "present",
+        "epoch_override": null,
+        "setting_anchor": "inside the temple corridor of Gu Yue Village, sheltered indoors with brownish-yellow stone tile floors, dimly lit by flickering lanterns",
+        "caption_summary": "Elders gather in the corridor, their voices lowering into whispers as they debate the rising talents of Bai Ning Bing and Gu Yue Fang Yuan.",
+        "shot_framing": "medium close-up",
+        "time_grade": "normal",
+        "subject_ref": "clan elders (grouped in clusters, some facing each other, others turned away in tension)",
+        "subject_action_and_emotion": "Elders huddle in small groups, their white ceremonial robes now slightly disheveled. One elder gestures toward the ceiling as if recalling a memory, while another clutches their robes in agitation. The atmosphere is charged with a mix of admiration and unease. Bai Ning Bing’s name is implied through their murmurs, though his presence is not shown.",
+        "gaze_direction": "sideways (between elders, some avoiding eye contact)",
+        "choreography": "A few elders stand apart, their postures tense, as if bracing for conflict. One elder leans in close to another, their voices hushed but urgent. The corridor’s lanterns cast long shadows, emphasizing the divide between those who praise Fang Yuan and those who fear Bai Ning Bing’s rise.",
+        "aspect_w": 16,
+        "aspect_h": 9,
+        "location_group": "temple_corridor_debate",
+        "is_location_master": true,
+        "is_extreme_closeup": false,
+        "forbidden_qa_props": [
+            "500 years ago time spoiler",
+            "bleeding elders"
+        ]
+    },
+    {
+        "panel_id": "beat_3_1",
+        "beat_index": 3,
+        "narrative_layer": "present",
+        "epoch_override": null,
+        "setting_anchor": "third-floor garret of Gu Yue Village ancestral temple, overlooking the village below, sheltered indoors with brownish-yellow floors, moonlight streaming through lattice windows",
+        "caption_summary": "The clan head stands alone at the garret window, his gaze fixed on the village below, where sleepless lights burn through the spring rain.",
+        "shot_framing": "medium wide shot",
+        "time_grade": "slow",
+        "subject_ref": "Gu Yue clan head (center, facing outward)",
+        "subject_action_and_emotion": "The clan head stands with his hands clasped behind his back, his ceremonial white robes now slightly damp from the rain

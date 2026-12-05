@@ -1,0 +1,32 @@
+{
+ "model": "ministral-3:8b",
+ "num_ctx": 4096,
+ "scenes": {
+  "ri_ch01_s1": {
+   "seconds": 39.9,
+   "prompt_tokens": 2797,
+   "gen_tokens": 1299,
+   "done_reason": "length",
+   "ctx_overflow": false,
+   "parse_error": "Expecting ',' delimiter: line 49 column 6 (char 3733)",
+   "salvaged_panels": 2
+  },
+  "ri_ch01_s2": {
+   "seconds": 30.5,
+   "prompt_tokens": 3092,
+   "gen_tokens": 1004,
+   "done_reason": "length",
+   "ctx_overflow": false,
+   "parse_error": "Expecting ',' delimiter: line 48 column 6 (char 3477)",
+   "salvaged_panels": 2
+  },
+  "ri_ch01_s3": {
+   "seconds": 34.9,
+   "prompt_tokens": 2079,
+   "gen_tokens": 1261,
+   "done_reason": "stop",
+   "ctx_overflow": false,
+   "panels": 3
+  }
+ }
+}

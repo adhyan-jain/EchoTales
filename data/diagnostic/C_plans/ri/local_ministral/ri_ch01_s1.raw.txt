@@ -1,0 +1,70 @@
+{
+"panels": [
+    {
+        "panel_id": "beat_2_present_01",
+        "beat_index": 2,
+        "narrative_layer": "present",
+        "epoch_override": null,
+        "setting_anchor": "a bloodstained mountain ledge beneath a blazing sunset, the gray rock stained dark red by a pool of blood beneath Fang Yuan’s feet, the mountain breeze carrying incense smoke through lattice windows of the nearby stone-tiled demon lair",
+        "caption_summary": "Fang Yuan turns slowly, startling the encircling warriors as the setting sun bathes his torn deep-green robes in blood-orange afterglow.",
+        "shot_framing": "extreme wide shot",
+        "time_grade": "desaturated sepia with a blood-orange tint overlay",
+        "subject_ref": "Fang Yuan",
+        "subject_action_and_emotion": "slowly turns his body from a crouched, bloodied scholar stance to face the setting sun, his torn deep-green robes billowing like a war flag, his expression calm yet luminous in the afterglow",
+        "gaze_direction": "directly at the horizon where the sun sets above the blue mountain",
+        "choreography": "The group of righteous factions—experienced elders in sect martial attire, young heroes in varied warrior garb, and wounded warriors in tattered robes—stand encircling Fang Yuan, weapons raised, some sneering, others roaring. Their postures are tense, ready for his final attack. The mountain breeze lifts the blood-soaked robes of the warriors, revealing their varied sect symbols and wounds. The tall black three-tiered shrine case with copper incense stands unnoticed in the background, its dark silhouette contrasting against the stone-tiled demon lair’s lattice windows.",
+        "aspect_w": 16,
+        "aspect_h": 9,
+        "location_group": "primary_demon_lair",
+        "is_location_master": true,
+        "is_extreme_closeup": false,
+        "forbidden_qa_props": [
+            "literal war flag or banner pole",
+            "floating physical cicada insect",
+            "modern devices or screens"
+        ]
+    },
+    {
+        "panel_id": "beat_3_memory_02",
+        "beat_index": 3,
+        "narrative_layer": "memory",
+        "epoch_override": "Late Ming-Qing era (Earth)",
+        "setting_anchor": "a dimly lit scholar’s study with paper lanterns casting flickering light, ink-stained fingers tracing over a blank scroll, the scent of tea and aged books filling the air",
+        "caption_summary": "Fang Yuan’s memories of his previous life on Earth surface before his eyes—a scholar’s study, ink-stained fingers, and the weight of 500 years of regret.",
+        "shot_framing": "insert closeup (floating inset within the demon lair’s stone-tiled floor)",
+        "time_grade": "soft focus with a warm sepia tint, emphasizing the nostalgia of the past",
+        "subject_ref": "Fang Yuan (as a younger scholar)",
+        "subject_action_and_emotion": "sits at a wooden desk, his ink-stained fingers hovering over a blank scroll, his expression pained but resigned as he gazes at the flickering paper lanterns",
+        "gaze_direction": "downward at the scroll, then upward to the lanterns as if seeking answers",
+        "choreography": "The scene is a memory insert: the scholar’s study is sheltered indoors with dry wooden floors, a tea set half-finished, and a stack of blank scrolls blurred in the background. The ink-stained fingers are the only clear detail, emphasizing the passage of time and the burden of his past decisions.",
+        "aspect_w": 8,
+        "aspect_h": 8,
+        "location_group": null,
+        "is_location_master": false,
+        "is_extreme_closeup": true,
+        "forbidden_qa_props": [
+            "visible modern devices",
+            "readable text on scrolls"
+        ]
+    },
+    {
+        "panel_id": "beat_4_present_03",
+        "beat_index": 4,
+        "narrative_layer": "present",
+        "epoch_override": null,
+        "setting_anchor": "the same bloodstained mountain ledge, the pool of blood now a deep crimson beneath Fang Yuan’s feet, the mountain breeze carrying incense smoke through the demon lair’s lattice windows",
+        "caption_summary": "Fang Yuan sighs with no regrets, then laughs defiantly as he recalls the Spring Autumn Cicada, his expression shifting from sorrow to triumph.",
+        "shot_framing": "medium closeup (framing Fang Yuan from the waist up)",
+        "time_grade": "high contrast with a blood-orange tint, emphasizing the defiance in his gaze",
+        "subject_ref": "Fang Yuan",
+        "subject_action_and_emotion": "sighs deeply, his expression softening with quiet acceptance, then suddenly bursts into a defiant laugh as he clutches his side where the Spring Autumn Cicada is hidden, his wounds glinting in the moonlight",
+        "gaze_direction": "upward and slightly to the left, as if addressing the cicada within him",
+        "choreography": "The warriors’ postures remain tense, their weapons still raised, but their faces now show confusion and alarm. The tall black shrine case with copper incense stands in the background, its dark silhouette unchanging. The mountain breeze lifts the torn robes of the warriors, revealing their varied sect symbols and the blood on their own wounds.",
+        "aspect_w": 12,
+        "aspect_h": 9,
+        "location_group": "primary_demon_lair",
+        "is_location_master": false,
+        "is_extreme_closeup": false,
+        "forbidden_qa_props": [
+            "literal war flag or banner pole",
+            "floating physical cicada insect

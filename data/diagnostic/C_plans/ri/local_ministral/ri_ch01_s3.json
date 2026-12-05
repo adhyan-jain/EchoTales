@@ -1,0 +1,76 @@
+{
+ "panels": [
+  {
+   "panel_id": "p001",
+   "beat_index": 1,
+   "narrative_layer": "present",
+   "epoch_override": null,
+   "setting_anchor": "inside a wooden-framed room on the third floor of a garret, sheltered under a low sloping roof, with brownish-yellow clay tiles underfoot and an open wooden window sill jutting into the room",
+   "caption_summary": "A pair of clear eyes\u2014now young and pale\u2014watches the same distant village lights flicker through the rain, mirroring the unseen observer from 500 years later.",
+   "shot_framing": "medium close-up",
+   "time_grade": "slow burn",
+   "subject_ref": "a pair of clear eyes (off-screen, implied by Fang Yuan\u2019s gaze)",
+   "subject_action_and_emotion": "Fang Yuan\u2019s young, pale hands rest lightly on the window sill, fingers slightly curled as if resisting the weight of memory, his expression unreadable but heavy with quiet contemplation",
+   "gaze_direction": "outward, fixed on the glowing village lights beyond the rain-streaked window",
+   "choreography": "Fang Yuan stands half-turned to the window, his disheveled hair catching the drizzle, his torn deep green scholar\u2019s robes clinging to his shoulders. The Spring Autumn Cicada\u2014now invisible\u2014lingers as a faint, ghostly presence in the air beside him, its purpose fulfilled. Raindrops plink against the wooden sill, each drop a silent echo of time\u2019s passage.",
+   "aspect_w": 16,
+   "aspect_h": 9,
+   "location_group": "gu_yue_village_garret_window",
+   "is_location_master": true,
+   "is_extreme_closeup": false,
+   "forbidden_qa_props": [
+    "floating cicada insect in bedroom",
+    "old bearded man",
+    "torn bloody deep-green adult robes"
+   ]
+  },
+  {
+   "panel_id": "p002",
+   "beat_index": 2,
+   "narrative_layer": "present",
+   "epoch_override": null,
+   "setting_anchor": "same wooden-framed garret room, third floor, brownish-yellow clay tiles underfoot, open window sill with rain droplets clinging to the wood",
+   "caption_summary": "Fang Yuan\u2019s young palms\u2014soft and unmarked by time\u2014clench into fists, the truth of his rebirth pressing against his ribs like a physical weight.",
+   "shot_framing": "extreme close-up (hands and lower forearms only)",
+   "time_grade": "static",
+   "subject_ref": "Fang Yuan\u2019s left hand (now young and pale, veins faintly visible)",
+   "subject_action_and_emotion": "The hand slowly curls into a fist, knuckles whitening as if gripping invisible air, his breath shallow. His right hand hovers near his chest, as if checking for the absence of wounds that once were.",
+   "gaze_direction": "downward, fixed on his own clenched fist",
+   "choreography": "The room\u2019s incense smoke curls lazily upward, catching the moonlight filtering through the lattice window. Fang Yuan\u2019s torn deep green robes hang unevenly, the fabric whispering against his skin. The Spring Autumn Cicada\u2019s legacy is now a part of him\u2014his body, his blood, his *now*.",
+   "aspect_w": 4,
+   "aspect_h": 3,
+   "location_group": "gu_yue_village_garret_window",
+   "is_location_master": false,
+   "is_extreme_closeup": true,
+   "forbidden_qa_props": [
+    "floating cicada insect in bedroom",
+    "old bearded man",
+    "torn bloody deep-green adult robes"
+   ]
+  },
+  {
+   "panel_id": "p003",
+   "beat_index": 2,
+   "narrative_layer": "present",
+   "epoch_override": null,
+   "setting_anchor": "same wooden-framed garret room, third floor, brownish-yellow clay tiles underfoot, open window sill with rain droplets trailing down the glass",
+   "caption_summary": "Fang Yuan\u2019s eyes, now young and clear, meet the rain-streaked window\u2014500 years of experience dissolving into the weight of a single, impossible truth.",
+   "shot_framing": "medium shot",
+   "time_grade": "slow dissolve",
+   "subject_ref": "Fang Yuan\u2019s face (full profile, half-lit by moonlight)",
+   "subject_action_and_emotion": "His expression is a mask of quiet exhaustion, lips parted as if tasting the air for lies. The rain blurs the village lights beyond, but his gaze is sharp\u2014*this is real*.",
+   "gaze_direction": "outward, through the window, past the rain to the distant lights",
+   "choreography": "Fang Yuan\u2019s left hand rests on the window sill, fingers tracing the damp wood. His right hand, still clenched, presses against his ribs\u2014where the old wounds once bled. The tall black three-tiered shrine case with copper incense stands in the corner, silent and unopened, its purpose unknown to him yet. The cicada\u2019s work is done; now, he must live.",
+   "aspect_w": 16,
+   "aspect_h": 9,
+   "location_group": "gu_yue_village_garret_window",
+   "is_location_master": false,
+   "is_extreme_closeup": false,
+   "forbidden_qa_props": [
+    "floating cicada insect in bedroom",
+    "old bearded man",
+    "torn bloody deep-green adult robes"
+   ]
+  }
+ ]
+}
