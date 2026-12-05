@@ -8,3 +8,5 @@
 {"label": "d2 (b) per-person inpaint", "seconds": 992.2, "peak_alloc_gib": 5.63, "peak_reserved_gib": 6.38, "t": "2026-12-05 06:17:54"}
 {"label": "d2 (c) face+attire detailer L", "seconds": 474.1, "peak_alloc_gib": 5.67, "peak_reserved_gib": 7.4, "t": "2026-12-05 07:44:13"}
 {"label": "d2 (c) face+attire detailer R", "seconds": 447.7, "peak_alloc_gib": 5.67, "peak_reserved_gib": 7.33, "t": "2026-12-05 07:51:44"}
+{"label": "d3 t2i", "seconds": 1320.4, "peak_alloc_gib": 5.63, "peak_reserved_gib": 7.26, "t": "2026-12-05 08:14:23"}
+{"label": "d3 detail", "seconds": 628.6, "peak_alloc_gib": 5.67, "peak_reserved_gib": 6.43, "t": "2026-12-05 08:24:59"}

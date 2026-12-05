@@ -1,0 +1,56 @@
+{
+ "single_cu": {
+  "n": 8,
+  "identity": 8,
+  "attire": 8,
+  "must_not_show": 8,
+  "shot_type": 8,
+  "pass_all": 8,
+  "ident_applicable": "yes"
+ },
+ "single_ms": {
+  "n": 8,
+  "identity": 7,
+  "attire": 8,
+  "must_not_show": 8,
+  "shot_type": 8,
+  "pass_all": 7,
+  "ident_applicable": "yes"
+ },
+ "two_shot": {
+  "n": 8,
+  "identity": 0,
+  "attire": 7,
+  "must_not_show": 8,
+  "shot_type": 8,
+  "pass_all": 0,
+  "ident_applicable": "yes"
+ },
+ "ots": {
+  "n": 8,
+  "identity": 7,
+  "attire": 8,
+  "must_not_show": 8,
+  "shot_type": 8,
+  "pass_all": 7,
+  "ident_applicable": "yes"
+ },
+ "crowd_wide": {
+  "n": 8,
+  "identity": 8,
+  "attire": 1,
+  "must_not_show": 8,
+  "shot_type": 8,
+  "pass_all": 1,
+  "ident_applicable": "N/A"
+ },
+ "establishing": {
+  "n": 8,
+  "identity": 8,
+  "attire": 8,
+  "must_not_show": 0,
+  "shot_type": 7,
+  "pass_all": 0,
+  "ident_applicable": "N/A"
+ }
+}

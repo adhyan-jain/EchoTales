@@ -1,0 +1,57 @@
+{
+ "two_shot": {
+  "3": [
+   "attire"
+  ]
+ },
+ "crowd_wide": {
+  "0": [
+   "attire"
+  ],
+  "1": [
+   "attire"
+  ],
+  "2": [
+   "attire"
+  ],
+  "4": [
+   "attire"
+  ],
+  "5": [
+   "attire"
+  ],
+  "6": [
+   "attire"
+  ],
+  "7": [
+   "attire"
+  ]
+ },
+ "establishing": {
+  "0": [
+   "must_not_show"
+  ],
+  "1": [
+   "must_not_show"
+  ],
+  "2": [
+   "must_not_show"
+  ],
+  "3": [
+   "must_not_show"
+  ],
+  "4": [
+   "must_not_show"
+  ],
+  "5": [
+   "must_not_show"
+  ],
+  "6": [
+   "must_not_show",
+   "shot"
+  ],
+  "7": [
+   "must_not_show"
+  ]
+ }
+}
