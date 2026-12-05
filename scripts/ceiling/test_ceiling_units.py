@@ -1073,7 +1073,12 @@ def test_outfit_ledger_keeps_one_costume_per_body_until_the_text_records_a_chang
     """One canonical costume string per (character, epoch), used verbatim; it changes only on a recorded scene/time change."""
     import dataclasses
 
-    from scripts.ceiling.auto_panel_engine import AutoPanelSpec, OutfitLedger, apply_outfits, compile_autonomous_prompt
+    from scripts.ceiling.auto_panel_engine import (
+        AutoPanelSpec,
+        OutfitLedger,
+        apply_outfits,
+        compile_autonomous_prompt,
+    )
     from scripts.ceiling.world_director import RI_WORLD_BIBLE
     from scripts.ceiling.world_state import Fact
 

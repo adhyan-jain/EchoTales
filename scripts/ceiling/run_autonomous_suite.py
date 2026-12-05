@@ -31,7 +31,6 @@ from scripts.ceiling.auto_panel_engine import (
 from scripts.ceiling.run_sentinels import _vlm_check
 from scripts.ceiling.world_director import DONGHUA_STYLE_LEAD, LOTM_PALETTE
 
-
 # Evidence-validated K1 profiles whose visual claims become the style lead when a job gives none.
 INDUCED_PROFILES: dict[str, Path] = {
     "reverend-insanity": Path("data/diagnostic/K1_genre_profile_ri.json"),

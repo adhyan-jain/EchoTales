@@ -140,7 +140,6 @@ def f02(key: str) -> str:
     if not bds:
         return not_produced("no breakdown JSON found")
     o = [f"# 02 scene breakdowns: {key} ch1\n", f"Origin: {NOVELS[key]['breakdown_origin']}\n"]
-    outfits = eng.OutfitLedger()
     for bd in bds:
         o.append(f"## {bd.get('scene_id')} blocks {bd.get('block_from')}..{bd.get('block_to')} layer={bd.get('narrative_layer')} model={bd.get('model_id')}")
         o.append(f"- time: {json.dumps(bd.get('time', {}).get('story_time'))} / {bd.get('time', {}).get('time_of_day')}")
@@ -228,6 +227,7 @@ def reconstruct_ri_prompts() -> tuple[list[dict[str, Any]], str]:
     rows: list[dict[str, Any]] = []
     shown: list[str] = []
     seen: Counter[Any] = Counter()
+    outfits = eng.OutfitLedger()
     for bd in bds:
         sc = str(bd["scene_id"])
         traits = eng.merge_fact_cues(
