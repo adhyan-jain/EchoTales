@@ -58,7 +58,8 @@ def test_no_nvidia_smi_falls_back_to_laptop(tmp_path: Path) -> None:
     assert "preset   laptop-8gb" in out.stdout
 
 
-def test_cloud_preset_lists_no_local_models(tmp_path: Path) -> None:
+def test_cloud_preset_no_longer_exists(tmp_path: Path) -> None:
+    # D71: no hosted models. The preset used to print ECHOTALES_COMPUTE=cloud, which compute.parse_mode now refuses.
     out = _run(tmp_path, None, "--preset", "cloud")
-    assert "ECHOTALES_COMPUTE=cloud" in out.stdout
-    assert "gemma2:9b" not in out.stdout
+    assert out.returncode == 2 and "unknown preset" in out.stderr
+

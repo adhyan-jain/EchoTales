@@ -55,8 +55,6 @@ def test_every_engine_declares_capabilities():
         "noobai": {"is_hosted": False, "model_family": "noobai"},
         "refined": {"is_hosted": False},
         "manga": {"is_hosted": False, "supports_img2img": False, "max_references": 2},
-        "gemini": {"is_hosted": True, "supports_multi_reference": False},
-        "openrouter": {"is_hosted": True, "supports_multi_reference": False},
     }
     for name, expected in expectations.items():
         caps = get_engine(name).capabilities

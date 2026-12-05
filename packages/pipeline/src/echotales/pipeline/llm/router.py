@@ -106,14 +106,8 @@ class LLMRouter:
 
     @property
     def api(self) -> LLMProvider | None:
-        if self._api is None and self.settings.llm_mode in (LLMMode.API, LLMMode.HYBRID):
-            from echotales.pipeline.llm.anthropic import AnthropicProvider
-
-            self._api = AnthropicProvider(
-                model=self.settings.llm_api_model,
-                api_key=self.settings.anthropic_api_key or None,
-                timeout=self.settings.llm_api_timeout,
-            )
+        # No hosted provider is built any more (D71, owner rule 2026-12-05: local models only). An escalation tier
+        # exists only when a caller injects one, as the ladder's unit tests do.
         return self._api
 
     # ---- accounting ----------------------------------------------------

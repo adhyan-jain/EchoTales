@@ -1,23 +1,22 @@
 """How heavy a run may be and where it runs: `ECHOTALES_COMPUTE`, and two provider switches under it.
 
-    ECHOTALES_COMPUTE = local-low | local-high | cloud
+    ECHOTALES_COMPUTE = local-low | local-high
         local-low   (default) a laptop. One model resident at a time, a memory check before a render, previews before
                     full chapters, a smaller director context.
         local-high  a workstation. The pipeline as it was built: full chapters, the director's own context, no extra
                     guards.
-        cloud       a preset that points both providers below at RunPod. No local GPU or RAM is used or checked.
 
-    ECHOTALES_LLM_PROVIDER   = ollama | runpod | openai | gemini | anthropic | gateway | stub
-    ECHOTALES_IMAGE_PROVIDER = local | runpod | gemini | openrouter | stub
-        Each, when set, overrides what the compute preset would pick, so "RunPod images with a local director" or
-        "Gemini for the director, local diffusion" is two lines in `.env`. Unset: `cloud` means runpod for both, and
-        `local-*` means ollama (or the existing ECHOTALES_MODEL_BACKEND) and the local diffusion engine.
+    ECHOTALES_LLM_PROVIDER   = ollama | stub
+    ECHOTALES_IMAGE_PROVIDER = local | stub
+        Each, when set, overrides what the compute preset would pick. Unset: ollama (or the existing
+        ECHOTALES_MODEL_BACKEND) and the local diffusion engine.
+
+Hosted providers were removed on 2026-12-05 (D71, owner rule: local models only, at runtime and in every gate): the
+`cloud` preset, Anthropic, the OpenAI-compatible gateway, Gemini, OpenRouter and RunPod. `tests/test_no_api_clients.py`
+fails if a hosted client or endpoint comes back.
 
 Why compute is one value: the pieces only make sense together. A preview tier without the memory guard is just a smaller
-crash. Why the providers are separate: the hosted ones differ per job (a cheap hosted director with local images is a
-real configuration), and the codebase already had Anthropic, an OpenAI-compatible gateway, and Gemini and OpenRouter
-image engines. The OpenAI, Gemini and RunPod language models all speak the OpenAI chat protocol, so they share one
-client (`llm/gateway.py`) and differ only in base URL, key and model.
+crash.
 
 Why `local-low` is the default: the development machine has an 8 GB GPU and ran out of memory mid-render (2026-10-02,
 and again on 2026-10-18 with 20 GB of swap in use before the first panel). A safe default that can be loosened beats a
@@ -37,8 +36,7 @@ What `local-low` changes, and what it does not (measured 2026-10-18 unless state
     `gemma2:9b` held them (EVOLUTION, RI ch1), so a smaller model is only used if `low_compute_director_model` is set.
   * **Not implemented: a faster few-step image model.** None is installed here and none was compared.
 
-Nothing here reads or sends a key by itself: the variables are namespaced `ECHOTALES_*` and empty by default, and a
-provider with a missing variable is refused with the variable's name instead of failing mid-run.
+Nothing here reads or sends a key: no provider needs one.
 """
 
 from __future__ import annotations
@@ -52,8 +50,7 @@ from echotales.pipeline.errors import ErrorCode, Refusal
 
 LOCAL_LOW = "local-low"
 LOCAL_HIGH = "local-high"
-CLOUD = "cloud"
-MODES = (LOCAL_LOW, LOCAL_HIGH, CLOUD)
+MODES = (LOCAL_LOW, LOCAL_HIGH)
 
 # The engine lists below come from `engines/registry.py`: one entry per engine instead of a list per file.
 LLM_PROVIDERS = engine_registry.llm_providers()
@@ -69,15 +66,6 @@ VIDEO_GPU_BUSY_MB = 500
 #: Available RAM needed to start one: the probe's T5 encode bottomed out at 4.0 GB available and loading peaks at 5-7 GB
 #: of mapped file pages, on a machine with 4.4-5 GB free; the worker itself aborts under 2 GB.
 VIDEO_MIN_FREE_RAM_MB = 3500
-
-#: Engines that run on someone else's hardware, by the image provider that selects them.
-HOSTED_ENGINES = engine_registry.hosted_image_engines()
-
-#: Base URLs of the OpenAI-compatible language-model providers that have a fixed one (`runpod` takes its own).
-OPENAI_COMPATIBLE_BASE = {
-    "openai": "https://api.openai.com/v1",
-    "gemini": "https://generativelanguage.googleapis.com/v1beta/openai",
-}
 
 #: Images per scene as measured: 10 scenes of LotM chapter 1 produced 33 images (2026-10-18). A scene's budget is 1 to 3
 #: (`render/scenes.py`), plus crowd cuts.
@@ -96,7 +84,7 @@ def parse_mode(value: str | None) -> str:
     """Normalise whatever was typed into one of `MODES`; an unknown value is an error, not a quiet default."""
     raw = _norm(value)
     aliases = {"": LOCAL_LOW, "local": LOCAL_LOW, "low": LOCAL_LOW, "laptop": LOCAL_LOW, "high": LOCAL_HIGH,
-               "workstation": LOCAL_HIGH, "runpod": CLOUD}
+               "workstation": LOCAL_HIGH}
     mode = aliases.get(raw, raw)
     if mode not in MODES:
         raise ValueError(f"ECHOTALES_COMPUTE={value!r} is not one of {', '.join(MODES)}")
@@ -121,23 +109,8 @@ class ComputePolicy:
     low_num_ctx: int
     low_director_model: str
     min_free_ram_mb: int
-    runpod_api_key: str
-    runpod_llm_base_url: str
-    runpod_llm_model: str
-    runpod_image_endpoint: str
-    openai_api_key: str
-    openai_model: str
-    gemini_api_key: str
-    gemini_model: str
-    #: How many times larger the reader's input windows may be than the local ones: 1 unless the language model is
-    #: the RunPod one, whose context is much larger than the 4096/8192 the local windows were sized for.
-    context_scale: int = 1
     #: `render.director_model` (config.json): beats both the task profile and `low_director_model`.
     director_model_override: str = ""
-
-    @property
-    def cloud(self) -> bool:
-        return self.mode == CLOUD
 
     @property
     def low(self) -> bool:
@@ -171,38 +144,11 @@ class ComputePolicy:
             return self.director_model_override
         return (self.low_director_model or profile_model) if self.low else profile_model
 
-    def llm_missing(self) -> list[str]:
-        """Environment variables the chosen language-model provider still needs, by name."""
-        need: dict[str, str] = {}
-        if self.llm_provider == "runpod":
-            need = {"ECHOTALES_RUNPOD_API_KEY": self.runpod_api_key,
-                    "ECHOTALES_RUNPOD_LLM_BASE_URL": self.runpod_llm_base_url,
-                    "ECHOTALES_RUNPOD_LLM_MODEL": self.runpod_llm_model}
-        elif self.llm_provider == "openai":
-            need = {"ECHOTALES_OPENAI_API_KEY": self.openai_api_key, "ECHOTALES_OPENAI_MODEL": self.openai_model}
-        elif self.llm_provider == "gemini":
-            need = {"ECHOTALES_GEMINI_API_KEY": self.gemini_api_key, "ECHOTALES_GEMINI_MODEL": self.gemini_model}
-        return [name for name, value in need.items() if not value]
-
-    def image_missing(self, engine: str) -> list[str]:
-        """Environment variables a hosted image engine still needs. Gemini and OpenRouter read their own keys."""
-        if engine != "runpod":
-            return []
-        need = {"ECHOTALES_RUNPOD_API_KEY": self.runpod_api_key,
-                "ECHOTALES_RUNPOD_IMAGE_ENDPOINT": self.runpod_image_endpoint}
-        return [name for name, value in need.items() if not value]
-
     def http_engines(self) -> list[str]:
-        """Image engines the Studio offers and the server accepts: the stub plus what this configuration selects.
-
-        A hosted engine is accepted over HTTP only when it is the configured provider: choosing it in `.env` is the
-        operator's opt-in to spend, and a request must not be able to pick a paid engine the operator never chose.
-        """
+        """Image engines the Studio offers and the server accepts: the local list, or only the stub."""
         if self.image_provider == "local":
             return engine_registry.studio_local_engines()
-        if self.image_provider == "stub":
-            return ["stub"]
-        return ["stub", self.image_provider]
+        return ["stub"]
 
     def estimate_seconds(self, engine: str, scenes: int, density: str = "beat") -> float | None:
         per = SECONDS_PER_PANEL.get(engine)
@@ -218,24 +164,17 @@ def policy(settings: object | None = None) -> ComputePolicy:
     llm = _provider(getattr(s, "llm_provider", ""), LLM_PROVIDERS, "ECHOTALES_LLM_PROVIDER")
     image = _provider(getattr(s, "image_provider", ""), IMAGE_PROVIDERS, "ECHOTALES_IMAGE_PROVIDER")
     if not llm:
-        # An explicit choice wins; then the cloud preset; then the long-standing ECHOTALES_MODEL_BACKEND.
-        llm = "runpod" if mode == CLOUD else str(getattr(s.model_backend, "value", s.model_backend))
+        # An explicit choice wins; then the long-standing ECHOTALES_MODEL_BACKEND.
+        llm = str(getattr(s.model_backend, "value", s.model_backend))
     if not image:
-        image = "runpod" if mode == CLOUD else "local"
-    scale = 1
-    if llm == "runpod":
-        scale = max(1, min(int(s.cloud_context_scale), int(s.runpod_llm_context) // max(1, int(s.llm_local_num_ctx))))
+        image = "local"
     return ComputePolicy(
-        context_scale=scale, director_model_override=str(getattr(s, "render_director_model", "") or ""),
+        director_model_override=str(getattr(s, "render_director_model", "") or ""),
         mode=mode, llm_provider=llm, image_provider=image,
         local_image_engine=_norm(getattr(s, "local_image_engine", "noobai")) or "noobai",
         preview_scenes=int(s.preview_scenes), full_scenes=int(s.full_scenes),
         low_num_ctx=int(s.low_compute_num_ctx), low_director_model=str(s.low_compute_director_model or ""),
         min_free_ram_mb=int(s.low_compute_min_free_ram_mb),
-        runpod_api_key=str(s.runpod_api_key or ""), runpod_llm_base_url=str(s.runpod_llm_base_url or ""),
-        runpod_llm_model=str(s.runpod_llm_model or ""), runpod_image_endpoint=str(s.runpod_image_endpoint or ""),
-        openai_api_key=str(s.openai_api_key or ""), openai_model=str(s.openai_model or ""),
-        gemini_api_key=str(s.gemini_api_key or ""), gemini_model=str(s.gemini_model or ""),
     )
 
 
@@ -268,9 +207,6 @@ def resource_refusal(engine: str, pol: ComputePolicy | None = None, *, http: boo
             f"enabled: {', '.join(pol.http_engines())}",
             ErrorCode.RESOURCE_REFUSED,
         )
-    if engine in HOSTED_ENGINES:
-        missing = pol.image_missing(engine)
-        return Refusal(f"the {engine} engine needs {', '.join(missing)}", ErrorCode.RESOURCE_REFUSED) if missing else None
     if engine not in LOCAL_ENGINES:
         return None
     if pol.image_provider != "local":
@@ -305,7 +241,7 @@ def voice_refusal(engine: str) -> str | None:
     """Why a voice job with this TTS engine should not start now, or None.
 
     A local GPU engine (Chatterbox) loads its model onto the card, and an outside process holding it made the model
-    crash mid-chapter (security review). The stub and hosted engines never touch the GPU, so they are not checked.
+    crash mid-chapter (security review). The stub engine never touches the GPU, so they are not checked.
     """
     if engine not in engine_registry.names("tts", where="gpu"):
         return None

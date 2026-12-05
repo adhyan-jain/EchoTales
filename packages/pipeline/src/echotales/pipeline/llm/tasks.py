@@ -100,13 +100,11 @@ class TaskProfile:
     """Model and sampling settings for one task."""
 
     ollama_model: str
-    anthropic_model: str
     temperature: float = 0.0
     max_tokens: int = 1024
 
 
-#: Ollama is the development backend; Anthropic the production one. Switching
-#: is a single config value -- no call site names a model.
+#: Ollama is the only real backend (D71: local models only). No call site names a model.
 TASK_PROFILES: dict[Task, TaskProfile] = {
     # Qwen2.5 for anything needing cultural knowledge: it is trained on Chinese
     # web-novel content and its English translations, so it has priors for
@@ -116,7 +114,6 @@ TASK_PROFILES: dict[Task, TaskProfile] = {
     # model fully resident on the GPU.
     Task.NER: TaskProfile(
         ollama_model="qwen2.5:7b",
-        anthropic_model="claude-sonnet-5",
         temperature=0.0,
         max_tokens=2048,
     ),
@@ -125,13 +122,11 @@ TASK_PROFILES: dict[Task, TaskProfile] = {
     # {id, is_name, label, reason}; a truncated JSON object fails validation outright, so it is sized for a full batch.
     Task.NER_CLASSIFY: TaskProfile(
         ollama_model="qwen2.5:7b",
-        anthropic_model="claude-sonnet-5",
         temperature=0.0,
         max_tokens=2048,
     ),
     Task.MENTION_SWEEP: TaskProfile(
         ollama_model="qwen2.5:7b",
-        anthropic_model="claude-sonnet-5",
         temperature=0.0,
         max_tokens=1536,
     ),
@@ -143,13 +138,11 @@ TASK_PROFILES: dict[Task, TaskProfile] = {
     # which is the intended path for hard adjudication.
     Task.ADJUDICATION: TaskProfile(
         ollama_model="qwen2.5:7b",
-        anthropic_model="claude-sonnet-5",
         temperature=0.3,
         max_tokens=800,
     ),
     Task.COREFERENCE: TaskProfile(
         ollama_model="qwen2.5:7b",
-        anthropic_model="claude-sonnet-5",
         temperature=0.0,
         max_tokens=800,
     ),
@@ -159,19 +152,16 @@ TASK_PROFILES: dict[Task, TaskProfile] = {
     # (2026-10-24, Pride and Prejudice), and one model also saves the load/unload swaps on an 8 GB card.
     Task.SEGMENTATION: TaskProfile(
         ollama_model="qwen2.5:7b",
-        anthropic_model="claude-sonnet-5",
         temperature=0.0,
         max_tokens=800,
     ),
     Task.SPAN_CLASSIFICATION: TaskProfile(
         ollama_model="qwen2.5:7b",
-        anthropic_model="claude-sonnet-5",
         temperature=0.0,
         max_tokens=1024,
     ),
     Task.SENTIMENT: TaskProfile(
         ollama_model="qwen2.5:7b",
-        anthropic_model="claude-sonnet-5",
         temperature=0.0,
         max_tokens=512,
     ),
@@ -184,7 +174,6 @@ TASK_PROFILES: dict[Task, TaskProfile] = {
     # elsewhere for tasks that do not need the strongest model.
     Task.SPEAKER_ATTRIBUTION: TaskProfile(
         ollama_model="qwen2.5:7b",
-        anthropic_model="claude-haiku-4-5-20251001",
         temperature=0.0,
         max_tokens=300,
     ),
@@ -196,7 +185,6 @@ TASK_PROFILES: dict[Task, TaskProfile] = {
     # 82-entity cast is well under a hundred calls for the whole book.
     Task.CHARACTER_PROFILE: TaskProfile(
         ollama_model="qwen2.5:7b",
-        anthropic_model="claude-sonnet-5",
         temperature=0.0,
         max_tokens=500,
     ),
@@ -213,7 +201,6 @@ TASK_PROFILES: dict[Task, TaskProfile] = {
     # stage. Revisit if the hardware constraint changes.
     Task.APPEARANCE_EXTRACTION: TaskProfile(
         ollama_model="qwen2.5:7b",
-        anthropic_model="claude-sonnet-5",
         temperature=0.0,
         # 600 was sized for a flat {key: value} response. The citation-forced
         # schema (`appearance_extract.py::AttributeClaim`) doubles that: every
@@ -231,7 +218,6 @@ TASK_PROFILES: dict[Task, TaskProfile] = {
         # (`scripts/eval/reader_ablation.py`). Default gemma2:9b, not D2's original qwen2.5:7b: on all 16 reference
         # chapters it gave 339 vs 282 correct speakers (decisions D19), at 2.75x the time, and still fits the 8 GB card.
         ollama_model=os.environ.get("ECHOTALES_READER_MODEL", "gemma2:9b"),
-        anthropic_model="claude-sonnet-5",
         temperature=0.0,
         max_tokens=1500,
     ),
@@ -245,7 +231,6 @@ TASK_PROFILES: dict[Task, TaskProfile] = {
     # not so much that rule violations become likely.
     Task.PANEL_DIRECTION: TaskProfile(
         ollama_model="gemma2:9b",
-        anthropic_model="claude-sonnet-5",
         temperature=0.2,
         max_tokens=500,
     ),
@@ -255,7 +240,6 @@ TASK_PROFILES: dict[Task, TaskProfile] = {
     # not invention, and the whole point is that it does not embellish.
     Task.WORLD_FACTS: TaskProfile(
         ollama_model="qwen2.5:7b",
-        anthropic_model="claude-sonnet-5",
         temperature=0.0,
         max_tokens=900,
     ),
@@ -265,7 +249,6 @@ TASK_PROFILES: dict[Task, TaskProfile] = {
     # panels of the compact schema; a truncated JSON object fails validation outright.
     Task.STORYBOARD: TaskProfile(
         ollama_model=os.environ.get("ECHOTALES_STORYBOARD_MODEL", "gemma2:9b"),
-        anthropic_model="claude-sonnet-5",
         temperature=0.2,
         max_tokens=3000,
     ),
@@ -276,7 +259,6 @@ TASK_PROFILES: dict[Task, TaskProfile] = {
     # handful, not one per entity.
     Task.PERSONA_SPLIT: TaskProfile(
         ollama_model="qwen2.5:7b",
-        anthropic_model="claude-haiku-4-5-20251001",
         temperature=0.0,
         max_tokens=250,
     ),
@@ -301,6 +283,5 @@ def models_required(backend: str, tasks: set[Task] | None = None) -> set[str]:
     (segmentation, sentiment) though it only ever calls the panel director
     (2026-10-18, first real render under the genre profiles).
     """
-    attr = "ollama_model" if backend == "ollama" else "anthropic_model"
     profiles = TASK_PROFILES if tasks is None else {t: TASK_PROFILES[t] for t in tasks}
-    return {getattr(p, attr) for p in profiles.values()}
+    return {p.ollama_model for p in profiles.values()}

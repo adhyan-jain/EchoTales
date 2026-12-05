@@ -51,20 +51,6 @@ def test_not_authorized_fails_even_when_small() -> None:
         reg.check_model_policy(_spec("tiny", 1.0, "not_authorized"))
 
 
-def test_hosted_api_providers_are_exempt() -> None:
-    anthropic = reg.get("llm", "anthropic")
-    reg.check_model_policy(anthropic)
-    reg.check_model_policy(dataclasses.replace(anthropic, params_b=500.0))
-    reg.check_llm_model("claude-sonnet-5", provider="anthropic")
-    reg.check_llm_model("gpt-whatever-70b", provider="openai")
-
-
-def test_runpod_served_models_are_refused() -> None:
-    for name in ("llama70b", "qwen72b", "olmo32b"):
-        with pytest.raises(reg.ModelPolicyError):
-            reg.check_llm_model(name, provider="runpod")
-
-
 def test_check_llm_model_local_cases() -> None:
     reg.check_llm_model("gemma2:9b", provider="ollama")
     reg.check_llm_model("qwen2.5:7b-instruct", provider="ollama")

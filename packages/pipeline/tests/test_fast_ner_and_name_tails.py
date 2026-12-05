@@ -158,7 +158,7 @@ class TestBuildAndDefault:
         assert "mentions.detector=fast" in caplog.text
 
     @pytest.mark.parametrize(
-        ("compute", "expected"), [("local-low", "fast"), ("local-high", "hybrid"), ("cloud", "hybrid")]
+        ("compute", "expected"), [("local-low", "fast"), ("local-high", "hybrid")]
     )
     def test_absent_config_follows_compute(self, compute: str, expected: str) -> None:
         cfg = Settings(llm_mode=LLMMode.LOCAL, compute=compute)

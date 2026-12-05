@@ -56,10 +56,6 @@ def get_video_engine(name: str = "stub") -> VideoEngine:
         return WanVideoEngine()
     if normalized == "ltx":
         return LTXVideoEngine()
-    if normalized == "wan-runpod":
-        from echotales.pipeline.video import runpod_video
-
-        return runpod_video.RunPodVideoEngine()
     return StubVideoEngine()
 
 

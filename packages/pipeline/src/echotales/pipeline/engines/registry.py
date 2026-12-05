@@ -16,8 +16,8 @@ Honesty rules for the fields:
   * `version`, `params_b`, `quantization`, `eval_ref` are filled only from something checked (`ollama show`,
     `ollama list`, a model card, a file under `data/eval/`); None means not looked up, never "probably".
   * `approval` is the owner's open-weight size policy (decision D70): "policy" up to 8B parameters, "owner_exception"
-    for the named allowlist, "not_authorized" above that. Hosted APIs (Anthropic and friends) are outside it because
-    their parameter counts are unpublished; `check_model_policy` enforces it.
+    for the named allowlist, "not_authorized" above that. `check_model_policy` enforces it. Hosted APIs are not
+    registered at all (D71).
   * `vram_mb`, `ram_mb` and `speed_seconds` are None unless a measurement exists; `speed_source` then names it (an
     EVOLUTION section or the code comment that recorded it). A speed with no source is rejected by the tests.
 """
@@ -29,12 +29,12 @@ from dataclasses import dataclass
 from typing import Literal
 
 KINDS = ("llm", "image", "tts", "video", "inpaint", "depth", "ocr", "vlm", "ner")
-TIERS = ("local-low", "local-high", "cloud")
+TIERS = ("local-low", "local-high")
 #: `engine` is something a user picks by name; `provider` is a hosting choice for a kind; `model` is a weight set the
 #: code loads under a provider or a compiler (listed so its licence is not lost).
 ROLES = ("engine", "provider", "model")
-#: Where the work runs: no card, the local GPU, or someone else's hardware.
-WHERE = ("cpu", "gpu", "hosted")
+#: Where the work runs: no card, or the local GPU. There is no "hosted" (D71, owner rule 2026-12-05).
+WHERE = ("cpu", "gpu")
 
 _APACHE_REPO = "Apache-2.0 (this repository)"
 
@@ -102,10 +102,6 @@ ENGINES: tuple[EngineSpec, ...] = (
          http=True, rank=1, speed=45.0, source=_SPEED_GUIDE, note="THIRD_PARTY_LICENSES.md, decision D7"),
     _img("refined", licence=_UNCHECKED, safe=None, where="gpu", http=True, speed=60.0,
          source="compute.py SECONDS_PER_PANEL guide figure; not separately measured"),
-    # Hosted image engines. Order matters: `ECHOTALES_IMAGE_PROVIDER` errors list them in this order.
-    _img("runpod", licence="hosted service terms", safe=None, where="hosted", tier="cloud"),
-    _img("gemini", licence="hosted service terms", safe=None, where="hosted", tier="cloud"),
-    _img("openrouter", licence="hosted service terms", safe=None, where="hosted", tier="cloud"),
     EngineSpec("z-image-turbo", "image", "local-low", "Apache-2.0", True, "compiler", role="model", where="gpu",
                setup_label="Z-Image Turbo",
                note="Tongyi-MAI/Z-Image-Turbo, loaded by the compiled-route image worker; weights placed by hand"),
@@ -119,13 +115,6 @@ ENGINES: tuple[EngineSpec, ...] = (
                "compiler", role="model", where="gpu", note="circlestone-labs/Anima-Base-v1.0-Diffusers; weights not downloaded, never measured"),
     # ---- language models ----
     EngineSpec("ollama", "llm", "local-low", "MIT (ollama server)", True, "llm-provider", role="provider", where="gpu"),
-    EngineSpec("runpod", "llm", "cloud", "hosted service terms", None, "llm-provider", role="provider", where="hosted"),
-    EngineSpec("openai", "llm", "cloud", "hosted service terms", None, "llm-provider", role="provider", where="hosted"),
-    EngineSpec("gemini", "llm", "cloud", "hosted service terms", None, "llm-provider", role="provider", where="hosted"),
-    EngineSpec("anthropic", "llm", "cloud", "hosted service terms", None, "llm-provider", role="provider",
-               where="hosted"),
-    EngineSpec("gateway", "llm", "cloud", "hosted service terms", None, "llm-provider", role="provider",
-               where="hosted"),
     EngineSpec("stub", "llm", "local-low", _APACHE_REPO, True, "llm-provider", role="provider",
                note="deterministic canned replies; ECHOTALES_LLM_MODE=stub"),
     # Digest and quantization are from `ollama list` / `ollama show` on the dev machine, 2026-11-26.
@@ -143,17 +132,6 @@ ENGINES: tuple[EngineSpec, ...] = (
                setup_label="qwen3:8b", note="NER context classifier (mentions.detector=hybrid)",
                version="500a1f067a9f", params_b=8.2, size_class_b=8.0, quantization="Q4_K_M", approval="policy",
                eval_ref="data/eval/ner/final/bakeoff-hybrid-qwen3-8b-0.7-0.3-test-rescored-filtered.json"),
-    # Served by vLLM on a RunPod pod (`RUNPOD_SERVED_MODELS` in .env.example). Above the owner's ceiling, so refused
-    # by `check_model_policy`; the entries exist so the refusal names a reason. Parameter counts are the model cards'.
-    EngineSpec("llama70b", "llm", "cloud", "verify (Llama community licence)", None, "llm-model", role="model",
-               where="hosted", params_b=70.6, approval="not_authorized",
-               note="RunPod served-model alias; not authorised (D70); used only in the CHIMERA study"),
-    EngineSpec("qwen72b", "llm", "cloud", "verify (Qwen licence)", None, "llm-model", role="model",
-               where="hosted", params_b=72.7, approval="not_authorized",
-               note="RunPod served-model alias; not authorised (D70)"),
-    EngineSpec("olmo32b", "llm", "cloud", "verify (OLMo 2 32B)", None, "llm-model", role="model",
-               where="hosted", params_b=32.2, approval="not_authorized",
-               note="RunPod served-model alias; not authorised (D70)"),
     # ---- named-entity recognition (candidates for the romanized-name NER work; none is wired into a stage here) ----
     EngineSpec("urchade/gliner_medium-v2.1", "ner", "local-low", "Apache-2.0", True, "ner-model", role="model",
                params_b=0.2, size_class_b=1.0, approval="policy", note="GLiNER zero-shot span NER; parameter count approximate"),
@@ -174,21 +152,6 @@ ENGINES: tuple[EngineSpec, ...] = (
     EngineSpec("stub", "tts", "local-low", _APACHE_REPO, True, "tts", note="silent placeholder audio"),
     EngineSpec("chatterbox", "tts", "local-low", "MIT", True, "tts", where="gpu", setup_label="Chatterbox TTS",
                note="Resemble AI; weights fetched by the package on first use"),
-    EngineSpec("elevenlabs", "tts", "cloud", "hosted service terms (ElevenLabs, the user's own account and key)", None, "tts",
-               where="hosted",
-               note="optional, never the default; library or the user's own uploaded voices only, no cloning of real "
-                    "people; text leaves the machine; mock-tested only (EVOLUTION 4.174)"),
-    # ---- optional hosted engines behind the cloud ledger (own surfaces: not in any local choice list) ----
-    EngineSpec("qwen-image-edit-runpod", "image", "cloud", "hosted service terms; model weights Apache-2.0 (Qwen-Image-Edit)",
-               None, "cloud-keyframe", where="hosted",
-               note="multi-reference keyframes from approved character sheets; RunPod worker; mock-tested only (4.174)"),
-    EngineSpec("wan-runpod", "video", "cloud", "hosted service terms; worker weights Apache-2.0 (Wan 2.2), unchecked here",
-               None, "cloud-video", where="hosted",
-               note="image to video on a RunPod worker (Wan 2.2 / AniSora class); mock-tested only (4.174)"),
-    EngineSpec("character-lora-runpod", "image", "cloud", "hosted service terms; the LoRA is yours (trained from your "
-               "approved references)", None, "cloud-lora", role="provider", where="hosted",
-               note="trains one character LoRA from approved references; loaded locally via ECHOTALES_ZIMAGE_LORA; "
-                    "mock-tested only (4.174)"),
     # ---- video: the chapter video (`echotales anime`, the `video` job) ----
     EngineSpec("stills", "video", "local-low", _APACHE_REPO, True, "anime-video", note="ffmpeg pans over the stills"),
     EngineSpec("ltx-local", "video", "local-low", _UNCHECKED, None, "anime-video", where="gpu", vram_mb=7400,
@@ -270,11 +233,6 @@ def local_image_engines() -> frozenset[str]:
     return frozenset(names("image", surface="render-image", where="gpu"))
 
 
-def hosted_image_engines() -> frozenset[str]:
-    """Image engines that run on someone else's hardware (was `compute.HOSTED_ENGINES`)."""
-    return frozenset(names("image", surface="render-image", where="hosted"))
-
-
 def studio_local_engines() -> list[str]:
     """The engines the Studio offers when the image provider is `local`, in its display order."""
     ranked = [e for e in select(kind="image", surface="render-image") if e.studio_rank is not None]
@@ -296,8 +254,8 @@ def llm_providers() -> tuple[str, ...]:
 
 
 def image_providers() -> tuple[str, ...]:
-    """`local` plus every hosted image engine plus the stub: what `ECHOTALES_IMAGE_PROVIDER` may say."""
-    return ("local", *sorted(hosted_image_engines(), key=names("image", surface="render-image").index), "stub")
+    """`local` plus the stub: what `ECHOTALES_IMAGE_PROVIDER` may say (no hosted engine exists, D71)."""
+    return ("local", "stub")
 
 
 # ---- the open-weight size policy (decision D70) ----
@@ -330,8 +288,8 @@ def check_model_policy(spec: EngineSpec) -> None:
     """Refuse an open-weight llm/ner spec above 8B unless it is the owner's named exception.
 
     Why: the owner's ceiling used to live only in prose, and the RunPod served-model list (llama70b, qwen72b,
-    olmo32b) sat in `.env.example` with nothing stopping a run from selecting it. Hosted APIs are exempt: their
-    parameter counts are unpublished, so the policy cannot apply to them (assumption recorded in D70).
+    olmo32b) sat in `.env.example` with nothing stopping a run from selecting it. Those aliases were removed with
+    the hosted providers (D71); the size ceiling itself stays.
     """
     if spec.kind not in ("llm", "ner") or spec.role != "model":
         return
@@ -346,14 +304,14 @@ def check_model_policy(spec: EngineSpec) -> None:
 
 
 def check_llm_model(name: str, *, provider: str) -> None:
-    """Fail-closed policy check for the model a local (`ollama`) or RunPod provider is about to load.
+    """Fail-closed policy check for the model a local (`ollama`) provider is about to load.
 
     A registered name uses its advertised size class (see `effective_size_b`). An unregistered name falls back to the size written in the tag
     (`llama3:70b`, `qwen72b`); a name with no size in it passes, because refusing every unknown tag would also refuse
     the small models people legitimately pull, and the registry is where such a model gets its size recorded.
-    Stub and hosted-API providers are exempt (D70).
+    The stub provider is exempt.
     """
-    if provider not in ("ollama", "runpod") or not name:
+    if provider != "ollama" or not name:
         return
     for e in ENGINES:
         if e.kind == "llm" and e.role == "model" and e.name == name:

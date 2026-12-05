@@ -935,7 +935,6 @@ def _compute_status() -> dict:  # type: ignore[type-arg]
         "engines": engines,
         "refusals": {e: resource_refusal(e, pol, http=True) for e in engines},
         "seconds_per_panel": {e: SECONDS_PER_PANEL.get(e) for e in engines},
-        "llm_missing": pol.llm_missing(),
         "ram_available_mb": available_ram_mb(),
         "min_free_ram_mb": pol.min_free_ram_mb if pol.low else None,
         "gpu": {"available": status is not None, "free": bool(status and status.free),

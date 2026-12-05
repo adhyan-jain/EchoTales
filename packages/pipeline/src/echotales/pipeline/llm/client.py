@@ -1,8 +1,8 @@
 """ModelClient: the single entry point for every model call.
 
 No pipeline stage names a model. A stage names a `Task`, and the client picks
-the model from the configured backend. Switching development (ollama) to
-production (Anthropic) is therefore one config value and zero code changes,
+the model from the configured backend. Switching ollama to
+the stub is therefore one config value and zero code changes (D71: no hosted backend exists),
 which is the whole point of routing by task rather than by tier.
 
 This sits above `LLMRouter`. The router still owns escalation accounting; the
@@ -106,14 +106,10 @@ class PreflightResult:
                     f"{over.name} needs {over.size_gb:.1f} GB but the VRAM budget is "
                     f"{over.budget_gb:.1f} GB. It would partially offload to CPU, which "
                     f"competes with the pipeline for system RAM. Pick a smaller model "
-                    f"in llm/tasks.py, or run this task on the API backend."
+                    f"in llm/tasks.py."
                 )
             return "\n".join(lines)
-        if self.backend == ModelBackend.GATEWAY.value:
-            return self.detail or "gateway unreachable; check it is running on the configured host"
-        if self.backend in ("runpod", "openai", "gemini"):
-            return self.detail or f"set the ECHOTALES_{self.backend.upper()}_* variables listed above"
-        return "Set ANTHROPIC_API_KEY and install the api extra: uv sync --extra api"
+        return self.detail or "only the stub and ollama backends exist (D71)"
 
 
 class ModelClient:
@@ -145,25 +141,13 @@ class ModelClient:
     def backend(self) -> ModelBackend:
         """The provider this client dispatches to.
 
-        `ECHOTALES_LLM_PROVIDER`, or the `cloud` compute preset, picks a hosted one; otherwise the long-standing
-        `ECHOTALES_MODEL_BACKEND` applies. A test that injected a provider override keeps the configured backend.
+        `ECHOTALES_LLM_PROVIDER` (ollama or stub) wins; otherwise the long-standing `ECHOTALES_MODEL_BACKEND` applies. A test that injected a provider override keeps the configured backend.
         """
         chosen = self.policy.llm_provider
         try:
             return ModelBackend(chosen)
         except ValueError:
             return self.settings.model_backend
-
-    def _hosted(self, backend: ModelBackend) -> tuple[str, str, str]:
-        """`(base_url, api_key, model)` for an OpenAI-chat-compatible hosted provider."""
-        from echotales.pipeline.compute import OPENAI_COMPATIBLE_BASE
-
-        p = self.policy
-        if backend is ModelBackend.RUNPOD:
-            return p.runpod_llm_base_url, p.runpod_api_key, p.runpod_llm_model
-        if backend is ModelBackend.OPENAI:
-            return OPENAI_COMPATIBLE_BASE["openai"], p.openai_api_key, p.openai_model
-        return OPENAI_COMPATIBLE_BASE["gemini"], p.gemini_api_key, p.gemini_model
 
     def _provider_for(self, profile: TaskProfile, task: Task | None = None) -> LLMProvider:
         if self._override is not None:
@@ -192,40 +176,7 @@ class ModelClient:
                 self._providers[key] = existing
             return existing
 
-        if self.backend in (ModelBackend.RUNPOD, ModelBackend.OPENAI, ModelBackend.GEMINI):
-            base, key, model = self._hosted(self.backend)
-            check_llm_model(model, provider=self.backend.value)
-            existing = self._providers.get(f"{self.backend.value}:{model}")
-            if existing is None:
-                from echotales.pipeline.llm.gateway import GatewayProvider
-
-                existing = GatewayProvider(model=model, host=base, api_key=key, timeout=self.settings.llm_api_timeout)
-                existing.tier = self.backend.value
-                self._providers[f"{self.backend.value}:{model}"] = existing
-            return existing
-
-        if self.backend is ModelBackend.GATEWAY:
-            model = self.settings.llm_gateway_model
-            existing = self._providers.get(model)
-            if existing is None:
-                from echotales.pipeline.llm.gateway import GatewayProvider
-
-                existing = GatewayProvider(model=model, host=self.settings.llm_gateway_host)
-                self._providers[model] = existing
-            return existing
-
-        model = profile.anthropic_model
-        existing = self._providers.get(model)
-        if existing is None:
-            from echotales.pipeline.llm.anthropic import AnthropicProvider
-
-            existing = AnthropicProvider(
-                model=model,
-                api_key=self.settings.anthropic_api_key or None,
-                timeout=self.settings.llm_api_timeout,
-            )
-            self._providers[model] = existing
-        return existing
+        raise ValueError(f"unsupported backend {self.backend!r}: only stub and ollama exist (D71)")
 
     def _ollama_model(self, task: Task | None, profile: TaskProfile) -> str:
         """The ollama model for a task: the director's policy-chosen model, the hybrid detector's configured context
@@ -244,11 +195,7 @@ class ModelClient:
             return "stub"
         if self.backend is ModelBackend.OLLAMA:
             return self._ollama_model(task, profile)
-        if self.backend is ModelBackend.GATEWAY:
-            return self.settings.llm_gateway_model
-        if self.backend in (ModelBackend.RUNPOD, ModelBackend.OPENAI, ModelBackend.GEMINI):
-            return self._hosted(self.backend)[2]
-        return profile.anthropic_model
+        raise ValueError(f"unsupported backend {self.backend!r}: only stub and ollama exist (D71)")
 
     # ---- the call --------------------------------------------------------
 
@@ -304,53 +251,7 @@ class ModelClient:
         if self.backend is ModelBackend.STUB or self._override is not None:
             return PreflightResult(backend=backend, available=True, missing=[])
 
-        if self.backend in (ModelBackend.RUNPOD, ModelBackend.OPENAI, ModelBackend.GEMINI):
-            missing = self.policy.llm_missing()
-            if missing:
-                return PreflightResult(
-                    backend=backend, available=False, missing=missing,
-                    detail=f"{backend} needs {', '.join(missing)}",
-                )
-            base, key, model = self._hosted(self.backend)
-            check_llm_model(model, provider=self.backend.value)
-            from echotales.pipeline.llm.gateway import GatewayProvider
-
-            if GatewayProvider(model=model, host=base, api_key=key).available():
-                return PreflightResult(backend=backend, available=True, missing=[])
-            return PreflightResult(
-                backend=backend, available=False, missing=[model],
-                detail=f"{backend} at {base} is unreachable, rejected the key, or does not list model {model!r}",
-            )
-
-        if self.backend is ModelBackend.GATEWAY:
-            from echotales.pipeline.llm.gateway import GatewayProvider
-
-            provider = GatewayProvider(
-                model=self.settings.llm_gateway_model, host=self.settings.llm_gateway_host
-            )
-            if provider.available():
-                return PreflightResult(backend=backend, available=True, missing=[])
-            return PreflightResult(
-                backend=backend,
-                available=False,
-                missing=[self.settings.llm_gateway_model],
-                detail=(
-                    f"gateway at {self.settings.llm_gateway_host} unreachable, or "
-                    f"model {self.settings.llm_gateway_model!r} not in its /models list"
-                ),
-            )
-
         required = models_required(backend, tasks)
-
-        if self.backend is ModelBackend.ANTHROPIC:
-            if not self.settings.anthropic_api_key:
-                return PreflightResult(
-                    backend=backend,
-                    available=False,
-                    missing=sorted(required),
-                    detail="ANTHROPIC_API_KEY is not set",
-                )
-            return PreflightResult(backend=backend, available=True, missing=[])
 
         import httpx
 

@@ -1075,21 +1075,8 @@ def get_engine(name: str = "stub", **kwargs: object) -> PanelImageEngine:
         return NoobAIEngine(**kwargs)  # type: ignore[arg-type]
     if name == "manga":
         return MangaDiffusersEngine(**kwargs)  # type: ignore[arg-type]
-    if name == "gemini":
-        from echotales.pipeline.render.gemini import GeminiImageEngine
-
-        return GeminiImageEngine(**kwargs)
-    if name == "openrouter":
-        from echotales.pipeline.render.openrouter import OpenRouterImageEngine
-
-        return OpenRouterImageEngine(**kwargs)
-    if name == "runpod":
-        from echotales.pipeline.render.runpod import RunPodImageEngine
-
-        return RunPodImageEngine(**kwargs)
     raise ValueError(
-        f"unknown image engine {name!r}; expected 'stub', 'sdxl', 'manga', "
-        "'illustrious', 'noobai', 'refined', 'gemini', 'openrouter' or 'runpod'"
+        f"unknown image engine {name!r}; expected 'stub', 'sdxl', 'manga', 'illustrious', 'noobai' or 'refined'"
     )
 
 

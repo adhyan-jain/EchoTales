@@ -247,11 +247,7 @@ def windows(chapter: Chapter, *, tagged: bool = True, require_quote: bool | None
     the tags but also the quote-free windows (the delivery pass reads the mood of narration-only passages)."""
     if require_quote is None:
         require_quote = tagged
-    # Local windows were sized for a 4-8k context; a hosted model with a longer one reads proportionally more per
-    # call (fewer cuts through a conversation, so more speaker evidence per window). 1 locally: results unchanged.
-    from echotales.pipeline.compute import policy
-
-    limit = WINDOW_CHARS * policy().context_scale
+    limit = WINDOW_CHARS
     out: list[list[str]] = []
     current: list[str] = []
     size = 0

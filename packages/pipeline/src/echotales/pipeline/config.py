@@ -12,12 +12,11 @@ import json
 from enum import StrEnum
 from pathlib import Path
 
-from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 #: Repo-root `config.json` -- plain JSON on purpose, for values a human
-#: edits directly rather than through `.env`: the local gateway's
-#: host/model, and the render direction-first toggle. Everything else
+#: edits directly rather than through `.env`: the render
+#: direction-first toggle and the other render/voice choices. Everything else
 #: stays in `.env`/environment variables as before; this is not a wholesale
 #: migration, only for what actually benefits from being a checked-in,
 #: directly-editable file instead of an environment variable.
@@ -44,11 +43,6 @@ def _load_config_json() -> dict[str, object]:
     except (json.JSONDecodeError, OSError):
         return {}
     out: dict[str, object] = {}
-    gateway = raw.get("gateway", {})
-    if "host" in gateway:
-        out["llm_gateway_host"] = gateway["host"]
-    if "model" in gateway:
-        out["llm_gateway_model"] = gateway["model"]
     render = raw.get("render", {})
     if "direction_first" in render:
         out["render_direction_first"] = render["direction_first"]
@@ -104,34 +98,22 @@ class LLMMode(StrEnum):
     STUB = "stub"
     #: ollama only.
     LOCAL = "local"
-    #: Anthropic only.
+    #: An injected escalation tier only. No hosted provider is built any more (D71), so this and HYBRID only work
+    #: when a caller passes `LLMRouter(api=...)`, as the ladder's unit tests do; otherwise the escalation raises.
     API = "api"
-    #: Local for bulk, API for the cases local defers on.
+    #: Local for bulk, the injected tier for the cases local defers on.
     HYBRID = "hybrid"
 
 
 class ModelBackend(StrEnum):
-    """Which backend `ModelClient` dispatches to.
+    """Which backend `ModelClient` dispatches to: the stub or the local ollama server.
 
-    Separate from `LLMMode`, which governs *escalation*. This governs *which
-    provider hosts the models*: ollama for development, Anthropic for
-    production. Switching is one value, and no call site names a model.
+    Anthropic, the local OpenAI-compatible gateway, RunPod, OpenAI and Gemini were removed on 2026-12-05 (D71, owner
+    rule: local models only). Per-task model choice lives in `llm/tasks.py`.
     """
 
     STUB = "stub"
     OLLAMA = "ollama"
-    ANTHROPIC = "anthropic"
-    #: The author's local multi-provider key-rotation proxy
-    #: (`llm/gateway.py`), OpenAI-compatible. Free-tier only, no GPU
-    #: contention with a local image/TTS engine -- see that module's
-    #: docstring for why this exists as a distinct backend from `ollama`.
-    GATEWAY = "gateway"
-    #: OpenAI-chat-compatible hosted providers, all served by `llm/gateway.py`'s client with their own base URL, key and
-    #: model (`pipeline/compute.py`). Selected by `ECHOTALES_LLM_PROVIDER` or the `cloud` compute preset, not
-    #: by `ECHOTALES_MODEL_BACKEND`, which keeps meaning the local choice (stub, ollama, anthropic, gateway).
-    RUNPOD = "runpod"
-    OPENAI = "openai"
-    GEMINI = "gemini"
 
 
 class Settings(BaseSettings):
@@ -144,9 +126,7 @@ class Settings(BaseSettings):
 
     llm_mode: LLMMode = LLMMode.STUB
 
-    #: Which provider hosts the models. `ollama` for development, `anthropic`
-    #: for production. Per-task model choice lives in `llm/tasks.py`, so this
-    #: is the only value that changes between the two.
+    #: Which provider hosts the models: `ollama` or the `stub`. Per-task model choice lives in `llm/tasks.py`.
     model_backend: ModelBackend = ModelBackend.STUB
 
     # ollama's `qwen2.5:7b` tag is already the instruct variant. Pinned to the
@@ -156,15 +136,6 @@ class Settings(BaseSettings):
     llm_local_host: str = "http://localhost:11434"
     llm_local_timeout: float = 180.0
     llm_local_num_ctx: int = 8192
-
-    llm_api_model: str = "claude-sonnet-4-5"
-    llm_api_timeout: float = 120.0
-
-    #: The local gateway (`llm/gateway.py`), sourced from `config.json`, not
-    #: `.env` -- see that file's own comment for why this pair specifically
-    #: lives there.
-    llm_gateway_host: str = "http://127.0.0.1:11435/v1"
-    llm_gateway_model: str = "coding-best"
 
     #: True: direct every panel first (one pass, gateway/API only, no local
     #: GPU needed), cache the results, then generate images in a second
@@ -267,10 +238,8 @@ class Settings(BaseSettings):
     #: Conformal target error rate for the LINK decision.
     conformal_alpha: float = 0.05
 
-    anthropic_api_key: str = Field(default="", alias="ANTHROPIC_API_KEY")
-
     # --- compute and providers (pipeline/compute.py) -------------------------------------------------------------
-    #: local-low | local-high | cloud. The default is the laptop-safe one; see compute.py for what each changes.
+    #: local-low | local-high. The default is the laptop-safe one; see compute.py for what each changes.
     compute: str = "local-low"
     #: Optional overrides of what the preset picks. Empty means "follow the preset".
     llm_provider: str = ""
@@ -287,31 +256,6 @@ class Settings(BaseSettings):
     low_compute_director_model: str = ""
     #: `local-low` only: a local render is refused below this much available RAM.
     low_compute_min_free_ram_mb: int = 3000
-    #: Hosted providers. Namespaced ECHOTALES_* and empty by default; nothing is read from anywhere else.
-    runpod_api_key: str = ""
-    runpod_llm_base_url: str = ""
-    runpod_llm_model: str = ""
-    #: Context length the served RunPod model really accepts (tokens), and the most the reader's input windows may
-    #: grow relative to the local ones. The scale actually used is capped by `runpod_llm_context // llm_local_num_ctx`.
-    runpod_llm_context: int = 32768
-    cloud_context_scale: int = 4
-    runpod_image_endpoint: str = ""
-    #: Optional cloud engines (`cloud_ledger.py`, EVOLUTION 4.174). Every one is empty/off by default; mock-tested only.
-    runpod_video_endpoint: str = ""
-    runpod_edit_endpoint: str = ""
-    runpod_lora_endpoint: str = ""
-    #: Hard stop for the cloud spend ledger: a submit that would pass it is refused before it is sent.
-    cloud_budget_usd: float = 9.0
-    #: ASSUMPTION, not a measurement: used to estimate a RunPod job from seconds. Set the real rate of your GPU.
-    cloud_gpu_usd_per_hour: float = 0.8
-    #: The user's OWN ElevenLabs key and a voice id from their library or their own upload; never a real person's clone.
-    elevenlabs_api_key: str = ""
-    elevenlabs_voice_id: str = ""
-    openai_api_key: str = ""
-    openai_model: str = ""
-    gemini_api_key: str = ""
-    gemini_model: str = ""
-
     #: Stage toggles, for iterating on one half of the render pipeline
     #: without paying for the other. Both real backends are expensive and
     #: independent -- panel generation is 40-70s/image on this hardware,

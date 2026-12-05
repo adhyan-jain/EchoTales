@@ -22,7 +22,7 @@ from echotales.pipeline.render import panels
 
 
 class _Director:
-    backend = ModelBackend.GATEWAY
+    backend = ModelBackend.OLLAMA
 
 
 @pytest.fixture

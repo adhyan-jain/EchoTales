@@ -216,7 +216,7 @@ class TestClassifier:
 
     def test_ner_classify_is_routed_like_ner(self) -> None:
         a, b = profile_for(Task.NER), profile_for(Task.NER_CLASSIFY)
-        assert (a.ollama_model, a.anthropic_model, a.temperature) == (b.ollama_model, b.anthropic_model, b.temperature)
+        assert (a.ollama_model, a.temperature) == (b.ollama_model, b.temperature)
 
 
 # --------------------------------------------------------------------------------------------------------------------

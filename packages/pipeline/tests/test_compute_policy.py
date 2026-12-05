@@ -1,25 +1,17 @@
-"""ECHOTALES_COMPUTE and the provider switches (pipeline/compute.py), the RunPod engine, and the hosted LLM providers.
+"""ECHOTALES_COMPUTE and the provider switches (pipeline/compute.py). Local models only (D71).
 
-Everything here is offline: HTTP goes through `httpx.MockTransport`, settings are built with `_env_file=None` so the
-developer's real `.env` (and any key in it) cannot leak into a result, and no test reaches RunPod, OpenAI or Gemini.
+Everything here is offline: settings are built with `_env_file=None` so the developer's real `.env` cannot leak into a
+result. The hosted engines and providers this file used to test were removed on 2026-12-05.
 """
 
 from __future__ import annotations
 
-import base64
-import json
-
-import httpx
 import pytest
 from echotales.pipeline import compute
 from echotales.pipeline.compute import ComputePolicy, parse_mode, policy, resource_refusal
 from echotales.pipeline.config import ModelBackend, Settings
 from echotales.pipeline.llm.client import ModelClient
 from echotales.pipeline.llm.tasks import Task
-from echotales.pipeline.render.panels import PanelImageRequest, get_engine
-from echotales.pipeline.render.runpod import RunPodImageEngine
-
-PNG = base64.b64encode(b"\x89PNG-bytes").decode()
 
 
 def _s(**kw) -> Settings:
@@ -36,23 +28,23 @@ def test_the_default_is_the_laptop_safe_local_profile() -> None:
     assert p.scenes_for(None) == 3 and p.scenes_for("full") == 70 and p.force_sequential
 
 
-def test_the_three_modes_and_the_provider_overrides() -> None:
+def test_the_two_modes_and_the_provider_overrides() -> None:
     assert (_p(compute="local-high").default_tier, _p(compute="local-high").scenes_for(None)) == ("full", 70)
-    cloud = _p(compute="cloud")
-    assert (cloud.llm_provider, cloud.image_provider, cloud.default_engine) == ("runpod", "runpod", "runpod")
-    # Each provider overrides the preset independently: a hosted director with local images, and the reverse.
-    mixed = _p(compute="local-low", llm_provider="openai", image_provider="gemini")
-    assert (mixed.llm_provider, mixed.image_provider, mixed.default_engine) == ("openai", "gemini", "gemini")
-    assert _p(compute="cloud", image_provider="local").default_engine == "noobai"
-    assert _p(llm_provider="Gemini").llm_provider == "gemini"  # case and spacing are forgiven
+    assert _p(image_provider="local").default_engine == "noobai"
+    assert _p(llm_provider="Ollama").llm_provider == "ollama"  # case and spacing are forgiven
+    for hosted in ("runpod", "openai", "gemini"):  # D71: a hosted provider is an error, not a quiet default
+        with pytest.raises(ValueError, match="ECHOTALES_LLM_PROVIDER"):
+            _p(llm_provider=hosted)
 
 
 def test_aliases_and_a_typo_is_an_error_not_a_quiet_default() -> None:
-    assert [parse_mode(v) for v in ("", "local", "Low", "laptop", "HIGH", "local_high", "RunPod")] == [
-        "local-low", "local-low", "local-low", "local-low", "local-high", "local-high", "cloud",
+    assert [parse_mode(v) for v in ("", "local", "Low", "laptop", "HIGH", "local_high")] == [
+        "local-low", "local-low", "local-low", "local-low", "local-high", "local-high",
     ]
     with pytest.raises(ValueError, match="not one of"):
         parse_mode("turbo")
+    with pytest.raises(ValueError, match="not one of"):
+        parse_mode("RunPod")
     with pytest.raises(ValueError, match="ECHOTALES_LLM_PROVIDER"):
         _p(llm_provider="skynet")
     with pytest.raises(ValueError, match="ECHOTALES_IMAGE_PROVIDER"):
@@ -68,37 +60,16 @@ def test_low_compute_rules_apply_only_in_local_low() -> None:
     assert not high.force_sequential
 
 
-def test_missing_variables_are_named_and_values_never_appear() -> None:
-    assert _p(compute="cloud").llm_missing() == [
-        "ECHOTALES_RUNPOD_API_KEY", "ECHOTALES_RUNPOD_LLM_BASE_URL", "ECHOTALES_RUNPOD_LLM_MODEL",
-    ]
-    assert _p(llm_provider="openai").llm_missing() == ["ECHOTALES_OPENAI_API_KEY", "ECHOTALES_OPENAI_MODEL"]
-    assert _p(llm_provider="gemini", gemini_api_key="k").llm_missing() == ["ECHOTALES_GEMINI_MODEL"]
-    assert _p().llm_missing() == []
-    assert _p(compute="cloud").image_missing("runpod") == ["ECHOTALES_RUNPOD_API_KEY", "ECHOTALES_RUNPOD_IMAGE_ENDPOINT"]
-    assert _p(runpod_api_key="s3cret", runpod_image_endpoint="ep").image_missing("runpod") == []
-    assert "s3cret" not in repr(_p(runpod_api_key="s3cret").llm_missing())
-
-
 def test_engine_gating_matrix(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(compute.gpu, "gpu_status", lambda: compute.gpu.GpuStatus("RTX", 15, 8188))
     monkeypatch.setattr(compute, "available_ram_mb", lambda: 6000)
     low = _p()
     assert resource_refusal("stub", low) is None and resource_refusal("noobai", low) is None
 
-    # A request cannot name a hosted engine the operator never selected; the CLI always could.
+    # A request cannot name an engine this configuration did not select.
     assert "not enabled on this server" in resource_refusal("gemini", low, http=True)
-    assert resource_refusal("gemini", low) is None  # the person at the keyboard is the opt-in
     assert low.http_engines() == ["stub", "noobai", "illustrious", "sdxl"]
-
-    cloud = _p(compute="cloud")
-    assert cloud.http_engines() == ["stub", "runpod"]
-    assert "ECHOTALES_IMAGE_PROVIDER is runpod" in resource_refusal("noobai", cloud)
-    assert "ECHOTALES_RUNPOD_API_KEY" in resource_refusal("runpod", cloud, http=True)
-    ready = _p(compute="cloud", runpod_api_key="k", runpod_image_endpoint="ep")
-    assert resource_refusal("runpod", ready, http=True) is None  # cloud never checks the local GPU or RAM
-    monkeypatch.setattr(compute, "available_ram_mb", lambda: 10)
-    assert resource_refusal("runpod", ready, http=True) is None
+    assert _p(image_provider="stub").http_engines() == ["stub"]
 
 
 def test_local_low_refuses_on_a_busy_gpu_or_short_memory_and_local_high_skips_the_memory_check(monkeypatch) -> None:
@@ -116,51 +87,14 @@ def test_local_low_refuses_on_a_busy_gpu_or_short_memory_and_local_high_skips_th
     assert "NVIDIA GPU" in resource_refusal("noobai", _p())
 
 
-# --- the language-model providers -------------------------------------------------------------------------------
+# --- the language-model backend ---------------------------------------------------------------------------------
 
 
-def test_the_backend_follows_the_provider_then_the_preset_then_the_old_setting() -> None:
+def test_the_backend_follows_the_provider_then_the_old_setting() -> None:
     assert ModelClient(settings=_s(model_backend=ModelBackend.OLLAMA)).backend is ModelBackend.OLLAMA
     assert ModelClient(settings=_s(model_backend=ModelBackend.STUB)).backend is ModelBackend.STUB
-    assert ModelClient(settings=_s(compute="cloud", model_backend=ModelBackend.OLLAMA)).backend is ModelBackend.RUNPOD
-    both = _s(compute="cloud", llm_provider="gemini", model_backend=ModelBackend.OLLAMA)
-    assert ModelClient(settings=both).backend is ModelBackend.GEMINI
-
-
-def test_hosted_providers_share_one_openai_compatible_client_with_their_own_url_key_and_model() -> None:
-    from echotales.pipeline.llm.gateway import GatewayProvider
-    from echotales.pipeline.llm.tasks import profile_for
-
-    cases = [
-        (dict(llm_provider="runpod", runpod_llm_base_url="https://api.runpod.ai/v2/abc/openai/v1/",
-              runpod_api_key="rk", runpod_llm_model="llama-8b"),
-         "https://api.runpod.ai/v2/abc/openai/v1", "rk", "llama-8b"),
-        (dict(llm_provider="openai", openai_api_key="ok", openai_model="gpt-x"), "https://api.openai.com/v1", "ok", "gpt-x"),
-        (dict(llm_provider="gemini", gemini_api_key="gk", gemini_model="gem-x"),
-         "https://generativelanguage.googleapis.com/v1beta/openai", "gk", "gem-x"),
-    ]
-    for kw, base, key, model in cases:
-        client = ModelClient(settings=_s(**kw))
-        provider = client._provider_for(profile_for(Task.PANEL_DIRECTION), Task.PANEL_DIRECTION)
-        assert isinstance(provider, GatewayProvider)
-        assert (provider.host, provider._api_key, provider.model) == (base, key, model)
-        assert client.model_for(Task.PANEL_DIRECTION) == model
-
-
-def test_hosted_preflight_names_the_missing_variables_and_checks_nothing_over_the_network_without_them() -> None:
-    result = ModelClient(settings=_s(llm_provider="openai")).preflight()
-    assert not result.available and result.missing == ["ECHOTALES_OPENAI_API_KEY", "ECHOTALES_OPENAI_MODEL"]
-    assert "ECHOTALES_OPENAI_API_KEY" in result.detail
-
-
-def test_gemini_model_listing_uses_models_slash_names() -> None:
-    from echotales.pipeline.llm.gateway import GatewayProvider
-
-    provider = GatewayProvider(model="gemini-x", host="https://example.test/v1", api_key="k")
-    provider._client = httpx.Client(transport=httpx.MockTransport(
-        lambda request: httpx.Response(200, json={"data": [{"id": "models/gemini-x"}]})
-    ))
-    assert provider.available()
+    both = _s(llm_provider="stub", model_backend=ModelBackend.OLLAMA)
+    assert ModelClient(settings=both).backend is ModelBackend.STUB
 
 
 def test_local_low_caps_the_directors_context_and_leaves_every_other_task_alone() -> None:
@@ -172,77 +106,6 @@ def test_local_low_caps_the_directors_context_and_leaves_every_other_task_alone(
     assert director.num_ctx == 4096 and other.num_ctx == 8192
     high = ModelClient(settings=_s(compute="local-high", model_backend=ModelBackend.OLLAMA, llm_local_num_ctx=8192))
     assert high._provider_for(profile_for(Task.PANEL_DIRECTION), Task.PANEL_DIRECTION).num_ctx == 8192
-
-
-# --- the RunPod image engine --------------------------------------------------------------------------------------
-
-
-def _engine(handler, **kw) -> RunPodImageEngine:
-    client = httpx.Client(transport=httpx.MockTransport(handler))
-    return RunPodImageEngine(api_key="SECRET-KEY", endpoint="ep123", poll_seconds=0, client=client, **kw)
-
-
-def _request(tmp_path) -> PanelImageRequest:
-    return PanelImageRequest(
-        prompt="1boy, solo", out_path=tmp_path / "out" / "p.png", negative_prompt="bad", width=832, height=1216, seed=7
-    )
-
-
-def test_runpod_submits_polls_and_writes_the_image(tmp_path) -> None:
-    seen = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        seen.append((request.method, request.url.path, request.headers["authorization"], request.content))
-        if request.method == "POST":
-            return httpx.Response(200, json={"id": "job1", "status": "IN_QUEUE"})
-        polls = sum(1 for m, *_ in seen if m == "GET")
-        status = "IN_PROGRESS" if polls < 2 else "COMPLETED"
-        output = {"images": [{"image": "data:image/png;base64," + PNG}]}
-        return httpx.Response(200, json={"id": "job1", "status": status, "output": output})
-
-    out = _engine(handler).generate(_request(tmp_path))
-    assert out.read_bytes() == b"\x89PNG-bytes"
-    assert [(m, p) for m, p, *_ in seen] == [
-        ("POST", "/v2/ep123/run"), ("GET", "/v2/ep123/status/job1"), ("GET", "/v2/ep123/status/job1"),
-    ]
-    assert all(auth == "Bearer SECRET-KEY" for _m, _p, auth, _c in seen)
-    assert json.loads(seen[0][3]) == {
-        "input": {"prompt": "1boy, solo", "negative_prompt": "bad", "width": 832, "height": 1216, "seed": 7}
-    }
-
-
-@pytest.mark.parametrize("output", [PNG, {"image": PNG}, {"image_base64": PNG}, {"images": [PNG]}, {"output": {"image": PNG}}])
-def test_runpod_accepts_the_common_response_shapes(tmp_path, output) -> None:
-    def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json={"id": "j", "status": "COMPLETED", "output": output})
-
-    assert _engine(handler).generate(_request(tmp_path)).read_bytes() == b"\x89PNG-bytes"
-
-
-def test_runpod_failures_are_clear_and_never_print_the_key(tmp_path) -> None:
-    def failed(request):
-        return httpx.Response(200, json={"id": "j", "status": "FAILED", "error": "CUDA out of memory"})
-
-    with pytest.raises(RuntimeError, match="failed: CUDA out of memory"):
-        _engine(failed).generate(_request(tmp_path))
-    with pytest.raises(RuntimeError, match="rejected the API key") as exc:
-        _engine(lambda r: httpx.Response(401, json={})).generate(_request(tmp_path))
-    assert "SECRET-KEY" not in str(exc.value)
-    with pytest.raises(RuntimeError, match="endpoint not found"):
-        _engine(lambda r: httpx.Response(404, json={})).generate(_request(tmp_path))
-    empty = {"id": "j", "status": "COMPLETED", "output": {"note": "x"}}
-    with pytest.raises(RuntimeError, match="no image in its output"):
-        _engine(lambda r: httpx.Response(200, json=empty)).generate(_request(tmp_path))
-    queued = {"id": "j", "status": "IN_QUEUE"}
-    with pytest.raises(RuntimeError, match="did not finish"):
-        _engine(lambda r: httpx.Response(200, json=queued), timeout=0.0).generate(_request(tmp_path))
-
-
-def test_runpod_without_configuration_says_which_variables(tmp_path, monkeypatch) -> None:
-    monkeypatch.setattr(compute, "policy", lambda settings=None: _p())
-    with pytest.raises(RuntimeError, match="ECHOTALES_RUNPOD_API_KEY, ECHOTALES_RUNPOD_IMAGE_ENDPOINT"):
-        RunPodImageEngine().generate(_request(tmp_path))
-    assert get_engine("runpod").name == "runpod"
 
 
 # --- the CLI ------------------------------------------------------------------------------------------------------
@@ -285,38 +148,6 @@ def test_a_request_that_names_no_engine_gets_the_real_one_never_the_flat_placeho
     monkeypatch.setattr(compute, "policy", lambda settings=None: _p())
     assert compute.default_image_engine() == _p().default_engine
     assert compute.default_image_engine() != "stub"
-
-
-def test_context_scale_is_one_locally_and_grows_only_for_runpod_capped_by_its_context() -> None:
-    assert _p().context_scale == 1 and _p(compute="local-high", llm_provider="ollama").context_scale == 1
-    assert _p(compute="cloud").context_scale == 4  # 32768 // 8192 = 4, equal to the default scale cap
-    # The served model's real context caps the growth: 16384 // 8192 = 2 even though 4 was allowed.
-    assert _p(compute="cloud", runpod_llm_context=16384).context_scale == 2
-    assert _p(compute="cloud", runpod_llm_context=4096).context_scale == 1  # never below the local window
-    assert _p(llm_provider="openai").context_scale == 1  # only RunPod is a supported higher tier for now
-
-
-def test_reader_windows_hold_more_on_runpod_and_are_unchanged_locally(monkeypatch) -> None:
-    from echotales.core.enums import BlockType
-    from echotales.core.models import Block, Chapter
-    from echotales.pipeline.reader.speakers_pass import WINDOW_CHARS, windows
-
-    blocks = [Block(index=i, block_type=BlockType.DIALOGUE, text=f'"Line {i}," she said. ' + "x" * 600) for i in range(12)]
-    chapter = Chapter(novel_id="n", number=1, title="t", source_href="x", blocks=blocks)
-    monkeypatch.setenv("ECHOTALES_COMPUTE", "local-low")
-    monkeypatch.setenv("ECHOTALES_LLM_PROVIDER", "stub")
-    from echotales.pipeline.config import get_settings
-
-    get_settings(reload=True)
-    local = windows(chapter)
-    monkeypatch.setenv("ECHOTALES_COMPUTE", "cloud")
-    monkeypatch.setenv("ECHOTALES_LLM_PROVIDER", "runpod")
-    get_settings(reload=True)
-    hosted = windows(chapter)
-    monkeypatch.undo()
-    get_settings(reload=True)  # leave the cached settings as the rest of the suite expects
-    assert all(len(w) <= WINDOW_CHARS + 700 for w in local)
-    assert len(hosted) < len(local) and "#11:" in hosted[-1]
 
 
 def test_render_director_model_overrides_the_director_in_every_compute_mode_and_reaches_the_client() -> None:

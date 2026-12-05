@@ -192,11 +192,10 @@ class RenderBackendCapabilities:
     supports_img2img: bool = False
     supports_lora: bool = False
     supports_negative_prompt: bool = True
-    #: True for a remote/API backend (Gemini, OpenRouter) -- these ignore
-    #: `reference_images`/`init_image` entirely today (confirmed by reading
-    #: `render/gemini.py`/`render/openrouter.py`'s `generate()`), which a
-    #: capability-aware caller can now branch on instead of discovering by
-    #: the request silently having no effect.
+    #: True for a remote/API backend -- these ignored `reference_images`/`init_image`
+    #: entirely, which a capability-aware caller can branch on instead of discovering
+    #: by the request silently having no effect. No hosted engine remains (D71); the
+    #: flag stays for the contract tests.
     is_hosted: bool = False
     model_family: str = ""
 

@@ -2,9 +2,9 @@
 # One-shot local setup for EchoTales: hardware preset, Python workspace, the web app, and a check of the things it
 # cannot install for you. Safe to re-run. It never downloads a model without listing it with its licence and asking.
 #
-#   scripts/setup.sh [--preset laptop-8gb|desktop-24gb|cloud] [--yes] [--dry-run]
+#   scripts/setup.sh [--preset laptop-8gb|desktop-24gb] [--yes] [--dry-run]
 #
-#   --preset   override the detected preset (use `cloud` on a machine with no GPU that will call hosted models)
+#   --preset   override the detected preset
 #   --yes      accept the model list without the y/N prompt
 #   --dry-run  print the hardware, the preset and the model plan, then stop; changes nothing
 set -u
@@ -47,8 +47,7 @@ fi
 case "$preset" in
   laptop-8gb) compute="local-low" ;;
   desktop-24gb) compute="local-high" ;;
-  cloud) compute="cloud" ;;
-  *) echo "unknown preset '$preset' (laptop-8gb, desktop-24gb, cloud)" >&2; exit 2 ;;
+  *) echo "unknown preset '$preset' (laptop-8gb, desktop-24gb)" >&2; exit 2 ;;
 esac
 
 echo "== hardware"
@@ -57,18 +56,14 @@ echo "ram      ${ram_mb} MiB"
 echo "preset   $preset"
 echo "compute  ECHOTALES_COMPUTE=$compute"
 
-# Every model the code loads, with the licence it ships under. Hosted presets fetch nothing locally.
+# Every model the code loads, with the licence it ships under. 
 echo "== models (nothing is downloaded until you agree)"
-if [ "$preset" = "cloud" ]; then
-  echo "none     cloud preset: models run on the hosted provider you configure in .env"
-else
   echo "model    Z-Image Turbo (Tongyi-MAI/Z-Image-Turbo), images      Apache-2.0   [manual: see docs/HANDOFF.md, ECHOTALES_ZIMAGE_DIR]"
   echo "model    Chatterbox TTS (Resemble AI), speech                  MIT          [fetched by the package on first use]"
   echo "model    gemma2:9b, reader and director                        Gemma Terms of Use   [ollama pull]"
   echo "model    qwen2.5:7b, name finding                              Apache-2.0   [ollama pull]"
   echo "data     LibriTTS-R, narrator voice bank                       CC BY 4.0    [manual: place under data/voice/]"
   echo "data     Hi-Fi TTS, narrator voice bank                        CC BY 4.0    [manual: place under data/voice/]"
-fi
 echo "Full list and notes: NOTICE and THIRD_PARTY_LICENSES.md"
 
 if [ "$dry" = 1 ]; then
@@ -77,7 +72,7 @@ if [ "$dry" = 1 ]; then
 fi
 
 pull_models=0
-if [ "$preset" != "cloud" ]; then
+if true; then
   if [ "$yes" = 1 ]; then
     pull_models=1
   elif [ -t 0 ]; then

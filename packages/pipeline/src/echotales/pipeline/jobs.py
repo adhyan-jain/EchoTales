@@ -55,21 +55,15 @@ from echotales.pipeline.version import PIPELINE_VERSION
 
 log = logging.getLogger(__name__)
 
-#: HTTP-triggered generation jobs never reach a paid API -- gemini/openrouter
-#: stay CLI-only, operated by a human who opts in each time via the
-#: existing `--image-engine` flag (approved plan, Product Orchestration
-#: track: "Do not spend money"). Any other engine name a caller passes is a
+#: HTTP-triggered generation jobs only ever name a local engine (no hosted engine exists any more, D71).
+#: Any other engine name a caller passes is a
 #: 400, not a silent downgrade to stub -- a wrong request should look wrong,
 #: not quietly succeed as something else.
 ALLOWED_HTTP_ENGINES = engine_registry.http_image_engines()
 
 
 def http_engine_known(name: str) -> bool:
-    """Whether the HTTP API will consider this engine: the local set, plus the ONE hosted engine the operator chose.
-
-    Paid engines are still never reachable by naming them in a request: a hosted engine is accepted only when
-    `ECHOTALES_IMAGE_PROVIDER` (or the `cloud` preset) selected it in `.env`, which is the operator's opt-in to spend.
-    """
+    """Whether the HTTP API will consider this engine: the local set the configured provider selects."""
     from echotales.pipeline.compute import policy
 
     return name in ALLOWED_HTTP_ENGINES or name in policy().http_engines()
