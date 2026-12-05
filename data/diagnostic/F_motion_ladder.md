@@ -16,7 +16,7 @@ Recipe: alpha = skytnt anime-seg isnetis on CPU (1.5 s per image, 11.7 s for 8) 
 | clean plate: YOLO face count 0 | 8/8 | 8 |
 | clean plate: isnet residual-character area 0.0% | 8/8 | 8 |
 | clean plate eyeball: no ghost person | 7/8 (lotm_d keeps a dark person-shaped shadow behind the desk) | 8 |
-| inpaint left untouched area alone (PSNR outside mask, vs keyframe, before the paste-back) | 30.9-38.7 dB, mean 34.8 | 8 |
+| inpaint left untouched area alone (PSNR outside mask, vs keyframe, before the paste-back) | 30.9-38.7 dB, mean 34.7 | 8 |
 | foreground band found (1.5-30% of frame) | 8/8, 6-16% of frame | 8 |
 | foreground band is a real near plane (eyeball) | not judged per layer; fringe seen at the band edge in 3/8 shots (lotm_d pink at the books, ri_c blue sliver, lotm_c red edge on the figure) | 8 |
 | measured depth order bg > character > foreground (nearer = smaller z) | 1/8 (lotm_d); in 7/8 the "foreground" band is farther than the person (window frame behind him), so I draw layers in measured z order, not in a fixed order | 8 |
@@ -43,11 +43,11 @@ Reading the metrics (the definitions are pinned in `part_f_lib.py` tests):
 ## 3. What a viewer would see (from stills)
 | tier | verdict | owner-visible artifacts found |
 |---|---|---|
-| 0 | Acceptable and free, but flat. It is a slow push-in on a still; nothing moves inside the frame. | none; 3% drift on a 768 wide frame is sub-4 px per second |
+| 0 | Acceptable and free, but flat. It is a slow push-in on a still; nothing moves inside the frame. | none seen; the move is a 10% push-in plus about 23 px of drift over 3 s on the 768 wide frames |
 | 1 | The cheapest tier that reads as depth: the person pulls away from the room as the camera pushes. Acceptable on 5/8 alpha-clean shots, not acceptable on lotm_b (bed and pot taken as character: the whole bed slides) so tier 0 is the right choice for lotm_a and lotm_b. | thin dark hair halo (4/4 RI); blue or red edge fringe in 3/8; the plate invents a different room behind the person (8/8, shows as the person slides off); lotm_c char z 1.88 is nearly bg z 1.86, so it barely separates |
-| 2 | Not acceptable as built. Particles and light flicker read as life and are worth keeping; the blink does not. | blink: a rectangular smear band across the eyes and a hard seam on the cheek in 4/4 RI blink frames (frame 26); embers drift across a face once (lotm_d); the breathing scale is invisible at 0.8% on 2 stills I could not check by playback |
-| 2 without blink | Acceptable for RI (CCIP 0.9954), particles and flicker only. Cost is 11 s per video second of CPU, 40x tier 0, mostly the compositor's particle renderer at 2x | rain particles are not visible in the stills I pulled in 1/4 RI shots (ri_c); not investigated |
-| 3 | A real camera move and body motion that tiers 0-2 cannot do, at the price of identity and prop stability. Hero-shot only. | ri_a: the head turns to profile and the camera pulls back, face drifts (CCIP 0.923 at worst); lotm_c: the figure shrinks and walks back, the revolver changes shape between frames 16 and 48, the face redraws (0.953 at worst); 2.04 s only, clips are not loopable |
+| 2 | Not acceptable as built. Particles and light flicker read as life and are worth keeping; the blink does not. | blink: a rectangular smear band across the eyes and a hard seam on the cheek in 4/4 RI blink frames (frame 26); embers drift across a face once (lotm_d); breathing (0.8% scale) is not distinguishable in stills, so it is unverified |
+| 2 without blink | Acceptable for RI (CCIP 0.9954), particles and flicker only. Cost is 11 s per video second of CPU, about 45x tier 0, mostly the compositor's particle renderer at 2x | the painted rain in the keyframes already carries most of the weather, so the added rain particles are hard to see in stills |
+| 3 | A real camera move and body motion that tiers 0-2 cannot do, at the price of identity and prop stability. Hero-shot only. | ri_a: the head turns to profile and the camera pulls back, face drifts (CCIP 0.923 at worst); lotm_c: the figure shrinks as the camera pulls back, the revolver changes shape, the face redraws (0.953 at worst); 2.04 s only, clips are not loopable |
 
 ## 4. Tier 3 as asked: Wan 2.2 TI2V-5B is NOT RUN
 Measured evidence, not a guess: the Q4_K_M GGUF (3.43 GB) + VAE (1.41 GB) + umt5 GGUF (3.47 GB) are about 8.3 GB; the link measured 200-250 KB/s while another agent was also downloading, so about 9-11 hours; none of it was cached (`~/.cache/huggingface/hub` has no Wan entry) and the diffusers ComfyUI-style GGUF path was never exercised in this repo. Substituted the repo's own cached video model (LTX-Video 2B 0.9.8 distilled, EVOLUTION 4.146) through its existing worker. It is a different model, weaker than Wan 2.2 on motion; the numbers above are LTX numbers, and they say nothing about what Wan would do on identity or on quality.
@@ -57,7 +57,7 @@ How LTX was run: `.venv-video` does not exist (`ls` fails), so the worker ran un
 ## 5. Cheapest acceptable tier mix
 Rule from the table: tier 1 where the alpha is clean (RI all 4 plus lotm_c, lotm_d), tier 0 where it is not (lotm_a, lotm_b), tier 2 without blink only where a shot has weather or light worth selling (RI rain, candle), tier 3 for at most one hero shot per scene.
 - Mixed videos as assembled: RI s3 = ri_a t3, ri_b t2 (no blink), ri_c t1, ri_d t2 (no blink); LotM = lotm_a t0, lotm_b t1, lotm_c t3, lotm_d t1. Note lotm_b went in at tier 1 although its alpha leaks the bed (I judged this after assembling; by the table above it should be tier 0). I did not re-assemble.
-- Cost of that mix for the 11.04 s scenes: about 37 s of CPU render plus 55 s of one GPU job for the two tier 3 clips, versus under 5 s for tier 0 everywhere. A scene of about 10 shots at this mix is therefore minutes, not hours, on this laptop.
+- Cost of that mix for the 11.04 s scenes: about 90 s of CPU render plus 55 s of one GPU job for the two tier 3 clips, versus under 5 s for tier 0 everywhere. A scene of about 10 shots at this mix is therefore minutes, not hours, on this laptop.
 - If only one tier is allowed: tier 1 with the 60% alpha rule and tier 0 fallback. It is 12x tier 0's cost (3 s vs 0.24 s per video second), has no measured flicker, drifts identity by 0.003, and is the only tier whose still frames I would defend as a depth effect.
 
 ## 6. Caveats
