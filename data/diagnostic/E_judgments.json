@@ -1,0 +1,10 @@
+{
+ "grammar": {
+  "G01": [], "G02": ["action"], "G03": [], "G04": [], "G05": [], "G06": [],
+  "G07": [], "G08": [], "G09": [], "G10": [], "G11": ["action"], "G12": []
+ },
+ "control": {
+  "C01": [], "C02": ["attire"], "C03": [], "C04": ["attire"], "C05": ["extra_person"], "C06": [],
+  "C07": [], "C08": ["expression"], "C09": ["extra_person"], "C10": ["attire", "expression"], "C11": ["action"], "C12": []
+ }
+}

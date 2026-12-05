@@ -335,14 +335,24 @@ def cmd_score(a: argparse.Namespace) -> None:
 
 def cmd_sheets(a: argparse.Namespace) -> None:
     sc = json.loads((OUT / "E_scores.json").read_text())
+    judg = json.loads(E_JUDGE.read_text()) if E_JUDGE.exists() else {}
     items = []
     for i in range(12):
         for arm in ("grammar", "control"):
             r = sc[arm][i]
             sid = r["id"]
-            items.append((paths(arm, sid)[1], f"{sid} {r['kind']} faces={r['faces']} id={r['ident']}", (36, 56, 44) if arm == "grammar" else (60, 44, 44)))
-    out = grid(items, 4, (360, 400), ESCR / "E_grammar_sheet_full.png")
-    print("sheet ->", out)
+            codes = judg.get(arm, {}).get(sid)
+            ok = r["ident"] in ("PASS", "N/A") and r["faces_ok"] and codes == []
+            tag = "PASS" if ok else ("FAIL " + ",".join(([] if r["ident"] in ("PASS", "N/A") else ["identity"]) + (codes or [])) if codes is not None else "?")
+            items.append((paths(arm, sid)[1], f"{sid} {r['kind']} {tag}", (36, 56, 44) if arm == "grammar" else (60, 44, 44)))
+    full = grid(items, 4, (360, 400), ESCR / "E_grammar_sheet_full.png")
+    small = grid(items, 4, (210, 240), ESCR / "E_grammar_sheet_small.png")
+    # Committed copy is a JPEG: the full-size PNG sheet is several MB and images stay in data/scratch.
+    from PIL import Image
+
+    dst = OUT / "E_grammar_sheet.jpg"
+    Image.open(small).convert("RGB").save(dst, quality=68, optimize=True)
+    print("sheet ->", full, dst, dst.stat().st_size, "bytes")
 
 
 E_JUDGE = OUT / "E_judgments.json"
@@ -350,7 +360,7 @@ E_JUDGE = OUT / "E_judgments.json"
 
 def pass_counts(scores: list[dict[str, Any]], judg: dict[str, list[str]]) -> dict[str, Any]:
     """Counts with denominators. A shot passes when identity (where a named cast applies) holds and no eye-read code fires.
-    Codes: attire, must_not_show, extra_person, shot (not the shot type asked), expression. Missing judgement = failure (unjudged)."""
+    Codes: attire, must_not_show, extra_person, shot (not the shot type asked), expression, action (the beat's pose or event not shown). Missing judgement = failure (unjudged)."""
     n = len(scores)
     ident_n = sum(1 for r in scores if r["ident"] != "N/A")
     ident_ok = sum(1 for r in scores if r["ident"] == "PASS")
@@ -358,7 +368,7 @@ def pass_counts(scores: list[dict[str, Any]], judg: dict[str, list[str]]) -> dic
     allpass = sum(1 for r in scores if (r["ident"] in ("PASS", "N/A")) and r["faces_ok"] and not judg.get(r["id"], ["unjudged"]))
     return {"n": n, "identity_ok": ident_ok, "identity_applicable": ident_n,
             "attire_ok": n - c.get("attire", 0), "must_not_show_ok": n - c.get("must_not_show", 0) - c.get("extra_person", 0),
-            "shot_ok": n - c.get("shot", 0), "face_count_ok": sum(1 for r in scores if r["faces_ok"]), "pass_all": allpass,
+            "shot_ok": n - c.get("shot", 0), "intent_ok": n - c.get("expression", 0) - c.get("action", 0), "face_count_ok": sum(1 for r in scores if r["faces_ok"]), "pass_all": allpass,
             "codes": dict(c)}
 
 
@@ -382,9 +392,9 @@ def cmd_report(a: argparse.Namespace) -> None:
          "", "Grammar arm target: at least 70% single-subject CU/MS (the strict count above), soft crowds, OTS for exchanges, no two-shot, no empty establishing. "
          "The control arm is my construction of the shot mix the default pipeline produces and D3 measured as failing; it is a designed contrast, not a measured pipeline output.", "",
          "## Rendered results (paired, 12 beats per arm)",
-         "| arm | identity (where a named cast applies) | attire | must_not_show + extra person | shot type achieved | face count in range | pass all |", "|---|---|---|---|---|---|---|"]
+         "| arm | identity (where a named cast applies) | attire | must_not_show + extra person | shot type achieved | expression + action as asked | face count in range | pass all |", "|---|---|---|---|---|---|---|---|"]
     for name, r in (("grammar", g), ("control (no grammar)", c)):
-        out_lines.append(f"| {name} | {r['identity_ok']}/{r['identity_applicable']} | {r['attire_ok']}/{r['n']} | {r['must_not_show_ok']}/{r['n']} | {r['shot_ok']}/{r['n']} | {r['face_count_ok']}/{r['n']} | {r['pass_all']}/{r['n']} |")
+        out_lines.append(f"| {name} | {r['identity_ok']}/{r['identity_applicable']} | {r['attire_ok']}/{r['n']} | {r['must_not_show_ok']}/{r['n']} | {r['shot_ok']}/{r['n']} | {r['intent_ok']}/{r['n']} | {r['face_count_ok']}/{r['n']} | {r['pass_all']}/{r['n']} |")
     out_lines += ["", "## Baseline-v3 on the same scene (real pipeline renders, blocks 0-30 = sentinels s01-s06)",
           "| column | pass | denominator |", "|---|---|---|",
           f"| baseline-v3 engine prompts, sentinels s01-s06 | {base_pass} | {len(s16)} |",
@@ -397,7 +407,7 @@ def cmd_report(a: argparse.Namespace) -> None:
     for arm in ("grammar", "control"):
         for r in sc[arm]:
             out_lines.append(f"| {r['id']} | {arm} | {r['kind']} | {r['faces']} | {r['ident']}{'/' + str(round(r['ident_score'], 2)) if r.get('ident_score') else ''} | {','.join(judg[arm].get(r['id'], ['unjudged'])) or '-'} |")
-    out_lines += ["", "Contact sheet (rows = beats; columns grammar | control; green border = grammar arm): `data/diagnostic/E_grammar_sheet.png`. Full-size sheet and images: "
+    out_lines += ["", "Contact sheet (rows = beats; columns grammar | control; green border = grammar arm): `data/diagnostic/E_grammar_sheet.jpg`. Full-size sheet and images: "
           "`data/scratch/diagnostic/E/` (not committed).", ""]
     notes = OUT / "E_grammar_notes.md"
     if notes.exists():

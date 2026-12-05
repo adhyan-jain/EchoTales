@@ -1,0 +1,236 @@
+{
+ "grammar": [
+  {
+   "id": "G01",
+   "kind": "OTS",
+   "faces": 1,
+   "faces_ok": true,
+   "rule": "single",
+   "ident": "PASS",
+   "ident_score": 0.9215,
+   "ident_margin": 0.0517
+  },
+  {
+   "id": "G02",
+   "kind": "MS",
+   "faces": 1,
+   "faces_ok": true,
+   "rule": "single",
+   "ident": "FAIL",
+   "ident_score": 0.9164,
+   "ident_margin": 0.0354
+  },
+  {
+   "id": "G03",
+   "kind": "CU",
+   "faces": 1,
+   "faces_ok": true,
+   "rule": "single",
+   "ident": "PASS",
+   "ident_score": 0.9221,
+   "ident_margin": 0.0535
+  },
+  {
+   "id": "G04",
+   "kind": "MS",
+   "faces": 1,
+   "faces_ok": true,
+   "rule": "single",
+   "ident": "PASS",
+   "ident_score": 0.9218,
+   "ident_margin": 0.1176
+  },
+  {
+   "id": "G05",
+   "kind": "INSERT",
+   "faces": 0,
+   "faces_ok": true,
+   "rule": "na",
+   "ident": "N/A"
+  },
+  {
+   "id": "G06",
+   "kind": "CU",
+   "faces": 1,
+   "faces_ok": true,
+   "rule": "single",
+   "ident": "PASS",
+   "ident_score": 0.9345,
+   "ident_margin": 0.076
+  },
+  {
+   "id": "G07",
+   "kind": "OTS",
+   "faces": 1,
+   "faces_ok": true,
+   "rule": "single",
+   "ident": "PASS",
+   "ident_score": 0.9088,
+   "ident_margin": 0.0701
+  },
+  {
+   "id": "G08",
+   "kind": "CU",
+   "faces": 1,
+   "faces_ok": true,
+   "rule": "single",
+   "ident": "PASS",
+   "ident_score": 0.9541,
+   "ident_margin": 0.1097
+  },
+  {
+   "id": "G09",
+   "kind": "MS",
+   "faces": 1,
+   "faces_ok": true,
+   "rule": "single",
+   "ident": "PASS",
+   "ident_score": 0.9402,
+   "ident_margin": 0.1372
+  },
+  {
+   "id": "G10",
+   "kind": "CU",
+   "faces": 1,
+   "faces_ok": true,
+   "rule": "na",
+   "ident": "N/A"
+  },
+  {
+   "id": "G11",
+   "kind": "MS",
+   "faces": 1,
+   "faces_ok": true,
+   "rule": "single",
+   "ident": "PASS",
+   "ident_score": 0.9378,
+   "ident_margin": 0.1122
+  },
+  {
+   "id": "G12",
+   "kind": "CU",
+   "faces": 1,
+   "faces_ok": true,
+   "rule": "single",
+   "ident": "PASS",
+   "ident_score": 0.9437,
+   "ident_margin": 0.0686
+  }
+ ],
+ "control": [
+  {
+   "id": "C01",
+   "kind": "TWO",
+   "faces": 2,
+   "faces_ok": true,
+   "rule": "both",
+   "argmax_per_face": [
+    "fy_body1",
+    "accuser_male"
+   ],
+   "ident": "PASS"
+  },
+  {
+   "id": "C02",
+   "kind": "CROWD",
+   "faces": 4,
+   "faces_ok": true,
+   "rule": "na",
+   "ident": "N/A"
+  },
+  {
+   "id": "C03",
+   "kind": "TWO",
+   "faces": 2,
+   "faces_ok": true,
+   "rule": "both",
+   "argmax_per_face": [
+    "accuser_female",
+    "fy_body1"
+   ],
+   "ident": "PASS"
+  },
+  {
+   "id": "C04",
+   "kind": "CROWD",
+   "faces": 5,
+   "faces_ok": true,
+   "rule": "na",
+   "ident": "N/A"
+  },
+  {
+   "id": "C05",
+   "kind": "ESTAB",
+   "faces": 0,
+   "faces_ok": true,
+   "rule": "na",
+   "ident": "N/A"
+  },
+  {
+   "id": "C06",
+   "kind": "WIDE",
+   "faces": 4,
+   "faces_ok": true,
+   "rule": "single",
+   "ident": "PASS",
+   "ident_score": 0.943,
+   "ident_margin": 0.1167
+  },
+  {
+   "id": "C07",
+   "kind": "TWO",
+   "faces": 2,
+   "faces_ok": true,
+   "rule": "both",
+   "argmax_per_face": [
+    "fy_body1",
+    "accuser_male"
+   ],
+   "ident": "PASS"
+  },
+  {
+   "id": "C08",
+   "kind": "WIDE",
+   "faces": 4,
+   "faces_ok": true,
+   "rule": "single",
+   "ident": "FAIL",
+   "ident_score": 0.9051,
+   "ident_margin": 0.0192
+  },
+  {
+   "id": "C09",
+   "kind": "ESTAB",
+   "faces": 0,
+   "faces_ok": true,
+   "rule": "na",
+   "ident": "N/A"
+  },
+  {
+   "id": "C10",
+   "kind": "CROWD",
+   "faces": 5,
+   "faces_ok": true,
+   "rule": "na",
+   "ident": "N/A"
+  },
+  {
+   "id": "C11",
+   "kind": "WIDE",
+   "faces": 1,
+   "faces_ok": true,
+   "rule": "single",
+   "ident": "PASS",
+   "ident_score": 0.9317,
+   "ident_margin": 0.1185
+  },
+  {
+   "id": "C12",
+   "kind": "CROWD",
+   "faces": 0,
+   "faces_ok": true,
+   "rule": "na",
+   "ident": "N/A"
+  }
+ ]
+}
