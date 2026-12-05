@@ -10,7 +10,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _proc import ENV, ProcAdapter, worker_loop  # noqa: E402
+from _proc import ENV, ProcAdapter, worker_loop
 
 TAGS = {"[laugh]": "[laughter]", "[chuckle]": "[laughter]", "[sigh]": "[breath]"}  # gasp/scream/sob have no CosyVoice token
 

@@ -18,7 +18,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from scripts.diagnostic.common import NOVELS, OUT, ROOT, load_breakdowns
+from scripts.diagnostic.common import NOVELS, OUT, load_breakdowns
 from scripts.diagnostic.dump_stages import RI_SPEC_KEYS, count_tokens
 from scripts.diagnostic.part_d import (
     D1_PLAN,
@@ -289,7 +289,7 @@ def cmd_report(a: argparse.Namespace) -> None:
           "Contact sheet (rows = sentinels; columns baseline-v3 | compiled | direct; green = pass, red = fail): `data/diagnostic/C4_compiler_vs_direct_sheet.png`.", "",
           "| sentinel | baseline-v3 | D1 best-of-1 | compiled | direct | compiled fails | direct fails |", "|---|---|---|---|---|---|---|"]
     for sid, base, b1, c, d in per:
-        def why(arm: str) -> str:  # CCIP-only fails are shown, otherwise a clean visual read looks like a pass in the table
+        def why(arm: str, sid=sid) -> str:  # CCIP-only fails are shown, otherwise a clean visual read looks like a pass in the table
             ccip = ["ident(CCIP)"] if scores[sid][arm]["ident_applicable"] and scores[sid][arm].get("ident") != "PASS" else []
             return ",".join(judg[sid][arm] + ccip) or "-"
         o.append(f"| {sid} | {pm(base)} | {pm(b1)} | {pm(c)} | {pm(d)} | {why('compiled')} | {why('direct')} |")

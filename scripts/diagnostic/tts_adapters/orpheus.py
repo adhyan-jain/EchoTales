@@ -11,7 +11,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _proc import ENV, ProcAdapter, worker_loop  # noqa: E402
+from _proc import ENV, ProcAdapter, worker_loop
 
 # Orpheus tags are angle-bracket; scream and sob are not in its set.
 TAGS = {"[laugh]": "<laugh>", "[chuckle]": "<chuckle>", "[sigh]": "<sigh>", "[gasp]": "<gasp>"}
@@ -44,7 +44,7 @@ def _load():
             return snac.decode([l0.to(dev), l1.to(dev), l2.to(dev)]).squeeze().cpu().numpy()
 
     def synth(text, tone, ref, out):
-        ids = [128259] + llm.tokenize(f"{VOICE}: {text}".encode(), add_bos=True, special=False) + [128009, 128260, 128261, 128257]
+        ids = [128259, *llm.tokenize(f"{VOICE}: {text}".encode(), add_bos=True, special=False), 128009, 128260, 128261, 128257]
         codes: list[int] = []
         for tok in llm.generate(ids, temp=0.6, top_p=0.8, repeat_penalty=1.3):
             if tok == 128258 or len(codes) > 1200:

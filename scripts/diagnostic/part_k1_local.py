@@ -13,7 +13,14 @@ import time
 import urllib.request
 from pathlib import Path
 
-from scripts.diagnostic.genre_profile import GenreProfile, ProfileRejected, _claims, _norm, induce, validate_profile
+from scripts.diagnostic.genre_profile import (
+    GenreProfile,
+    ProfileRejected,
+    _claims,
+    _norm,
+    induce,
+    validate_profile,
+)
 
 MODEL = sys.argv[1] if len(sys.argv) > 1 else "qwen3:8b"
 CTX, BUDGET = 4096, 4800

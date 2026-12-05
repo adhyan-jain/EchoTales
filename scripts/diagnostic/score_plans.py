@@ -12,7 +12,8 @@ BAKE = Path("data/scratch/breakdown_bakeoff_v2")
 CHECK = json.loads(Path("scripts/diagnostic/checklists.json").read_text())
 SCENES = {"ri": ["ri_ch01_s1", "ri_ch01_s2", "ri_ch01_s3"], "lotm": ["lotm_ch01_s1"]}
 DRAWN = ("setting_anchor", "shot_framing", "time_grade", "subject_action_and_emotion", "choreography", "gaze_direction", "subject_ref")
-W = lambda s: set(re.findall(r"[a-z]{4,}", str(s).lower()))
+def _words(s):
+    return set(re.findall(r"[a-z]{4,}", str(s).lower()))
 
 
 def frac(n, d):
@@ -67,7 +68,7 @@ def score_storyboard(arm_dir, novel, own_bd=False):
         clean = 0
         for p in panels:
             ref = str(p.get("subject_ref", ""))
-            ok = ref in present or ref.replace("GROUP:", "") in groups or any(ref.lower() in (e + " " + v.get("label", "")).lower() or e in ref.lower() or bool(W(ref) & W(e + " " + v.get("label", ""))) for e, v in present.items())
+            ok = ref in present or ref.replace("GROUP:", "") in groups or any(ref.lower() in (e + " " + v.get("label", "")).lower() or e in ref.lower() or bool(_words(ref) & _words(e + " " + v.get("label", ""))) for e, v in present.items())
             r["subject_in_gold_cast"] = (r["subject_in_gold_cast"][0] + bool(ok), r["subject_in_gold_cast"][1] + 1)
             t = ptext(p)
             hit = any(len(it) > 4 and re.search(re.escape(it.split()[0]) + r".*" + re.escape(it.split()[-1]), t) and "caption" not in it for it in forb)
@@ -75,9 +76,9 @@ def score_storyboard(arm_dir, novel, own_bd=False):
         r["must_not_show_clean"] = (r["must_not_show_clean"][0] + clean, r["must_not_show_clean"][1] + len(panels))
         for e, ent in present.items():
             if ent.get("attire_facts"):
-                words = set().union(*[W(a["value"]) for a in ent["attire_facts"]])
-                ts = [t for p, t in zip(panels, per_scene_text[sc]) if e in str(p.get("subject_ref", "")) or ent["label"].lower() in t]
-                r["attire_per_person"] = (r["attire_per_person"][0] + bool(any(words & W(t) for t in ts)), r["attire_per_person"][1] + 1)
+                words = set().union(*[_words(a["value"]) for a in ent["attire_facts"]])
+                ts = [t for p, t in zip(panels, per_scene_text[sc], strict=False) if e in str(p.get("subject_ref", "")) or ent["label"].lower() in t]
+                r["attire_per_person"] = (r["attire_per_person"][0] + bool(any(words & _words(t) for t in ts)), r["attire_per_person"][1] + 1)
     # epoch: no adult-body attire leaking into a scene whose gold epoch is a different body (RI s3; s2 is clan head only)
     if novel == "ri":
         for p in (load(arm_dir / "ri_ch01_s3.json") or {}).get("panels", []):
@@ -134,18 +135,18 @@ def score_breakdown(path_fn, novel):
             gs = u["speaker_ref"]
             ps = str(pu_u.get("speaker_ref", "")).lower() if pu_u else ""
             key = "speaker_named" if gs in gn else "speaker_unnamed"
-            ok = (ps == gs.lower()) if gs in gn else (ps not in gn and ps != "" and ps not in ("narrator",) or ps == gs.lower())
+            ok = (ps == gs.lower()) if gs in gn else ((ps not in gn and ps != "" and ps not in ("narrator",)) or ps == gs.lower())
             r[key] = (r[key][0] + bool(ok), r[key][1] + 1)
         for e, n in gn.items():
             p = pn.get(e.lower())
             r["epoch"] = (r["epoch"][0] + bool(p and str(p.get("epoch", "")).lower() == str(n.get("epoch", "")).lower()), r["epoch"][1] + 1)
             if n.get("attire_facts"):
-                gw = set().union(*[W(a["value"]) for a in n["attire_facts"]])
-                pw = W(json.dumps(p.get("attire_facts", [])) + json.dumps(p.get("appearance_cues", []))) if p else set()
+                gw = set().union(*[_words(a["value"]) for a in n["attire_facts"]])
+                pw = _words(json.dumps(p.get("attire_facts", [])) + json.dumps(p.get("appearance_cues", []))) if p else set()
                 r["attire_per_person"] = (r["attire_per_person"][0] + bool(gw & pw), r["attire_per_person"][1] + 1)
-        pm = " ".join(W(json.dumps(m)) and json.dumps(m).lower() for m in b.get("must_not_show", []))
+        pm = " ".join(_words(json.dumps(m)) and json.dumps(m).lower() for m in b.get("must_not_show", []))
         for m in g["must_not_show"]:
-            kw = [w for w in W(m["item"]) if w not in ("show", "visible")][:3]
+            kw = [w for w in _words(m["item"]) if w not in ("show", "visible")][:3]
             r["must_not_show_recall"] = (r["must_not_show_recall"][0] + bool(kw and sum(w in pm for w in kw) >= max(1, len(kw) // 2)), r["must_not_show_recall"][1] + 1)
         r["beats"] = (r["beats"][0] + len(b.get("beats", [])), r["beats"][1] + len(g["beats"]))
     return r
@@ -168,7 +169,7 @@ def main():
     for nov in SCENES:
         for m in ("ministral-3_8b", "qwen3.5_9b", "qwen3_8b", "qwen2.5_7b"):
             out["breakdown"][f"{nov}/{m}"] = score_breakdown(lambda sc, m=m: load(BAKE / m / f"{sc}.json"), nov)
-        out["breakdown"][f"{nov}/sonnet_raw"] = score_breakdown(lambda sc: load(PLANS / nov / "sonnet_raw" / f"{sc}.breakdown.json"), nov)
+        out["breakdown"][f"{nov}/sonnet_raw"] = score_breakdown(lambda sc, nov=nov: load(PLANS / nov / "sonnet_raw" / f"{sc}.breakdown.json"), nov)
     Path("data/diagnostic/C_scores.json").write_text(json.dumps(out, indent=1))
     for sec in out:
         print("##", sec)

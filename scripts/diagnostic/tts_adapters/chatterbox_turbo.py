@@ -6,7 +6,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _proc import ENV, ProcAdapter, worker_loop  # noqa: E402
+from _proc import ENV, ProcAdapter, worker_loop
 
 # Official tag names on the model card: [cough] [laugh] [chuckle]; sigh/gasp come from added_tokens.json (community-sourced).
 # [scream] and [sob] are not in the vocabulary, so they are dropped rather than read aloud.
