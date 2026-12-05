@@ -42,7 +42,7 @@ packages/research/   research arena (echotales-research): imports core+pipeline,
 packages/ecrdt/      standalone research prototype (frozen during Stage A-G)
 eval/                Golden evaluation benchmark harness (python -m eval.run_benchmark)
 webview/             React review and production UI
-scripts/             eval/, paper/, review/, maintenance/, reproduce_results.sh, setup.sh
+scripts/             diagnostic/ (2026-12-05 run; results in data/diagnostic/J_root_causes_and_plan.md), eval/, paper/, review/, maintenance/, reproduce_results.sh, setup.sh
 docs/                README.md is the index: HANDOFF (current v68 state), EVOLUTION (history),
                      design/ (incl. v68_plan.md), results/, status/, paper/, archive/
 data/                README.md is the map. The parts you touch:
@@ -82,7 +82,7 @@ source .venv/bin/activate      # uv-managed venv already present at repo root
 python3 -m pytest packages/core/tests packages/pipeline/tests   # no GPU needed
 ```
 
-core+pipeline suite: 3,197 passed, 28 skipped (2026-11-27, branch claude/romanized-ner, run with `-o addopts=""`); webview jest: 258 (29 suites); research: 29 is as of 2026-10-19 and was not re-run). Root `pyproject` testpaths lists only
+core+pipeline suite: 3,197 passed, 28 skipped (2026-11-27, branch claude/romanized-ner, run with `-o addopts=""`; latest run 2026-12-05 on master: 3594 passed, 2 failed, 3 skipped, 1 collection error, all pre-existing, see HANDOFF 1); webview jest: 258 (29 suites); research: 29 is as of 2026-10-19 and was not re-run). Root `pyproject` testpaths lists only
 core and pipeline; pass `packages/research/tests` explicitly (and `-o addopts=""`) to include research.
 
 Everything is stub-first: `ECHOTALES_LLM_MODE=stub` and `--image-engine
