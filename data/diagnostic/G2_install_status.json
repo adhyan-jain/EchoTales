@@ -1,0 +1,30 @@
+{
+  "schema": "g2_install_status_v1",
+  "measured_on": "2026-12-05",
+  "link_rate_measured": "about 0.1 to 0.3 MB/s for huggingface.co and github downloads from this machine (uv installs stalled at about 1 MB/s)",
+  "gpu": "RTX 4060 8 GB; one GPU job at a time; no ollama resident",
+  "engines": {
+    "chatterbox_original": {
+      "status": "RAN",
+      "how": "repo .venv chatterbox-tts 0.1.7 through packages/pipeline ChatterboxEngine (the shipped path), unmodified",
+      "licence": "MIT"
+    },
+    "chatterbox_turbo": {
+      "status": "RAN",
+      "how": "same .venv package (ChatterboxTurboTTS.from_local) on weights in data/scratch/diagnostic/tts_env/weights/chatterbox_turbo (3.8 GB on disk incl. original files); a runtime float32 cast on norm_loudness is applied in the worker because the package returns float64 under numpy 2 (RuntimeError: expected scalar type Double but found Float, reproduced); .venv files are not edited",
+      "licence": "MIT per Hugging Face model metadata"
+    },
+    "indextts_2_5": {
+      "status": "NOT RUN",
+      "evidence": "weights about 5.5 GB never started: the per-engine venv install (uv, torch + deepspeed-free deps) stalled and was killed after more than 1 hour; src checkout 74 MB only; at the measured 0.1 to 0.3 MB/s the 5.5 GB download alone is 5 to 15 hours, over the 60 minute budget"
+    },
+    "cosyvoice3": {
+      "status": "NOT RUN",
+      "evidence": "weights partly downloaded (2.6 GB on disk, about 2.7 GB still missing) and no venv exists (its pinned requirements conflict with the repo torch); download stopped when the budget was spent"
+    },
+    "orpheus_3b": {
+      "status": "NOT RUN",
+      "evidence": "no nvcc on the machine and the vLLM/flash-attn wheels it needs are source builds; 3B model in fp16 is about 6.5 GB of weights plus the SNAC decoder and KV cache, which does not fit 8 GB next to the CUDA context without 4-bit quantisation that its repo does not ship; only 2.3 GB of weights were fetched"
+    }
+  }
+}
