@@ -22,6 +22,7 @@ import json
 import subprocess
 import threading
 import time
+from pathlib import Path
 from typing import Any
 
 import cv2
@@ -247,7 +248,7 @@ FACE_LABELS = {0: "pepper", 1: "pepper", 2: "pepper", 3: "pepper", 4: "pepper", 
                8: "pepper", 9: "carrot", 10: "dream_cat", 11: "carrot", 12: "white_fluffy", 13: "white_thin", 14: "carrot",
                15: "pepper"}
 # Faces a viewer can see in the 21 panels, counted by eye per label (not only what the detector found).
-VISIBLE_FACES = {"pepper": 9, "carrot": 16, "bg_witch": 1, "other_cats": 15}
+VISIBLE_FACES = {"pepper": 9, "bg_witch": 1, "cats_incl_dream_cats": 32}
 THRESHOLDS = (0.10, 0.15, 0.178, 0.25, 0.35, 0.50)
 
 
@@ -281,13 +282,192 @@ def cmd_cluster(_: argparse.Namespace) -> None:
     log({"label": "h ccip cluster", **out})
 
 
+KITCHEN = "Dark moody teal-green digital painting of a witch's stone kitchen, "
+FAIRY = "Soft warm watercolour and ink storybook illustration of a cosy witch's cottage, "
+# One entry per shot of the clip. `line` is the OCR text of the panel's balloon (E01P03 'Happy?!' was OCR'd as
+# 'ichddoh' and is read by eye, flagged in the notes); None means no dialogue. `outp` extends the panel to 16:9 and
+# `plate` paints the empty background for the layer split. Both are hand-written scene prompts.
+SHOTS_H: dict[str, dict[str, Any]] = {
+    "h01": dict(panel="E01P01_p0", line="...and the last touch.", who="pepper", tier=1,
+                outp=KITCHEN + "a round arched window glowing pale green, shelves of jars, a bubbling cauldron over a fire.",
+                plate=KITCHEN + "an empty kitchen, a round glowing window, shelves of jars, a cauldron on a fire, nobody present.",
+                fx=dict(particles="embers", front=True, flicker=0.15, blink=False, breath=True, shake=None)),
+    "h02": dict(panel="E01P01_p1", line="...mmm probably not strong enough.", who="pepper", tier=1,
+                outp=KITCHEN + "a round arched window glowing pale green, shelves of jars, a cauldron.",
+                plate=KITCHEN + "an empty kitchen, a round glowing window, shelves of jars, a cauldron, nobody present.",
+                fx=dict(particles="embers", front=True, flicker=0.15, blink=False, breath=True, shake=None)),
+    "h03": dict(panel="E01P02_p0", line="ha... perfect.", who="pepper", tier=3,
+                outp=KITCHEN + "a cauldron erupting with bright yellow magical light and sparkles, shelves of jars.",
+                plate=KITCHEN + "an empty kitchen, a cauldron glowing with bright yellow light, nobody present.",
+                fx=dict(particles="embers", front=True, flicker=0.2, blink=False, breath=True, shake=None)),
+    "h04": dict(panel="E01P02_p1", line="NO! Don't even think about it.", who="pepper", tier=1,
+                outp=KITCHEN + "a cauldron under a yellow glowing broom, shelves of jars, stone wall.",
+                plate=KITCHEN + "an empty kitchen, a cauldron with a glowing yellow broom across it, nobody present.",
+                fx=dict(particles="embers", front=True, flicker=0.15, blink=False, breath=True, shake=None)),
+    "h05": dict(panel="E01P02_p2", line=None, who=None, tier=1,
+                outp=KITCHEN + "a cauldron with a glowing yellow broom across it, a round window, shelves of jars.",
+                plate=KITCHEN + "an empty kitchen, a round window, a cauldron with a glowing yellow broom, nobody present.",
+                fx=dict(particles="embers", front=True, flicker=0.15, blink=False, breath=False, shake=None)),
+    "h06": dict(panel="E01P03_p0", line="Happy?!", who="pepper", tier=1,
+                outp="Deep blue night sky with stars, a crescent moon, soft clouds below, a chequered race flag on a pole, tiny witches on brooms far away.",
+                plate="Deep blue night sky with stars and soft clouds, a crescent moon, an empty sky, nobody present.",
+                fx=dict(particles=None, front=False, flicker=0.0, blink=False, breath=True, shake=None)),
+    "h07": dict(panel="E02P01_p1", line=None, who=None, tier=1,
+                outp=FAIRY + "an alchemy workshop with bubbling pots, a big arched sunlit window, wooden crates of bottles.",
+                plate=FAIRY + "an empty alchemy workshop, bubbling pots, a sunlit arched window, wooden crates, nobody present.",
+                fx=dict(particles=None, front=False, flicker=0.0, blink=False, breath=True, shake=None)),
+    "h08": dict(panel="E02P03_p0", line=None, who=None, tier=1,
+                outp=FAIRY + "a worn grey stone step and a stained plaster wall, small coloured potion bottles on the floor.",
+                plate=FAIRY + "an empty worn stone step and a stained plaster wall, nobody present.",
+                fx=dict(particles=None, front=False, flicker=0.0, blink=False, breath=True, shake=None)),
+    "h09": dict(panel="E02P04_p0", line=None, who=None, tier=1,
+                outp=FAIRY + "a large arched window with warm yellow light, four cats holding potion flasks.",
+                plate=FAIRY + "an empty room with a large arched window with warm yellow light, nobody present.",
+                fx=dict(particles=None, front=False, flicker=0.0, blink=False, breath=True, shake=None)),
+    "h10": dict(panel="E02P04_p2", line=None, who=None, tier=1,
+                outp=FAIRY + "a large arched window with warm yellow light, four cats drinking potions.",
+                plate=FAIRY + "an empty room with a large arched window with warm yellow light, nobody present.",
+                fx=dict(particles=None, front=False, flicker=0.0, blink=False, breath=True, shake=None)),
+    "h11": dict(panel="E02P05_p0", line=None, who=None, tier=1,
+                outp=FAIRY + "a wooden bathtub full of colourful foam in front of an arched window, brick wall, steam.",
+                plate=FAIRY + "an empty wooden bathtub with foam in front of an arched window, brick wall, nobody present.",
+                fx=dict(particles=None, front=False, flicker=0.0, blink=False, breath=True, shake=None)),
+    "h12": dict(panel="E02P02_p2", line=None, who=None, tier=1,
+                outp="Bright rainbow light rays of yellow, orange, blue and violet with small glowing symbols, over a grey stone floor.",
+                plate="Bright rainbow light rays of yellow, orange, blue and violet with small glowing symbols, over a grey stone floor, empty, nobody present.",
+                fx=dict(particles=None, front=False, flicker=0.0, blink=False, breath=True, shake=None)),
+}
+
+
+def cmd_outpaint(_: argparse.Namespace) -> None:
+    """Extend each shot's cleaned panel to 1024x576 with the frozen Z-Image inpaint (part_f.inpaint_plates, strength
+    0.98) and keep the source pixels outside the seam. Baseline is the blurred edge-replicate canvas, no model."""
+    from scripts.diagnostic import part_f
+
+    outd = SCR / "outpaint"
+    jobs, meta = [], {}
+    for i, (sid, sh) in enumerate(SHOTS_H.items()):
+        d = outd / sid
+        d.mkdir(parents=True, exist_ok=True)
+        img = np.asarray(Image.open(SCR / "clean" / f"{sh['panel']}.png").convert("RGB"))
+        canvas, mask, placed = lib.outpaint_canvas(img, W16, H16)
+        Image.fromarray(canvas).save(d / "blur.png")
+        Image.fromarray(canvas).save(d / "init.png")
+        Image.fromarray(cv2.GaussianBlur(mask, (0, 0), 3)).save(d / "mask.png")
+        meta[sid] = {"panel": sh["panel"], "src": [img.shape[1], img.shape[0]], "placed": list(placed),
+                     "new_area_frac": lib.new_area_fraction(placed, W16, H16)}
+        if meta[sid]["new_area_frac"] > 0:
+            jobs.append(dict(src=d / "init.png", mask=d / "mask.png", out=d / "raw.png", prompt=sh["outp"], seed=33000 + 41 * i))
+    t0 = time.time()
+    with VramSampler() as vs:
+        part_f.RUN_LOG = RUN_LOG
+        part_f.gpu_step("h outpaint zimage", part_f.inpaint_plates, jobs)
+    for sid in meta:
+        d = outd / sid
+        init = np.asarray(Image.open(d / "init.png").convert("RGB"))
+        if (d / "raw.png").exists():
+            raw = np.asarray(Image.open(d / "raw.png").convert("RGB")).astype(np.float32)
+            keep = (np.asarray(Image.open(d / "mask.png"), dtype=np.float32) / 255.0)[..., None]
+            out = (raw * keep + init.astype(np.float32) * (1 - keep)).clip(0, 255).astype(np.uint8)
+        else:
+            out = init
+        Image.fromarray(out).save(d / "out.png")
+    (SCR / "outpaint_meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    log({"label": "h outpaint total", "seconds": round(time.time() - t0, 1), "n_shots": len(meta), "n_needing_outpaint": len(jobs),
+         "smi_over_base_gib": vs.over_base_gib, "peak_smi_gib": vs.peak_gib,
+         "new_area": {k: v["new_area_frac"] for k, v in meta.items()}})
+
+
+# (shot, speaker, text, exaggeration). Pepper's five lines are the OCR'd balloons. E02 has no dialogue, so Carrot's two
+# lines are the panel's own lettering ("Glup Glup Glup", "Mmm") read in a voice designed by DSP; that is a stand-in for a
+# cat voice, not a transcription of speech, and the notes say so.
+VOICE_LINES = [
+    ("h01", "pepper", "...and the last touch.", 0.55),
+    ("h02", "pepper", "...mmm probably not strong enough.", 0.45),
+    ("h03", "pepper", "ha... perfect.", 0.6),
+    ("h04", "pepper", "NO! Don't even think about it.", 0.9),
+    ("h06", "pepper", "Happy?!", 0.7),
+    ("h08", "carrot", "Glup, glup, glup.", 0.5),
+    ("h10", "carrot", "Mmm.", 0.5),
+]
+CARROT_SEMITONES = 5.0
+
+
+def f0_median(path: Path) -> float | None:
+    import librosa
+
+    y, sr = librosa.load(str(path), sr=16000)
+    f0, voiced, _ = librosa.pyin(y, fmin=70, fmax=600, sr=sr)
+    v = f0[voiced & ~np.isnan(f0)]
+    return round(float(np.median(v)), 1) if len(v) >= 5 else None
+
+
+def cmd_voice(_: argparse.Namespace) -> None:
+    import gc
+
+    import librosa
+    import soundfile as sf
+    import torch
+    from echotales.pipeline.voice.engine import ChatterboxEngine, SynthesisRequest, release_engine
+
+    ad = SCR / "audio"
+    ad.mkdir(exist_ok=True)
+    eng = ChatterboxEngine()
+    recs: list[dict[str, Any]] = []
+    torch.cuda.reset_peak_memory_stats()
+    with VramSampler() as vs:
+        t_load0 = time.time()
+        eng._ensure_model()
+        load_s = time.time() - t_load0
+        t0 = time.time()
+        for sid, who, text, exag in VOICE_LINES:
+            raw = ad / f"{sid}_raw.wav"
+            t1 = time.time()
+            eng.synthesize(SynthesisRequest(text=text, out_path=raw, exaggeration=exag, cfg_weight=0.5))
+            y, sr = sf.read(str(raw))
+            if who == "carrot":
+                y = librosa.effects.pitch_shift(y.astype(np.float32), sr=sr, n_steps=CARROT_SEMITONES)
+            sf.write(str(ad / f"{sid}.wav"), y, sr, subtype="PCM_16")
+            recs.append({"shot": sid, "who": who, "text": text, "exaggeration": exag, "synth_s": round(time.time() - t1, 2),
+                         "dur_s": round(len(y) / sr, 2)})
+        synth = time.time() - t0
+        release_engine(eng)
+    gc.collect()
+    torch.cuda.empty_cache()
+    from transformers import pipeline
+
+    t2 = time.time()
+    asr = pipeline("automatic-speech-recognition", model="openai/whisper-base.en", device=0)
+    edits = words = 0
+    for r in recs:
+        y, sr = sf.read(str(ad / f"{r['shot']}.wav"))
+        y16 = librosa.resample(y.astype(np.float32), orig_sr=sr, target_sr=16000)
+        r["asr"] = asr({"raw": y16, "sampling_rate": 16000})["text"].strip()
+        e, n = lib.wer(r["text"], r["asr"])
+        r["wer_edits"], r["wer_ref_words"] = e, n
+        r["f0_median_hz"] = f0_median(ad / f"{r['shot']}.wav")
+        if r["who"] == "pepper":
+            edits += e
+            words += n
+    asr_s = time.time() - t2
+    pep = [r["f0_median_hz"] for r in recs if r["who"] == "pepper" and r["f0_median_hz"]]
+    car = [r["f0_median_hz"] for r in recs if r["who"] == "carrot" and r["f0_median_hz"]]
+    (SCR / "voice_results.json").write_text(json.dumps(recs, indent=1, ensure_ascii=False), encoding="utf-8")
+    log({"label": "h voice chatterbox", "model_load_s": round(load_s, 1), "synth_s": round(synth, 1), "n_lines": len(recs),
+         "audio_s": round(sum(r["dur_s"] for r in recs), 2), "rtf": round(synth / sum(r["dur_s"] for r in recs), 2),
+         "peak_smi_gib": vs.peak_gib, "smi_over_base_gib": vs.over_base_gib,
+         "torch_peak_gib": round(torch.cuda.max_memory_allocated() / 2**30, 2), "asr_s": round(asr_s, 1),
+         "pepper_wer": [edits, words], "pepper_f0_hz": pep, "carrot_f0_hz": car,
+         "lines_with_f0": [len(pep) + len(car), len(recs)], "carrot_shift_semitones": CARROT_SEMITONES})
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for c in ("panels", "textrm", "faces", "cluster"):
+    for c in ("panels", "textrm", "faces", "cluster", "outpaint", "voice"):
         sub.add_parser(c)
     a = ap.parse_args()
-    {"panels": cmd_panels, "textrm": cmd_textrm, "faces": cmd_faces, "cluster": cmd_cluster}[a.cmd](a)
+    {"panels": cmd_panels, "textrm": cmd_textrm, "faces": cmd_faces, "cluster": cmd_cluster, "outpaint": cmd_outpaint, "voice": cmd_voice}[a.cmd](a)
 
 
 if __name__ == "__main__":
