@@ -523,12 +523,18 @@ def _leak_sources(row: dict, a_rows: list[dict]) -> list[str]:
     if row["arm"] == "A0":
         consts = json.loads(json.dumps(a_rows[row["shot"] - 1].get("A0_constants", {})))
     for term in row.get("leak_items", []):
-        src = []
-        if k.attribute_leak(term, {"prompt": row["prompt"]}):
-            src.append("prompt text")
-        if consts:
-            src.append("compiler constant " + ",".join(consts))
-        out.append(f"{term}: " + ("; ".join(src) if src else "renderer prior (not in prompt)"))
+        in_prompt = bool(k.attribute_leak(term, {"prompt": row["prompt"]}))
+        tag = ",".join(consts)
+        if in_prompt:
+            out.append(
+                f"{term}: prompt text" + (f" (compiler constant {tag} also present)" if tag else "")
+            )
+        else:
+            # Not named by the prompt, so the renderer drew it unprompted; the constant is context, not proven cause.
+            out.append(
+                f"{term}: renderer prior, not in prompt"
+                + (f" (rendered under compiler constant {tag})" if tag else "")
+            )
     return out
 
 
