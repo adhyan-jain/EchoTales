@@ -4,3 +4,7 @@
 {"label": "d1 t2i k1-7", "seconds": 2375.1, "peak_alloc_gib": 5.63, "peak_reserved_gib": 7.26, "t": "2026-12-05 05:14:37"}
 {"label": "d1 controlnet k1-7", "seconds": 317.2, "peak_alloc_gib": 6.73, "peak_reserved_gib": 7.21, "t": "2026-12-05 05:19:55"}
 {"label": "d1 detail k1-7", "seconds": 1644.4, "peak_alloc_gib": 5.67, "peak_reserved_gib": 7.53, "t": "2026-12-05 05:47:35"}
+{"label": "d2 (a) single prompt", "seconds": 560.2, "peak_alloc_gib": 5.63, "peak_reserved_gib": 7.44, "t": "2026-12-05 06:01:15"}
+{"label": "d2 (b) per-person inpaint", "seconds": 992.2, "peak_alloc_gib": 5.63, "peak_reserved_gib": 6.38, "t": "2026-12-05 06:17:54"}
+{"label": "d2 (c) face+attire detailer L", "seconds": 474.1, "peak_alloc_gib": 5.67, "peak_reserved_gib": 7.4, "t": "2026-12-05 07:44:13"}
+{"label": "d2 (c) face+attire detailer R", "seconds": 447.7, "peak_alloc_gib": 5.67, "peak_reserved_gib": 7.33, "t": "2026-12-05 07:51:44"}

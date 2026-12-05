@@ -200,8 +200,13 @@ def detail_prompt(sid: str, prompt: str) -> str:
 
 def cmd_d1_render(a: argparse.Namespace) -> None:
     from scripts.ceiling.zimage_runner import (
-        ControlNetJob, DetailJob, RenderJob, extract_depth_map, render_controlnet_batch,
-        render_face_detail_batch, render_t2i_batch,
+        ControlNetJob,
+        DetailJob,
+        RenderJob,
+        extract_depth_map,
+        render_controlnet_batch,
+        render_face_detail_batch,
+        render_t2i_batch,
     )
 
     ys = load_yaml()
@@ -411,6 +416,7 @@ def inpaint_batch(jobs: list[dict[str, Any]]) -> None:
 
     import torch
     from diffusers import ZImageInpaintPipeline
+
     from scripts.ceiling import zimage_runner as zr
 
     pending = [j for j in jobs if not j["out"].exists()]
@@ -443,7 +449,12 @@ def inpaint_batch(jobs: list[dict[str, Any]]) -> None:
 
 
 def cmd_d2_render(a: argparse.Namespace) -> None:
-    from scripts.ceiling.zimage_runner import DetailJob, RenderJob, render_face_detail_batch, render_t2i_batch
+    from scripts.ceiling.zimage_runner import (
+        DetailJob,
+        RenderJob,
+        render_face_detail_batch,
+        render_t2i_batch,
+    )
 
     stages = a.stage or ["a", "b", "c"]
     if "a" in stages:
@@ -492,7 +503,7 @@ def cmd_d2_sheets(a: argparse.Namespace) -> None:
         items = []
         for s in D2_SEEDS:
             for cond, name in (("a", "single"), ("b", "inpaint"), ("c", "detailer")):
-                la, lat, ra, rat = D2_PAIRS[i]
+                _la, lat, _ra, rat = D2_PAIRS[i]
                 items.append((d2_path(cond, i, s), f"p{i:02d} s{s} ({name}) L:{lat[:22]} | R:{rat[:22]}", None))
         grid(items, 3, (500, 380), SCR / f"D2/sheets/p{i:02d}.png")
     print("sheets ->", SCR / "D2/sheets")
@@ -546,7 +557,12 @@ def d3_paths(t: str, k: int) -> tuple[Path, Path]:
 
 
 def cmd_d3_render(a: argparse.Namespace) -> None:
-    from scripts.ceiling.zimage_runner import DetailJob, RenderJob, render_face_detail_batch, render_t2i_batch
+    from scripts.ceiling.zimage_runner import (
+        DetailJob,
+        RenderJob,
+        render_face_detail_batch,
+        render_t2i_batch,
+    )
 
     picks, _, boxes = load_refs()
     types = a.types or list(D3_TYPES)
@@ -645,15 +661,15 @@ def cmd_report(a: argparse.Namespace) -> None:
         p = OUT / n
         return json.loads(p.read_text()) if p.exists() else None
 
-    L = ["# D renderer limits (Part D)", "",
+    lines = ["# D renderer limits (Part D)", "",
          "Frozen renderer: Z-Image-Turbo Q4_K_M, 9 steps, guidance 0, WORLD_STYLE_LEAD, zero-LoRA anchor face detailer "
          "(strength .45, blend .52), ControlNet depth .38 for the hall cut. Judge: CCIP + YOLO face count (auto) plus my own "
          "reading of every image (no VLM: ollama was not allowed). 0/0 = FAIL. Timing and peak VRAM: `data/diagnostic/D_run_log.jsonl`.", ""]
     d1 = load("D1_results.json")
-    L.append("## D1 ceiling (14 RI sentinels, hand prompts)")
+    lines.append("## D1 ceiling (14 RI sentinels, hand prompts)")
     if d1:
         t, n = d1["totals"], d1["n"]
-        L += [f"| column | pass | rate |", "|---|---|---|",
+        lines += ["| column | pass | rate |", "|---|---|---|",
               f"| baseline-v3 (engine prompts, existing render) | {t['base']}/{n} | {t['base'] / n:.0%} |",
               f"| hand prompt, best-of-1 (candidate 0) | {t['b1']}/{n} | {t['b1'] / n:.0%} |",
               f"| hand prompt, best-of-8 picked by auto score (CCIP + face count) | {t['b8auto']}/{n} | {t['b8auto'] / n:.0%} |",
@@ -662,44 +678,55 @@ def cmd_report(a: argparse.Namespace) -> None:
               "| sentinel | baseline | best-of-1 | best-of-8 auto | oracle | candidates passing | best-of-1 fail codes | auto-pick fail codes |", "|---|---|---|---|---|---|---|---|"]
         yn = lambda v: "PASS" if v else "FAIL"  # noqa: E731
         for r in d1["rows"]:
-            L.append(f"| {r['id']} | {yn(r['baseline'])} | {yn(r['best_of_1'])} | {yn(r['best_of_8_auto'])} | {yn(r['best_of_8_oracle'])} | {r['cands_passing']} | {','.join(r['c0_fails']) or '-'} | {','.join(r['pick_fails']) or '-'} |")
+            lines.append(f"| {r['id']} | {yn(r['baseline'])} | {yn(r['best_of_1'])} | {yn(r['best_of_8_auto'])} | {yn(r['best_of_8_oracle'])} | {r['cands_passing']} | {','.join(r['c0_fails']) or '-'} | {','.join(r['pick_fails']) or '-'} |")
     else:
-        L.append("NOT RUN")
-    L += ["", "## D2 attribute binding (10 two-person prompts x 2 seeds = 20 images, 40 person judgements per condition)"]
+        lines.append("NOT RUN")
+    lines += ["", "## D2 attribute binding (10 two-person prompts x 2 seeds = 20 images, 40 person judgements per condition)"]
     d2 = load("D2_results.json")
     if d2:
-        L += ["| condition | persons ok | leak | miss | leak rate | images with both persons ok |", "|---|---|---|---|---|---|"]
+        lines += ["| condition | persons ok | leak | miss | leak rate | images with both persons ok |", "|---|---|---|---|---|---|"]
         for c in ("a", "b", "c"):
             r = d2.get(c)
             if r:
-                L.append(f"| ({c}) {r['name']} | {r['ok']}/{r['persons']} | {r['leak']}/{r['persons']} | {r['miss']}/{r['persons']} | {(r['leak'] / r['persons']) if r['persons'] else 0:.0%} | {r['images_both_ok']}/{r['images']} |")
+                lines.append(f"| ({c}) {r['name']} | {r['ok']}/{r['persons']} | {r['leak']}/{r['persons']} | {r['miss']}/{r['persons']} | {(r['leak'] / r['persons']) if r['persons'] else 0:.0%} | {r['images_both_ok']}/{r['images']} |")
     else:
-        L.append("NOT RUN")
-    L += ["", "## D3 shot reliability (8 samples per shot type)"]
+        lines.append("NOT RUN")
+    lines += ["", "## D3 shot reliability (8 samples per shot type)"]
     d3 = load("D3_results.json")
     if d3:
-        L += ["| shot type | identity | attire | must_not_show | shot type achieved | pass (identity+attire+must_not_show) |", "|---|---|---|---|---|---|"]
+        lines += ["| shot type | identity | attire | must_not_show | shot type achieved | pass (identity+attire+must_not_show) |", "|---|---|---|---|---|---|"]
         for t, r in d3.items():
             idt = f"{r['identity']}/{r['n']}" if r["ident_applicable"] == "yes" else "n/a (no named cast)"
-            L.append(f"| {t} | {idt} | {r['attire']}/{r['n']} | {r['must_not_show']}/{r['n']} | {r['shot_type']}/{r['n']} | {r['pass_all']}/{r['n']} |")
+            lines.append(f"| {t} | {idt} | {r['attire']}/{r['n']} | {r['must_not_show']}/{r['n']} | {r['shot_type']}/{r['n']} | {r['pass_all']}/{r['n']} |")
     else:
-        L.append("NOT RUN")
+        lines.append("NOT RUN")
     extra = OUT / "D_renderer_notes.md"
     if extra.exists():
-        L += ["", extra.read_text()]
-    (OUT / "D_renderer_limits.md").write_text("\n".join(L) + "\n")
+        lines += ["", extra.read_text()]
+    (OUT / "D_renderer_limits.md").write_text("\n".join(lines) + "\n")
     print("wrote D_renderer_limits.md")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("d1-render"); p.add_argument("--k-from", type=int, default=0); p.add_argument("--k-to", type=int, default=K_DEFAULT - 1); p.add_argument("--only", nargs="*", default=[])
-    sub.add_parser("d1-score"); sub.add_parser("d1-sheets"); sub.add_parser("d1-report")
-    p = sub.add_parser("d2-render"); p.add_argument("--stage", nargs="*", choices=["a", "b", "c"])
-    sub.add_parser("d2-sheets"); sub.add_parser("d2-report")
-    p = sub.add_parser("d3-render"); p.add_argument("--types", nargs="*", choices=list(D3_TYPES))
-    sub.add_parser("d3-score"); sub.add_parser("d3-sheets"); sub.add_parser("d3-report"); sub.add_parser("report")
+    p = sub.add_parser("d1-render")
+    p.add_argument("--k-from", type=int, default=0)
+    p.add_argument("--k-to", type=int, default=K_DEFAULT - 1)
+    p.add_argument("--only", nargs="*", default=[])
+    sub.add_parser("d1-score")
+    sub.add_parser("d1-sheets")
+    sub.add_parser("d1-report")
+    p = sub.add_parser("d2-render")
+    p.add_argument("--stage", nargs="*", choices=["a", "b", "c"])
+    sub.add_parser("d2-sheets")
+    sub.add_parser("d2-report")
+    p = sub.add_parser("d3-render")
+    p.add_argument("--types", nargs="*", choices=list(D3_TYPES))
+    sub.add_parser("d3-score")
+    sub.add_parser("d3-sheets")
+    sub.add_parser("d3-report")
+    sub.add_parser("report")
     a = ap.parse_args()
     globals()["cmd_" + a.cmd.replace("-", "_")](a)
 

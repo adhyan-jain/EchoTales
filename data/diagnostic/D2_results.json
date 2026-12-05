@@ -1,0 +1,29 @@
+{
+ "a": {
+  "name": "single prompt",
+  "persons": 40,
+  "ok": 40,
+  "leak": 0,
+  "miss": 0,
+  "images": 20,
+  "images_both_ok": 20
+ },
+ "b": {
+  "name": "per-person inpaint",
+  "persons": 40,
+  "ok": 34,
+  "leak": 1,
+  "miss": 5,
+  "images": 20,
+  "images_both_ok": 15
+ },
+ "c": {
+  "name": "per-person face+attire detailer",
+  "persons": 40,
+  "ok": 40,
+  "leak": 0,
+  "miss": 0,
+  "images": 20,
+  "images_both_ok": 20
+ }
+}
