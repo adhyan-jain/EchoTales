@@ -233,10 +233,14 @@ def cast_voices(
         # Prefer a voice no scene-partner is using and that is least reused in
         # this bucket overall; `rng` only breaks ties, so casting stays
         # deterministic for a given seed.
+        # Reuse is counted over the whole cast, not the profile's own bucket: `nearest_bucket` relaxes age before
+        # gender, so an elder and a youth in a bank of adults draw from the same voices while sitting in different
+        # buckets, and a per-bucket count never saw them collide (G3 audit of the shipped RI cast: 19 gold speakers
+        # on 7 voices). The candidates are already gender-constrained, so this cannot trade gender for variety.
         def cost(voice: BankVoice) -> tuple[int, int, float]:
             return (
                 1 if voice.speaker_id in neighbour_voices else 0,
-                sum(1 for v in taken.values() if v == voice.speaker_id),
+                sum(1 for a in assignments.values() if a.speaker_id == voice.speaker_id),
                 rng.random(),
             )
 

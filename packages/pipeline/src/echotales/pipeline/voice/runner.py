@@ -240,6 +240,43 @@ def _slot_voice(bank: VoiceBank, slot_id: str, gender: str | None, narrator: str
     return pool[n % len(pool)].speaker_id if pool else narrator
 
 
+def _pick(pool: list[BankVoice], *, used: set[str], slot: str) -> str:
+    """A voice from `pool`, one not yet heard in the chapter when there is one, chosen by the slot id alone so a
+    rerun or another character's pool moving never changes it (the `_slot_voice` rule)."""
+    pool = sorted(pool, key=lambda v: v.speaker_id)
+    fresh = [v for v in pool if v.speaker_id not in used]
+    chosen = fresh or pool
+    return chosen[zlib.crc32(slot.encode()) % len(chosen)].speaker_id
+
+
+def _unconfirmed_voice(bank: VoiceBank, *, own: str, narrator: str, used: set[str], slot: str) -> str:
+    """The voice of a line the reader only guessed at: the character's gender, never their own voice or the narrator.
+
+    The fallback when every adult of that gender was taken was `bank.voices` minus own and narrator, so a woman's
+    guessed line could be read by a man (2 of the 10 gold-gendered RI lines had the wrong gender, G3 audit). It now
+    widens over age within the gender, then reuses a heard voice of that gender, and leaves the side only when the bank
+    has no other voice of it.
+    """
+    gender = next((v.gender for v in bank.voices if v.speaker_id == own), "")
+    barred = {own, narrator}
+    same = [v for v in bank.voices if v.gender == gender and v.speaker_id not in barred] if gender else []
+    if same:
+        adults = [v for v in bank.nearest_bucket(gender, "adult") if v in same]
+        return _pick(
+            [v for v in adults if v.speaker_id not in used] or [v for v in same if v.speaker_id not in used] or same,
+            used=set(), slot=slot,
+        )
+    rest = [v for v in bank.voices if v.speaker_id not in barred]
+    return _pick(rest, used=used, slot=slot) if rest else narrator
+
+
+def _crowd_voice(bank: VoiceBank, gender: str, *, narrator: str, used: set[str], slot: str) -> str:
+    """One stable voice for a crowd line, of the stated or coin-flipped gender, never the narrator."""
+    pool = [v for v in bank.nearest_bucket(gender, "adult") if v.speaker_id != narrator]
+    pool = pool or [v for v in bank.voices if v.speaker_id != narrator]
+    return _pick(pool, used=used, slot=slot) if pool else narrator
+
+
 #: Below this attribution confidence a line is not voiced as the named
 #: character. The contextual-LLM tier (confidence 0.65) was spot-checked at
 #: 12 right / 16 wrong on RI ch1-3 (docs/EVOLUTION.md 4.87/4.88): voicing its
@@ -448,13 +485,10 @@ def render_novel(
                 # character's own voice.
                 slot = f"{novel_id}:unconfirmed:{chapter:g}:{speaker_id}"
                 if slot not in anon_voices:
-                    own = assignments[speaker_id].speaker_id
-                    gender = next((v.gender for v in bank.voices if v.speaker_id == own), "")
-                    pool = [
-                        v for v in bank.nearest_bucket(gender or "unknown", "adult")
-                        if v.speaker_id not in chapter_voices_used and v.speaker_id != own
-                    ] or [v for v in bank.voices if v.speaker_id not in (own, narrator)]
-                    anon_voices[slot] = rng.choice(pool).speaker_id if pool else narrator
+                    anon_voices[slot] = _unconfirmed_voice(
+                        bank, own=assignments[speaker_id].speaker_id, narrator=narrator,
+                        used=chapter_voices_used, slot=slot,
+                    )
                     chapter_voices_used.add(anon_voices[slot])
                 voice = anon_voices[slot]
                 label = f"{assignments[speaker_id].label} (unconfirmed)"
@@ -497,10 +531,9 @@ def render_novel(
                         [block_text.get(span.block_index, "")]
                     )
                     crowd_gender = crowd_gender or rng.choice(("male", "female"))
-                    pool = bank.nearest_bucket(crowd_gender, "adult")
-                    candidates = [v for v in pool if v.speaker_id not in chapter_voices_used]
-                    picked = rng.choice(candidates) if candidates else rng.choice(pool or bank.voices)
-                    anon_voices["crowd"] = picked.speaker_id
+                    anon_voices["crowd"] = _crowd_voice(
+                        bank, crowd_gender, narrator=narrator, used=chapter_voices_used, slot=f"{novel_id}:crowd:{chapter:g}"
+                    )
                     chapter_voices_used.add(anon_voices["crowd"])
                 voice = anon_voices["crowd"]
                 label = "Crowd"
