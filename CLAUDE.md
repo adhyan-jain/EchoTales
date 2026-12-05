@@ -140,11 +140,11 @@ real data without touching the canonical `data/db/<novel-id>.db`.
   `ECHOTALES_COMPUTE` (`pipeline/compute.py`; `.env`) is the one switch for how
   heavy a run may be: `local-low` (default: director unloaded before the image
   model, memory/GPU guard, 3-scene previews, 4096 director context),
-  `local-high` (the old pipeline, 70 scenes), `cloud`. So a bare `render
+  `local-high` (the old pipeline, 70 scenes); no cloud preset exists (D71). So a bare `render
   --image-engine <real>` makes 3 scenes unless `--tier full`, `--max-panels`
   or `local-high`. `--max-panels` caps scenes, each drawn with 1-3 images.
   `ECHOTALES_LLM_PROVIDER` / `ECHOTALES_IMAGE_PROVIDER` override the preset;
-  the hosted paths (RunPod/OpenAI/Gemini) are mock-tested only (EVOLUTION 4.106).
+  the hosted paths no longer exist (D71).
 - **Source novels are never committed** (`data/raw/`, `*.epub` etc. are
   gitignored) — they're copyrighted texts supplied locally. Never write
   code that assumes they exist in git, and never add one to a commit.
@@ -166,7 +166,9 @@ real data without touching the canonical `data/db/<novel-id>.db`.
 
 ## Current known issues
 
-Product track (2026-11-22, EVOLUTION 4.168-4.195, decisions D60-D68): reviewer speaker decisions are stored as attribution method `HUMAN` and final everywhere (D29-D32); `voice` defaults to engine `chatterbox`, narrator `hifitts9136` (`config.json` `voice.narrator`); `render --density beat|dense`; one locked identity per character body plus a local vision check (D61); reader stays on `gemma2:9b` (D62: LotM 96.5, RI 96.4, ORV 89.7 on model-drafted silver references); colour webtoon look by default, `--look bw` black-and-white manga look on `render` and `pages` (4.188, unit-tested only); heavy work GPU-first with NVENC video encodes (4.189); `echotales comic fetch <url>` and the Studio's "Paste a chapter link" (4.191); P&P casting fixes: gender, merges, stable voices, first-name prior (4.190, 4.192, 4.193); panel round 8 (4.194, D68); `echotales pages` defaults to `--format webtoon`; single-panel redraw and candidates (4.179); cloud (RunPod worker packages, spend ledger) is mock-tested only and has never run for real (D65); `LICENSE` (Apache-2.0) exists. OPEN and owner-dependent items are in HANDOFF "Pick up here - 2026-11-22": the owner's listen/watch of the showcase in `data/exports/showcase_20261122/`, benchmark references not human-checked, gemma2:9b CPU spill, the RunPod run and deploy need the owner. CI exists (`.github/workflows/ci.yml`) but has never run on GitHub.
+Product track (2026-11-22, EVOLUTION 4.168-4.195, decisions D60-D68): reviewer speaker decisions are stored as attribution method `HUMAN` and final everywhere (D29-D32); `voice` defaults to engine `chatterbox`, narrator `hifitts9136` (`config.json` `voice.narrator`); `render --density beat|dense`; one locked identity per character body plus a local vision check (D61); reader stays on `gemma2:9b` (D62: LotM 96.5, RI 96.4, ORV 89.7 on model-drafted silver references); colour webtoon look by default, `--look bw` black-and-white manga look on `render` and `pages` (4.188, unit-tested only); heavy work GPU-first with NVENC video encodes (4.189); `echotales comic fetch <url>` and the Studio's "Paste a chapter link" (4.191); P&P casting fixes: gender, merges, stable voices, first-name prior (4.190, 4.192, 4.193); panel round 8 (4.194, D68); `echotales pages` defaults to `--format webtoon`; single-panel redraw and candidates (4.179); `LICENSE` (Apache-2.0) exists. OPEN and owner-dependent items are in HANDOFF "Pick up here - 2026-11-22": the owner's listen/watch of the showcase in `data/exports/showcase_20261122/`, benchmark references not human-checked, gemma2:9b CPU spill, the deploy needs the owner. CI exists (`.github/workflows/ci.yml`) but has never run on GitHub.
+
+Local models only (2026-12-05, D71): every hosted provider (Anthropic, OpenAI-compatible, Gemini, OpenRouter, RunPod, ElevenLabs) and the `cloud` compute preset were removed, and `packages/pipeline/tests/test_no_api_clients.py` fails if one comes back; the earlier D65 cloud sentence is gone with them. Models are 8B class or smaller (D70) on 8 GB VRAM.
 
 Name extraction (2026-11-27, branch claude/romanized-ner): mention detection is model-backed (`fast` GLiNER or `hybrid` GLiNER + spaCy + qwen3:8b classifier, chosen by `ECHOTALES_COMPUTE`, `run --ner`), D69; size-class model ceiling, D70 addendum; resolve gate no longer force-links titles; EVOLUTION 4.201.
 

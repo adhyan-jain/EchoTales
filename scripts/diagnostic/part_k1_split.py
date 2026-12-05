@@ -34,6 +34,7 @@ HOST = "http://127.0.0.1:11434"
 TEXTS = ROOT / "data/scratch/diagnostic/texts"
 RAW = ROOT / "data/scratch/diagnostic/K1_split"
 RES = OUT / "K1_split"
+TAG = os.environ.get("K1_TAG", "")  # names a later run so run 1 files are kept (run2 = new prompt, run3 = new prompt + repair)
 REPAIR = os.environ.get("K1_REPAIR") == "1"  # run 2: shape repairs, see genre_profile.repair_fragment
 COPYRIGHTED = {"ri", "lotm", "orv"}
 FREE_MIB = 1500
@@ -110,7 +111,7 @@ def redact(msg: str) -> str:
 
 def run_book(model: str, book: str) -> dict:
     texts, idx = load_book(book)
-    tag = model.replace(":", "_") + ("_repair" if REPAIR else "")
+    tag = model.replace(":", "_") + (f"_{TAG}" if TAG else "")
     rawdir = RAW / tag
     rawdir.mkdir(parents=True, exist_ok=True)
     calls: list[dict] = []
