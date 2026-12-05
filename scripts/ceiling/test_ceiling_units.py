@@ -361,7 +361,8 @@ def test_m2_world_style_lead_spec_dna_and_lighting_curve() -> None:
         WORLD_STYLE_LEAD,
     )
 
-    # 1. WORLD_STYLE_LEAD present and fy_body2 spec DNA injected (both direct and via spec_key_map)
+    # 1. the xianxia constant is gone from compiler prompts (K3: it was in 30/30, on genres that are not xianxia);
+    #    fy_body2 spec DNA is still injected (both direct and via spec_key_map)
     pnl_direct = ape.AutoPanelSpec(
         panel_id="p_fy2",
         beat_index=1,
@@ -373,7 +374,7 @@ def test_m2_world_style_lead_spec_dna_and_lighting_curve() -> None:
         choreography="standing beside wooden lattice window",
     )
     pr_direct = ape.compile_autonomous_prompt(pnl_direct, RI_WORLD_BIBLE, {})
-    assert WORLD_STYLE_LEAD in pr_direct
+    assert WORLD_STYLE_LEAD not in pr_direct and "Korean dark-fantasy" not in pr_direct
     assert WORLD_CHARACTER_SPECS["fy_body2"].hair in pr_direct
     assert "Fang Yuan, pale chiseled" in pr_direct  # colon swap keeps the name intact
     assert WORLD_CHARACTER_SPECS["fy_body2"].attire not in pr_direct  # ch1 clothes must not leak into other chapters
@@ -1106,3 +1107,31 @@ def test_outfit_ledger_keeps_one_costume_per_body_until_the_text_records_a_chang
     # the compiled prompt carries the canonical string verbatim and drops the conflicting garment cue
     pr = compile_autonomous_prompt(dataclasses.replace(c[0]), RI_WORLD_BIBLE, traits)
     assert "grey academy uniform" in pr and "torn robe" not in pr
+
+
+def test_compiler_uses_only_the_induced_style_lead_and_never_the_xianxia_constant() -> None:
+    """K3: WORLD_STYLE_LEAD sat in 30/30 compiler prompts of non-xianxia novels because empty style_lead fell back to it."""
+    import dataclasses
+
+    from scripts.ceiling import auto_panel_engine as ape
+    from scripts.ceiling.world_director import RI_WORLD_BIBLE, WORLD_STYLE_LEAD
+
+    pnl = ape.AutoPanelSpec("p1", 1, "Medium shot", "Cool night", "x", "reading", "down", "")
+    lead = "Flat pastel gouache, soft outlines."
+    wb = dataclasses.replace(RI_WORLD_BIBLE, style_lead=lead)
+    assert ape.compile_autonomous_prompt(pnl, wb, {}).startswith(lead)
+    assert WORLD_STYLE_LEAD not in ape.compile_autonomous_prompt(pnl, dataclasses.replace(RI_WORLD_BIBLE, style_lead=""), {})
+    anchor = ape.build_anchor_portrait_prompt({"label": "Anne", "cues": ["red hair"]}, style_lead=lead)
+    assert anchor.startswith(lead) and WORLD_STYLE_LEAD not in anchor
+    assert WORLD_STYLE_LEAD not in ape.build_anchor_portrait_prompt({"label": "Anne", "cues": ["red hair"]})
+
+
+def test_induced_style_lead_loads_a_validated_profile_and_refuses_an_unvalidated_one(tmp_path) -> None:
+    from scripts.ceiling.auto_panel_engine import induced_style_lead
+
+    ri = induced_style_lead("data/diagnostic/K1_genre_profile_ri.json")
+    assert ri and "." in ri
+    bad = tmp_path / "bad.json"
+    bad.write_text("{}", encoding="utf-8")
+    assert induced_style_lead(bad) == ""
+    assert induced_style_lead(tmp_path / "missing.json") == ""

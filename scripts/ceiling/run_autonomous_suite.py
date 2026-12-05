@@ -19,6 +19,7 @@ from scripts.ceiling.auto_panel_engine import (
     composition_key,
     extract_canon_cast_traits,
     extract_world_bible_from_data,
+    induced_style_lead,
     mark_multi_epoch,
     merge_fact_cues,
     over_limit,
@@ -29,6 +30,13 @@ from scripts.ceiling.auto_panel_engine import (
 )
 from scripts.ceiling.run_sentinels import _vlm_check
 from scripts.ceiling.world_director import DONGHUA_STYLE_LEAD, LOTM_PALETTE
+
+
+# Evidence-validated K1 profiles whose visual claims become the style lead when a job gives none.
+INDUCED_PROFILES: dict[str, Path] = {
+    "reverend-insanity": Path("data/diagnostic/K1_genre_profile_ri.json"),
+    "lord-of-the-mysteries": Path("data/diagnostic/K1_genre_profile_lotm.json"),
+}
 
 
 def _load_chapter_prose(db_path: Path, novel_id: str, chapter_num: int) -> str:
@@ -185,6 +193,9 @@ def run_chapter_scenes(
     wb = extract_world_bible_from_data(novel_id, breakdowns, prose)
     if wb_overrides:
         wb = dataclasses.replace(wb, **wb_overrides)
+    if not wb.style_lead and novel_id in INDUCED_PROFILES:
+        # the compiler no longer falls back to a built-in lead (K3: 30/30 prompts carried the xianxia one)
+        wb = dataclasses.replace(wb, style_lead=induced_style_lead(INDUCED_PROFILES[novel_id]))
 
     # Prop ledger from the prose itself: first sighting per prop and the strongest interaction the text allows.
     # m15 drew the moon in every panel (revealed at block 26) and a brandished revolver (only ever looked at).

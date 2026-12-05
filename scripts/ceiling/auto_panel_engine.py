@@ -16,7 +16,6 @@ from scripts.ceiling.prop_ledger import strip_hidden
 from scripts.ceiling.run_sentinels import _vlm_check
 from scripts.ceiling.world_director import (
     WORLD_CHARACTER_SPECS,
-    WORLD_STYLE_LEAD,
     WorldBible,
     build_scene_lighting_curve,
 )
@@ -893,7 +892,9 @@ def compile_autonomous_prompt(
     own_garment = bool(re.search(r"\b(?:robe|tunic|armou?r|gown|dress|jacket|coat|shirt|cloak|uniform|garb|attire|clothes|clad|wearing|wears)\b", c_cues, re.I))
     era_attire = "" if own_garment else re.sub(rf"\b{_COLOUR}\b\s*", "", world_bible.attire_aesthetic, flags=re.I).strip(" ,")
     subject_prefix = f"{spec_dna}, " if spec_dna else ""
-    style_lead = strip_hidden(world_bible.style_lead or WORLD_STYLE_LEAD, panel.hidden_props)
+    # No fallback constant: WORLD_STYLE_LEAD (Korean dark-fantasy ink) was in 30/30 K3 compiler prompts of novels that
+    # are not that genre. An empty lead means "no style claim"; induced_style_lead() supplies a profile-backed one.
+    style_lead = strip_hidden(world_bible.style_lead, panel.hidden_props)
     replacements = strip_hidden(world_bible.world_prop_replacements, panel.hidden_props)
     raw = (
         f"{style_lead} {shot_txt}. "
@@ -957,7 +958,25 @@ _EXPLICIT_AGE_RE = re.compile(r"\b(\d{1,3})\s*(?:yo|years?\s*old|-year-old)\b", 
 _CREATURE_HINT_RE = re.compile(r"\b(?:liquor\s+worm|gu\s+worm|worm|gu|creature|beast)s?\b", re.I)
 
 
-def build_anchor_portrait_prompt(info: dict[str, Any]) -> str:
+def induced_style_lead(profile_path: str | Path) -> str:
+    """Style lead from an evidence-validated GenreProfile JSON; "" when the file is missing or fails validation.
+
+    Why: the lead must come from the novel's own induced profile (K1), not a constant written for one genre.
+    """
+    path = Path(profile_path)
+    if not path.is_file():
+        return ""
+    from scripts.diagnostic.genre_profile import GenreProfile, validate_profile
+    from scripts.diagnostic.k3_lib import style_lead_from_profile
+
+    try:
+        prof = GenreProfile.model_validate_json(path.read_text(encoding="utf-8"))
+    except ValueError:
+        return ""
+    return "" if validate_profile(prof) else style_lead_from_profile(prof)
+
+
+def build_anchor_portrait_prompt(info: dict[str, Any], style_lead: str = "") -> str:
     """Build a CFG-free 1-shot portrait prompt stating derived gender, age, and canon cues."""
     label = str(info.get("label") or "Character").strip()
     raw_cues = [str(c).strip() for c in (info.get("cues") or []) if str(c).strip()]
@@ -984,13 +1003,13 @@ def build_anchor_portrait_prompt(info: dict[str, Any]) -> str:
     demographics = " ".join(part for part in (age, gender) if part)
     cues_txt = _clean_prompt_fragment("; ".join(raw_cues[:6]))
     parts = [
-        WORLD_STYLE_LEAD,
+        style_lead,
         "Single-character upper-body portrait, clean neutral background, centered facing forward.",
         f"{label}, {demographics}." if demographics else f"{label}.",
     ]
     if cues_txt:
         parts.append(f"Appearance & attire: {cues_txt}.")
-    return sanitize_cfg_free_prompt(" ".join(parts))
+    return sanitize_cfg_free_prompt(" ".join(p for p in parts if p))
 
 
 def _derive_creature_hint(pnl: AutoPanelSpec) -> str:
@@ -1048,7 +1067,7 @@ def run_autonomous_scene_render(
         anchor_candidates.append((eid, anc_p))
         if not anc_p.exists():
             anchor_jobs.append(RenderJob(
-                prompt=build_anchor_portrait_prompt(c_info),
+                prompt=build_anchor_portrait_prompt(c_info, world_bible.style_lead),
                 out_path=anc_p,
                 width=768,
                 height=960,
