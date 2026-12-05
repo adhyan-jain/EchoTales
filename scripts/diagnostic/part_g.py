@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 import statistics
 import time
 from pathlib import Path
@@ -365,6 +366,100 @@ def shipped_audit(rows: list[dict], pool: dict) -> dict:
             "voice_gender": {v: pool[v]["gender"] for v in voices}, "labels_per_voice": {v: sorted(s) for v, s in voices.items()}}
 
 
+# ----- G6 blind listening sheet ------------------------------------------------------------------------------------
+
+GROUPS = {
+    "S1": ("engine", "cb_orig_flat", "cb_turbo_flat", ["L01", "L07", "L09", "L11", "L13", "L15", "L17", "L19"]),
+    "S2": ("tone_turbo", "cb_turbo_flat", "cb_turbo_tone", None),
+    "S3": ("tone_orig", "cb_orig_flat", "cb_orig_tone", None),
+    "S4": ("tag", "cb_turbo_notag", "cb_turbo_flat", ["L04", "L05", "L06", "L25", "L26", "L29"]),
+}
+BLIND_LEVEL_LUFS = -23.0  # both clips of a pair are set to the same loudness so level cannot decide the vote
+
+
+def _level_match(a: np.ndarray, b: np.ndarray, sr: int) -> tuple[np.ndarray, np.ndarray]:
+    import pyloudnorm as pyln
+
+    m = pyln.Meter(sr)
+
+    def level(x: np.ndarray) -> float:
+        # BS.1770 needs 0.4 s of audio; a shorter clip (a 0.3 s "Ah!") falls back to RMS dB so it can still be level-matched
+        return m.integrated_loudness(x) if x.shape[0] >= int(0.4 * sr) else 20 * np.log10(np.sqrt((x**2).mean()) + 1e-9)
+
+    a, b = (x * g.db_to_lin(BLIND_LEVEL_LUFS - level(x)) for x in (a, b))
+    peak = max(np.abs(a).max(), np.abs(b).max())
+    scale = min(1.0, 0.97 / peak) if peak else 1.0
+    return a * scale, b * scale
+
+
+def build_sheet(results: Path, audio_dir: Path, sheet_md: Path, key_json: Path) -> dict:
+    import soundfile as sf
+
+    res = json.loads(results.read_text())
+    lines = {line.id: line for line in load_lines()}
+    by = {k: {r["id"]: r for r in v["lines"]} for k, v in res["runs"].items()}
+    synth_orig = json.loads((ROOT / "data/scratch/diagnostic/G_runs/synth_cb_orig.json").read_text())["conds"]
+    dials = {f"cb_orig_{c}": {r["id"]: (r["exaggeration"], r["cfg_weight"]) for r in rows_} for c, rows_ in synth_orig.items()}
+    dials.update({k: {} for k in by if k not in dials})
+    audio_dir = audio_dir.resolve()
+    audio_dir.mkdir(parents=True, exist_ok=True)
+    trials, key = [], {}
+    n = 0
+    for gid, (name, ca, cb, ids) in GROUPS.items():
+        if ids is None:  # only lines where the tone mapping changed a control
+            ids = [i for i in by[ca] if by[ca][i]["prompt"] != by[cb][i]["prompt"] or dials[ca].get(i) != dials[cb].get(i)][:6]
+        _, k = g.blind_trials({c: [f"data/scratch/diagnostic/G_runs/{c}/{i}.wav" for i in ids] for c in (ca, cb)},
+                              seed=20261205 + len(trials))
+        for kk in k.values():
+            n += 1
+            new = f"Q{n:02d}"
+            ya, sr = sf.read(ROOT / kk["A_src"])
+            yb, _ = sf.read(ROOT / kk["B_src"])
+            ya, yb = _level_match(ya, yb, sr)
+            sf.write(audio_dir / f"{new}_A.wav", ya, sr, subtype="PCM_16")
+            sf.write(audio_dir / f"{new}_B.wav", yb, sr, subtype="PCM_16")
+            lid = ids[kk["line_index"]]
+            trials.append({"trial": new, "set": gid, "text": lines[lid].text, "A": f"{new}_A.wav", "B": f"{new}_B.wav"})
+            key[new] = {"set": gid, "comparison": name, "line": lid, "A": kk["A"], "B": kk["B"]}
+    mix_dir = ROOT / "data/scratch/diagnostic/G_runs/mix"
+    ya, sr = sf.read(mix_dir / "before.wav")
+    yb, _ = sf.read(mix_dir / "after.wav")
+    flip = random.Random(20261205).random() < 0.5
+    first, second = (("after", yb), ("before", ya)) if flip else (("before", ya), ("after", yb))
+    ma, mb = _level_match(first[1], second[1], sr)
+    n += 1
+    new = f"Q{n:02d}"
+    sf.write(audio_dir / f"{new}_A.wav", ma, sr, subtype="PCM_16")
+    sf.write(audio_dir / f"{new}_B.wav", mb, sr, subtype="PCM_16")
+    trials.append({"trial": new, "set": "S5", "text": "RI ch1 passage, about 70 s", "A": f"{new}_A.wav", "B": f"{new}_B.wav"})
+    key[new] = {"set": "S5", "comparison": "mix", "line": "passage", "A": first[0], "B": second[0]}
+    key_json.write_text(json.dumps({"note": "Do not open until the sheet is filled in.", "level_match_lufs": BLIND_LEVEL_LUFS,
+                                    "key": key}, indent=1))
+    rows = "\n".join(f"| {t['trial']} | {t['set']} | {t['text'][:70]} | {t['A']} | {t['B']} |  |  |  |" for t in trials)
+    sheet_md.write_text(SHEET_HEAD.format(n=len(trials), audio=audio_dir.relative_to(ROOT), rows=rows))
+    return {"trials": len(trials)}
+
+
+SHEET_HEAD = """# G6 blind listening sheet
+
+Do not open `G6_blind_key.json` until this sheet is filled in. It says which clip is which engine, setting or mix.
+
+- **Trials:** {n}. Each is one pair, A and B, in random order. Both clips of a pair are set to the same loudness, so
+  louder does not mean better.
+- **Where the audio is:** `{audio}/` (local only, never committed). Open `<trial>_A.wav` then `<trial>_B.wav`.
+- **How to answer:** write A or B in each column. Write `=` if you cannot tell. Add a few words if something sounds wrong
+  (robotic, too loud, wrong emotion, cut off, spoken tag).
+- **Sets:** S1 to S4 are single lines of 2 to 8 seconds, S5 is one 70 second passage. Time needed: about 15 minutes.
+
+| Trial | Set | Line (start) | A | B | Natural (A/B/=) | Fits the emotion (A/B/=) | Notes |
+|---|---|---|---|---|---|---|---|
+{rows}
+
+After filling in, send the sheet back; the key is then used to count wins per comparison with the number of trials as
+the denominator (no claim of significance is made for fewer than 20 trials per comparison).
+"""
+
+
 HIGH_AROUSAL = ("rage", "shout", "fear")
 LOW_AROUSAL = ("calm", "grief", "whisper", "prayer")
 
@@ -426,6 +521,8 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--out", type=Path, default=ROOT / "data/diagnostic/G2_results.json")
     c = sub.add_parser("cast")
     c.add_argument("--out", type=Path, default=ROOT / "data/scratch/diagnostic/G_runs/cast")
+    sh = sub.add_parser("sheet")
+    sh.add_argument("--audio", type=Path, default=ROOT / "data/scratch/diagnostic/G6_blind")
     an = sub.add_parser("analyse")
     an.add_argument("--results", type=Path, default=ROOT / "data/diagnostic/G2_results.json")
     an.add_argument("--out", type=Path, default=ROOT / "data/diagnostic/G2_G4_analysis.json")
@@ -433,6 +530,10 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "cast":
         d = cast(a.out)
         print(d["identified"], "/", d["n_roles"], d["shipped_audit"])
+        return 0
+    if a.cmd == "sheet":
+        print(build_sheet(ROOT / "data/diagnostic/G2_results.json", a.audio, ROOT / "data/diagnostic/G6_blind_listening.md",
+                          ROOT / "data/diagnostic/G6_blind_key.json"))
         return 0
     if a.cmd == "analyse":
         print(json.dumps(analyse(a.results, a.out)["tone_coverage"]))

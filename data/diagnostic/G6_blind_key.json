@@ -1,0 +1,195 @@
+{
+ "note": "Do not open until the sheet is filled in.",
+ "level_match_lufs": -23.0,
+ "key": {
+  "Q01": {
+   "set": "S1",
+   "comparison": "engine",
+   "line": "L09",
+   "A": "cb_orig_flat",
+   "B": "cb_turbo_flat"
+  },
+  "Q02": {
+   "set": "S1",
+   "comparison": "engine",
+   "line": "L07",
+   "A": "cb_turbo_flat",
+   "B": "cb_orig_flat"
+  },
+  "Q03": {
+   "set": "S1",
+   "comparison": "engine",
+   "line": "L17",
+   "A": "cb_orig_flat",
+   "B": "cb_turbo_flat"
+  },
+  "Q04": {
+   "set": "S1",
+   "comparison": "engine",
+   "line": "L19",
+   "A": "cb_turbo_flat",
+   "B": "cb_orig_flat"
+  },
+  "Q05": {
+   "set": "S1",
+   "comparison": "engine",
+   "line": "L13",
+   "A": "cb_turbo_flat",
+   "B": "cb_orig_flat"
+  },
+  "Q06": {
+   "set": "S1",
+   "comparison": "engine",
+   "line": "L11",
+   "A": "cb_turbo_flat",
+   "B": "cb_orig_flat"
+  },
+  "Q07": {
+   "set": "S1",
+   "comparison": "engine",
+   "line": "L15",
+   "A": "cb_turbo_flat",
+   "B": "cb_orig_flat"
+  },
+  "Q08": {
+   "set": "S1",
+   "comparison": "engine",
+   "line": "L01",
+   "A": "cb_turbo_flat",
+   "B": "cb_orig_flat"
+  },
+  "Q09": {
+   "set": "S2",
+   "comparison": "tone_turbo",
+   "line": "L05",
+   "A": "cb_turbo_tone",
+   "B": "cb_turbo_flat"
+  },
+  "Q10": {
+   "set": "S2",
+   "comparison": "tone_turbo",
+   "line": "L07",
+   "A": "cb_turbo_flat",
+   "B": "cb_turbo_tone"
+  },
+  "Q11": {
+   "set": "S2",
+   "comparison": "tone_turbo",
+   "line": "L09",
+   "A": "cb_turbo_tone",
+   "B": "cb_turbo_flat"
+  },
+  "Q12": {
+   "set": "S2",
+   "comparison": "tone_turbo",
+   "line": "L10",
+   "A": "cb_turbo_tone",
+   "B": "cb_turbo_flat"
+  },
+  "Q13": {
+   "set": "S2",
+   "comparison": "tone_turbo",
+   "line": "L14",
+   "A": "cb_turbo_flat",
+   "B": "cb_turbo_tone"
+  },
+  "Q14": {
+   "set": "S2",
+   "comparison": "tone_turbo",
+   "line": "L08",
+   "A": "cb_turbo_tone",
+   "B": "cb_turbo_flat"
+  },
+  "Q15": {
+   "set": "S3",
+   "comparison": "tone_orig",
+   "line": "L02",
+   "A": "cb_orig_tone",
+   "B": "cb_orig_flat"
+  },
+  "Q16": {
+   "set": "S3",
+   "comparison": "tone_orig",
+   "line": "L01",
+   "A": "cb_orig_tone",
+   "B": "cb_orig_flat"
+  },
+  "Q17": {
+   "set": "S3",
+   "comparison": "tone_orig",
+   "line": "L04",
+   "A": "cb_orig_flat",
+   "B": "cb_orig_tone"
+  },
+  "Q18": {
+   "set": "S3",
+   "comparison": "tone_orig",
+   "line": "L07",
+   "A": "cb_orig_flat",
+   "B": "cb_orig_tone"
+  },
+  "Q19": {
+   "set": "S3",
+   "comparison": "tone_orig",
+   "line": "L03",
+   "A": "cb_orig_flat",
+   "B": "cb_orig_tone"
+  },
+  "Q20": {
+   "set": "S3",
+   "comparison": "tone_orig",
+   "line": "L05",
+   "A": "cb_orig_tone",
+   "B": "cb_orig_flat"
+  },
+  "Q21": {
+   "set": "S4",
+   "comparison": "tag",
+   "line": "L29",
+   "A": "cb_turbo_flat",
+   "B": "cb_turbo_notag"
+  },
+  "Q22": {
+   "set": "S4",
+   "comparison": "tag",
+   "line": "L05",
+   "A": "cb_turbo_flat",
+   "B": "cb_turbo_notag"
+  },
+  "Q23": {
+   "set": "S4",
+   "comparison": "tag",
+   "line": "L26",
+   "A": "cb_turbo_notag",
+   "B": "cb_turbo_flat"
+  },
+  "Q24": {
+   "set": "S4",
+   "comparison": "tag",
+   "line": "L06",
+   "A": "cb_turbo_notag",
+   "B": "cb_turbo_flat"
+  },
+  "Q25": {
+   "set": "S4",
+   "comparison": "tag",
+   "line": "L04",
+   "A": "cb_turbo_flat",
+   "B": "cb_turbo_notag"
+  },
+  "Q26": {
+   "set": "S4",
+   "comparison": "tag",
+   "line": "L25",
+   "A": "cb_turbo_notag",
+   "B": "cb_turbo_flat"
+  },
+  "Q27": {
+   "set": "S5",
+   "comparison": "mix",
+   "line": "passage",
+   "A": "after",
+   "B": "before"
+  }
+ }
+}
