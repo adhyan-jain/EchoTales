@@ -1,0 +1,52 @@
+{
+ "A0": {
+  "world_id": "dracula",
+  "genre_label": "Victorian gothic horror, 1890s Transylvanian castle at night, ominous and isolated",
+  "combat_aesthetic": "lunging pale figure, clawing hands, flickering lamplight shadows, struggle with silver crucifix and wooden stake, dark cloaks",
+  "attire_aesthetic": "everyday clothes of the era and place in the text",
+  "elder_build_default": "tall gaunt old man, strong cold hands, long white moustache, pale",
+  "forbidden_tropes": "black wool, linen, leather, silver, iron, stone and oak",
+  "world_forbidden_props": [
+   "electric light bulb",
+   "flashlight",
+   "smartphone",
+   "wristwatch",
+   "zipper",
+   "plastic bag",
+   "monitor",
+   "computer screen"
+  ],
+  "world_prop_replacements": "iron chains",
+  "style_lead": "",
+  "cinematic": false,
+  "interiors": "iron bolts, octagonal room, log hearth, heavy bedroom",
+  "light_sources": "antique silver oil lamp, open flame"
+ },
+ "A1": {
+  "world_id": "dracula",
+  "genre_label": "Victorian gothic horror, 1890s Transylvanian castle at night, ominous and isolated",
+  "combat_aesthetic": "lunging pale figure, clawing hands, flickering lamplight shadows, struggle with silver crucifix and wooden stake, dark cloaks",
+  "attire_aesthetic": "everyday clothes of the era and place in the text",
+  "elder_build_default": "tall gaunt old man, strong cold hands, long white moustache, pale",
+  "forbidden_tropes": "black wool, linen, leather, silver, iron, stone and oak",
+  "world_forbidden_props": [
+   "electric light bulb",
+   "flashlight",
+   "smartphone",
+   "wristwatch",
+   "zipper",
+   "plastic bag",
+   "monitor",
+   "computer screen",
+   "automobile",
+   "electric light",
+   "plastic",
+   "jeans"
+  ],
+  "world_prop_replacements": "iron chains",
+  "style_lead": "heavy, textured engraving-like lines on worn stone. deep chiaroscuro with long cast shadows. near-monochrome blacks and greys with cold moonlight and firelight accents. moonlight, single lamp and hearth fire against darkness.",
+  "cinematic": false,
+  "interiors": "iron bolts, octagonal room, log hearth, heavy bedroom",
+  "light_sources": "antique silver oil lamp, open flame"
+ }
+}

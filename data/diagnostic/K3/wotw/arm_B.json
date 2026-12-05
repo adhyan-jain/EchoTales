@@ -1,0 +1,75 @@
+{
+ "rows": [
+  {
+   "shot_id": "s1",
+   "cast": [
+    "narrator_i",
+    "crowd"
+   ],
+   "expected_people": -1,
+   "prompt": "heavy, grimy ink lines for the creature, lighter for the crowd. silhouettes against a bright sky, deep black shadow in the pit. lemon yellow and burning sunset sky, grey and oily brown creature, black figures. low setting sun, backlit, dread. Wide view of an open English common at sunset, a Victorian man in a dark coat and bowler hat walking toward a large crowd of black silhouetted villagers gathered around a sand pit, gravel at the pit edge, a grove of trees nearby, the distant roofs of Woking low on the horizon, a barefoot village boy in a cap running past him away from the pit.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s2",
+   "cast": [
+    "narrator_i",
+    "stent",
+    "crowd"
+   ],
+   "expected_people": -1,
+   "prompt": "heavy, grimy ink lines for the creature, lighter for the crowd. silhouettes against a bright sky, deep black shadow in the pit. lemon yellow and burning sunset sky, grey and oily brown creature, black figures. low setting sun, backlit, dread. Medium shot at the edge of the sand pit, Victorian villagers in dark coats, shawls and bonnets jostling shoulder to shoulder, a man with raised arms in a frock coat waving the crowd back, a young shop assistant in a black suit scrambling on top of a scorched metal cylinder in the pit, gravel underfoot, the low sun dazzling bright behind the black crowd.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s3",
+   "cast": [
+    "narrator_i",
+    "ogilvy"
+   ],
+   "expected_people": 2,
+   "prompt": "heavy, grimy ink lines for the creature, lighter for the crowd. silhouettes against a bright sky, deep black shadow in the pit. lemon yellow and burning sunset sky, grey and oily brown creature, black figures. low setting sun, backlit, dread. Close-up of a Victorian man in a dark coat squinting against the dazzling sunset at the pit edge, beside a bearded astronomer in a frock coat holding out an arm to push the crowd back, a round metal lid lying on the gravel at their feet, the circular opening of the cylinder behind them an empty black circle.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s4",
+   "cast": [
+    "narrator_i",
+    "martian_1",
+    "crowd"
+   ],
+   "expected_people": -1,
+   "prompt": "heavy, grimy ink lines for the creature, lighter for the crowd. silhouettes against a bright sky, deep black shadow in the pit. lemon yellow and burning sunset sky, grey and oily brown creature, black figures. low setting sun, backlit, dread. Medium shot into the black circular opening of the cylinder, greyish billowy shapes stirring in the shadow, two luminous disk eyes glowing, thin grey snake-like tentacles coiling up and reaching out into the air, black silhouetted Victorian villagers in the foreground drawing back in alarm, a woman with hands to her mouth.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s5",
+   "cast": [
+    "martian_1",
+    "narrator_i"
+   ],
+   "expected_people": 1,
+   "prompt": "heavy, grimy ink lines for the creature, lighter for the crowd. silhouettes against a bright sky, deep black shadow in the pit. lemon yellow and burning sunset sky, grey and oily brown creature, black figures. low setting sun, backlit, dread. Close-up of a bear-sized rounded grey bulk rising from the cylinder, skin glistening like wet leather and oily brown, two huge dark eyes, a V-shaped quivering mouth with a pointed upper lip and no chin, dripping saliva, tentacles gripping the cylinder rim, a small frozen Victorian man in a dark coat in the lower foreground.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s6",
+   "cast": [
+    "martian_1",
+    "narrator_i",
+    "stent",
+    "crowd"
+   ],
+   "expected_people": -1,
+   "prompt": "heavy, grimy ink lines for the creature, lighter for the crowd. silhouettes against a bright sky, deep black shadow in the pit. lemon yellow and burning sunset sky, grey and oily brown creature, black figures. low setting sun, backlit, dread. Wide view of the sand pit at sunset, the grey creature toppling backward over the cylinder brim into deep black shadow, tentacles flailing, a second tentacle arm lifting from the opening, black silhouetted Victorian villagers running away across the common, a man in a frock coat fleeing among them, trees and Woking in the far distance.",
+   "text_leak": {},
+   "constants": {}
+  }
+ ],
+ "shot_meta_errors": []
+}

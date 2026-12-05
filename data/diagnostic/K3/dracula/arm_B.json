@@ -1,0 +1,70 @@
+{
+ "rows": [
+  {
+   "shot_id": "s1",
+   "cast": [
+    "jonathan_harker"
+   ],
+   "expected_people": 1,
+   "prompt": "heavy, textured engraving-like lines on worn stone. deep chiaroscuro with long cast shadows. near-monochrome blacks and greys with cold moonlight and firelight accents. moonlight, single lamp and hearth fire against darkness. Wide view of a young English solicitor in a Victorian travelling coat and hat, standing alone before an immense iron-banded castle door with heavy chains and bolts, his face uneasy and doubtful, a thin gleam of approaching light showing through the chinks of the door, cold moonlight on the stone threshold.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s2",
+   "cast": [
+    "count_dracula",
+    "jonathan_harker"
+   ],
+   "expected_people": 2,
+   "prompt": "heavy, textured engraving-like lines on worn stone. deep chiaroscuro with long cast shadows. near-monochrome blacks and greys with cold moonlight and firelight accents. moonlight, single lamp and hearth fire against darkness. Medium shot as the great door swings open: a tall old man, clean-shaven with a long white moustache, clad in black from head to foot, holds an antique silver lamp with an open flame, long quivering shadows cast across the stone, the young English solicitor in travelling coat watching from the threshold.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s3",
+   "cast": [
+    "count_dracula",
+    "jonathan_harker"
+   ],
+   "expected_people": 2,
+   "prompt": "heavy, textured engraving-like lines on worn stone. deep chiaroscuro with long cast shadows. near-monochrome blacks and greys with cold moonlight and firelight accents. moonlight, single lamp and hearth fire against darkness. Close-up of a pale, long-fingered hand in a black sleeve gripping the hand of a young English solicitor in a Victorian coat cuff, the solicitor wincing in pained disbelief, the tall old man's white moustache and courtly bow glimpsed above, lamplight flickering on the stone doorway.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s4",
+   "cast": [
+    "count_dracula",
+    "jonathan_harker"
+   ],
+   "expected_people": 2,
+   "prompt": "heavy, textured engraving-like lines on worn stone. deep chiaroscuro with long cast shadows. near-monochrome blacks and greys with cold moonlight and firelight accents. moonlight, single lamp and hearth fire against darkness. Medium shot inside the entrance hall: the tall black-clad old man with a long white moustache bows courteously, one hand lifting the luggage of the young English solicitor, who stands beside him in his travelling coat, protesting, the antique lamp resting on a wall bracket behind them.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s5",
+   "cast": [
+    "count_dracula",
+    "jonathan_harker"
+   ],
+   "expected_people": 2,
+   "prompt": "heavy, textured engraving-like lines on worn stone. deep chiaroscuro with long cast shadows. near-monochrome blacks and greys with cold moonlight and firelight accents. moonlight, single lamp and hearth fire against darkness. Wide view of a great winding stone stair rising into darkness: the tall old man in black with a long white moustache climbs ahead carrying heavy leather bags, the young English solicitor in a Victorian coat following behind him, their steps ringing on the stone floor, long shadows on the walls.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s6",
+   "cast": [
+    "count_dracula",
+    "jonathan_harker"
+   ],
+   "expected_people": 2,
+   "prompt": "heavy, textured engraving-like lines on worn stone. deep chiaroscuro with long cast shadows. near-monochrome blacks and greys with cold moonlight and firelight accents. moonlight, single lamp and hearth fire against darkness. Wide view of a lit supper room with a table spread for a meal and a mighty hearth blazing with fresh logs; the tall old man in black with a long white moustache stands at an inner door leading to a small octagonal room, gesturing the young English solicitor in travelling coat to enter.",
+   "text_leak": {},
+   "constants": {}
+  }
+ ],
+ "shot_meta_errors": []
+}

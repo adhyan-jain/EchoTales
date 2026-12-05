@@ -1,0 +1,50 @@
+{
+ "A0": {
+  "world_id": "the-war-of-the-worlds",
+  "genre_label": "Victorian English rural science-fiction horror at sunset on Woking common",
+  "combat_aesthetic": "heat-ray flashes, black smoke, scorched sand, panicked crowds fleeing, glistening tentacled creature rising from cylinder",
+  "attire_aesthetic": "everyday clothes of the era and place in the text",
+  "elder_build_default": "stout, upright Victorian gentleman with grey whiskers and heavy coat",
+  "forbidden_tropes": "wool, tweed, cotton, leather boots, brass buttons, straw boater hats",
+  "world_forbidden_props": [
+   "monitor",
+   "computer screen",
+   "smartphone",
+   "hologram",
+   "automobile",
+   "plastic bottle",
+   "electric streetlight",
+   "wristwatch"
+  ],
+  "world_prop_replacements": "ginger beer barrow",
+  "style_lead": "",
+  "cinematic": false,
+  "interiors": "",
+  "light_sources": "setting sun, lemon yellow sky"
+ },
+ "A1": {
+  "world_id": "the-war-of-the-worlds",
+  "genre_label": "Victorian English rural science-fiction horror at sunset on Woking common",
+  "combat_aesthetic": "heat-ray flashes, black smoke, scorched sand, panicked crowds fleeing, glistening tentacled creature rising from cylinder",
+  "attire_aesthetic": "everyday clothes of the era and place in the text",
+  "elder_build_default": "stout, upright Victorian gentleman with grey whiskers and heavy coat",
+  "forbidden_tropes": "wool, tweed, cotton, leather boots, brass buttons, straw boater hats",
+  "world_forbidden_props": [
+   "monitor",
+   "computer screen",
+   "smartphone",
+   "hologram",
+   "automobile",
+   "plastic bottle",
+   "electric streetlight",
+   "wristwatch",
+   "skyscraper",
+   "motor car"
+  ],
+  "world_prop_replacements": "ginger beer barrow",
+  "style_lead": "heavy, grimy ink lines for the creature, lighter for the crowd. silhouettes against a bright sky, deep black shadow in the pit. lemon yellow and burning sunset sky, grey and oily brown creature, black figures. low setting sun, backlit, dread.",
+  "cinematic": false,
+  "interiors": "",
+  "light_sources": "setting sun, lemon yellow sky"
+ }
+}
