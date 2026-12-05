@@ -1,0 +1,971 @@
+{
+ "license": {
+  "work": "Pepper&Carrot",
+  "author": "David Revoy",
+  "attribution": "Pepper&Carrot, by David Revoy (www.peppercarrot.com), CC BY 4.0",
+  "license": "Creative Commons Attribution 4.0 International",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "site_license_page": "https://www.peppercarrot.com/en/license/index.html"
+ },
+ "note": "images are not committed; re-download from the listed URLs",
+ "selected_pages": [
+  "en_Pepper-and-Carrot_by-David-Revoy_E01P01.jpg",
+  "en_Pepper-and-Carrot_by-David-Revoy_E01P02.jpg",
+  "en_Pepper-and-Carrot_by-David-Revoy_E01P03.jpg",
+  "en_Pepper-and-Carrot_by-David-Revoy_E02P01.jpg",
+  "en_Pepper-and-Carrot_by-David-Revoy_E02P02.jpg",
+  "en_Pepper-and-Carrot_by-David-Revoy_E02P03.jpg",
+  "en_Pepper-and-Carrot_by-David-Revoy_E02P04.jpg",
+  "en_Pepper-and-Carrot_by-David-Revoy_E02P05.jpg"
+ ],
+ "pages": [
+  {
+   "page": "en_Pepper-and-Carrot_by-David-Revoy_E01P00.jpg",
+   "size": [
+    1200,
+    287
+   ],
+   "panels": [
+    {
+     "order": 0,
+     "box": [
+      218,
+      55,
+      558,
+      212
+     ],
+     "area_frac": 0.155
+    },
+    {
+     "order": 1,
+     "box": [
+      653,
+      66,
+      977,
+      184
+     ],
+     "area_frac": 0.111
+    }
+   ],
+   "bubbles": [
+    {
+     "box": [
+      385,
+      34,
+      1010,
+      259
+     ],
+     "text": "Carrot Episode 1: The Potion of Flight",
+     "conf": 0.982,
+     "n_lines": 2,
+     "panel": 1
+    }
+   ],
+   "seconds": {
+    "panels": 0.002,
+    "ocr": 2.041
+   },
+   "score": 0.0,
+   "url": "https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/en_Pepper-and-Carrot_by-David-Revoy_E01P00.jpg"
+  },
+  {
+   "page": "en_Pepper-and-Carrot_by-David-Revoy_E01P01.jpg",
+   "size": [
+    1200,
+    1660
+   ],
+   "panels": [
+    {
+     "order": 0,
+     "box": [
+      49,
+      15,
+      1152,
+      546
+     ],
+     "area_frac": 0.294
+    },
+    {
+     "order": 1,
+     "box": [
+      49,
+      579,
+      1152,
+      1076
+     ],
+     "area_frac": 0.275
+    },
+    {
+     "order": 2,
+     "box": [
+      49,
+      1108,
+      1152,
+      1611
+     ],
+     "area_frac": 0.279
+    }
+   ],
+   "bubbles": [
+    {
+     "box": [
+      549,
+      76,
+      682,
+      129
+     ],
+     "text": "...and the last touch.",
+     "conf": 0.984,
+     "n_lines": 2,
+     "panel": 0
+    },
+    {
+     "box": [
+      501,
+      230,
+      592,
+      304
+     ],
+     "text": "SHSH",
+     "conf": 0.968,
+     "n_lines": 1,
+     "panel": 0
+    },
+    {
+     "box": [
+      570,
+      619,
+      701,
+      693
+     ],
+     "text": "...mmm probablynot strong enough.",
+     "conf": 0.971,
+     "n_lines": 3,
+     "panel": 1
+    },
+    {
+     "box": [
+      668,
+      1398,
+      719,
+      1438
+     ],
+     "text": "PLOP",
+     "conf": 0.945,
+     "n_lines": 1,
+     "panel": 2
+    }
+   ],
+   "seconds": {
+    "panels": 0.01,
+    "ocr": 1.89
+   },
+   "score": 4.4,
+   "url": "https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/en_Pepper-and-Carrot_by-David-Revoy_E01P01.jpg"
+  },
+  {
+   "page": "en_Pepper-and-Carrot_by-David-Revoy_E01P02.jpg",
+   "size": [
+    1200,
+    1660
+   ],
+   "panels": [
+    {
+     "order": 0,
+     "box": [
+      49,
+      15,
+      1152,
+      530
+     ],
+     "area_frac": 0.285
+    },
+    {
+     "order": 1,
+     "box": [
+      49,
+      563,
+      1152,
+      1045
+     ],
+     "area_frac": 0.267
+    },
+    {
+     "order": 2,
+     "box": [
+      49,
+      1078,
+      1152,
+      1611
+     ],
+     "area_frac": 0.295
+    }
+   ],
+   "bubbles": [
+    {
+     "box": [
+      856,
+      114,
+      932,
+      165
+     ],
+     "text": "ha... perfect.",
+     "conf": 0.985,
+     "n_lines": 2,
+     "panel": 0
+    },
+    {
+     "box": [
+      601,
+      601,
+      747,
+      676
+     ],
+     "text": "NO! Don't even think about it.",
+     "conf": 0.982,
+     "n_lines": 3,
+     "panel": 1
+    },
+    {
+     "box": [
+      544,
+      1358,
+      767,
+      1436
+     ],
+     "text": "楼水PLASH",
+     "conf": 0.577,
+     "n_lines": 1,
+     "panel": 2
+    }
+   ],
+   "seconds": {
+    "panels": 0.008,
+    "ocr": 1.499
+   },
+   "score": 4.4,
+   "url": "https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/en_Pepper-and-Carrot_by-David-Revoy_E01P02.jpg"
+  },
+  {
+   "page": "en_Pepper-and-Carrot_by-David-Revoy_E01P03.jpg",
+   "size": [
+    1200,
+    1660
+   ],
+   "panels": [
+    {
+     "order": 0,
+     "box": [
+      49,
+      15,
+      1152,
+      1611
+     ],
+     "area_frac": 0.884
+    }
+   ],
+   "bubbles": [
+    {
+     "box": [
+      379,
+      653,
+      462,
+      688
+     ],
+     "text": "ichddoh",
+     "conf": 0.563,
+     "n_lines": 1,
+     "panel": 0
+    },
+    {
+     "box": [
+      820,
+      1219,
+      858,
+      1255
+     ],
+     "text": "18",
+     "conf": 0.999,
+     "n_lines": 1,
+     "panel": 0
+    },
+    {
+     "box": [
+      800,
+      1314,
+      912,
+      1351
+     ],
+     "text": "WWW.PEPPERCARROT.COM 05/2019",
+     "conf": 0.941,
+     "n_lines": 2,
+     "panel": 0
+    }
+   ],
+   "seconds": {
+    "panels": 0.011,
+    "ocr": 1.328
+   },
+   "score": 1.7,
+   "url": "https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/en_Pepper-and-Carrot_by-David-Revoy_E01P03.jpg"
+  },
+  {
+   "page": "en_Pepper-and-Carrot_by-David-Revoy_E01P04.jpg",
+   "size": [
+    1200,
+    24
+   ],
+   "panels": [],
+   "bubbles": [],
+   "seconds": {
+    "panels": 0.0,
+    "ocr": 1.37
+   },
+   "score": 0.0,
+   "url": "https://www.peppercarrot.com/0_sources/ep01_Potion-of-Flight/low-res/en_Pepper-and-Carrot_by-David-Revoy_E01P04.jpg"
+  },
+  {
+   "page": "en_Pepper-and-Carrot_by-David-Revoy_E02P00.jpg",
+   "size": [
+    1200,
+    287
+   ],
+   "panels": [
+    {
+     "order": 0,
+     "box": [
+      224,
+      53,
+      557,
+      219
+     ],
+     "area_frac": 0.161
+    },
+    {
+     "order": 1,
+     "box": [
+      651,
+      65,
+      967,
+      189
+     ],
+     "area_frac": 0.114
+    }
+   ],
+   "bubbles": [
+    {
+     "box": [
+      399,
+      28,
+      1004,
+      265
+     ],
+     "text": "Carrot Episode 2: Rainbow Potions",
+     "conf": 0.987,
+     "n_lines": 2,
+     "panel": 1
+    }
+   ],
+   "seconds": {
+    "panels": 0.001,
+    "ocr": 1.275
+   },
+   "score": 0.0,
+   "url": "https://www.peppercarrot.com/0_sources/ep02_Rainbow-potions/low-res/en_Pepper-and-Carrot_by-David-Revoy_E02P00.jpg"
+  },
+  {
+   "page": "en_Pepper-and-Carrot_by-David-Revoy_E02P01.jpg",
+   "size": [
+    1200,
+    1660
+   ],
+   "panels": [
+    {
+     "order": 0,
+     "box": [
+      49,
+      16,
+      1152,
+      1002
+     ],
+     "area_frac": 0.546
+    },
+    {
+     "order": 1,
+     "box": [
+      49,
+      1034,
+      1152,
+      1611
+     ],
+     "area_frac": 0.319
+    }
+   ],
+   "bubbles": [
+    {
+     "box": [
+      307,
+      684,
+      399,
+      766
+     ],
+     "text": "WARNING WITCH PROPERTY",
+     "conf": 0.964,
+     "n_lines": 3,
+     "panel": 0
+    },
+    {
+     "box": [
+      315,
+      840,
+      336,
+      857
+     ],
+     "text": "33",
+     "conf": 0.999,
+     "n_lines": 1,
+     "panel": 0
+    },
+    {
+     "box": [
+      269,
+      1378,
+      364,
+      1511
+     ],
+     "text": "Glup Glp GlUp",
+     "conf": 0.707,
+     "n_lines": 3,
+     "panel": 1
+    }
+   ],
+   "seconds": {
+    "panels": 0.008,
+    "ocr": 1.292
+   },
+   "score": 3.4,
+   "url": "https://www.peppercarrot.com/0_sources/ep02_Rainbow-potions/low-res/en_Pepper-and-Carrot_by-David-Revoy_E02P01.jpg"
+  },
+  {
+   "page": "en_Pepper-and-Carrot_by-David-Revoy_E02P02.jpg",
+   "size": [
+    1200,
+    1660
+   ],
+   "panels": [
+    {
+     "order": 0,
+     "box": [
+      49,
+      15,
+      1152,
+      519
+     ],
+     "area_frac": 0.279
+    },
+    {
+     "order": 1,
+     "box": [
+      49,
+      551,
+      1152,
+      1095
+     ],
+     "area_frac": 0.301
+    },
+    {
+     "order": 2,
+     "box": [
+      49,
+      1127,
+      1152,
+      1611
+     ],
+     "area_frac": 0.268
+    }
+   ],
+   "bubbles": [
+    {
+     "box": [
+      1042,
+      133,
+      1111,
+      158
+     ],
+     "text": "LULTRA BLUE",
+     "conf": 0.752,
+     "n_lines": 1,
+     "panel": 0
+    },
+    {
+     "box": [
+      957,
+      135,
+      1037,
+      168
+     ],
+     "text": "VIOLE(ND",
+     "conf": 0.83,
+     "n_lines": 1,
+     "panel": 0
+    },
+    {
+     "box": [
+      869,
+      155,
+      949,
+      188
+     ],
+     "text": "DEEPOCEAN",
+     "conf": 0.987,
+     "n_lines": 1,
+     "panel": 0
+    },
+    {
+     "box": [
+      814,
+      180,
+      854,
+      202
+     ],
+     "text": "OFIRE",
+     "conf": 0.898,
+     "n_lines": 1,
+     "panel": 0
+    },
+    {
+     "box": [
+      560,
+      704,
+      634,
+      728
+     ],
+     "text": "FIRE DANCE",
+     "conf": 0.922,
+     "n_lines": 1,
+     "panel": 1
+    },
+    {
+     "box": [
+      452,
+      712,
+      524,
+      732
+     ],
+     "text": "ORANGETOP",
+     "conf": 0.988,
+     "n_lines": 1,
+     "panel": 1
+    },
+    {
+     "box": [
+      661,
+      716,
+      721,
+      744
+     ],
+     "text": "DEEPOCEAT",
+     "conf": 0.921,
+     "n_lines": 1,
+     "panel": 1
+    },
+    {
+     "box": [
+      855,
+      721,
+      922,
+      760
+     ],
+     "text": "E",
+     "conf": 0.597,
+     "n_lines": 1,
+     "panel": 1
+    },
+    {
+     "box": [
+      380,
+      727,
+      427,
+      746
+     ],
+     "text": "YELLOW",
+     "conf": 0.984,
+     "n_lines": 1,
+     "panel": 1
+    },
+    {
+     "box": [
+      740,
+      729,
+      805,
+      758
+     ],
+     "text": "BVIOLEONT",
+     "conf": 0.798,
+     "n_lines": 1,
+     "panel": 1
+    },
+    {
+     "box": [
+      295,
+      735,
+      344,
+      755
+     ],
+     "text": "NATURE",
+     "conf": 0.987,
+     "n_lines": 1,
+     "panel": 1
+    }
+   ],
+   "seconds": {
+    "panels": 0.01,
+    "ocr": 1.516
+   },
+   "score": 4.4,
+   "url": "https://www.peppercarrot.com/0_sources/ep02_Rainbow-potions/low-res/en_Pepper-and-Carrot_by-David-Revoy_E02P02.jpg"
+  },
+  {
+   "page": "en_Pepper-and-Carrot_by-David-Revoy_E02P03.jpg",
+   "size": [
+    1200,
+    1660
+   ],
+   "panels": [
+    {
+     "order": 0,
+     "box": [
+      49,
+      16,
+      592,
+      575
+     ],
+     "area_frac": 0.152
+    },
+    {
+     "order": 1,
+     "box": [
+      609,
+      16,
+      1152,
+      575
+     ],
+     "area_frac": 0.152
+    },
+    {
+     "order": 2,
+     "box": [
+      49,
+      607,
+      1152,
+      1611
+     ],
+     "area_frac": 0.556
+    }
+   ],
+   "bubbles": [
+    {
+     "box": [
+      414,
+      269,
+      488,
+      380
+     ],
+     "text": "Glup Glup Glup",
+     "conf": 0.843,
+     "n_lines": 3,
+     "panel": 0
+    }
+   ],
+   "seconds": {
+    "panels": 0.013,
+    "ocr": 0.948
+   },
+   "score": 3.7,
+   "url": "https://www.peppercarrot.com/0_sources/ep02_Rainbow-potions/low-res/en_Pepper-and-Carrot_by-David-Revoy_E02P03.jpg"
+  },
+  {
+   "page": "en_Pepper-and-Carrot_by-David-Revoy_E02P04.jpg",
+   "size": [
+    1200,
+    1660
+   ],
+   "panels": [
+    {
+     "order": 0,
+     "box": [
+      49,
+      16,
+      1152,
+      535
+     ],
+     "area_frac": 0.287
+    },
+    {
+     "order": 1,
+     "box": [
+      49,
+      567,
+      1152,
+      1060
+     ],
+     "area_frac": 0.273
+    },
+    {
+     "order": 2,
+     "box": [
+      49,
+      1092,
+      1152,
+      1611
+     ],
+     "area_frac": 0.287
+    }
+   ],
+   "bubbles": [
+    {
+     "box": [
+      966,
+      655,
+      1050,
+      752
+     ],
+     "text": "Gulp Gulp",
+     "conf": 0.915,
+     "n_lines": 2,
+     "panel": 1
+    },
+    {
+     "box": [
+      790,
+      668,
+      856,
+      753
+     ],
+     "text": "Gulp Gulp",
+     "conf": 0.955,
+     "n_lines": 2,
+     "panel": 1
+    },
+    {
+     "box": [
+      356,
+      742,
+      427,
+      821
+     ],
+     "text": "Gulp Gulp",
+     "conf": 0.984,
+     "n_lines": 2,
+     "panel": 1
+    },
+    {
+     "box": [
+      208,
+      1231,
+      239,
+      1263
+     ],
+     "text": "月",
+     "conf": 0.99,
+     "n_lines": 1,
+     "panel": 2
+    },
+    {
+     "box": [
+      979,
+      1231,
+      1061,
+      1281
+     ],
+     "text": "Mmm",
+     "conf": 0.993,
+     "n_lines": 1,
+     "panel": 2
+    },
+    {
+     "box": [
+      330,
+      1424,
+      439,
+      1509
+     ],
+     "text": "Splurp!",
+     "conf": 0.986,
+     "n_lines": 1,
+     "panel": 2
+    },
+    {
+     "box": [
+      711,
+      1548,
+      834,
+      1599
+     ],
+     "text": "sssplat",
+     "conf": 0.795,
+     "n_lines": 1,
+     "panel": 2
+    }
+   ],
+   "seconds": {
+    "panels": 0.009,
+    "ocr": 1.68
+   },
+   "score": 5.1,
+   "url": "https://www.peppercarrot.com/0_sources/ep02_Rainbow-potions/low-res/en_Pepper-and-Carrot_by-David-Revoy_E02P04.jpg"
+  },
+  {
+   "page": "en_Pepper-and-Carrot_by-David-Revoy_E02P05.jpg",
+   "size": [
+    1200,
+    1660
+   ],
+   "panels": [
+    {
+     "order": 0,
+     "box": [
+      49,
+      15,
+      1152,
+      1133
+     ],
+     "area_frac": 0.619
+    },
+    {
+     "order": 1,
+     "box": [
+      199,
+      1378,
+      717,
+      1575
+     ],
+     "area_frac": 0.051
+    },
+    {
+     "order": 2,
+     "box": [
+      737,
+      1276,
+      1107,
+      1571
+     ],
+     "area_frac": 0.055
+    }
+   ],
+   "bubbles": [
+    {
+     "box": [
+      564,
+      499,
+      639,
+      543
+     ],
+     "text": "BIuP",
+     "conf": 0.636,
+     "n_lines": 1,
+     "panel": 0
+    },
+    {
+     "box": [
+      526,
+      1372,
+      613,
+      1433
+     ],
+     "text": "splup",
+     "conf": 0.981,
+     "n_lines": 1,
+     "panel": 1
+    },
+    {
+     "box": [
+      740,
+      1388,
+      815,
+      1434
+     ],
+     "text": "splup",
+     "conf": 0.992,
+     "n_lines": 1,
+     "panel": 2
+    },
+    {
+     "box": [
+      636,
+      1412,
+      721,
+      1458
+     ],
+     "text": "splup",
+     "conf": 0.904,
+     "n_lines": 1,
+     "panel": 1
+    }
+   ],
+   "seconds": {
+    "panels": 0.007,
+    "ocr": 1.267
+   },
+   "score": 3.0,
+   "url": "https://www.peppercarrot.com/0_sources/ep02_Rainbow-potions/low-res/en_Pepper-and-Carrot_by-David-Revoy_E02P05.jpg"
+  },
+  {
+   "page": "en_Pepper-and-Carrot_by-David-Revoy_E02P06.jpg",
+   "size": [
+    1200,
+    401
+   ],
+   "panels": [
+    {
+     "order": 0,
+     "box": [
+      31,
+      0,
+      1188,
+      392
+     ],
+     "area_frac": 0.943
+    }
+   ],
+   "bubbles": [
+    {
+     "box": [
+      109,
+      18,
+      1179,
+      384
+     ],
+     "text": "This webcomic is open-source and this episode was funded by my 21 patrons on www.patreon.com/davidrevoy Many thanks to Martin Owens, Andreas Rieger, Olivier Amrein, Alexander Sopicki, Colby Driedger, Sonny W., Pierre Vuillemin,Anna Orlova,Oscar Moreno,Peter Moonen,Boonsak Watanavisit,Mauricio Vega, Albert Westra, Alex Silver, Stuart Dickson, Boudewijn Rempt, Chris Sakkas. APPROVEDFOR madewithKritaonGNU/Linux Works BY",
+     "conf": 0.983,
+     "n_lines": 10,
+     "panel": 0
+    },
+    {
+     "box": [
+      52,
+      328,
+      87,
+      351
+     ],
+     "text": "CC",
+     "conf": 0.952,
+     "n_lines": 1,
+     "panel": 0
+    }
+   ],
+   "seconds": {
+    "panels": 0.002,
+    "ocr": 2.652
+   },
+   "score": 0.0,
+   "url": "https://www.peppercarrot.com/0_sources/ep02_Rainbow-potions/low-res/en_Pepper-and-Carrot_by-David-Revoy_E02P06.jpg"
+  }
+ ],
+ "summary": {
+  "pages_total": 12,
+  "pages_selected": 8,
+  "panels_selected": 21,
+  "bubbles_selected": 36
+ }
+}
