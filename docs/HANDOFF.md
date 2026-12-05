@@ -1,12 +1,32 @@
 # EchoTales — Handoff (Active State Only)
 
-**Archived history:** [`docs/archive/HANDOFF_HISTORY.md`](archive/HANDOFF_HISTORY.md) | **Plan of record:** [`docs/design/v68_plan.md`](design/v68_plan.md)
+## Resume block (update every step)
+- **Step state:** Steps 0, 1, 2a, 2b done; Steps 2c and 3 waiting on owner hand-labelled known-good frames. Wan 2.2 TI2V-5B (`21c0ecdc`): fits 8 GB (6.21 GiB reserved), 319/236 s per clip, not adopted over LTX.
+- **Running agents/jobs:** none verified running.
+- **GPU handoff files (`data/scratch/diagnostic/GPU_FREE .. GPU_FREE4`):** unverified (0-byte files exist; no definition found in repo scripts/docs).
+- **Routing rule:** planning in main, regular tasks `agy:runner`, important work Claude subagents.
+- **First 3 actions after a context compact:** 1. read `docs/design/master_plan.md`, 2. read this block, 3. `git log --oneline -15`.
+
+**Archived history:** [`docs/archive/HANDOFF_HISTORY.md`](archive/HANDOFF_HISTORY.md) | **Plan of record:** [`docs/design/master_plan.md`](design/master_plan.md) (supersedes `v68_plan.md` and `studio_pipeline_plan.md`)
 
 ## Focus & Frozen Tracks
-- **Active focus:** EchoTales v68 Stage A -> B -> C -> D -> E -> F -> G (one stage per gate & owner sign-off, A/B against `v66_phase1`).
-- **Benchmark / generalization:** Reverend Insanity ch1 -> RI ch2 & LotM ch1.
+- **Active focus:** Master Plan Part A (Steps 0-9, one step per gate/sheet) — currently at Step 2c / Step 3.
+- **Benchmark / generalization:** Reverend Insanity ch1 -> LotM ch1, K3 dev/held-out.
 - **Paper track:** `docs/paper/journal/main.tex` passes `journal_numbers.py --check` (`0` missing numbers) with `overleaf_upload.zip` / `supplementary.tex` (`2d2d329`); pending only target journal choice + upload, then frozen.
-- **Frozen until Stage A-G visual + motion MVP ships:** `packages/ecrdt`, RunPod workers, `comic fetch`.
+- **Frozen until Part A-C ship:** `packages/ecrdt`, RunPod workers (removed in D71), `comic fetch`.
+
+## Pick up here
+- **Step 1 image-model bake-off (14 RI sentinels x 3 seeds = 42 frames/arm):** D (Z-Image-Turbo Q4_K_M + NoobAI-XL 1.1 refine 0.40) is provisional (`18/42` auto-pass, `36.0` s/shot vs A `16/42` at `26.4` s/shot, C `9/42` at `19.6` s/shot, AD reference `18/42` at ~`46.7` s/shot; `data/diagnostic/Bakeoff_summary.json`, `Bakeoff_report.md`). Arm B (`Z-Image-Turbo Q8_0`) NOT RUN (7.22 GB GGUF download ~220 MB/h, ~30 h ETA, no local bf16 to derive fp8, ~8.4 GiB projected peak requires CPU offload).
+- **Steps 2a / 2b (cheap consistency, measured on same 42-frame base):**
+  - 2a outfit ledger alone: no measurable effect on this set (`18/42` on vs `18/42` off, `36/42` frames byte-identical; kept on by default; `data/diagnostic/Step2a_report.md`). Needs a multi-outfit sequence to test.
+  - 2b scene colour-match: not adopted (`shift-only 0.5` drops colour std `5.182 -> 3.035` and lighting std `11.526 -> 6.810` across 18 sentinel groups, and `7.39 -> 4.839` on RI s2 / `6.014 -> 3.957` on LotM ch1 10-panel sequences, but dims deliberate sunset/dusk lighting and reduces flat colours; `Step2b_shift_report.md`, `Seq_baseline.json`).
+- **Step 2c (adaptive best-of-N) and Step 3 (hard gate):** not started; blocked on owner hand-labelled known-good frames (needed to calibrate <= 2% false-reject rate).
+- **K1 genre profile (local split, `ministral-3:8b`, 6 calls x 7 books):** target not met — best run `11/42` parts (run 3 with shape repair; run 1 `0/42`, run 2 `7/42`) and `0/7` books assembled; `leak_list` fails in every book (`data/diagnostic/K1_split/`, D71).
+- **Wan 2.2 TI2V-5B (measured 2026-12-06, section 6):** fits 8 GB with no offload (6.21 GiB reserved), 319 s (ri_a) / 236 s (lotm_c) per 2 s clip vs LTX 13 s; ri_a CCIP 0.945-0.961, lotm_c colour cycles (CCIP min 0.855); not adopted over LTX.
+- **Owner-only items pending:**
+  1. Blind sheets: `data/diagnostic/Bakeoff_blind_sheet.png` (`Bakeoff_owner_score_sheet.md`, 126 frames) and `data/diagnostic/Seq_blind_sheet.png` (`Seq_owner_score_sheet.md`).
+  2. G6 blind listening: `data/diagnostic/G6_blind_listening.md` (27 level-matched A/B trials).
+  3. Modern/urban text: supply a usable modern/urban text for K3.
 
 ## 1. Diagnostic run, RI ch1 and LotM ch1 (2026-12-05, diagnostic only, measured)
 

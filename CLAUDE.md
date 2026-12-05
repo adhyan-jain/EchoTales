@@ -12,7 +12,8 @@ concisely than anything below.
 Do not try to hold this project's architecture in your head from this file
 alone — read the source doc for the thing you're touching:
 
-- [`docs/design/v68_plan.md`](docs/design/v68_plan.md) — **active EchoTales v68 visual adaptation plan** (2026-12-01, Stages A–G, image-level sentinel gates, replaces v3 ordering).
+- [`docs/design/master_plan.md`](docs/design/master_plan.md) — **active plan (single source of truth; supersedes `v68_plan.md` and `studio_pipeline_plan.md`)**.
+- [`docs/design/v68_plan.md`](docs/design/v68_plan.md) — superseded by `docs/design/master_plan.md` (was EchoTales v68 visual adaptation plan, Stages A–G).
 - [`docs/design/decisions.md`](docs/design/decisions.md) — **the learn-the-project log**:
   every decision, why, and effect, kept current by the owner. Start here to
   learn the project; Phase A (extraction rewrite) decisions D8/D10 live there.
@@ -82,7 +83,7 @@ source .venv/bin/activate      # uv-managed venv already present at repo root
 python3 -m pytest packages/core/tests packages/pipeline/tests   # no GPU needed
 ```
 
-core+pipeline suite: 3,197 passed, 28 skipped (2026-11-27, branch claude/romanized-ner, run with `-o addopts=""`; latest run 2026-12-05 on master: 3594 passed, 2 failed, 3 skipped, 1 collection error, all pre-existing, see HANDOFF 1); webview jest: 258 (29 suites); research: 29 is as of 2026-10-19 and was not re-run). Root `pyproject` testpaths lists only
+core+pipeline suite: 3,478 passed, 3 failed, 3 skipped, 1 collection error (2026-12-06 on master, `ECHOTALES_LLM_MODE=stub`, `-o addopts="" --continue-on-collection-errors`; pre-existing: `test_contradiction.py` collection `EvalMode` ImportError, `test_lint_ratchet` ruff 233 vs 202, `test_paths_layout::test_the_database_defaults_to_the_novels_own`; plus `test_demo_end_to_end::test_demo_runs_every_step` HTTP 400 direct IP blocked in sandbox; see HANDOFF 1); webview jest: 258 (29 suites); research: 29 is as of 2026-10-19 and was not re-run. Root `pyproject` testpaths lists only
 core and pipeline; pass `packages/research/tests` explicitly (and `-o addopts=""`) to include research.
 
 Everything is stub-first: `ECHOTALES_LLM_MODE=stub` and `--image-engine
