@@ -1,0 +1,77 @@
+{
+ "passage": {
+  "blocks": [
+   17,
+   22
+  ],
+  "rows": 8,
+  "lines": [
+   "reverend-insanity:1:17:0",
+   "reverend-insanity:1:18:0",
+   "reverend-insanity:1:18:1",
+   "reverend-insanity:1:19:0",
+   "reverend-insanity:1:20:0",
+   "reverend-insanity:1:21:0",
+   "reverend-insanity:1:22:0",
+   "reverend-insanity:1:22:1"
+  ],
+  "voices": [
+   "hifitts9136",
+   "libritts_r174"
+  ]
+ },
+ "before": {
+  "seconds": 70.15,
+  "integrated_lufs": -21.74,
+  "lra_lu": 5.8,
+  "sample_peak_db": -0.45,
+  "clip_fraction": 0.0,
+  "digital_silence_frac": 0.0449,
+  "gap_noise_floor_db": -240.0,
+  "line_lufs_spread_lu": 3.8,
+  "n_lines": 8
+ },
+ "after": {
+  "seconds": 70.15,
+  "integrated_lufs": -16.11,
+  "lra_lu": 5.5,
+  "sample_peak_db": -1.0,
+  "clip_fraction": 0.0,
+  "digital_silence_frac": 0.0,
+  "gap_noise_floor_db": -36.0,
+  "line_lufs_spread_lu": 3.46,
+  "n_lines": 8
+ },
+ "chain": {
+  "room_tone_db": -58.0,
+  "bed": "procedural wind, 18 dB under voice, ducked 8 dB under speech (attack 50 ms, release 350 ms)",
+  "limiter_ceiling_db": -1.0,
+  "target_lufs": -16.0,
+  "sfx": [
+   {
+    "sfx": "robe_flap",
+    "at_s": 0.0,
+    "source": "procedural part_g_lib.robe_flap",
+    "licence": "none (generated)"
+   },
+   {
+    "sfx": "gong",
+    "at_s": 64.44,
+    "source": "procedural part_g_lib.gong",
+    "licence": "none (generated)"
+   }
+  ],
+  "voice_to_bed_db_during_speech": 25.3
+ },
+ "cc0_fetch_attempts": [
+  {
+   "source": "kenney.nl audio category page",
+   "result": "HTTP 403, 199 bytes"
+  },
+  {
+   "source": "Wikimedia Commons API search (wind ambience, footsteps, sword clash, filetype audio)",
+   "result": "no CC0 ambience or SFX files returned (one LL-Q1860 word recording, one music file)"
+  }
+ ],
+ "third_party_audio_used": false
+}

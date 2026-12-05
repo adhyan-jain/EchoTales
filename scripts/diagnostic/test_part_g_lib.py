@@ -99,3 +99,17 @@ def test_blind_trials_hide_condition_and_are_reproducible():
     assert {k["A"] for k in key.values()} == {"x", "y"}
     with pytest.raises(ValueError):
         g.blind_trials({"x": ["a"]})
+
+
+def test_procedural_beds_have_expected_shape():
+    w = g.wind_bed(2.0, 8000, seed=2)
+    assert w.size == 16000 and np.sqrt((w**2).mean()) == pytest.approx(1.0, abs=1e-6)
+    assert np.array_equal(w, g.wind_bed(2.0, 8000, seed=2))
+    f = g.robe_flap(8000)
+    assert np.abs(f).max() == pytest.approx(1.0) and np.abs(f[-200:]).max() < 0.05
+    assert np.abs(g.gong(8000)).max() == pytest.approx(1.0)
+
+
+def test_voice_activity_keeps_input_length():
+    y = np.ones(16000 + 123) * 0.3
+    assert g.voice_activity(y, 16000).size == y.size

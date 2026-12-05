@@ -202,7 +202,9 @@ def voice_activity(y: np.ndarray, sr: int, frame_s: float = 0.02, thr_db: float 
     held = act.copy()
     for k in range(1, 4):
         held[k:] |= act[:-k]
-    return np.repeat(held, n)[: y.size] if m else np.zeros(y.size, bool)
+    out = np.zeros(y.size, bool)  # a trailing partial frame stays inactive so the length always equals y.size
+    out[: m * n] = np.repeat(held, n)
+    return out
 
 
 def soft_limiter(y: np.ndarray, ceiling_db: float = -1.0, lookahead: int = 96) -> np.ndarray:
@@ -226,6 +228,41 @@ def room_tone(seconds: float, sr: int, level_db: float = -58.0, seed: int = 0) -
     pink = np.fft.irfft(spec / np.sqrt(f), n)
     pink /= np.sqrt((pink**2).mean()) + 1e-12
     return pink * db_to_lin(level_db)
+
+
+def wind_bed(seconds: float, sr: int, seed: int = 0) -> np.ndarray:
+    """Procedural mountain-wind ambience: noise low-passed near 700 Hz whose level breathes on a 0.07-0.25 Hz envelope.
+    Generated here, so it has no third-party licence; unit RMS before any gain."""
+    from scipy.signal import butter, sosfilt
+
+    rng = np.random.default_rng(seed)
+    n = int(seconds * sr)
+    x = sosfilt(butter(2, 700, "low", fs=sr, output="sos"), rng.standard_normal(n))
+    t = np.arange(n) / sr
+    gust = 0.65 + 0.35 * np.sin(2 * np.pi * 0.11 * t + rng.uniform(0, 6.28)) * np.sin(2 * np.pi * 0.23 * t + rng.uniform(0, 6.28))
+    x = x * gust
+    return x / (np.sqrt((x**2).mean()) + 1e-12)
+
+
+def robe_flap(sr: int, seed: int = 1) -> np.ndarray:
+    """Cloth snap: 0.7 s of noise band-passed 300-2500 Hz with a fast attack and exponential decay, peak 1.0."""
+    from scipy.signal import butter, sosfilt
+
+    rng = np.random.default_rng(seed)
+    n = int(0.7 * sr)
+    x = sosfilt(butter(2, [300, 2500], "band", fs=sr, output="sos"), rng.standard_normal(n))
+    env = np.minimum(1.0, np.arange(n) / (0.01 * sr)) * np.exp(-np.arange(n) / (0.15 * sr))
+    x = x * env
+    return x / (np.abs(x).max() + 1e-12)
+
+
+def gong(sr: int, f0: float = 98.0, seconds: float = 3.5) -> np.ndarray:
+    """Low struck-metal hit: inharmonic partials with individual decays, peak 1.0."""
+    t = np.arange(int(seconds * sr)) / sr
+    parts = [(1.0, 1.0, 1.4), (2.76, 0.5, 1.8), (5.40, 0.3, 2.6), (8.93, 0.15, 3.4)]
+    x = sum(a * np.sin(2 * np.pi * f0 * r * t) * np.exp(-t * d) for r, a, d in parts)
+    x = x * np.minimum(1.0, t / 0.004)
+    return x / (np.abs(x).max() + 1e-12)
 
 
 # ----- blind listening sheet (G6) ----------------------------------------------------------------------------------
