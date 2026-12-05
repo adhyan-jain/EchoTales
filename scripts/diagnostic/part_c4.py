@@ -95,8 +95,6 @@ def compile_set(with_extra: bool) -> dict[str, dict[str, Any]]:
     ledger = build_prop_ledger([n for n in prop_names if n], raw_lines,
                                skip=frozenset(i for i, ln in enumerate(raw_lines) if is_aside(ln)))
     perception = first_perception_block(raw_lines)
-    prop_note = "\n".join(f"- {e.name}: first noticed at block {e.first_block}; the text only has anyone {e.max_interaction.replace('_', ' ')} it"
-                          for e in ledger.values())
     by_panel: dict[str, dict[str, Any]] = {}
     for bd in bds:
         traits = eng.merge_fact_cues(
@@ -104,7 +102,7 @@ def compile_set(with_extra: bool) -> dict[str, dict[str, Any]]:
             facts, window=eng.scene_window(bd),
         )
         panels = eng.plan_autonomous_panels(bd, wb, traits, suite._window_prose(raw_lines, bd) or prose, max_panels=20, facts=facts,
-                                            prop_note=prop_note)
+                                            prop_note=eng.scoped_prop_note(ledger, eng.scene_window(bd)))
         panels = eng.apply_prop_ledger(panels, bd, ledger, perception)
         forb = tuple(str(m.get("item", "")).strip() for m in bd.get("must_not_show", []) if str(m.get("item", "")).strip())
         for p in panels:

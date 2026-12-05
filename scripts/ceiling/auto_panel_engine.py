@@ -284,6 +284,37 @@ def mark_multi_epoch(traits: dict[str, dict[str, Any]], breakdowns: list[Any]) -
     return {k: {**v, "multi_epoch": bool(v.get("multi_epoch")) or len(epochs.get(k, ())) > 1} for k, v in traits.items()}
 
 
+def scope_facts(facts: list[Any], traits: dict[str, dict[str, Any]], window: tuple[int, int] | None) -> list[Any]:
+    """Facts the planner may see for one scene: cast facts per `fact_in_scope`, world era up to the scene, the rest in-window.
+
+    Why: the planner's "Canon facts" block took `state_at(facts, last_block)` for every subject, so scene 3 was told
+    the reborn boy wears "deep green robes torn to shreds" and that a blood-stained rock is in view (J V1).
+    """
+    if window is None:
+        return list(facts)
+    lo, hi = window
+    cast = [(_entity_names(eid, info), bool(info.get("multi_epoch"))) for eid, info in traits.items()]
+    out = []
+    for f in facts:
+        if f.kind == "era_tech":
+            keep = f.block <= hi
+        else:
+            owners = [multi for names, multi in cast if _fact_is_about(f, names)]
+            keep = fact_in_scope(f.block, window, any(owners)) if owners else lo <= f.block <= hi
+        if keep:
+            out.append(f)
+    return out
+
+
+def scoped_prop_note(ledger: dict[str, Any], window: tuple[int, int] | None) -> str:
+    """Prop lines for one scene: props first noticed after the scene ends are not mentioned to its planner."""
+    return "\n".join(
+        f"- {e.name}: first noticed at block {e.first_block}; the text only has anyone {e.max_interaction.replace('_', ' ')} it"
+        for e in ledger.values()
+        if window is None or e.first_block <= window[1]
+    )
+
+
 def extract_canon_cast_traits(
     db_path: Path | None,
     novel_id: str,
@@ -466,6 +497,7 @@ def plan_autonomous_panels(
     loc_name = str(_g(l_spec, "name", "") or "")
     loc_details = ", ".join(str(x) for x in (_g(l_spec, "visual_details", []) or [])[:5])
     sc_id = str(_g(breakdown, "scene_id", "scene"))
+    facts = scope_facts(facts, cast_traits, scene_window(breakdown)) if facts else facts
 
     prompt = (
         f"You are an expert webtoon director adapting `{sc_id}` ({world_bible.genre_label}).\n"

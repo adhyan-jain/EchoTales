@@ -224,8 +224,6 @@ def reconstruct_ri_prompts() -> tuple[list[dict[str, Any]], str]:
     ledger = build_prop_ledger([n for n in prop_names if n], raw_lines,
                                skip=frozenset(i for i, ln in enumerate(raw_lines) if is_aside(ln)))
     perception = first_perception_block(raw_lines)
-    prop_note = "\n".join(f"- {e.name}: first noticed at block {e.first_block}; the text only has anyone {e.max_interaction.replace('_', ' ')} it"
-                          for e in ledger.values())
     rows: list[dict[str, Any]] = []
     shown: list[str] = []
     seen: Counter[Any] = Counter()
@@ -236,7 +234,7 @@ def reconstruct_ri_prompts() -> tuple[list[dict[str, Any]], str]:
             facts, window=eng.scene_window(bd),
         )
         panels = eng.plan_autonomous_panels(bd, wb, traits, suite._window_prose(raw_lines, bd) or prose, max_panels=3, facts=facts,
-                                          already_shown="\n".join(shown[-12:]), prop_note=prop_note)
+                                          already_shown="\n".join(shown[-12:]), prop_note=eng.scoped_prop_note(ledger, eng.scene_window(bd)))
         panels = eng.apply_prop_ledger(panels, bd, ledger, perception)
         seen.update(eng.composition_key(p, list(ledger)) for p in panels)
         shown.extend(f"- {p.caption_summary}" for p in panels if p.caption_summary)

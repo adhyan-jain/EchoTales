@@ -1032,3 +1032,37 @@ def test_mark_multi_epoch_and_scene_window_come_from_the_breakdowns() -> None:
     assert out["fy"]["multi_epoch"] is True and out["elder"]["multi_epoch"] is False
     assert scene_window(bds[1]) == (79, 85)
     assert scene_window({"participants": {}}) is None
+
+
+def test_planner_canon_facts_and_props_are_scoped_to_the_scene(tmp_path, monkeypatch) -> None:
+    from scripts.ceiling import auto_panel_engine as ape
+    from scripts.ceiling.prop_ledger import PropEntry
+    from scripts.ceiling.world_director import RI_WORLD_BIBLE
+    from scripts.ceiling.world_state import Fact
+
+    facts = [
+        Fact(5, "Fang Yuan", "clothing", "deep green robes torn to shreds", "q"),
+        Fact(6, "mountain", "object", "blood-stained rock", "q"),
+        Fact(3, "world", "era_tech", "300 years ago", "q"),
+        Fact(81, "Fang Yuan", "appearance", "soft pale palms", "q"),
+        Fact(82, "bed", "object", "low bed", "q"),
+        Fact(150, "Fang Yuan", "appearance", "scar on cheek", "q"),
+    ]
+    bd = {"scene_id": "s3", "time": {}, "location": {"name": "room"}, "participants": {},
+          "beats": [{"beat_index": 1, "block_from": 79, "block_to": 85, "summary": "palms"}]}
+    traits = {"fang_yuan": {"label": "Fang Yuan", "epoch": "body2_15yo", "multi_epoch": True, "cues": ["clear eyes"]}}
+    monkeypatch.setenv("ECHOTALES_PLAN_DUMP", str(tmp_path))
+    monkeypatch.setenv("ECHOTALES_PLAN_DUMP_ONLY", "1")
+    ape.plan_autonomous_panels(bd, RI_WORLD_BIBLE, traits, "text", facts=facts)
+    prompt = (tmp_path / "s3.prompt.txt").read_text(encoding="utf-8")
+    canon = prompt.split("Canon facts stated in the text", 1)[1]
+    assert "torn to shreds" not in canon and "blood-stained rock" not in canon and "scar on cheek" not in canon
+    assert "soft pale palms" in canon and "low bed" in canon and "300 years ago" in canon
+
+    ledger = {
+        "cicada": PropEntry("Spring Autumn Cicada", "cicada", 2, "held", "e"),
+        "lamp": PropEntry("oil lamp", "lamp", 81, "looked_at", "e"),
+        "moon": PropEntry("crimson moon", "moon", 140, "looked_at", "e"),
+    }
+    note = ape.scoped_prop_note(ledger, (79, 85))
+    assert "oil lamp" in note and "crimson moon" not in note

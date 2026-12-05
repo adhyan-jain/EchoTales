@@ -23,6 +23,7 @@ from scripts.ceiling.auto_panel_engine import (
     plan_autonomous_panels,
     run_autonomous_scene_render,
     scene_window,
+    scoped_prop_note,
 )
 from scripts.ceiling.run_sentinels import _vlm_check
 from scripts.ceiling.world_director import DONGHUA_STYLE_LEAD, LOTM_PALETTE
@@ -193,10 +194,6 @@ def run_chapter_scenes(
         [n for n in prop_names if n], raw_lines, skip=frozenset(i for i, ln in enumerate(raw_lines) if is_aside(ln))
     )
     perception = first_perception_block(raw_lines)
-    prop_note = "\n".join(
-        f"- {e.name}: first noticed at block {e.first_block}; the text only has anyone {e.max_interaction.replace('_', ' ')} it"
-        for e in ledger.values()
-    )
 
     all_entries: list[tuple[str, Path]] = []
     panel_records: list[dict[str, Any]] = []
@@ -207,6 +204,7 @@ def run_chapter_scenes(
         traits = merge_fact_cues(
             mark_multi_epoch(extract_canon_cast_traits(db_path, novel_id, None, bd), breakdowns), facts, window=scene_window(bd)
         )
+        prop_note = scoped_prop_note(ledger, scene_window(bd))
         panels = plan_autonomous_panels(
             bd, wb, traits, _window_prose(raw_lines, bd) or prose, max_panels=max_panels_per_scene, facts=facts,
             already_shown="\n".join(shown[-12:]), prop_note=prop_note,
