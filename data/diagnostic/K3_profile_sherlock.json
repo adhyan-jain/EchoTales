@@ -1,0 +1,184 @@
+{
+ "schema_version": "k1.0",
+ "novel_id": "sherlock",
+ "induced_by": "claude-sonnet-5-5 (sub-agent, effort medium)",
+ "genres": [
+  {
+   "value": "detective mystery",
+   "evidence": [
+    "It is simplicity itself",
+    "I see it, I deduce it."
+   ],
+   "weight": 0.45
+  },
+  {
+   "value": "Victorian period drama",
+   "evidence": [
+    "the twentieth of March, 1888",
+    "Baker Street"
+   ],
+   "weight": 0.35
+  },
+  {
+   "value": "character study",
+   "evidence": [
+    "cold, precise but admirably balanced",
+    "Wedlock suits you"
+   ],
+   "weight": 0.2
+  }
+ ],
+ "world_bible_link": "",
+ "visual_style": {
+  "line_weight": {
+   "value": "fine, precise ink lines with crisp hatching on faces, coats and furnishings",
+   "evidence": [
+    "his tall, spare figure",
+    "his long, nervous hands"
+   ]
+  },
+  "shading": {
+   "value": "cross-hatched shadows and soft tonal washes that give a grave, engraved feel",
+   "evidence": [
+    "in a dark silhouette against the blind",
+    "Grit in a sensitive instrument"
+   ]
+  },
+  "palette": {
+   "value": "muted sepia, deep browns, slate grey and warm amber accents with a touch of pink paper",
+   "evidence": [
+    "thick, pink-tinted notepaper",
+    "a spirit case and a gasogene"
+   ]
+  },
+  "lighting_mood": {
+   "value": "warm firelight and gaslit rooms against dark silhouettes, intimate and tense",
+   "evidence": [
+    "His rooms were brilliantly lit",
+    "the firelight strikes it"
+   ]
+  },
+  "format_convention": {
+   "value": "period illustration with panels of interiors, tall figures and close detail inserts of clues",
+   "evidence": [
+    "Baker Street",
+    "the daily press"
+   ]
+  }
+ },
+ "shot_grammar": {
+  "typical_shots": {
+   "value": "two-shot conversations in an armchair parlour, silhouette at a window, close inserts of hands, shoes and notes",
+   "evidence": [
+    "he waved me to an armchair",
+    "I rang the bell"
+   ]
+  },
+  "pacing": {
+   "value": "measured and talky, with slow observation beats that build to a deduction reveal",
+   "evidence": [
+    "You see, but you do not observe.",
+    "It is simplicity itself"
+   ]
+  }
+ },
+ "lettering_sfx": {
+  "balloon_style": {
+   "value": "clean oval balloons with fine outlines and a serif typeface, plus boxed narration for the narrator",
+   "evidence": [
+    "Wedlock suits you",
+    "I see it, I deduce it."
+   ]
+  },
+  "sfx_style": {
+   "value": "sparse and quiet, only small sounds such as a doorbell or a match",
+   "evidence": [
+    "I rang the bell",
+    "lighting a cigarette"
+   ]
+  }
+ },
+ "voice_music": {
+  "voice_direction": {
+   "value": "crisp, dry, precise British delivery for the detective and warm, amused, slightly bewildered tone for the narrator",
+   "evidence": [
+    "I see it, I deduce it.",
+    "I could not help laughing"
+   ]
+  },
+  "music_direction": {
+   "value": "restrained solo violin and chamber strings with a quiet piano, curious and introspective",
+   "evidence": [
+    "Then he stood before the fire",
+    "the drowsiness of the drug"
+   ]
+  }
+ },
+ "leak_list": [
+  {
+   "term": "smartphone",
+   "reason": "modern handheld device in an 1888 world of notes and post",
+   "contrast_evidence": [
+    "by the last post",
+    "the twentieth of March, 1888"
+   ]
+  },
+  {
+   "term": "neon signs",
+   "reason": "electric street signage is out of place on gaslit Baker Street",
+   "contrast_evidence": [
+    "Baker Street",
+    "His rooms were brilliantly lit"
+   ]
+  },
+  {
+   "term": "cyberpunk chrome",
+   "reason": "futuristic sci-fi styling clashes with a Victorian parlour",
+   "contrast_evidence": [
+    "a spirit case and a gasogene",
+    "the twentieth of March, 1888"
+   ]
+  },
+  {
+   "term": "baseball cap",
+   "reason": "modern casual headwear; gentlemen wear top-hats",
+   "contrast_evidence": [
+    "his top-hat",
+    "a gasogene"
+   ]
+  },
+  {
+   "term": "blue jeans",
+   "reason": "modern casual garment out of period",
+   "contrast_evidence": [
+    "his top-hat",
+    "Baker Street"
+   ]
+  },
+  {
+   "term": "plastic cups",
+   "reason": "modern material absent from period furnishings",
+   "contrast_evidence": [
+    "a spirit case and a gasogene",
+    "thick, pink-tinted notepaper"
+   ]
+  },
+  {
+   "term": "chibi super-deformed style",
+   "reason": "comic caricature art breaks the grave, precise tone",
+   "contrast_evidence": [
+    "cold, precise but admirably balanced",
+    "his tall, spare figure"
+   ]
+  },
+  {
+   "term": "fluorescent lighting",
+   "reason": "modern lighting where firelight and gas lamps belong",
+   "contrast_evidence": [
+    "the firelight strikes it",
+    "His rooms were brilliantly lit"
+   ]
+  }
+ ],
+ "notes": "Induced from one excerpt of a single story; setting is London, March 1888."
+}

@@ -1,0 +1,178 @@
+{
+ "schema_version": "k1.0",
+ "novel_id": "pnp",
+ "induced_by": "claude-sonnet-5-5 (sub-agent, effort medium)",
+ "genres": [
+  {
+   "value": "Regency romance of manners",
+   "evidence": [
+    "a most excellent ball",
+    "very lively hopes"
+   ],
+   "weight": 0.5
+  },
+  {
+   "value": "social comedy and satire",
+   "evidence": [
+    "lively, playful disposition",
+    "ingenious suppositions"
+   ],
+   "weight": 0.3
+  },
+  {
+   "value": "domestic family drama",
+   "evidence": [
+    "said Mrs. Bennet to her husband",
+    "cried her husband impatiently"
+   ],
+   "weight": 0.2
+  }
+ ],
+ "world_bible_link": "",
+ "visual_style": {
+  "line_weight": {
+   "value": "fine, delicate pen lines with gentle contour variation, like a period book illustration",
+   "evidence": [
+    "easy, unaffected manners",
+    "an air of decided fashion"
+   ]
+  },
+  "shading": {
+   "value": "soft watercolor washes with light cross-hatching on coats, gowns and faces",
+   "evidence": [
+    "wore a blue coat",
+    "lace upon Mrs. Hurst's gown"
+   ]
+  },
+  "palette": {
+   "value": "muted pastels and warm candlelit creams, with deep blue coat tones and black accents",
+   "evidence": [
+    "wore a blue coat",
+    "rode a black horse"
+   ]
+  },
+  "lighting_mood": {
+   "value": "warm candlelight in crowded assembly rooms, soft daylight in country interiors, bright and lively with witty undertones",
+   "evidence": [
+    "assembly-room",
+    "in his library"
+   ]
+  },
+  "format_convention": {
+   "value": "elegant illustrated panels of ballroom crowds, parlour conversations and village scenes in a gentle storybook layout",
+   "evidence": [
+    "Longbourn",
+    "danced every dance"
+   ]
+  }
+ },
+ "shot_grammar": {
+  "typical_shots": {
+   "value": "wide ballroom establishing shots, two-person conversational mediums, and reaction close-ups on faces during slights",
+   "evidence": [
+    "walking about the room",
+    "from an upper window"
+   ]
+  },
+  "pacing": {
+   "value": "brisk comic gossip beats punctuated by lingering held moments of disdain or admiration",
+   "evidence": [
+    "What a contrast",
+    "Nothing could be more delightful!"
+   ]
+  }
+ },
+ "lettering_sfx": {
+  "balloon_style": {
+   "value": "rounded, ornate speech balloons with refined serif lettering for polite dialogue",
+   "evidence": [
+    "said Mrs. Bennet to her husband",
+    "Upon my honour"
+   ]
+  },
+  "sfx_style": {
+   "value": "sparse, delicate ambient lettering for music, murmurs and footsteps in the ballroom",
+   "evidence": [
+    "danced every dance",
+    "the Boulanger"
+   ]
+  }
+ },
+ "voice_music": {
+  "voice_direction": {
+   "value": "crisp, lively English voices with arch wit; Mrs. Bennet breathless and effusive, Mr. Darcy cold and clipped, Mr. Bennet dry",
+   "evidence": [
+    "cried her husband impatiently",
+    "a most excellent ball"
+   ]
+  },
+  "music_direction": {
+   "value": "light chamber strings and harpsichord, with country-dance tunes at the assembly",
+   "evidence": [
+    "danced every dance",
+    "assembly-room"
+   ]
+  }
+ },
+ "leak_list": [
+  {
+   "term": "smartphone",
+   "reason": "modern handheld device in a horse and carriage era",
+   "contrast_evidence": [
+    "rode a black horse"
+   ]
+  },
+  {
+   "term": "denim jeans",
+   "reason": "modern casual garment against coats and gowns",
+   "contrast_evidence": [
+    "wore a blue coat",
+    "lace upon Mrs. Hurst's gown"
+   ]
+  },
+  {
+   "term": "automobile",
+   "reason": "motor vehicles are anachronistic where people ride horses",
+   "contrast_evidence": [
+    "rode a black horse"
+   ]
+  },
+  {
+   "term": "neon signage",
+   "reason": "modern electric lighting is out of period",
+   "contrast_evidence": [
+    "in his library"
+   ]
+  },
+  {
+   "term": "sneakers",
+   "reason": "modern athletic footwear is out of period",
+   "contrast_evidence": [
+    "danced every dance"
+   ]
+  },
+  {
+   "term": "katana",
+   "reason": "Japanese sword belongs to a different culture and genre",
+   "contrast_evidence": [
+    "gentlemanlike"
+   ]
+  },
+  {
+   "term": "laser pistol",
+   "reason": "science-fiction weapon unrelated to a country-village romance",
+   "contrast_evidence": [
+    "Hertfordshire"
+   ]
+  },
+  {
+   "term": "cyberpunk cityscape",
+   "reason": "futuristic urban style is out of genre for rural gentry life",
+   "contrast_evidence": [
+    "Netherfield",
+    "Longbourn"
+   ]
+  }
+ ],
+ "notes": "Setting is a rural English gentry village with assembly balls, drawing on early nineteenth century manners; tone is comic and witty."
+}

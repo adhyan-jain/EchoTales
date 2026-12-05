@@ -1,0 +1,178 @@
+{
+ "schema_version": "k1.0",
+ "novel_id": "alice",
+ "induced_by": "claude-sonnet-5-5 (sub-agent, effort medium)",
+ "genres": [
+  {
+   "value": "whimsical children's fantasy",
+   "evidence": [
+    "a White Rabbit with pink eyes",
+    "out-of-the-way things"
+   ],
+   "weight": 0.5
+  },
+  {
+   "value": "absurdist dream tale",
+   "evidence": [
+    "had just begun to dream",
+    "Down, down, down."
+   ],
+   "weight": 0.3
+  },
+  {
+   "value": "Victorian domestic comedy",
+   "evidence": [
+    "saucer of milk at tea-time",
+    "game of croquet"
+   ],
+   "weight": 0.2
+  }
+ ],
+ "world_bible_link": "",
+ "visual_style": {
+  "line_weight": {
+   "value": "fine, delicate ink contours with gentle varied thickness, like a storybook engraving",
+   "evidence": [
+    "beautifully printed on it",
+    "a little three-legged table"
+   ]
+  },
+  "shading": {
+   "value": "soft cross-hatched shading with smooth tonal gradients on rounded forms",
+   "evidence": [
+    "all made of solid glass",
+    "a little glass box"
+   ]
+  },
+  "palette": {
+   "value": "warm pastel garden greens, pinks and golds against deep shadowed browns in the hall and well",
+   "evidence": [
+    "the loveliest garden you ever saw",
+    "those beds of bright flowers",
+    "a tiny golden key"
+   ]
+  },
+  "lighting_mood": {
+   "value": "sleepy sunlit daylight outdoors, then dim lamplit gloom underground, dreamy and curious",
+   "evidence": [
+    "the hot day made her feel very sleepy",
+    "a row of lamps hanging from the roof",
+    "it was too dark to see anything"
+   ]
+  },
+  "format_convention": {
+   "value": "single storybook-style illustrated frames with Victorian costume and period furnishings",
+   "evidence": [
+    "a watch out of its waistcoat-pocket",
+    "the schoolroom"
+   ]
+  }
+ },
+ "shot_grammar": {
+  "typical_shots": {
+   "value": "wide shots of the long hall and falling well, close-ups of small props such as the key, bottle and cake",
+   "evidence": [
+    "a long, low hall",
+    "a tiny golden key",
+    "EAT ME"
+   ]
+  },
+  "pacing": {
+   "value": "unhurried and meandering, with long falling sequences broken by sudden surprises",
+   "evidence": [
+    "Down, down, down.",
+    "thump! thump!"
+   ]
+  }
+ },
+ "lettering_sfx": {
+  "balloon_style": {
+   "value": "rounded soft speech balloons with thought bubbles for Alice's chatter to herself",
+   "evidence": [
+    "Do cats eat bats?",
+    "Oh dear! Oh dear! I shall be late!"
+   ]
+  },
+  "sfx_style": {
+   "value": "sparse playful hand-lettered sounds in a light storybook hand",
+   "evidence": [
+    "thump! thump!"
+   ]
+  }
+ },
+ "voice_music": {
+  "voice_direction": {
+   "value": "bright, earnest, polite child voice for Alice, flustered and hurried for the Rabbit",
+   "evidence": [
+    "Oh my ears and whiskers",
+    "in a dreamy sort of way"
+   ]
+  },
+  "music_direction": {
+   "value": "light music-box and harpsichord whimsy, drifting and dreamy during the fall",
+   "evidence": [
+    "Down, down, down.",
+    "had just begun to dream"
+   ]
+  }
+ },
+ "leak_list": [
+  {
+   "term": "smartphone",
+   "reason": "modern electronics are out of place in a Victorian dream world",
+   "contrast_evidence": [
+    "a watch out of its waistcoat-pocket"
+   ]
+  },
+  {
+   "term": "neon sign",
+   "reason": "electric neon lighting is anachronistic here",
+   "contrast_evidence": [
+    "a row of lamps hanging from the roof"
+   ]
+  },
+  {
+   "term": "assault rifle",
+   "reason": "modern firearms do not fit a gentle storybook tale",
+   "contrast_evidence": [
+    "a red-hot poker"
+   ]
+  },
+  {
+   "term": "spaceship",
+   "reason": "science fiction technology is out of genre",
+   "contrast_evidence": [
+    "the centre of the earth"
+   ]
+  },
+  {
+   "term": "cyberpunk armor",
+   "reason": "futuristic styling conflicts with period dress and fantasy",
+   "contrast_evidence": [
+    "a watch out of its waistcoat-pocket"
+   ]
+  },
+  {
+   "term": "sneakers",
+   "reason": "modern footwear is anachronistic for a Victorian child",
+   "contrast_evidence": [
+    "she tried to curtsey as she spoke"
+   ]
+  },
+  {
+   "term": "cel-shaded mecha",
+   "reason": "mecha anime rendering clashes with a storybook look",
+   "contrast_evidence": [
+    "a little glass box"
+   ]
+  },
+  {
+   "term": "plastic bottle",
+   "reason": "modern packaging is anachronistic",
+   "contrast_evidence": [
+    "a paper label"
+   ]
+  }
+ ],
+ "notes": "Profile induced solely from the first chapter excerpt; the world is a Victorian-era dream fantasy."
+}
