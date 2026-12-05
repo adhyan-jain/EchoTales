@@ -272,8 +272,9 @@ PART_PROMPT = """PART: {name}
 You fill one part of a GenreProfile for an adaptation pipeline. Use ONLY the excerpts below.
 Return one JSON object with exactly these keys: {keys}
 {hint}
-Every {{value, evidence}} claim needs 1-3 evidence quotes copied VERBATIM from the excerpts, each at most {mq}
-characters. Do not invent a field you cannot quote.
+Every {{value, evidence}} claim needs 1-3 evidence quotes copied VERBATIM from the excerpts. Each quote is 3 to 8 words
+(under {mq} characters): copy a short phrase, never a whole sentence. Each value is a single string, never a list.
+Do not invent a field you cannot quote.
 {feedback}
 EXCERPTS:
 {excerpts}
@@ -324,8 +325,34 @@ class SplitResult:
     profile: GenreProfile | None  # None unless all six parts are valid
 
 
+def repair_fragment(node):
+    """Shape repairs that never invent text: an over-long evidence quote is cut to a word-boundary prefix (still verbatim, so the
+    in-excerpt check still applies) and a list `value` is joined. Why: ministral-3:8b ignored the 40-char quote limit in 24/24
+    first-run parts (K1_split run 1), so the limit rejected the model's format, not its evidence."""
+    if isinstance(node, list):
+        return [repair_fragment(x) for x in node]
+    if not isinstance(node, dict):
+        return node
+    out = {}
+    for k, v in node.items():
+        if k in ("evidence", "contrast_evidence") and isinstance(v, list):
+            v = [_cut(q) if isinstance(q, str) else q for q in v]
+        elif k == "value" and isinstance(v, list):
+            v = "; ".join(str(x) for x in v)
+        else:
+            v = repair_fragment(v)
+        out[k] = v
+    return out
+
+
+def _cut(q: str) -> str:
+    if len(q) <= MAX_QUOTE:
+        return q
+    return q[:MAX_QUOTE].rsplit(" ", 1)[0].rstrip(" ,;:.-") or q[:MAX_QUOTE]
+
+
 def induce_part(
-    name: str, text_excerpts: Sequence[str], llm_call: Callable[[str], str], max_attempts: int = 2
+    name: str, text_excerpts: Sequence[str], llm_call: Callable[[str], str], max_attempts: int = 2, repair: bool = False
 ) -> PartResult:
     res = PartResult()
     feedback = ""
@@ -334,7 +361,7 @@ def induce_part(
         res.attempts += 1
         try:
             data = _extract_json(llm_call(part_prompt(name, body, feedback)))
-            obj = parse_part(name, data)
+            obj = parse_part(name, repair_fragment(data) if repair else data)
             res.data = obj.model_dump()
             res.errors = validate_part(name, obj, text_excerpts)
             if not res.errors:
@@ -352,9 +379,10 @@ def induce_split(
     novel_id: str = "unknown",
     induced_by: str = "",
     max_attempts: int = 2,
+    repair: bool = False,
 ) -> SplitResult:
     """Six independent small calls; the profile is assembled only when every part passed its own validator."""
-    parts = {n: induce_part(n, text_excerpts, llm_call, max_attempts) for n in PARTS}
+    parts = {n: induce_part(n, text_excerpts, llm_call, max_attempts, repair) for n in PARTS}
     if not all(r.valid for r in parts.values()):
         return SplitResult(parts, None)
     data: dict = {"novel_id": novel_id, "induced_by": induced_by}

@@ -238,3 +238,27 @@ def test_part_prompts_name_one_part_and_stay_small():
         assert f"PART: {n}\n" in p and "EXCERPT-TEXT" in p
         assert len(p) < 2500  # the six prompts exist because one 13-field schema overran a 4096 window
 
+
+
+def test_part_prompt_asks_for_short_word_quotes():
+    from scripts.diagnostic.genre_profile import part_prompt
+
+    # Why: run 1 (ministral-3:8b, 0/42 parts valid) ignored "at most 40 characters"; it counts words better than characters.
+    p = part_prompt("visual_style", "x", "")
+    assert "3 to 8 words" in p
+
+
+def test_part_prompt_shows_a_value_is_one_string():
+    from scripts.diagnostic.genre_profile import part_prompt
+
+    # Why: shot_grammar.typical_shots came back as a list in run 1 (ri, orv: "Input should be a valid string").
+    assert "single string" in part_prompt("shot_grammar", "x", "")
+
+
+def test_repair_fragment_trims_quotes_and_joins_values():
+    from scripts.diagnostic.genre_profile import MAX_QUOTE, repair_fragment
+
+    long_q = "the quick brown fox jumps over the lazy dog again and again"
+    out = repair_fragment({"a": {"value": ["x", "y"], "evidence": [long_q]}})
+    assert out["a"]["value"] == "x; y"
+    assert len(out["a"]["evidence"][0]) <= MAX_QUOTE and long_q.startswith(out["a"]["evidence"][0])

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import sqlite3
 import subprocess
@@ -33,6 +34,7 @@ HOST = "http://127.0.0.1:11434"
 TEXTS = ROOT / "data/scratch/diagnostic/texts"
 RAW = ROOT / "data/scratch/diagnostic/K1_split"
 RES = OUT / "K1_split"
+REPAIR = os.environ.get("K1_REPAIR") == "1"  # run 2: shape repairs, see genre_profile.repair_fragment
 COPYRIGHTED = {"ri", "lotm", "orv"}
 FREE_MIB = 1500
 
@@ -108,7 +110,7 @@ def redact(msg: str) -> str:
 
 def run_book(model: str, book: str) -> dict:
     texts, idx = load_book(book)
-    tag = model.replace(":", "_")
+    tag = model.replace(":", "_") + ("_repair" if REPAIR else "")
     rawdir = RAW / tag
     rawdir.mkdir(parents=True, exist_ok=True)
     calls: list[dict] = []
@@ -143,7 +145,7 @@ def run_book(model: str, book: str) -> dict:
         (rawdir / f"{book}_{len(calls):02d}_{calls[-1]['part']}.txt").write_text(out)
         return out
 
-    res = induce_split(texts, llm, novel_id=book, induced_by=f"{model} via genre_profile.induce_split", max_attempts=2)
+    res = induce_split(texts, llm, novel_id=book, induced_by=f"{model} via genre_profile.induce_split", max_attempts=2, repair=REPAIR)
     copy = book in COPYRIGHTED
     parts = {}
     for n in PARTS:
