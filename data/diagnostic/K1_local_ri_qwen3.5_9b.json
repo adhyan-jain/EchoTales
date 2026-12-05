@@ -1,0 +1,57 @@
+{
+ "novel": "ri",
+ "model": "qwen3.5:9b",
+ "num_ctx": 4096,
+ "excerpt_blocks": [
+  0,
+  3,
+  6,
+  9,
+  12,
+  15,
+  18,
+  21,
+  24,
+  27,
+  30,
+  33,
+  36,
+  39,
+  42,
+  45,
+  48,
+  51,
+  54,
+  57,
+  60,
+  63,
+  66,
+  69,
+  72,
+  75,
+  78,
+  81,
+  84,
+  87,
+  90
+ ],
+ "excerpt_chars": 3866,
+ "excerpt_sha256": "8fa045be83b43e31",
+ "accepted": false,
+ "rejected_for": "14 validation errors for GenreProfile\ngenres.1.evidence\n  Value error, evidence quote over 40 chars: 'To be a demon is to be merciless and cruel' [type=value_error, input_value=['To be a demon is to be ...dy robes waved lightly'], input_type=list]\n    For further information visit https://errors.pyd",
+ "last_attempt_unparseable": "14 validation errors for GenreProfile\ngenres.1.evidence\n  Value error, evidence quote over 40 chars: 'To be a demon is to be merciless and cruel' [type=value_error, input_value=['To be a demon is to b",
+ "calls": [
+  {
+   "seconds": 20.7,
+   "prompt_tokens": 1080,
+   "gen_tokens": 586,
+   "done_reason": "stop"
+  },
+  {
+   "seconds": 19.6,
+   "prompt_tokens": 1164,
+   "gen_tokens": 573,
+   "done_reason": "stop"
+  }
+ ]
+}

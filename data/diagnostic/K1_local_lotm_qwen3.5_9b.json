@@ -1,0 +1,51 @@
+{
+ "novel": "lotm",
+ "model": "qwen3.5:9b",
+ "num_ctx": 4096,
+ "excerpt_blocks": [
+  0,
+  3,
+  6,
+  9,
+  12,
+  15,
+  18,
+  21,
+  24,
+  27,
+  30,
+  33,
+  36,
+  39,
+  42,
+  45,
+  48,
+  51,
+  54,
+  57,
+  60,
+  63,
+  66,
+  69,
+  72
+ ],
+ "excerpt_chars": 3985,
+ "excerpt_sha256": "081583325362e37e",
+ "accepted": false,
+ "rejected_for": "14 validation errors for GenreProfile\ngenres.0.evidence\n  Value error, evidence quote over 40 chars: \"Klein Moretti, a citizen of the Northern Continent's Loen Kingdom\" [type=value_error, input_value=['C-could I have transmig...ory at Khoy University'], input_type=list]\n    For further information v",
+ "last_attempt_unparseable": "14 validation errors for GenreProfile\ngenres.0.evidence\n  Value error, evidence quote over 40 chars: \"Klein Moretti, a citizen of the Northern Continent's Loen Kingdom\" [type=value_error, input_value=",
+ "calls": [
+  {
+   "seconds": 22.6,
+   "prompt_tokens": 1118,
+   "gen_tokens": 712,
+   "done_reason": "stop"
+  },
+  {
+   "seconds": 18.9,
+   "prompt_tokens": 1201,
+   "gen_tokens": 561,
+   "done_reason": "stop"
+  }
+ ]
+}

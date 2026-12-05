@@ -1,0 +1,88 @@
+{
+ "ri/qwen3_8b": {
+  "schema_error_types": {
+   "value_error": 2,
+   "model_type": 11,
+   "list_type": 3
+  },
+  "claims": 13,
+  "quotes": 6,
+  "over40": 6,
+  "verbatim_in_full_chapter": 5,
+  "leak_terms": [
+   "cell phone",
+   "electric light",
+   "modern warfare"
+  ],
+  "leak_in_source": [],
+  "leak_overlap_with_sonnet": [],
+  "jaccard": 0.0,
+  "sonnet_leak_n": 6
+ },
+ "lotm/qwen3_8b": {
+  "schema_error_types": {
+   "value_error": 2,
+   "model_type": 11,
+   "list_type": 3
+  },
+  "claims": 13,
+  "quotes": 6,
+  "over40": 5,
+  "verbatim_in_full_chapter": 5,
+  "leak_terms": [
+   "smartphone",
+   "electric light",
+   "modern architecture"
+  ],
+  "leak_in_source": [],
+  "leak_overlap_with_sonnet": [
+   "smartphone"
+  ],
+  "jaccard": 0.12,
+  "sonnet_leak_n": 6
+ },
+ "ri/qwen3.5_9b": {
+  "schema_error_types": {
+   "value_error": 1,
+   "model_type": 11,
+   "list_type": 2
+  },
+  "claims": 13,
+  "quotes": 6,
+  "over40": 1,
+  "verbatim_in_full_chapter": 6,
+  "leak_terms": [
+   "Spring Autumn Cicada",
+   "Gu Yue Village"
+  ],
+  "leak_in_source": [
+   "Spring Autumn Cicada",
+   "Gu Yue Village"
+  ],
+  "leak_overlap_with_sonnet": [],
+  "jaccard": 0.0,
+  "sonnet_leak_n": 6
+ },
+ "lotm/qwen3.5_9b": {
+  "schema_error_types": {
+   "value_error": 1,
+   "model_type": 11,
+   "list_type": 2
+  },
+  "claims": 13,
+  "quotes": 6,
+  "over40": 2,
+  "verbatim_in_full_chapter": 6,
+  "leak_terms": [
+   "manager",
+   "work"
+  ],
+  "leak_in_source": [
+   "manager",
+   "work"
+  ],
+  "leak_overlap_with_sonnet": [],
+  "jaccard": 0.0,
+  "sonnet_leak_n": 6
+ }
+}
