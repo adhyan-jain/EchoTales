@@ -1,0 +1,368 @@
+{
+ "book": "alice",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "excerpt_blocks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30
+ ],
+ "excerpt_chars": 11453,
+ "excerpt_sha256": "6a8117d9fbce1dea",
+ "parts_valid": 1,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "genres[0]: quote not found in excerpts: 'rabbit with waistcoat-pocket'",
+    "genres[0]: quote not found in excerpts: 'pop down large rabbit-hole'",
+    "genres[0]: quote not found in excerpts: 'telescope shutting up'",
+    "genres[1]: quote not found in excerpts: 'down very deep well'",
+    "genres[1]: quote not found in excerpts: 'fall never come end'",
+    "genres[1]: quote not found in excerpts: 'hurry down long passage'",
+    "genres[2]: quote not found in excerpts: 'curious little Alice'",
+    "genres[2]: quote not found in excerpts: 'daisy-chain worth trouble'"
+   ],
+   "data": {
+    "genres": [
+     {
+      "value": "Fantasy",
+      "evidence": [
+       "rabbit with waistcoat-pocket",
+       "pop down large rabbit-hole",
+       "telescope shutting up"
+      ],
+      "weight": 0.4
+     },
+     {
+      "value": "Adventure",
+      "evidence": [
+       "down very deep well",
+       "fall never come end",
+       "hurry down long passage"
+      ],
+      "weight": 0.35
+     },
+     {
+      "value": "Whimsical",
+      "evidence": [
+       "curious little Alice",
+       "bats eat cats?",
+       "daisy-chain worth trouble"
+      ],
+      "weight": 0.25
+     }
+    ],
+    "world_bible_link": ""
+   }
+  },
+  "visual_style": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "visual_style.format_convention: quote not found in excerpts: 'Alice jumped up on to'"
+   ],
+   "data": {
+    "line_weight": {
+     "value": "thin",
+     "evidence": [
+      "Alice started to her feet",
+      "she jumped up on to",
+      "she tried to curtsey"
+     ]
+    },
+    "shading": {
+     "value": "minimal",
+     "evidence": [
+      "too dark to see",
+      "dark overhead",
+      "dark hall"
+     ]
+    },
+    "palette": {
+     "value": "earthy and muted",
+     "evidence": [
+      "White Rabbit with pink eyes",
+      "bright flowers",
+      "cool fountains"
+     ]
+    },
+    "lighting_mood": {
+     "value": "contrasting",
+     "evidence": [
+      "lit up by a row",
+      "dark hall",
+      "too dark to see"
+     ]
+    },
+    "format_convention": {
+     "value": "paged manga",
+     "evidence": [
+      "CHAPTER I. Down the Rabbit-Hole",
+      "Alice was beginning to get",
+      "Alice jumped up on to"
+     ]
+    }
+   }
+  },
+  "shot_grammar": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "shot_grammar.typical_shots: quote not found in excerpts: 'looked about her'",
+    "shot_grammar.pacing: quote not found in excerpts: 'Alice jumped up'"
+   ],
+   "data": {
+    "typical_shots": {
+     "value": "wide-angle tracking shots",
+     "evidence": [
+      "Alice started to her feet",
+      "ran across the field",
+      "pop down a large rabbit-hole",
+      "fell very slowly",
+      "looked about her",
+      "tried to look down"
+     ]
+    },
+    "pacing": {
+     "value": "fast-paced with abrupt transitions",
+     "evidence": [
+      "never once considering",
+      "down went Alice",
+      "thump! thump! down she came",
+      "Alice jumped up",
+      "hurrying down it",
+      "Oh my ears and whiskers"
+     ]
+    }
+   }
+  },
+  "lettering_sfx": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "lettering_sfx.balloon_style: quote not found in excerpts: 'Well! thought Alice'"
+   ],
+   "data": {
+    "balloon_style": {
+     "value": "speech_balloons_without_tails",
+     "evidence": [
+      "Alice started to her feet",
+      "Well! thought Alice",
+      "I wonder how many miles",
+      "Dinah'll miss me very much"
+     ]
+    },
+    "sfx_style": {
+     "value": "explicit_onomatopoeia",
+     "evidence": [
+      "thump! thump!",
+      "Oh my ears and whiskers",
+      "fancy curtseying as you're falling"
+     ]
+    }
+   }
+  },
+  "voice_music": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "voice_direction": {
+     "value": "whimsical, curious, and slightly mischievous with a childlike wonder",
+     "evidence": [
+      "Alice was beginning to get very tired",
+      "burning with curiosity",
+      "I wonder how many miles I've fallen",
+      "Do cats eat bats?",
+      "Come, there's no use in crying like"
+     ]
+    },
+    "music_direction": {
+     "value": "playful, dreamlike, and lighthearted with occasional surreal shifts",
+     "evidence": [
+      "White Rabbit with pink eyes",
+      "pop down a large rabbit-hole",
+      "I shall think nothing of tumbling down",
+      "DRINK ME",
+      "EAT ME"
+     ]
+    }
+   }
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "leak_list[1](poison): quote not found in excerpts: \"marked 'poison,' so Alice ventured\"",
+    "leak_list[1](poison): quote not found in excerpts: \"it was not marked 'poison'\"",
+    "leak_list[2](candle): quote not found in excerpts: 'like a candle is like after the candle'",
+    "leak_list[3](currants): quote not found in excerpts: 'EAT ME were beautifully marked in'",
+    "leak_list[3](currants): quote not found in excerpts: \"on which the words 'EAT ME' were\"",
+    "leak_list[0]: term 'curtsey' occurs in the source text, so it is in-world",
+    "leak_list[1]: term 'poison' occurs in the source text, so it is in-world",
+    "leak_list[2]: term 'candle' occurs in the source text, so it is in-world",
+    "leak_list[3]: term 'currants' occurs in the source text, so it is in-world",
+    "leak_list[4]: term 'hot buttered toast' occurs in the source text, so it is in-world"
+   ],
+   "data": {
+    "leak_list": [
+     {
+      "term": "curtsey",
+      "reason": "anachronistic aristocratic gesture in a whimsical, nonsensical world",
+      "contrast_evidence": [
+       "fancy curtseying as you're falling",
+       "Do you think you could manage it?"
+      ]
+     },
+     {
+      "term": "poison",
+      "reason": "modern cautionary framing in a fantastical, rule-free world",
+      "contrast_evidence": [
+       "marked 'poison,' so Alice ventured",
+       "it was not marked 'poison'"
+      ]
+     },
+     {
+      "term": "candle",
+      "reason": "mundane object in a surreal, dreamlike setting",
+      "contrast_evidence": [
+       "like a candle is like after the candle",
+       "flame of a candle is like after the"
+      ]
+     },
+     {
+      "term": "currants",
+      "reason": "modern food labeling in a fantastical, nonsensical world",
+      "contrast_evidence": [
+       "EAT ME were beautifully marked in",
+       "on which the words 'EAT ME' were"
+      ]
+     },
+     {
+      "term": "hot buttered toast",
+      "reason": "modern breakfast food in a surreal, nonsensical world",
+      "contrast_evidence": [
+       "mixed flavour of cherry-tart, custard",
+       "very nice, (it had, in fact, a sort of"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 13.8,
+   "prompt_tokens": 3425,
+   "gen_tokens": 237,
+   "done_reason": "stop"
+  },
+  {
+   "part": "world",
+   "seconds": 6.3,
+   "prompt_tokens": 3521,
+   "gen_tokens": 180,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 9.0,
+   "prompt_tokens": 3421,
+   "gen_tokens": 255,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 12.5,
+   "prompt_tokens": 3451,
+   "gen_tokens": 246,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 5.8,
+   "prompt_tokens": 3412,
+   "gen_tokens": 154,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 5.6,
+   "prompt_tokens": 3471,
+   "gen_tokens": 151,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 6.8,
+   "prompt_tokens": 3414,
+   "gen_tokens": 203,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 5.0,
+   "prompt_tokens": 3446,
+   "gen_tokens": 128,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 5.9,
+   "prompt_tokens": 3410,
+   "gen_tokens": 166,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 28.8,
+   "prompt_tokens": 3439,
+   "gen_tokens": 1089,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 10.8,
+   "prompt_tokens": 3658,
+   "gen_tokens": 356,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

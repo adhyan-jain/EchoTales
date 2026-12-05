@@ -1,0 +1,367 @@
+{
+ "book": "study",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "excerpt_blocks": [
+  0,
+  2,
+  4,
+  6,
+  8,
+  10,
+  12,
+  14,
+  16,
+  18,
+  20,
+  22,
+  24,
+  26,
+  28,
+  30,
+  32,
+  34,
+  36,
+  38,
+  40,
+  42,
+  44,
+  46,
+  48,
+  50,
+  52,
+  54,
+  56,
+  58,
+  60,
+  62,
+  64,
+  66,
+  68
+ ],
+ "excerpt_chars": 7878,
+ "excerpt_sha256": "0c4da4aecb1199f6",
+ "parts_valid": 2,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "genres": [
+     {
+      "value": "Historical Fiction",
+      "evidence": [
+       "fatal battle of Maiwand",
+       "Afghanistan",
+       "Baker Street"
+      ],
+      "weight": 0.4
+     },
+     {
+      "value": "Mystery",
+      "evidence": [
+       "infallible test for blood stains",
+       "case of Von Bischoff",
+       "poisons a good deal"
+      ],
+      "weight": 0.35
+     },
+     {
+      "value": "Detective Fiction",
+      "evidence": [
+       "how he finds things out",
+       "learns more about you",
+       "medico-legal discovery"
+      ],
+      "weight": 0.25
+     }
+    ],
+    "world_bible_link": ""
+   }
+  },
+  "visual_style": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "visual_style.format_convention: quote not found in excerpts: 'broad low tables'"
+   ],
+   "data": {
+    "line_weight": {
+     "value": "thin",
+     "evidence": [
+      "as thin as a lath"
+     ]
+    },
+    "shading": {
+     "value": "subtle",
+     "evidence": [
+      "dull mahogany colour",
+      "brownish dust"
+     ]
+    },
+    "palette": {
+     "value": "muted",
+     "evidence": [
+      "dull mahogany colour"
+     ]
+    },
+    "lighting_mood": {
+     "value": "focused",
+     "evidence": [
+      "blue flickering flames",
+      "characteristic reaction"
+     ]
+    },
+    "format_convention": {
+     "value": "paged manga",
+     "evidence": [
+      "This was a lofty chamber",
+      "countless bottles",
+      "broad low tables"
+     ]
+    }
+   }
+  },
+  "shot_grammar": {
+   "valid": true,
+   "attempts": 2,
+   "errors": [],
+   "data": {
+    "typical_shots": {
+     "value": "close-ups of hands and detailed object interactions",
+     "evidence": [
+      "a long bodkin into his finger",
+      "drawing off the resulting drop",
+      "a test-tube in his hand",
+      "a small piece of plaster",
+      "mottled over with similar pieces"
+     ]
+    },
+    "pacing": {
+     "value": "fast-paced with abrupt shifts",
+     "evidence": [
+      "I've found it!",
+      "I have found a re-agent",
+      "He seized me by the coat-sleeve",
+      "I dabble with poisons a good deal",
+      "You must study him"
+     ]
+    }
+   }
+  },
+  "lettering_sfx": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "lettering_sfx.sfx_style: quote not found in excerpts: 'brownish dust precipitated'",
+    "lettering_sfx.sfx_style: quote not found in excerpts: 'strong tobacco smell'"
+   ],
+   "data": {
+    "balloon_style": {
+     "value": "speech_balloons_without_tails",
+     "evidence": [
+      "I've found it!",
+      "You are as thin",
+      "What are you up",
+      "No—I have no"
+     ]
+    },
+    "sfx_style": {
+     "value": "exaggerated_chemical_reactions",
+     "evidence": [
+      "brownish dust precipitated",
+      "dull mahogany colour",
+      "strong tobacco smell"
+     ]
+    }
+   }
+  },
+  "voice_music": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "1 validation error for VoiceMusic\nmusic_direction.evidence\n  Value error, evidence quote over 40 chars: 'the most practical medico-legal discovery' [type=value_error, input_value=['he is a little queer', ...medico-legal discovery'], input_type=list]\n    For further information visit https://errors.p"
+   ],
+   "data": {
+    "voice_direction": {
+     "value": "dry, analytical, and slightly detached with bursts of passionate intensity",
+     "evidence": [
+      "as thin as a lath",
+      "I have found it!",
+      "his eyes fairly glittered",
+      "I dabble with poisons a good deal"
+     ]
+    },
+    "music_direction": {
+     "value": "minimalist, atmospheric, and punctuated by sharp, percussive accents to emphasize dramatic or scientific revelations",
+     "evidence": [
+      "test-tube in his hand",
+      "blue flickering flames",
+      "dull mahogany colour",
+      "I have found it!"
+     ]
+    }
+   }
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "6 validation errors for LeakPart\nleak_list.0.contrast_evidence\n  Value error, evidence quote over 40 chars: 'drawing off the resulting drop of blood in a chemical pipette' [type=value_error, input_value=['drawing off the resulti... in a chemical pipette'], input_type=list]\n    For further informatio"
+   ],
+   "data": {
+    "leak_list": [
+     {
+      "term": "chemical pipette",
+      "reason": "anachronistic laboratory equipment",
+      "contrast_evidence": [
+       "test-tube in his hand",
+       "little Bunsen lamps",
+       "strong acids"
+      ]
+     },
+     {
+      "term": "Bunsen lamp",
+      "reason": "anachronistic laboratory equipment",
+      "contrast_evidence": [
+       "test-tube in his hand",
+       "little Bunsen lamps",
+       "strong acids"
+      ]
+     },
+     {
+      "term": "poisons",
+      "reason": "out of genre for a military setting",
+      "contrast_evidence": [
+       "Jezail bullet",
+       "subclavian artery",
+       "pack-horse"
+      ]
+     },
+     {
+      "term": "medico-legal discovery",
+      "reason": "out of genre for a military setting",
+      "contrast_evidence": [
+       "fatal battle of Maiwand",
+       "British lines",
+       "Afghanistan"
+      ]
+     },
+     {
+      "term": "gold mine",
+      "reason": "out of genre for a military setting",
+      "contrast_evidence": [
+       "Jezail bullet",
+       "Afghanistan",
+       "British lines"
+      ]
+     },
+     {
+      "term": "violin-playing",
+      "reason": "out of genre for a military setting",
+      "contrast_evidence": [
+       "Jezail bullet",
+       "subclavian artery",
+       "pack-horse"
+      ]
+     },
+     {
+      "term": "income of eleven shillings and sixpence",
+      "reason": "anachronistic monetary phrasing",
+      "contrast_evidence": [
+       "Baker Street",
+       "London streets",
+       "Holborn"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 18.3,
+   "prompt_tokens": 2545,
+   "gen_tokens": 182,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 6.5,
+   "prompt_tokens": 2541,
+   "gen_tokens": 215,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 6.1,
+   "prompt_tokens": 2589,
+   "gen_tokens": 205,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 4.9,
+   "prompt_tokens": 2532,
+   "gen_tokens": 151,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 5.1,
+   "prompt_tokens": 2615,
+   "gen_tokens": 157,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 4.4,
+   "prompt_tokens": 2534,
+   "gen_tokens": 129,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 4.1,
+   "prompt_tokens": 2609,
+   "gen_tokens": 116,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 4.9,
+   "prompt_tokens": 2530,
+   "gen_tokens": 151,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 4.4,
+   "prompt_tokens": 2581,
+   "gen_tokens": 133,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 11.2,
+   "prompt_tokens": 2559,
+   "gen_tokens": 410,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 17.6,
+   "prompt_tokens": 2713,
+   "gen_tokens": 668,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

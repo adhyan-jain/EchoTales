@@ -1,0 +1,430 @@
+{
+ "book": "alice",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "excerpt_blocks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30
+ ],
+ "excerpt_chars": 11453,
+ "excerpt_sha256": "6a8117d9fbce1dea",
+ "parts_valid": 1,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "genres[0]: quote not found in excerpts: 'rabbit with waistcoat-pocket'",
+    "genres[0]: quote not found in excerpts: 'pop down large rabbit-hole'",
+    "genres[0]: quote not found in excerpts: 'fall very slowly'",
+    "genres[1]: quote not found in excerpts: 'run across field'",
+    "genres[1]: quote not found in excerpts: 'wonder what would happen'",
+    "genres[2]: quote not found in excerpts: 'daisy-chain worth trouble'",
+    "genres[2]: quote not found in excerpts: 'curious little Alice'",
+    "genres[3]: quote not found in excerpts: 'empty ORANGE MARMALADE'",
+    "genres[3]: quote not found in excerpts: 'locked doors all round'"
+   ],
+   "data": {
+    "genres": [
+     {
+      "value": "Fantasy",
+      "evidence": [
+       "rabbit with waistcoat-pocket",
+       "pop down large rabbit-hole",
+       "fall very slowly"
+      ],
+      "weight": 0.4
+     },
+     {
+      "value": "Adventure",
+      "evidence": [
+       "run across field",
+       "never once considering",
+       "wonder what would happen"
+      ],
+      "weight": 0.3
+     },
+     {
+      "value": "Whimsical",
+      "evidence": [
+       "daisy-chain worth trouble",
+       "curious little Alice",
+       "tried to curtsey"
+      ],
+      "weight": 0.2
+     },
+     {
+      "value": "Mystery",
+      "evidence": [
+       "empty ORANGE MARMALADE",
+       "dark overhead",
+       "locked doors all round"
+      ],
+      "weight": 0.1
+     }
+    ],
+    "world_bible_link": ""
+   }
+  },
+  "visual_style": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "visual_style.palette: quote not found in excerpts: 'bright flowers and cool fountains'",
+    "visual_style.format_convention: quote not found in excerpts: 'Alice jumped up on to her feet'"
+   ],
+   "data": {
+    "line_weight": {
+     "value": "thin",
+     "evidence": [
+      "Alice started to her feet",
+      "she ran across the field",
+      "she jumped up on to her feet"
+     ]
+    },
+    "shading": {
+     "value": "minimal",
+     "evidence": [
+      "too dark to see anything",
+      "dark overhead",
+      "dark hall"
+     ]
+    },
+    "palette": {
+     "value": "muted",
+     "evidence": [
+      "White Rabbit with pink eyes",
+      "loveliest garden you ever saw",
+      "bright flowers and cool fountains"
+     ]
+    },
+    "lighting_mood": {
+     "value": "dimly lit",
+     "evidence": [
+      "lit up by a row of lamps",
+      "dark hall",
+      "too dark to see anything"
+     ]
+    },
+    "format_convention": {
+     "value": "paged manga",
+     "evidence": [
+      "CHAPTER I. Down the Rabbit-Hole",
+      "Alice was beginning to get very tired",
+      "Alice jumped up on to her feet"
+     ]
+    }
+   }
+  },
+  "shot_grammar": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "shot_grammar.typical_shots: quote not found in excerpts: \"jar labelled 'ORANGE MARMALADE'\""
+   ],
+   "data": {
+    "typical_shots": {
+     "value": "close-ups on curious objects",
+     "evidence": [
+      "jar labelled 'ORANGE MARMALADE'",
+      "tiny golden key",
+      "little glass box"
+     ]
+    },
+    "pacing": {
+     "value": "rapid, whimsical transitions",
+     "evidence": [
+      "pop down a large rabbit-hole",
+      "thump! thump! down she came",
+      "Alice ventured to taste it"
+     ]
+    }
+   }
+  },
+  "lettering_sfx": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "lettering_sfx.sfx_style: quote not found in excerpts: \"curtsied as you're falling\""
+   ],
+   "data": {
+    "balloon_style": {
+     "value": "speech_balloons_with_rounded_corners",
+     "evidence": [
+      "Alice was beginning to get very tired",
+      "Oh dear! Oh dear!",
+      "I wonder how many miles",
+      "Do cats eat bats?"
+     ]
+    },
+    "sfx_style": {
+     "value": "minimalist_abrupt_sound_markers",
+     "evidence": [
+      "thump! thump!",
+      "*      *      *      *",
+      "pop down a large rabbit-hole",
+      "curtsied as you're falling"
+     ]
+    }
+   }
+  },
+  "voice_music": {
+   "valid": true,
+   "attempts": 2,
+   "errors": [],
+   "data": {
+    "voice_direction": {
+     "value": "whimsical, curious, and slightly mischievous with a childlike wonder",
+     "evidence": [
+      "Alice was beginning to get very tired",
+      "burning with curiosity",
+      "I wonder how many miles I've fallen",
+      "Do cats eat bats?"
+     ]
+    },
+    "music_direction": {
+     "value": "playful, dreamlike, and lighthearted with surrealistic undertones",
+     "evidence": [
+      "White Rabbit with pink eyes",
+      "down a large rabbit-hole",
+      "loveliest garden you ever saw",
+      "mixed flavour of cherry-tart",
+      "EAT ME"
+     ]
+    }
+   }
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "leak_list[7](bats): quote not found in excerpts: 'you know. But do cats eat bats?'",
+    "leak_list[0]: term 'waistcoat-pocket' occurs in the source text, so it is in-world",
+    "leak_list[1]: term 'watch' occurs in the source text, so it is in-world",
+    "leak_list[2]: term 'New Zealand' occurs in the source text, so it is in-world",
+    "leak_list[3]: term 'Australia' occurs in the source text, so it is in-world",
+    "leak_list[4]: term 'latitude' occurs in the source text, so it is in-world",
+    "leak_list[5]: term 'longitude' occurs in the source text, so it is in-world",
+    "leak_list[6]: term 'curtsey' occurs in the source text, so it is in-world",
+    "leak_list[7]: term 'bats' occurs in the source text, so it is in-world",
+    "leak_list[8]: term 'Antipathies' occurs in the source text, so it is in-world",
+    "leak_list[9]: term 'four thousand miles' occurs in the source text, so it is in-world",
+    "leak_list[10]: term 'telescope' occurs in the source text, so it is in-world",
+    "leak_list[11]: term 'currants' occurs in the source text, so it is in-world"
+   ],
+   "data": {
+    "leak_list": [
+     {
+      "term": "waistcoat-pocket",
+      "reason": "human clothing item",
+      "contrast_evidence": [
+       "rabbit with either a waistcoat-pocket",
+       "waistcoat-pocket, or a watch"
+      ]
+     },
+     {
+      "term": "watch",
+      "reason": "modern timekeeping device",
+      "contrast_evidence": [
+       "rabbit with either a waistcoat-pocket",
+       "watch to take out of it"
+      ]
+     },
+     {
+      "term": "New Zealand",
+      "reason": "modern geographical term",
+      "contrast_evidence": [
+       "what the name of the country is",
+       "you know. Please, Ma'am"
+      ]
+     },
+     {
+      "term": "Australia",
+      "reason": "modern geographical term",
+      "contrast_evidence": [
+       "New Zealand or Australia?"
+      ]
+     },
+     {
+      "term": "latitude",
+      "reason": "modern geographical term",
+      "contrast_evidence": [
+       "what Latitude or Longitude I've got"
+      ]
+     },
+     {
+      "term": "longitude",
+      "reason": "modern geographical term",
+      "contrast_evidence": [
+       "what Latitude or Longitude I've got"
+      ]
+     },
+     {
+      "term": "curtsey",
+      "reason": "formal Victorian-era greeting",
+      "contrast_evidence": [
+       "fancy curtseying as you're falling"
+      ]
+     },
+     {
+      "term": "bats",
+      "reason": "modern term for flying mammals",
+      "contrast_evidence": [
+       "Do cats eat bats?",
+       "you know. But do cats eat bats?"
+      ]
+     },
+     {
+      "term": "Antipathies",
+      "reason": "modern misspelling of 'Antipodes'",
+      "contrast_evidence": [
+       "The Antipathies, I think"
+      ]
+     },
+     {
+      "term": "four thousand miles",
+      "reason": "modern distance measurement",
+      "contrast_evidence": [
+       "four thousand miles down, I think"
+      ]
+     },
+     {
+      "term": "telescope",
+      "reason": "modern scientific instrument",
+      "contrast_evidence": [
+       "shut up like a telescope"
+      ]
+     },
+     {
+      "term": "currants",
+      "reason": "modern food term",
+      "contrast_evidence": [
+       "EAT ME"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 13.5,
+   "prompt_tokens": 3425,
+   "gen_tokens": 235,
+   "done_reason": "stop"
+  },
+  {
+   "part": "world",
+   "seconds": 7.5,
+   "prompt_tokens": 3521,
+   "gen_tokens": 229,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 8.1,
+   "prompt_tokens": 3421,
+   "gen_tokens": 255,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 8.3,
+   "prompt_tokens": 3530,
+   "gen_tokens": 262,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 7.0,
+   "prompt_tokens": 3412,
+   "gen_tokens": 209,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 4.6,
+   "prompt_tokens": 3470,
+   "gen_tokens": 117,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 7.0,
+   "prompt_tokens": 3414,
+   "gen_tokens": 212,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 5.2,
+   "prompt_tokens": 3496,
+   "gen_tokens": 139,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 6.2,
+   "prompt_tokens": 3410,
+   "gen_tokens": 166,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 5.7,
+   "prompt_tokens": 3490,
+   "gen_tokens": 155,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 20.6,
+   "prompt_tokens": 3439,
+   "gen_tokens": 755,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 15.9,
+   "prompt_tokens": 3527,
+   "gen_tokens": 567,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

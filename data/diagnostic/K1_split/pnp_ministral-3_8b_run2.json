@@ -1,0 +1,292 @@
+{
+ "book": "pnp",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "excerpt_blocks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23
+ ],
+ "excerpt_chars": 9526,
+ "excerpt_sha256": "5ac2feb60002f99d",
+ "parts_valid": 0,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "2 validation errors for WorldPart\ngenres.2.evidence\n  Value error, evidence quote over 40 chars: 'barefaced questions, ingenious suppositions' [type=value_error, input_value=['barefaced questions, in...dy hoped that he would'], input_type=list]\n    For further information visit https://errors.pydant"
+   ],
+   "data": null
+  },
+  "visual_style": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "visual_style.line_weight: quote not found in excerpts: 'elegant dresses'",
+    "visual_style.lighting_mood: quote not found in excerpts: 'elegant dresses'"
+   ],
+   "data": {
+    "line_weight": {
+     "value": "thin",
+     "evidence": [
+      "elegant dresses",
+      "lace upon Mrs. Hurst's gown"
+     ]
+    },
+    "shading": {
+     "value": "subtle",
+     "evidence": [
+      "decided fashion",
+      "noble mien"
+     ]
+    },
+    "palette": {
+     "value": "soft",
+     "evidence": [
+      "blue coat",
+      "black horse"
+     ]
+    },
+    "lighting_mood": {
+     "value": "warm",
+     "evidence": [
+      "pleasant countenance",
+      "elegant dresses"
+     ]
+    },
+    "format_convention": {
+     "value": "paged manga",
+     "evidence": [
+      "delightful evening",
+      "most excellent ball"
+     ]
+    }
+   }
+  },
+  "shot_grammar": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "1 validation error for ShotGrammar\npacing.evidence\n  Value error, evidence quote over 40 chars: 'barefaced questions, ingenious suppositions' [type=value_error, input_value=['barefaced questions, in... 'she entered the room'], input_type=list]\n    For further information visit https://errors.pydanti"
+   ],
+   "data": null
+  },
+  "lettering_sfx": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "lettering_sfx.sfx_style: quote not found in excerpts: 'walked about the room'",
+    "lettering_sfx.sfx_style: quote not found in excerpts: 'walked here, and walked'"
+   ],
+   "data": {
+    "balloon_style": {
+     "value": "speech_balloons_with_rounded_corners",
+     "evidence": [
+      "Nothing could be more delightful!",
+      "She is tolerable: but",
+      "Oh, my dear Mr. Bennet"
+     ]
+    },
+    "sfx_style": {
+     "value": "minimalist_ambient_sound_descriptions",
+     "evidence": [
+      "walked about the room",
+      "walked here, and walked",
+      "danced every dance"
+     ]
+    }
+   }
+  },
+  "voice_music": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "voice_music.voice_direction: quote not found in excerpts: 'great spirit among friends'",
+    "voice_music.music_direction: quote not found in excerpts: 'proud, disagreeable man'"
+   ],
+   "data": {
+    "voice_direction": {
+     "value": "warm, lively, and expressive with playful sarcasm",
+     "evidence": [
+      "lively, playful disposition",
+      "delighted in anything ridiculous",
+      "great spirit among friends"
+     ]
+    },
+    "music_direction": {
+     "value": "vibrant, upbeat orchestral score with contrasting sharp dissonance for Darcy’s presence",
+     "evidence": [
+      "danced every dance",
+      "proud, disagreeable man",
+      "forbidding, disagreeable countenance"
+     ]
+    }
+   }
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "leak_list[0](smiles): quote not found in excerpts: 'walked here, and walked there'",
+    "leak_list[2](tolerable): quote not found in excerpts: 'walked here, and walked'",
+    "leak_list[0]: term 'smiles' occurs in the source text, so it is in-world",
+    "leak_list[1]: term 'fastidious' occurs in the source text, so it is in-world",
+    "leak_list[2]: term 'tolerable' occurs in the source text, so it is in-world"
+   ],
+   "data": {
+    "leak_list": [
+     {
+      "term": "smiles",
+      "reason": "anachronistic modern emotional expression",
+      "contrast_evidence": [
+       "proudest, most disagreeable man",
+       "forbidding, disagreeable countenance",
+       "walked here, and walked there"
+      ]
+     },
+     {
+      "term": "fastidious",
+      "reason": "implies overly refined modern sensibilities",
+      "contrast_evidence": [
+       "detest it, unless I",
+       "insupportable. Your sisters",
+       "not another woman"
+      ]
+     },
+     {
+      "term": "tolerable",
+      "reason": "modern understatement for a Regency-era insult",
+      "contrast_evidence": [
+       "most disagreeable man in",
+       "walked here, and walked",
+       "not at all worth"
+      ]
+     },
+     {
+      "term": "elegant women",
+      "reason": "overly polished modern descriptor",
+      "contrast_evidence": [
+       "fine women, with an",
+       "air of decided fashion",
+       "charming women. I never"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 15.1,
+   "prompt_tokens": 2852,
+   "gen_tokens": 263,
+   "done_reason": "stop"
+  },
+  {
+   "part": "world",
+   "seconds": 6.3,
+   "prompt_tokens": 2948,
+   "gen_tokens": 197,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 6.9,
+   "prompt_tokens": 2848,
+   "gen_tokens": 225,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 6.2,
+   "prompt_tokens": 2914,
+   "gen_tokens": 196,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 5.9,
+   "prompt_tokens": 2839,
+   "gen_tokens": 181,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 5.0,
+   "prompt_tokens": 2922,
+   "gen_tokens": 149,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 4.5,
+   "prompt_tokens": 2841,
+   "gen_tokens": 124,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 4.4,
+   "prompt_tokens": 2871,
+   "gen_tokens": 123,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 5.0,
+   "prompt_tokens": 2837,
+   "gen_tokens": 145,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 4.6,
+   "prompt_tokens": 2889,
+   "gen_tokens": 129,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 12.0,
+   "prompt_tokens": 2866,
+   "gen_tokens": 434,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 8.3,
+   "prompt_tokens": 3058,
+   "gen_tokens": 260,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

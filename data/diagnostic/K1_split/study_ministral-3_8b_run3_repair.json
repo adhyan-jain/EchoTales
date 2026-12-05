@@ -1,0 +1,351 @@
+{
+ "book": "study",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "excerpt_blocks": [
+  0,
+  2,
+  4,
+  6,
+  8,
+  10,
+  12,
+  14,
+  16,
+  18,
+  20,
+  22,
+  24,
+  26,
+  28,
+  30,
+  32,
+  34,
+  36,
+  38,
+  40,
+  42,
+  44,
+  46,
+  48,
+  50,
+  52,
+  54,
+  56,
+  58,
+  60,
+  62,
+  64,
+  66,
+  68
+ ],
+ "excerpt_chars": 7878,
+ "excerpt_sha256": "0c4da4aecb1199f6",
+ "parts_valid": 3,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "genres": [
+     {
+      "value": "Historical Fiction",
+      "evidence": [
+       "fatal battle of Maiwand",
+       "Afghanistan, I perceive",
+       "Baker Street"
+      ],
+      "weight": 0.4
+     },
+     {
+      "value": "Mystery",
+      "evidence": [
+       "infallible test for blood stains",
+       "case of Von Bischoff",
+       "poisons a good deal"
+      ],
+      "weight": 0.35
+     },
+     {
+      "value": "Detective Story",
+      "evidence": [
+       "how he finds things out",
+       "learns more about you",
+       "medico-legal discovery"
+      ],
+      "weight": 0.25
+     }
+    ],
+    "world_bible_link": ""
+   }
+  },
+  "visual_style": {
+   "valid": true,
+   "attempts": 2,
+   "errors": [],
+   "data": {
+    "line_weight": {
+     "value": "thin",
+     "evidence": [
+      "as thin as a lath"
+     ]
+    },
+    "shading": {
+     "value": "subtle",
+     "evidence": [
+      "dull mahogany colour",
+      "brownish dust"
+     ]
+    },
+    "palette": {
+     "value": "muted",
+     "evidence": [
+      "dull mahogany colour"
+     ]
+    },
+    "lighting_mood": {
+     "value": "contrasting",
+     "evidence": [
+      "blue flickering flames",
+      "lofty chamber"
+     ]
+    },
+    "format_convention": {
+     "value": "paged manga",
+     "evidence": [
+      "scattered about",
+      "bristled with retorts"
+     ]
+    }
+   }
+  },
+  "shot_grammar": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "shot_grammar.typical_shots: quote not found in excerpts: 'pieces of plaster over the prick'"
+   ],
+   "data": {
+    "typical_shots": {
+     "value": "close-ups of hands and detailed object interactions",
+     "evidence": [
+      "a long bodkin into his finger",
+      "drawing off the resulting drop",
+      "a test-tube in his hand",
+      "seized me by the coat-sleeve",
+      "pieces of plaster over the prick",
+      "mottled over with similar pieces"
+     ]
+    },
+    "pacing": {
+     "value": "fast, with abrupt shifts in focus",
+     "evidence": [
+      "I've found it! I've found it",
+      "He seized me by the coat-sleeve",
+      "As he spoke, he threw into the vessel",
+      "His eyes fairly glittered as he spoke",
+      "You perceive that the resulting mixture"
+     ]
+    }
+   }
+  },
+  "lettering_sfx": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "balloon_style": {
+     "value": "speech: jagged/angled borders, thought: wavy/irregular",
+     "evidence": [
+      "Whatever have you been doing",
+      "I've found it! I've found it",
+      "He is a little queer",
+      "I dabble with poisons a good deal",
+      "You must study him"
+     ]
+    },
+    "sfx_style": {
+     "value": "sharp/abrupt for impact sounds, soft/gentle for ambient",
+     "evidence": [
+      "Jezail bullet",
+      "pack-horse",
+      "blue flickering flames",
+      "dull mahogany colour",
+      "strong acids"
+     ]
+    }
+   }
+  },
+  "voice_music": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "voice_music.voice_direction: quote not found in excerpts: \"I have found it! I've found it\""
+   ],
+   "data": {
+    "voice_direction": {
+     "value": "intense, analytical, and passionate",
+     "evidence": [
+      "I have found it! I've found it",
+      "His eyes fairly glittered",
+      "He is a little queer in his ideas—an"
+     ]
+    },
+    "music_direction": {
+     "value": "dramatic, experimental, and intense",
+     "evidence": [
+      "blue flickering flames",
+      "strong acids",
+      "precipitated by hæmoglobin"
+     ]
+    }
+   }
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "leak_list[0]: term 'chemical laboratory up at the hospital' occurs in the source text, so it is in-world",
+    "leak_list[1]: term 'medical classes' occurs in the source text, so it is in-world",
+    "leak_list[2]: term 'Bunsen lamps' occurs in the source text, so it is in-world",
+    "leak_list[3]: term 'gold mine' occurs in the source text, so it is in-world",
+    "leak_list[4]: term 'violin-playing' occurs in the source text, so it is in-world",
+    "leak_list[5]: term 'strong tobacco' occurs in the source text, so it is in-world"
+   ],
+   "data": {
+    "leak_list": [
+     {
+      "term": "chemical laboratory up at the hospital",
+      "reason": "anachronistic medical facility terminology",
+      "contrast_evidence": [
+       "working at the chemical laboratory",
+       "chemical pipette",
+       "chemicals about"
+      ]
+     },
+     {
+      "term": "medical classes",
+      "reason": "formal academic institution not referenced",
+      "contrast_evidence": [
+       "desultory and eccentric",
+       "studies are very desultory",
+       "amassed a lot of out-of-the-way"
+      ]
+     },
+     {
+      "term": "Bunsen lamps",
+      "reason": "modern laboratory equipment",
+      "contrast_evidence": [
+       "little Bunsen lamps",
+       "blue flickering flames"
+      ]
+     },
+     {
+      "term": "gold mine",
+      "reason": "exaggerated metaphor for discovery",
+      "contrast_evidence": [
+       "a re-agent which is precipitated by",
+       "practical medico-legal discovery"
+      ]
+     },
+     {
+      "term": "violin-playing",
+      "reason": "unmentioned hobby or skill",
+      "contrast_evidence": [
+       "I dabble with poisons",
+       "strong acids",
+       "chemicals about"
+      ]
+     },
+     {
+      "term": "strong tobacco",
+      "reason": "anachronistic term for smoking",
+      "contrast_evidence": [
+       "strong tobacco",
+       "smell of strong tobacco"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 16.9,
+   "prompt_tokens": 2545,
+   "gen_tokens": 185,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 6.4,
+   "prompt_tokens": 2541,
+   "gen_tokens": 215,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 6.0,
+   "prompt_tokens": 2589,
+   "gen_tokens": 198,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 5.1,
+   "prompt_tokens": 2532,
+   "gen_tokens": 160,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 5.6,
+   "prompt_tokens": 2615,
+   "gen_tokens": 180,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 5.2,
+   "prompt_tokens": 2534,
+   "gen_tokens": 160,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 5.1,
+   "prompt_tokens": 2530,
+   "gen_tokens": 160,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 4.2,
+   "prompt_tokens": 2622,
+   "gen_tokens": 119,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 15.7,
+   "prompt_tokens": 2559,
+   "gen_tokens": 596,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 9.7,
+   "prompt_tokens": 2754,
+   "gen_tokens": 344,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

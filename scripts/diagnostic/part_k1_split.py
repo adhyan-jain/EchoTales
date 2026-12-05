@@ -106,7 +106,8 @@ def ollama_ps() -> str:
 
 def redact(msg: str) -> str:
     """Error text without any quoted source text (copyrighted books only)."""
-    return re.sub(r"(['\"]).*?\1", "<quote>", msg)[:200]
+    # Why: an apostrophe inside a quoted phrase left 30 characters of LotM text in run 3; cut at the first quote mark instead.
+    return re.split(r"['\"]", re.sub(r"(['\"]).*?\1", "<quote>", msg))[0][:200]
 
 
 def run_book(model: str, book: str) -> dict:

@@ -1,0 +1,378 @@
+{
+ "book": "sherlock",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "excerpt_blocks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21
+ ],
+ "excerpt_chars": 6950,
+ "excerpt_sha256": "30ff95f67861f144",
+ "parts_valid": 1,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "genres[3]: quote not found in excerpts: 'burned centuries ago'"
+   ],
+   "data": {
+    "genres": [
+     {
+      "value": "detective_fiction",
+      "evidence": [
+       "crime",
+       "clues",
+       "mysteries",
+       "clearing up those mysteries",
+       "mission which he had accomplished"
+      ],
+      "weight": 0.4
+     },
+     {
+      "value": "psychological_thriller",
+      "evidence": [
+       "cold, precise but admirably balanced",
+       "abhorrent to his cold",
+       "distracting factor",
+       "drug-created dreams",
+       "keen nature"
+      ],
+      "weight": 0.3
+     },
+     {
+      "value": "satire",
+      "evidence": [
+       "gibe and a sneer",
+       "admirable things for the observer",
+       "you would certainly have been burned",
+       "incorrigible"
+      ],
+      "weight": 0.2
+     },
+     {
+      "value": "historical_fiction",
+      "evidence": [
+       "burned centuries ago",
+       "March, 1888"
+      ],
+      "weight": 0.1
+     }
+    ],
+    "world_bible_link": ""
+   }
+  },
+  "visual_style": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "visual_style.format_convention: quote not found in excerpts: 'sheet of notepaper'"
+   ],
+   "data": {
+    "line_weight": {
+     "value": "thin",
+     "evidence": [
+      "brilliantly lit",
+      "tall, spare figure",
+      "thick, pink-tinted notepaper"
+     ]
+    },
+    "shading": {
+     "value": "subtle",
+     "evidence": [
+      "dark silhouette",
+      "drowsiness of the drug",
+      "fierce energy"
+     ]
+    },
+    "palette": {
+     "value": "neutral-toned",
+     "evidence": [
+      "brilliantly lit",
+      "pink-tinted notepaper",
+      "dark incidents"
+     ]
+    },
+    "lighting_mood": {
+     "value": "contrasting",
+     "evidence": [
+      "firelight strikes it",
+      "dark silhouette",
+      "brilliantly lit"
+     ]
+    },
+    "format_convention": {
+     "value": "paged manga",
+     "evidence": [
+      "sheet of notepaper"
+     ]
+    }
+   }
+  },
+  "shot_grammar": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "shot_grammar.pacing: quote not found in excerpts: 'kept me on edge'",
+    "shot_grammar.pacing: quote not found in excerpts: 'sudden shifts between'"
+   ],
+   "data": {
+    "typical_shots": {
+     "value": "close-ups of hands and precise details",
+     "evidence": [
+      "hands clasped behind him",
+      "long, nervous hands",
+      "inside of your left shoe",
+      "black mark of nitrate"
+     ]
+    },
+    "pacing": {
+     "value": "fast, rhythmic beats with abrupt transitions",
+     "evidence": [
+      "pacing the room swiftly",
+      "fierce energy of his own",
+      "kept me on edge",
+      "sudden shifts between",
+      "a quarter to eight o'clock"
+     ]
+    }
+   }
+  },
+  "lettering_sfx": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "balloon_style": {
+     "value": "minimalist_and_precise",
+     "evidence": [
+      "cold, precise but admirably balanced",
+      "drug-created dreams",
+      "delicately and successfully"
+     ]
+    },
+    "sfx_style": {
+     "value": "dry_and_observational",
+     "evidence": [
+      "pacing the room swiftly",
+      "chuckled to himself",
+      "simplicity itself"
+     ]
+    }
+   }
+  },
+  "voice_music": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "voice_music.voice_direction: quote not found in excerpts: 'drug-created dreams and fierce energy'",
+    "voice_music.music_direction: quote not found in excerpts: 'brilliantly lit rooms'"
+   ],
+   "data": {
+    "voice_direction": {
+     "value": "detached, analytical, and slightly weary",
+     "evidence": [
+      "cold, precise but admirably balanced",
+      "never spoke of the softer passions",
+      "drug-created dreams and fierce energy",
+      "pacing the room swiftly, eagerly"
+     ]
+    },
+    "music_direction": {
+     "value": "tension-driven, eerie, and methodical",
+     "evidence": [
+      "brilliantly lit rooms",
+      "dark silhouette against the blind",
+      "a crack in one of his own high-power",
+      "a strong emotion in a nature",
+      "a matter of the very dee"
+     ]
+    }
+   }
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "leak_list[1](cigarette): quote not found in excerpts: 'smoking of iodoform'",
+    "leak_list[0]: term 'Bohemian soul' occurs in the source text, so it is in-world",
+    "leak_list[1]: term 'cigarette' occurs in the source text, so it is in-world",
+    "leak_list[2]: term 'top-hat' occurs in the source text, so it is in-world",
+    "leak_list[3]: term 'stethoscope' occurs in the source text, so it is in-world",
+    "leak_list[4]: term 'iodoform' occurs in the source text, so it is in-world",
+    "leak_list[5]: term 'gasogene' occurs in the source text, so it is in-world",
+    "leak_list[6]: term 'cocaine' occurs in the source text, so it is in-world",
+    "leak_list[7]: term 'dreadful mess' occurs in the source text, so it is in-world"
+   ],
+   "data": {
+    "leak_list": [
+     {
+      "term": "Bohemian soul",
+      "reason": "Anachronistic term for a 19th-century setting; implies modern countercultural associations.",
+      "contrast_evidence": [
+       "loathed every form of society",
+       "buried among his old books",
+       "alternating from week to week"
+      ]
+     },
+     {
+      "term": "cigarette",
+      "reason": "Not a common smoking method in the 1880s; primarily associated with later periods.",
+      "contrast_evidence": [
+       "lighting a cigarette",
+       "smoking of iodoform"
+      ]
+     },
+     {
+      "term": "top-hat",
+      "reason": "While mentioned, its use here is inconsistent with the 1880s setting's formal attire context.",
+      "contrast_evidence": [
+       "black mark of nitrate",
+       "bulge on the right side"
+      ]
+     },
+     {
+      "term": "stethoscope",
+      "reason": "Mentioned but not anachronistic; excluded due to prior feedback.",
+      "contrast_evidence": [
+       "secreted his stethoscope"
+      ]
+     },
+     {
+      "term": "iodoform",
+      "reason": "Mentioned but not anachronistic; excluded due to prior feedback.",
+      "contrast_evidence": [
+       "smelling of iodoform"
+      ]
+     },
+     {
+      "term": "gasogene",
+      "reason": "Mentioned but not anachronistic; excluded due to prior feedback.",
+      "contrast_evidence": [
+       "spirit case and a gasogene"
+      ]
+     },
+     {
+      "term": "cocaine",
+      "reason": "Mentioned but not anachronistic; excluded due to prior feedback.",
+      "contrast_evidence": [
+       "alternating from week to week between"
+      ]
+     },
+     {
+      "term": "dreadful mess",
+      "reason": "Mentioned but not anachronistic; excluded due to prior feedback.",
+      "contrast_evidence": [
+       "came home in a dreadful mess"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 16.8,
+   "prompt_tokens": 2286,
+   "gen_tokens": 278,
+   "done_reason": "stop"
+  },
+  {
+   "part": "world",
+   "seconds": 10.7,
+   "prompt_tokens": 2311,
+   "gen_tokens": 268,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 6.9,
+   "prompt_tokens": 2282,
+   "gen_tokens": 240,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 6.5,
+   "prompt_tokens": 2329,
+   "gen_tokens": 228,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 4.5,
+   "prompt_tokens": 2273,
+   "gen_tokens": 137,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 4.4,
+   "prompt_tokens": 2356,
+   "gen_tokens": 136,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 3.8,
+   "prompt_tokens": 2275,
+   "gen_tokens": 113,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 4.7,
+   "prompt_tokens": 2271,
+   "gen_tokens": 148,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 4.9,
+   "prompt_tokens": 2303,
+   "gen_tokens": 157,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 12.8,
+   "prompt_tokens": 2300,
+   "gen_tokens": 484,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 13.1,
+   "prompt_tokens": 2490,
+   "gen_tokens": 488,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

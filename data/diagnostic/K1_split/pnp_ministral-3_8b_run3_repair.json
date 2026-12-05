@@ -1,0 +1,339 @@
+{
+ "book": "pnp",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "excerpt_blocks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23
+ ],
+ "excerpt_chars": 9526,
+ "excerpt_sha256": "5ac2feb60002f99d",
+ "parts_valid": 0,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "1 validation error for WorldPart\ngenres.3\n  Input should be a valid dictionary or instance of GenreWeight [type=model_type, input_value='world_bible_link', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type"
+   ],
+   "data": null
+  },
+  "visual_style": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "visual_style.shading: quote not found in excerpts: 'proud, disagreeable man'",
+    "visual_style.shading: quote not found in excerpts: 'walked here, and walked there'",
+    "visual_style.palette: quote not found in excerpts: 'elegant dresses'"
+   ],
+   "data": {
+    "line_weight": {
+     "value": "bold",
+     "evidence": [
+      "handsome features",
+      "noble mien",
+      "fine, tall person"
+     ]
+    },
+    "shading": {
+     "value": "high-contrast",
+     "evidence": [
+      "forbidding, disagreeable countenance",
+      "proud, disagreeable man",
+      "walked here, and walked there"
+     ]
+    },
+    "palette": {
+     "value": "elegant",
+     "evidence": [
+      "elegant dresses",
+      "decided fashion"
+     ]
+    },
+    "lighting_mood": {
+     "value": "contrasting",
+     "evidence": [
+      "looked at with great admiration",
+      "disgust which turned the tide",
+      "slighted by other men"
+     ]
+    },
+    "format_convention": {
+     "value": "paged manga",
+     "evidence": [
+      "CHAPTER III.",
+      "Mr. Bingley returned",
+      "Mr. Darcy walked off"
+     ]
+    }
+   }
+  },
+  "shot_grammar": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "shot_grammar.typical_shots: quote not found in excerpts: 'Mr. Darcy looked'",
+    "shot_grammar.pacing: quote not found in excerpts: 'He walked off'"
+   ],
+   "data": {
+    "typical_shots": {
+     "value": "medium close-ups of characters in conversation",
+     "evidence": [
+      "Mr. Darcy looked",
+      "She was going",
+      "He withdrew his",
+      "She told the",
+      "He walked here"
+     ]
+    },
+    "pacing": {
+     "value": "fast dialogue-driven with abrupt shifts",
+     "evidence": [
+      "Barefaced questions",
+      "Ingenious suppositions",
+      "He eluded",
+      "She was",
+      "He walked off"
+     ]
+    }
+   }
+  },
+  "lettering_sfx": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "lettering_sfx.balloon_style: quote not found in excerpts: \"Mrs. Bennet said Mrs. Hurst's gown\"",
+    "lettering_sfx.balloon_style: quote not found in excerpts: 'Mr. Darcy walked here'",
+    "lettering_sfx.sfx_style: quote not found in excerpts: 'walked about the room'",
+    "lettering_sfx.sfx_style: quote not found in excerpts: 'walking occasionally to'"
+   ],
+   "data": {
+    "balloon_style": {
+     "value": "speech_balloons_with_rounded_corners",
+     "evidence": [
+      "Mrs. Bennet said Mrs. Hurst's gown",
+      "Mr. Darcy walked here",
+      "Elizabeth remained with no"
+     ]
+    },
+    "sfx_style": {
+     "value": "subtle_environmental_sound_effects",
+     "evidence": [
+      "danced every dance",
+      "walked about the room",
+      "walking occasionally to"
+     ]
+    }
+   }
+  },
+  "voice_music": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "voice_music.voice_direction: quote not found in excerpts: 'great spirit among friends'",
+    "voice_music.music_direction: quote not found in excerpts: 'walked about the room'",
+    "voice_music.music_direction: quote not found in excerpts: 'proud, disagreeable man'"
+   ],
+   "data": {
+    "voice_direction": {
+     "value": "warm, lively, and expressive with playful sarcasm",
+     "evidence": [
+      "lively, playful disposition",
+      "delighted in anything ridiculous",
+      "great spirit among friends"
+     ]
+    },
+    "music_direction": {
+     "value": "upbeat and lively for Bingley’s scenes; dark, brooding, and stately for Darcy’s",
+     "evidence": [
+      "lively and unreserved",
+      "walked about the room",
+      "proud, disagreeable man",
+      "fine, tall person"
+     ]
+    }
+   }
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "leak_list[0](smartphone): quote not found in excerpts: 'elegant dresses'",
+    "leak_list[3](television): quote not found in excerpts: 'elegant dresses'",
+    "leak_list[4](electricity): quote not found in excerpts: 'candlelit ball'"
+   ],
+   "data": {
+    "leak_list": [
+     {
+      "term": "smartphone",
+      "reason": "Anachronistic technology not present in the Regency-era setting.",
+      "contrast_evidence": [
+       "blue coat",
+       "black horse",
+       "elegant dresses",
+       "ten thousand a year"
+      ]
+     },
+     {
+      "term": "internet",
+      "reason": "No mention of digital communication or online presence.",
+      "contrast_evidence": [
+       "large party for the ball",
+       "twelve ladies and seven gentlemen",
+       "five sisters and a cousin",
+       "walking about the room"
+      ]
+     },
+     {
+      "term": "carriage",
+      "reason": "While horses are mentioned, no mention of motorized vehicles.",
+      "contrast_evidence": [
+       "rode a black horse",
+       "walking about the room",
+       "blue coat"
+      ]
+     },
+     {
+      "term": "television",
+      "reason": "No reference to visual media beyond physical gatherings.",
+      "contrast_evidence": [
+       "assembly-room",
+       "danced every dance",
+       "elegant dresses"
+      ]
+     },
+     {
+      "term": "electricity",
+      "reason": "No mention of modern power sources or lighting.",
+      "contrast_evidence": [
+       "candlelit ball",
+       "walking about the room",
+       "blue coat"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 13.4,
+   "prompt_tokens": 2852,
+   "gen_tokens": 264,
+   "done_reason": "stop"
+  },
+  {
+   "part": "world",
+   "seconds": 18.8,
+   "prompt_tokens": 2948,
+   "gen_tokens": 197,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 7.3,
+   "prompt_tokens": 2848,
+   "gen_tokens": 241,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 7.4,
+   "prompt_tokens": 2918,
+   "gen_tokens": 242,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 5.3,
+   "prompt_tokens": 2839,
+   "gen_tokens": 157,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 4.5,
+   "prompt_tokens": 2922,
+   "gen_tokens": 126,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 4.5,
+   "prompt_tokens": 2841,
+   "gen_tokens": 121,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 4.5,
+   "prompt_tokens": 2902,
+   "gen_tokens": 121,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 5.0,
+   "prompt_tokens": 2837,
+   "gen_tokens": 145,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 4.8,
+   "prompt_tokens": 2889,
+   "gen_tokens": 135,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 10.8,
+   "prompt_tokens": 2866,
+   "gen_tokens": 379,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 9.3,
+   "prompt_tokens": 3032,
+   "gen_tokens": 318,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [
+  {
+   "part": "world",
+   "attempt": 1,
+   "http": 500,
+   "body": "{\"error\":\"prediction aborted, token repeat limit reached\"}"
+  }
+ ],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

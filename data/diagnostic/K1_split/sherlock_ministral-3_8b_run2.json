@@ -1,0 +1,363 @@
+{
+ "book": "sherlock",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "excerpt_blocks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21
+ ],
+ "excerpt_chars": 6950,
+ "excerpt_sha256": "30ff95f67861f144",
+ "parts_valid": 2,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "10 validation errors for WorldPart\ngenres.0.evidence.0\n  Input should be a valid string [type=string_type, input_value={'quote': 'crime, and following out those clues'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\ngenres.0.evidence.1\n  Input shou"
+   ],
+   "data": {
+    "genres": [
+     {
+      "value": "detective_fiction",
+      "evidence": [
+       "crime",
+       "clues",
+       "mysteries",
+       "clearing up",
+       "problem"
+      ],
+      "weight": 0.4
+     },
+     {
+      "value": "psychological_thriller",
+      "evidence": [
+       "cold, precise",
+       "emotions abhorrent",
+       "distracting factor",
+       "drug-created dreams",
+       "keen nature"
+      ],
+      "weight": 0.3
+     },
+     {
+      "value": "historical_fiction",
+      "evidence": [
+       "Baker Street",
+       "1888",
+       "dubious memory",
+       "Bohemian soul",
+       "reigning family"
+      ],
+      "weight": 0.2
+     },
+     {
+      "value": "satirical_character_study",
+      "evidence": [
+       "gibe and sneer",
+       "sophisticated instrument",
+       "burned centuries ago",
+       "incorrigible slavey",
+       "trifling experiences"
+      ],
+      "weight": 0.1
+     }
+    ],
+    "world_bible_link": ""
+   }
+  },
+  "visual_style": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "visual_style.format_convention: quote not found in excerpts: 'sheet of thick paper'"
+   ],
+   "data": {
+    "line_weight": {
+     "value": "bold",
+     "evidence": [
+      "tall, spare figure",
+      "dark silhouette",
+      "long, nervous hands"
+     ]
+    },
+    "shading": {
+     "value": "high-contrast",
+     "evidence": [
+      "brilliantly lit",
+      "dark silhouette",
+      "gasogene in the corner"
+     ]
+    },
+    "palette": {
+     "value": "pink-tinted",
+     "evidence": [
+      "sheet of thick, pink-tinted notepaper"
+     ]
+    },
+    "lighting_mood": {
+     "value": "dramatic",
+     "evidence": [
+      "brilliantly lit",
+      "firelight strikes it",
+      "dark silhouette"
+     ]
+    },
+    "format_convention": {
+     "value": "paged manga",
+     "evidence": [
+      "sheet of thick paper"
+     ]
+    }
+   }
+  },
+  "shot_grammar": {
+   "valid": true,
+   "attempts": 2,
+   "errors": [],
+   "data": {
+    "typical_shots": {
+     "value": "close-ups of hands",
+     "evidence": [
+      "hands clasped behind him",
+      "long, nervous hands",
+      "your left shoe"
+     ]
+    },
+    "pacing": {
+     "value": "fast",
+     "evidence": [
+      "pacing the room swiftly",
+      "fierce energy of his",
+      "double deduction that you"
+     ]
+    }
+   }
+  },
+  "lettering_sfx": {
+   "valid": true,
+   "attempts": 2,
+   "errors": [],
+   "data": {
+    "balloon_style": {
+     "value": "minimalist",
+     "evidence": [
+      "simplicity itself",
+      "ease with which",
+      "ridiculously simple"
+     ]
+    },
+    "sfx_style": {
+     "value": "dryly analytical",
+     "evidence": [
+      "cold, precise",
+      "abhorrent to his",
+      "drug-created dreams",
+      "keen desire",
+      "brilliantly lit"
+     ]
+    }
+   }
+  },
+  "voice_music": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "1 validation error for VoiceMusic\nvoice_direction.evidence\n  Value error, evidence quote over 40 chars: 'cold, precise but admirably balanced mind' [type=value_error, input_value=['cold, precise but admir..., 'chuckled to himself'], input_type=list]\n    For further information visit https://errors.p"
+   ],
+   "data": null
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "leak_list[0]: term 'cocaine' occurs in the source text, so it is in-world",
+    "leak_list[1]: term 'Bohemian' occurs in the source text, so it is in-world",
+    "leak_list[2]: term 'iodoform' occurs in the source text, so it is in-world",
+    "leak_list[3]: term 'nitrate of silver' occurs in the source text, so it is in-world",
+    "leak_list[4]: term 'stethoscope' occurs in the source text, so it is in-world",
+    "leak_list[5]: term 'gasogene' occurs in the source text, so it is in-world",
+    "leak_list[6]: term 'cigarette' occurs in the source text, so it is in-world",
+    "leak_list[7]: term 'trifling experiences' occurs in the source text, so it is in-world"
+   ],
+   "data": {
+    "leak_list": [
+     {
+      "term": "cocaine",
+      "reason": "addictive recreational drug",
+      "contrast_evidence": [
+       "alternating from week",
+       "drug-created dreams",
+       "fierce energy of his"
+      ]
+     },
+     {
+      "term": "Bohemian",
+      "reason": "free-spirited artistic lifestyle",
+      "contrast_evidence": [
+       "loathed every form",
+       "Bohemian soul",
+       "buried among his"
+      ]
+     },
+     {
+      "term": "iodoform",
+      "reason": "antiseptic chemical",
+      "contrast_evidence": [
+       "smelling of iodoform"
+      ]
+     },
+     {
+      "term": "nitrate of silver",
+      "reason": "photographic chemical",
+      "contrast_evidence": [
+       "black mark of nitrate"
+      ]
+     },
+     {
+      "term": "stethoscope",
+      "reason": "medical instrument",
+      "contrast_evidence": [
+       "bulge on the right",
+       "secreted his stethoscope"
+      ]
+     },
+     {
+      "term": "gasogene",
+      "reason": "gas-powered lighting device",
+      "contrast_evidence": [
+       "spirit case and"
+      ]
+     },
+     {
+      "term": "cigarette",
+      "reason": "modern smoking habit",
+      "contrast_evidence": [
+       "lighting a cigarette"
+      ]
+     },
+     {
+      "term": "trifling experiences",
+      "reason": "casual or minor events",
+      "contrast_evidence": [
+       "one or two of",
+       "my trifling experiences"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 15.0,
+   "prompt_tokens": 2286,
+   "gen_tokens": 279,
+   "done_reason": "stop"
+  },
+  {
+   "part": "world",
+   "seconds": 13.4,
+   "prompt_tokens": 2405,
+   "gen_tokens": 304,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 7.0,
+   "prompt_tokens": 2282,
+   "gen_tokens": 235,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 6.2,
+   "prompt_tokens": 2349,
+   "gen_tokens": 211,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 4.4,
+   "prompt_tokens": 2273,
+   "gen_tokens": 128,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 3.5,
+   "prompt_tokens": 2356,
+   "gen_tokens": 100,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 4.8,
+   "prompt_tokens": 2275,
+   "gen_tokens": 156,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 3.7,
+   "prompt_tokens": 2359,
+   "gen_tokens": 111,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 4.9,
+   "prompt_tokens": 2271,
+   "gen_tokens": 157,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 4.0,
+   "prompt_tokens": 2353,
+   "gen_tokens": 118,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 12.4,
+   "prompt_tokens": 2300,
+   "gen_tokens": 471,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 10.4,
+   "prompt_tokens": 2383,
+   "gen_tokens": 385,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

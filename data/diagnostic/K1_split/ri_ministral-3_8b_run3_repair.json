@@ -1,0 +1,250 @@
+{
+ "book": "ri",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": true,
+ "excerpt_blocks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79,
+  80,
+  81,
+  82,
+  83,
+  84,
+  85,
+  86,
+  87,
+  88,
+  89,
+  90,
+  91
+ ],
+ "excerpt_chars": 12942,
+ "excerpt_sha256": "918d51a03579516b",
+ "parts_valid": 1,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "12 validation errors for WorldPart\ngenres.0.evidence.0\n  Input should be a valid string [type=string_type, input_value={<quote>: <quote>}, input_type=dict]\n    For further information visit https://er"
+   ]
+  },
+  "visual_style": {
+   "valid": true,
+   "attempts": 1,
+   "errors": []
+  },
+  "shot_grammar": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "shot_grammar.pacing: quote not found in excerpts: <quote>",
+    "shot_grammar.pacing: quote not found in excerpts: <quote>"
+   ]
+  },
+  "lettering_sfx": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "2 validation errors for Lettering\nballoon_style.evidence\n  Input should be a valid list [type=list_type, input_value={<quote>: {\"Fang Yuan, q...ike a dream.<quote>fluid'}}, input_type=dict]\n    For fu"
+   ]
+  },
+  "voice_music": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "voice_music.music_direction: quote not found in excerpts: <quote>"
+   ]
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "leak_list[2](cultivation): quote not found in excerpts: <quote>",
+    "leak_list[2](cultivation): quote not found in excerpts: <quote>",
+    "leak_list[3](genius): quote not found in excerpts: <quote>",
+    "leak_list[4](ancestors): quote not found in excerpts: <quote>",
+    "leak_list[5](ceremony): quote not found in excerpts: <quote>",
+    "leak_list[7](rebirth): quote not found in excerpts: <quote>",
+    "leak_list[0]: term <quote> occurs in the source text, so it is in-world",
+    "leak_list[1]: term <quote> occurs in the source text, so it is in-world",
+    "leak_list[2]: term <quote> occurs in the source text, so it is in-world",
+    "leak_list[3]: term <quote> occurs in the source text, so it is in-world",
+    "leak_list[4]: term <quote> occurs in the source text, so it is in-world",
+    "leak_list[5]: term <quote> occurs in the source text, so it is in-world",
+    "leak_list[6]: term <quote> occurs in the source text, so it is in-world",
+    "leak_list[8]: term <quote> occurs in the source text, so it is in-world"
+   ]
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 34.9,
+   "prompt_tokens": 3581,
+   "gen_tokens": 322,
+   "done_reason": "stop"
+  },
+  {
+   "part": "world",
+   "seconds": 9.9,
+   "prompt_tokens": 3681,
+   "gen_tokens": 318,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 9.1,
+   "prompt_tokens": 3577,
+   "gen_tokens": 283,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 7.7,
+   "prompt_tokens": 3568,
+   "gen_tokens": 227,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 5.3,
+   "prompt_tokens": 3653,
+   "gen_tokens": 132,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 6.2,
+   "prompt_tokens": 3570,
+   "gen_tokens": 168,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 9.1,
+   "prompt_tokens": 3679,
+   "gen_tokens": 285,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 6.6,
+   "prompt_tokens": 3566,
+   "gen_tokens": 182,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 7.0,
+   "prompt_tokens": 3620,
+   "gen_tokens": 181,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 26.6,
+   "prompt_tokens": 3595,
+   "gen_tokens": 875,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 30.1,
+   "prompt_tokens": 3792,
+   "gen_tokens": 774,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [
+  {
+   "part": "world",
+   "attempt": 1,
+   "http": 500,
+   "body": "{\"error\":\"prediction aborted, token repeat limit reached\"}"
+  }
+ ],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

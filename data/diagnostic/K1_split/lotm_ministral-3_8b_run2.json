@@ -1,0 +1,222 @@
+{
+ "book": "lotm",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": true,
+ "excerpt_blocks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72
+ ],
+ "excerpt_chars": 10185,
+ "excerpt_sha256": "b5c05cce924ec97b",
+ "parts_valid": 0,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "genres[0]: quote not found in excerpts: <quote>",
+    "genres[2]: quote not found in excerpts: <quote>",
+    "genres[2]: quote not found in excerpts: <quote>"
+   ]
+  },
+  "visual_style": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "visual_style.palette: quote not found in excerpts: <quote>"
+   ]
+  },
+  "shot_grammar": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "shot_grammar.pacing: quote not found in excerpts: <quote>"
+   ]
+  },
+  "lettering_sfx": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "1 validation error for Lettering\nballoon_style.evidence\n  Value error, evidence quote over 40 chars: <quote> [type=value_error, input_value=[<quote>, <quote>], input_type=list]\n    For further informa"
+   ]
+  },
+  "voice_music": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "voice_music.voice_direction: quote not found in excerpts: <quote>",
+    "voice_music.music_direction: quote not found in excerpts: <quote>"
+   ]
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "8 validation errors for LeakPart\nleak_list.0.contrast_evidence\n  Value error, evidence quote over 40 chars: <quote> [type=value_error, input_value=[\"Klein Moretti, a citize... in ancient mausoleums'],"
+   ]
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 19.3,
+   "prompt_tokens": 2937,
+   "gen_tokens": 348,
+   "done_reason": "stop"
+  },
+  {
+   "part": "world",
+   "seconds": 7.5,
+   "prompt_tokens": 3034,
+   "gen_tokens": 245,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 8.2,
+   "prompt_tokens": 2933,
+   "gen_tokens": 274,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 8.7,
+   "prompt_tokens": 3002,
+   "gen_tokens": 293,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 6.3,
+   "prompt_tokens": 2924,
+   "gen_tokens": 192,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 4.5,
+   "prompt_tokens": 3007,
+   "gen_tokens": 121,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 4.6,
+   "prompt_tokens": 2926,
+   "gen_tokens": 123,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 6.9,
+   "prompt_tokens": 3004,
+   "gen_tokens": 216,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 7.5,
+   "prompt_tokens": 2922,
+   "gen_tokens": 241,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 4.7,
+   "prompt_tokens": 3007,
+   "gen_tokens": 127,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 20.3,
+   "prompt_tokens": 2951,
+   "gen_tokens": 760,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 16.4,
+   "prompt_tokens": 3034,
+   "gen_tokens": 602,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}
