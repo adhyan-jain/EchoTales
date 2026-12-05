@@ -1,0 +1,221 @@
+{
+ "n": 14,
+ "totals": {
+  "base": 6,
+  "b1": 7,
+  "b8auto": 9,
+  "b8or": 10
+ },
+ "rows": [
+  {
+   "id": "s01_accuser1",
+   "baseline": false,
+   "best_of_1": false,
+   "auto_pick": "5",
+   "best_of_8_auto": true,
+   "best_of_8_oracle": true,
+   "cands_passing": "4/8",
+   "baseline_fails": [
+    "extra_person"
+   ],
+   "pick_fails": [],
+   "c0_fails": []
+  },
+  {
+   "id": "s02_accuser4_female",
+   "baseline": true,
+   "best_of_1": true,
+   "auto_pick": "7",
+   "best_of_8_auto": true,
+   "best_of_8_oracle": true,
+   "cands_passing": "5/8",
+   "baseline_fails": [],
+   "pick_fails": [],
+   "c0_fails": []
+  },
+  {
+   "id": "s03_fy_cliff_calm",
+   "baseline": true,
+   "best_of_1": true,
+   "auto_pick": "7",
+   "best_of_8_auto": true,
+   "best_of_8_oracle": true,
+   "cands_passing": "7/8",
+   "baseline_fails": [],
+   "pick_fails": [],
+   "c0_fails": []
+  },
+  {
+   "id": "s04_fy_laughing",
+   "baseline": false,
+   "best_of_1": false,
+   "auto_pick": "4",
+   "best_of_8_auto": false,
+   "best_of_8_oracle": false,
+   "cands_passing": "0/8",
+   "baseline_fails": [
+    "expression"
+   ],
+   "pick_fails": [
+    "expression"
+   ],
+   "c0_fails": [
+    "expression"
+   ]
+  },
+  {
+   "id": "s05_crowd_reaction_laugh",
+   "baseline": false,
+   "best_of_1": false,
+   "auto_pick": "0",
+   "best_of_8_auto": false,
+   "best_of_8_oracle": true,
+   "cands_passing": "3/8",
+   "baseline_fails": [
+    "expression"
+   ],
+   "pick_fails": [
+    "expression"
+   ],
+   "c0_fails": [
+    "expression"
+   ]
+  },
+  {
+   "id": "s06_energy_surge_boom",
+   "baseline": true,
+   "best_of_1": true,
+   "auto_pick": "0",
+   "best_of_8_auto": true,
+   "best_of_8_oracle": true,
+   "cands_passing": "8/8",
+   "baseline_fails": [],
+   "pick_fails": [],
+   "c0_fails": []
+  },
+  {
+   "id": "s07_clan_head_prayer",
+   "baseline": false,
+   "best_of_1": false,
+   "auto_pick": "0",
+   "best_of_8_auto": false,
+   "best_of_8_oracle": false,
+   "cands_passing": "0/8",
+   "baseline_fails": [
+    "extra_person",
+    "expression"
+   ],
+   "pick_fails": [
+    "extra_person",
+    "expression"
+   ],
+   "c0_fails": [
+    "extra_person",
+    "expression"
+   ]
+  },
+  {
+   "id": "s08_elders_kowtow",
+   "baseline": false,
+   "best_of_1": true,
+   "auto_pick": "0",
+   "best_of_8_auto": true,
+   "best_of_8_oracle": true,
+   "cands_passing": "6/8",
+   "baseline_fails": [
+    "attire",
+    "count",
+    "action"
+   ],
+   "pick_fails": [],
+   "c0_fails": []
+  },
+  {
+   "id": "s09_corridor_elder",
+   "baseline": false,
+   "best_of_1": false,
+   "auto_pick": "0",
+   "best_of_8_auto": false,
+   "best_of_8_oracle": false,
+   "cands_passing": "0/8",
+   "baseline_fails": [
+    "extra_person",
+    "attire"
+   ],
+   "pick_fails": [
+    "attire"
+   ],
+   "c0_fails": [
+    "attire"
+   ]
+  },
+  {
+   "id": "s10_bai_ning_bing_inset",
+   "baseline": true,
+   "best_of_1": true,
+   "auto_pick": "0",
+   "best_of_8_auto": true,
+   "best_of_8_oracle": true,
+   "cands_passing": "8/8",
+   "baseline_fails": [],
+   "pick_fails": [],
+   "c0_fails": []
+  },
+  {
+   "id": "s11_clan_head_window",
+   "baseline": true,
+   "best_of_1": true,
+   "auto_pick": "0",
+   "best_of_8_auto": true,
+   "best_of_8_oracle": true,
+   "cands_passing": "7/8",
+   "baseline_fails": [],
+   "pick_fails": [],
+   "c0_fails": []
+  },
+  {
+   "id": "s12_reborn_eyes_match_cut",
+   "baseline": false,
+   "best_of_1": false,
+   "auto_pick": "0",
+   "best_of_8_auto": false,
+   "best_of_8_oracle": false,
+   "cands_passing": "0/8",
+   "baseline_fails": [
+    "shot"
+   ],
+   "pick_fails": [
+    "shot"
+   ],
+   "c0_fails": [
+    "shot"
+   ]
+  },
+  {
+   "id": "s13_young_palms_fist",
+   "baseline": false,
+   "best_of_1": true,
+   "auto_pick": "0",
+   "best_of_8_auto": true,
+   "best_of_8_oracle": true,
+   "cands_passing": "8/8",
+   "baseline_fails": [
+    "action"
+   ],
+   "pick_fails": [],
+   "c0_fails": []
+  },
+  {
+   "id": "s14_reborn_window",
+   "baseline": true,
+   "best_of_1": false,
+   "auto_pick": "5",
+   "best_of_8_auto": true,
+   "best_of_8_oracle": true,
+   "cands_passing": "2/8",
+   "baseline_fails": [],
+   "pick_fails": [],
+   "c0_fails": []
+  }
+ ]
+}

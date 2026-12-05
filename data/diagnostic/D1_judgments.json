@@ -1,0 +1,283 @@
+{
+ "s01_accuser1": {
+  "baseline": [
+   "extra_person"
+  ],
+  "fails": {
+   "0": [],
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": []
+  }
+ },
+ "s02_accuser4_female": {
+  "baseline": [],
+  "fails": {
+   "0": [],
+   "1": [],
+   "2": [
+    "extra_person"
+   ],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": []
+  }
+ },
+ "s03_fy_cliff_calm": {
+  "baseline": [],
+  "fails": {
+   "0": [],
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": []
+  }
+ },
+ "s04_fy_laughing": {
+  "baseline": [
+   "expression"
+  ],
+  "fails": {
+   "0": [
+    "expression"
+   ],
+   "1": [
+    "expression"
+   ],
+   "2": [
+    "expression"
+   ],
+   "3": [
+    "expression"
+   ],
+   "4": [
+    "expression"
+   ],
+   "5": [
+    "expression"
+   ],
+   "6": [
+    "expression"
+   ],
+   "7": [
+    "expression"
+   ]
+  }
+ },
+ "s05_crowd_reaction_laugh": {
+  "baseline": [
+   "expression"
+  ],
+  "fails": {
+   "0": [
+    "expression"
+   ],
+   "1": [],
+   "2": [
+    "attire"
+   ],
+   "3": [
+    "expression"
+   ],
+   "4": [],
+   "5": [
+    "attire"
+   ],
+   "6": [
+    "expression"
+   ],
+   "7": []
+  }
+ },
+ "s06_energy_surge_boom": {
+  "baseline": [],
+  "fails": {
+   "0": [],
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": []
+  }
+ },
+ "s07_clan_head_prayer": {
+  "baseline": [
+   "extra_person",
+   "expression"
+  ],
+  "fails": {
+   "0": [
+    "extra_person",
+    "expression"
+   ],
+   "1": [
+    "extra_person",
+    "expression"
+   ],
+   "2": [
+    "extra_person",
+    "expression"
+   ],
+   "3": [
+    "expression"
+   ],
+   "4": [
+    "extra_person",
+    "expression"
+   ],
+   "5": [
+    "expression"
+   ],
+   "6": [
+    "extra_person",
+    "expression"
+   ],
+   "7": [
+    "expression"
+   ]
+  }
+ },
+ "s08_elders_kowtow": {
+  "baseline": [
+   "attire",
+   "count",
+   "action"
+  ],
+  "fails": {
+   "0": [],
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [
+    "count"
+   ],
+   "6": [],
+   "7": [
+    "count"
+   ]
+  }
+ },
+ "s09_corridor_elder": {
+  "baseline": [
+   "extra_person",
+   "attire"
+  ],
+  "fails": {
+   "0": [
+    "attire"
+   ],
+   "1": [],
+   "2": [],
+   "3": [
+    "extra_person"
+   ],
+   "4": [],
+   "5": [
+    "attire"
+   ],
+   "6": [
+    "attire"
+   ],
+   "7": []
+  }
+ },
+ "s10_bai_ning_bing_inset": {
+  "baseline": [],
+  "fails": {
+   "0": [],
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": []
+  }
+ },
+ "s11_clan_head_window": {
+  "baseline": [],
+  "fails": {
+   "0": [],
+   "1": [],
+   "2": [],
+   "3": [
+    "shot"
+   ],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": []
+  }
+ },
+ "s12_reborn_eyes_match_cut": {
+  "baseline": [
+   "shot"
+  ],
+  "fails": {
+   "0": [
+    "shot"
+   ],
+   "1": [
+    "shot"
+   ],
+   "2": [
+    "shot"
+   ],
+   "3": [
+    "shot"
+   ],
+   "4": [
+    "shot"
+   ],
+   "5": [
+    "shot"
+   ],
+   "6": [
+    "shot"
+   ],
+   "7": [
+    "shot"
+   ]
+  }
+ },
+ "s13_young_palms_fist": {
+  "baseline": [
+   "action"
+  ],
+  "fails": {
+   "0": [],
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": []
+  }
+ },
+ "s14_reborn_window": {
+  "baseline": [],
+  "fails": {
+   "0": [],
+   "1": [],
+   "2": [],
+   "3": [],
+   "4": [],
+   "5": [],
+   "6": [],
+   "7": []
+  }
+ }
+}

@@ -1,0 +1,7 @@
+## D1 notes and caveats
+- Pass rule: no failure code from my own reading of the image (codes in `D1_judgments.json`: extra_person, expression, attire, count, action, shot) AND, where a CCIP reference exists, the expected identity must win the relative test (margin 0.05). The judge is me (one reader), not a VLM and not blind to the baseline column.
+- Baseline-v3 is the existing engine render of each sentinel; only s12 to s14 had a recorded verdict in `v3_report.json`, the other 11 were scored here by the same rule.
+- Best-of-1 = candidate 0 (same seed as the v3 run, hand prompt). Best-of-8 auto = highest CCIP + face-count score, with no eye in the loop. Oracle = any of 8 passes my read (an upper bound a good ranker could approach, not a live feature).
+- Sentinels that no candidate passes (s04 laugh, s07 eyes-shut single kneeler, s09 elder identity, s12 extreme eye close-up) are renderer or prompt-following limits, not selection limits: more samples did not help. s08 passes on count and kneeling only; no candidate shows the forehead-to-floor kowtow.
+- CCIP is unreliable on an open-mouth or expression-heavy face (s04: all 8 fail identity even though the face is the same character), so identity pass rates for expressive shots are lower bounds.
+- Cost: about 31 s per 768x960 candidate plus about 20 s detailer; 112 candidates took 54 min of GPU; peak VRAM 7.5 GiB reserved of 8 (`D_run_log.jsonl`). Best-of-8 therefore costs 8x the render time.

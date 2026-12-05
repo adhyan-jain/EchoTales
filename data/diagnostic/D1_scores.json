@@ -1,0 +1,940 @@
+{
+ "s01_accuser1": {
+  "cands": {
+   "0": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9263,
+    "ident_margin": 0.0443,
+    "argmax": "accuser_male",
+    "auto": 1.4263
+   },
+   "1": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "PASS",
+    "ident_score": 0.9336,
+    "ident_margin": 0.0857,
+    "argmax": "accuser_male",
+    "auto": 2.4336
+   },
+   "2": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9326,
+    "ident_margin": 0.0462,
+    "argmax": "accuser_male",
+    "auto": 1.4326
+   },
+   "3": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9104,
+    "ident_margin": 0.0269,
+    "argmax": "accuser_male",
+    "auto": 1.4104
+   },
+   "4": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.8672,
+    "ident_margin": 0.0063,
+    "argmax": "elder_1",
+    "auto": 1.3672
+   },
+   "5": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "PASS",
+    "ident_score": 0.9563,
+    "ident_margin": 0.068,
+    "argmax": "accuser_male",
+    "auto": 2.4563
+   },
+   "6": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "PASS",
+    "ident_score": 0.9002,
+    "ident_margin": 0.0622,
+    "argmax": "accuser_male",
+    "auto": 2.4002
+   },
+   "7": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "PASS",
+    "ident_score": 0.9337,
+    "ident_margin": 0.0605,
+    "argmax": "accuser_male",
+    "auto": 2.4337
+   }
+  },
+  "baseline": {
+   "faces": 2,
+   "ident_applicable": true,
+   "ident": "PASS",
+   "ident_score": 0.9304,
+   "ident_margin": 0.0911,
+   "argmax": "accuser_male"
+  },
+  "auto_pick": "5"
+ },
+ "s02_accuser4_female": {
+  "cands": {
+   "0": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "PASS",
+    "ident_score": 0.9109,
+    "ident_margin": 0.0617,
+    "argmax": "accuser_female",
+    "auto": 2.4109
+   },
+   "1": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "PASS",
+    "ident_score": 0.928,
+    "ident_margin": 0.0714,
+    "argmax": "accuser_female",
+    "auto": 2.428
+   },
+   "2": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.876,
+    "ident_margin": 0.0311,
+    "argmax": "accuser_female",
+    "auto": 1.376
+   },
+   "3": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "PASS",
+    "ident_score": 0.906,
+    "ident_margin": 0.0716,
+    "argmax": "accuser_female",
+    "auto": 2.406
+   },
+   "4": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "PASS",
+    "ident_score": 0.8404,
+    "ident_margin": 0.0606,
+    "argmax": "accuser_female",
+    "auto": 2.3404
+   },
+   "5": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.8984,
+    "ident_margin": 0.0389,
+    "argmax": "accuser_female",
+    "auto": 1.3984
+   },
+   "6": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9133,
+    "ident_margin": 0.0394,
+    "argmax": "accuser_female",
+    "auto": 1.4133
+   },
+   "7": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "PASS",
+    "ident_score": 0.933,
+    "ident_margin": 0.0877,
+    "argmax": "accuser_female",
+    "auto": 2.433
+   }
+  },
+  "baseline": {
+   "faces": 1,
+   "ident_applicable": true,
+   "ident": "PASS",
+   "ident_score": 0.9358,
+   "ident_margin": 0.0799,
+   "argmax": "accuser_female"
+  },
+  "auto_pick": "7"
+ },
+ "s03_fy_cliff_calm": {
+  "cands": {
+   "0": {
+    "faces": 7,
+    "ident_applicable": true,
+    "ident": "PASS",
+    "ident_score": 0.9313,
+    "ident_margin": 0.0985,
+    "argmax": "fang_yuan",
+    "auto": 1.1313
+   },
+   "1": {
+    "faces": 7,
+    "ident_applicable": true,
+    "ident": "PASS",
+    "ident_score": 0.9553,
+    "ident_margin": 0.1066,
+    "argmax": "fang_yuan",
+    "auto": 1.1553
+   },
+   "2": {
+    "faces": 4,
+    "ident_applicable": true,
+    "ident": "PASS",
+    "ident_score": 0.9492,
+    "ident_margin": 0.1019,
+    "argmax": "fang_yuan",
+    "auto": 1.7492
+   },
+   "3": {
+    "faces": 6,
+    "ident_applicable": true,
+    "ident": "PASS",
+    "ident_score": 0.9132,
+    "ident_margin": 0.1086,
+    "argmax": "fang_yuan",
+    "auto": 1.3132
+   },
+   "4": {
+    "faces": 8,
+    "ident_applicable": true,
+    "ident": "PASS",
+    "ident_score": 0.946,
+    "ident_margin": 0.1282,
+    "argmax": "fang_yuan",
+    "auto": 0.946
+   },
+   "5": {
+    "faces": 2,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9155,
+    "ident_margin": 0.0285,
+    "argmax": "fang_yuan",
+    "auto": 1.4155
+   },
+   "6": {
+    "faces": 7,
+    "ident_applicable": true,
+    "ident": "PASS",
+    "ident_score": 0.9619,
+    "ident_margin": 0.1441,
+    "argmax": "fang_yuan",
+    "auto": 1.1619
+   },
+   "7": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "PASS",
+    "ident_score": 0.9475,
+    "ident_margin": 0.0825,
+    "argmax": "fang_yuan",
+    "auto": 2.4475
+   }
+  },
+  "baseline": {
+   "faces": 1,
+   "ident_applicable": true,
+   "ident": "PASS",
+   "ident_score": 0.9365,
+   "ident_margin": 0.1053,
+   "argmax": "fang_yuan"
+  },
+  "auto_pick": "7"
+ },
+ "s04_fy_laughing": {
+  "cands": {
+   "0": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.8592,
+    "ident_margin": 0.0053,
+    "argmax": "clan_head",
+    "auto": 1.3592
+   },
+   "1": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.8825,
+    "ident_margin": 0.0023,
+    "argmax": "clan_head",
+    "auto": 1.3825
+   },
+   "2": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.8707,
+    "ident_margin": 0.0087,
+    "argmax": "clan_head",
+    "auto": 1.3707
+   },
+   "3": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.8471,
+    "ident_margin": 0.0141,
+    "argmax": "clan_head",
+    "auto": 1.3471
+   },
+   "4": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9121,
+    "ident_margin": 0.0341,
+    "argmax": "fang_yuan",
+    "auto": 1.4121
+   },
+   "5": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.8544,
+    "ident_margin": 0.0221,
+    "argmax": "clan_head",
+    "auto": 1.3544
+   },
+   "6": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.8687,
+    "ident_margin": 0.0247,
+    "argmax": "clan_head",
+    "auto": 1.3687
+   },
+   "7": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.804,
+    "ident_margin": 0.003,
+    "argmax": "elder_1",
+    "auto": 1.304
+   }
+  },
+  "baseline": {
+   "faces": 1,
+   "ident_applicable": true,
+   "ident": "PASS",
+   "ident_score": 0.9303,
+   "ident_margin": 0.1103,
+   "argmax": "fang_yuan"
+  },
+  "auto_pick": "4"
+ },
+ "s05_crowd_reaction_laugh": {
+  "cands": {
+   "0": {
+    "faces": 5,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "1": {
+    "faces": 5,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "2": {
+    "faces": 5,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "3": {
+    "faces": 6,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "4": {
+    "faces": 6,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "5": {
+    "faces": 5,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "6": {
+    "faces": 5,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "7": {
+    "faces": 5,
+    "ident_applicable": false,
+    "auto": 0.5
+   }
+  },
+  "baseline": {
+   "faces": 4,
+   "ident_applicable": false
+  },
+  "auto_pick": "0"
+ },
+ "s06_energy_surge_boom": {
+  "cands": {
+   "0": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "1": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "2": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "3": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "4": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "5": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "6": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "7": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   }
+  },
+  "baseline": {
+   "faces": 2,
+   "ident_applicable": false
+  },
+  "auto_pick": "0"
+ },
+ "s07_clan_head_prayer": {
+  "cands": {
+   "0": {
+    "faces": 2,
+    "ident_applicable": true,
+    "ident": "PASS",
+    "ident_score": 0.9481,
+    "ident_margin": 0.0536,
+    "argmax": "clan_head",
+    "auto": 1.7481
+   },
+   "1": {
+    "faces": 2,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.897,
+    "ident_margin": 0.0228,
+    "argmax": "accuser_male",
+    "auto": 0.6970000000000001
+   },
+   "2": {
+    "faces": 2,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9426,
+    "ident_margin": 0.0325,
+    "argmax": "clan_head",
+    "auto": 0.7425999999999999
+   },
+   "3": {
+    "faces": 2,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9224,
+    "ident_margin": 0.0118,
+    "argmax": "clan_head",
+    "auto": 0.7223999999999999
+   },
+   "4": {
+    "faces": 2,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9053,
+    "ident_margin": 0.0085,
+    "argmax": "accuser_male",
+    "auto": 0.7053
+   },
+   "5": {
+    "faces": 2,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9238,
+    "ident_margin": 0.0172,
+    "argmax": "clan_head",
+    "auto": 0.7238
+   },
+   "6": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.8954,
+    "ident_margin": 0.0468,
+    "argmax": "accuser_male",
+    "auto": 1.3954
+   },
+   "7": {
+    "faces": 2,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9054,
+    "ident_margin": 0.0137,
+    "argmax": "accuser_male",
+    "auto": 0.7054
+   }
+  },
+  "baseline": {
+   "faces": 8,
+   "ident_applicable": true,
+   "ident": "PASS",
+   "ident_score": 0.8668,
+   "ident_margin": 0.0504,
+   "argmax": "clan_head"
+  },
+  "auto_pick": "0"
+ },
+ "s08_elders_kowtow": {
+  "cands": {
+   "0": {
+    "faces": 0,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "1": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "2": {
+    "faces": 0,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "3": {
+    "faces": 0,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "4": {
+    "faces": 2,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "5": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "6": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "7": {
+    "faces": 0,
+    "ident_applicable": false,
+    "auto": 0.5
+   }
+  },
+  "baseline": {
+   "faces": 0,
+   "ident_applicable": false
+  },
+  "auto_pick": "0"
+ },
+ "s09_corridor_elder": {
+  "cands": {
+   "0": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9309,
+    "ident_margin": 0.0422,
+    "argmax": "elder_1",
+    "auto": 1.4309
+   },
+   "1": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9137,
+    "ident_margin": 0.0248,
+    "argmax": "elder_1",
+    "auto": 1.4137
+   },
+   "2": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9231,
+    "ident_margin": 0.0407,
+    "argmax": "elder_1",
+    "auto": 1.4231
+   },
+   "3": {
+    "faces": 2,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9255,
+    "ident_margin": 0.0173,
+    "argmax": "elder_1",
+    "auto": 0.7255
+   },
+   "4": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9266,
+    "ident_margin": 0.0237,
+    "argmax": "elder_1",
+    "auto": 1.4266
+   },
+   "5": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9073,
+    "ident_margin": 0.0002,
+    "argmax": "elder_1",
+    "auto": 1.4073
+   },
+   "6": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9205,
+    "ident_margin": 0.0379,
+    "argmax": "elder_1",
+    "auto": 1.4205
+   },
+   "7": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9238,
+    "ident_margin": 0.0453,
+    "argmax": "elder_1",
+    "auto": 1.4238
+   }
+  },
+  "baseline": {
+   "faces": 3,
+   "ident_applicable": true,
+   "ident": "FAIL",
+   "ident_score": 0.8537,
+   "ident_margin": 0.0297,
+   "argmax": "accuser_male"
+  },
+  "auto_pick": "0"
+ },
+ "s10_bai_ning_bing_inset": {
+  "cands": {
+   "0": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "1": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "2": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "3": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "4": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "5": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "6": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "7": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   }
+  },
+  "baseline": {
+   "faces": 1,
+   "ident_applicable": false
+  },
+  "auto_pick": "0"
+ },
+ "s11_clan_head_window": {
+  "cands": {
+   "0": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "1": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "2": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "3": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "4": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "5": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "6": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "7": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   }
+  },
+  "baseline": {
+   "faces": 1,
+   "ident_applicable": false
+  },
+  "auto_pick": "0"
+ },
+ "s12_reborn_eyes_match_cut": {
+  "cands": {
+   "0": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "1": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "2": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "3": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "4": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "5": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "6": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "7": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   }
+  },
+  "baseline": {
+   "faces": 1,
+   "ident_applicable": false
+  },
+  "auto_pick": "0"
+ },
+ "s13_young_palms_fist": {
+  "cands": {
+   "0": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "1": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "2": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "3": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "4": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "5": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "6": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   },
+   "7": {
+    "faces": 1,
+    "ident_applicable": false,
+    "auto": 0.5
+   }
+  },
+  "baseline": {
+   "faces": 1,
+   "ident_applicable": false
+  },
+  "auto_pick": "0"
+ },
+ "s14_reborn_window": {
+  "cands": {
+   "0": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.8923,
+    "ident_margin": 0.0159,
+    "argmax": "accuser_female",
+    "auto": 1.3923
+   },
+   "1": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9079,
+    "ident_margin": 0.0255,
+    "argmax": "fang_yuan",
+    "auto": 1.4079
+   },
+   "2": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.911,
+    "ident_margin": 0.032,
+    "argmax": "fang_yuan",
+    "auto": 1.411
+   },
+   "3": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9198,
+    "ident_margin": 0.0314,
+    "argmax": "fang_yuan",
+    "auto": 1.4198
+   },
+   "4": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.9063,
+    "ident_margin": 0.0098,
+    "argmax": "accuser_female",
+    "auto": 1.4063
+   },
+   "5": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "PASS",
+    "ident_score": 0.9389,
+    "ident_margin": 0.0842,
+    "argmax": "fang_yuan",
+    "auto": 2.4389
+   },
+   "6": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "PASS",
+    "ident_score": 0.9326,
+    "ident_margin": 0.0606,
+    "argmax": "fang_yuan",
+    "auto": 2.4326
+   },
+   "7": {
+    "faces": 1,
+    "ident_applicable": true,
+    "ident": "FAIL",
+    "ident_score": 0.8841,
+    "ident_margin": 0.0144,
+    "argmax": "accuser_female",
+    "auto": 1.3841
+   }
+  },
+  "baseline": {
+   "faces": 1,
+   "ident_applicable": true,
+   "ident": "PASS",
+   "ident_score": 0.9347,
+   "ident_margin": 0.0622,
+   "argmax": "fang_yuan"
+  },
+  "auto_pick": "5"
+ }
+}
