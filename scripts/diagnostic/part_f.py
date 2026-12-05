@@ -365,7 +365,7 @@ def render_frame(sl: ShotLayers, tier: int, i: int, n: int, fps: int = FPS) -> n
     dur = n / fps
     zoom, tx, ty, _, pivot = camera_at(sl, t, dur)
     w2, h2 = 2 * sl.w, 2 * sl.h
-    fx = sl.spec["fx"]
+    fx = {**sl.spec["fx"], "blink": sl.spec["fx"]["blink"] and not NOBLINK}
     sx = sy = 0.0
     if tier >= 2 and fx["shake"]:
         sx, sy = lib.shake_offset(t, fx["shake"][0], fx["shake"][1])
@@ -423,6 +423,7 @@ def _blend_rgba(base: np.ndarray, rgba: np.ndarray) -> np.ndarray:
     return (rgba[..., :3].astype(np.float32) * a + base.astype(np.float32) * (1.0 - a)).clip(0, 255).astype(np.uint8)
 
 
+NOBLINK = False  # set by `tiers --tiers 2nb`: tier 2 without the eye-band squash, which tore the face on 4/4 RI shots
 BLINKS = (0.9, 2.1)  # blink start times (s); 0.25 s each, so 2 blinks in 3 s, ~ the human 15-20 per minute
 
 
@@ -506,29 +507,32 @@ def key_face_emb(sl: ShotLayers) -> tuple[np.ndarray | None, tuple[int, int, int
 def cmd_tiers(a: argparse.Namespace) -> None:
     res_path = SCR / "tiers_results.json"
     res: dict[str, Any] = json.loads(res_path.read_text()) if res_path.exists() else {}
-    tiers = [int(x) for x in a.tiers.split(",")]
+    global NOBLINK
+    tiers = a.tiers.split(",")
     n = round(DUR * FPS)
     tmp = SCR / "tmp_frame.png"
     for sid in (a.shots.split(",") if a.shots else SHOTS):
         sl = ShotLayers(sid)
         emb, kface = key_face_emb(sl)
-        for tier in tiers:
-            outp = SCR / "clips" / f"{sid}_t{tier}.mp4"
+        for tname in tiers:
+            NOBLINK = tname == "2nb"
+            tier = 2 if tname == "2nb" else int(tname)
+            outp = SCR / "clips" / f"{sid}_t{tname}.mp4"
             with VramSampler() as vs:
                 t0 = time.time()
                 frames = [render_frame(sl, tier, i, n) for i in range(n)]
                 synth = time.time() - t0
                 enc = encode_nvenc(frames, outp)
             dec = read_frames(outp)
-            rec = {"shot": sid, "tier": tier, "frames": n, "fps": FPS, "dur_s": DUR,
+            rec = {"shot": sid, "tier": tier, "variant": tname, "frames": n, "fps": FPS, "dur_s": DUR,
                    "synth_s": round(synth, 2), "encode_s": round(enc, 2),
                    "time_per_video_s": round((synth + enc) / DUR, 2),
                    "peak_vram_gib_over_base": vs.peak_gib_over_base, "decoded_frames": len(dec),
                    "layer_split_used": bool(sl.has_char and tier > 0), "z": sl.z, "z_measured_ordered": sl.z_measured_ordered,
                    "flicker": lib.flicker_metrics(dec), "ccip": ccip_track(dec, emb, kface, tmp)}
-            res[f"{sid}_t{tier}"] = rec
+            res[f"{sid}_t{tname}"] = rec
             res_path.write_text(json.dumps(res, indent=1))
-            log({"label": f"f tier{tier} {sid}", **{k: rec[k] for k in ("synth_s", "encode_s", "time_per_video_s", "peak_vram_gib_over_base")}})
+            log({"label": f"f tier{tname} {sid}", **{k: rec[k] for k in ("synth_s", "encode_s", "time_per_video_s", "peak_vram_gib_over_base")}})
     print("[tiers] done", len(res), "records", flush=True)
 
 
@@ -591,6 +595,35 @@ def cmd_ltx(_: argparse.Namespace) -> None:
     print("[ltx] done", flush=True)
 
 
+MIX = {  # per shot tier chosen from the measured table and my reading of stills (see F_motion_ladder.md)
+    "ri": [("ri_a", 3), ("ri_b", 2), ("ri_c", 1), ("ri_d", 2)],
+    "lotm": [("lotm_a", 0), ("lotm_b", 1), ("lotm_c", 3), ("lotm_d", 1)],
+}
+
+
+def clip_path(sid: str, tier: int) -> Path:
+    if tier == 3:
+        return SCR / "ltx" / f"{sid}_t3.mp4"
+    return SCR / "clips" / f"{sid}_t{'2nb' if tier == 2 else tier}.mp4"
+
+
+def cmd_assemble(_: argparse.Namespace) -> None:
+    """Concatenate the chosen tier of every shot (re-scaled to the scene size, NVENC) into one video per scene."""
+    for scene, shots in MIX.items():
+        w, h = SHOTS[shots[0][0]]["out"]
+        ins: list[str] = []
+        for sid, tier in shots:
+            ins += ["-i", str(clip_path(sid, tier))]
+        fc = "".join(f"[{i}:v]scale={w}:{h}:flags=lanczos,setsar=1,fps={FPS}[v{i}];" for i in range(len(shots)))
+        fc += "".join(f"[v{i}]" for i in range(len(shots))) + f"concat=n={len(shots)}:v=1:a=0[o]"
+        out = OUT / ("F_scene3_motion.mp4" if scene == "ri" else "F_lotm_motion.mp4")
+        t0 = time.time()
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *ins, "-filter_complex", fc, "-map", "[o]", "-c:v", "h264_nvenc",
+                        "-preset", "p5", "-rc", "vbr", "-cq", "19", "-b:v", "0", "-pix_fmt", "yuv420p", str(out)], check=True)
+        log({"label": f"f assemble {scene}", "seconds": round(time.time() - t0, 1), "bytes": out.stat().st_size,
+             "mix": [f"{s}:t{t}" for s, t in shots]})
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -600,6 +633,7 @@ def main() -> None:
     p.add_argument("--shots", default="")
     p.set_defaults(fn=cmd_tiers)
     sub.add_parser("ltx").set_defaults(fn=cmd_ltx)
+    sub.add_parser("assemble").set_defaults(fn=cmd_assemble)
     a = ap.parse_args()
     a.fn(a)
 

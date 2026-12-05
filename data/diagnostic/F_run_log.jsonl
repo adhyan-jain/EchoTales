@@ -29,3 +29,12 @@
 {"label": "f tier0 lotm_d", "synth_s": 0.09, "encode_s": 0.55, "time_per_video_s": 0.21, "peak_vram_gib_over_base": 0.02, "t": "2026-12-05 10:23:41"}
 {"label": "f tier1 lotm_d", "synth_s": 4.92, "encode_s": 0.49, "time_per_video_s": 1.8, "peak_vram_gib_over_base": 0.13, "t": "2026-12-05 10:23:53"}
 {"label": "f tier2 lotm_d", "synth_s": 15.31, "encode_s": 0.5, "time_per_video_s": 5.27, "peak_vram_gib_over_base": 0.02, "t": "2026-12-05 10:24:15"}
+{"label": "f tier3 ltx", "rc": 0, "wall_s": 54.4, "worker_ok": true, "worker_error": null, "t": "2026-12-05 10:26:16"}
+{"label": "f assemble ri", "seconds": 0.9, "bytes": 4307036, "mix": ["ri_a:t3", "ri_b:t2", "ri_c:t1", "ri_d:t2"], "t": "2026-12-05 10:27:22"}
+{"label": "f assemble lotm", "seconds": 0.7, "bytes": 2603951, "mix": ["lotm_a:t0", "lotm_b:t1", "lotm_c:t3", "lotm_d:t1"], "t": "2026-12-05 10:27:23"}
+{"label": "f tier2nb ri_a", "synth_s": 33.91, "encode_s": 0.61, "time_per_video_s": 11.51, "peak_vram_gib_over_base": 0.0, "t": "2026-12-05 10:29:00"}
+{"label": "f tier2nb ri_b", "synth_s": 30.92, "encode_s": 0.66, "time_per_video_s": 10.53, "peak_vram_gib_over_base": 0.02, "t": "2026-12-05 10:29:40"}
+{"label": "f tier2nb ri_c", "synth_s": 37.67, "encode_s": 0.66, "time_per_video_s": 12.78, "peak_vram_gib_over_base": 0.07, "t": "2026-12-05 10:30:32"}
+{"label": "f tier2nb ri_d", "synth_s": 31.32, "encode_s": 0.86, "time_per_video_s": 10.73, "peak_vram_gib_over_base": 0.07, "t": "2026-12-05 10:31:15"}
+{"label": "f assemble ri", "seconds": 1.1, "bytes": 4312420, "mix": ["ri_a:t3", "ri_b:t2", "ri_c:t1", "ri_d:t2"], "t": "2026-12-05 10:31:23"}
+{"label": "f assemble lotm", "seconds": 0.8, "bytes": 2603951, "mix": ["lotm_a:t0", "lotm_b:t1", "lotm_c:t3", "lotm_d:t1"], "t": "2026-12-05 10:31:23"}

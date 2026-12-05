@@ -742,5 +742,181 @@
    "sim_mean": 0.9719,
    "sim_min": 0.9501
   }
+ },
+ "ri_a_t3": {
+  "shot": "ri_a",
+  "tier": 3,
+  "frames": 49,
+  "dur_s": 2.04,
+  "worker_seconds": {
+   "denoise": 7.8,
+   "decode": 4.7
+  },
+  "worker_peak_vram_gb": 6.75,
+  "time_per_video_s": 13.3,
+  "flicker": {
+   "n_pairs": 48,
+   "global_lum_delta": 0.00036,
+   "pixel_lum_delta": 0.00997,
+   "warp_err": 0.00519
+  },
+  "ccip": {
+   "n_sampled": 5,
+   "n_detected": 5,
+   "sim_mean": 0.9474,
+   "sim_min": 0.9234
+  }
+ },
+ "lotm_c_t3": {
+  "shot": "lotm_c",
+  "tier": 3,
+  "frames": 49,
+  "dur_s": 2.04,
+  "worker_seconds": {
+   "denoise": 4.6,
+   "decode": 3.1
+  },
+  "worker_peak_vram_gb": 6.65,
+  "time_per_video_s": 13.3,
+  "flicker": {
+   "n_pairs": 48,
+   "global_lum_delta": 0.0005,
+   "pixel_lum_delta": 0.01037,
+   "warp_err": 0.00438
+  },
+  "ccip": {
+   "n_sampled": 5,
+   "n_detected": 5,
+   "sim_mean": 0.9654,
+   "sim_min": 0.9527
+  }
+ },
+ "ri_a_t2nb": {
+  "shot": "ri_a",
+  "tier": 2,
+  "variant": "2nb",
+  "frames": 72,
+  "fps": 24,
+  "dur_s": 3.0,
+  "synth_s": 33.91,
+  "encode_s": 0.61,
+  "time_per_video_s": 11.51,
+  "peak_vram_gib_over_base": 0.0,
+  "decoded_frames": 72,
+  "layer_split_used": true,
+  "z": {
+   "bg": 1.8243137151002884,
+   "char": 0.9074509620666504,
+   "fg": 1.2368627071380616
+  },
+  "z_measured_ordered": false,
+  "flicker": {
+   "n_pairs": 71,
+   "global_lum_delta": 0.00026,
+   "pixel_lum_delta": 0.00616,
+   "warp_err": 0.00422
+  },
+  "ccip": {
+   "n_sampled": 5,
+   "n_detected": 5,
+   "sim_mean": 0.9941,
+   "sim_min": 0.9933
+  }
+ },
+ "ri_b_t2nb": {
+  "shot": "ri_b",
+  "tier": 2,
+  "variant": "2nb",
+  "frames": 72,
+  "fps": 24,
+  "dur_s": 3.0,
+  "synth_s": 30.92,
+  "encode_s": 0.66,
+  "time_per_video_s": 10.53,
+  "peak_vram_gib_over_base": 0.02,
+  "decoded_frames": 72,
+  "layer_split_used": true,
+  "z": {
+   "bg": 1.6870588213205338,
+   "char": 1.0062744855880736,
+   "fg": 1.3576470553874969
+  },
+  "z_measured_ordered": false,
+  "flicker": {
+   "n_pairs": 71,
+   "global_lum_delta": 0.00028,
+   "pixel_lum_delta": 0.00894,
+   "warp_err": 0.00565
+  },
+  "ccip": {
+   "n_sampled": 5,
+   "n_detected": 5,
+   "sim_mean": 0.9942,
+   "sim_min": 0.9927
+  }
+ },
+ "ri_c_t2nb": {
+  "shot": "ri_c",
+  "tier": 2,
+  "variant": "2nb",
+  "frames": 72,
+  "fps": 24,
+  "dur_s": 3.0,
+  "synth_s": 37.67,
+  "encode_s": 0.66,
+  "time_per_video_s": 12.78,
+  "peak_vram_gib_over_base": 0.07,
+  "decoded_frames": 72,
+  "layer_split_used": true,
+  "z": {
+   "bg": 1.5223529279232024,
+   "char": 0.8635293960571291,
+   "fg": 1.4015686213970184
+  },
+  "z_measured_ordered": false,
+  "flicker": {
+   "n_pairs": 71,
+   "global_lum_delta": 0.00027,
+   "pixel_lum_delta": 0.00585,
+   "warp_err": 0.0039
+  },
+  "ccip": {
+   "n_sampled": 5,
+   "n_detected": 5,
+   "sim_mean": 0.9963,
+   "sim_min": 0.9959
+  }
+ },
+ "ri_d_t2nb": {
+  "shot": "ri_d",
+  "tier": 2,
+  "variant": "2nb",
+  "frames": 72,
+  "fps": 24,
+  "dur_s": 3.0,
+  "synth_s": 31.32,
+  "encode_s": 0.86,
+  "time_per_video_s": 10.73,
+  "peak_vram_gib_over_base": 0.07,
+  "decoded_frames": 72,
+  "layer_split_used": true,
+  "z": {
+   "bg": 1.7694117575883865,
+   "char": 0.9952940940856934,
+   "fg": 1.2972548604011536
+  },
+  "z_measured_ordered": false,
+  "flicker": {
+   "n_pairs": 71,
+   "global_lum_delta": 0.00032,
+   "pixel_lum_delta": 0.00811,
+   "warp_err": 0.00545
+  },
+  "ccip": {
+   "n_sampled": 5,
+   "n_detected": 5,
+   "sim_mean": 0.9969,
+   "sim_min": 0.996
+  }
  }
 }

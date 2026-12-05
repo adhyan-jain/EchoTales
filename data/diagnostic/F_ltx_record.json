@@ -1,0 +1,49 @@
+{
+ "rc": 0,
+ "wall_s": 54.4,
+ "peak_vram_gib_over_base_smi": 6.56,
+ "worker_ok": true,
+ "worker_error": null,
+ "worker_clips": [
+  {
+   "id": "ri_a",
+   "ok": true,
+   "error": null,
+   "output": "/home/adhyan/Desktop/EchoTales/data/scratch/diagnostic/F/ltx/ri_a_t3.mp4",
+   "frames_written": 49,
+   "seconds": {
+    "denoise": 7.8,
+    "decode": 4.7
+   },
+   "peak_vram_gb": 6.75
+  },
+  {
+   "id": "lotm_c",
+   "ok": true,
+   "error": null,
+   "output": "/home/adhyan/Desktop/EchoTales/data/scratch/diagnostic/F/ltx/lotm_c_t3.mp4",
+   "frames_written": 49,
+   "seconds": {
+    "denoise": 4.6,
+    "decode": 3.1
+   },
+   "peak_vram_gb": 6.65
+  }
+ ],
+ "worker_stages": [
+  {
+   "name": "encode_prompts",
+   "seconds": 14.7,
+   "encoder_load": 8.8,
+   "encode": 1.7
+  },
+  {
+   "name": "load_transformer_and_vae",
+   "seconds": 13.0
+  },
+  {
+   "name": "decode_all",
+   "seconds": 7.8
+  }
+ ]
+}
