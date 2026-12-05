@@ -1,0 +1,245 @@
+{
+ "book": "ri",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": true,
+ "excerpt_blocks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79,
+  80,
+  81,
+  82,
+  83,
+  84,
+  85,
+  86,
+  87,
+  88,
+  89,
+  90,
+  91
+ ],
+ "excerpt_chars": 12942,
+ "excerpt_sha256": "918d51a03579516b",
+ "parts_valid": 0,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "4 validation errors for WorldPart\ngenres.0.evidence\n  Value error, evidence quote over 40 chars: <quote> [type=value_er"
+   ]
+  },
+  "visual_style": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "5 validation errors for VisualStyle\nline_weight.evidence\n  Value error, evidence quote over 40 chars: <quote> [type=value_error, input_value=[<quote>], input_type=list]\n    For further informa"
+   ]
+  },
+  "shot_grammar": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "8 validation errors for ShotGrammar\ntypical_shots.value\n  Input should be a valid string [type=string_type, input_value=[{<quote>: <quote>, <quote>}], input_type=list]\n    For further information visi"
+   ]
+  },
+  "lettering_sfx": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "1 validation error for Lettering\nballoon_style.evidence\n  Value error, evidence quote over 40 chars: <quote>ll give you a quick death!<quote>Fang Yuan, quietly han...h the wind of spring.\"'], input_ty"
+   ]
+  },
+  "voice_music": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "2 validation errors for VoiceMusic\nvoice_direction.evidence\n  Value error, evidence quote over 40 chars: <quote> [type=value_error, input_value=[<quote>], inp"
+   ]
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "7 validation errors for LeakPart\nleak_list.0.contrast_evidence\n  Value error, evidence quote over 40 chars: <quote> [type=value_error, input_value=[\"Fang Yuan you damn demo."
+   ]
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 47.4,
+   "prompt_tokens": 3553,
+   "gen_tokens": 422,
+   "done_reason": "stop"
+  },
+  {
+   "part": "world",
+   "seconds": 13.7,
+   "prompt_tokens": 3637,
+   "gen_tokens": 445,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 10.5,
+   "prompt_tokens": 3549,
+   "gen_tokens": 333,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 10.7,
+   "prompt_tokens": 3625,
+   "gen_tokens": 337,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 7.9,
+   "prompt_tokens": 3540,
+   "gen_tokens": 236,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 13.8,
+   "prompt_tokens": 3629,
+   "gen_tokens": 460,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 11.1,
+   "prompt_tokens": 3542,
+   "gen_tokens": 344,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 6.9,
+   "prompt_tokens": 3630,
+   "gen_tokens": 192,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 51.1,
+   "prompt_tokens": 3538,
+   "gen_tokens": 1109,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 10.9,
+   "prompt_tokens": 3628,
+   "gen_tokens": 319,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 33.3,
+   "prompt_tokens": 3567,
+   "gen_tokens": 921,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 19.7,
+   "prompt_tokens": 3651,
+   "gen_tokens": 658,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [
+  {
+   "part": "voice_music",
+   "attempt": 1,
+   "http": 500,
+   "body": "{\"error\":\"prediction aborted, token repeat limit reached\"}"
+  }
+ ],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

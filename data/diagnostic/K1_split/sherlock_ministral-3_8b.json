@@ -1,0 +1,181 @@
+{
+ "book": "sherlock",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "excerpt_blocks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21
+ ],
+ "excerpt_chars": 6950,
+ "excerpt_sha256": "30ff95f67861f144",
+ "parts_valid": 0,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "3 validation errors for WorldPart\ngenres.0.evidence\n  Value error, evidence quote over 40 chars: 'He was still, as ever, deeply attracted by the study of crime, and occupied his immense faculties and extraordinary powers of observation in following out those clues, and clearing up those mysteries wh"
+   ],
+   "data": null
+  },
+  "visual_style": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "2 validation errors for VisualStyle\nline_weight.evidence\n  Value error, evidence quote over 40 chars: 'His tall, spare figure pass twice in a dark silhouette against the blind.' [type=value_error, input_value=['His tall, spare figure ...tte against the blind.'], input_type=list]\n    For further info"
+   ],
+   "data": null
+  },
+  "shot_grammar": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "4 validation errors for ShotGrammar\ntypical_shots.value\n  Input should be a valid string [type=string_type, input_value=[{'type': 'close-up', 'de...on's shoe, the note).\"}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\ntypical_shots.evidence\n  Val"
+   ],
+   "data": null
+  },
+  "lettering_sfx": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "1 validation error for Lettering\nballoon_style.evidence\n  Value error, evidence quote over 40 chars: 'I have seldom heard him mention her under any other name.' [type=value_error, input_value=['I have seldom heard him... pink-tinted notepaper'], input_type=list]\n    For further information visit htt"
+   ],
+   "data": null
+  },
+  "voice_music": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "2 validation errors for VoiceMusic\nvoice_direction.evidence\n  Value error, evidence quote over 40 chars: 'He was, I take it, the most perfect reasoning and observing machine that the world has seen' [type=value_error, input_value=['He was, I take it, the ...nervous hands together'], input_type=list]"
+   ],
+   "data": null
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "6 validation errors for LeakPart\nleak_list.0.contrast_evidence\n  Value error, evidence quote over 40 chars: 'He was still, as ever, deeply attracted by the study of crime, and occupied his immense faculties and extraordinary powers of observation in following out those clues, and clearing up those m"
+   ],
+   "data": null
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 27.9,
+   "prompt_tokens": 2258,
+   "gen_tokens": 347,
+   "done_reason": "stop"
+  },
+  {
+   "part": "world",
+   "seconds": 24.0,
+   "prompt_tokens": 2332,
+   "gen_tokens": 322,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 7.3,
+   "prompt_tokens": 2254,
+   "gen_tokens": 255,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 6.2,
+   "prompt_tokens": 2335,
+   "gen_tokens": 211,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 5.7,
+   "prompt_tokens": 2245,
+   "gen_tokens": 188,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 10.1,
+   "prompt_tokens": 2329,
+   "gen_tokens": 375,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 5.4,
+   "prompt_tokens": 2247,
+   "gen_tokens": 174,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 4.6,
+   "prompt_tokens": 2327,
+   "gen_tokens": 141,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 21.7,
+   "prompt_tokens": 2243,
+   "gen_tokens": 853,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 7.4,
+   "prompt_tokens": 2331,
+   "gen_tokens": 257,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 15.3,
+   "prompt_tokens": 2272,
+   "gen_tokens": 582,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 12.3,
+   "prompt_tokens": 2356,
+   "gen_tokens": 461,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [
+  {
+   "part": "world",
+   "attempt": 1,
+   "http": 500,
+   "body": "{\"error\":\"prediction aborted, token repeat limit reached\"}"
+  }
+ ],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

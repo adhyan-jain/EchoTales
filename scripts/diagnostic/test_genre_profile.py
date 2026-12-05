@@ -114,3 +114,127 @@ def test_module_has_no_genre_vocabulary():
         "gaslight",
     ):
         assert w not in src
+
+
+# ---- K1 split: six small calls, one validator each (D71: local planner, ctx 8192) --------------------------------
+
+def _part(name: str) -> dict:
+    d = good()
+    if name == "world":
+        return {"genres": d["genres"], "world_bible_link": "w"}
+    if name == "leak_list":
+        return {"leak_list": d["leak_list"]}
+    return d[name]
+
+
+@pytest.mark.parametrize("name", gp.PARTS)
+def test_every_part_accepts_a_valid_fragment(name):
+    obj = gp.parse_part(name, _part(name))
+    assert gp.validate_part(name, obj, EXC) == []
+
+
+def test_part_names_cover_the_profile_exactly():
+    assert gp.PARTS == ("world", "visual_style", "shot_grammar", "lettering_sfx", "voice_music", "leak_list")
+    # A part set that drifted from GenreProfile would assemble into a profile that fails model_validate.
+    assert set(gp.GenreProfile.model_fields) >= {"genres", "world_bible_link", "visual_style", "shot_grammar",
+                                                 "lettering_sfx", "voice_music", "leak_list"}
+
+
+@pytest.mark.parametrize("name,path", [("visual_style", "palette"), ("shot_grammar", "pacing"),
+                                       ("lettering_sfx", "sfx_style"), ("voice_music", "music_direction")])
+def test_part_rejects_empty_value_missing_and_fabricated_evidence(name, path):
+    frag = _part(name)
+    frag[path] = {"value": " ", "evidence": []}
+    errs = gp.validate_part(name, gp.parse_part(name, frag), EXC)
+    assert any(f"{name}.{path}: empty value" in e for e in errs)
+    assert any(f"{name}.{path}: no evidence" in e for e in errs)
+    frag[path] = {"value": "x", "evidence": ["this sentence is nowhere in the text"]}
+    errs = gp.validate_part(name, gp.parse_part(name, frag), EXC)
+    assert any("not found in excerpts" in e for e in errs)
+
+
+def test_part_rejects_overlong_quote_at_parse_time():
+    frag = _part("visual_style")
+    frag["palette"]["evidence"] = ["x" * (gp.MAX_QUOTE + 1)]
+    with pytest.raises(ValidationError):
+        gp.parse_part("visual_style", frag)
+
+
+def test_part_rejects_a_missing_field():
+    frag = _part("visual_style")
+    del frag["palette"]
+    with pytest.raises(ValidationError):
+        gp.parse_part("visual_style", frag)
+
+
+def test_world_part_checks_weights_and_quotes():
+    frag = _part("world")
+    frag["genres"][0]["weight"] = 0.9
+    errs = gp.validate_part("world", gp.parse_part("world", frag), EXC)
+    assert any("weights sum" in e for e in errs)
+    frag = _part("world")
+    frag["genres"][1]["evidence"] = ["not in the excerpt at all"]
+    errs = gp.validate_part("world", gp.parse_part("world", frag), EXC)
+    assert any("genres[1]: quote not found" in e for e in errs)
+
+
+def test_leak_part_rejects_in_world_term_empty_list_and_bad_quote():
+    frag = _part("leak_list")
+    frag["leak_list"][0]["term"] = "revolver"  # occurs in EXC, so it is in-world
+    errs = gp.validate_part("leak_list", gp.parse_part("leak_list", frag), EXC)
+    assert any("in-world" in e for e in errs)
+    errs = gp.validate_part("leak_list", gp.parse_part("leak_list", {"leak_list": []}), EXC)
+    assert any("leak_list: empty" in e for e in errs)
+    frag = _part("leak_list")
+    frag["leak_list"][0]["contrast_evidence"] = ["made up quote"]
+    errs = gp.validate_part("leak_list", gp.parse_part("leak_list", frag), EXC)
+    assert any("quote not found" in e for e in errs)
+
+
+def test_parse_part_unwraps_a_single_key_wrapper():
+    wrapped = {"visual_style": _part("visual_style")}
+    assert gp.validate_part("visual_style", gp.parse_part("visual_style", wrapped), EXC) == []
+
+
+def _llm_from(parts: dict, bad_first: set[str] = frozenset(), calls: list | None = None):
+    seen: dict[str, int] = {}
+
+    def llm(prompt: str) -> str:
+        name = next(n for n in gp.PARTS if f"PART: {n}\n" in prompt)
+        seen[name] = seen.get(name, 0) + 1
+        if calls is not None:
+            calls.append((name, prompt))
+        if name in bad_first and seen[name] == 1:
+            return "not json at all"
+        return json.dumps(parts[name])
+
+    return llm
+
+
+def test_induce_split_assembles_a_valid_profile_with_one_call_per_part():
+    calls: list = []
+    res = gp.induce_split(EXC, _llm_from({n: _part(n) for n in gp.PARTS}, calls=calls), novel_id="n", induced_by="t")
+    assert res.profile is not None and gp.validate_profile(res.profile, EXC) == []
+    assert [c[0] for c in calls] == list(gp.PARTS)
+    assert all(r.valid and r.attempts == 1 for r in res.parts.values())
+
+
+def test_induce_split_retries_a_part_with_feedback_and_isolates_failures():
+    calls: list = []
+    parts = {n: _part(n) for n in gp.PARTS}
+    parts["shot_grammar"]["pacing"]["evidence"] = ["never in the text"]  # stays invalid on both attempts
+    res = gp.induce_split(EXC, _llm_from(parts, bad_first={"visual_style"}, calls=calls))
+    assert res.parts["visual_style"].valid and res.parts["visual_style"].attempts == 2
+    assert not res.parts["shot_grammar"].valid and res.parts["shot_grammar"].attempts == 2
+    assert res.profile is None  # one bad part must not be papered over
+    assert sum(r.valid for r in res.parts.values()) == 5
+    retry = [p for n, p in calls if n == "shot_grammar"][1]
+    assert "rejected" in retry and "quote not found" in retry
+
+
+def test_part_prompts_name_one_part_and_stay_small():
+    for n in gp.PARTS:
+        p = gp.part_prompt(n, "EXCERPT-TEXT", "")
+        assert f"PART: {n}\n" in p and "EXCERPT-TEXT" in p
+        assert len(p) < 2500  # the six prompts exist because one 13-field schema overran a 4096 window
+

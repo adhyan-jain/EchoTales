@@ -1,0 +1,226 @@
+{
+ "book": "pnp",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "excerpt_blocks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23
+ ],
+ "excerpt_chars": 9526,
+ "excerpt_sha256": "5ac2feb60002f99d",
+ "parts_valid": 0,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "4 validation errors for WorldPart\ngenres.0.evidence\n  Value error, evidence quote over 40 chars: 'Mr. Bingley was good-looking and gentlemanlike: he had a pleasant countenance, and easy, unaffected manners.' [type=value_error, input_value=['Mr. Bingley was good-lo... feelings towards him.'], input_t"
+   ],
+   "data": null
+  },
+  "visual_style": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "4 validation errors for VisualStyle\nline_weight.evidence\n  Value error, evidence quote over 40 chars: 'Mr. Darcy soon drew the attention of the room by his fine, tall person, handsome features, noble mien' [type=value_error, input_value=['Mr. Darcy soon drew the...sagreeable countenance'], input_typ"
+   ],
+   "data": null
+  },
+  "shot_grammar": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "2 validation errors for ShotGrammar\ntypical_shots.evidence\n  Value error, evidence quote over 40 chars: 'Mr. Bingley was good-looking and gentlemanlike: he had a pleasant countenance, and easy, unaffected manners.' [type=value_error, input_value=['Mr. Bingley was good-lo...not admire her at all;'], "
+   ],
+   "data": null
+  },
+  "lettering_sfx": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "1 validation error for Lettering\nballoon_style.evidence\n  Value error, evidence quote over 40 chars: 'Mr. Darcy soon drew the attention of the room by his fine, tall person' [type=value_error, input_value=['Mr. Darcy soon drew the...l feelings towards him'], input_type=list]\n    For further informat"
+   ],
+   "data": null
+  },
+  "voice_music": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "2 validation errors for VoiceMusic\nvoice_direction.evidence\n  Value error, evidence quote over 40 chars: '‘She is tolerable: but not handsome enough to tempt me’; and I am in no humour at present to give consequence to young ladies who are slighted by other men.' [type=value_error, input_value=['‘Sh"
+   ],
+   "data": null
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "leak_list[0]: term 'blue coat' occurs in the source text, so it is in-world",
+    "leak_list[1]: term 'ten thousand a year' occurs in the source text, so it is in-world",
+    "leak_list[2]: term 'kingdom' occurs in the source text, so it is in-world",
+    "leak_list[3]: term 'smiles' occurs in the source text, so it is in-world",
+    "leak_list[4]: term 'sprained his ancle' occurs in the source text, so it is in-world",
+    "leak_list[5]: term 'Boulanger' occurs in the source text, so it is in-world"
+   ],
+   "data": {
+    "leak_list": [
+     {
+      "term": "blue coat",
+      "reason": "Anachronistic color reference for formal attire in a Regency-era setting.",
+      "contrast_evidence": [
+       "he wore a blue coat"
+      ]
+     },
+     {
+      "term": "ten thousand a year",
+      "reason": "Modern monetary phrasing for income in a Regency-era setting.",
+      "contrast_evidence": [
+       "his large estate in Derbyshire"
+      ]
+     },
+     {
+      "term": "kingdom",
+      "reason": "Modern metaphor for wealth in a Regency-era setting.",
+      "contrast_evidence": [
+       "for a kingdom!"
+      ]
+     },
+     {
+      "term": "smiles",
+      "reason": "Modern colloquialism for facial expressions in a Regency-era setting.",
+      "contrast_evidence": [
+       "enjoy her smiles"
+      ]
+     },
+     {
+      "term": "sprained his ancle",
+      "reason": "Incorrect spelling of 'ankle' in a Regency-era setting.",
+      "contrast_evidence": [
+       "sprained his ancle"
+      ]
+     },
+     {
+      "term": "Boulanger",
+      "reason": "Modern surname for a character in a Regency-era setting.",
+      "contrast_evidence": [
+       "the Boulanger----"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 22.3,
+   "prompt_tokens": 2824,
+   "gen_tokens": 586,
+   "done_reason": "stop"
+  },
+  {
+   "part": "world",
+   "seconds": 13.1,
+   "prompt_tokens": 2922,
+   "gen_tokens": 476,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 9.1,
+   "prompt_tokens": 2820,
+   "gen_tokens": 311,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 8.7,
+   "prompt_tokens": 2897,
+   "gen_tokens": 297,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 15.5,
+   "prompt_tokens": 2811,
+   "gen_tokens": 575,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 7.0,
+   "prompt_tokens": 2901,
+   "gen_tokens": 226,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 8.9,
+   "prompt_tokens": 2813,
+   "gen_tokens": 303,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 5.8,
+   "prompt_tokens": 2891,
+   "gen_tokens": 175,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 23.5,
+   "prompt_tokens": 2809,
+   "gen_tokens": 900,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 9.6,
+   "prompt_tokens": 2896,
+   "gen_tokens": 329,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 8.9,
+   "prompt_tokens": 2838,
+   "gen_tokens": 303,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 9.0,
+   "prompt_tokens": 2923,
+   "gen_tokens": 306,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
 
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
@@ -107,39 +108,53 @@ def _claims(p: GenreProfile) -> list[tuple[str, Claim]]:
     return out
 
 
+def _check_quotes(errs: list[str], hay: str | None, path: str, quotes: list[str]) -> None:
+    good = [q for q in quotes if q.strip()]
+    if not good:
+        errs.append(f"{path}: no evidence quote")
+    for q in good:
+        if hay is not None and _norm(q) not in hay:
+            errs.append(f"{path}: quote not found in excerpts: {q!r}")
+
+
+def _check_genres(errs: list[str], hay: str | None, genres: list[GenreWeight]) -> None:
+    for i, g in enumerate(genres):
+        if not g.value.strip():
+            errs.append(f"genres[{i}]: empty value")
+        _check_quotes(errs, hay, f"genres[{i}]", g.evidence)
+    if not genres:
+        errs.append("genres: empty")
+    elif abs(sum(g.weight for g in genres) - 1.0) > 0.05:
+        errs.append(f"genres: weights sum to {sum(g.weight for g in genres):.2f}, expected 1.0")
+
+
+def _check_leaks(errs: list[str], hay: str | None, leaks: list[LeakTerm]) -> None:
+    for i, lt in enumerate(leaks):
+        if not lt.term.strip() or not lt.reason.strip():
+            errs.append(f"leak_list[{i}]: term/reason empty")
+        _check_quotes(errs, hay, f"leak_list[{i}]({lt.term})", lt.contrast_evidence)
+    # Why: a leak term copied verbatim from the excerpts would be in-world, so listing it would ban the novel's own
+    # vocabulary (the failure a hand-written per-novel list produces).
+    if hay is not None:
+        for i, lt in enumerate(leaks):
+            if lt.term.strip() and re.search(rf"\b{re.escape(_norm(lt.term))}\b", hay):
+                errs.append(
+                    f"leak_list[{i}]: term {lt.term!r} occurs in the source text, so it is in-world"
+                )
+
+
 def validate_profile(p: GenreProfile, excerpts: Sequence[str] | None = None) -> list[str]:
     """Return rule violations (empty = accepted). With `excerpts`, every quote must occur verbatim in them."""
     errs: list[str] = []
     hay = _norm("\n".join(excerpts)) if excerpts is not None else None
-
-    def check_quotes(path: str, quotes: list[str]) -> None:
-        good = [q for q in quotes if q.strip()]
-        if not good:
-            errs.append(f"{path}: no evidence quote")
-        for q in good:
-            if hay is not None and _norm(q) not in hay:
-                errs.append(f"{path}: quote not found in excerpts: {q!r}")
-
     for path, c in _claims(p):
+        if path.startswith("genres["):
+            continue  # genres are checked once, with their weights, below
         if not c.value.strip():
             errs.append(f"{path}: empty value")
-        check_quotes(path, c.evidence)
-    if not p.genres:
-        errs.append("genres: empty")
-    elif abs(sum(g.weight for g in p.genres) - 1.0) > 0.05:
-        errs.append(f"genres: weights sum to {sum(g.weight for g in p.genres):.2f}, expected 1.0")
-    for i, lt in enumerate(p.leak_list):
-        if not lt.term.strip() or not lt.reason.strip():
-            errs.append(f"leak_list[{i}]: term/reason empty")
-        check_quotes(f"leak_list[{i}]({lt.term})", lt.contrast_evidence)
-    # Why: a leak term copied verbatim from the excerpts would be in-world, so listing it would ban the novel's own
-    # vocabulary (the failure a hand-written per-novel list produces).
-    if hay is not None:
-        for i, lt in enumerate(p.leak_list):
-            if re.search(rf"\b{re.escape(_norm(lt.term))}\b", hay):
-                errs.append(
-                    f"leak_list[{i}]: term {lt.term!r} occurs in the source text, so it is in-world"
-                )
+        _check_quotes(errs, hay, path, c.evidence)
+    _check_genres(errs, hay, p.genres)
+    _check_leaks(errs, hay, p.leak_list)
     return errs
 
 
@@ -195,3 +210,160 @@ def induce(
             last = [str(e)[:300]]
         feedback = "A previous answer was rejected for: " + "; ".join(last[:8]) + "\n"
     raise ProfileRejected("; ".join(last))
+
+
+# ---- K1 split (D71) ----------------------------------------------------------------------------------------------
+# Why: the single-call schema (13 claims plus leak list) overran a 4096 window and a local 8-9B planner produced 0/4
+# valid profiles (K1_local_analysis.json: 11 model_type and 2-3 list_type schema errors each). Six small calls at ctx
+# 8192, each with its own validator and retry, localise a failure to one part instead of discarding the whole profile.
+# No hosted model is involved: the caller injects a local `llm_call`.
+
+PARTS = ("world", "visual_style", "shot_grammar", "lettering_sfx", "voice_music", "leak_list")
+
+
+class WorldPart(BaseModel):
+    genres: list[GenreWeight]
+    world_bible_link: str = ""
+
+
+class LeakPart(BaseModel):
+    leak_list: list[LeakTerm]
+
+
+PART_MODELS: dict[str, type[BaseModel]] = {
+    "world": WorldPart,
+    "visual_style": VisualStyle,
+    "shot_grammar": ShotGrammar,
+    "lettering_sfx": Lettering,
+    "voice_music": VoiceMusic,
+    "leak_list": LeakPart,
+}
+
+_CLAIM = "{value, evidence}"
+PART_SPEC = {
+    "world": (
+        'genres: a list of {value, weight, evidence} (the genre blend, weights sum to 1), world_bible_link: ""',
+        "Name the genres as you read them from the excerpts.",
+    ),
+    "visual_style": (
+        f"line_weight, shading, palette, lighting_mood, format_convention, each {_CLAIM}",
+        "format_convention: paged manga, vertical webtoon, or other.",
+    ),
+    "shot_grammar": (
+        f"typical_shots, pacing, each {_CLAIM}",
+        "Which camera framings and what rhythm of beats the scenes call for.",
+    ),
+    "lettering_sfx": (
+        f"balloon_style, sfx_style, each {_CLAIM}",
+        "How speech, thought and sound effects would be lettered for this text.",
+    ),
+    "voice_music": (
+        f"voice_direction, music_direction, each {_CLAIM}",
+        "How the narration and speech should sound, and what score fits.",
+    ),
+    "leak_list": (
+        "leak_list: a list of {term, reason, contrast_evidence}",
+        "Terms that would be anachronistic or out of genre for THIS world. A term must NOT occur in the excerpts; "
+        "contrast_evidence quotes the line that fixes the setting.",
+    ),
+}
+
+PART_PROMPT = """PART: {name}
+You fill one part of a GenreProfile for an adaptation pipeline. Use ONLY the excerpts below.
+Return one JSON object with exactly these keys: {keys}
+{hint}
+Every {{value, evidence}} claim needs 1-3 evidence quotes copied VERBATIM from the excerpts, each at most {mq}
+characters. Do not invent a field you cannot quote.
+{feedback}
+EXCERPTS:
+{excerpts}
+"""
+
+
+def part_prompt(name: str, excerpts: str, feedback: str) -> str:
+    keys, hint = PART_SPEC[name]
+    return PART_PROMPT.format(name=name, keys=keys, hint=hint, mq=MAX_QUOTE, feedback=feedback, excerpts=excerpts)
+
+
+def parse_part(name: str, data: dict) -> BaseModel:
+    """Validate the shape of one part; a model that wraps the fragment in its own part name is tolerated."""
+    if set(data) == {name} and isinstance(data[name], dict):
+        data = data[name]
+    return PART_MODELS[name].model_validate(data)
+
+
+def validate_part(name: str, obj: BaseModel, excerpts: Sequence[str] | None = None) -> list[str]:
+    """Rule violations for one part (empty = accepted). Same rules as `validate_profile`, restricted to the part."""
+    errs: list[str] = []
+    hay = _norm("\n".join(excerpts)) if excerpts is not None else None
+    if name == "world":
+        _check_genres(errs, hay, obj.genres)  # type: ignore[attr-defined]
+    elif name == "leak_list":
+        if not obj.leak_list:  # type: ignore[attr-defined]
+            errs.append("leak_list: empty")
+        _check_leaks(errs, hay, obj.leak_list)  # type: ignore[attr-defined]
+    else:
+        for field_name, c in obj.__dict__.items():
+            if not c.value.strip():
+                errs.append(f"{name}.{field_name}: empty value")
+            _check_quotes(errs, hay, f"{name}.{field_name}", c.evidence)
+    return errs
+
+
+@dataclass
+class PartResult:
+    valid: bool = False
+    attempts: int = 0
+    errors: list[str] = field(default_factory=list)
+    data: dict | None = None  # the accepted fragment, or the last parseable one when invalid
+
+
+@dataclass
+class SplitResult:
+    parts: dict[str, PartResult]
+    profile: GenreProfile | None  # None unless all six parts are valid
+
+
+def induce_part(
+    name: str, text_excerpts: Sequence[str], llm_call: Callable[[str], str], max_attempts: int = 2
+) -> PartResult:
+    res = PartResult()
+    feedback = ""
+    body = "\n".join(text_excerpts)
+    for _ in range(max_attempts):
+        res.attempts += 1
+        try:
+            data = _extract_json(llm_call(part_prompt(name, body, feedback)))
+            obj = parse_part(name, data)
+            res.data = obj.model_dump()
+            res.errors = validate_part(name, obj, text_excerpts)
+            if not res.errors:
+                res.valid = True
+                return res
+        except (ProfileRejected, ValidationError) as e:
+            res.errors = [str(e)[:300]]
+        feedback = "A previous answer was rejected for: " + "; ".join(res.errors[:8]) + "\n"
+    return res
+
+
+def induce_split(
+    text_excerpts: Sequence[str],
+    llm_call: Callable[[str], str],
+    novel_id: str = "unknown",
+    induced_by: str = "",
+    max_attempts: int = 2,
+) -> SplitResult:
+    """Six independent small calls; the profile is assembled only when every part passed its own validator."""
+    parts = {n: induce_part(n, text_excerpts, llm_call, max_attempts) for n in PARTS}
+    if not all(r.valid for r in parts.values()):
+        return SplitResult(parts, None)
+    data: dict = {"novel_id": novel_id, "induced_by": induced_by}
+    for n in PARTS:
+        frag = parts[n].data or {}
+        data.update(frag if n in ("world", "leak_list") else {n: frag})
+    prof = GenreProfile.model_validate(data)
+    # The assembled profile must pass the whole-profile validator too; a disagreement is a bug here, not a model failure.
+    errs = validate_profile(prof, text_excerpts)
+    if errs:
+        raise ProfileRejected("parts valid but assembled profile rejected: " + "; ".join(errs[:5]))
+    return SplitResult(parts, prof)

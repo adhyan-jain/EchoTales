@@ -1,0 +1,274 @@
+{
+ "book": "alice",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "excerpt_blocks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30
+ ],
+ "excerpt_chars": 11453,
+ "excerpt_sha256": "6a8117d9fbce1dea",
+ "parts_valid": 0,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "3 validation errors for WorldPart\ngenres.0.evidence\n  Value error, evidence quote over 40 chars: 'a White Rabbit with pink eyes ran close by her' [type=value_error, input_value=['a White Rabbit with pin...y small cake... EAT ME'], input_type=list]\n    For further information visit https://errors.pyd"
+   ],
+   "data": null
+  },
+  "visual_style": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "3 validation errors for VisualStyle\nline_weight.evidence\n  Value error, evidence quote over 40 chars: 'Alice started to her feet, for it flashed across her mind...' [type=value_error, input_value=['Alice started to her fe...d into a small passage'], input_type=list]\n    For further information visit"
+   ],
+   "data": null
+  },
+  "shot_grammar": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "9 validation errors for ShotGrammar\ntypical_shots.evidence.0\n  Input should be a valid string [type=string_type, input_value={'quote': 'Alice was begi...ors, by the riverbank)'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\ntypical_shots.evidence."
+   ],
+   "data": null
+  },
+  "lettering_sfx": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "5 validation errors for Lettering\nballoon_style.evidence.0\n  Input should be a valid string [type=string_type, input_value={'speech': {'quote': 'She...ering in her own mind'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\nballoon_style.evidence.1\n"
+   ],
+   "data": null
+  },
+  "voice_music": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "2 validation errors for VoiceMusic\nvoice_direction.evidence\n  Value error, evidence quote over 40 chars: \"'What a curious feeling!' said Alice; 'I must be shutting up like a telescope.'\" [type=value_error, input_value=[\"'What a curious feeling...self very good advice,\"], input_type=list]\n    For fur"
+   ],
+   "data": null
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "leak_list[0](waistcoat-pocket): quote not found in excerpts: 'a rabbit with ... waistcoat-pocket'",
+    "leak_list[1](watch): quote not found in excerpts: 'a watch out of ... waistcoat-pocket'",
+    "leak_list[2](latitude/longitude): quote not found in excerpts: 'four thousand miles ... centre of earth'",
+    "leak_list[2](latitude/longitude): quote not found in excerpts: 'what Latitude or ... got to?'",
+    "leak_list[3](curtsey): quote not found in excerpts: 'fancy curtseying ... falling through air'",
+    "leak_list[4](New Zealand/Australia): quote not found in excerpts: 'what the name ... New Zealand or'",
+    "leak_list[5](bats): quote not found in excerpts: 'no mice in ... catch a bat'",
+    "leak_list[6](croquet): quote not found in excerpts: 'boxing her own ... cheated ... croquet'",
+    "leak_list[7](candle): quote not found in excerpts: 'like a candle ... blown out'",
+    "leak_list[9](poker): quote not found in excerpts: 'red-hot poker ... hold it too long'",
+    "leak_list[0]: term 'waistcoat-pocket' occurs in the source text, so it is in-world",
+    "leak_list[1]: term 'watch' occurs in the source text, so it is in-world",
+    "leak_list[3]: term 'curtsey' occurs in the source text, so it is in-world",
+    "leak_list[5]: term 'bats' occurs in the source text, so it is in-world",
+    "leak_list[6]: term 'croquet' occurs in the source text, so it is in-world",
+    "leak_list[7]: term 'candle' occurs in the source text, so it is in-world",
+    "leak_list[8]: term 'currants' occurs in the source text, so it is in-world",
+    "leak_list[9]: term 'poker' occurs in the source text, so it is in-world"
+   ],
+   "data": {
+    "leak_list": [
+     {
+      "term": "waistcoat-pocket",
+      "reason": "Rabbits do not wear waistcoats in this fantastical world.",
+      "contrast_evidence": [
+       "a rabbit with ... waistcoat-pocket"
+      ]
+     },
+     {
+      "term": "watch",
+      "reason": "Rabbits do not carry watches in this whimsical world.",
+      "contrast_evidence": [
+       "a watch out of ... waistcoat-pocket"
+      ]
+     },
+     {
+      "term": "latitude/longitude",
+      "reason": "The world does not use modern geographical terms in this setting.",
+      "contrast_evidence": [
+       "four thousand miles ... centre of earth",
+       "what Latitude or ... got to?"
+      ]
+     },
+     {
+      "term": "curtsey",
+      "reason": "Alice is not in a formal Victorian court setting; the world is fantastical.",
+      "contrast_evidence": [
+       "fancy curtseying ... falling through air"
+      ]
+     },
+     {
+      "term": "New Zealand/Australia",
+      "reason": "The world does not reference modern-day countries or locations.",
+      "contrast_evidence": [
+       "what the name ... New Zealand or"
+      ]
+     },
+     {
+      "term": "bats",
+      "reason": "Bats are not part of the domestic or whimsical animal interactions in this world.",
+      "contrast_evidence": [
+       "no mice in ... catch a bat"
+      ]
+     },
+     {
+      "term": "croquet",
+      "reason": "Croquet is a modern Victorian game, not part of this fantastical world.",
+      "contrast_evidence": [
+       "boxing her own ... cheated ... croquet"
+      ]
+     },
+     {
+      "term": "candle",
+      "reason": "The world does not reference candles or their flames in this context.",
+      "contrast_evidence": [
+       "like a candle ... blown out"
+      ]
+     },
+     {
+      "term": "currants",
+      "reason": "Currants are not part of the fantastical food descriptions in this world.",
+      "contrast_evidence": [
+       "EAT ME"
+      ]
+     },
+     {
+      "term": "poker",
+      "reason": "A red-hot poker is a modern, industrial object not present in this setting.",
+      "contrast_evidence": [
+       "red-hot poker ... hold it too long"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 13.6,
+   "prompt_tokens": 3397,
+   "gen_tokens": 206,
+   "done_reason": "stop"
+  },
+  {
+   "part": "world",
+   "seconds": 7.3,
+   "prompt_tokens": 3480,
+   "gen_tokens": 222,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 10.7,
+   "prompt_tokens": 3393,
+   "gen_tokens": 359,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 10.0,
+   "prompt_tokens": 3473,
+   "gen_tokens": 326,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 15.7,
+   "prompt_tokens": 3384,
+   "gen_tokens": 557,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 12.3,
+   "prompt_tokens": 3474,
+   "gen_tokens": 412,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 12.1,
+   "prompt_tokens": 3386,
+   "gen_tokens": 413,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 8.5,
+   "prompt_tokens": 3477,
+   "gen_tokens": 263,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 11.6,
+   "prompt_tokens": 3382,
+   "gen_tokens": 391,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 7.8,
+   "prompt_tokens": 3468,
+   "gen_tokens": 237,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 15.4,
+   "prompt_tokens": 3411,
+   "gen_tokens": 542,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 16.4,
+   "prompt_tokens": 3498,
+   "gen_tokens": 557,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}
