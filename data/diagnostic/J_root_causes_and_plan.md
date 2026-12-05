@@ -75,7 +75,7 @@ Owner rule check: fix 1 changes RI only (LotM has 0/23 attire_leak and must_not_
 | TTS | Chatterbox original | 0.5B | 3.89 GB | MIT (upstream) | yes | replace as default, keep as fallback |
 | TTS | Chatterbox Turbo | 350M | 3.47 GB | MIT per HF metadata | yes | keep, make default |
 | Video | LTX-Video 2B 0.9.8 distilled | 2B | 6.56 GiB over idle | OWL source-available, unverified (`video_plan.md`) | yes | keep, hero shots only |
-| Video | Wan 2.2 TI2V-5B | 5B | **NOT RUN** (download stalled, nothing cached) | unverified | yes | placeholder: no verdict |
+| Video | Wan 2.2 TI2V-5B (Q4_K_M GGUF, umt5 Q4_K_M on CPU) | 5B | 6.21 GiB reserved (5.5-5.8 torch peak), no offload; 276 s + 43 s decode per 2 s clip (ri_a), 205 s + 31 s (lotm_c); LTX is 13.3 s | Apache-2.0 | yes | MEASURED 6 clips: ri_a CCIP 0.945-0.961 (min 0.90), usable; lotm_c colour cycles red/green/magenta, CCIP min 0.855-0.932, fails; not adopted over LTX (F_motion_ladder.md section 4) |
 | Layers | isnetis (CPU), Depth-Anything-V2-Small, Z-Image inpaint plate | 176 MB onnx; small | CPU; plates 5.41 GiB peak | Depth-Anything licence unverified | yes | keep |
 | ASR proxy | whisper-base.en | small | not recorded | not re-checked | yes | keep as proxy only |
 | Planner/induction | ministral-3:8b (mistral3, Q4_K_M) | 8.9B | 6.0 GB on disk; run VRAM in `K1_split/` | Apache-2.0 | yes | planner, ctx 8192 |
@@ -92,7 +92,7 @@ Overall pass, arms A0 (compiler) / A1 (induced profile in compiler) / B (direct)
 
 ## 8. Unmeasured or NOT RUN, and owner decisions
 
-NOT RUN: Wan 2.2 TI2V-5B; IndexTTS-2.5, CosyVoice3, Orpheus; the SER model (emotion accuracy); pronunciation and emotion_wrong (0/0 FAIL, needs listening); modern/urban genre; a recorded CC0 SFX bed (kenney.nl 403, SFX are procedural); any playback of the videos (judged from stills and metrics); ASR on the shipped audio. Single-judge everywhere; no inter-rater number exists.
+NOT RUN: IndexTTS-2.5, CosyVoice3, Orpheus; the SER model (emotion accuracy); pronunciation and emotion_wrong (0/0 FAIL, needs listening); modern/urban genre; a recorded CC0 SFX bed (kenney.nl 403, SFX are procedural); any playback of the videos (judged from stills and metrics); ASR on the shipped audio. Single-judge everywhere; no inter-rater number exists.
 
 Owner decisions needed, most important first:
 1. Complete the blind listening sheet (`G6_blind_listening.md`, 27 trials). It decides Turbo vs original and tone dials.
@@ -101,4 +101,4 @@ Owner decisions needed, most important first:
 4. LoRA policy: character LoRAs are built and never used; keep frozen or enable.
 5. IndexTTS licence (custom bilibili terms) and Orpheus Llama terms before any product use.
 6. Profile induction runs locally (D71): 6 small K1 calls (world, visual style, shot grammar and pacing, lettering and SFX, voice and music, leak list), ctx 8192, ministral-3:8b or qwen3.5:9b, one validator per part. Results in `K1_split/`. No owner action.
-7. Wan 2.2: keep the download going, or drop it and keep LTX hero shots.
+7. Wan 2.2: measured (F_motion_ladder.md section 4), 20x slower than LTX and no better on identity; recommend dropping it and keeping LTX hero shots. The 8 GB of weights in `data/scratch/diagnostic/wan` can be deleted.

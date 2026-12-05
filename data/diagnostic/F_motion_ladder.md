@@ -49,8 +49,38 @@ Reading the metrics (the definitions are pinned in `part_f_lib.py` tests):
 | 2 without blink | Acceptable for RI (CCIP 0.9954), particles and flicker only. Cost is 11 s per video second of CPU, about 45x tier 0, mostly the compositor's particle renderer at 2x | the painted rain in the keyframes already carries most of the weather, so the added rain particles are hard to see in stills |
 | 3 | A real camera move and body motion that tiers 0-2 cannot do, at the price of identity and prop stability. Hero-shot only. | ri_a: the head turns to profile and the camera pulls back, face drifts (CCIP 0.923 at worst); lotm_c: the figure shrinks as the camera pulls back, the revolver changes shape, the face redraws (0.953 at worst); 2.04 s only, clips are not loopable |
 
-## 4. Tier 3 as asked: Wan 2.2 TI2V-5B is NOT RUN
-Measured evidence, not a guess: the Q4_K_M GGUF (3.43 GB) + VAE (1.41 GB) + umt5 GGUF (3.47 GB) are about 8.3 GB; the link measured 200-250 KB/s while another agent was also downloading, so about 9-11 hours; none of it was cached (`~/.cache/huggingface/hub` has no Wan entry) and the diffusers ComfyUI-style GGUF path was never exercised in this repo. Substituted the repo's own cached video model (LTX-Video 2B 0.9.8 distilled, EVOLUTION 4.146) through its existing worker. It is a different model, weaker than Wan 2.2 on motion; the numbers above are LTX numbers, and they say nothing about what Wan would do on identity or on quality.
+## 4. Tier 3 as asked: Wan 2.2 TI2V-5B (measured 2026-12-06, 3 seeds x 2 clips = 6 clips)
+Ran, no CPU offload of the transformer or VAE. Same two start frames and the same prompts as LTX (ri_a 640x736, lotm_c 768x448), 49 frames at 24 fps, 30 steps, guidance 5.0, seeds 4242-4244, unipc flow_shift 5.0. Raw numbers: `F_wan_results.json` (scores), `data/scratch/diagnostic/F/wan/run_record.json` (timings, scratch).
+
+How it was fitted into 8 GB / ~6 GB free RAM (`scripts/diagnostic/wan_f.py`): `WanImageToVideoPipeline` (diffusers) with `expand_timesteps=True` for the TI2V-5B; transformer is the Q4_K_M GGUF (`GGUFQuantizationConfig`, bf16 compute) resident on the GPU; the umt5-xxl text encoder is run once on CPU in fp32 from its GGUF (one Linear dequantized at a time, 133 s for 3 prompts) and only the embeddings are kept, so no text encoder is ever on the GPU; the Wan2.2 VAE needed a custom key remap to diffusers `AutoencoderKLWan` (the diffusers converter fails on it; roundtrip 36.1 dB); latents are written to CPU, the transformer is freed, then the VAE decodes with tiling. The text embeddings were not checked against a reference encoder, only judged by output quality (the clips follow the prompts, so they are at least usable).
+
+| clip | denoise s (30 steps) | VAE decode s | total s/clip | peak VRAM (torch alloc / reserved) | decode peak |
+|---|---|---|---|---|---|
+| ri_a 640x736 | 275.7-277.9 (3 seeds) | 43.1-43.4 | about 319 | 5.78 / 6.21 GiB | 2.35 GiB |
+| lotm_c 768x448 | 205.4-206.1 | 30.9-31.0 | about 236 | 5.52 / 6.21 GiB | 2.33 GiB |
+
+Fits 8 GB: yes (6.5 GB by nvidia-smi during denoise, 6.21 GiB reserved). One-time costs: transformer load 11.5 s, text encode 133 s on CPU (cached in `embeds.pt`). 9.2 s per step, GPU 100% utilised. Wan is about 20x slower than LTX (13.3 s per clip, 8 steps) at the same frame count.
+
+Identity and flicker (CCIP to the keyframe face, 5 sampled frames; 49/49 frames written; faces found 5/5 every clip):
+
+| clip | seed | CCIP mean | CCIP min | global lum delta | warp error | detrended RGB std | total RGB shift |
+|---|---|---|---|---|---|---|---|
+| ri_a | LTX | 0.9474 | 0.9234 | 0.00036 | 0.00519 | 0.00096 | 0.0113 |
+| ri_a | tier 1 | 0.9934 | 0.9908 | 0.00024 | 0.00339 | 0.00036 | 0.0132 |
+| ri_a | Wan 4242 | 0.9609 | 0.8996 | 0.00272 | 0.00848 | 0.00522 | 0.0093 |
+| ri_a | Wan 4243 | 0.9467 | 0.9041 | 0.00047 | 0.00247 | 0.00141 | 0.0155 |
+| ri_a | Wan 4244 | 0.9454 | 0.9061 | 0.00075 | 0.00665 | 0.00291 | 0.0142 |
+| lotm_c | LTX | 0.9654 | 0.9527 | 0.00050 | 0.00438 | 0.00105 | 0.0364 |
+| lotm_c | tier 1 | 0.9932 | 0.9924 | 0.00016 | 0.00139 | 0.00044 | 0.0074 |
+| lotm_c | Wan 4242 | 0.9515 | 0.9324 | 0.00712 | 0.01068 | 0.02716 | 0.1454 |
+| lotm_c | Wan 4243 | 0.9080 | 0.8553 | 0.01427 | 0.02785 | 0.03949 | 0.1405 |
+| lotm_c | Wan 4244 | 0.9287 | 0.8946 | 0.00541 | 0.01088 | 0.01766 | 0.0941 |
+
+What I saw in the frame strips (stills only, I did not watch playback; strips in `data/scratch/diagnostic/F/wan/*_strip.jpg`):
+- ri_a: all three seeds keep the room, the rain, the robe and the hair; the head turns from profile to the camera and the face redraws more finely (it looks cleaner than the keyframe). CCIP mean 0.945-0.961, min 0.900-0.906, i.e. slightly worse than LTX at the worst frame (0.923) and the same on the mean. Seed 4242 has a visible exposure pulse (global lum delta 0.0027, 8x tier 1). Usable as a hero shot, 2/3 seeds clean.
+- lotm_c: fails. The scene lighting cycles through red, green, orange and magenta casts across the clip (total RGB shift 0.09-0.15 vs LTX 0.036 and tier 1 0.007; detrended RGB std 17-40x tier 1) and the shirt changes colour. This is the prompt "red moon, candle, smoke" being over-driven, not a decode bug (the same VAE path is clean on ri_a). CCIP min 0.855-0.932, worst seed 0.855 is the lowest of any tier. 0/3 seeds acceptable. LTX holds colour on the same frame and prompt.
+- Verdict: Wan 2.2 5B runs locally and fits, but costs 4-5 minutes per 2 s clip, is no better than LTX on identity (mean CCIP tied, min worse), and is worse on colour stability on the high-contrast LotM frame. By the master-plan rule ("rejected if CCIP drifts across frames") it is not adopted over LTX; keep LTX for hero shots, and keep tier 1 (CCIP 0.993) as the default.
+- Not measured: more than 2 clips / 3 seeds, other step counts (30 only; fewer steps are faster but untested), the Q8_0 GGUF, a reference-encoder check of the CPU text embeddings, prompt variants for lotm_c (a toned-down lighting prompt might fix the colour cycling).
 
 How LTX was run: `.venv-video` does not exist (`ls` fails), so the worker ran under the main `.venv` (torch 2.6, diffusers 0.39, transformers 5.15) with `PYTHONPATH=data/scratch/diagnostic/F/pylib` (imageio 2.38 + imageio-ffmpeg) and `IMAGEIO_FFMPEG_EXE=/usr/bin/ffmpeg`. It worked first time: 54.4 s wall for 2 clips including a cold prompt-embedding encode, result file ok, 49/49 frames each. Both clips are 2.04 s, concatenated as-is.
 

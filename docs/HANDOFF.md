@@ -143,6 +143,22 @@ CLIP spread does not move with a colour shift, as expected (it measures content 
 
 Not verified: whether the ledger helps on a multi-outfit sequence; owner blind preference for the colour-matched strips; colour match on a reference that is not the first panel (a hand-picked grade frame); 2c and the gate (not started, need the owner-labelled false-reject set); LotM beyond one older run; costume spread is a face-anchored torso histogram, so it is blind to panels without a face and to costume details inside similar colours.
 
+## 6. Wan 2.2 TI2V-5B image-to-video on the two LTX hero frames (2026-12-06, diagnostic only, measured)
+
+**Result: it runs on 8 GB with no offload, but is 20x slower than LTX and not better; not adopted.** Same frames and prompts as LTX (ri_a 640x736, lotm_c 768x448), 49 frames at 24 fps, 30 steps, guidance 5.0, 3 seeds each (4242-4244), 6 clips, all ok. Full tables in `data/diagnostic/F_motion_ladder.md` section 4; scores in `data/diagnostic/F_wan_results.json`; runner `scripts/diagnostic/wan_f.py`, scorer `scripts/diagnostic/wan_score.py`.
+
+| clip | s/clip (denoise + decode) | peak VRAM | CCIP mean (min) over 3 seeds | colour |
+|---|---|---|---|---|
+| ri_a | 276 + 43 = 319 | 5.78 GiB alloc, 6.21 reserved | 0.945-0.961 (0.900-0.906); LTX 0.947 (0.923) | stable except seed 4242 exposure pulse |
+| lotm_c | 205 + 31 = 236 | 5.52 GiB alloc, 6.21 reserved | 0.908-0.952 (0.855-0.932); LTX 0.965 (0.953) | cycles red/green/magenta, total RGB shift 0.09-0.15 vs LTX 0.036 |
+
+- **How it fits:** GGUF Q4_K_M transformer resident on the GPU (diffusers `GGUFQuantizationConfig`, bf16 compute); umt5-xxl runs once on CPU in fp32 from its GGUF, one Linear dequantized at a time (133 s), and only embeddings are kept; latents go to CPU, transformer freed, tiled VAE decode (2.3 GiB). transformers' own GGUF loader needs about 11 GB RAM and was not usable here (5-8 GB free).
+- **Defects found on the way:** diffusers' Wan VAE converter fails on the Wan2.2 (z_dim 48) VAE, so `convert_wan22_vae` remaps the original keys (36.1 dB roundtrip proves it); `QLinear` needs an fp32 empty `weight` stub or umt5 `wo.weight` raises AttributeError.
+- **Verdict:** keep LTX for hero shots and tier 1 as the default (CCIP 0.993). Wan fails the master-plan C3 rule on lotm_c (0/3 seeds acceptable) and is marginal on ri_a (2/3).
+- **Projection, hero shot per 12 panels in a 27-panel chapter (3 shots):** Wan about 3 x 5.3 min = 16 min (0.27 GPU-h) per pass, about 0.8 GPU-h with a 3-seed best-of; LTX about 3 x 13 s = 0.01 GPU-h.
+- **Not measured:** fewer steps, Q8_0 GGUF, a reference-encoder check of the CPU text embeddings, a toned-down lotm_c lighting prompt. Single judge (me, from stills, not playback).
+- **Cleanup for the owner:** `data/scratch/diagnostic/wan/` holds 8.0 GB of weights; delete it if Wan is dropped.
+
 ## Active Stage — Stage A (Baseline Restoration & Evaluation Harness)
 > Status check 2026-12-05: the Gate A artifacts below exist (`data/eval/v68_baseline/sentinel_sheet.png` and `sentinel_report.json`, 2026-12-01) and the report says `overall_gate_passed: false` (identity 6/13, VLM 28/30, cards 2/3). No owner sign-off is recorded in this file, and later work (autonomous panel engine, section above) ran outside the A-G gates. Treat the "rendering sentinel panels" line in Gate A as done, not in progress; the sign-off state is unverified.
 
