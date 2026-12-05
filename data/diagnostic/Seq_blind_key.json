@@ -1,0 +1,14 @@
+{
+ "seq1": {
+  "sequence": "ri_s2",
+  "X": "B",
+  "Y": "A",
+  "B_strength": 0.5
+ },
+ "seq2": {
+  "sequence": "lotm_ch1_first10",
+  "X": "A",
+  "Y": "B",
+  "B_strength": 0.5
+ }
+}

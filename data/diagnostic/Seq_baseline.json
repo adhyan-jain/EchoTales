@@ -1,0 +1,91 @@
+{
+ "strength_for_B": 0.5,
+ "B_mode": "lab_mean_shift_only_background_stats",
+ "clip_model": "openai/clip-vit-large-patch14",
+ "sequences": {
+  "ri_s2": {
+   "A_as_rendered": {
+    "n_panels": 10,
+    "colour_std": 7.39,
+    "lighting_std": 18.208,
+    "L_a_b_std": [
+     18.208,
+     1.368,
+     2.595
+    ],
+    "clip_spread": 0.2121,
+    "costume_spread_largest_face": 0.779,
+    "per_character": {
+     "Gu Yue Bo": 0.6631,
+     "Speaker_1": null
+    }
+   },
+   "B_colour_matched": {
+    "n_panels": 10,
+    "colour_std": 4.839,
+    "lighting_std": 12.679,
+    "L_a_b_std": [
+     12.679,
+     0.607,
+     1.232
+    ],
+    "clip_spread": 0.2143,
+    "costume_spread_largest_face": 0.7736,
+    "per_character": {
+     "Gu Yue Bo": 0.6641,
+     "Speaker_1": null
+    }
+   },
+   "panels": [
+    "data/novels/RI/panels/ch1/v67_phase2/ch1_storyboard/art/reverend-insanity:1:p030.png",
+    "data/novels/RI/panels/ch1/v67_phase2/ch1_storyboard/art/reverend-insanity:1:p031.png",
+    "data/novels/RI/panels/ch1/v67_phase2/ch1_storyboard/art/reverend-insanity:1:p032.png",
+    "data/novels/RI/panels/ch1/v67_phase2/ch1_storyboard/art/reverend-insanity:1:p033.png",
+    "data/novels/RI/panels/ch1/v67_phase2/ch1_storyboard/art/reverend-insanity:1:p034.png",
+    "data/novels/RI/panels/ch1/v67_phase2/ch1_storyboard/art/reverend-insanity:1:p035.png",
+    "data/novels/RI/panels/ch1/v67_phase2/ch1_storyboard/art/reverend-insanity:1:p036.png",
+    "data/novels/RI/panels/ch1/v67_phase2/ch1_storyboard/art/reverend-insanity:1:p037.png",
+    "data/novels/RI/panels/ch1/v67_phase2/ch1_storyboard/art/reverend-insanity:1:p038.png",
+    "data/novels/RI/panels/ch1/v67_phase2/ch1_storyboard/art/reverend-insanity:1:p039.png"
+   ]
+  },
+  "lotm_ch1_first10": {
+   "A_as_rendered": {
+    "n_panels": 10,
+    "colour_std": 6.014,
+    "lighting_std": 10.701,
+    "L_a_b_std": [
+     10.701,
+     3.87,
+     3.471
+    ],
+    "clip_spread": 0.208,
+    "costume_spread_largest_face": 0.7248
+   },
+   "B_colour_matched": {
+    "n_panels": 10,
+    "colour_std": 3.957,
+    "lighting_std": 7.18,
+    "L_a_b_std": [
+     7.18,
+     2.395,
+     2.296
+    ],
+    "clip_spread": 0.2101,
+    "costume_spread_largest_face": 0.6963
+   },
+   "panels": [
+    "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w01/detailed/001.png",
+    "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w01/detailed/002.png",
+    "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w01/detailed/003.png",
+    "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w01/detailed/004.png",
+    "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w01/detailed/005.png",
+    "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w02/detailed/001.png",
+    "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w02/detailed/002.png",
+    "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w02/detailed/003.png",
+    "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w02/detailed/004.png",
+    "data/scratch/ceiling/auto_suite_m13/lotm_ch01_full/w02/detailed/005.png"
+   ]
+  }
+ }
+}
