@@ -1,0 +1,71 @@
+{
+ "A": {
+  "pass": 16,
+  "n": 42,
+  "faces_ok": 19,
+  "ident_pass": 7,
+  "ident_n": 21,
+  "timing": {
+   "n_images": 42,
+   "median_s": 26.42,
+   "mean_s": 25.98,
+   "peak_alloc_gib": 5.63,
+   "peak_reserved_gib": 7.26,
+   "encode_s_per_prompt": 1.31,
+   "encode_peak_gib": 2.71,
+   "load_s": 9.2,
+   "resident_gib": 3.84,
+   "failures": []
+  }
+ },
+ "C": {
+  "pass": 9,
+  "n": 42,
+  "faces_ok": 14,
+  "ident_pass": 1,
+  "ident_n": 21,
+  "timing": {
+   "n_images": 42,
+   "median_s": 19.63,
+   "mean_s": 19.28,
+   "peak_alloc_gib": 6.16,
+   "peak_reserved_gib": 7.15,
+   "encode_s_per_prompt": 0.2,
+   "encode_peak_gib": 1.55,
+   "load_s": 4.8,
+   "resident_gib": 5.05,
+   "failures": []
+  }
+ },
+ "D": {
+  "pass": 18,
+  "n": 42,
+  "faces_ok": 21,
+  "ident_pass": 7,
+  "ident_n": 21,
+  "timing": {
+   "n_images": 42,
+   "median_s": 9.55,
+   "mean_s": 9.42,
+   "peak_alloc_gib": 6.16,
+   "peak_reserved_gib": 7.32,
+   "encode_s_per_prompt": 0.19,
+   "encode_peak_gib": 1.55,
+   "load_s": 45.7,
+   "resident_gib": 5.05,
+   "failures": [],
+   "median_s_two_stage_total": 35.97
+  }
+ },
+ "AD": {
+  "pass": 18,
+  "n": 42,
+  "faces_ok": 20,
+  "ident_pass": 9,
+  "ident_n": 21,
+  "timing": {
+   "n_images": 0,
+   "failures": []
+  }
+ }
+}

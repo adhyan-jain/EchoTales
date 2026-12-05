@@ -68,6 +68,34 @@ Question: do the Step 0 compiler fixes (merge_fact_cues scoping 5209ea9b, per-sc
 
 Not verified: any scene beyond ch1 of two books; blind judging; a second seed per sentinel; whether the carry-over of torn cloth to the reborn boy comes from the outfit ledger or the planner.
 
+## 4. Step 1 image-model bake-off, RI ch1 sentinels (2026-12-06, diagnostic only, measured)
+
+Question: which base image model for the RI look? Driver `scripts/diagnostic/bakeoff.py` (test `test_bakeoff.py`); results `data/diagnostic/Bakeoff_{report.md,summary.json,scores.json}`; images stay in `data/scratch/diagnostic/bakeoff/` (not committed). The 14 sentinels x 3 seeds (42 frames per arm) use the SAME frozen Step 0 prompts, D1_PLAN sizes and `cand_seed` seeds in every arm, raw text-to-image, no ControlNet, no face detailer, no per-arm prompt tuning (arm C gets only the model-family wrapper: `score_9, score_8_up` prefix, model-card negative, 35 steps, CFG 7).
+
+| arm | pass (denominator 42) | faces in range | CCIP identity | s/shot | peak torch VRAM |
+|---|---|---|---|---|---|
+| A Z-Image-Turbo Q4_K_M (current) | 16/42 | 19/42 | 7/21 | 26.4 | 5.63 GiB |
+| B Z-Image-Turbo Q8_0 | NOT RUN | | | | |
+| C NoobAI-XL 1.1 | 9/42 | 14/42 | 1/21 | 19.6 | 6.16 GiB |
+| D two-stage: A, then C img2img refine (strength 0.40) | 18/42 | 21/42 | 7/21 | 36.0 (26.4 + 9.6) | 6.16 GiB |
+| AD A + current anchor face detailer (reference) | 18/42 | 20/42 | 9/21 | about 46.7 (26.4 + 20.3) | 5.67 GiB |
+
+- **Pass metric:** intended face count in range and no CCIP identity failure where identity applies. More lenient than the by-eye 5/14 of section 3, so only comparable across arms; 2 of 42 is inside noise. The owner blind score is still pending: `Bakeoff_blind_sheet.png` (arms A, C, D, 126 frames, order shuffled) with the key in `Bakeoff_blind_key.json` and the score sheet `Bakeoff_owner_score_sheet.md`.
+- **B NOT RUN:** the Q8_0 GGUF (7.22 GB) downloaded at about 220 MB/h (ETA about 30 h) and no bf16 transformer exists locally to derive fp8. Projection from A: peak 5.52 GiB alloc with 3.84 GiB weights, so Q8 (6.73 GiB weights) peaks near 8.4 GiB on a 7.7 GiB card, which needs CPU offload (not measured, flagged). Partial download deleted.
+- **C findings:** weakest on identity (CCIP 1/21) and faces in range; its best sentinels are s06 (2/3, A 1/3) and s08 (2/3, but A 3/3). Needs a 512 px tiled VAE decode (untiled OOMed at 7.7 GiB) and chunked 75-token prompt encoding because the frozen prompts run 190 to 305 words. No fp16 VAE NaN seen.
+- **D findings:** matches A on identity (7/21), gains on s06 (3/3) and s13 (3/3), loses on s08 (1/3 vs 3/3); ties the current product reference AD on pass rate (18/42) at about 10 s less per shot, but needs both models run one after the other (SDXL load 45.7 s once per batch).
+- **Recommendation (provisional, owner blind score decides):** D by pass rate plus seconds per shot, with A as the cheap fallback (16/42 vs 18/42 is noise); drop C as a standalone base.
+- **Projected GPU time:** per 100 shots A 0.73 h, C 0.55 h, D 1.0 h, AD 1.3 h (excludes model loads); a 27-panel chapter (the LotM ch1 plan size) is 0.20, 0.15, 0.27 and 0.35 h.
+
+| model | params | VRAM measured | licence | local |
+|---|---|---|---|---|
+| Z-Image-Turbo Q4_K_M + Qwen3-4B text encoder | about 6B DiT + 4B | 3.84 GiB resident, 5.63 peak | Apache-2.0 | yes |
+| Z-Image-Turbo Q8_0 | about 6B DiT | not measured (about 8.4 GiB projected) | Apache-2.0 | no (does not fit without offload) |
+| NoobAI-XL 1.1 (SDXL, Illustrious family) | about 3.5B | 5.05 GiB resident, 6.16 peak | fair-ai-public-license-1.0-sd | yes |
+| CCIP, face detector (scoring) | small | CPU/onnx | per `imgutils` | yes |
+
+Not verified: blind human judgment, the other novels, shot types beyond the 14 sentinels (D3 shot types not run), a second prompt style per arm, whether D refine at other strengths helps (only 0.40 tried), and B.
+
 ## Active Stage — Stage A (Baseline Restoration & Evaluation Harness)
 > Status check 2026-12-05: the Gate A artifacts below exist (`data/eval/v68_baseline/sentinel_sheet.png` and `sentinel_report.json`, 2026-12-01) and the report says `overall_gate_passed: false` (identity 6/13, VLM 28/30, cards 2/3). No owner sign-off is recorded in this file, and later work (autonomous panel engine, section above) ran outside the A-G gates. Treat the "rendering sentinel panels" line in Gate A as done, not in progress; the sign-off state is unverified.
 
@@ -84,6 +112,7 @@ Not verified: any scene beyond ch1 of two books; blind judging; a second seed pe
 ## Next Action
 1. Complete Gate A sentinel render & `echotales sentinel-eval` -> present `sentinel_sheet.png` and Stage A report for owner review.
 2. Only after explicit owner sign-off on Gate A: start Stage B (identity binding: `source_line_id`, vocative/speaker fix, cast resolution without guessing, isolated appearance/age evidence, owner cast sheet).
+3. Open image-model decision: owner blind score of `data/diagnostic/Bakeoff_blind_sheet.png` (key `Bakeoff_blind_key.json`, sheet `Bakeoff_owner_score_sheet.md`) picks the base model; arm B (Q8_0) not run. See section 4.
 
 ## Autonomous panel engine and product surface (2026-12-04)
 - **World-state grounding (`scripts/ceiling/world_state.py`, `auto_panel_engine.py`):** facts are extracted block by block; a panel sees only facts up to its beat. Verified on LotM ch1 (m9): the invented top hat is gone; 71 facts, quotes verbatim.

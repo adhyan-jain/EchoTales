@@ -1,0 +1,765 @@
+{
+ "arms": {
+  "A": "Z-Image-Turbo Q4_K_M (current)",
+  "C": "NoobAI-XL 1.1 (Illustrious family)",
+  "D": "Two-stage: A composition, then C img2img refine (strength 0.40)"
+ },
+ "key": {
+  "s01-1": {
+   "arm": "A",
+   "seed_k": 2,
+   "sid": "s01_accuser1",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s01_accuser1_s2.png"
+  },
+  "s01-2": {
+   "arm": "D",
+   "seed_k": 1,
+   "sid": "s01_accuser1",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s01_accuser1_s1.png"
+  },
+  "s01-3": {
+   "arm": "A",
+   "seed_k": 1,
+   "sid": "s01_accuser1",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s01_accuser1_s1.png"
+  },
+  "s01-4": {
+   "arm": "C",
+   "seed_k": 0,
+   "sid": "s01_accuser1",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s01_accuser1_s0.png"
+  },
+  "s01-5": {
+   "arm": "C",
+   "seed_k": 2,
+   "sid": "s01_accuser1",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s01_accuser1_s2.png"
+  },
+  "s01-6": {
+   "arm": "D",
+   "seed_k": 2,
+   "sid": "s01_accuser1",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s01_accuser1_s2.png"
+  },
+  "s01-7": {
+   "arm": "C",
+   "seed_k": 1,
+   "sid": "s01_accuser1",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s01_accuser1_s1.png"
+  },
+  "s01-8": {
+   "arm": "D",
+   "seed_k": 0,
+   "sid": "s01_accuser1",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s01_accuser1_s0.png"
+  },
+  "s01-9": {
+   "arm": "A",
+   "seed_k": 0,
+   "sid": "s01_accuser1",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s01_accuser1_s0.png"
+  },
+  "s02-1": {
+   "arm": "C",
+   "seed_k": 0,
+   "sid": "s02_accuser4_female",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s02_accuser4_female_s0.png"
+  },
+  "s02-2": {
+   "arm": "A",
+   "seed_k": 0,
+   "sid": "s02_accuser4_female",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s02_accuser4_female_s0.png"
+  },
+  "s02-3": {
+   "arm": "C",
+   "seed_k": 1,
+   "sid": "s02_accuser4_female",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s02_accuser4_female_s1.png"
+  },
+  "s02-4": {
+   "arm": "D",
+   "seed_k": 1,
+   "sid": "s02_accuser4_female",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s02_accuser4_female_s1.png"
+  },
+  "s02-5": {
+   "arm": "A",
+   "seed_k": 2,
+   "sid": "s02_accuser4_female",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s02_accuser4_female_s2.png"
+  },
+  "s02-6": {
+   "arm": "D",
+   "seed_k": 0,
+   "sid": "s02_accuser4_female",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s02_accuser4_female_s0.png"
+  },
+  "s02-7": {
+   "arm": "C",
+   "seed_k": 2,
+   "sid": "s02_accuser4_female",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s02_accuser4_female_s2.png"
+  },
+  "s02-8": {
+   "arm": "D",
+   "seed_k": 2,
+   "sid": "s02_accuser4_female",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s02_accuser4_female_s2.png"
+  },
+  "s02-9": {
+   "arm": "A",
+   "seed_k": 1,
+   "sid": "s02_accuser4_female",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s02_accuser4_female_s1.png"
+  },
+  "s03-1": {
+   "arm": "C",
+   "seed_k": 1,
+   "sid": "s03_fy_cliff_calm",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s03_fy_cliff_calm_s1.png"
+  },
+  "s03-2": {
+   "arm": "A",
+   "seed_k": 0,
+   "sid": "s03_fy_cliff_calm",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s03_fy_cliff_calm_s0.png"
+  },
+  "s03-3": {
+   "arm": "C",
+   "seed_k": 2,
+   "sid": "s03_fy_cliff_calm",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s03_fy_cliff_calm_s2.png"
+  },
+  "s03-4": {
+   "arm": "A",
+   "seed_k": 1,
+   "sid": "s03_fy_cliff_calm",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s03_fy_cliff_calm_s1.png"
+  },
+  "s03-5": {
+   "arm": "A",
+   "seed_k": 2,
+   "sid": "s03_fy_cliff_calm",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s03_fy_cliff_calm_s2.png"
+  },
+  "s03-6": {
+   "arm": "D",
+   "seed_k": 1,
+   "sid": "s03_fy_cliff_calm",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s03_fy_cliff_calm_s1.png"
+  },
+  "s03-7": {
+   "arm": "C",
+   "seed_k": 0,
+   "sid": "s03_fy_cliff_calm",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s03_fy_cliff_calm_s0.png"
+  },
+  "s03-8": {
+   "arm": "D",
+   "seed_k": 2,
+   "sid": "s03_fy_cliff_calm",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s03_fy_cliff_calm_s2.png"
+  },
+  "s03-9": {
+   "arm": "D",
+   "seed_k": 0,
+   "sid": "s03_fy_cliff_calm",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s03_fy_cliff_calm_s0.png"
+  },
+  "s04-1": {
+   "arm": "D",
+   "seed_k": 2,
+   "sid": "s04_fy_laughing",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s04_fy_laughing_s2.png"
+  },
+  "s04-2": {
+   "arm": "D",
+   "seed_k": 1,
+   "sid": "s04_fy_laughing",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s04_fy_laughing_s1.png"
+  },
+  "s04-3": {
+   "arm": "C",
+   "seed_k": 1,
+   "sid": "s04_fy_laughing",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s04_fy_laughing_s1.png"
+  },
+  "s04-4": {
+   "arm": "A",
+   "seed_k": 1,
+   "sid": "s04_fy_laughing",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s04_fy_laughing_s1.png"
+  },
+  "s04-5": {
+   "arm": "C",
+   "seed_k": 2,
+   "sid": "s04_fy_laughing",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s04_fy_laughing_s2.png"
+  },
+  "s04-6": {
+   "arm": "A",
+   "seed_k": 2,
+   "sid": "s04_fy_laughing",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s04_fy_laughing_s2.png"
+  },
+  "s04-7": {
+   "arm": "D",
+   "seed_k": 0,
+   "sid": "s04_fy_laughing",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s04_fy_laughing_s0.png"
+  },
+  "s04-8": {
+   "arm": "C",
+   "seed_k": 0,
+   "sid": "s04_fy_laughing",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s04_fy_laughing_s0.png"
+  },
+  "s04-9": {
+   "arm": "A",
+   "seed_k": 0,
+   "sid": "s04_fy_laughing",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s04_fy_laughing_s0.png"
+  },
+  "s05-1": {
+   "arm": "D",
+   "seed_k": 0,
+   "sid": "s05_crowd_reaction_laugh",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s05_crowd_reaction_laugh_s0.png"
+  },
+  "s05-2": {
+   "arm": "D",
+   "seed_k": 2,
+   "sid": "s05_crowd_reaction_laugh",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s05_crowd_reaction_laugh_s2.png"
+  },
+  "s05-3": {
+   "arm": "A",
+   "seed_k": 2,
+   "sid": "s05_crowd_reaction_laugh",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s05_crowd_reaction_laugh_s2.png"
+  },
+  "s05-4": {
+   "arm": "C",
+   "seed_k": 2,
+   "sid": "s05_crowd_reaction_laugh",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s05_crowd_reaction_laugh_s2.png"
+  },
+  "s05-5": {
+   "arm": "C",
+   "seed_k": 1,
+   "sid": "s05_crowd_reaction_laugh",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s05_crowd_reaction_laugh_s1.png"
+  },
+  "s05-6": {
+   "arm": "A",
+   "seed_k": 0,
+   "sid": "s05_crowd_reaction_laugh",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s05_crowd_reaction_laugh_s0.png"
+  },
+  "s05-7": {
+   "arm": "C",
+   "seed_k": 0,
+   "sid": "s05_crowd_reaction_laugh",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s05_crowd_reaction_laugh_s0.png"
+  },
+  "s05-8": {
+   "arm": "D",
+   "seed_k": 1,
+   "sid": "s05_crowd_reaction_laugh",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s05_crowd_reaction_laugh_s1.png"
+  },
+  "s05-9": {
+   "arm": "A",
+   "seed_k": 1,
+   "sid": "s05_crowd_reaction_laugh",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s05_crowd_reaction_laugh_s1.png"
+  },
+  "s06-1": {
+   "arm": "C",
+   "seed_k": 1,
+   "sid": "s06_energy_surge_boom",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s06_energy_surge_boom_s1.png"
+  },
+  "s06-2": {
+   "arm": "C",
+   "seed_k": 0,
+   "sid": "s06_energy_surge_boom",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s06_energy_surge_boom_s0.png"
+  },
+  "s06-3": {
+   "arm": "D",
+   "seed_k": 0,
+   "sid": "s06_energy_surge_boom",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s06_energy_surge_boom_s0.png"
+  },
+  "s06-4": {
+   "arm": "A",
+   "seed_k": 2,
+   "sid": "s06_energy_surge_boom",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s06_energy_surge_boom_s2.png"
+  },
+  "s06-5": {
+   "arm": "C",
+   "seed_k": 2,
+   "sid": "s06_energy_surge_boom",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s06_energy_surge_boom_s2.png"
+  },
+  "s06-6": {
+   "arm": "A",
+   "seed_k": 0,
+   "sid": "s06_energy_surge_boom",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s06_energy_surge_boom_s0.png"
+  },
+  "s06-7": {
+   "arm": "A",
+   "seed_k": 1,
+   "sid": "s06_energy_surge_boom",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s06_energy_surge_boom_s1.png"
+  },
+  "s06-8": {
+   "arm": "D",
+   "seed_k": 1,
+   "sid": "s06_energy_surge_boom",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s06_energy_surge_boom_s1.png"
+  },
+  "s06-9": {
+   "arm": "D",
+   "seed_k": 2,
+   "sid": "s06_energy_surge_boom",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s06_energy_surge_boom_s2.png"
+  },
+  "s07-1": {
+   "arm": "D",
+   "seed_k": 1,
+   "sid": "s07_clan_head_prayer",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s07_clan_head_prayer_s1.png"
+  },
+  "s07-2": {
+   "arm": "D",
+   "seed_k": 0,
+   "sid": "s07_clan_head_prayer",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s07_clan_head_prayer_s0.png"
+  },
+  "s07-3": {
+   "arm": "A",
+   "seed_k": 2,
+   "sid": "s07_clan_head_prayer",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s07_clan_head_prayer_s2.png"
+  },
+  "s07-4": {
+   "arm": "C",
+   "seed_k": 2,
+   "sid": "s07_clan_head_prayer",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s07_clan_head_prayer_s2.png"
+  },
+  "s07-5": {
+   "arm": "C",
+   "seed_k": 1,
+   "sid": "s07_clan_head_prayer",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s07_clan_head_prayer_s1.png"
+  },
+  "s07-6": {
+   "arm": "D",
+   "seed_k": 2,
+   "sid": "s07_clan_head_prayer",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s07_clan_head_prayer_s2.png"
+  },
+  "s07-7": {
+   "arm": "A",
+   "seed_k": 1,
+   "sid": "s07_clan_head_prayer",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s07_clan_head_prayer_s1.png"
+  },
+  "s07-8": {
+   "arm": "C",
+   "seed_k": 0,
+   "sid": "s07_clan_head_prayer",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s07_clan_head_prayer_s0.png"
+  },
+  "s07-9": {
+   "arm": "A",
+   "seed_k": 0,
+   "sid": "s07_clan_head_prayer",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s07_clan_head_prayer_s0.png"
+  },
+  "s08-1": {
+   "arm": "D",
+   "seed_k": 0,
+   "sid": "s08_elders_kowtow",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s08_elders_kowtow_s0.png"
+  },
+  "s08-2": {
+   "arm": "A",
+   "seed_k": 0,
+   "sid": "s08_elders_kowtow",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s08_elders_kowtow_s0.png"
+  },
+  "s08-3": {
+   "arm": "A",
+   "seed_k": 1,
+   "sid": "s08_elders_kowtow",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s08_elders_kowtow_s1.png"
+  },
+  "s08-4": {
+   "arm": "A",
+   "seed_k": 2,
+   "sid": "s08_elders_kowtow",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s08_elders_kowtow_s2.png"
+  },
+  "s08-5": {
+   "arm": "C",
+   "seed_k": 2,
+   "sid": "s08_elders_kowtow",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s08_elders_kowtow_s2.png"
+  },
+  "s08-6": {
+   "arm": "C",
+   "seed_k": 1,
+   "sid": "s08_elders_kowtow",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s08_elders_kowtow_s1.png"
+  },
+  "s08-7": {
+   "arm": "D",
+   "seed_k": 1,
+   "sid": "s08_elders_kowtow",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s08_elders_kowtow_s1.png"
+  },
+  "s08-8": {
+   "arm": "D",
+   "seed_k": 2,
+   "sid": "s08_elders_kowtow",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s08_elders_kowtow_s2.png"
+  },
+  "s08-9": {
+   "arm": "C",
+   "seed_k": 0,
+   "sid": "s08_elders_kowtow",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s08_elders_kowtow_s0.png"
+  },
+  "s09-1": {
+   "arm": "C",
+   "seed_k": 2,
+   "sid": "s09_corridor_elder",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s09_corridor_elder_s2.png"
+  },
+  "s09-2": {
+   "arm": "A",
+   "seed_k": 2,
+   "sid": "s09_corridor_elder",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s09_corridor_elder_s2.png"
+  },
+  "s09-3": {
+   "arm": "A",
+   "seed_k": 0,
+   "sid": "s09_corridor_elder",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s09_corridor_elder_s0.png"
+  },
+  "s09-4": {
+   "arm": "D",
+   "seed_k": 0,
+   "sid": "s09_corridor_elder",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s09_corridor_elder_s0.png"
+  },
+  "s09-5": {
+   "arm": "D",
+   "seed_k": 2,
+   "sid": "s09_corridor_elder",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s09_corridor_elder_s2.png"
+  },
+  "s09-6": {
+   "arm": "C",
+   "seed_k": 1,
+   "sid": "s09_corridor_elder",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s09_corridor_elder_s1.png"
+  },
+  "s09-7": {
+   "arm": "A",
+   "seed_k": 1,
+   "sid": "s09_corridor_elder",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s09_corridor_elder_s1.png"
+  },
+  "s09-8": {
+   "arm": "D",
+   "seed_k": 1,
+   "sid": "s09_corridor_elder",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s09_corridor_elder_s1.png"
+  },
+  "s09-9": {
+   "arm": "C",
+   "seed_k": 0,
+   "sid": "s09_corridor_elder",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s09_corridor_elder_s0.png"
+  },
+  "s10-1": {
+   "arm": "A",
+   "seed_k": 2,
+   "sid": "s10_bai_ning_bing_inset",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s10_bai_ning_bing_inset_s2.png"
+  },
+  "s10-2": {
+   "arm": "D",
+   "seed_k": 1,
+   "sid": "s10_bai_ning_bing_inset",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s10_bai_ning_bing_inset_s1.png"
+  },
+  "s10-3": {
+   "arm": "D",
+   "seed_k": 0,
+   "sid": "s10_bai_ning_bing_inset",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s10_bai_ning_bing_inset_s0.png"
+  },
+  "s10-4": {
+   "arm": "A",
+   "seed_k": 0,
+   "sid": "s10_bai_ning_bing_inset",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s10_bai_ning_bing_inset_s0.png"
+  },
+  "s10-5": {
+   "arm": "C",
+   "seed_k": 1,
+   "sid": "s10_bai_ning_bing_inset",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s10_bai_ning_bing_inset_s1.png"
+  },
+  "s10-6": {
+   "arm": "A",
+   "seed_k": 1,
+   "sid": "s10_bai_ning_bing_inset",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s10_bai_ning_bing_inset_s1.png"
+  },
+  "s10-7": {
+   "arm": "D",
+   "seed_k": 2,
+   "sid": "s10_bai_ning_bing_inset",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s10_bai_ning_bing_inset_s2.png"
+  },
+  "s10-8": {
+   "arm": "C",
+   "seed_k": 2,
+   "sid": "s10_bai_ning_bing_inset",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s10_bai_ning_bing_inset_s2.png"
+  },
+  "s10-9": {
+   "arm": "C",
+   "seed_k": 0,
+   "sid": "s10_bai_ning_bing_inset",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s10_bai_ning_bing_inset_s0.png"
+  },
+  "s11-1": {
+   "arm": "A",
+   "seed_k": 1,
+   "sid": "s11_clan_head_window",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s11_clan_head_window_s1.png"
+  },
+  "s11-2": {
+   "arm": "D",
+   "seed_k": 0,
+   "sid": "s11_clan_head_window",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s11_clan_head_window_s0.png"
+  },
+  "s11-3": {
+   "arm": "C",
+   "seed_k": 0,
+   "sid": "s11_clan_head_window",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s11_clan_head_window_s0.png"
+  },
+  "s11-4": {
+   "arm": "C",
+   "seed_k": 1,
+   "sid": "s11_clan_head_window",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s11_clan_head_window_s1.png"
+  },
+  "s11-5": {
+   "arm": "D",
+   "seed_k": 1,
+   "sid": "s11_clan_head_window",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s11_clan_head_window_s1.png"
+  },
+  "s11-6": {
+   "arm": "A",
+   "seed_k": 0,
+   "sid": "s11_clan_head_window",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s11_clan_head_window_s0.png"
+  },
+  "s11-7": {
+   "arm": "A",
+   "seed_k": 2,
+   "sid": "s11_clan_head_window",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s11_clan_head_window_s2.png"
+  },
+  "s11-8": {
+   "arm": "D",
+   "seed_k": 2,
+   "sid": "s11_clan_head_window",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s11_clan_head_window_s2.png"
+  },
+  "s11-9": {
+   "arm": "C",
+   "seed_k": 2,
+   "sid": "s11_clan_head_window",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s11_clan_head_window_s2.png"
+  },
+  "s12-1": {
+   "arm": "A",
+   "seed_k": 0,
+   "sid": "s12_reborn_eyes_match_cut",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s12_reborn_eyes_match_cut_s0.png"
+  },
+  "s12-2": {
+   "arm": "C",
+   "seed_k": 2,
+   "sid": "s12_reborn_eyes_match_cut",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s12_reborn_eyes_match_cut_s2.png"
+  },
+  "s12-3": {
+   "arm": "D",
+   "seed_k": 1,
+   "sid": "s12_reborn_eyes_match_cut",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s12_reborn_eyes_match_cut_s1.png"
+  },
+  "s12-4": {
+   "arm": "C",
+   "seed_k": 1,
+   "sid": "s12_reborn_eyes_match_cut",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s12_reborn_eyes_match_cut_s1.png"
+  },
+  "s12-5": {
+   "arm": "A",
+   "seed_k": 1,
+   "sid": "s12_reborn_eyes_match_cut",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s12_reborn_eyes_match_cut_s1.png"
+  },
+  "s12-6": {
+   "arm": "D",
+   "seed_k": 2,
+   "sid": "s12_reborn_eyes_match_cut",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s12_reborn_eyes_match_cut_s2.png"
+  },
+  "s12-7": {
+   "arm": "C",
+   "seed_k": 0,
+   "sid": "s12_reborn_eyes_match_cut",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s12_reborn_eyes_match_cut_s0.png"
+  },
+  "s12-8": {
+   "arm": "D",
+   "seed_k": 0,
+   "sid": "s12_reborn_eyes_match_cut",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s12_reborn_eyes_match_cut_s0.png"
+  },
+  "s12-9": {
+   "arm": "A",
+   "seed_k": 2,
+   "sid": "s12_reborn_eyes_match_cut",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s12_reborn_eyes_match_cut_s2.png"
+  },
+  "s13-1": {
+   "arm": "C",
+   "seed_k": 2,
+   "sid": "s13_young_palms_fist",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s13_young_palms_fist_s2.png"
+  },
+  "s13-2": {
+   "arm": "A",
+   "seed_k": 2,
+   "sid": "s13_young_palms_fist",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s13_young_palms_fist_s2.png"
+  },
+  "s13-3": {
+   "arm": "C",
+   "seed_k": 0,
+   "sid": "s13_young_palms_fist",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s13_young_palms_fist_s0.png"
+  },
+  "s13-4": {
+   "arm": "D",
+   "seed_k": 0,
+   "sid": "s13_young_palms_fist",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s13_young_palms_fist_s0.png"
+  },
+  "s13-5": {
+   "arm": "A",
+   "seed_k": 1,
+   "sid": "s13_young_palms_fist",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s13_young_palms_fist_s1.png"
+  },
+  "s13-6": {
+   "arm": "D",
+   "seed_k": 1,
+   "sid": "s13_young_palms_fist",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s13_young_palms_fist_s1.png"
+  },
+  "s13-7": {
+   "arm": "C",
+   "seed_k": 1,
+   "sid": "s13_young_palms_fist",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s13_young_palms_fist_s1.png"
+  },
+  "s13-8": {
+   "arm": "D",
+   "seed_k": 2,
+   "sid": "s13_young_palms_fist",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s13_young_palms_fist_s2.png"
+  },
+  "s13-9": {
+   "arm": "A",
+   "seed_k": 0,
+   "sid": "s13_young_palms_fist",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s13_young_palms_fist_s0.png"
+  },
+  "s14-1": {
+   "arm": "A",
+   "seed_k": 0,
+   "sid": "s14_reborn_window",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s14_reborn_window_s0.png"
+  },
+  "s14-2": {
+   "arm": "D",
+   "seed_k": 2,
+   "sid": "s14_reborn_window",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s14_reborn_window_s2.png"
+  },
+  "s14-3": {
+   "arm": "C",
+   "seed_k": 2,
+   "sid": "s14_reborn_window",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s14_reborn_window_s2.png"
+  },
+  "s14-4": {
+   "arm": "D",
+   "seed_k": 1,
+   "sid": "s14_reborn_window",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s14_reborn_window_s1.png"
+  },
+  "s14-5": {
+   "arm": "C",
+   "seed_k": 0,
+   "sid": "s14_reborn_window",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s14_reborn_window_s0.png"
+  },
+  "s14-6": {
+   "arm": "A",
+   "seed_k": 1,
+   "sid": "s14_reborn_window",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s14_reborn_window_s1.png"
+  },
+  "s14-7": {
+   "arm": "D",
+   "seed_k": 0,
+   "sid": "s14_reborn_window",
+   "file": "data/scratch/diagnostic/bakeoff/raw/D/s14_reborn_window_s0.png"
+  },
+  "s14-8": {
+   "arm": "C",
+   "seed_k": 1,
+   "sid": "s14_reborn_window",
+   "file": "data/scratch/diagnostic/bakeoff/raw/C/s14_reborn_window_s1.png"
+  },
+  "s14-9": {
+   "arm": "A",
+   "seed_k": 2,
+   "sid": "s14_reborn_window",
+   "file": "data/scratch/diagnostic/bakeoff/raw/A/s14_reborn_window_s2.png"
+  }
+ }
+}
