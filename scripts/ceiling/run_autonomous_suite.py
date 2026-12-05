@@ -17,10 +17,12 @@ from scripts.ceiling.auto_panel_engine import (
     composition_key,
     extract_canon_cast_traits,
     extract_world_bible_from_data,
+    mark_multi_epoch,
     merge_fact_cues,
     over_limit,
     plan_autonomous_panels,
     run_autonomous_scene_render,
+    scene_window,
 )
 from scripts.ceiling.run_sentinels import _vlm_check
 from scripts.ceiling.world_director import DONGHUA_STYLE_LEAD, LOTM_PALETTE
@@ -202,7 +204,9 @@ def run_chapter_scenes(
     seen: Counter[Any] = Counter()
     for bd in breakdowns:
         sc_id = str(bd.get("scene_id", f"{novel_id}_ch{chapter_num}"))
-        traits = merge_fact_cues(extract_canon_cast_traits(db_path, novel_id, None, bd), facts)
+        traits = merge_fact_cues(
+            mark_multi_epoch(extract_canon_cast_traits(db_path, novel_id, None, bd), breakdowns), facts, window=scene_window(bd)
+        )
         panels = plan_autonomous_panels(
             bd, wb, traits, _window_prose(raw_lines, bd) or prose, max_panels=max_panels_per_scene, facts=facts,
             already_shown="\n".join(shown[-12:]), prop_note=prop_note,

@@ -209,27 +209,79 @@ def extract_world_bible_from_data(
     )
 
 
-def merge_fact_cues(traits: dict[str, dict[str, Any]], facts: list[Any]) -> dict[str, dict[str, Any]]:
+def scene_window(breakdown: Any) -> tuple[int, int] | None:
+    """Block range a scene's beats cover; None when the breakdown names no blocks."""
+    def _g(obj: Any, k: str, default: Any = None) -> Any:
+        return obj.get(k, default) if isinstance(obj, dict) else getattr(obj, k, default)
+
+    spans = [(_g(b, "block_from"), _g(b, "block_to")) for b in (_g(breakdown, "beats", []) or [])]
+    spans = [(a, z) for a, z in spans if isinstance(a, int) and isinstance(z, int)]
+    if not spans:
+        a, z = _g(breakdown, "block_from"), _g(breakdown, "block_to")
+        return (a, z) if isinstance(a, int) and isinstance(z, int) else None
+    return min(a for a, _ in spans), max(z for _, z in spans)
+
+
+def _entity_names(eid: str, info: dict[str, Any]) -> set[str]:
+    names = {str(info.get("label", "")).split("(")[0].strip().lower(), *[w for w in eid.split("_") if len(w) > 3]}
+    return names | {w for lbl in list(names) for w in lbl.split() if len(w) > 3}
+
+
+def _fact_is_about(fact: Any, names: set[str]) -> bool:
+    subj = str(fact.subject).lower()
+    return subj in names or any(w in names for w in subj.split() if len(w) > 3)
+
+
+def fact_in_scope(block: int, window: tuple[int, int] | None, multi_epoch: bool) -> bool:
+    """A fact reaches a character only if the text has stated it by the scene's end and it belongs to this body.
+
+    Why: RI s3's reborn boy got the adult's "deep green robes torn to shreds" (block 5, scene 1) in 12 of 38 labelled
+    defects (J_root_causes V1). A character with several bodies (census epochs > 1) only takes facts stated inside
+    the scene window; a one-body character keeps facts from earlier blocks (Klein's hair stays black).
+    """
+    if window is None:
+        return True
+    lo, hi = window
+    return block <= hi and (block >= lo or not multi_epoch)
+
+
+def merge_fact_cues(
+    traits: dict[str, dict[str, Any]], facts: list[Any], window: tuple[int, int] | None = None
+) -> dict[str, dict[str, Any]]:
     """Put stated body appearance first in each character's cues, matched on any name the entity goes by.
 
     Why: m15's Klein came out red-haired, red-eyed and shirtless because "black hair, brown eyes, linen shirt" sat in
     world_facts under the other name of the same person (the mind that woke up in the body) while the cast cues came
     from a different epoch row. Appearance belongs to the body, thoughts to the self; the entity id of a body-swap
-    row carries both names, so a fact under either name is a fact about that body.
+    row carries both names, so a fact under either name is a fact about that body. `window` (scene block range)
+    scopes the facts per `fact_in_scope`; None keeps the old unscoped behaviour.
     """
     out = {k: dict(v) for k, v in traits.items()}
     for eid, info in out.items():
-        names = {str(info.get("label", "")).split("(")[0].strip().lower(), *[w for w in eid.split("_") if len(w) > 3]}
-        names |= {w for lbl in list(names) for w in lbl.split() if len(w) > 3}
+        names = _entity_names(eid, info)
         stated = []
         for f in facts:
-            subj = str(f.subject).lower()
-            mine = subj in names or any(w in names for w in subj.split() if len(w) > 3)
-            if f.kind in ("appearance", "clothing") and mine and f.value not in stated:
+            if f.kind in ("appearance", "clothing") and _fact_is_about(f, names) and f.value not in stated and fact_in_scope(f.block, window, bool(info.get("multi_epoch"))):
                 stated.append(f.value)
         if stated:
             info["cues"] = [*stated, *[c for c in info.get("cues", []) if c not in stated]][:6]
     return out
+
+
+def mark_multi_epoch(traits: dict[str, dict[str, Any]], breakdowns: list[Any]) -> dict[str, dict[str, Any]]:
+    """Flag entities whose breakdowns name more than one epoch (reborn boy vs adult); census is often absent.
+
+    Why: RI ch1 runs with census=None, so `extract_canon_cast_traits` cannot see that Fang Yuan has two bodies; the
+    chapter's own breakdowns do (body1_adult in s1, body2_15yo in s2 and s3).
+    """
+    def _g(obj: Any, k: str, default: Any = None) -> Any:
+        return obj.get(k, default) if isinstance(obj, dict) else getattr(obj, k, default)
+
+    epochs: dict[str, set[str]] = {}
+    for bd in breakdowns:
+        for p in _g(_g(bd, "participants", {}), "named", []) or []:
+            epochs.setdefault(str(_g(p, "entity_id")), set()).add(str(_g(p, "epoch", "default")))
+    return {k: {**v, "multi_epoch": bool(v.get("multi_epoch")) or len(epochs.get(k, ())) > 1} for k, v in traits.items()}
 
 
 def extract_canon_cast_traits(
@@ -289,6 +341,7 @@ def extract_canon_cast_traits(
             "tier": str(_g(census_map[eid], "tier", "B")) if eid in census_map else "B",
             "cues": cues[:6],
             "past_cues": past_cues[:6],
+            "multi_epoch": len(_g(census_map.get(eid), "epochs", []) or []) > 1,
         }
 
     # 2. Enrich from read-only SQLite DB (`attribute` + `self_entity`) scoped strictly to <= cur_chapter

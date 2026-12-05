@@ -99,7 +99,10 @@ def compile_set(with_extra: bool) -> dict[str, dict[str, Any]]:
                           for e in ledger.values())
     by_panel: dict[str, dict[str, Any]] = {}
     for bd in bds:
-        traits = eng.merge_fact_cues(eng.extract_canon_cast_traits(cfg["db"], cfg["novel_id"], None, bd), facts)
+        traits = eng.merge_fact_cues(
+            eng.mark_multi_epoch(eng.extract_canon_cast_traits(cfg["db"], cfg["novel_id"], None, bd), bds),
+            facts, window=eng.scene_window(bd),
+        )
         panels = eng.plan_autonomous_panels(bd, wb, traits, suite._window_prose(raw_lines, bd) or prose, max_panels=20, facts=facts,
                                             prop_note=prop_note)
         panels = eng.apply_prop_ledger(panels, bd, ledger, perception)

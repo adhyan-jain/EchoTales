@@ -996,3 +996,39 @@ def test_scorecard_counts_duplicates_and_failures() -> None:
     ]}
     s = score(job, ("revolver",))
     assert (s["qa_fail"], s["baked_text"], s["multi_face"], s["near_duplicate_caption_pairs"], s["caption_mentions_revolver"]) == (1, 1, 1, 1, 2)
+
+
+def test_merge_fact_cues_scopes_facts_to_scene_window_and_epoch() -> None:
+    """RI s3 leak (J_root_causes V1): the adult's torn robe (block 5, scene 1) reached the reborn boy's prompts."""
+    from scripts.ceiling.auto_panel_engine import merge_fact_cues
+    from scripts.ceiling.world_state import Fact
+
+    robe = Fact(5, "Fang Yuan", "clothing", "deep green robes torn to shreds", "q")
+    hair = Fact(6, "Fang Yuan", "appearance", "disheveled hair", "q")
+    palms = Fact(80, "Fang Yuan", "appearance", "soft pale palms", "q")
+    future = Fact(120, "Fang Yuan", "appearance", "scar on cheek", "q")
+    facts = [robe, hair, palms, future]
+    boy = {"fang_yuan": {"label": "Fang Yuan", "epoch": "body2_15yo", "multi_epoch": True, "cues": ["clear eyes"], "past_cues": []}}
+    out = merge_fact_cues(boy, facts, window=(79, 85))
+    assert out["fang_yuan"]["cues"] == ["soft pale palms", "clear eyes"]
+    # a one-body character keeps what the text said about him earlier in the chapter (Klein's hair, block 36)
+    klein = {"klein": {"label": "Klein", "epoch": "default", "multi_epoch": False, "cues": []}}
+    out = merge_fact_cues(klein, [Fact(36, "Klein", "appearance", "black hair", "q"), future], window=(60, 90))
+    assert out["klein"]["cues"] == ["black hair"]
+    # the adult scene itself still gets the robe
+    adult = {"fang_yuan": {"label": "Fang Yuan", "epoch": "adult", "multi_epoch": True, "cues": []}}
+    assert "deep green robes torn to shreds" in merge_fact_cues(adult, facts, window=(0, 20))["fang_yuan"]["cues"]
+
+
+def test_mark_multi_epoch_and_scene_window_come_from_the_breakdowns() -> None:
+    from scripts.ceiling.auto_panel_engine import mark_multi_epoch, scene_window
+
+    def bd(epoch: str, lo: int, hi: int) -> dict:
+        return {"participants": {"named": [{"entity_id": "fy", "epoch": epoch}, {"entity_id": "elder", "epoch": "default"}]},
+                "beats": [{"block_from": lo, "block_to": lo + 1}, {"block_from": hi - 1, "block_to": hi}]}
+
+    bds = [bd("body1_adult", 0, 20), bd("body2_15yo", 79, 85), bd("body2_15yo", 90, 99)]
+    out = mark_multi_epoch({"fy": {"label": "F"}, "elder": {"label": "E"}}, bds)
+    assert out["fy"]["multi_epoch"] is True and out["elder"]["multi_epoch"] is False
+    assert scene_window(bds[1]) == (79, 85)
+    assert scene_window({"participants": {}}) is None

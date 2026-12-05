@@ -231,7 +231,10 @@ def reconstruct_ri_prompts() -> tuple[list[dict[str, Any]], str]:
     seen: Counter[Any] = Counter()
     for bd in bds:
         sc = str(bd["scene_id"])
-        traits = eng.merge_fact_cues(eng.extract_canon_cast_traits(cfg["db"], cfg["novel_id"], None, bd), facts)
+        traits = eng.merge_fact_cues(
+            eng.mark_multi_epoch(eng.extract_canon_cast_traits(cfg["db"], cfg["novel_id"], None, bd), bds),
+            facts, window=eng.scene_window(bd),
+        )
         panels = eng.plan_autonomous_panels(bd, wb, traits, suite._window_prose(raw_lines, bd) or prose, max_panels=3, facts=facts,
                                           already_shown="\n".join(shown[-12:]), prop_note=prop_note)
         panels = eng.apply_prop_ledger(panels, bd, ledger, perception)
