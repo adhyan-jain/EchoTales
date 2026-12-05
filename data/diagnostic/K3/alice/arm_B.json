@@ -1,0 +1,67 @@
+{
+ "rows": [
+  {
+   "shot_id": "s1",
+   "cast": [
+    "alice"
+   ],
+   "expected_people": 1,
+   "prompt": "fine, delicate ink contours with gentle varied thickness, like a storybook engraving. soft cross-hatched shading with smooth tonal gradients on rounded forms. warm pastel garden greens, pinks and golds against deep shadowed browns in the hall and well. sleepy sunlit daylight outdoors, then dim lamplit gloom underground, dreamy and curious. Wide view of a riverbank on a hot sleepy afternoon, a young girl in a pale Victorian pinafore dress and ribbon sits alone on the grassy bank, chin on hand, looking bored, daisies scattered in the grass around her, a hedge and a field stretching behind, warm golden light.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s2",
+   "cast": [
+    "alice"
+   ],
+   "expected_people": 1,
+   "prompt": "fine, delicate ink contours with gentle varied thickness, like a storybook engraving. soft cross-hatched shading with smooth tonal gradients on rounded forms. warm pastel garden greens, pinks and golds against deep shadowed browns in the hall and well. sleepy sunlit daylight outdoors, then dim lamplit gloom underground, dreamy and curious. Medium close-up of a young girl in a Victorian pinafore dress sitting in the grass, a half-finished daisy-chain in her lap, her face thoughtful and sleepy as she weighs the trouble of picking more daisies, soft sunlight through the hedge leaves.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s3",
+   "cast": [
+    "alice",
+    "white_rabbit"
+   ],
+   "expected_people": 1,
+   "prompt": "fine, delicate ink contours with gentle varied thickness, like a storybook engraving. soft cross-hatched shading with smooth tonal gradients on rounded forms. warm pastel garden greens, pinks and golds against deep shadowed browns in the hall and well. sleepy sunlit daylight outdoors, then dim lamplit gloom underground, dreamy and curious. Medium shot of a white rabbit with pink eyes in a waistcoat, standing upright on the grass and holding a round pocket-watch up to look at it, while a young girl in a Victorian pinafore dress stands up from the bank behind, wide-eyed with burning curiosity.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s4",
+   "cast": [
+    "alice",
+    "white_rabbit"
+   ],
+   "expected_people": 1,
+   "prompt": "fine, delicate ink contours with gentle varied thickness, like a storybook engraving. soft cross-hatched shading with smooth tonal gradients on rounded forms. warm pastel garden greens, pinks and golds against deep shadowed browns in the hall and well. sleepy sunlit daylight outdoors, then dim lamplit gloom underground, dreamy and curious. Wide view across a sunlit field, a young girl in a Victorian pinafore dress runs through the grass toward a hedge, where the white rabbit in a waistcoat is just popping down a large round rabbit-hole at the hedge's foot, her skirts and ribbon lifting as she hurries.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s5",
+   "cast": [
+    "alice"
+   ],
+   "expected_people": 1,
+   "prompt": "fine, delicate ink contours with gentle varied thickness, like a storybook engraving. soft cross-hatched shading with smooth tonal gradients on rounded forms. warm pastel garden greens, pinks and golds against deep shadowed browns in the hall and well. sleepy sunlit daylight outdoors, then dim lamplit gloom underground, dreamy and curious. Wide view down inside a very deep round well, a young girl in a Victorian pinafore dress floats gently and upright in the dim lamplit gloom, the walls lined with cupboards, book-shelves, maps and framed pictures hung on pegs, darkness far below.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s6",
+   "cast": [
+    "alice"
+   ],
+   "expected_people": 1,
+   "prompt": "fine, delicate ink contours with gentle varied thickness, like a storybook engraving. soft cross-hatched shading with smooth tonal gradients on rounded forms. warm pastel garden greens, pinks and golds against deep shadowed browns in the hall and well. sleepy sunlit daylight outdoors, then dim lamplit gloom underground, dreamy and curious. Close-up of a young girl in a Victorian pinafore dress drifting slowly past a wooden shelf in the well, reaching out to hold an empty glass marmalade jar with a plain paper label, her face musing and curious, warm lamplight on her cheek, book-shelves blurred behind.",
+   "text_leak": {},
+   "constants": {}
+  }
+ ],
+ "shot_meta_errors": []
+}

@@ -1,0 +1,76 @@
+{
+ "rows": [
+  {
+   "shot_id": "s1",
+   "cast": [
+    "charles_bingley",
+    "fitzwilliam_darcy",
+    "mrs_hurst",
+    "miss_bingley",
+    "mr_hurst"
+   ],
+   "expected_people": -1,
+   "prompt": "fine, delicate pen lines with gentle contour variation, like a period book illustration. soft watercolor washes with light cross-hatching on coats, gowns and faces. muted pastels and warm candlelit creams, with deep blue coat tones and black accents. warm candlelight in crowded assembly rooms, soft daylight in country interiors, bright and lively with witty undertones. Wide view of a Georgian Meryton assembly room: five newcomers enter the doorway, smiling Mr. Bingley leading two fashionable sisters in gowns, a gentlemanlike brother-in-law, and a tall handsome Mr. Darcy in a dark blue coat, while the local company turns to look.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s2",
+   "cast": [
+    "charles_bingley",
+    "jane_bennet"
+   ],
+   "expected_people": 2,
+   "prompt": "fine, delicate pen lines with gentle contour variation, like a period book illustration. soft watercolor washes with light cross-hatching on coats, gowns and faces. muted pastels and warm candlelit creams, with deep blue coat tones and black accents. warm candlelight in crowded assembly rooms, soft daylight in country interiors, bright and lively with witty undertones. Medium shot on the candlelit Georgian dance floor: good-looking Mr. Bingley dances with cheerful energy beside the beautiful Miss Jane Bennet in a pale gown, both laughing, easy and unaffected.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s3",
+   "cast": [
+    "fitzwilliam_darcy"
+   ],
+   "expected_people": 1,
+   "prompt": "fine, delicate pen lines with gentle contour variation, like a period book illustration. soft watercolor washes with light cross-hatching on coats, gowns and faces. muted pastels and warm candlelit creams, with deep blue coat tones and black accents. warm candlelight in crowded assembly rooms, soft daylight in country interiors, bright and lively with witty undertones. Medium shot of tall Mr. Darcy in a deep blue Regency coat standing apart near the chairs along the wall of the ballroom, hands clasped behind his back, chin raised, forbidding proud countenance, dancers blurred behind him.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s4",
+   "cast": [
+    "charles_bingley",
+    "fitzwilliam_darcy",
+    "elizabeth_bennet"
+   ],
+   "expected_people": 3,
+   "prompt": "fine, delicate pen lines with gentle contour variation, like a period book illustration. soft watercolor washes with light cross-hatching on coats, gowns and faces. muted pastels and warm candlelit creams, with deep blue coat tones and black accents. warm candlelight in crowded assembly rooms, soft daylight in country interiors, bright and lively with witty undertones. Medium shot: flushed Mr. Bingley steps from the dance and urges stiff Mr. Darcy with an open gesture, while Elizabeth Bennet in a simple gown sits on a chair just behind Darcy, listening.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s5",
+   "cast": [
+    "fitzwilliam_darcy",
+    "elizabeth_bennet"
+   ],
+   "expected_people": 2,
+   "prompt": "fine, delicate pen lines with gentle contour variation, like a period book illustration. soft watercolor washes with light cross-hatching on coats, gowns and faces. muted pastels and warm candlelit creams, with deep blue coat tones and black accents. warm candlelight in crowded assembly rooms, soft daylight in country interiors, bright and lively with witty undertones. Close-up over Elizabeth Bennet's shoulder: Mr. Darcy turns, glances at her for a moment, then looks coldly away, while Elizabeth, seated, meets his eye with a spirited, playful expression.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s6",
+   "cast": [
+    "fitzwilliam_darcy",
+    "charles_bingley",
+    "jane_bennet",
+    "elizabeth_bennet"
+   ],
+   "expected_people": 4,
+   "prompt": "fine, delicate pen lines with gentle contour variation, like a period book illustration. soft watercolor washes with light cross-hatching on coats, gowns and faces. muted pastels and warm candlelit creams, with deep blue coat tones and black accents. warm candlelight in crowded assembly rooms, soft daylight in country interiors, bright and lively with witty undertones. Wide view of the ballroom: Mr. Darcy strides away across the floor, Mr. Bingley returns to smiling Miss Jane Bennet, and Elizabeth Bennet remains seated at the side, amused and unimpressed.",
+   "text_leak": {},
+   "constants": {}
+  }
+ ],
+ "shot_meta_errors": []
+}

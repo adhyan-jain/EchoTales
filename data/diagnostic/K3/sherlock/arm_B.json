@@ -1,0 +1,69 @@
+{
+ "rows": [
+  {
+   "shot_id": "s1",
+   "cast": [
+    "sherlock_holmes",
+    "john_watson"
+   ],
+   "expected_people": 2,
+   "prompt": "fine, precise ink lines with crisp hatching on faces, coats and furnishings. cross-hatched shadows and soft tonal washes that give a grave, engraved feel. muted sepia, deep browns, slate grey and warm amber accents with a touch of pink paper. warm firelight and gaslit rooms against dark silhouettes, intimate and tense. Wide view from the Baker Street pavement at night: Dr. Watson in a greatcoat and top hat, medical bag in hand, looks up at a brilliantly lit first-floor window. On the blind, the tall spare silhouette of Holmes paces with head sunk on his chest and hands clasped behind him.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s2",
+   "cast": [
+    "sherlock_holmes",
+    "john_watson"
+   ],
+   "expected_people": 2,
+   "prompt": "fine, precise ink lines with crisp hatching on faces, coats and furnishings. cross-hatched shadows and soft tonal washes that give a grave, engraved feel. muted sepia, deep browns, slate grey and warm amber accents with a touch of pink paper. warm firelight and gaslit rooms against dark silhouettes, intimate and tense. Medium shot inside the sitting room: Holmes, tall and spare in a dressing gown, waves Watson toward the armchair by the fire with a kindly eye and tosses a case of cigars across. A spirit case and a gasogene stand in the corner.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s3",
+   "cast": [
+    "sherlock_holmes"
+   ],
+   "expected_people": 1,
+   "prompt": "fine, precise ink lines with crisp hatching on faces, coats and furnishings. cross-hatched shadows and soft tonal washes that give a grave, engraved feel. muted sepia, deep browns, slate grey and warm amber accents with a touch of pink paper. warm firelight and gaslit rooms against dark silhouettes, intimate and tense. Close-up of Holmes standing before the fire, his singular introspective gaze fixed on someone just beyond the frame, sharp features lit amber by the flames, long nervous fingers resting at his lapel, gaslight glinting in his eyes.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s4",
+   "cast": [
+    "john_watson"
+   ],
+   "expected_people": 1,
+   "prompt": "fine, precise ink lines with crisp hatching on faces, coats and furnishings. cross-hatched shadows and soft tonal washes that give a grave, engraved feel. muted sepia, deep browns, slate grey and warm amber accents with a touch of pink paper. warm firelight and gaslit rooms against dark silhouettes, intimate and tense. Detail insert: a seated Watson, stouter and married, stretches out his left foot in the firelight. The inside of his boot shows six almost parallel cuts scored in the leather, crusted mud at the sole edge, the top hat on his knee bulging at one side.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s5",
+   "cast": [
+    "sherlock_holmes",
+    "john_watson"
+   ],
+   "expected_people": 2,
+   "prompt": "fine, precise ink lines with crisp hatching on faces, coats and furnishings. cross-hatched shadows and soft tonal washes that give a grave, engraved feel. muted sepia, deep browns, slate grey and warm amber accents with a touch of pink paper. warm firelight and gaslit rooms against dark silhouettes, intimate and tense. Medium two-shot: Holmes chuckles and rubs his long nervous hands together while explaining his method, bright and eager. Watson, seated in the armchair in a dark frock coat, laughs in admiration, one hand raised, the fire glowing between them.",
+   "text_leak": {},
+   "constants": {}
+  },
+  {
+   "shot_id": "s6",
+   "cast": [
+    "sherlock_holmes",
+    "john_watson"
+   ],
+   "expected_people": 2,
+   "prompt": "fine, precise ink lines with crisp hatching on faces, coats and furnishings. cross-hatched shadows and soft tonal washes that give a grave, engraved feel. muted sepia, deep browns, slate grey and warm amber accents with a touch of pink paper. warm firelight and gaslit rooms against dark silhouettes, intimate and tense. Wide interior: Holmes lounges in the armchair lighting a cigarette and points toward the open doorway, where a steep staircase of seventeen steps rises from the hall. Watson turns to stare at it, puzzled. A sheet of pink notepaper lies open on the table.",
+   "text_leak": {},
+   "constants": {}
+  }
+ ],
+ "shot_meta_errors": []
+}

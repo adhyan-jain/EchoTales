@@ -1,0 +1,53 @@
+{
+ "A0": {
+  "world_id": "alice-in-wonderland",
+  "genre_label": "Victorian English whimsical dream fantasy, sunny riverbank to underground wonderland",
+  "combat_aesthetic": "no real combat, only startled leaps, tumbling falls, flailing limbs and sudden dizzy growing or shrinking",
+  "attire_aesthetic": "rabbit's waistcoat",
+  "elder_build_default": "stout, upright, formally dressed Victorian figure with whiskers and a pocket watch",
+  "forbidden_tropes": "cotton, linen, wool, brass, glass and polished wood of Victorian England",
+  "world_forbidden_props": [
+   "monitor",
+   "computer screen",
+   "smartphone",
+   "hologram",
+   "neon sign",
+   "plastic bottle",
+   "wristwatch",
+   "electric bulb"
+  ],
+  "world_prop_replacements": "oil lamps, brass pocket watch, glass table, golden key, daisies and hedgerow",
+  "style_lead": "",
+  "cinematic": false,
+  "interiors": "long low hall with locked wooden doors, solid glass three-legged table, golden key",
+  "light_sources": "row of hanging oil lamps"
+ },
+ "A1": {
+  "world_id": "alice-in-wonderland",
+  "genre_label": "Victorian English whimsical dream fantasy, sunny riverbank to underground wonderland",
+  "combat_aesthetic": "no real combat, only startled leaps, tumbling falls, flailing limbs and sudden dizzy growing or shrinking",
+  "attire_aesthetic": "rabbit's waistcoat",
+  "elder_build_default": "stout, upright, formally dressed Victorian figure with whiskers and a pocket watch",
+  "forbidden_tropes": "cotton, linen, wool, brass, glass and polished wood of Victorian England",
+  "world_forbidden_props": [
+   "monitor",
+   "computer screen",
+   "smartphone",
+   "hologram",
+   "neon sign",
+   "plastic bottle",
+   "wristwatch",
+   "electric bulb",
+   "assault rifle",
+   "spaceship",
+   "cyberpunk armor",
+   "sneakers",
+   "cel-shaded mecha"
+  ],
+  "world_prop_replacements": "oil lamps, brass pocket watch, glass table, golden key, daisies and hedgerow",
+  "style_lead": "fine, delicate ink contours with gentle varied thickness, like a storybook engraving. soft cross-hatched shading with smooth tonal gradients on rounded forms. warm pastel garden greens, pinks and golds against deep shadowed browns in the hall and well. sleepy sunlit daylight outdoors, then dim lamplit gloom underground, dreamy and curious.",
+  "cinematic": false,
+  "interiors": "long low hall with locked wooden doors, solid glass three-legged table, golden key",
+  "light_sources": "row of hanging oil lamps"
+ }
+}

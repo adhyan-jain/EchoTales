@@ -1,0 +1,55 @@
+{
+ "A0": {
+  "world_id": "pnp-e2e",
+  "genre_label": "Regency English country society drama, polite, witty, social comedy of manners",
+  "combat_aesthetic": "no combat; sharp glances, cold words, stiff bows, brisk dance steps, and withering social rebukes across the room",
+  "attire_aesthetic": "everyday clothes of the era and place in the text",
+  "elder_build_default": "stout, mild, sardonic country gentleman in plain tailcoat, seated and bookish",
+  "forbidden_tropes": "natural muslin, lace, wool broadcloth, silk, linen, cotton, leather gloves",
+  "world_forbidden_props": [
+   "monitor",
+   "computer screen",
+   "smartphone",
+   "hologram",
+   "wristwatch",
+   "zipper",
+   "plastic",
+   "electric light"
+  ],
+  "world_prop_replacements": "and dancing couples in period dress",
+  "style_lead": "",
+  "cinematic": false,
+  "interiors": "",
+  "light_sources": "and evening window light"
+ },
+ "A1": {
+  "world_id": "pnp-e2e",
+  "genre_label": "Regency English country society drama, polite, witty, social comedy of manners",
+  "combat_aesthetic": "no combat; sharp glances, cold words, stiff bows, brisk dance steps, and withering social rebukes across the room",
+  "attire_aesthetic": "everyday clothes of the era and place in the text",
+  "elder_build_default": "stout, mild, sardonic country gentleman in plain tailcoat, seated and bookish",
+  "forbidden_tropes": "natural muslin, lace, wool broadcloth, silk, linen, cotton, leather gloves",
+  "world_forbidden_props": [
+   "monitor",
+   "computer screen",
+   "smartphone",
+   "hologram",
+   "wristwatch",
+   "zipper",
+   "plastic",
+   "electric light",
+   "denim jeans",
+   "automobile",
+   "neon signage",
+   "sneakers",
+   "katana",
+   "laser pistol",
+   "cyberpunk cityscape"
+  ],
+  "world_prop_replacements": "and dancing couples in period dress",
+  "style_lead": "fine, delicate pen lines with gentle contour variation, like a period book illustration. soft watercolor washes with light cross-hatching on coats, gowns and faces. muted pastels and warm candlelit creams, with deep blue coat tones and black accents. warm candlelight in crowded assembly rooms, soft daylight in country interiors, bright and lively with witty undertones.",
+  "cinematic": false,
+  "interiors": "",
+  "light_sources": "and evening window light"
+ }
+}

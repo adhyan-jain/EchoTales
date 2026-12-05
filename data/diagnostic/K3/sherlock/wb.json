@@ -1,0 +1,55 @@
+{
+ "A0": {
+  "world_id": "adventures-of-sherlock-holmes",
+  "genre_label": "Victorian London 1888 detective mystery, gaslit, cerebral and intimate",
+  "combat_aesthetic": "brief fisticuffs, cane strikes, revolver muzzle flash and gunsmoke in dim gaslit rooms",
+  "attire_aesthetic": "everyday clothes of the era and place in the text",
+  "elder_build_default": "lean upright elderly gentleman with silver whiskers, dignified bearing, dark frock coat",
+  "forbidden_tropes": "wool tweed, broadcloth, linen, leather boots, brass buttons, pipe tobacco",
+  "world_forbidden_props": [
+   "monitor",
+   "computer screen",
+   "smartphone",
+   "hologram",
+   "automobile",
+   "plastic bottle",
+   "electric bulb",
+   "zipper"
+  ],
+  "world_prop_replacements": "",
+  "style_lead": "",
+  "cinematic": false,
+  "interiors": "Victorian London brick terrace rooms, armchairs, cluttered table, chemical corner",
+  "light_sources": "window blind"
+ },
+ "A1": {
+  "world_id": "adventures-of-sherlock-holmes",
+  "genre_label": "Victorian London 1888 detective mystery, gaslit, cerebral and intimate",
+  "combat_aesthetic": "brief fisticuffs, cane strikes, revolver muzzle flash and gunsmoke in dim gaslit rooms",
+  "attire_aesthetic": "everyday clothes of the era and place in the text",
+  "elder_build_default": "lean upright elderly gentleman with silver whiskers, dignified bearing, dark frock coat",
+  "forbidden_tropes": "wool tweed, broadcloth, linen, leather boots, brass buttons, pipe tobacco",
+  "world_forbidden_props": [
+   "monitor",
+   "computer screen",
+   "smartphone",
+   "hologram",
+   "automobile",
+   "plastic bottle",
+   "electric bulb",
+   "zipper",
+   "neon signs",
+   "cyberpunk chrome",
+   "baseball cap",
+   "blue jeans",
+   "plastic cups",
+   "chibi super-deformed style",
+   "fluorescent lighting"
+  ],
+  "world_prop_replacements": "",
+  "style_lead": "fine, precise ink lines with crisp hatching on faces, coats and furnishings. cross-hatched shadows and soft tonal washes that give a grave, engraved feel. muted sepia, deep browns, slate grey and warm amber accents with a touch of pink paper. warm firelight and gaslit rooms against dark silhouettes, intimate and tense.",
+  "cinematic": false,
+  "interiors": "Victorian London brick terrace rooms, armchairs, cluttered table, chemical corner",
+  "light_sources": "window blind"
+ }
+}
