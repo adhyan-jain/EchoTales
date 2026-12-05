@@ -1,0 +1,31 @@
+{"label": "f layers isnet cpu", "seconds": 11.7, "n_images": 8, "t": "2026-12-05 09:58:37"}
+{"label": "f layers inpaint plates", "seconds": 293.1, "peak_alloc_gib": 5.41, "peak_reserved_gib": 6.07, "t": "2026-12-05 10:03:32"}
+{"label": "f layers isnet cpu", "seconds": 11.7, "n_images": 8, "t": "2026-12-05 10:08:20"}
+{"label": "f layers inpaint plates", "seconds": 331.7, "peak_alloc_gib": 5.41, "peak_reserved_gib": 6.07, "t": "2026-12-05 10:13:52"}
+{"label": "f tier0 ri_a", "synth_s": 0.22, "encode_s": 0.75, "time_per_video_s": 0.32, "peak_vram_gib_over_base": 0.07, "t": "2026-12-05 10:15:08"}
+{"label": "f tier1 ri_a", "synth_s": 19.45, "encode_s": 0.56, "time_per_video_s": 6.67, "peak_vram_gib_over_base": 0.02, "t": "2026-12-05 10:15:35"}
+{"label": "f tier2 ri_a", "synth_s": 31.11, "encode_s": 0.61, "time_per_video_s": 10.57, "peak_vram_gib_over_base": 0.02, "t": "2026-12-05 10:16:14"}
+{"label": "f tier0 ri_a", "synth_s": 0.16, "encode_s": 0.6, "time_per_video_s": 0.25, "peak_vram_gib_over_base": 0.07, "t": "2026-12-05 10:16:35"}
+{"label": "f tier1 ri_a", "synth_s": 24.64, "encode_s": 0.63, "time_per_video_s": 8.42, "peak_vram_gib_over_base": 0.02, "t": "2026-12-05 10:17:07"}
+{"label": "f tier2 ri_a", "synth_s": 39.88, "encode_s": 0.63, "time_per_video_s": 13.51, "peak_vram_gib_over_base": 0.02, "t": "2026-12-05 10:17:55"}
+{"label": "f tier0 ri_b", "synth_s": 0.12, "encode_s": 0.61, "time_per_video_s": 0.24, "peak_vram_gib_over_base": 0.07, "t": "2026-12-05 10:18:04"}
+{"label": "f tier1 ri_b", "synth_s": 11.83, "encode_s": 0.59, "time_per_video_s": 4.14, "peak_vram_gib_over_base": 0.02, "t": "2026-12-05 10:18:23"}
+{"label": "f tier2 ri_b", "synth_s": 44.65, "encode_s": 0.67, "time_per_video_s": 15.11, "peak_vram_gib_over_base": 0.1, "t": "2026-12-05 10:19:15"}
+{"label": "f tier0 ri_c", "synth_s": 0.12, "encode_s": 0.69, "time_per_video_s": 0.27, "peak_vram_gib_over_base": 0.07, "t": "2026-12-05 10:19:24"}
+{"label": "f tier1 ri_c", "synth_s": 16.77, "encode_s": 0.61, "time_per_video_s": 5.79, "peak_vram_gib_over_base": 0.0, "t": "2026-12-05 10:19:49"}
+{"label": "f tier2 ri_c", "synth_s": 36.76, "encode_s": 0.67, "time_per_video_s": 12.48, "peak_vram_gib_over_base": 0.1, "t": "2026-12-05 10:20:34"}
+{"label": "f tier0 ri_d", "synth_s": 0.09, "encode_s": 0.64, "time_per_video_s": 0.24, "peak_vram_gib_over_base": 0.07, "t": "2026-12-05 10:20:43"}
+{"label": "f tier1 ri_d", "synth_s": 11.98, "encode_s": 0.51, "time_per_video_s": 4.17, "peak_vram_gib_over_base": 0.15, "t": "2026-12-05 10:21:02"}
+{"label": "f tier2 ri_d", "synth_s": 36.21, "encode_s": 0.5, "time_per_video_s": 12.24, "peak_vram_gib_over_base": 0.15, "t": "2026-12-05 10:21:46"}
+{"label": "f tier0 lotm_a", "synth_s": 0.09, "encode_s": 0.57, "time_per_video_s": 0.22, "peak_vram_gib_over_base": 0.0, "t": "2026-12-05 10:21:54"}
+{"label": "f tier1 lotm_a", "synth_s": 0.14, "encode_s": 0.54, "time_per_video_s": 0.23, "peak_vram_gib_over_base": 0.0, "t": "2026-12-05 10:22:02"}
+{"label": "f tier2 lotm_a", "synth_s": 0.08, "encode_s": 0.57, "time_per_video_s": 0.22, "peak_vram_gib_over_base": 0.02, "t": "2026-12-05 10:22:09"}
+{"label": "f tier0 lotm_b", "synth_s": 0.09, "encode_s": 0.56, "time_per_video_s": 0.22, "peak_vram_gib_over_base": 0.0, "t": "2026-12-05 10:22:17"}
+{"label": "f tier1 lotm_b", "synth_s": 5.02, "encode_s": 0.53, "time_per_video_s": 1.85, "peak_vram_gib_over_base": 0.02, "t": "2026-12-05 10:22:30"}
+{"label": "f tier2 lotm_b", "synth_s": 14.41, "encode_s": 0.53, "time_per_video_s": 4.98, "peak_vram_gib_over_base": 0.13, "t": "2026-12-05 10:22:52"}
+{"label": "f tier0 lotm_c", "synth_s": 0.09, "encode_s": 0.6, "time_per_video_s": 0.23, "peak_vram_gib_over_base": 0.0, "t": "2026-12-05 10:23:00"}
+{"label": "f tier1 lotm_c", "synth_s": 5.01, "encode_s": 0.54, "time_per_video_s": 1.85, "peak_vram_gib_over_base": 0.02, "t": "2026-12-05 10:23:12"}
+{"label": "f tier2 lotm_c", "synth_s": 14.02, "encode_s": 0.5, "time_per_video_s": 4.84, "peak_vram_gib_over_base": 0.02, "t": "2026-12-05 10:23:33"}
+{"label": "f tier0 lotm_d", "synth_s": 0.09, "encode_s": 0.55, "time_per_video_s": 0.21, "peak_vram_gib_over_base": 0.02, "t": "2026-12-05 10:23:41"}
+{"label": "f tier1 lotm_d", "synth_s": 4.92, "encode_s": 0.49, "time_per_video_s": 1.8, "peak_vram_gib_over_base": 0.13, "t": "2026-12-05 10:23:53"}
+{"label": "f tier2 lotm_d", "synth_s": 15.31, "encode_s": 0.5, "time_per_video_s": 5.27, "peak_vram_gib_over_base": 0.02, "t": "2026-12-05 10:24:15"}

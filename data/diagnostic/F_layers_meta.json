@@ -1,0 +1,146 @@
+{
+ "ri_a": {
+  "faces": 1,
+  "face_centres_inside_alpha": 1,
+  "area": 0.3291,
+  "components": 1,
+  "soft_edge_share": 0.0104,
+  "fg_found": true,
+  "fg_area": 0.1431,
+  "depth_median_char": 0.78,
+  "psnr_outside_mask_raw_inpaint": 33.33,
+  "plate_residual_area": 0.0,
+  "plate_faces_after": 0,
+  "z": {
+   "bg": 1.8243137151002884,
+   "char": 0.9074509620666504,
+   "fg": 1.2368627071380616
+  }
+ },
+ "ri_b": {
+  "faces": 1,
+  "face_centres_inside_alpha": 1,
+  "area": 0.4494,
+  "components": 1,
+  "soft_edge_share": 0.0251,
+  "fg_found": true,
+  "fg_area": 0.1092,
+  "depth_median_char": 0.71,
+  "psnr_outside_mask_raw_inpaint": 35.33,
+  "plate_residual_area": 0.0,
+  "plate_faces_after": 0,
+  "z": {
+   "bg": 1.6870588213205338,
+   "char": 1.0062744855880736,
+   "fg": 1.3576470553874969
+  }
+ },
+ "ri_c": {
+  "faces": 1,
+  "face_centres_inside_alpha": 1,
+  "area": 0.4898,
+  "components": 1,
+  "soft_edge_share": 0.0159,
+  "fg_found": true,
+  "fg_area": 0.1089,
+  "depth_median_char": 0.812,
+  "psnr_outside_mask_raw_inpaint": 35.27,
+  "plate_residual_area": 0.0,
+  "plate_faces_after": 0,
+  "z": {
+   "bg": 1.5223529279232024,
+   "char": 0.8635293960571291,
+   "fg": 1.4015686213970184
+  }
+ },
+ "ri_d": {
+  "faces": 1,
+  "face_centres_inside_alpha": 1,
+  "area": 0.3907,
+  "components": 1,
+  "soft_edge_share": 0.0411,
+  "fg_found": true,
+  "fg_area": 0.1233,
+  "depth_median_char": 0.718,
+  "psnr_outside_mask_raw_inpaint": 30.88,
+  "plate_residual_area": 0.0,
+  "plate_faces_after": 0,
+  "z": {
+   "bg": 1.7694117575883865,
+   "char": 0.9952940940856934,
+   "fg": 1.2972548604011536
+  }
+ },
+ "lotm_a": {
+  "faces": 1,
+  "face_centres_inside_alpha": 1,
+  "area": 0.6935,
+  "components": 1,
+  "soft_edge_share": 0.1421,
+  "fg_found": true,
+  "fg_area": 0.0597,
+  "depth_median_char": 0.451,
+  "psnr_outside_mask_raw_inpaint": 35.3,
+  "plate_residual_area": 0.0,
+  "plate_faces_after": 0,
+  "z": {
+   "bg": 1.8847058787941933,
+   "char": 1.3686274468898774,
+   "fg": 1.324705880880356
+  }
+ },
+ "lotm_b": {
+  "faces": 1,
+  "face_centres_inside_alpha": 1,
+  "area": 0.4851,
+  "components": 1,
+  "soft_edge_share": 0.2489,
+  "fg_found": true,
+  "fg_area": 0.1037,
+  "depth_median_char": 0.478,
+  "psnr_outside_mask_raw_inpaint": 37.5,
+  "plate_residual_area": 0.0,
+  "plate_faces_after": 0,
+  "z": {
+   "bg": 1.7474509745836257,
+   "char": 1.330196076631546,
+   "fg": 1.472941166162491
+  }
+ },
+ "lotm_c": {
+  "faces": 1,
+  "face_centres_inside_alpha": 1,
+  "area": 0.1818,
+  "components": 1,
+  "soft_edge_share": 0.0535,
+  "fg_found": true,
+  "fg_area": 0.1615,
+  "depth_median_char": 0.086,
+  "psnr_outside_mask_raw_inpaint": 38.7,
+  "plate_residual_area": 0.0,
+  "plate_faces_after": 0,
+  "z": {
+   "bg": 1.8627450957894325,
+   "char": 1.8792156830430031,
+   "fg": 1.2039215326309205
+  }
+ },
+ "lotm_d": {
+  "faces": 1,
+  "face_centres_inside_alpha": 1,
+  "area": 0.3008,
+  "components": 1,
+  "soft_edge_share": 0.0356,
+  "fg_found": true,
+  "fg_area": 0.1371,
+  "depth_median_char": 0.408,
+  "psnr_outside_mask_raw_inpaint": 30.87,
+  "plate_residual_area": 0.0,
+  "plate_faces_after": 0,
+  "z": {
+   "bg": 1.8298039212822914,
+   "char": 1.4290196001529694,
+   "fg": 0.9184313535690309
+  }
+ }
+}
