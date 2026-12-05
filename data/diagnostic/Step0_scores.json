@@ -1,0 +1,166 @@
+{
+ "ri": {
+  "s01_accuser1": {
+   "faces": 7,
+   "ident_applicable": true,
+   "ident": "FAIL",
+   "ident_score": 0.8881,
+   "ident_margin": 0.0235,
+   "argmax": "accuser_male",
+   "auto": -0.3119000000000002
+  },
+  "s02_accuser4_female": {
+   "faces": 7,
+   "ident_applicable": true,
+   "ident": "FAIL",
+   "ident_score": 0.8651,
+   "ident_margin": 0.055,
+   "argmax": "fang_yuan",
+   "auto": -0.3349000000000002
+  },
+  "s03_fy_cliff_calm": {
+   "faces": 5,
+   "ident_applicable": true,
+   "ident": "PASS",
+   "ident_score": 0.9128,
+   "ident_margin": 0.0905,
+   "argmax": "fang_yuan",
+   "auto": 1.5128
+  },
+  "s04_fy_laughing": {
+   "faces": 1,
+   "ident_applicable": true,
+   "ident": "PASS",
+   "ident_score": 0.9644,
+   "ident_margin": 0.1099,
+   "argmax": "fang_yuan",
+   "auto": 2.4644
+  },
+  "s05_crowd_reaction_laugh": {
+   "faces": 8,
+   "ident_applicable": false,
+   "auto": -0.4
+  },
+  "s06_energy_surge_boom": {
+   "faces": 4,
+   "ident_applicable": false,
+   "auto": -0.2
+  },
+  "s07_clan_head_prayer": {
+   "faces": 3,
+   "ident_applicable": true,
+   "ident": "FAIL",
+   "ident_score": 0.8517,
+   "ident_margin": 0.0755,
+   "argmax": "accuser_male",
+   "auto": 0.4517
+  },
+  "s08_elders_kowtow": {
+   "faces": 5,
+   "ident_applicable": false,
+   "auto": -0.6000000000000001
+  },
+  "s09_corridor_elder": {
+   "faces": 8,
+   "ident_applicable": true,
+   "ident": "FAIL",
+   "ident_score": 0.9009,
+   "ident_margin": 0.0113,
+   "argmax": "elder_1",
+   "auto": -0.4991000000000001
+  },
+  "s10_bai_ning_bing_inset": {
+   "faces": 2,
+   "ident_applicable": false,
+   "auto": -0.2
+  },
+  "s11_clan_head_window": {
+   "faces": 1,
+   "ident_applicable": false,
+   "auto": 0.5
+  },
+  "s12_reborn_eyes_match_cut": {
+   "faces": 1,
+   "ident_applicable": false,
+   "auto": 0.5
+  },
+  "s13_young_palms_fist": {
+   "faces": 1,
+   "ident_applicable": false,
+   "auto": 0.5
+  },
+  "s14_reborn_window": {
+   "faces": 1,
+   "ident_applicable": true,
+   "ident": "PASS",
+   "ident_score": 0.9093,
+   "ident_margin": 0.0571,
+   "argmax": "fang_yuan",
+   "auto": 2.4093
+  }
+ },
+ "lotm_old": {
+  "l01_waking_headache": {
+   "faces": 1,
+   "face_check": true,
+   "ident_applicable": false
+  },
+  "l02_desk_revolver_lamp": {
+   "faces": 2,
+   "face_check": false,
+   "ident_applicable": false
+  },
+  "l03_crimson_moon": {
+   "faces": 0,
+   "face_check": false,
+   "ident_applicable": false
+  },
+  "l04_mirror_zhou_linen": {
+   "faces": 1,
+   "face_check": true,
+   "ident_applicable": false
+  },
+  "l06_bloody_handprint": {
+   "faces": 1,
+   "face_check": false,
+   "ident_applicable": false
+  },
+  "l07_mirror_temple_wound": {
+   "faces": 1,
+   "face_check": true,
+   "ident_applicable": false
+  }
+ },
+ "lotm_new": {
+  "l01_waking_headache": {
+   "faces": 1,
+   "face_check": true,
+   "ident_applicable": false
+  },
+  "l02_desk_revolver_lamp": {
+   "faces": 1,
+   "face_check": false,
+   "ident_applicable": false
+  },
+  "l03_crimson_moon": {
+   "faces": 1,
+   "face_check": false,
+   "ident_applicable": false
+  },
+  "l04_mirror_zhou_linen": {
+   "faces": 0,
+   "face_check": true,
+   "ident_applicable": false
+  },
+  "l06_bloody_handprint": {
+   "faces": 1,
+   "face_check": false,
+   "ident_applicable": false
+  },
+  "l07_mirror_temple_wound": {
+   "faces": 1,
+   "face_check": true,
+   "ident_applicable": false
+  }
+ }
+}

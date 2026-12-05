@@ -37,6 +37,36 @@ Supersedes the "Audio" bullet in section 1 for the four defects it names (loudne
 - **Breakdown tone** (`voice/tone.py`). A tone -> emotion lexicon (102 of 102 gold tones covered) fills only lines the reader left neutral. The lexicon was written on those same strings, so this is coverage, not held-out accuracy. Turbo gets a style tag plus a non-verbal tag (only valid `TURBO_TAGS`; `[sob]` and `[scream]` are never emitted). The original model's exaggeration is capped at 0.85. Source directory: `voice.tone_dir` (default `data/gold/breakdowns`). The voice manifest records `tone_source`, `style_tag`, `nonverbal_tag`.
 - **Unverified.** n=10 lines, one chapter track each; no listening check and no blind listening; no new WER or speaker-similarity run on the changed path; the 0.85 cap value is untested; tone exists only where a breakdown JSON exists (RI ch1 gold files), otherwise lines keep the reader's emotion.
 
+## 3. Step 0 verification rerun of the sentinels (2026-12-05, diagnostic only, measured)
+
+Question: do the Step 0 compiler fixes (merge_fact_cues scoping 5209ea9b, per-scene canon facts abf3e64a, outfit ledger 53f63ff1, WORLD_STYLE_LEAD removal 3897e730) move the sentinel scores? Driver `scripts/diagnostic/step0_rerun.py` (+ `step0_lotm_capture.py`); images in `data/scratch/ceiling/sentinels_v4_step0/` (not committed); numbers in `data/diagnostic/Step0_*`. Renderer frozen as C4/D1 (Z-Image-Turbo Q4_K_M, 9 steps, guidance 0, anchor face detailer .45/.52, ControlNet depth .38 for s08, baseline-v3 seeds). Pass rule as C4: my own read shows no failure code AND, where a CCIP reference exists, the expected identity wins. Single judge, not blind to arm.
+
+| RI ch1 (denominator 14) | pass |
+|---|---|
+| baseline-v3 | 6/14 |
+| C4 compiled, old code | 5/14 |
+| v4_step0, current code | 5/14 |
+
+- **RI per sentinel vs old compiled:** gained s14 (reborn boy at window); lost s09 (CCIP: elder_1 wins, margin 0.011). Unchanged passes: s03, s06, s08, s11. Still failing: s01, s02, s04, s05, s07, s10, s12, s13.
+- **Reborn-boy robe (the leak the Step 0 work targeted):** fixed as a colour leak. In the old compiled arm s12/s13/s14 wore the adult deep-green torn robe; now none is green (grey-brown). NOT fixed as a carry-over: s12 and s13 still wear torn cloth, s13 has blood spatter, s14 has a frayed sleeve. s12/s13 stay failed (shot, attire).
+- **New regressions vs baseline-v3 (not tuned away):** s02 (female accuser now reads as Fang Yuan by CCIP, green torn robe plus crowd), s10 (adult man in a torn bloody robe instead of the white-haired prodigy), and s09 (CCIP). s14 passes but its sky is sunset, not rain night. s01/s02 still get FY's green robe in the prologue crowd scenes.
+- **Net:** the fixes remove the style-lead constant and the green leak on s12 to s14 but do not raise the RI pass count (5/14 = 5/14). Pass count differences of 1 on n=14 are inside single-judge noise.
+
+| LotM ch1 (denominator 7) | pass |
+|---|---|
+| old code (git 5209ea9b^, fresh plan) | 1/7 |
+| current code (fresh plan) | 2/7 |
+
+- LotM has no stored baseline, so both arms are `run_chapter_scenes` of `lotm_ch01_full` run with the diffusion step recorded and then rendered at fixed seeds (7201+i) with the same engine settings. Each arm ran its own ollama plan (`ministral-3:8b`, ctx 8192), so plan variance is part of the difference. 27 panels per arm; a sentinel maps to the panel whose beat range overlaps its block range.
+- l05 (Hermes notebook, blocks 51-54): neither plan has a panel there, scored as a failure in both arms. New: l06 and l07 pass (bloody palm, temple wound); l02 regressed (revolver absent, giant eyes backdrop). l01 old drew a long-haired female-looking face. l03 and l04 fail in both.
+- Do not read 1/7 vs 2/7 as an effect size.
+
+**K3 leak metric, text level (rerun on the 5 K3 genres, compile only, no images):** WORLD_STYLE_LEAD in 30/30 arm-A0 prompts before and 0/30 now; prompts with a profile leak term 0/60 before and 0/60 now (so the leak terms never fired at text level); RI compiled prompts: WORLD_STYLE_LEAD 14/14 before and 0/14 now, profile leak 0/14 both. Image-level K3 (15/150 out-of-genre props before) was NOT rerun. Outputs `data/diagnostic/Step0_k3/*_arm_A.json`; the committed `K3/*/arm_A.json` were left unchanged.
+
+**Time (RTX GPU, one job at a time):** RI 14 panels t2i 399.5 s, ControlNet 196.3 s (includes loading the depth model; was 82 s in C4), detail 281.0 s = 62.6 s/panel. LotM old arm 6 panels, t2i 202.7 s + detail 110.5 s = 52.2 s/panel; new arm 6 panels, t2i 191.2 s, no detail pass because every new panel was planned as an extreme close-up (31.9 s/panel). Planner ~6 min per chapter (ollama, 27 panels). Projection for 199 chapters at 27 panels per chapter: 68 GPU hours without the detail pass, 113 with it (planner included). Single chapter and one run, so a rough figure.
+
+Not verified: any scene beyond ch1 of two books; blind judging; a second seed per sentinel; whether the carry-over of torn cloth to the reborn boy comes from the outfit ledger or the planner.
+
 ## Active Stage — Stage A (Baseline Restoration & Evaluation Harness)
 > Status check 2026-12-05: the Gate A artifacts below exist (`data/eval/v68_baseline/sentinel_sheet.png` and `sentinel_report.json`, 2026-12-01) and the report says `overall_gate_passed: false` (identity 6/13, VLM 28/30, cards 2/3). No owner sign-off is recorded in this file, and later work (autonomous panel engine, section above) ran outside the A-G gates. Treat the "rendering sentinel panels" line in Gate A as done, not in progress; the sign-off state is unverified.
 

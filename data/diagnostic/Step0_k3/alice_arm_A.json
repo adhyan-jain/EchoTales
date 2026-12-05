@@ -1,0 +1,273 @@
+{
+ "rows": [
+  {
+   "shot": 1,
+   "panel_id": "alice_s1_p1",
+   "cast": [
+    "alice"
+   ],
+   "expected_people": 1,
+   "spec": {
+    "panel_id": "alice_s1_p1",
+    "beat_index": 0,
+    "shot_framing": "medium wide shot, eye level, Alice seated on the left third with the river and sunlit field behind",
+    "time_grade": "Late-afternoon slanted amber-gold raking sunlight casting long hard slate shadows",
+    "subject_ref": "alice",
+    "subject_action_and_emotion": "Alice, a young girl in a plain Victorian girl's frock, sits in the grass with her chin on one hand, drowsy and bored, idly holding a single daisy between her fingers",
+    "gaze_direction": "looking down at the daisy in her hand, eyelids heavy",
+    "choreography": "Alice sits alone on the grassy bank with a scatter of white daisies around her knees, a slow river and a low hedge in the distance, soft haze of heat over the field",
+    "aspect_w": 640,
+    "aspect_h": 576,
+    "location_group": "riverbank_field",
+    "is_location_master": true,
+    "is_extreme_closeup": false,
+    "narrative_layer": "present",
+    "epoch_override": null,
+    "setting_anchor": "outdoors on a grassy riverbank in a sunny field in hot afternoon daylight, daisies in the grass around her",
+    "caption_summary": "Alice sat on the warm riverbank, bored, wondering whether a daisy-chain was worth the trouble of getting up.",
+    "forbidden_qa_props": [
+     "modern wristwatch",
+     "other characters in the well"
+    ],
+    "canon_facts": "",
+    "hidden_props": [],
+    "outfit_id": "",
+    "costume": ""
+   },
+   "A0": "medium wide shot, eye level, Alice seated on the left third with the river and sunlit field behind. Setting: outdoors on a grassy riverbank in a sunny field in hot afternoon daylight, daisies in the grass around her. Late-afternoon slanted amber-gold raking sunlight casting long hard slate shadows. Alice: young girl; curious; knows school lessons; bored child who follows the White Rabbit and falls down the hole, Alice, a young girl in a plain Victorian girl's frock, sits in the grass with her chin on one hand, drowsy and bored, idly holding a single daisy between her fingers, looking down at the daisy in her hand, eyelids heavy. Appearance & attire: young girl; curious; knows school lessons; bored child who follows the White Rabbit and falls down the hole, rabbit's waistcoat. Alice sits alone on the grassy bank with a scatter of white daisies around her knees, a slow river and a low hedge in the distance, soft haze of heat over the field. oil lamps, brass pocket watch, glass table, golden key, daisies and hedgerow.",
+   "A0_constants": {},
+   "A0_text_leak": {},
+   "A0_planner_examples": [],
+   "A1": "fine, delicate ink contours with gentle varied thickness, like a storybook engraving. soft cross-hatched shading with smooth tonal gradients on rounded forms. warm pastel garden greens, pinks and golds against deep shadowed browns in the hall and well. sleepy sunlit daylight outdoors, then dim lamplit gloom underground, dreamy and curious. medium wide shot, eye level, Alice seated on the left third with the river and sunlit field behind. Setting: outdoors on a grassy riverbank in a sunny field in hot afternoon daylight, daisies in the grass around her. Late-afternoon slanted amber-gold raking sunlight casting long hard slate shadows. Alice: young girl; curious; knows school lessons; bored child who follows the White Rabbit and falls down the hole, Alice, a young girl in a plain Victorian girl's frock, sits in the grass with her chin on one hand, drowsy and bored, idly holding a single daisy between her fingers, looking down at the daisy in her hand, eyelids heavy. Appearance & attire: young girl; curious; knows school lessons; bored child who follows the White Rabbit and falls down the hole, rabbit's waistcoat. Alice sits alone on the grassy bank with a scatter of white daisies around her knees, a slow river and a low hedge in the distance, soft haze of heat over the field. oil lamps, brass pocket watch, glass table, golden key, daisies and hedgerow.",
+   "A1_constants": {},
+   "A1_text_leak": {},
+   "A1_planner_examples": []
+  },
+  {
+   "shot": 2,
+   "panel_id": "alice_s1_p2",
+   "cast": [
+    "alice",
+    "white_rabbit"
+   ],
+   "expected_people": 1,
+   "spec": {
+    "panel_id": "alice_s1_p2",
+    "beat_index": 1,
+    "shot_framing": "medium shot, slightly low angle, Alice in the left foreground, the rabbit in the right midground",
+    "time_grade": "Late-afternoon slanted amber-gold raking sunlight casting long hard slate shadows",
+    "subject_ref": "white_rabbit",
+    "subject_action_and_emotion": "A house-cat-sized White Rabbit with pink eyes, wearing a waistcoat, lifts an old round pocket-watch on a chain out of its waistcoat pocket and peers at it in a flustered hurry",
+    "gaze_direction": "the rabbit looks down at the watch; Alice watches the rabbit with wide eyes",
+    "choreography": "Alice has just started up from the grass with wide curious eyes on the left, while the rabbit stands upright on its hind legs a few steps away on the right in the daisy field, the hedge behind them",
+    "aspect_w": 640,
+    "aspect_h": 576,
+    "location_group": "riverbank_field",
+    "is_location_master": false,
+    "is_extreme_closeup": false,
+    "narrative_layer": "present",
+    "epoch_override": null,
+    "setting_anchor": "outdoors in the sunny riverbank field beside the hedge, hot afternoon daylight",
+    "caption_summary": "A White Rabbit with pink eyes hurried past, drew a watch from its waistcoat-pocket and ran on.",
+    "forbidden_qa_props": [
+     "modern wristwatch",
+     "other characters in the well"
+    ],
+    "canon_facts": "",
+    "hidden_props": [],
+    "outfit_id": "",
+    "costume": ""
+   },
+   "A0": "medium shot, slightly low angle, Alice in the left foreground, the rabbit in the right midground. Setting: outdoors in the sunny riverbank field beside the hedge, hot afternoon daylight. Late-afternoon slanted amber-gold raking sunlight casting long hard slate shadows. the White Rabbit: pink eyes; waistcoat with a pocket; watch taken from the pocket; hurrying rabbit with a watch, A house-cat-sized White Rabbit with pink eyes, wearing a waistcoat, lifts an old round pocket-watch on a chain out of its waistcoat pocket and peers at it in a flustered hurry, the rabbit looks down at the watch; Alice watches the rabbit with wide eyes. Appearance & attire: pink eyes; waistcoat with a pocket; watch taken from the pocket; hurrying rabbit with a watch, rabbit's waistcoat. Natural colouring unchanged by the coloured light: pink eyes. Alice has just started up from the grass with wide curious eyes on the left, while the rabbit stands upright on its hind legs a few steps away on the right in the daisy field, the hedge behind them. oil lamps, brass pocket watch, glass table, golden key, daisies and hedgerow.",
+   "A0_constants": {
+    "colour_anchor_clause": [
+     "Natural colouring unchanged by the coloured light"
+    ]
+   },
+   "A0_text_leak": {},
+   "A0_planner_examples": [],
+   "A1": "fine, delicate ink contours with gentle varied thickness, like a storybook engraving. soft cross-hatched shading with smooth tonal gradients on rounded forms. warm pastel garden greens, pinks and golds against deep shadowed browns in the hall and well. sleepy sunlit daylight outdoors, then dim lamplit gloom underground, dreamy and curious. medium shot, slightly low angle, Alice in the left foreground, the rabbit in the right midground. Setting: outdoors in the sunny riverbank field beside the hedge, hot afternoon daylight. Late-afternoon slanted amber-gold raking sunlight casting long hard slate shadows. the White Rabbit: pink eyes; waistcoat with a pocket; watch taken from the pocket; hurrying rabbit with a watch, A house-cat-sized White Rabbit with pink eyes, wearing a waistcoat, lifts an old round pocket-watch on a chain out of its waistcoat pocket and peers at it in a flustered hurry, the rabbit looks down at the watch; Alice watches the rabbit with wide eyes. Appearance & attire: pink eyes; waistcoat with a pocket; watch taken from the pocket; hurrying rabbit with a watch, rabbit's waistcoat. Natural colouring unchanged by the coloured light: pink eyes. Alice has just started up from the grass with wide curious eyes on the left, while the rabbit stands upright on its hind legs a few steps away on the right in the daisy field, the hedge behind them. oil lamps, brass pocket watch, glass table, golden key, daisies and hedgerow.",
+   "A1_constants": {
+    "colour_anchor_clause": [
+     "Natural colouring unchanged by the coloured light"
+    ]
+   },
+   "A1_text_leak": {},
+   "A1_planner_examples": []
+  },
+  {
+   "shot": 3,
+   "panel_id": "alice_s1_p3",
+   "cast": [
+    "alice",
+    "white_rabbit"
+   ],
+   "expected_people": 1,
+   "spec": {
+    "panel_id": "alice_s1_p3",
+    "beat_index": 1,
+    "shot_framing": "wide shot, low angle at grass level, the hedge and dark hole in the centre, Alice running in from the left",
+    "time_grade": "Blazing bronze-orange late sunset sky, warm crimson rim light",
+    "subject_ref": "alice",
+    "subject_action_and_emotion": "Alice runs eagerly with her frock flying, eyes bright with curiosity, as the tail and hind feet of the cat-sized White Rabbit vanish into a large round hole under the hedge",
+    "gaze_direction": "Alice looks straight at the dark rabbit-hole",
+    "choreography": "Alice crosses the daisy field toward the thick green hedge, a large dark tunnel-like rabbit-hole in the earth beneath it, the rabbit just disappearing inside",
+    "aspect_w": 640,
+    "aspect_h": 576,
+    "location_group": "riverbank_field",
+    "is_location_master": false,
+    "is_extreme_closeup": false,
+    "narrative_layer": "present",
+    "epoch_override": null,
+    "setting_anchor": "outdoors running across the sunny field to the hedge where a rabbit-hole opens in the earth, hot afternoon daylight",
+    "caption_summary": "Burning with curiosity, Alice ran across the field and was just in time to see the Rabbit pop down a large rabbit-hole under the hedge.",
+    "forbidden_qa_props": [
+     "modern wristwatch",
+     "other characters in the well"
+    ],
+    "canon_facts": "",
+    "hidden_props": [],
+    "outfit_id": "",
+    "costume": ""
+   },
+   "A0": "wide shot, low angle at grass level, the hedge and dark hole in the centre, Alice running in from the left. Setting: outdoors running across the sunny field to the hedge where a rabbit-hole opens in the earth, hot afternoon daylight. Blazing bronze-orange late sunset sky, warm crimson rim light. Alice: young girl; curious; knows school lessons; bored child who follows the White Rabbit and falls down the hole, Alice runs eagerly with her frock flying, eyes bright with curiosity, as the tail and hind feet of the cat-sized White Rabbit vanish into a large round hole under the hedge, Alice looks straight at the dark rabbit-hole. Appearance & attire: young girl; curious; knows school lessons; bored child who follows the White Rabbit and falls down the hole, rabbit's waistcoat. Alice crosses the daisy field toward the thick green hedge, a large dark tunnel-like rabbit-hole in the earth beneath it, the rabbit just disappearing inside. oil lamps, brass pocket watch, glass table, golden key, daisies and hedgerow.",
+   "A0_constants": {},
+   "A0_text_leak": {},
+   "A0_planner_examples": [],
+   "A1": "fine, delicate ink contours with gentle varied thickness, like a storybook engraving. soft cross-hatched shading with smooth tonal gradients on rounded forms. warm pastel garden greens, pinks and golds against deep shadowed browns in the hall and well. sleepy sunlit daylight outdoors, then dim lamplit gloom underground, dreamy and curious. wide shot, low angle at grass level, the hedge and dark hole in the centre, Alice running in from the left. Setting: outdoors running across the sunny field to the hedge where a rabbit-hole opens in the earth, hot afternoon daylight. Blazing bronze-orange late sunset sky, warm crimson rim light. Alice: young girl; curious; knows school lessons; bored child who follows the White Rabbit and falls down the hole, Alice runs eagerly with her frock flying, eyes bright with curiosity, as the tail and hind feet of the cat-sized White Rabbit vanish into a large round hole under the hedge, Alice looks straight at the dark rabbit-hole. Appearance & attire: young girl; curious; knows school lessons; bored child who follows the White Rabbit and falls down the hole, rabbit's waistcoat. Alice crosses the daisy field toward the thick green hedge, a large dark tunnel-like rabbit-hole in the earth beneath it, the rabbit just disappearing inside. oil lamps, brass pocket watch, glass table, golden key, daisies and hedgerow.",
+   "A1_constants": {},
+   "A1_text_leak": {},
+   "A1_planner_examples": []
+  },
+  {
+   "shot": 4,
+   "panel_id": "alice_s1_p4",
+   "cast": [
+    "alice"
+   ],
+   "expected_people": 1,
+   "spec": {
+    "panel_id": "alice_s1_p4",
+    "beat_index": 2,
+    "shot_framing": "high angle looking down the shaft, Alice small in the upper centre, darkness opening below",
+    "time_grade": "Deepening blood-red dusk twilight sky with heavy violet-crimson shadows",
+    "subject_ref": "alice",
+    "subject_action_and_emotion": "Alice floats gently downward in the still air, her frock and hair drifting upward softly, her face wondering and curious as she peers into the dark",
+    "gaze_direction": "looking down into the dark depth below her",
+    "choreography": "Alice descends alone at the centre of the circular shaft, her arms slightly out for balance, shelves and cupboards ringing the walls around her, a pale disc of daylight far overhead",
+    "aspect_w": 640,
+    "aspect_h": 576,
+    "location_group": "deep_well",
+    "is_location_master": true,
+    "is_extreme_closeup": false,
+    "narrative_layer": "present",
+    "epoch_override": null,
+    "setting_anchor": "inside a very deep well-like shaft below the rabbit-hole, enclosed by earthen walls lined with cupboards and book-shelves, dark below and a faint circle of daylight far above",
+    "caption_summary": "The rabbit-hole dipped suddenly down and Alice found herself drifting slowly down a very deep well.",
+    "forbidden_qa_props": [
+     "falling at speed with motion streaks",
+     "other characters in the well"
+    ],
+    "canon_facts": "",
+    "hidden_props": [],
+    "outfit_id": "",
+    "costume": ""
+   },
+   "A0": "high angle looking down the shaft, Alice small in the upper centre, darkness opening below. Setting: inside a very deep well-like shaft below the rabbit-hole, enclosed by earthen walls lined with cupboards and book-shelves, dark below and a faint circle of daylight far above. Deepening blood-red dusk twilight sky with heavy violet-crimson shadows. Alice: young girl; curious; knows school lessons; bored child who follows the White Rabbit and falls down the hole, Alice floats gently downward in the still air, her frock and hair drifting upward softly, her face wondering and curious as she peers into the dark, looking down into the dark depth below her. Appearance & attire: young girl; curious; knows school lessons; bored child who follows the White Rabbit and falls down the hole, rabbit's waistcoat. Alice descends alone at the centre of the circular shaft, her arms slightly out for balance, shelves and cupboards ringing the walls around her, a pale disc of daylight far overhead. oil lamps, brass pocket watch, glass table, golden key, daisies and hedgerow.",
+   "A0_constants": {},
+   "A0_text_leak": {},
+   "A0_planner_examples": [],
+   "A1": "fine, delicate ink contours with gentle varied thickness, like a storybook engraving. soft cross-hatched shading with smooth tonal gradients on rounded forms. warm pastel garden greens, pinks and golds against deep shadowed browns in the hall and well. sleepy sunlit daylight outdoors, then dim lamplit gloom underground, dreamy and curious. high angle looking down the shaft, Alice small in the upper centre, darkness opening below. Setting: inside a very deep well-like shaft below the rabbit-hole, enclosed by earthen walls lined with cupboards and book-shelves, dark below and a faint circle of daylight far above. Deepening blood-red dusk twilight sky with heavy violet-crimson shadows. Alice: young girl; curious; knows school lessons; bored child who follows the White Rabbit and falls down the hole, Alice floats gently downward in the still air, her frock and hair drifting upward softly, her face wondering and curious as she peers into the dark, looking down into the dark depth below her. Appearance & attire: young girl; curious; knows school lessons; bored child who follows the White Rabbit and falls down the hole, rabbit's waistcoat. Alice descends alone at the centre of the circular shaft, her arms slightly out for balance, shelves and cupboards ringing the walls around her, a pale disc of daylight far overhead. oil lamps, brass pocket watch, glass table, golden key, daisies and hedgerow.",
+   "A1_constants": {},
+   "A1_text_leak": {},
+   "A1_planner_examples": []
+  },
+  {
+   "shot": 5,
+   "panel_id": "alice_s1_p5",
+   "cast": [
+    "alice"
+   ],
+   "expected_people": 1,
+   "spec": {
+    "panel_id": "alice_s1_p5",
+    "beat_index": 2,
+    "shot_framing": "medium close shot, eye level, Alice at the left with the shelved wall filling the right",
+    "time_grade": "Deepening blood-red dusk twilight sky with heavy violet-crimson shadows",
+    "subject_ref": "alice",
+    "subject_action_and_emotion": "Alice holds up a small glass jar with a paper label and looks into it with mild disappointment, her other hand reaching toward an open cupboard",
+    "gaze_direction": "looking into the empty jar",
+    "choreography": "Alice drifts alongside the wall, books with blank softly blurred pages, rolled maps and framed pictures on pegs, a cupboard door ajar beside her",
+    "aspect_w": 640,
+    "aspect_h": 576,
+    "location_group": "deep_well",
+    "is_location_master": false,
+    "is_extreme_closeup": false,
+    "narrative_layer": "present",
+    "epoch_override": null,
+    "setting_anchor": "inside the deep well shaft beside a wall of cupboards and book-shelves with maps and pictures hung on pegs",
+    "caption_summary": "As she passed she took a jar labelled orange marmalade from a shelf, found it empty, and put it back in a cupboard.",
+    "forbidden_qa_props": [
+     "falling at speed with motion streaks",
+     "other characters in the well"
+    ],
+    "canon_facts": "",
+    "hidden_props": [],
+    "outfit_id": "",
+    "costume": ""
+   },
+   "A0": "medium close shot, eye level, Alice at the left with the shelved wall filling the right. Setting: inside the deep well shaft beside a wall of cupboards and book-shelves with maps and pictures hung on pegs. Deepening blood-red dusk twilight sky with heavy violet-crimson shadows. Alice: young girl; curious; knows school lessons; bored child who follows the White Rabbit and falls down the hole, Alice holds up a small glass jar with a paper label and looks into it with mild disappointment, her other hand reaching toward an open cupboard, looking into the empty jar. Appearance & attire: young girl; curious; knows school lessons; bored child who follows the White Rabbit and falls down the hole, rabbit's waistcoat. Alice drifts alongside the wall, books with blank softly blurred pages, rolled maps and framed pictures on pegs, a cupboard door ajar beside her. oil lamps, brass pocket watch, glass table, golden key, daisies and hedgerow.",
+   "A0_constants": {},
+   "A0_text_leak": {},
+   "A0_planner_examples": [],
+   "A1": "fine, delicate ink contours with gentle varied thickness, like a storybook engraving. soft cross-hatched shading with smooth tonal gradients on rounded forms. warm pastel garden greens, pinks and golds against deep shadowed browns in the hall and well. sleepy sunlit daylight outdoors, then dim lamplit gloom underground, dreamy and curious. medium close shot, eye level, Alice at the left with the shelved wall filling the right. Setting: inside the deep well shaft beside a wall of cupboards and book-shelves with maps and pictures hung on pegs. Deepening blood-red dusk twilight sky with heavy violet-crimson shadows. Alice: young girl; curious; knows school lessons; bored child who follows the White Rabbit and falls down the hole, Alice holds up a small glass jar with a paper label and looks into it with mild disappointment, her other hand reaching toward an open cupboard, looking into the empty jar. Appearance & attire: young girl; curious; knows school lessons; bored child who follows the White Rabbit and falls down the hole, rabbit's waistcoat. Alice drifts alongside the wall, books with blank softly blurred pages, rolled maps and framed pictures on pegs, a cupboard door ajar beside her. oil lamps, brass pocket watch, glass table, golden key, daisies and hedgerow.",
+   "A1_constants": {},
+   "A1_text_leak": {},
+   "A1_planner_examples": []
+  },
+  {
+   "shot": 6,
+   "panel_id": "alice_s1_p6",
+   "cast": [
+    "alice"
+   ],
+   "expected_people": 1,
+   "spec": {
+    "panel_id": "alice_s1_p6",
+    "beat_index": 2,
+    "shot_framing": "medium shot, slight low angle looking up, Alice centred, shelved wall curving behind her",
+    "time_grade": "Dark crimson-and-black final twilight sky with dramatic hard shadows",
+    "subject_ref": "alice",
+    "subject_action_and_emotion": "Alice drifts slowly with one finger raised to her chin, lips parted as she talks to herself, a thoughtful and rather sleepy smile on her face",
+    "gaze_direction": "looking up and off to the side, deep in thought",
+    "choreography": "Alice floats alone at the centre of the shaft, hair and frock drifting gently, cupboards and book-shelves slowly passing behind her with maps on pegs, darkness below",
+    "aspect_w": 640,
+    "aspect_h": 576,
+    "location_group": "deep_well",
+    "is_location_master": false,
+    "is_extreme_closeup": false,
+    "narrative_layer": "present",
+    "epoch_override": null,
+    "setting_anchor": "inside the deep well shaft, far below the daylight, walls of cupboards and book-shelves around her",
+    "caption_summary": "Down, down, down, Alice mused aloud about how far she had fallen and where she might come out.",
+    "forbidden_qa_props": [
+     "falling at speed with motion streaks",
+     "other characters in the well"
+    ],
+    "canon_facts": "",
+    "hidden_props": [],
+    "outfit_id": "",
+    "costume": ""
+   },
+   "A0": "medium shot, slight low angle looking up, Alice centred, shelved wall curving behind her. Setting: inside the deep well shaft, far below the daylight, walls of cupboards and book-shelves around her. Dark crimson-and-black final twilight sky with dramatic hard shadows. Alice: young girl; curious; knows school lessons; bored child who follows the White Rabbit and falls down the hole, Alice drifts slowly with one finger raised to her chin, lips parted as she talks to herself, a thoughtful and rather sleepy smile on her face, looking up and off to the side, deep in thought. Appearance & attire: young girl; curious; knows school lessons; bored child who follows the White Rabbit and falls down the hole, rabbit's waistcoat. Alice floats alone at the centre of the shaft, hair and frock drifting gently, cupboards and book-shelves slowly passing behind her with maps on pegs, darkness below. oil lamps, brass pocket watch, glass table, golden key, daisies and hedgerow.",
+   "A0_constants": {},
+   "A0_text_leak": {},
+   "A0_planner_examples": [],
+   "A1": "fine, delicate ink contours with gentle varied thickness, like a storybook engraving. soft cross-hatched shading with smooth tonal gradients on rounded forms. warm pastel garden greens, pinks and golds against deep shadowed browns in the hall and well. sleepy sunlit daylight outdoors, then dim lamplit gloom underground, dreamy and curious. medium shot, slight low angle looking up, Alice centred, shelved wall curving behind her. Setting: inside the deep well shaft, far below the daylight, walls of cupboards and book-shelves around her. Dark crimson-and-black final twilight sky with dramatic hard shadows. Alice: young girl; curious; knows school lessons; bored child who follows the White Rabbit and falls down the hole, Alice drifts slowly with one finger raised to her chin, lips parted as she talks to herself, a thoughtful and rather sleepy smile on her face, looking up and off to the side, deep in thought. Appearance & attire: young girl; curious; knows school lessons; bored child who follows the White Rabbit and falls down the hole, rabbit's waistcoat. Alice floats alone at the centre of the shaft, hair and frock drifting gently, cupboards and book-shelves slowly passing behind her with maps on pegs, darkness below. oil lamps, brass pocket watch, glass table, golden key, daisies and hedgerow.",
+   "A1_constants": {},
+   "A1_text_leak": {},
+   "A1_planner_examples": []
+  }
+ ],
+ "shot_meta_errors": []
+}

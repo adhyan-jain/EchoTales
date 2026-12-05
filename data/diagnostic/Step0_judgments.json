@@ -1,0 +1,80 @@
+{
+ "ri": {
+  "s01_accuser1": [
+   "attire",
+   "extra_person"
+  ],
+  "s02_accuser4_female": [
+   "attire",
+   "extra_person"
+  ],
+  "s03_fy_cliff_calm": [],
+  "s04_fy_laughing": [
+   "expression"
+  ],
+  "s05_crowd_reaction_laugh": [
+   "expression"
+  ],
+  "s06_energy_surge_boom": [],
+  "s07_clan_head_prayer": [
+   "extra_person"
+  ],
+  "s08_elders_kowtow": [],
+  "s09_corridor_elder": [],
+  "s10_bai_ning_bing_inset": [
+   "attire",
+   "extra_person"
+  ],
+  "s11_clan_head_window": [],
+  "s12_reborn_eyes_match_cut": [
+   "shot",
+   "attire"
+  ],
+  "s13_young_palms_fist": [
+   "attire"
+  ],
+  "s14_reborn_window": []
+ },
+ "lotm_old": {
+  "l01_waking_headache": [
+   "gender",
+   "expression"
+  ],
+  "l02_desk_revolver_lamp": [],
+  "l03_crimson_moon": [
+   "extra_person",
+   "shot"
+  ],
+  "l04_mirror_zhou_linen": [
+   "shot"
+  ],
+  "l05_hermes_notebook": [
+   "no_panel"
+  ],
+  "l06_bloody_handprint": [
+   "missing_prop"
+  ],
+  "l07_mirror_temple_wound": [
+   "shot"
+  ]
+ },
+ "lotm_new": {
+  "l01_waking_headache": [
+   "expression"
+  ],
+  "l02_desk_revolver_lamp": [
+   "missing_prop"
+  ],
+  "l03_crimson_moon": [
+   "extra_person"
+  ],
+  "l04_mirror_zhou_linen": [
+   "shot"
+  ],
+  "l05_hermes_notebook": [
+   "no_panel"
+  ],
+  "l06_bloody_handprint": [],
+  "l07_mirror_temple_wound": []
+ }
+}
