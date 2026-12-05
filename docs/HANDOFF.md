@@ -20,6 +20,23 @@ Full write-up and artifact paths: [`data/diagnostic/J_root_causes_and_plan.md`](
 - **Known pre-existing test failures (recorded, not fixed; latest run 3594 passed, 2 failed, 3 skipped, 1 collection error):** `test_contradiction.py` collection ImportError (`EvalMode`); `test_lint_ratchet` (ruff 228 vs baseline 202, from docs/research and scripts/chimera/paper files, not diagnostic); `test_paths_layout::test_the_database_defaults_to_the_novels_own`.
 - **NOT RUN:** Wan 2.2 TI2V-5B (download pending, about 250 KB/s, roughly 9 h), IndexTTS-2.5, CosyVoice3, Orpheus, the SER model, modern/urban genre. The 27-trial blind listening sheet needs the owner.
 
+## 2. Audio Step 0: chapter master, Turbo default, casting, breakdown tone (2026-12-05, commits f0050bd6, a86ea5d5, 0c0d7dc8, 5ddfe1cf)
+
+Supersedes the "Audio" bullet in section 1 for the four defects it names (loudness master off, original model loaded, 19 speakers on 7 voices, `tone` never consumed). Landed on master; the unverified items are listed last.
+- **Chapter master.** `chapter_track(master_loudness=True)` (default on) runs a two-pass loudnorm to -16 LUFS / -1.5 dBTP (`voice.master_lufs`, `voice.true_peak_db` in config.json; settings `voice_master_lufs`, `voice_true_peak_db`).
+- **Measured on 10 real TTS lines** (RI ch1, `data/diagnostic/G2_test_lines.json`, reference `libritts_r174`, seed 1234+i; one chapter track per condition):
+
+  | | raw median LUFS (min / max) | raw true peaks over -1 dB | assembled chapter LUFS / TP | mastered LUFS / TP |
+  |---|---|---|---|---|
+  | BEFORE (original model, old 0.95 ceiling) | -19.34 (-21.39 / -18.58) | 6 of 10 (max +0.11) | -20.11 / -0.37 | -16.61 / -1.43 |
+  | AFTER (Turbo, -1 dBFS per-line ceiling, tone tags) | -26.20 (-28.27 / -24.39) | 0 of 10 (max -3.47) | -20.56 / -0.95 | -16.31 / -1.48 |
+
+  After per-line normalisation the AFTER lines sit at -20.0 LUFS median, with 2 of 10 true peaks at -0.95 (over the -1.5 ceiling until the chapter master runs). Turbo raw is about 7 LU quieter than the original, so the per-line stage and the master are what make it usable.
+- **Turbo is the default model.** `voice_model = "turbo"` (set in `config.py`; override with `voice.model` in config.json, `"original"` stays as the fallback). Local weights: `ECHOTALES_VOICE_TURBO_DIR` (`voice_turbo_dir`). The take cache key includes the engine variant, so original and Turbo takes do not collide.
+- **Casting.** Gender-constrained; reuse is spread over the whole cast (`casting.py` cost counts all assignments; `runner._pick`, `_unconfirmed_voice`, `_crowd_voice`).
+- **Breakdown tone** (`voice/tone.py`). A tone -> emotion lexicon (102 of 102 gold tones covered) fills only lines the reader left neutral. The lexicon was written on those same strings, so this is coverage, not held-out accuracy. Turbo gets a style tag plus a non-verbal tag (only valid `TURBO_TAGS`; `[sob]` and `[scream]` are never emitted). The original model's exaggeration is capped at 0.85. Source directory: `voice.tone_dir` (default `data/gold/breakdowns`). The voice manifest records `tone_source`, `style_tag`, `nonverbal_tag`.
+- **Unverified.** n=10 lines, one chapter track each; no listening check and no blind listening; no new WER or speaker-similarity run on the changed path; the 0.85 cap value is untested; tone exists only where a breakdown JSON exists (RI ch1 gold files), otherwise lines keep the reader's emotion.
+
 ## Active Stage — Stage A (Baseline Restoration & Evaluation Harness)
 > Status check 2026-12-05: the Gate A artifacts below exist (`data/eval/v68_baseline/sentinel_sheet.png` and `sentinel_report.json`, 2026-12-01) and the report says `overall_gate_passed: false` (identity 6/13, VLM 28/30, cards 2/3). No owner sign-off is recorded in this file, and later work (autonomous panel engine, section above) ran outside the A-G gates. Treat the "rendering sentinel panels" line in Gate A as done, not in progress; the sign-off state is unverified.
 
