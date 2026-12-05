@@ -12,6 +12,7 @@ exception). Every default path in the code comes from
 | `db/<novel-id>.db` | **the** database for each novel: the run of record | no |
 | `novels/<CODE>/` | everything generated for one novel (below) | notes only |
 | `gold/` | reference sets (`*.jsonl`/`*.toml` offsets) and human-written v68 image-eval sentinels (`gold/sentinels/*.yaml`) | partly |
+| `diagnostic/` | 2026-12-05 diagnostic run (RI ch1, LotM ch1): measured results, start at `J_root_causes_and_plan.md`; scripts in `scripts/diagnostic/` | yes |
 | `eval/` | every measured result a doc or table cites (including `data/eval/<run>/sentinel_report.json` & `sentinel_sheet.png`) | yes |
 | `corrections/` | review-desk correction logs (JSONL, replayable) | yes |
 | `lexicons/` | seed vocabulary (tracked) and induced lexicons / NER caches (regenerable) | seed only |
