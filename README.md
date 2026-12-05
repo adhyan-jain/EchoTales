@@ -163,7 +163,7 @@ packages/research/   research arena (imports core+pipeline, never imported back)
 packages/ecrdt/      standalone research prototype (frozen during Stage A-G)
 webview/             React review and production UI
 eval/                benchmark harness; eval/public/ is the public benchmark (python -m eval.run_benchmark public)
-scripts/             eval/, paper/, review/, maintenance/ (incl. the lint ratchet), reproduce_results.sh, setup.sh
+scripts/             diagnostic/ (2026-12-05 run, results in data/diagnostic/J_root_causes_and_plan.md), eval/, paper/, review/, maintenance/ (incl. the lint ratchet), reproduce_results.sh, setup.sh
 docs/                README.md is the index: HANDOFF (current v68 state), EVOLUTION (history),
                      design/ (incl. v68_plan.md), results/, status/, paper/, archive/
 data/                README.md is the map. The parts you touch:
