@@ -187,6 +187,8 @@ class TestChatterbox:
 
         monkeypatch.setitem(sys.modules, "chatterbox", types.ModuleType("chatterbox"))
         monkeypatch.setitem(sys.modules, "chatterbox.tts", types.SimpleNamespace(ChatterboxTTS=FakeTTS))
+        monkeypatch.setitem(sys.modules, "chatterbox.tts_turbo", types.SimpleNamespace(ChatterboxTurboTTS=FakeTTS))
+        # Turbo is the default model (`voice.model`); the device rule is the same for both loaders.
         voice_engine.get_engine("chatterbox", **kw)._ensure_model()  # type: ignore[attr-defined]
         return seen["device"]
 

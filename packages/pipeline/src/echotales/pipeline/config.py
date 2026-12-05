@@ -71,6 +71,8 @@ def _load_config_json() -> dict[str, object]:
             out[f"voice_{key}"] = float(voice[key])
     if "model" in voice:
         out["voice_model"] = str(voice["model"])
+    if "tone_dir" in voice:
+        out["voice_tone_dir"] = str(voice["tone_dir"])
     mentions = raw.get("mentions", {})
     for key in ("detector", "gliner_model", "classifier_model", "tau_high", "tau_low"):
         if key in mentions:
@@ -223,6 +225,10 @@ class Settings(BaseSettings):
     #: Optional local directory holding the Turbo weights (`ECHOTALES_VOICE_TURBO_DIR` in .env; machine-specific, so
     #: not config.json). Empty: `ChatterboxTurboTTS.from_pretrained` (Hugging Face cache or download).
     voice_turbo_dir: str = ""
+    #: Directory of scene breakdown JSONs whose `utterances[].tone` fill the lines the reader left neutral
+    #: (`voice.tone_dir` in config.json). The breakdown stage does not persist to the database, so the voice stage reads
+    #: the files; empty or missing means no tone is used.
+    voice_tone_dir: str = "data/gold/breakdowns"
     voice_true_peak_db: float = -1.5
 
     #: Layer-1 mention detector (`mentions.detector` in config.json, `--ner` on `run`). "llm": the Qwen vocabulary pass,

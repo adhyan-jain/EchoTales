@@ -43,7 +43,7 @@ from echotales.pipeline.spans.delivery import (
     dominant_polarity,
     extract_delivery_markers,
 )
-from echotales.pipeline.voice import levels
+from echotales.pipeline.voice import levels, tone
 from echotales.pipeline.voice.bank import BankVoice, VoiceBank
 from echotales.pipeline.voice.casting import DEFAULT_SEED, cast_voices
 from echotales.pipeline.voice.delivery import pace_text, settings_for
@@ -91,6 +91,11 @@ class AudioLine:
     #: a flat-sounding line can be traced to "no label", "label but no recording" or "recording ignored".
     emotion: str = "neutral"
     reference_clip: str = ""
+    #: "breakdown tone" when the emotion came from `Utterance.tone` because the reader left the line neutral.
+    tone_source: str = ""
+    #: Turbo delivery tags written into the line's text (empty for the original model).
+    style_tag: str = ""
+    nonverbal_tag: str = ""
 
 
 @dataclass(slots=True)
@@ -298,8 +303,11 @@ def render_novel(
     synthesize: bool = True,
     min_character_confidence: float = MIN_CHARACTER_CONFIDENCE,
     reference_f0: dict[str, float | None] | None = None,
+    tone_dir: str | Path | None = None,
 ) -> VoiceReport:
     """Cast the novel, build its script, and render it.
+
+    `tone_dir` (default `voice.tone_dir`) holds scene breakdowns whose `tone` colours the lines the reader left neutral.
 
     `synthesize=False` writes the manifest without touching a model, which is
     how casting decisions are reviewed before spending GPU time on them.
@@ -370,6 +378,11 @@ def render_novel(
         chapter_obj = store.get_chapter(novel_id, chapter)
         block_text = {b.index: b.text for b in chapter_obj.blocks} if chapter_obj else {}
         emotions = store.span_emotions(novel_id, chapter)
+        # Breakdown tones fill only the lines the reader left neutral or unlabelled; a reader or reviewer emotion is
+        # never replaced. J A3: 39 of 237 labels were `tone` never being consumed.
+        tone_texts = tone.span_tones(
+            tone_dir if tone_dir is not None else get_settings().voice_tone_dir, novel_id, chapter, block_text, chapter_spans
+        )
 
         # Gender evidence for anonymous/epithet speakers, pooled across every
         # line the same slot speaks in this chapter -- one line's narration
@@ -559,6 +572,11 @@ def render_novel(
                 report.narrator_lines += 1
 
             emotion, intensity = emotions.get(span.id, ("neutral", 1))
+            tone_source = ""
+            if emotion == "neutral" and span.id in tone_texts:
+                from_tone = tone.tone_to_emotion(tone_texts[span.id])
+                if from_tone[0] != "neutral":
+                    emotion, intensity, tone_source = from_tone[0], from_tone[1], "breakdown tone"
             cast_voice = next((v for v in bank.voices if v.speaker_id == voice), None)
             settings = settings_for(
                 span_type=span.span_type,
@@ -569,6 +587,12 @@ def render_novel(
                 intensity=intensity,
                 voice_age_band=cast_voice.age_band if cast_voice is not None else "adult",
             )
+            # The original model's dials are capped; Turbo ignores them and takes tags instead (voice/tone.py).
+            turbo = getattr(engine, "variant", "") == "turbo"
+            if getattr(engine, "variant", "") == "original":
+                settings.exaggeration = tone.cap_exaggeration(settings.exaggeration)
+            style_tag = tone.turbo_style_tag(settings.emotion, intensity) if turbo else ""
+            nonverbal_tag = tone.nonverbal_tag(tone_texts.get(span.id)) if turbo else ""
             text = pace_text(span.text, span_type=span.span_type)
 
             line = AudioLine(
@@ -585,6 +609,9 @@ def render_novel(
                 rationale=settings.rationale,
                 text=text,
                 emotion=settings.emotion,
+                tone_source=tone_source,
+                style_tag=style_tag,
+                nonverbal_tag=nonverbal_tag,
             )
 
             # The cast voice *performing this line's emotion*, where the
@@ -601,7 +628,7 @@ def render_novel(
             if synthesize:
                 path = out_dir / f"ch{chapter:g}" / f"{span.id.replace(':', '_')}.wav"
                 stamp_path = path.with_suffix(".json")
-                stamp = _line_fingerprint(engine, text, clip, settings)
+                stamp = _line_fingerprint(engine, text, clip, settings, tags=style_tag + nonverbal_tag)
                 if path.is_file() and stamp_path.is_file() and stamp_path.read_text(encoding="utf-8") == stamp:
                     # Same text, voice, reference clip and settings as the run that wrote this file: a 90-chapter
                     # render that died on chapter 60 re-synthesised everything (audit B6).
@@ -615,6 +642,8 @@ def render_novel(
                             reference_clip=clip,
                             exaggeration=settings.exaggeration,
                             cfg_weight=settings.cfg_weight,
+                            style_tag=style_tag,
+                            nonverbal_tag=nonverbal_tag,
                         ),
                     )
                     report.retried_takes += take.retries
@@ -728,14 +757,14 @@ def _write_outputs(out_dir: Path, manifest: list, casting, engine_name: str = ""
     (out_dir / "casting.txt").write_text(casting.summary() + "\n", encoding="utf-8")
 
 
-def _line_fingerprint(engine: object, text: str, clip: object, settings: object) -> str:
+def _line_fingerprint(engine: object, text: str, clip: object, settings: object, tags: str = "") -> str:
     """Everything that changes how a line sounds. Equal fingerprint, same WAV; the engine's name is included so a
     stub render is never reused as speech."""
     return hashlib.sha256(
         json.dumps(
             [getattr(engine, "name", type(engine).__name__), getattr(engine, "variant", ""), text, str(clip or ""),
              settings.exaggeration, settings.cfg_weight,  # type: ignore[attr-defined]
-             settings.pitch_semitones, settings.tempo_ratio, levels.TARGET_LUFS, levels.PEAK_CEILING, levels.MAX_RETRIES],  # type: ignore[attr-defined]
+             settings.pitch_semitones, settings.tempo_ratio, levels.TARGET_LUFS, levels.PEAK_CEILING, levels.MAX_RETRIES, tags],  # type: ignore[attr-defined]
             ensure_ascii=False,
         ).encode("utf-8")
     ).hexdigest()

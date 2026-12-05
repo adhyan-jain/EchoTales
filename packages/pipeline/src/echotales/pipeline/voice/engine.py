@@ -146,7 +146,7 @@ class ChatterboxEngine:
 
         # chatterbox 0.1.7 returns float64 from `norm_loudness` under numpy 2, which the float32 S3 tokenizer rejects
         # (measured crash, scripts/diagnostic/part_g.py).
-        if not getattr(ChatterboxTurboTTS, "_echotales_f32", False):
+        if hasattr(ChatterboxTurboTTS, "norm_loudness") and not getattr(ChatterboxTurboTTS, "_echotales_f32", False):
             orig = ChatterboxTurboTTS.norm_loudness
             ChatterboxTurboTTS.norm_loudness = lambda self, w, s, target_lufs=-27: np.asarray(  # type: ignore[method-assign]
                 orig(self, w, s, target_lufs), dtype=np.float32
