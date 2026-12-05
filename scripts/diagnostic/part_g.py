@@ -49,6 +49,17 @@ def _write_pcm16(path: Path, wav, sr: int) -> None:
     torchaudio.save(str(path), wav.cpu(), sr, encoding="PCM_S", bits_per_sample=16)
 
 
+def load_turbo():
+    from chatterbox.tts_turbo import ChatterboxTurboTTS
+
+    orig_norm = ChatterboxTurboTTS.norm_loudness
+    # chatterbox 0.1.7 returns float64 here under numpy 2, which the float32 S3 tokenizer rejects (measured crash).
+    ChatterboxTurboTTS.norm_loudness = lambda self, w, s, target_lufs=-27: np.asarray(
+        orig_norm(self, w, s, target_lufs), dtype=np.float32
+    )
+    return ChatterboxTurboTTS.from_local(str(TURBO_DIR), "cuda")
+
+
 def synth(engine: str, conds: list[str], out: Path, ref: Path) -> dict:
     import torch
 
@@ -65,14 +76,7 @@ def synth(engine: str, conds: list[str], out: Path, ref: Path) -> dict:
         eng._ensure_model()
         sr = eng.sample_rate
     else:
-        from chatterbox.tts_turbo import ChatterboxTurboTTS
-
-        orig_norm = ChatterboxTurboTTS.norm_loudness
-        # chatterbox 0.1.7 returns float64 here under numpy 2, which the float32 S3 tokenizer rejects (measured crash).
-        ChatterboxTurboTTS.norm_loudness = lambda self, w, s, target_lufs=-27: np.asarray(
-            orig_norm(self, w, s, target_lufs), dtype=np.float32
-        )
-        model = ChatterboxTurboTTS.from_local(str(TURBO_DIR), "cuda")
+        model = load_turbo()
         sr = model.sr
     meta["load_seconds"] = round(time.perf_counter() - t0, 2)
     for cond in conds:
@@ -228,6 +232,139 @@ def summarise(run: dict) -> dict:
     }
 
 
+# ----- G3 casting ---------------------------------------------------------------------------------------------------
+
+#: RI ch1 roles with the gender the gold breakdowns state (unknown stays open). gold_line is the breakdown line_id whose
+#: text is synthesised for the identification test.
+ROLES = [
+    {"role": "narrator", "gender": {"F", "M"}, "gold": ("narr", None)},
+    {"role": "fang_yuan", "gender": {"M"}, "gold": ("ri_ch01_s1", 22.0)},
+    {"role": "gu_yue_bo", "gender": {"M"}, "gold": ("ri_ch01_s2", 62.0)},
+    {"role": "accuser_1", "gender": {"F", "M"}, "gold": ("ri_ch01_s1", 0.0)},
+    {"role": "accuser_female_4", "gender": {"F"}, "gold": ("ri_ch01_s1", 3.0)},
+    {"role": "elder_a", "gender": {"F", "M"}, "gold": ("ri_ch01_s2", 45.0)},
+    {"role": "elder_b", "gender": {"F", "M"}, "gold": ("ri_ch01_s2", 55.0)},
+]
+HIFITTS_GENDER = {"92": "F", "8051": "F", "9136": "F", "11614": "F", "11697": "F", "12787": "F",
+                  "6097": "M", "9017": "M", "6670": "M", "6671": "M"}  # data/voice/hifitts/README.md, paper Table 2
+
+
+def voice_pool() -> list[dict]:
+    pool = []
+    lib = ROOT / "data/voice/libritts_r"
+    genders = {r.split("\t")[0]: r.split("\t")[1] for r in (lib / "speakers.tsv").read_text().splitlines()[1:]}
+    for d in sorted((lib / "dev-clean").iterdir()):
+        clips = sorted(d.rglob("*.wav"))
+        if clips:
+            pool.append({"voice": f"libritts_r{d.name}", "gender": genders[d.name], "clips": clips,
+                         "licence": "CC BY 4.0 (OpenSLR 141, LibriVox public domain source)"})
+    for d in sorted((ROOT / "data/voice/hifitts/audio").iterdir()):
+        spk = d.name.split("_")[0]
+        pool.append({"voice": f"hifitts{spk}", "gender": HIFITTS_GENDER[spk], "clips": sorted(d.rglob("*.flac")),
+                     "licence": "CC BY 4.0 (OpenSLR 109, LibriVox public domain source)"})
+    return pool
+
+
+def gold_text(role: dict, narr_text: str) -> str:
+    src, line_id = role["gold"]
+    if src == "narr":
+        return narr_text
+    gold = json.loads((ROOT / f"data/gold/breakdowns/{src}.json").read_text())
+    return next(u["text"] for u in gold["utterances"] if float(u["line_id"]) == line_id)
+
+
+def cast(out: Path) -> dict:
+    import librosa
+    import torch
+    from chatterbox.models.voice_encoder import VoiceEncoder
+    from safetensors.torch import load_file
+
+    out = out.resolve()
+    ve = VoiceEncoder().eval()
+    ve.load_state_dict(load_file(str(TURBO_DIR / "ve.safetensors")))
+
+    def emb(path: Path) -> np.ndarray:
+        y, _ = librosa.load(str(path), sr=16000)
+        return ve.embeds_from_wavs([y], sample_rate=16000, as_spk=True)
+
+    pool = voice_pool()
+    for v in pool:
+        e = np.stack([emb(c) for c in v["clips"]])
+        v["mean"] = e.mean(0) / np.linalg.norm(e.mean(0))
+        v["consistency"] = float(np.mean([g.cosine(x, v["mean"]) for x in e]))
+        v["ref"] = v["clips"][int(np.argmax([g.cosine(x, v["mean"]) for x in e]))]  # medoid clip is the cleanest reference
+    chosen: list[dict] = []
+    for role in ROLES:
+        cands = [v for v in pool if v["gender"] in role["gender"] and v not in chosen]
+        if not chosen:
+            # a speaker with one or two clips scores 1.0 against itself; ask for four so the score means something
+            pick = max((v for v in cands if len(v["clips"]) >= 4), key=lambda v: v["consistency"])
+        else:
+            pick = max(cands, key=lambda v: min(1 - g.cosine(v["mean"], c["mean"]) for c in chosen))
+        chosen.append(pick)
+    rows = [json.loads(x) for x in (ROOT / "data/novels/RI/audio_showcase/manifest.jsonl").read_text().splitlines()]
+    narr = next(r["text"] for r in rows if r["speaker_label"] == "narrator")
+    shipped = shipped_audit(rows, {v["voice"]: v for v in pool})
+
+    model = load_turbo()
+    texts, wavs = {}, {}
+    torch.cuda.reset_peak_memory_stats()
+    for i, (role, v) in enumerate(zip(ROLES, chosen, strict=True)):
+        texts[role["role"]] = gold_text(role, narr)
+        torch.manual_seed(SEED + i)
+        path = out / f"cast_{role['role']}.wav"
+        _write_pcm16(path, model.generate(texts[role["role"]], audio_prompt_path=str(v["ref"])), model.sr)
+        wavs[role["role"]] = path
+    ident = []
+    for role, v in zip(ROLES, chosen, strict=True):
+        e = emb(wavs[role["role"]])
+        sims = {c["voice"]: g.cosine(e, c["mean"]) for c in chosen}
+        ident.append({"role": role["role"], "voice": v["voice"], "gender": v["gender"], "nearest": max(sims, key=sims.get),
+                      "sim_own": round(sims[v["voice"]], 4), "sim_best_other": round(max(x for k, x in sims.items() if k != v["voice"]), 4)})
+    pair = [g.cosine(a["mean"], b["mean"]) for i, a in enumerate(chosen) for b in chosen[i + 1 :]]
+    doc = {
+        "method": ("pool = 38 LibriTTS-R dev-clean + 10 Hi-Fi TTS speakers, both CC BY 4.0 with public-domain LibriVox sources. "
+                   "Role gender from the gold breakdowns (unknown left open). First role takes the speaker with the most "
+                   "self-consistent clips; every later role takes the allowed speaker farthest (min cosine distance, "
+                   "Chatterbox VoiceEncoder) from all voices already cast. Reference clip = the speaker's medoid clip. "
+                   "Voice design: NOT RUN (no engine with voice-design instructions was installable). Built-in voice: "
+                   "the Chatterbox default conds.pt is in the weights but has no gender label, so it was not cast."),
+        "chosen": [{"role": r["role"], "voice": v["voice"], "gender": v["gender"], "ref": str(v["ref"].relative_to(ROOT)),
+                    "consistency": round(v["consistency"], 4), "licence": v["licence"]} for r, v in zip(ROLES, chosen, strict=True)],
+        "identification": ident,
+        "identified": sum(i["nearest"] == i["voice"] for i in ident), "n_roles": len(ident),
+        "pairwise_cosine_max": round(max(pair), 4), "pairwise_cosine_mean": round(float(np.mean(pair)), 4),
+        "shipped_audit": shipped, "pool_size": len(pool),
+        "peak_vram_gb": round(torch.cuda.max_memory_allocated() / 1e9, 3),
+    }
+    (ROOT / "data/diagnostic/G3_casting.json").write_text(json.dumps(doc, indent=1))
+    return doc
+
+
+def shipped_audit(rows: list[dict], pool: dict) -> dict:
+    """The 2026-11-22 RI ch1 showcase cast checked against the gold gender of each line's speaker."""
+    gold: dict[int, str] = {}
+    refs: dict[int, str] = {}
+    for s in ("ri_ch01_s1", "ri_ch01_s2", "ri_ch01_s3"):
+        for u in json.loads((ROOT / f"data/gold/breakdowns/{s}.json").read_text())["utterances"]:
+            gold[int(u["block_index"])] = u["gender"]
+            refs[int(u["block_index"])] = u["speaker_ref"]
+    known = bad = 0
+    voices: dict[str, set] = {}
+    for r in rows:
+        if r["span_type"] != "DIALOGUE" or r["block_index"] not in gold:
+            continue
+        want = gold[r["block_index"]]
+        voices.setdefault(r["voice"], set()).add(r["speaker_label"])
+        if want in ("male", "female"):
+            known += 1
+            bad += pool[r["voice"]]["gender"] != ("M" if want == "male" else "F")
+    used = {r["block_index"]: r["voice"] for r in rows if r["span_type"] == "DIALOGUE" and r["block_index"] in refs}
+    return {"gold_distinct_speaker_refs": len(set(refs.values())), "distinct_voices_used": len(set(used.values())),
+            "dialogue_lines_with_known_gold_gender": known, "gender_mismatch": bad,
+            "voice_gender": {v: pool[v]["gender"] for v in voices}, "labels_per_voice": {v: sorted(s) for v, s in voices.items()}}
+
+
 HIGH_AROUSAL = ("rage", "shout", "fear")
 LOW_AROUSAL = ("calm", "grief", "whisper", "prayer")
 
@@ -287,10 +424,16 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--run", type=Path, default=ROOT / "data/diagnostic/G_runs")
     m.add_argument("--ref", type=Path, default=None)
     m.add_argument("--out", type=Path, default=ROOT / "data/diagnostic/G2_results.json")
+    c = sub.add_parser("cast")
+    c.add_argument("--out", type=Path, default=ROOT / "data/scratch/diagnostic/G_runs/cast")
     an = sub.add_parser("analyse")
     an.add_argument("--results", type=Path, default=ROOT / "data/diagnostic/G2_results.json")
     an.add_argument("--out", type=Path, default=ROOT / "data/diagnostic/G2_G4_analysis.json")
     a = ap.parse_args(argv)
+    if a.cmd == "cast":
+        d = cast(a.out)
+        print(d["identified"], "/", d["n_roles"], d["shipped_audit"])
+        return 0
     if a.cmd == "analyse":
         print(json.dumps(analyse(a.results, a.out)["tone_coverage"]))
         return 0

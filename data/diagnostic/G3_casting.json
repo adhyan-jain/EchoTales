@@ -1,0 +1,163 @@
+{
+ "method": "pool = 38 LibriTTS-R dev-clean + 10 Hi-Fi TTS speakers, both CC BY 4.0 with public-domain LibriVox sources. Role gender from the gold breakdowns (unknown left open). First role takes the speaker with the most self-consistent clips; every later role takes the allowed speaker farthest (min cosine distance, Chatterbox VoiceEncoder) from all voices already cast. Reference clip = the speaker's medoid clip. Voice design: NOT RUN (no engine with voice-design instructions was installable). Built-in voice: the Chatterbox default conds.pt is in the weights but has no gender label, so it was not cast.",
+ "chosen": [
+  {
+   "role": "narrator",
+   "voice": "hifitts11697",
+   "gender": "F",
+   "ref": "data/voice/hifitts/audio/11697_other/14407/bessiesfortune_13_holmes_0087.flac",
+   "consistency": 0.9856,
+   "licence": "CC BY 4.0 (OpenSLR 109, LibriVox public domain source)"
+  },
+  {
+   "role": "fang_yuan",
+   "voice": "libritts_r5536",
+   "gender": "M",
+   "ref": "data/voice/libritts_r/dev-clean/5536/43359/5536_43359_000003_000003.wav",
+   "consistency": 0.9794,
+   "licence": "CC BY 4.0 (OpenSLR 141, LibriVox public domain source)"
+  },
+  {
+   "role": "gu_yue_bo",
+   "voice": "hifitts6671",
+   "gender": "M",
+   "ref": "data/voice/hifitts/audio/6671_other/13462/yellowdove_06_gibbs_0242.flac",
+   "consistency": 0.9664,
+   "licence": "CC BY 4.0 (OpenSLR 109, LibriVox public domain source)"
+  },
+  {
+   "role": "accuser_1",
+   "voice": "libritts_r2277",
+   "gender": "F",
+   "ref": "data/voice/libritts_r/dev-clean/2277/149897/2277_149897_000032_000000.wav",
+   "consistency": 0.9793,
+   "licence": "CC BY 4.0 (OpenSLR 141, LibriVox public domain source)"
+  },
+  {
+   "role": "accuser_female_4",
+   "voice": "hifitts8051",
+   "gender": "F",
+   "ref": "data/voice/hifitts/audio/8051_other/14468/whomweshallwelcome_10_commission_0059.flac",
+   "consistency": 0.9658,
+   "licence": "CC BY 4.0 (OpenSLR 109, LibriVox public domain source)"
+  },
+  {
+   "role": "elder_a",
+   "voice": "libritts_r422",
+   "gender": "M",
+   "ref": "data/voice/libritts_r/dev-clean/422/122949/422_122949_000013_000010.wav",
+   "consistency": 1.0,
+   "licence": "CC BY 4.0 (OpenSLR 141, LibriVox public domain source)"
+  },
+  {
+   "role": "elder_b",
+   "voice": "hifitts6097",
+   "gender": "M",
+   "ref": "data/voice/hifitts/audio/6097_clean/9575/astralplane_04_leadbeater_0243.flac",
+   "consistency": 0.9628,
+   "licence": "CC BY 4.0 (OpenSLR 109, LibriVox public domain source)"
+  }
+ ],
+ "identification": [
+  {
+   "role": "narrator",
+   "voice": "hifitts11697",
+   "gender": "F",
+   "nearest": "hifitts11697",
+   "sim_own": 0.9305,
+   "sim_best_other": 0.6817
+  },
+  {
+   "role": "fang_yuan",
+   "voice": "libritts_r5536",
+   "gender": "M",
+   "nearest": "libritts_r5536",
+   "sim_own": 0.862,
+   "sim_best_other": 0.6077
+  },
+  {
+   "role": "gu_yue_bo",
+   "voice": "hifitts6671",
+   "gender": "M",
+   "nearest": "hifitts6671",
+   "sim_own": 0.9457,
+   "sim_best_other": 0.6379
+  },
+  {
+   "role": "accuser_1",
+   "voice": "libritts_r2277",
+   "gender": "F",
+   "nearest": "libritts_r2277",
+   "sim_own": 0.9098,
+   "sim_best_other": 0.6274
+  },
+  {
+   "role": "accuser_female_4",
+   "voice": "hifitts8051",
+   "gender": "F",
+   "nearest": "hifitts8051",
+   "sim_own": 0.9395,
+   "sim_best_other": 0.687
+  },
+  {
+   "role": "elder_a",
+   "voice": "libritts_r422",
+   "gender": "M",
+   "nearest": "libritts_r422",
+   "sim_own": 0.8809,
+   "sim_best_other": 0.6976
+  },
+  {
+   "role": "elder_b",
+   "voice": "hifitts6097",
+   "gender": "M",
+   "nearest": "hifitts6097",
+   "sim_own": 0.9498,
+   "sim_best_other": 0.6905
+  }
+ ],
+ "identified": 7,
+ "n_roles": 7,
+ "pairwise_cosine_max": 0.6972,
+ "pairwise_cosine_mean": 0.6377,
+ "shipped_audit": {
+  "gold_distinct_speaker_refs": 19,
+  "distinct_voices_used": 7,
+  "dialogue_lines_with_known_gold_gender": 10,
+  "gender_mismatch": 2,
+  "voice_gender": {
+   "hifitts8051": "F",
+   "libritts_r174": "M",
+   "hifitts11697": "F",
+   "hifitts9017": "M",
+   "libritts_r2277": "F",
+   "libritts_r251": "M",
+   "hifitts6670": "M"
+  },
+  "labels_per_voice": {
+   "hifitts8051": [
+    "Unknown speaker"
+   ],
+   "libritts_r174": [
+    "Fang Yuan"
+   ],
+   "hifitts11697": [
+    "head of gu (unconfirmed)"
+   ],
+   "hifitts9017": [
+    "Unknown speaker"
+   ],
+   "libritts_r2277": [
+    "Fang Zhi"
+   ],
+   "libritts_r251": [
+    "Fang Yuan (unconfirmed)"
+   ],
+   "hifitts6670": [
+    "Clan Head"
+   ]
+  }
+ },
+ "pool_size": 48,
+ "peak_vram_gb": 3.713
+}
