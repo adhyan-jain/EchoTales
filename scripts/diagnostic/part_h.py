@@ -206,13 +206,88 @@ def cmd_textrm(_: argparse.Namespace) -> None:
          "panels_with_residual_text": sum(1 for r in res.values() if r.get("residual_ocr"))})
 
 
+def cmd_faces(_: argparse.Namespace) -> None:
+    """Anime YOLO face detection + CCIP embedding on every panel (CPU onnx, so VRAM is 0 by construction). Writes a
+    numbered crop sheet so the faces can be labelled by eye before `cluster` scores them."""
+    from PIL import ImageDraw
+
+    from scripts.ceiling.ccip_utils import detect_faces, embed_ccip
+
+    index = json.loads((SCR / "panel_index.json").read_text(encoding="utf-8"))
+    (SCR / "faces").mkdir(exist_ok=True)
+    faces: list[dict[str, Any]] = []
+    embs = []
+    t0 = time.time()
+    for key in sorted(index):
+        for fb in detect_faces(SCR / "panels" / f"{key}.png"):
+            faces.append({"id": len(faces), "panel": key, "conf": round(fb.confidence, 3), "box": list(fb.raw_box),
+                          "size": [fb.crop.width, fb.crop.height]})
+            embs.append(embed_ccip(fb.crop))
+            fb.crop.save(SCR / "faces" / f"f{len(faces) - 1:02d}.png")
+    np.save(SCR / "face_embs.npy", np.stack(embs) if embs else np.zeros((0, 768), np.float32))
+    (SCR / "faces.json").write_text(json.dumps(faces, indent=1), encoding="utf-8")
+    cell, cols = 150, 8
+    rows = (len(faces) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * cell, rows * (cell + 14)), "white")
+    dr = ImageDraw.Draw(sheet)
+    for f in faces:
+        im = Image.open(SCR / "faces" / f"f{f['id']:02d}.png").convert("RGB")
+        im.thumbnail((cell - 4, cell - 4))
+        x, y = (f["id"] % cols) * cell, (f["id"] // cols) * (cell + 14)
+        sheet.paste(im, (x + 2, y + 14))
+        dr.text((x + 3, y + 1), f"{f['id']} {f['panel'][3:]} {f['conf']}", fill="black")
+    sheet.save(SCR / "faces_sheet.jpg", quality=85)
+    per = {k: sum(1 for f in faces if f["panel"] == k) for k in sorted(index)}
+    log({"label": "h faces detect+embed", "seconds": round(time.time() - t0, 1), "n_panels": len(index),
+         "n_faces": len(faces), "panels_with_face": sum(1 for v in per.values() if v), "per_panel": per})
+
+
+# Eyeball labels for the 16 detected faces (faces_sheet.jpg), keyed by face id. Labels are mine, not a gold set.
+FACE_LABELS = {0: "pepper", 1: "pepper", 2: "pepper", 3: "pepper", 4: "pepper", 5: "pepper", 6: "bg_witch", 7: "pepper",
+               8: "pepper", 9: "carrot", 10: "dream_cat", 11: "carrot", 12: "white_fluffy", 13: "white_thin", 14: "carrot",
+               15: "pepper"}
+# Faces a viewer can see in the 21 panels, counted by eye per label (not only what the detector found).
+VISIBLE_FACES = {"pepper": 9, "carrot": 16, "bg_witch": 1, "other_cats": 15}
+THRESHOLDS = (0.10, 0.15, 0.178, 0.25, 0.35, 0.50)
+
+
+def cmd_cluster(_: argparse.Namespace) -> None:
+    from scripts.ceiling.ccip_utils import ccip_sim
+
+    faces = json.loads((SCR / "faces.json").read_text(encoding="utf-8"))
+    embs = np.load(SCR / "face_embs.npy")
+    n = len(faces)
+    labels = [FACE_LABELS[f["id"]] for f in faces]
+    dist = np.zeros((n, n))
+    for i in range(n):
+        for j in range(i + 1, n):
+            dist[i, j] = dist[j, i] = 1.0 - ccip_sim(embs[i], embs[j])
+    same = [dist[i, j] for i in range(n) for j in range(i + 1, n) if labels[i] == labels[j]]
+    diff = [dist[i, j] for i in range(n) for j in range(i + 1, n) if labels[i] != labels[j]]
+    pep = [dist[i, j] for i in range(n) for j in range(i + 1, n) if labels[i] == labels[j] == "pepper"]
+    rows = []
+    for thr in THRESHOLDS:
+        cl = lib.cluster_by_distance(dist, thr)
+        ok, tot = lib.purity(labels, cl)
+        pok, ptot = lib.pairwise_agreement(labels, cl)
+        pep_cl = {cl[i] for i in range(n) if labels[i] == "pepper"}
+        rows.append({"thr": thr, "n_clusters": len(set(cl)), "purity": [ok, tot], "pair_agree": [pok, ptot],
+                     "pepper_split_into": len(pep_cl)})
+    out = {"n_faces": n, "labels": labels, "same_label_dist": [round(float(np.min(same)), 3), round(float(np.median(same)), 3), round(float(np.max(same)), 3), len(same)],
+           "diff_label_dist": [round(float(np.min(diff)), 3), round(float(np.median(diff)), 3), round(float(np.max(diff)), 3), len(diff)],
+           "pepper_pair_dist": [round(float(np.min(pep)), 3), round(float(np.median(pep)), 3), round(float(np.max(pep)), 3), len(pep)],
+           "sweep": rows, "visible_faces_by_eye": VISIBLE_FACES, "detected": n}
+    (SCR / "cluster_results.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    log({"label": "h ccip cluster", **out})
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for c in ("panels", "textrm"):
+    for c in ("panels", "textrm", "faces", "cluster"):
         sub.add_parser(c)
     a = ap.parse_args()
-    {"panels": cmd_panels, "textrm": cmd_textrm}[a.cmd](a)
+    {"panels": cmd_panels, "textrm": cmd_textrm, "faces": cmd_faces, "cluster": cmd_cluster}[a.cmd](a)
 
 
 if __name__ == "__main__":
