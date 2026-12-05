@@ -700,8 +700,9 @@ def _line_fingerprint(engine: object, text: str, clip: object, settings: object)
     stub render is never reused as speech."""
     return hashlib.sha256(
         json.dumps(
-            [getattr(engine, "name", type(engine).__name__), text, str(clip or ""), settings.exaggeration, settings.cfg_weight,  # type: ignore[attr-defined]
-             settings.pitch_semitones, settings.tempo_ratio, levels.TARGET_LUFS, levels.MAX_RETRIES],  # type: ignore[attr-defined]
+            [getattr(engine, "name", type(engine).__name__), getattr(engine, "variant", ""), text, str(clip or ""),
+             settings.exaggeration, settings.cfg_weight,  # type: ignore[attr-defined]
+             settings.pitch_semitones, settings.tempo_ratio, levels.TARGET_LUFS, levels.PEAK_CEILING, levels.MAX_RETRIES],  # type: ignore[attr-defined]
             ensure_ascii=False,
         ).encode("utf-8")
     ).hexdigest()

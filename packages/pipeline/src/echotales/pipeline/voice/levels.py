@@ -22,8 +22,9 @@ from echotales.pipeline.voice.engine import SynthesisRequest, TTSEngine
 #: Where each line lands. The M4B step later takes the whole book to -18 LUFS, so this is relative headroom.
 TARGET_LUFS = -20.0
 MAX_GAIN_DB = 18.0
-#: Peak ceiling after gain; a line that would exceed it is given less gain, not clipped.
-PEAK_CEILING = 0.95
+#: Peak ceiling after gain (-1 dBFS); a line that would exceed it is given less gain, not clipped. It was 0.95
+#: (-0.45 dBFS) and 74 of 95 RI lines still peaked over -1 dBFS (data/diagnostic/J_root_causes_and_plan.md A1).
+PEAK_CEILING = 10 ** (-1.0 / 20)
 #: Typical Chatterbox speech rate (characters per second of speech) in the first measurement; a retry is judged by
 #: distance from it.
 EXPECTED_CPS = 16.0

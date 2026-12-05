@@ -47,6 +47,25 @@ class SynthesisRequest:
     reference_clip: Path | None = None
     exaggeration: float = 0.5
     cfg_weight: float = 0.5
+    #: Turbo-only delivery tokens, written into the text. A style token ("[angry]") goes on every chunk, a
+    #: non-verbal one ("[laugh]") on the first. The original model has no tags and would read them aloud.
+    style_tag: str = ""
+    nonverbal_tag: str = ""
+
+
+#: The Turbo tokenizer's added tokens (`added_tokens.json` of the weights, 19 entries) minus the two the audit found
+#: unusable. A bracketed tag outside this set is plain text to the model: [sob] and [scream] were read aloud 2 of 2
+#: (data/diagnostic/G_audio_results.md, non-verbal tag table); of the 6 valid tags tested none was spoken.
+TURBO_TAGS = frozenset({
+    "[angry]", "[fear]", "[happy]", "[sarcastic]", "[surprised]", "[whispering]", "[crying]", "[dramatic]",
+    "[narration]", "[laugh]", "[chuckle]", "[sigh]", "[gasp]", "[cough]", "[groan]", "[sniff]", "[shush]",
+    "[clear throat]",
+})
+
+
+def sanitise_turbo_tags(tag: str) -> str:
+    """`tag` if Turbo has a token for it, else empty, so an unknown tag is dropped instead of spoken."""
+    return tag if tag in TURBO_TAGS else ""
 
 
 class TTSEngine(Protocol):
@@ -101,18 +120,53 @@ class ChatterboxEngine:
 
     name: str = "chatterbox"
     sample_rate: int = 24000
-    model_id: str = "turbo"
+    #: "turbo" or "original"; empty follows `voice.model` in config.json. It was declared but never read, so the
+    #: original model loaded whatever was configured (J_root_causes_and_plan.md section 3).
+    model_id: str = ""
     device: str = "cuda"
     _model: object | None = None
 
+    @property
+    def variant(self) -> str:
+        if self.model_id:
+            return self.model_id
+        from echotales.pipeline.config import get_settings
+
+        return get_settings().voice_model
+
+    def _load_original(self) -> object:
+        from chatterbox.tts import ChatterboxTTS
+
+        return ChatterboxTTS.from_pretrained(device=self.device)
+
+    def _load_turbo(self) -> object:
+        import numpy as np
+        from chatterbox.tts_turbo import ChatterboxTurboTTS
+        from echotales.pipeline.config import get_settings
+
+        # chatterbox 0.1.7 returns float64 from `norm_loudness` under numpy 2, which the float32 S3 tokenizer rejects
+        # (measured crash, scripts/diagnostic/part_g.py).
+        if not getattr(ChatterboxTurboTTS, "_echotales_f32", False):
+            orig = ChatterboxTurboTTS.norm_loudness
+            ChatterboxTurboTTS.norm_loudness = lambda self, w, s, target_lufs=-27: np.asarray(  # type: ignore[method-assign]
+                orig(self, w, s, target_lufs), dtype=np.float32
+            )
+            ChatterboxTurboTTS._echotales_f32 = True  # type: ignore[attr-defined]
+        local = get_settings().voice_turbo_dir
+        if local:
+            return ChatterboxTurboTTS.from_local(local, self.device)
+        return ChatterboxTurboTTS.from_pretrained(device=self.device)
+
     def _ensure_model(self) -> object:
         if self._model is None:
-            from chatterbox.tts import ChatterboxTTS
             from echotales.pipeline.hwaccel import pick_device
 
+            variant = self.variant
+            if variant not in ("turbo", "original"):
+                raise ValueError(f"voice.model {variant!r} is not one of turbo, original")
             # cuda stays cuda; only a machine with no CUDA at all drops to cpu, instead of dying in the loader.
             self.device = pick_device(self.device)
-            self._model = ChatterboxTTS.from_pretrained(device=self.device)
+            self._model = self._load_turbo() if variant == "turbo" else self._load_original()
             self.sample_rate = getattr(self._model, "sr", self.sample_rate)
         return self._model
 
@@ -135,15 +189,24 @@ class ChatterboxEngine:
         chunks = split_for_tts(strip_enclosing_quotes(request.text)) or [request.text]
         gap = torch.zeros(1, int(self.sample_rate * 0.25))
         parts = []
+        turbo = self.variant == "turbo"
+        style = sanitise_turbo_tags(request.style_tag) if turbo else ""
+        nonverbal = sanitise_turbo_tags(request.nonverbal_tag) if turbo else ""
         for i, chunk in enumerate(chunks):
-            piece = model.generate(  # type: ignore[attr-defined]
-                chunk,
-                audio_prompt_path=(
-                    str(request.reference_clip) if request.reference_clip else None
-                ),
-                exaggeration=request.exaggeration,
-                cfg_weight=request.cfg_weight,
-            )
+            prompt = str(request.reference_clip) if request.reference_clip else None
+            if turbo:
+                # Turbo logs a warning and ignores exaggeration and cfg_weight; its levers are the tag tokens.
+                lead = " ".join(t for t in (style, nonverbal if i == 0 else "") if t)
+                piece = model.generate(  # type: ignore[attr-defined]
+                    f"{lead} {chunk}".strip(), audio_prompt_path=prompt,
+                )
+            else:
+                piece = model.generate(  # type: ignore[attr-defined]
+                    chunk,
+                    audio_prompt_path=prompt,
+                    exaggeration=request.exaggeration,
+                    cfg_weight=request.cfg_weight,
+                )
             if i:
                 parts.append(gap.to(piece.device, piece.dtype))
             parts.append(piece)
