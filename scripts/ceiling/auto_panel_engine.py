@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import json
 import re
 import sqlite3
@@ -819,6 +820,11 @@ class OutfitLedger:
         return history[-1]["id"], history[-1]["costume"]
 
 
+def outfit_ledger_enabled() -> bool:
+    """ECHOTALES_OUTFIT_LEDGER=0 switches the ledger off so Step 2a can A/B it alone; default on (HANDOFF 5)."""
+    return os.environ.get("ECHOTALES_OUTFIT_LEDGER", "1").strip().lower() not in ("0", "false", "off", "no")
+
+
 def apply_outfits(
     panels: list[AutoPanelSpec],
     traits: dict[str, dict[str, Any]],
@@ -827,6 +833,8 @@ def apply_outfits(
     facts: list[Any],
 ) -> list[AutoPanelSpec]:
     """Stamp every panel with its subject's outfit id and canonical costume (scoped clothing facts, else a garment cue)."""
+    if not outfit_ledger_enabled():
+        return panels
     window = scene_window(breakdown)
     scene_id = str(breakdown.get("scene_id", "") if isinstance(breakdown, dict) else getattr(breakdown, "scene_id", ""))
     may_change = outfit_may_change(breakdown)

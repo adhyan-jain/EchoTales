@@ -1140,3 +1140,21 @@ def test_induced_style_lead_loads_a_validated_profile_and_refuses_an_unvalidated
     bad.write_text("{}", encoding="utf-8")
     assert induced_style_lead(bad) == ""
     assert induced_style_lead(tmp_path / "missing.json") == ""
+
+
+def test_outfit_ledger_env_switch_off_leaves_panels_unstamped(monkeypatch) -> None:
+    """ECHOTALES_OUTFIT_LEDGER=0 makes apply_outfits a no-op (Step 2a A/B); default (unset) and '1' stay on."""
+    from scripts.ceiling.auto_panel_engine import AutoPanelSpec, OutfitLedger, apply_outfits, outfit_ledger_enabled
+    from scripts.ceiling.world_state import Fact
+
+    traits = {"fang_yuan": {"label": "Fang Yuan", "epoch": "e", "multi_epoch": False, "cues": ["torn robe"]}}
+    bd = {"scene_id": "s1", "time": {"relation_to_previous": "later"}, "beats": [{"block_from": 1, "block_to": 5}]}
+    facts = [Fact(2, "Fang Yuan", "clothing", "pale linen robe", "q")]
+    p = AutoPanelSpec("p1", 1, "medium shot", "night", "fang_yuan", "stands", "left", "none")
+    monkeypatch.delenv("ECHOTALES_OUTFIT_LEDGER", raising=False)
+    assert outfit_ledger_enabled()
+    assert apply_outfits([p], traits, OutfitLedger(), bd, facts)[0].costume == "pale linen robe"
+    monkeypatch.setenv("ECHOTALES_OUTFIT_LEDGER", "0")
+    assert not outfit_ledger_enabled()
+    off = apply_outfits([p], traits, OutfitLedger(), bd, facts)[0]
+    assert off.costume == "" and off.outfit_id == ""
