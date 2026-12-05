@@ -1,0 +1,136 @@
+{
+ "schema_version": "k1.0",
+ "novel_id": "wotw",
+ "induced_by": "claude-sonnet-5-5 (sub-agent, effort medium)",
+ "genres": [
+  {
+   "value": "science fiction alien invasion horror",
+   "evidence": [
+    "a living Martian",
+    "unlike us terrestrial men",
+    "ungovernable terror gripped me"
+   ],
+   "weight": 0.6
+  },
+  {
+   "value": "late Victorian rural English realism",
+   "evidence": [
+    "The barrow of ginger beer",
+    "a row of deserted vehicles",
+    "young pine trees and furze bushes"
+   ],
+   "weight": 0.4
+  }
+ ],
+ "world_bible_link": "",
+ "visual_style": {
+  "line_weight": {
+   "value": "heavy, grimy ink lines for the creature, lighter for the crowd",
+   "evidence": [
+    "glistened like wet leather",
+    "strange horror of its appearance"
+   ]
+  },
+  "shading": {
+   "value": "silhouettes against a bright sky, deep black shadow in the pit",
+   "evidence": [
+    "black against the burning sky",
+    "deep shadow of the aperture"
+   ]
+  },
+  "palette": {
+   "value": "lemon yellow and burning sunset sky, grey and oily brown creature, black figures",
+   "evidence": [
+    "the lemon yellow of the sky",
+    "oily brown skin",
+    "greyish billowy movements"
+   ]
+  },
+  "lighting_mood": {
+   "value": "low setting sun, backlit, dread",
+   "evidence": [
+    "the sun was setting",
+    "I had the sunset in my eyes."
+   ]
+  },
+  "format_convention": {
+   "value": "period illustration on an open common with a crowd around a pit",
+   "evidence": [
+    "The crowd about the pit",
+    "the common round the sand-pits"
+   ]
+  }
+ },
+ "shot_grammar": {
+  "typical_shots": {
+   "value": "wide crowd silhouettes, then close-ups of eyes and tentacles",
+   "evidence": [
+    "two luminous disks",
+    "Gorgon groups of tentacles"
+   ]
+  },
+  "pacing": {
+   "value": "slow dread building to sudden panic and flight",
+   "evidence": [
+    "staring, staring hard",
+    "running madly"
+   ]
+  }
+ },
+ "lettering_sfx": {
+  "balloon_style": {
+   "value": "jagged shouted balloons for the crowd, dialect lettering for the boy",
+   "evidence": [
+    "Keep back! Keep back!",
+    "I'm a-goin' 'ome, I am."
+   ]
+  },
+  "sfx_style": {
+   "value": "mechanical grinding and heavy impact sounds",
+   "evidence": [
+    "a-screwin' and a-screwin' out",
+    "ringing concussion"
+   ]
+  }
+ },
+ "voice_music": {
+  "voice_direction": {
+   "value": "breathless first-person narrator, excited English crowd voices",
+   "evidence": [
+    "short, excited shouts",
+    "I stood petrified and staring."
+   ]
+  },
+  "music_direction": {
+   "value": "low humming drone and unsettling strings, no melody",
+   "evidence": [
+    "a peculiar humming sound",
+    "incessant quivering of this mouth"
+   ]
+  }
+ },
+ "leak_list": [
+  {
+   "term": "automobile",
+   "reason": "anachronistic; the setting has horse-drawn transport only",
+   "contrast_evidence": [
+    "horses feeding out of nosebags"
+   ]
+  },
+  {
+   "term": "skyscraper",
+   "reason": "out of setting; the world is a rural common",
+   "contrast_evidence": [
+    "young pine trees and furze bushes"
+   ]
+  },
+  {
+   "term": "motor car",
+   "reason": "anachronistic; vehicles here are horse-drawn",
+   "contrast_evidence": [
+    "a row of deserted vehicles"
+   ]
+  }
+ ],
+ "notes": "Induced from a single chapter excerpt only."
+}

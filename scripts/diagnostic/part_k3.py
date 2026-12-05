@@ -71,6 +71,20 @@ def _source_excerpt(g: str) -> str:
         t = raw("alice.txt")
         i = [m.start() for m in re.finditer(r"CHAPTER I\.", t)][-1]
         return t[i : t.find("CHAPTER II.", i)]
+    # Held-out excerpts are fixed once, before any held-out result exists, to the same shape as the dev ones: the K2
+    # scene plus its chapter context (about 1000 to 1100 words), never a size picked after seeing a profile.
+    if g == "dracula":
+        t = raw("dracula.txt")
+        scene = json.loads(raw("scene_dracula.json"))
+        i = t.find(scene[0][:60])
+        j = t.find(scene[-1][-60:]) + 500
+        start = t.find("\n\n", i - 5800) + 2
+        return t[start:j]
+    if g == "wotw":
+        t = raw("wotw.txt")
+        i = t.rfind("THE CYLINDER OPENS.")
+        j = t.rfind("\n\n\n\n", i, t.find("THE HEAT-RAY", i + 10))
+        return t[i:j]
     raise KeyError(g)
 
 

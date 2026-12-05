@@ -1,0 +1,145 @@
+{
+ "schema_version": "k1.0",
+ "novel_id": "dracula",
+ "induced_by": "claude-sonnet-5-5 (sub-agent, effort medium)",
+ "genres": [
+  {
+   "value": "gothic horror",
+   "evidence": [
+    "a vast ruined castle",
+    "a dreadful fear came upon me",
+    "horrible nightmare"
+   ],
+   "weight": 0.6
+  },
+  {
+   "value": "Victorian epistolary journal",
+   "evidence": [
+    "JONATHAN HARKER'S JOURNAL--continued",
+    "a solicitor's clerk"
+   ],
+   "weight": 0.4
+  }
+ ],
+ "world_bible_link": "Carpathian castle night journey of a solicitor's clerk, horse-drawn coach, candle and log-fire lighting",
+ "visual_style": {
+  "line_weight": {
+   "value": "heavy, textured engraving-like lines on worn stone",
+   "evidence": [
+    "massively carved",
+    "broken battlements"
+   ]
+  },
+  "shading": {
+   "value": "deep chiaroscuro with long cast shadows",
+   "evidence": [
+    "throwing long quivering shadows"
+   ]
+  },
+  "palette": {
+   "value": "near-monochrome blacks and greys with cold moonlight and firelight accents",
+   "evidence": [
+    "clad in black from head to foot",
+    "moonlit sky"
+   ]
+  },
+  "lighting_mood": {
+   "value": "moonlight, single lamp and hearth fire against darkness",
+   "evidence": [
+    "an antique silver lamp",
+    "a great fire of logs"
+   ]
+  },
+  "format_convention": {
+   "value": "dated journal entries presented as an epistolary Victorian narrative",
+   "evidence": [
+    "JONATHAN HARKER'S JOURNAL--continued"
+   ]
+  }
+ },
+ "shot_grammar": {
+  "typical_shots": {
+   "value": "wide establishing shots of the castle and wolf ring, close-ups on hands and faces",
+   "evidence": [
+    "a ring of wolves",
+    "a steel vice"
+   ]
+  },
+  "pacing": {
+   "value": "slow dread-building waits punctuated by sudden reveals",
+   "evidence": [
+    "The time seemed interminable"
+   ]
+  }
+ },
+ "lettering_sfx": {
+  "balloon_style": {
+   "value": "formal, courtly speech balloons with quoted dialogue",
+   "evidence": [
+    "Welcome to my house!",
+    "a courtly gesture"
+   ]
+  },
+  "sfx_style": {
+   "value": "sparse, heavy mechanical and animal sounds",
+   "evidence": [
+    "rattling chains",
+    "the clanking of massive bolts"
+   ]
+  }
+ },
+ "voice_music": {
+  "voice_direction": {
+   "value": "polite, measured, foreign-accented elder host; anxious first-person narrator",
+   "evidence": [
+    "a strange intonation",
+    "a courtly way"
+   ]
+  },
+  "music_direction": {
+   "value": "low sustained strings and silence broken by wolf howls",
+   "evidence": [
+    "the howling of the wolves",
+    "grim silence"
+   ]
+  }
+ },
+ "leak_list": [
+  {
+   "term": "automobile",
+   "reason": "horse-drawn transport defines this world",
+   "contrast_evidence": [
+    "the calèche"
+   ]
+  },
+  {
+   "term": "electric light",
+   "reason": "lamps and log fires are the only light sources",
+   "contrast_evidence": [
+    "an antique silver lamp"
+   ]
+  },
+  {
+   "term": "smartphone",
+   "reason": "no modern communication; not even a door bell",
+   "contrast_evidence": [
+    "Of bell or knocker there was no sign"
+   ]
+  },
+  {
+   "term": "plastic",
+   "reason": "materials are iron, stone, wood and silver",
+   "contrast_evidence": [
+    "old and studded with large iron nails"
+   ]
+  },
+  {
+   "term": "jeans",
+   "reason": "clothing is formal period dress",
+   "contrast_evidence": [
+    "clad in black from head to foot"
+   ]
+  }
+ ],
+ "notes": "Induced from the first chapters only; the excerpts end mid-scene."
+}
