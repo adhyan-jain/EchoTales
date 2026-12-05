@@ -110,3 +110,12 @@ def test_validate_shot_meta():
 
 def test_genres_registry_marks_held_out():
     assert {g for g, v in k.GENRES.items() if v["held_out"]} == {"dracula", "wotw"}
+
+
+def test_contact_sheet_stays_under_budget_with_missing_images(tmp_path):
+    """The sheet must still build and fit the 300 KB commit budget when no scratch images exist (CI has none)."""
+    from scripts.diagnostic import k3_contact
+
+    out = tmp_path / "sheet.jpg"
+    size = k3_contact.build(out)
+    assert 0 < size <= k3_contact.BUDGET
