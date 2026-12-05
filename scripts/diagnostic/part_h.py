@@ -461,13 +461,95 @@ def cmd_voice(_: argparse.Namespace) -> None:
          "lines_with_f0": [len(pep) + len(car), len(recs)], "carrot_shift_semitones": CARROT_SEMITONES})
 
 
+def bind_part_f() -> Any:
+    """Point the F ladder's module globals at Part H's shots and scratch dir instead of copying 600 lines of it. Why: F's
+    layer split, tier renderers and LTX driver are exactly what H needs, and they only read these globals at call time."""
+    from scripts.diagnostic import part_f as pf
+
+    pf.SCR, pf.RUN_LOG = SCR, RUN_LOG
+    pf.SHOTS = {sid: dict(scene="h", src=SCR / "outpaint" / sid / "out.png", out=(lib_w16, lib_h16), y_bias=0.5,
+                          drift=1.0 if i % 2 == 0 else -1.0, plate=sh["plate"], fx=sh["fx"])
+                for i, (sid, sh) in enumerate(SHOTS_H.items())}
+    pf.HERO = {sid: ((768, 448), LTX_PROMPT[sid]) for sid in LTX_PROMPT}
+    for name in ("pylib",):  # LTX worker deps and weights live in F's scratch; link rather than download again
+        if not (SCR / name).exists():
+            (SCR / name).symlink_to(ROOT / "data" / "scratch" / "diagnostic" / "F" / name)
+    if not (SCR / "tiers_results.json").exists():
+        (SCR / "tiers_results.json").write_text("{}")
+    return pf
+
+
+lib_w16, lib_h16 = W16, H16
+LTX_PROMPT = {"h03": "A young witch in an orange hat stands beside a black cauldron in a dark stone kitchen, the cauldron erupts "
+                     "with bright yellow magical light and sparkles that float upward, her hair and hat move slightly, "
+                     "slow camera push-in."}
+
+
+def cmd_layers(_: argparse.Namespace) -> None:
+    pf = bind_part_f()
+    with VramSampler() as vs:
+        t0 = time.time()
+        pf.cmd_layers(_)
+        wall = time.time() - t0
+    meta = json.loads((SCR / "layers_meta.json").read_text())
+    cover = {sid: float((np.asarray(Image.open(SCR / "layers" / sid / "alpha.png")) > 127).mean()) for sid in meta}
+    ok = [sid for sid, c in cover.items() if 0.01 < c <= 0.60]  # the same usable-split rule ShotLayers.has_char applies
+    log({"label": "h layers total", "seconds": round(wall, 1), "peak_smi_gib": vs.peak_gib, "smi_over_base_gib": vs.over_base_gib,
+         "n_shots": len(meta), "layer_split_usable": [len(ok), len(meta)], "alpha_cover": {k: round(v, 3) for k, v in cover.items()},
+         "faces_found": {sid: m["faces"] for sid, m in meta.items()}, "plate_faces_after": {sid: m["plate_faces_after"] for sid, m in meta.items()}})
+
+
+def shot_seconds() -> dict[str, float]:
+    voice = {r["shot"]: r["dur_s"] for r in json.loads((SCR / "voice_results.json").read_text(encoding="utf-8"))}
+    return {sid: max(lib.shot_duration(voice.get(sid, 0.0)), 3.0) for sid in SHOTS_H}
+
+
+def cmd_motion(a: argparse.Namespace) -> None:
+    pf = bind_part_f()
+    durs = shot_seconds()
+    res_path = SCR / "motion_results.json"
+    res: dict[str, Any] = {}
+    tmp = SCR / "tmp_frame.png"
+    for sid in SHOTS_H:
+        sl = pf.ShotLayers(sid)
+        emb, kface = pf.key_face_emb(sl)
+        n = round(durs[sid] * pf.FPS)
+        outp = SCR / "clips" / f"{sid}_t1.mp4"
+        with VramSampler() as vs:
+            t0 = time.time()
+            frames = [pf.render_frame(sl, 1, i, n) for i in range(n)]
+            synth = time.time() - t0
+            enc = pf.encode_nvenc(frames, outp)
+        dec = pf.read_frames(outp)
+        res[sid] = {"tier": 1, "frames": n, "dur_s": durs[sid], "synth_s": round(synth, 2), "encode_s": round(enc, 2),
+                    "time_per_video_s": round((synth + enc) / durs[sid], 2), "peak_vram_gib_over_base": vs.over_base_gib,
+                    "layer_split_used": bool(sl.has_char), "alpha_cover": round(float((sl.alpha > 0.5).mean()), 3),
+                    "z": sl.z, "z_measured_ordered": sl.z_measured_ordered,
+                    "flicker": pf.lib.flicker_metrics(dec), "ccip": pf.ccip_track(dec, emb, kface, tmp)}
+        print("[motion]", sid, {k: res[sid][k] for k in ("synth_s", "time_per_video_s", "layer_split_used", "alpha_cover")}, flush=True)
+        res_path.write_text(json.dumps(res, indent=1))
+    log({"label": "h motion tier1", "n_shots": len(res), "total_video_s": round(sum(durs.values()), 2),
+         "synth_s": round(sum(r["synth_s"] for r in res.values()), 1),
+         "fallback_to_tier0": [sid for sid, r in res.items() if not r["layer_split_used"]],
+         "max_vram_over_base_gib": max(r["peak_vram_gib_over_base"] for r in res.values())})
+
+
+def cmd_ltx(_: argparse.Namespace) -> None:
+    pf = bind_part_f()
+    pf.cmd_ltx(_)
+    r = json.loads((SCR / "tiers_results.json").read_text())
+    ltx = json.loads((SCR / "ltx" / "ltx_record.json").read_text())
+    log({"label": "h tier3 ltx", "shots": sorted(LTX_PROMPT), "ltx_record": {k: ltx.get(k) for k in ("rc", "wall_s", "worker_ok", "worker_error", "peak_vram_gib_over_base_smi")},
+         "results": {k: v for k, v in r.items() if k.endswith("_t3")}})
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for c in ("panels", "textrm", "faces", "cluster", "outpaint", "voice"):
+    for c in ("panels", "textrm", "faces", "cluster", "outpaint", "voice", "layers", "motion", "ltx"):
         sub.add_parser(c)
     a = ap.parse_args()
-    {"panels": cmd_panels, "textrm": cmd_textrm, "faces": cmd_faces, "cluster": cmd_cluster, "outpaint": cmd_outpaint, "voice": cmd_voice}[a.cmd](a)
+    {"panels": cmd_panels, "textrm": cmd_textrm, "faces": cmd_faces, "cluster": cmd_cluster, "outpaint": cmd_outpaint, "voice": cmd_voice, "layers": cmd_layers, "motion": cmd_motion, "ltx": cmd_ltx}[a.cmd](a)
 
 
 if __name__ == "__main__":
