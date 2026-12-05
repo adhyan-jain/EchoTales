@@ -8,7 +8,20 @@
 - **Paper track:** `docs/paper/journal/main.tex` passes `journal_numbers.py --check` (`0` missing numbers) with `overleaf_upload.zip` / `supplementary.tex` (`2d2d329`); pending only target journal choice + upload, then frozen.
 - **Frozen until Stage A-G visual + motion MVP ships:** `packages/ecrdt`, RunPod workers, `comic fetch`.
 
+## 1. Diagnostic run, RI ch1 and LotM ch1 (2026-12-05, diagnostic only, measured)
+
+Full write-up and artifact paths: [`data/diagnostic/J_root_causes_and_plan.md`](../data/diagnostic/J_root_causes_and_plan.md). No pipeline code was changed; the `merge_fact_cues` bug below is NOT fixed. One labeller, no VLM, mostly one sample per cell, 8 GB card, so these are directions, not significance tests.
+- **Visual failures start late.** 38 labels: storyboard 12, prompt 12, render 14; source, KB and breakdown contribute 0 visual labels (`B_provenance.md`). Storyboard checklist is Haiku 18/20, Sonnet 19/20, Opus 19/20 (`C_model_vs_data.md`), so model size is not the lever.
+- **Bug, open:** `merge_fact_cues` (`scripts/ceiling/auto_panel_engine.py:212`) injects unscoped facts, so the adult's "deep green robes torn to shreds" reaches the reborn-boy prompts in RI scene 3 (12 labels) although the plan says "plain intact robe".
+- **Compiler vs direct prompt (frozen renderer, 14 RI sentinels):** compiled 5/14, Sonnet-direct 9/14, baseline-v3 6/14, hand best-of-8 auto-pick 9/14 (`C4_compiler_vs_direct.md`, `D_renderer_limits.md`). `WORLD_STYLE_LEAD` is in 30/30 compiled prompts for non-xianxia genres; an induced profile lifts style 2/30 to 56/60 but 15/150 images still show an out-of-genre prop (`K3_genre_generalization.md`).
+- **Shot grammar:** single CU/MS/OTS passes 10/12 vs 5/12 without it; two-shot 0/8 and establishing 0/8 in D3 (`E_grammar_test.md`).
+- **Never live:** character LoRAs, best-of-N rerank, CCIP redraw, per-item must_not_show check, crowd layout (`D_live_features.md`).
+- **Audio:** the shipped model is the original Chatterbox (`model_id` is dead); chapter -21.5 LUFS vs -16, 4.5% digital silence; 16/29 RI lines wrong speaker voice vs the Sonnet plan (not gold), 19 speakers on 7 voices; breakdown `tone` never reaches TTS. Turbo RTF 0.30 vs 0.67, WER 0.032 vs 0.050, 0/30 clipped lines; a mix chain took 8 lines from -21.7 to -16.1 LUFS (`G_audio_results.md`).
+- **NOT RUN:** Wan 2.2 TI2V-5B (download stalled or in progress), IndexTTS-2.5, CosyVoice3, Orpheus, the SER model, modern/urban genre. The 27-trial blind listening sheet needs the owner.
+
 ## Active Stage — Stage A (Baseline Restoration & Evaluation Harness)
+> Status check 2026-12-05: the Gate A artifacts below exist (`data/eval/v68_baseline/sentinel_sheet.png` and `sentinel_report.json`, 2026-12-01) and the report says `overall_gate_passed: false` (identity 6/13, VLM 28/30, cards 2/3). No owner sign-off is recorded in this file, and later work (autonomous panel engine, section above) ran outside the A-G gates. Treat the "rendering sentinel panels" line in Gate A as done, not in progress; the sign-off state is unverified.
+
 - **A1 baseline flags (`config.py`, all OFF by default):**
   - `storyboard_forward_cast_completion = False` (`director.py`, `critic.py`, `validators.py`, `qa_audits.py` -> marks unknown dialogue/crowd casts `unresolved:*` instead of falling back to `last_lead_by_seg` / `seg.present_cast[0]`).
   - `storyboard_ledger_attire_injection = False` (`qa_audits.py`).
