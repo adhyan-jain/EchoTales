@@ -228,6 +228,53 @@ def summarise(run: dict) -> dict:
     }
 
 
+HIGH_AROUSAL = ("rage", "shout", "fear")
+LOW_AROUSAL = ("calm", "grief", "whisper", "prayer")
+
+
+def analyse(results: Path, out: Path) -> dict:
+    """G2 and G4 tables from G2_results.json with explicit denominators. Pure reading of the measured file."""
+    res = json.loads(results.read_text())
+    lines = {line.id: line for line in load_lines()}
+    runs = res["runs"]
+    summary = {k: summarise(v) for k, v in runs.items()}
+
+    tagged = [i for i, line in lines.items() if line.nonverbal_tag]
+    tag_rows = []
+    for engine in ("cb_turbo",):
+        flat, bare = runs[f"{engine}_flat"]["lines"], runs[f"{engine}_notag"]["lines"]
+        by_flat, by_bare = {r["id"]: r for r in flat}, {r["id"]: r for r in bare}
+        for i in tagged:
+            tag = lines[i].nonverbal_tag
+            a, b = by_flat[i], by_bare[i]
+            tag_rows.append({"id": i, "tag": tag, "valid_turbo_tag": tag in g.TURBO_VALID_TAGS,
+                             "spoken_aloud": g.tag_spoken(a["asr"], tag),
+                             "seconds_tag": a["seconds"], "seconds_notag": b["seconds"],
+                             "delta_s": round(a["seconds"] - b["seconds"], 2), "asr_tag": a["asr"], "asr_notag": b["asr"]})
+
+    arousal = {}
+    for key, run in runs.items():
+        hi = [r for r in run["lines"] if r["category"] in HIGH_AROUSAL]
+        lo = [r for r in run["lines"] if r["category"] in LOW_AROUSAL]
+        arousal[key] = {"n_high": len(hi), "n_low": len(lo)}
+        for metric in ("f0_median_hz", "f0_range_st", "rms_range_db", "wps_speech", "lufs", "peak_db"):
+            arousal[key][f"d_{metric}"] = g.cohens_d([r[metric] for r in hi], [r[metric] for r in lo])
+
+    ser = {}
+    for key, run in runs.items():
+        rows = [{"category": r["category"], "predicted": r["ser"]} for r in run["lines"]]
+        ser[key] = g.ser_accuracy(rows) if any(r["predicted"] for r in rows) else "NOT RUN"
+
+    tones = sorted({u["tone"] for f in sorted((ROOT / "data/gold/breakdowns").glob("*.json"))
+                    for u in json.loads(f.read_text()).get("utterances", []) if u.get("tone")})
+    cov = g.tone_coverage(tones)
+    mapping = [{"tone": t, **dict(zip(("emotion", "intensity", "root"), g.tone_to_emotion(t), strict=True))} for t in tones]
+    doc = {"summary": summary, "tag_support": tag_rows, "arousal_effect_sizes": arousal, "ser": ser,
+           "tone_coverage": cov, "tone_mapping": mapping, "unavailable": res["unavailable"]}
+    out.write_text(json.dumps(doc, indent=1))
+    return doc
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -240,7 +287,13 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--run", type=Path, default=ROOT / "data/diagnostic/G_runs")
     m.add_argument("--ref", type=Path, default=None)
     m.add_argument("--out", type=Path, default=ROOT / "data/diagnostic/G2_results.json")
+    an = sub.add_parser("analyse")
+    an.add_argument("--results", type=Path, default=ROOT / "data/diagnostic/G2_results.json")
+    an.add_argument("--out", type=Path, default=ROOT / "data/diagnostic/G2_G4_analysis.json")
     a = ap.parse_args(argv)
+    if a.cmd == "analyse":
+        print(json.dumps(analyse(a.results, a.out)["tone_coverage"]))
+        return 0
     ref = a.ref or default_ref()
     if a.cmd == "synth":
         meta = synth(a.engine, a.conds.split(","), a.out, ref)

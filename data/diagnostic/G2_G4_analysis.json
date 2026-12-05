@@ -1,0 +1,851 @@
+{
+ "summary": {
+  "cb_orig_flat": {
+   "n": 30,
+   "wer_n": 25,
+   "wer_mean": 0.050168,
+   "wer_ge_0.2": 2,
+   "rtf_median": 0.67,
+   "lufs_median": -19.91,
+   "lufs_spread_lu": 29.979999999999997,
+   "clip_lines": 3,
+   "peak_over_-1db": 15,
+   "speaker_sim_mean": 0.8786233333333333,
+   "f0_range_st_mean": 10.107067857142857,
+   "rms_range_db_mean": 38.632783333333336,
+   "peak_vram_gb": 3.889
+  },
+  "cb_orig_tone": {
+   "n": 30,
+   "wer_n": 25,
+   "wer_mean": 0.0575,
+   "wer_ge_0.2": 2,
+   "rtf_median": 0.6855,
+   "lufs_median": -18.59,
+   "lufs_spread_lu": 29.979999999999997,
+   "clip_lines": 11,
+   "peak_over_-1db": 19,
+   "speaker_sim_mean": 0.8649633333333333,
+   "f0_range_st_mean": 11.174775,
+   "rms_range_db_mean": 39.56594827586207,
+   "peak_vram_gb": 3.889
+  },
+  "cb_turbo_flat": {
+   "n": 30,
+   "wer_n": 25,
+   "wer_mean": 0.032272,
+   "wer_ge_0.2": 2,
+   "rtf_median": 0.303,
+   "lufs_median": -26.245,
+   "lufs_spread_lu": 11.7,
+   "clip_lines": 0,
+   "peak_over_-1db": 1,
+   "speaker_sim_mean": 0.86946,
+   "f0_range_st_mean": 9.198786666666667,
+   "rms_range_db_mean": 28.505996666666668,
+   "peak_vram_gb": 3.472
+  },
+  "cb_turbo_tone": {
+   "n": 30,
+   "wer_n": 25,
+   "wer_mean": 0.039772,
+   "wer_ge_0.2": 2,
+   "rtf_median": 0.301,
+   "lufs_median": -25.91,
+   "lufs_spread_lu": 11.7,
+   "clip_lines": 0,
+   "peak_over_-1db": 1,
+   "speaker_sim_mean": 0.8716433333333333,
+   "f0_range_st_mean": 9.132476666666667,
+   "rms_range_db_mean": 29.10071,
+   "peak_vram_gb": 3.472
+  },
+  "cb_turbo_notag": {
+   "n": 30,
+   "wer_n": 25,
+   "wer_mean": 0.035456,
+   "wer_ge_0.2": 2,
+   "rtf_median": 0.3015,
+   "lufs_median": -26.545,
+   "lufs_spread_lu": 11.200000000000003,
+   "clip_lines": 0,
+   "peak_over_-1db": 1,
+   "speaker_sim_mean": 0.8641366666666667,
+   "f0_range_st_mean": 7.7032300000000005,
+   "rms_range_db_mean": 27.335533333333334,
+   "peak_vram_gb": 3.472
+  }
+ },
+ "tag_support": [
+  {
+   "id": "L04",
+   "tag": "[laugh]",
+   "valid_turbo_tag": true,
+   "spoken_aloud": false,
+   "seconds_tag": 6.4,
+   "seconds_notag": 4.6,
+   "delta_s": 1.8,
+   "asr_tag": "The sun sets above the blue mountain, the autumn moon with the wind of spring.",
+   "asr_notag": "The sun sets above the blue mountain, the autumn moon with the wind of spring."
+  },
+  {
+   "id": "L05",
+   "tag": "[chuckle]",
+   "valid_turbo_tag": true,
+   "spoken_aloud": false,
+   "seconds_tag": 3.24,
+   "seconds_notag": 3.0,
+   "delta_s": 0.24,
+   "asr_tag": "Looks like the spring autumn cicada really worked.",
+   "asr_notag": "Looks like the spring autumn sicketer really worked."
+  },
+  {
+   "id": "L06",
+   "tag": "[laugh]",
+   "valid_turbo_tag": true,
+   "spoken_aloud": false,
+   "seconds_tag": 7.6,
+   "seconds_notag": 7.08,
+   "delta_s": 0.52,
+   "asr_tag": "Hahaha. If the spring autumn sikita that I've just cultivated is effective, I shall still be a demon in my next life.",
+   "asr_notag": "If the spring autumn security that I've just cultivated is effective, I shall still be a demon in my next life."
+  },
+  {
+   "id": "L25",
+   "tag": "[laugh]",
+   "valid_turbo_tag": true,
+   "spoken_aloud": false,
+   "seconds_tag": 2.28,
+   "seconds_notag": 1.84,
+   "delta_s": 0.44,
+   "asr_tag": "Ha, ha, ha.",
+   "asr_notag": "Heh heh heh heh"
+  },
+  {
+   "id": "L26",
+   "tag": "[gasp]",
+   "valid_turbo_tag": true,
+   "spoken_aloud": false,
+   "seconds_tag": 1.32,
+   "seconds_notag": 1.56,
+   "delta_s": -0.24,
+   "asr_tag": "Ah!",
+   "asr_notag": "Ah! Ah!"
+  },
+  {
+   "id": "L27",
+   "tag": "[sob]",
+   "valid_turbo_tag": false,
+   "spoken_aloud": true,
+   "seconds_tag": 2.32,
+   "seconds_notag": 1.84,
+   "delta_s": 0.48,
+   "asr_tag": "Sob, I... I can't.",
+   "asr_notag": "I... I can't."
+  },
+  {
+   "id": "L28",
+   "tag": "[scream]",
+   "valid_turbo_tag": false,
+   "spoken_aloud": true,
+   "seconds_tag": 2.6,
+   "seconds_notag": 1.36,
+   "delta_s": 1.24,
+   "asr_tag": "Scream, ah, yeah!",
+   "asr_notag": "Ah."
+  },
+  {
+   "id": "L29",
+   "tag": "[sigh]",
+   "valid_turbo_tag": true,
+   "spoken_aloud": false,
+   "seconds_tag": 1.28,
+   "seconds_notag": 1.32,
+   "delta_s": -0.04,
+   "asr_tag": "Ha! Ha!",
+   "asr_notag": "Ha! Ha!"
+  }
+ ],
+ "arousal_effect_sizes": {
+  "cb_orig_flat": {
+   "n_high": 9,
+   "n_low": 11,
+   "d_f0_median_hz": 0.6246650342132484,
+   "d_f0_range_st": -0.49007241690524506,
+   "d_rms_range_db": 0.1846948906516897,
+   "d_wps_speech": -0.023255694799057227,
+   "d_lufs": 1.024056052254278,
+   "d_peak_db": 0.5055119262508487
+  },
+  "cb_orig_tone": {
+   "n_high": 9,
+   "n_low": 11,
+   "d_f0_median_hz": -0.26543218732384155,
+   "d_f0_range_st": 0.3755723442318123,
+   "d_rms_range_db": 0.6174355501112034,
+   "d_wps_speech": -0.2791343889921023,
+   "d_lufs": 0.8290326720181163,
+   "d_peak_db": 0.8025813876481956
+  },
+  "cb_turbo_flat": {
+   "n_high": 9,
+   "n_low": 11,
+   "d_f0_median_hz": 0.2874845709920597,
+   "d_f0_range_st": 0.4597683351838025,
+   "d_rms_range_db": -0.06896973462563415,
+   "d_wps_speech": -0.24176512145890441,
+   "d_lufs": 0.598185138769666,
+   "d_peak_db": 0.6904591476639997
+  },
+  "cb_turbo_tone": {
+   "n_high": 9,
+   "n_low": 11,
+   "d_f0_median_hz": 0.7466292267563277,
+   "d_f0_range_st": 0.07826576420780043,
+   "d_rms_range_db": -0.10483870963396186,
+   "d_wps_speech": -0.2238090235531145,
+   "d_lufs": 0.7583126386551148,
+   "d_peak_db": 0.782890742469902
+  },
+  "cb_turbo_notag": {
+   "n_high": 9,
+   "n_low": 11,
+   "d_f0_median_hz": 0.2874845709920597,
+   "d_f0_range_st": 0.4597683351838025,
+   "d_rms_range_db": -0.06897155565659362,
+   "d_wps_speech": -0.24176512145890441,
+   "d_lufs": 0.598185138769666,
+   "d_peak_db": 0.6904591476639997
+  }
+ },
+ "ser": {
+  "cb_orig_flat": "NOT RUN",
+  "cb_orig_tone": "NOT RUN",
+  "cb_turbo_flat": "NOT RUN",
+  "cb_turbo_tone": "NOT RUN",
+  "cb_turbo_notag": "NOT RUN"
+ },
+ "tone_coverage": {
+  "distinct": 102,
+  "emotional": 81,
+  "neutral_known": 21,
+  "unmapped": []
+ },
+ "tone_mapping": [
+  {
+   "tone": "accusatory",
+   "emotion": "anger",
+   "intensity": 3,
+   "root": "accusatory"
+  },
+  {
+   "tone": "admiring",
+   "emotion": "amazement",
+   "intensity": 2,
+   "root": "admiring"
+  },
+  {
+   "tone": "agreeable",
+   "emotion": "contentment",
+   "intensity": 1,
+   "root": "agreeable"
+  },
+  {
+   "tone": "alarmed",
+   "emotion": "distress",
+   "intensity": 3,
+   "root": "alarmed"
+  },
+  {
+   "tone": "amazed",
+   "emotion": "amazement",
+   "intensity": 3,
+   "root": "amazed"
+  },
+  {
+   "tone": "amused",
+   "emotion": "amusement",
+   "intensity": 2,
+   "root": "amused"
+  },
+  {
+   "tone": "analytical",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "analytical"
+  },
+  {
+   "tone": "approving",
+   "emotion": "contentment",
+   "intensity": 1,
+   "root": "approving"
+  },
+  {
+   "tone": "attentive",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "attentive"
+  },
+  {
+   "tone": "authoritative",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "authoritative"
+  },
+  {
+   "tone": "awed",
+   "emotion": "amazement",
+   "intensity": 2,
+   "root": "awed"
+  },
+  {
+   "tone": "businesslike",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "businesslike"
+  },
+  {
+   "tone": "calculating",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "calculating"
+  },
+  {
+   "tone": "calm_aloof",
+   "emotion": "serenity",
+   "intensity": 1,
+   "root": "calm"
+  },
+  {
+   "tone": "calm_confident",
+   "emotion": "serenity",
+   "intensity": 1,
+   "root": "calm"
+  },
+  {
+   "tone": "calm_no_regret",
+   "emotion": "serenity",
+   "intensity": 1,
+   "root": "calm"
+  },
+  {
+   "tone": "calm_smiling",
+   "emotion": "serenity",
+   "intensity": 1,
+   "root": "calm"
+  },
+  {
+   "tone": "cold_disdainful",
+   "emotion": "anger",
+   "intensity": 2,
+   "root": "disdainful"
+  },
+  {
+   "tone": "cold_slight",
+   "emotion": "anger",
+   "intensity": 1,
+   "root": "cold"
+  },
+  {
+   "tone": "commanding",
+   "emotion": "anger",
+   "intensity": 1,
+   "root": "commanding"
+  },
+  {
+   "tone": "composed",
+   "emotion": "serenity",
+   "intensity": 1,
+   "root": "composed"
+  },
+  {
+   "tone": "concerned",
+   "emotion": "fear",
+   "intensity": 1,
+   "root": "concerned"
+  },
+  {
+   "tone": "condemning",
+   "emotion": "anger",
+   "intensity": 3,
+   "root": "condemning"
+  },
+  {
+   "tone": "confused",
+   "emotion": "interest",
+   "intensity": 1,
+   "root": "confused"
+  },
+  {
+   "tone": "cool",
+   "emotion": "serenity",
+   "intensity": 1,
+   "root": "cool"
+  },
+  {
+   "tone": "curious",
+   "emotion": "interest",
+   "intensity": 1,
+   "root": "curious"
+  },
+  {
+   "tone": "decisive",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "decisive"
+  },
+  {
+   "tone": "deferential",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "deferential"
+  },
+  {
+   "tone": "deferential_formal",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "deferential"
+  },
+  {
+   "tone": "desperate",
+   "emotion": "distress",
+   "intensity": 3,
+   "root": "desperate"
+  },
+  {
+   "tone": "determined_defiant",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "determined"
+  },
+  {
+   "tone": "determined_resolute",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "determined"
+  },
+  {
+   "tone": "direct",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "direct"
+  },
+  {
+   "tone": "disbelief",
+   "emotion": "amazement",
+   "intensity": 3,
+   "root": "disbelief"
+  },
+  {
+   "tone": "dismissive",
+   "emotion": "anger",
+   "intensity": 1,
+   "root": "dismissive"
+  },
+  {
+   "tone": "doubtful",
+   "emotion": "interest",
+   "intensity": 1,
+   "root": "doubtful"
+  },
+  {
+   "tone": "dread_ominous",
+   "emotion": "fear",
+   "intensity": 2,
+   "root": "dread"
+  },
+  {
+   "tone": "eager",
+   "emotion": "contentment",
+   "intensity": 1,
+   "root": "eager"
+  },
+  {
+   "tone": "earnest",
+   "emotion": "contentment",
+   "intensity": 1,
+   "root": "earnest"
+  },
+  {
+   "tone": "editorial_caption",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "editorial"
+  },
+  {
+   "tone": "emphatic",
+   "emotion": "anger",
+   "intensity": 1,
+   "root": "emphatic"
+  },
+  {
+   "tone": "encouraging",
+   "emotion": "contentment",
+   "intensity": 1,
+   "root": "encouraging"
+  },
+  {
+   "tone": "enigmatic_authoritative",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "enigmatic"
+  },
+  {
+   "tone": "enlightened",
+   "emotion": "amazement",
+   "intensity": 2,
+   "root": "enlightened"
+  },
+  {
+   "tone": "enthusiastic",
+   "emotion": "amusement",
+   "intensity": 2,
+   "root": "enthusiastic"
+  },
+  {
+   "tone": "exasperated",
+   "emotion": "anger",
+   "intensity": 2,
+   "root": "exasperated"
+  },
+  {
+   "tone": "excited",
+   "emotion": "amusement",
+   "intensity": 2,
+   "root": "excited"
+  },
+  {
+   "tone": "explanatory",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "explanatory"
+  },
+  {
+   "tone": "fearful",
+   "emotion": "fear",
+   "intensity": 2,
+   "root": "fearful"
+  },
+  {
+   "tone": "feigned_innocence",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "feigned"
+  },
+  {
+   "tone": "firm",
+   "emotion": "anger",
+   "intensity": 1,
+   "root": "firm"
+  },
+  {
+   "tone": "furious",
+   "emotion": "anger",
+   "intensity": 3,
+   "root": "furious"
+  },
+  {
+   "tone": "grave",
+   "emotion": "serenity",
+   "intensity": 1,
+   "root": "grave"
+  },
+  {
+   "tone": "hopeful",
+   "emotion": "contentment",
+   "intensity": 1,
+   "root": "hopeful"
+  },
+  {
+   "tone": "horrified",
+   "emotion": "distress",
+   "intensity": 3,
+   "root": "horrified"
+  },
+  {
+   "tone": "hostile",
+   "emotion": "anger",
+   "intensity": 3,
+   "root": "hostile"
+  },
+  {
+   "tone": "icy_cold",
+   "emotion": "anger",
+   "intensity": 2,
+   "root": "icy"
+  },
+  {
+   "tone": "impressed",
+   "emotion": "amazement",
+   "intensity": 2,
+   "root": "impressed"
+  },
+  {
+   "tone": "incredulous_scornful",
+   "emotion": "anger",
+   "intensity": 2,
+   "root": "scornful"
+  },
+  {
+   "tone": "indignant",
+   "emotion": "anger",
+   "intensity": 2,
+   "root": "indignant"
+  },
+  {
+   "tone": "inquisitive",
+   "emotion": "interest",
+   "intensity": 1,
+   "root": "inquisitive"
+  },
+  {
+   "tone": "instructive",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "instructive"
+  },
+  {
+   "tone": "joyous",
+   "emotion": "amusement",
+   "intensity": 2,
+   "root": "joyous"
+  },
+  {
+   "tone": "matter_of_fact",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "matter"
+  },
+  {
+   "tone": "measured",
+   "emotion": "serenity",
+   "intensity": 1,
+   "root": "measured"
+  },
+  {
+   "tone": "mock_humble",
+   "emotion": "amusement",
+   "intensity": 2,
+   "root": "mock"
+  },
+  {
+   "tone": "nostalgic",
+   "emotion": "sadness",
+   "intensity": 2,
+   "root": "nostalgic"
+  },
+  {
+   "tone": "persuasive",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "persuasive"
+  },
+  {
+   "tone": "playful",
+   "emotion": "amusement",
+   "intensity": 2,
+   "root": "playful"
+  },
+  {
+   "tone": "polite",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "polite"
+  },
+  {
+   "tone": "polite_measured",
+   "emotion": "serenity",
+   "intensity": 1,
+   "root": "measured"
+  },
+  {
+   "tone": "pressuring",
+   "emotion": "anger",
+   "intensity": 1,
+   "root": "pressuring"
+  },
+  {
+   "tone": "probing",
+   "emotion": "interest",
+   "intensity": 1,
+   "root": "probing"
+  },
+  {
+   "tone": "reflective_calm",
+   "emotion": "serenity",
+   "intensity": 1,
+   "root": "reflective"
+  },
+  {
+   "tone": "regal",
+   "emotion": "serenity",
+   "intensity": 1,
+   "root": "regal"
+  },
+  {
+   "tone": "relaxed",
+   "emotion": "contentment",
+   "intensity": 1,
+   "root": "relaxed"
+  },
+  {
+   "tone": "reminiscent",
+   "emotion": "sadness",
+   "intensity": 2,
+   "root": "reminiscent"
+  },
+  {
+   "tone": "respectful",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "respectful"
+  },
+  {
+   "tone": "scoffing",
+   "emotion": "anger",
+   "intensity": 2,
+   "root": "scoffing"
+  },
+  {
+   "tone": "serene_wistful",
+   "emotion": "sadness",
+   "intensity": 2,
+   "root": "wistful"
+  },
+  {
+   "tone": "shocked",
+   "emotion": "amazement",
+   "intensity": 3,
+   "root": "shocked"
+  },
+  {
+   "tone": "skeptical",
+   "emotion": "interest",
+   "intensity": 1,
+   "root": "skeptical"
+  },
+  {
+   "tone": "solemn",
+   "emotion": "serenity",
+   "intensity": 1,
+   "root": "solemn"
+  },
+  {
+   "tone": "solemn_prayer",
+   "emotion": "serenity",
+   "intensity": 1,
+   "root": "solemn"
+  },
+  {
+   "tone": "speculative",
+   "emotion": "interest",
+   "intensity": 1,
+   "root": "speculative"
+  },
+  {
+   "tone": "stammering_shock",
+   "emotion": "distress",
+   "intensity": 3,
+   "root": "stammering"
+  },
+  {
+   "tone": "stern_urgent",
+   "emotion": "anger",
+   "intensity": 2,
+   "root": "stern"
+  },
+  {
+   "tone": "strict",
+   "emotion": "anger",
+   "intensity": 2,
+   "root": "strict"
+  },
+  {
+   "tone": "stunned_awestruck",
+   "emotion": "amazement",
+   "intensity": 3,
+   "root": "stunned"
+  },
+  {
+   "tone": "surprised",
+   "emotion": "amazement",
+   "intensity": 2,
+   "root": "surprised"
+  },
+  {
+   "tone": "suspicious",
+   "emotion": "interest",
+   "intensity": 1,
+   "root": "suspicious"
+  },
+  {
+   "tone": "teasing",
+   "emotion": "amusement",
+   "intensity": 2,
+   "root": "teasing"
+  },
+  {
+   "tone": "terse",
+   "emotion": "neutral",
+   "intensity": 1,
+   "root": "terse"
+  },
+  {
+   "tone": "threatening",
+   "emotion": "anger",
+   "intensity": 3,
+   "root": "threatening"
+  },
+  {
+   "tone": "thrilled",
+   "emotion": "amazement",
+   "intensity": 2,
+   "root": "thrilled"
+  },
+  {
+   "tone": "timid",
+   "emotion": "fear",
+   "intensity": 1,
+   "root": "timid"
+  },
+  {
+   "tone": "troubled",
+   "emotion": "fear",
+   "intensity": 1,
+   "root": "troubled"
+  },
+  {
+   "tone": "unforgiving",
+   "emotion": "anger",
+   "intensity": 3,
+   "root": "unforgiving"
+  },
+  {
+   "tone": "upbeat",
+   "emotion": "contentment",
+   "intensity": 1,
+   "root": "upbeat"
+  },
+  {
+   "tone": "warning",
+   "emotion": "anger",
+   "intensity": 1,
+   "root": "warning"
+  },
+  {
+   "tone": "wistful",
+   "emotion": "sadness",
+   "intensity": 2,
+   "root": "wistful"
+  },
+  {
+   "tone": "worried",
+   "emotion": "fear",
+   "intensity": 1,
+   "root": "worried"
+  }
+ ],
+ "unavailable": {
+  "ser": "superb/wav2vec2-base-superb-er not downloaded (link about 0.2 MB/s)"
+ }
+}

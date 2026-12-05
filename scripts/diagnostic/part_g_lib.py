@@ -26,7 +26,7 @@ _TONE_ROOTS: list[tuple[str, int, tuple[str, ...]]] = [
     ("fear", 2, ("fearful", "dread", "afraid", "frightened", "ominous")),
     ("fear", 1, ("worried", "troubled", "concerned", "timid", "anxious", "nervous")),
     ("amazement", 3, ("shocked", "stunned", "awestruck", "amazed", "incredulous", "disbelief")),
-    ("amazement", 2, ("surprised", "awed", "impressed", "admiring", "thrilled")),
+    ("amazement", 2, ("surprised", "awed", "enlightened", "impressed", "admiring", "thrilled")),
     ("sadness", 2, ("grieving", "mournful", "sorrowful", "sad", "wistful", "nostalgic", "reminiscent")),
     ("amusement", 2, ("amused", "playful", "teasing", "joyous", "excited", "enthusiastic", "mock")),
     ("contentment", 1, ("hopeful", "upbeat", "eager", "encouraging", "approving", "earnest", "agreeable", "relaxed")),
@@ -77,6 +77,15 @@ TURBO_STYLE_TAG: dict[str, str] = {
     "anger": "[angry]", "fear": "[fear]", "distress": "[fear]", "amazement": "[surprised]", "amusement": "[happy]",
     "contentment": "[happy]", "whisper": "[whispering]", "sadness": "[crying]", "disgust": "[sarcastic]",
 }
+
+
+#: The Turbo tokenizer's added_tokens.json (read from the downloaded weights, 19 entries): style tokens and paralinguistic tags. A tag outside
+#: this set ([sob], [scream]) is plain text to the model and is read aloud.
+TURBO_VALID_TAGS = frozenset({
+    "[angry]", "[fear]", "[happy]", "[sarcastic]", "[surprised]", "[whispering]", "[crying]", "[dramatic]", "[narration]",
+    "[laugh]", "[chuckle]", "[sigh]", "[gasp]", "[cough]", "[groan]", "[sniff]", "[shush]", "[clear throat]",
+    "[advertisement]",
+})
 
 
 def turbo_tag_for(emotion: str, intensity: int) -> str:
