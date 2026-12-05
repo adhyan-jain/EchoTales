@@ -10030,3 +10030,13 @@ Branch `claude/romanized-ner` (base 8a4fb22; decision D69, D70 addendum). Number
 - **Gold is silver** (`data/gold/ner_romanized/README.md`): synthetic by construction, public-domain excerpts by two model passes plus adjudication, plus a full read-through by the main session on 2026-11-27 (owner-requested) that fixed 16 markers (commit 2cedbbe). Not owner-checked.
 - **Not done.** Full-volume render with hybrid; GLiNER large/multi, NuNER Zero, `en_core_web_trf` unmeasured (network, install timeout).
 
+
+### 4.202 Diagnostic of RI ch1 and LotM ch1: where visual and audio failures start, and the smallest fix set *(2026-12-05)*
+
+Diagnostic only. No pipeline code was edited; the `merge_fact_cues` bug is still open. Plan: `docs/design/diagnostic_plan.md`; results: `data/diagnostic/*.md`; synthesis: `data/diagnostic/J_root_causes_and_plan.md`.
+
+- **Root cause (visual).** Failures start at the prompt, storyboard and render stages (38 labels: 12, 12, 14), not in source, KB or breakdown. The largest single cause is `merge_fact_cues` (`scripts/ceiling/auto_panel_engine.py:212`) injecting unscoped facts: the adult's torn green robe reaches the reborn-boy prompts in RI scene 3 (12 labels, 32% of 38). Second is the shot mix (12 labels; LotM 10/23 repeated compositions).
+- **Root cause (audio).** The loudness master is off by default (chapter -21.5 LUFS vs -16, 4.5% digital silence), the original Chatterbox loads because `model_id` is never read, casting maps 19 gold speakers to 7 voices, and breakdown `tone` is never consumed. Of 237 audio labels, 147 are a clip-risk proxy (sample peak over -1 dBFS), so the share depends on counting that proxy.
+- **Measured, not fixed.** Compiled prompts 5/14 vs Sonnet-direct 9/14 on the frozen renderer; shot grammar 10/12 vs 5/12 without it; Turbo RTF 0.30 vs 0.67 with 0/30 clipped lines; mix chain -21.7 to -16.1 LUFS; induced genre profile lifts style 2/30 to 56/60 across 5 genres but 15/150 images still leak an out-of-genre prop.
+- **Reversal avoided.** Per-person inpaint was built and measured worse than a single prompt (34/40 vs 40/40 persons ok), so regional prompting is not on the fix list.
+- **Caveats.** One labeller, no VLM, one sample per cell, no inter-rater number. The 70% coverage target for the fix set is met only on a stated credit (section 4 of J). NOT RUN: Wan 2.2, IndexTTS-2.5, CosyVoice3, Orpheus, the SER model; the blind listening sheet needs the owner.
