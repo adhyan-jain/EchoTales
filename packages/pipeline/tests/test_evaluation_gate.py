@@ -5,6 +5,8 @@ from __future__ import annotations
 import wave
 from pathlib import Path
 
+import numpy as np
+
 from echotales.pipeline.voice.export import normalise_chapter_track
 
 from eval.evaluation_gate import (
@@ -22,8 +24,12 @@ def _tone_wav(path: Path, seconds: float = 2.0, sr: int = 24000) -> Path:
         fh.setnchannels(1)
         fh.setsampwidth(2)
         fh.setframerate(sr)
-        # Moderate amplitude sine-like square tone
-        fh.writeframes(b"\x20\x00\xe0\xff" * int(sr * seconds / 2))
+        # A 440 Hz sine, not the old alternating +/-32 samples: that was a tone at the Nyquist frequency, which is
+        # destroyed by the 192 kHz round trip loudnorm makes once the master keeps the input sample rate.
+        n = int(sr * seconds)
+        fh.writeframes(
+            (3000 * np.sin(2 * np.pi * 440 * np.arange(n) / sr)).astype("<i2").tobytes()
+        )
     return path
 
 

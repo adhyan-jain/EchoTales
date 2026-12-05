@@ -719,7 +719,7 @@ def chapter_track(
     *,
     gap_s: float = LINE_GAP_S,
     gaps: list[float] | None = None,
-    master_loudness: bool = False,
+    master_loudness: bool = True,
 ) -> Path:
     """One WAV for a whole chapter: every line in reading order, with a short gap.
 
@@ -732,7 +732,9 @@ def chapter_track(
 
     `gaps` (one per line after the first, `voice/export.py::gaps_for`) replaces the single `gap_s`, so a reply, a new
     paragraph and a scene change are audibly different pauses.
-    `master_loudness`: when True, applies two-pass EBU R128 mastering to -16 LUFS.
+    `master_loudness` (default on): two-pass EBU R128 master to the configured loudness and true-peak ceiling
+    (`voice.master_lufs`, `voice.true_peak_db`; -16 LUFS / -1.5 dB). It defaulted to off and no caller enabled it, so
+    chapters shipped at -21.7 to -16.1 LUFS (data/diagnostic/G5_mix_results.json).
     """
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(clips[0]), "rb") as first:

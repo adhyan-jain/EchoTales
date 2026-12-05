@@ -66,6 +66,9 @@ def _load_config_json() -> dict[str, object]:
     voice = raw.get("voice", {})
     if "narrator" in voice:
         out["voice_narrator"] = voice["narrator"]
+    for key in ("master_lufs", "true_peak_db"):
+        if key in voice:
+            out[f"voice_{key}"] = float(voice[key])
     mentions = raw.get("mentions", {})
     for key in ("detector", "gliner_model", "classifier_model", "tau_high", "tau_low"):
         if key in mentions:
@@ -205,6 +208,12 @@ class Settings(BaseSettings):
     #: most of every chapter (184 of 245 lines on RI), so it is a taste decision, not something to pick by id order.
     #: Empty: `voice/runner.py::_narrator_voice`'s deterministic choice.
     voice_narrator: str = ""
+    #: Chapter master (`voice/export.py::normalise_chapter_track`): integrated loudness and true-peak ceiling in dB
+    #: (`voice.master_lufs`, `voice.true_peak_db` in config.json). Measured before the master ran by default: assembled
+    #: chapters ranged -21.7 to -16.1 LUFS and 148 of 237 audio labels were loudness or clip risk
+    #: (data/diagnostic/G_audio_results.md, J_root_causes_and_plan.md A1).
+    voice_master_lufs: float = -16.0
+    voice_true_peak_db: float = -1.5
 
     #: Layer-1 mention detector (`mentions.detector` in config.json, `--ner` on `run`). "llm": the Qwen vocabulary pass,
     #: the legacy path. "hybrid": GLiNER + spaCy + gazetteer votes with the LLM only as tie-breaker

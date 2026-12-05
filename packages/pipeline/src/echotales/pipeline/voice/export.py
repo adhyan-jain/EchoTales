@@ -164,22 +164,43 @@ def loudnorm_filter(
     return base
 
 
+def master_targets() -> tuple[float, float]:
+    """(integrated LUFS, true-peak ceiling dB) from `voice.master_lufs` / `voice.true_peak_db` in config.json."""
+    from echotales.pipeline.config import get_settings
+
+    settings = get_settings()
+    return settings.voice_master_lufs, settings.voice_true_peak_db
+
+
 def normalise_chapter_track(
     wav_path: Path,
     out_path: Path | None = None,
     *,
-    target_lufs: float = LOUDNESS_LUFS,
-    true_peak: float = TRUE_PEAK_DB,
+    target_lufs: float | None = None,
+    true_peak: float | None = None,
 ) -> Path:
-    """Master a single chapter WAV to target LUFS using two-pass EBU R128."""
+    """Master a single chapter WAV to target LUFS using two-pass EBU R128 with a true-peak ceiling.
+
+    Targets default to the configured master (`master_targets`). The output keeps the input's sample rate and mono
+    PCM16: ffmpeg's loudnorm resamples to 192 kHz unless told otherwise, and every reader of a chapter track
+    (`wave`, `timeline.read_wav_duration`) assumes the engine's rate.
+    """
     if shutil.which("ffmpeg") is None:
         return wav_path
+    cfg_lufs, cfg_peak = master_targets()
+    target_lufs = cfg_lufs if target_lufs is None else target_lufs
+    true_peak = cfg_peak if true_peak is None else true_peak
     target_out = out_path or wav_path
+    with wave.open(str(wav_path), "rb") as fh:
+        rate = fh.getframerate()
     measured = measure_loudnorm(wav_path, target_lufs=target_lufs, true_peak=true_peak)
     expr = loudnorm_filter(measured, target_lufs=target_lufs, true_peak=true_peak)
     with tempfile.TemporaryDirectory() as tmp:
         tmp_out = Path(tmp) / "mastered.wav"
-        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav_path), "-af", expr, str(tmp_out)]
+        cmd = [
+            "ffmpeg", "-y", "-loglevel", "error", "-i", str(wav_path), "-af", expr,
+            "-ar", str(rate), "-ac", "1", "-c:a", "pcm_s16le", str(tmp_out),
+        ]
         res = subprocess.run(cmd)
         if res.returncode == 0 and tmp_out.exists():
             target_out.parent.mkdir(parents=True, exist_ok=True)
