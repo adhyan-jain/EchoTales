@@ -96,6 +96,53 @@ Question: which base image model for the RI look? Driver `scripts/diagnostic/bak
 
 Not verified: blind human judgment, the other novels, shot types beyond the 14 sentinels (D3 shot types not run), a second prompt style per arm, whether D refine at other strengths helps (only 0.40 tried), and B.
 
+## 5. Step 2a/2b and sequence metrics, RI ch1 sentinels (2026-12-06, diagnostic only, measured)
+
+Base arm AD (Z-Image-Turbo Q4_K_M + anchor face detailer) as in section 4: same frozen Step 0 prompts, D1_PLAN sizes, `cand_seed` seeds, same auto-metric (`bakeoff.auto_pass`). Drivers `scripts/diagnostic/step2.py` (2a), `colormatch.py` (2b), `seqmetrics.py` + `step4.py` (sequence test); tests `test_step2.py`, `test_colormatch.py`, `test_seqmetrics.py`, `test_step4.py`, and `test_ceiling_units.py` (ledger switch). Results `data/diagnostic/Step2a_{report.md,scores.json}`, `Step2b_*`, `Seq_*`; frames stay in `data/scratch/diagnostic/` (not committed).
+
+**2a, outfit ledger alone: no measurable effect on this set, kept on (default).** New switch `ECHOTALES_OUTFIT_LEDGER=0` (`auto_panel_engine.outfit_ledger_enabled`, default on). Recompiling the 14 prompts with it off changes only 2 (s07, s11, the clan head: "ceremonial white robes" stamped on, absent off); the s01-s04 and s12-s14 prompts are identical. All 42 frames re-rendered with it off.
+
+| arm | pass (of 42) | faces in range | CCIP identity | t2i s/shot | detail s/shot |
+|---|---|---|---|---|---|
+| ledger on (Step 1 AD) | 18/42 | 20/42 | 9/21 | 26.0 | 20.3 |
+| ledger off | 18/42 | 20/42 | 9/21 | 26.4 | 20.0 |
+
+- **Render noise floor is zero:** 36 of 42 frames are byte-identical between the two runs; only the 6 frames of s07/s11 differ, with identical per-sentinel pass counts. So on/off differences elsewhere would be real, and there are none.
+- **Costume consistency (mean pairwise clothing-histogram distance, lower is more consistent, mean of 3 seeds):** boy s12-s14 0.607 on and off (identical frames); adult s03/s04/s06 0.512 on and off. By eye: the green robe holds across s03/s04/s06 in both arms because the prompt carries the costume text; the boy s12-s14 still drifts (grey robe in s12/s14, maroon in s13 seed 1) and the ledger cannot fix that since it never touches those prompts.
+- **Not shown:** the ledger helping where it is exercised. Two prompts out of 14 is too few, and by eye the s07/s11 on/off pairs both read as white robes with only layout differences. A test needs a sequence where one character changes outfits.
+
+**2b, colour match to the scene's first panel (CPU only, 18 scene-seed groups on the 2a frames): not adopted yet.** Lab per-channel transfer on background pixels only (a column under each detected face is excluded), partial strength. Two variants: full (mean and contrast, contrast ratio clipped 0.75 to 1.33) and shift-only (mean only).
+
+| variant | mean colour std before to after | mean lighting std before to after | groups where colour std dropped | flat colours kept | edge contrast kept | L levels kept |
+|---|---|---|---|---|---|---|
+| full, strength 0.5 | 5.18 to 3.12 | 11.5 to 7.0 | 9/9 | 0.875 | 0.987 | 0.941 |
+| full, strength 1.0 | 5.18 to 2.90 | 11.5 to 7.0 | 8/9 | 0.769 | 0.956 | 0.872 |
+| shift-only, 0.5 | 5.18 to 3.04 | 11.5 to 6.8 | 9/9 | 0.918 | 0.994 | 0.970 |
+| shift-only, 1.0 | 5.18 to 2.63 | 11.5 to 6.3 | 8/9 | 0.856 | 0.977 | 0.937 |
+
+Per scene (shift-only 0.5, colour std): s1 5.12 to 2.40, s2 7.45 to 4.98, s3 2.98 to 1.73. Reject reasons: (1) the variance drop includes removing deliberate lighting, by eye the s04 sunset frame goes dark and the s11 dusk sky dims when pulled to a different reference; (2) flat distinct colours fall 8 to 12 percent at 0.5 (some of that is 8-bit rounding, the synthetic unit test shows rounding alone loses colours); strength 1.0 is clearly worse on every guard. Line-art contrast is safe (0.99). Verdict: shift-only 0.5 is the only variant worth a blind test, and it is in the sequence blind sheet below as the B arm. Adopt only if the owner prefers B.
+
+**Sequence metrics (`seqmetrics.py`, generic, no novel strings), baseline on 10 consecutive panels:**
+
+| sequence | colour std | lighting std | CLIP spread | costume spread (largest face) |
+|---|---|---|---|---|
+| RI s2, v67_phase2 p030-p039 (A, as rendered) | 7.39 | 18.21 | 0.212 | 0.779 |
+| same, shift-only 0.5 (B) | 4.84 | 12.68 | 0.214 | 0.774 |
+| LotM ch1 panels 1-10, auto_suite_m13 (A) | 6.01 | 10.70 | 0.208 | 0.725 |
+| same, shift-only 0.5 (B) | 3.96 | 7.18 | 0.210 | 0.696 |
+
+CLIP spread does not move with a colour shift, as expected (it measures content more than grade). RI s2 per-character costume spread: Gu Yue Bo 0.663 (A) vs 0.621 (B); the second label has one panel so it is null. Caveats: the RI sequence is from the v67 storyboard route (p029 absent on disk, so it starts at p030), older code than the Step 0 compiler; the LotM sequence is from the 2026-12-04 autonomous run (windows w01+w02), because the Step 0 LotM rerun rendered only its 6 sentinels. Character labels come from the render's own prompt fields. Owner sheet: `Seq_blind_sheet.png` (not committed, image), key `Seq_blind_key.json` (not opened by the author), score sheet `Seq_owner_score_sheet.md`.
+
+**Cost (AD):** 26.2 s t2i + 20.2 s detail = 46.4 s per shot, 1.29 GPU-hours per 100 shots, 0.35 h for a 27-panel chapter (excludes model loads). 2b and the metrics add no GPU time (2b under 1 s per panel on CPU including face detection; CLIP on CPU a few seconds per panel).
+
+| model | params | VRAM | licence | local |
+|---|---|---|---|---|
+| Z-Image-Turbo Q4_K_M + Qwen3-4B encoder | about 6B DiT + 4B | 3.84 GiB resident, 5.63 peak | Apache-2.0 | yes |
+| CLIP ViT-L/14 (`openai/clip-vit-large-patch14`, sequence metric) | about 428M (vision tower about 304M) | 0 (CPU) | MIT (from the openai/CLIP repo; the model card is not on disk, not re-checked) | yes |
+| anime face detector + CCIP (scoring, 2b face boxes) | small | 0 (CPU, onnx) | per `imgutils` | yes |
+
+Not verified: whether the ledger helps on a multi-outfit sequence; owner blind preference for the colour-matched strips; colour match on a reference that is not the first panel (a hand-picked grade frame); 2c and the gate (not started, need the owner-labelled false-reject set); LotM beyond one older run; costume spread is a face-anchored torso histogram, so it is blind to panels without a face and to costume details inside similar colours.
+
 ## Active Stage — Stage A (Baseline Restoration & Evaluation Harness)
 > Status check 2026-12-05: the Gate A artifacts below exist (`data/eval/v68_baseline/sentinel_sheet.png` and `sentinel_report.json`, 2026-12-01) and the report says `overall_gate_passed: false` (identity 6/13, VLM 28/30, cards 2/3). No owner sign-off is recorded in this file, and later work (autonomous panel engine, section above) ran outside the A-G gates. Treat the "rendering sentinel panels" line in Gate A as done, not in progress; the sign-off state is unverified.
 
