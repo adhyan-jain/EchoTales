@@ -111,6 +111,9 @@ class AutoPanelSpec:
     canon_facts: str = ""
     # Head nouns of props the viewpoint has not perceived by this panel (prop_ledger); stripped from the prompt.
     hidden_props: list[str] = field(default_factory=list)
+    # Outfit ledger (OutfitLedger): which outfit the subject wears and its one canonical costume string.
+    outfit_id: str = ""
+    costume: str = ""
 
 
 _GARMENT_RE = re.compile(
@@ -782,6 +785,69 @@ def extra_faces(panel: AutoPanelSpec, n_faces: int) -> bool:
     return not panel.subject_ref.startswith("GROUP:") and n_faces >= 2
 
 
+_CONTINUOUS_RELATIONS = ("simultaneous", "continu", "same", "immediate", "direct", "unbroken")
+
+
+def outfit_may_change(breakdown: Any) -> bool:
+    """True when the breakdown records a time or scene change from the previous scene (not a continuation).
+
+    Why: without this the costume was re-derived per panel from whatever clothing words the planner or facts
+    offered, so one character wore the green robe, a tunic and a gown inside a single scene (J_root_causes V1).
+    """
+    t = breakdown.get("time", {}) if isinstance(breakdown, dict) else getattr(breakdown, "time", {}) or {}
+    rel = str((t.get("relation_to_previous") if isinstance(t, dict) else getattr(t, "relation_to_previous", "")) or "").lower()
+    return bool(rel) and not any(w in rel for w in _CONTINUOUS_RELATIONS)
+
+
+@dataclass
+class OutfitLedger:
+    """One canonical costume string per (character, epoch), reused verbatim until the text records a change."""
+
+    outfits: dict[tuple[str, str], list[dict[str, str]]] = field(default_factory=dict)
+
+    def assign(self, eid: str, epoch: str, scene_id: str, may_change: bool, clothing: list[str]) -> tuple[str, str]:
+        history = self.outfits.setdefault((eid, epoch), [])
+        costume = "; ".join(clothing[-2:])
+        if not history:
+            history.append({"id": f"{eid}/{epoch}/o1", "costume": costume, "scene": scene_id})
+        else:
+            cur = history[-1]
+            if cur["scene"] != scene_id and may_change and costume and costume != cur["costume"] and cur["costume"]:
+                history.append({"id": f"{eid}/{epoch}/o{len(history) + 1}", "costume": costume, "scene": scene_id})
+            else:
+                cur["scene"] = scene_id
+                cur["costume"] = cur["costume"] or costume
+        return history[-1]["id"], history[-1]["costume"]
+
+
+def apply_outfits(
+    panels: list[AutoPanelSpec],
+    traits: dict[str, dict[str, Any]],
+    ledger: OutfitLedger,
+    breakdown: Any,
+    facts: list[Any],
+) -> list[AutoPanelSpec]:
+    """Stamp every panel with its subject's outfit id and canonical costume (scoped clothing facts, else a garment cue)."""
+    window = scene_window(breakdown)
+    scene_id = str(breakdown.get("scene_id", "") if isinstance(breakdown, dict) else getattr(breakdown, "scene_id", ""))
+    may_change = outfit_may_change(breakdown)
+    out = []
+    for p in panels:
+        info = traits.get(p.subject_ref)
+        if not info:
+            out.append(p)
+            continue
+        names = _entity_names(p.subject_ref, info)
+        stated = [f for f in facts if f.kind == "clothing" and _fact_is_about(f, names)
+                  and fact_in_scope(f.block, window, bool(info.get("multi_epoch")))]
+        clothing = list(dict.fromkeys(f.value for f in sorted(stated, key=lambda f: f.block)))
+        if not clothing:
+            clothing = [c for c in info.get("cues", []) if _GARMENT_RE.search(str(c))][:1]
+        oid, costume = ledger.assign(p.subject_ref, str(info.get("epoch", "default")), scene_id, may_change, [str(c) for c in clothing])
+        out.append(replace(p, outfit_id=oid, costume=costume))
+    return out
+
+
 def compile_autonomous_prompt(
     panel: AutoPanelSpec,
     world_bible: WorldBible,
@@ -796,6 +862,9 @@ def compile_autonomous_prompt(
     is_past = panel.narrative_layer in ("past", "memory", "dream") or bool(panel.epoch_override)
     raw_cues = (c_info.get("past_cues") or c_info.get("cues", [])) if is_past else c_info.get("cues", [])
     all_fb = tuple(dict.fromkeys([*forbidden_items, *panel.forbidden_qa_props, *world_bible.world_forbidden_props]))
+    if panel.costume and not is_past:
+        # the ledger's canonical costume goes in verbatim and replaces any other garment cue, so the outfit cannot drift
+        raw_cues = [panel.costume, *[c for c in raw_cues if c != panel.costume and not _GARMENT_RE.search(str(c))]]
     c_cues = _clean_prompt_fragment("; ".join(str(x) for x in raw_cues[:4]), all_fb)
     spec_key = _resolve_world_spec_key(panel, c_info, spec_key_map)
     spec_dna = ""

@@ -140,6 +140,7 @@ def f02(key: str) -> str:
     if not bds:
         return not_produced("no breakdown JSON found")
     o = [f"# 02 scene breakdowns: {key} ch1\n", f"Origin: {NOVELS[key]['breakdown_origin']}\n"]
+    outfits = eng.OutfitLedger()
     for bd in bds:
         o.append(f"## {bd.get('scene_id')} blocks {bd.get('block_from')}..{bd.get('block_to')} layer={bd.get('narrative_layer')} model={bd.get('model_id')}")
         o.append(f"- time: {json.dumps(bd.get('time', {}).get('story_time'))} / {bd.get('time', {}).get('time_of_day')}")
@@ -236,6 +237,7 @@ def reconstruct_ri_prompts() -> tuple[list[dict[str, Any]], str]:
         panels = eng.plan_autonomous_panels(bd, wb, traits, suite._window_prose(raw_lines, bd) or prose, max_panels=3, facts=facts,
                                           already_shown="\n".join(shown[-12:]), prop_note=eng.scoped_prop_note(ledger, eng.scene_window(bd)))
         panels = eng.apply_prop_ledger(panels, bd, ledger, perception)
+        panels = eng.apply_outfits(panels, traits, outfits, bd, facts)
         seen.update(eng.composition_key(p, list(ledger)) for p in panels)
         shown.extend(f"- {p.caption_summary}" for p in panels if p.caption_summary)
         forb = tuple(str(m.get("item", "")).strip() for m in bd.get("must_not_show", []) if str(m.get("item", "")).strip())

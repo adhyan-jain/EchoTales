@@ -96,6 +96,7 @@ def compile_set(with_extra: bool) -> dict[str, dict[str, Any]]:
                                skip=frozenset(i for i, ln in enumerate(raw_lines) if is_aside(ln)))
     perception = first_perception_block(raw_lines)
     by_panel: dict[str, dict[str, Any]] = {}
+    outfits = eng.OutfitLedger()
     for bd in bds:
         traits = eng.merge_fact_cues(
             eng.mark_multi_epoch(eng.extract_canon_cast_traits(cfg["db"], cfg["novel_id"], None, bd), bds),
@@ -104,6 +105,7 @@ def compile_set(with_extra: bool) -> dict[str, dict[str, Any]]:
         panels = eng.plan_autonomous_panels(bd, wb, traits, suite._window_prose(raw_lines, bd) or prose, max_panels=20, facts=facts,
                                             prop_note=eng.scoped_prop_note(ledger, eng.scene_window(bd)))
         panels = eng.apply_prop_ledger(panels, bd, ledger, perception)
+        panels = eng.apply_outfits(panels, traits, outfits, bd, facts)
         forb = tuple(str(m.get("item", "")).strip() for m in bd.get("must_not_show", []) if str(m.get("item", "")).strip())
         for p in panels:
             by_panel[p.panel_id] = {"prompt": eng.compile_autonomous_prompt(p, wb, traits, forbidden_items=forb, spec_key_map=RI_SPEC_KEYS),

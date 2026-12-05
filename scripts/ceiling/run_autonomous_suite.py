@@ -13,6 +13,8 @@ from typing import Any
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from scripts.ceiling.auto_panel_engine import (
+    OutfitLedger,
+    apply_outfits,
     apply_prop_ledger,
     composition_key,
     extract_canon_cast_traits,
@@ -194,6 +196,7 @@ def run_chapter_scenes(
         [n for n in prop_names if n], raw_lines, skip=frozenset(i for i, ln in enumerate(raw_lines) if is_aside(ln))
     )
     perception = first_perception_block(raw_lines)
+    outfits = OutfitLedger()
 
     all_entries: list[tuple[str, Path]] = []
     panel_records: list[dict[str, Any]] = []
@@ -225,6 +228,7 @@ def run_chapter_scenes(
             # never empty a beat: a beat with one panel keeps it, a missing beat is worse than a repeated shot
             per_beat = Counter(p.beat_index for p in panels)
             panels = [p for p in panels if p.panel_id not in dropped or per_beat[p.beat_index] == 1]
+        panels = apply_outfits(panels, traits, outfits, bd, facts)
         seen.update(composition_key(p, list(ledger)) for p in panels)
         shown.extend(f"- {p.caption_summary}" for p in panels if p.caption_summary)
         res = run_autonomous_scene_render(

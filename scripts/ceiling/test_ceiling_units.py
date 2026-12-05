@@ -1066,3 +1066,43 @@ def test_planner_canon_facts_and_props_are_scoped_to_the_scene(tmp_path, monkeyp
     }
     note = ape.scoped_prop_note(ledger, (79, 85))
     assert "oil lamp" in note and "crimson moon" not in note
+
+
+def test_outfit_ledger_keeps_one_costume_per_body_until_the_text_records_a_change() -> None:
+    """One canonical costume string per (character, epoch), used verbatim; it changes only on a recorded scene/time change."""
+    import dataclasses
+
+    from scripts.ceiling.auto_panel_engine import AutoPanelSpec, OutfitLedger, apply_outfits, compile_autonomous_prompt
+    from scripts.ceiling.world_director import RI_WORLD_BIBLE
+    from scripts.ceiling.world_state import Fact
+
+    def panel(pid: str) -> AutoPanelSpec:
+        return AutoPanelSpec(pid, 1, "medium shot", "night", "fang_yuan", "stands", "left", "none")
+
+    traits = {"fang_yuan": {"label": "Fang Yuan", "epoch": "body2_15yo", "multi_epoch": True,
+                            "cues": ["clear eyes", "torn robe"]}}
+    led = OutfitLedger()
+
+    def scene(sid: str, relation: str, lo: int, hi: int) -> dict:
+        return {"scene_id": sid, "time": {"relation_to_previous": relation},
+                "participants": {"named": [{"entity_id": "fang_yuan", "epoch": "body2_15yo"}]},
+                "beats": [{"block_from": lo, "block_to": hi}]}
+
+    facts = [Fact(80, "Fang Yuan", "clothing", "pale linen sleeping robe", "q"),
+             Fact(200, "Fang Yuan", "clothing", "grey academy uniform", "q")]
+    a = apply_outfits([panel("a1"), panel("a2")], traits, led, scene("s3", "simultaneous", 79, 85), facts)
+    assert a[0].outfit_id == a[1].outfit_id != "" and a[0].costume == "pale linen sleeping robe"
+    # next scene continues the same moment and states nothing new: same outfit, same string
+    b = apply_outfits([panel("b1")], traits, led, scene("s4", "continuous", 86, 99), facts)
+    assert b[0].outfit_id == a[0].outfit_id and b[0].costume == a[0].costume
+    # a recorded time jump with new clothing in the window is a new outfit
+    c = apply_outfits([panel("c1")], traits, led, scene("s5", "three days later", 195, 210), facts)
+    assert c[0].outfit_id != a[0].outfit_id and c[0].costume == "grey academy uniform"
+    # a new clothing fact without a recorded time/scene change does not swap the outfit
+    led2 = OutfitLedger()
+    apply_outfits([panel("x")], traits, led2, scene("s3", "simultaneous", 79, 85), facts)
+    d = apply_outfits([panel("d")], traits, led2, scene("s6", "simultaneous", 195, 210), facts)
+    assert d[0].costume == "pale linen sleeping robe"
+    # the compiled prompt carries the canonical string verbatim and drops the conflicting garment cue
+    pr = compile_autonomous_prompt(dataclasses.replace(c[0]), RI_WORLD_BIBLE, traits)
+    assert "grey academy uniform" in pr and "torn robe" not in pr
