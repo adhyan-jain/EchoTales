@@ -1,0 +1,58 @@
+{
+ "arms": {
+  "OFF": {
+   "photoreal_num": 0,
+   "photoreal_den": 63,
+   "mean_flat_ratio": 0.8776,
+   "mean_quant_colors": 1639.9,
+   "by_book": {
+    "ri": {
+     "photoreal_num": 0,
+     "photoreal_den": 42,
+     "mean_flat_ratio": 0.8516,
+     "mean_quant_colors": 1863.9
+    },
+    "lotm": {
+     "photoreal_num": 0,
+     "photoreal_den": 21,
+     "mean_flat_ratio": 0.9295,
+     "mean_quant_colors": 1191.9
+    }
+   },
+   "timing": {
+    "n": 63,
+    "mean_s": 24.51,
+    "median_s": 24.71,
+    "peak_alloc_gib": 5.63,
+    "peak_reserved_gib": 7.26
+   }
+  },
+  "ON": {
+   "photoreal_num": 0,
+   "photoreal_den": 63,
+   "mean_flat_ratio": 0.8782,
+   "mean_quant_colors": 1740.6,
+   "by_book": {
+    "ri": {
+     "photoreal_num": 0,
+     "photoreal_den": 42,
+     "mean_flat_ratio": 0.8568,
+     "mean_quant_colors": 1950.2
+    },
+    "lotm": {
+     "photoreal_num": 0,
+     "photoreal_den": 21,
+     "mean_flat_ratio": 0.921,
+     "mean_quant_colors": 1321.3
+    }
+   },
+   "timing": {
+    "n": 63,
+    "mean_s": 25.23,
+    "median_s": 25.97,
+    "peak_alloc_gib": 5.63,
+    "peak_reserved_gib": 7.26
+   }
+  }
+ }
+}

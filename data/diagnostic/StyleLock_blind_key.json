@@ -1,0 +1,1014 @@
+{
+ "n_tiles": 126,
+ "seed": 20261206,
+ "key": {
+  "SL001": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l04_mirror_zhou_linen",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_01.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l04_mirror_zhou_linen_s1.png"
+  },
+  "SL002": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l03_crimson_moon",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_01.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l03_crimson_moon_s0.png"
+  },
+  "SL003": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l07_mirror_temple_wound",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_01.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l07_mirror_temple_wound_s2.png"
+  },
+  "SL004": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s11_clan_head_window",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_01.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s11_clan_head_window_s0.png"
+  },
+  "SL005": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s05_crowd_reaction_laugh",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_01.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s05_crowd_reaction_laugh_s2.png"
+  },
+  "SL006": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s12_reborn_eyes_match_cut",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_01.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s12_reborn_eyes_match_cut_s2.png"
+  },
+  "SL007": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l05_hermes_notebook",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_01.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l05_hermes_notebook_s0.png"
+  },
+  "SL008": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l02_desk_revolver_lamp",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_01.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l02_desk_revolver_lamp_s0.png"
+  },
+  "SL009": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s07_clan_head_prayer",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_01.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s07_clan_head_prayer_s2.png"
+  },
+  "SL010": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s14_reborn_window",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_02.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s14_reborn_window_s1.png"
+  },
+  "SL011": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s03_fy_cliff_calm",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_02.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s03_fy_cliff_calm_s2.png"
+  },
+  "SL012": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s02_accuser4_female",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_02.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s02_accuser4_female_s2.png"
+  },
+  "SL013": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s13_young_palms_fist",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_02.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s13_young_palms_fist_s1.png"
+  },
+  "SL014": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l02_desk_revolver_lamp",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_02.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l02_desk_revolver_lamp_s0.png"
+  },
+  "SL015": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s01_accuser1",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_02.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s01_accuser1_s2.png"
+  },
+  "SL016": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s14_reborn_window",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_02.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s14_reborn_window_s0.png"
+  },
+  "SL017": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s07_clan_head_prayer",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_02.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s07_clan_head_prayer_s1.png"
+  },
+  "SL018": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s11_clan_head_window",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_02.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s11_clan_head_window_s2.png"
+  },
+  "SL019": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s12_reborn_eyes_match_cut",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_03.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s12_reborn_eyes_match_cut_s1.png"
+  },
+  "SL020": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l01_waking_headache",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_03.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l01_waking_headache_s0.png"
+  },
+  "SL021": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l03_crimson_moon",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_03.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l03_crimson_moon_s1.png"
+  },
+  "SL022": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s13_young_palms_fist",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_03.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s13_young_palms_fist_s2.png"
+  },
+  "SL023": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s08_elders_kowtow",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_03.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s08_elders_kowtow_s2.png"
+  },
+  "SL024": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s14_reborn_window",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_03.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s14_reborn_window_s2.png"
+  },
+  "SL025": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s12_reborn_eyes_match_cut",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_03.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s12_reborn_eyes_match_cut_s0.png"
+  },
+  "SL026": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s09_corridor_elder",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_03.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s09_corridor_elder_s1.png"
+  },
+  "SL027": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s05_crowd_reaction_laugh",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_03.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s05_crowd_reaction_laugh_s0.png"
+  },
+  "SL028": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s05_crowd_reaction_laugh",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_04.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s05_crowd_reaction_laugh_s1.png"
+  },
+  "SL029": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l05_hermes_notebook",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_04.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l05_hermes_notebook_s2.png"
+  },
+  "SL030": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l04_mirror_zhou_linen",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_04.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l04_mirror_zhou_linen_s1.png"
+  },
+  "SL031": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l07_mirror_temple_wound",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_04.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l07_mirror_temple_wound_s2.png"
+  },
+  "SL032": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s06_energy_surge_boom",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_04.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s06_energy_surge_boom_s0.png"
+  },
+  "SL033": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s02_accuser4_female",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_04.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s02_accuser4_female_s1.png"
+  },
+  "SL034": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s12_reborn_eyes_match_cut",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_04.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s12_reborn_eyes_match_cut_s2.png"
+  },
+  "SL035": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l01_waking_headache",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_04.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l01_waking_headache_s0.png"
+  },
+  "SL036": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l07_mirror_temple_wound",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_04.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l07_mirror_temple_wound_s0.png"
+  },
+  "SL037": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l04_mirror_zhou_linen",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_05.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l04_mirror_zhou_linen_s2.png"
+  },
+  "SL038": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s14_reborn_window",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_05.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s14_reborn_window_s2.png"
+  },
+  "SL039": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s13_young_palms_fist",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_05.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s13_young_palms_fist_s0.png"
+  },
+  "SL040": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s01_accuser1",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_05.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s01_accuser1_s1.png"
+  },
+  "SL041": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s04_fy_laughing",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_05.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s04_fy_laughing_s0.png"
+  },
+  "SL042": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l01_waking_headache",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_05.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l01_waking_headache_s2.png"
+  },
+  "SL043": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l02_desk_revolver_lamp",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_05.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l02_desk_revolver_lamp_s1.png"
+  },
+  "SL044": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s04_fy_laughing",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_05.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s04_fy_laughing_s0.png"
+  },
+  "SL045": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l05_hermes_notebook",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_05.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l05_hermes_notebook_s1.png"
+  },
+  "SL046": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s02_accuser4_female",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_06.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s02_accuser4_female_s0.png"
+  },
+  "SL047": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s12_reborn_eyes_match_cut",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_06.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s12_reborn_eyes_match_cut_s0.png"
+  },
+  "SL048": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s05_crowd_reaction_laugh",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_06.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s05_crowd_reaction_laugh_s2.png"
+  },
+  "SL049": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s04_fy_laughing",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_06.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s04_fy_laughing_s1.png"
+  },
+  "SL050": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s08_elders_kowtow",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_06.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s08_elders_kowtow_s1.png"
+  },
+  "SL051": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s09_corridor_elder",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_06.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s09_corridor_elder_s0.png"
+  },
+  "SL052": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s10_bai_ning_bing_inset",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_06.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s10_bai_ning_bing_inset_s1.png"
+  },
+  "SL053": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l01_waking_headache",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_06.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l01_waking_headache_s1.png"
+  },
+  "SL054": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s07_clan_head_prayer",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_06.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s07_clan_head_prayer_s0.png"
+  },
+  "SL055": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s07_clan_head_prayer",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_07.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s07_clan_head_prayer_s1.png"
+  },
+  "SL056": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s01_accuser1",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_07.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s01_accuser1_s2.png"
+  },
+  "SL057": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s10_bai_ning_bing_inset",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_07.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s10_bai_ning_bing_inset_s2.png"
+  },
+  "SL058": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s06_energy_surge_boom",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_07.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s06_energy_surge_boom_s2.png"
+  },
+  "SL059": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l02_desk_revolver_lamp",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_07.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l02_desk_revolver_lamp_s2.png"
+  },
+  "SL060": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s06_energy_surge_boom",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_07.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s06_energy_surge_boom_s0.png"
+  },
+  "SL061": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l02_desk_revolver_lamp",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_07.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l02_desk_revolver_lamp_s2.png"
+  },
+  "SL062": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s11_clan_head_window",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_07.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s11_clan_head_window_s2.png"
+  },
+  "SL063": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l01_waking_headache",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_07.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l01_waking_headache_s1.png"
+  },
+  "SL064": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l05_hermes_notebook",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_08.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l05_hermes_notebook_s2.png"
+  },
+  "SL065": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l03_crimson_moon",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_08.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l03_crimson_moon_s0.png"
+  },
+  "SL066": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s08_elders_kowtow",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_08.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s08_elders_kowtow_s0.png"
+  },
+  "SL067": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s03_fy_cliff_calm",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_08.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s03_fy_cliff_calm_s1.png"
+  },
+  "SL068": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l02_desk_revolver_lamp",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_08.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l02_desk_revolver_lamp_s1.png"
+  },
+  "SL069": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l03_crimson_moon",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_08.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l03_crimson_moon_s1.png"
+  },
+  "SL070": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s05_crowd_reaction_laugh",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_08.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s05_crowd_reaction_laugh_s1.png"
+  },
+  "SL071": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s13_young_palms_fist",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_08.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s13_young_palms_fist_s2.png"
+  },
+  "SL072": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s10_bai_ning_bing_inset",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_08.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s10_bai_ning_bing_inset_s0.png"
+  },
+  "SL073": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s11_clan_head_window",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_09.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s11_clan_head_window_s0.png"
+  },
+  "SL074": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s03_fy_cliff_calm",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_09.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s03_fy_cliff_calm_s0.png"
+  },
+  "SL075": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s02_accuser4_female",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_09.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s02_accuser4_female_s1.png"
+  },
+  "SL076": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s13_young_palms_fist",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_09.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s13_young_palms_fist_s0.png"
+  },
+  "SL077": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s03_fy_cliff_calm",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_09.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s03_fy_cliff_calm_s1.png"
+  },
+  "SL078": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s09_corridor_elder",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_09.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s09_corridor_elder_s1.png"
+  },
+  "SL079": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l01_waking_headache",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_09.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l01_waking_headache_s2.png"
+  },
+  "SL080": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l06_bloody_handprint",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_09.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l06_bloody_handprint_s2.png"
+  },
+  "SL081": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s01_accuser1",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_09.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s01_accuser1_s0.png"
+  },
+  "SL082": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s05_crowd_reaction_laugh",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_10.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s05_crowd_reaction_laugh_s0.png"
+  },
+  "SL083": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s04_fy_laughing",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_10.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s04_fy_laughing_s2.png"
+  },
+  "SL084": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s09_corridor_elder",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_10.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s09_corridor_elder_s2.png"
+  },
+  "SL085": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l04_mirror_zhou_linen",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_10.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l04_mirror_zhou_linen_s0.png"
+  },
+  "SL086": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l03_crimson_moon",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_10.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l03_crimson_moon_s2.png"
+  },
+  "SL087": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s10_bai_ning_bing_inset",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_10.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s10_bai_ning_bing_inset_s0.png"
+  },
+  "SL088": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s01_accuser1",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_10.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s01_accuser1_s1.png"
+  },
+  "SL089": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s06_energy_surge_boom",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_10.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s06_energy_surge_boom_s1.png"
+  },
+  "SL090": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s06_energy_surge_boom",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_10.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s06_energy_surge_boom_s1.png"
+  },
+  "SL091": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s09_corridor_elder",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_11.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s09_corridor_elder_s2.png"
+  },
+  "SL092": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l06_bloody_handprint",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_11.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l06_bloody_handprint_s2.png"
+  },
+  "SL093": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s04_fy_laughing",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_11.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s04_fy_laughing_s1.png"
+  },
+  "SL094": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s12_reborn_eyes_match_cut",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_11.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s12_reborn_eyes_match_cut_s1.png"
+  },
+  "SL095": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s02_accuser4_female",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_11.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s02_accuser4_female_s0.png"
+  },
+  "SL096": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s08_elders_kowtow",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_11.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s08_elders_kowtow_s1.png"
+  },
+  "SL097": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s10_bai_ning_bing_inset",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_11.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s10_bai_ning_bing_inset_s2.png"
+  },
+  "SL098": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s10_bai_ning_bing_inset",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_11.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s10_bai_ning_bing_inset_s1.png"
+  },
+  "SL099": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l06_bloody_handprint",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_11.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l06_bloody_handprint_s0.png"
+  },
+  "SL100": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s04_fy_laughing",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_12.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s04_fy_laughing_s2.png"
+  },
+  "SL101": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l04_mirror_zhou_linen",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_12.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l04_mirror_zhou_linen_s0.png"
+  },
+  "SL102": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l07_mirror_temple_wound",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_12.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l07_mirror_temple_wound_s1.png"
+  },
+  "SL103": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l06_bloody_handprint",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_12.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l06_bloody_handprint_s0.png"
+  },
+  "SL104": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s01_accuser1",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_12.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s01_accuser1_s0.png"
+  },
+  "SL105": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l04_mirror_zhou_linen",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_12.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l04_mirror_zhou_linen_s2.png"
+  },
+  "SL106": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s08_elders_kowtow",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_12.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s08_elders_kowtow_s0.png"
+  },
+  "SL107": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l05_hermes_notebook",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_12.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l05_hermes_notebook_s1.png"
+  },
+  "SL108": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l07_mirror_temple_wound",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_12.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l07_mirror_temple_wound_s1.png"
+  },
+  "SL109": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l05_hermes_notebook",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_13.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l05_hermes_notebook_s0.png"
+  },
+  "SL110": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l03_crimson_moon",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_13.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l03_crimson_moon_s2.png"
+  },
+  "SL111": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s03_fy_cliff_calm",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_13.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s03_fy_cliff_calm_s0.png"
+  },
+  "SL112": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s11_clan_head_window",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_13.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s11_clan_head_window_s1.png"
+  },
+  "SL113": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s11_clan_head_window",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_13.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s11_clan_head_window_s1.png"
+  },
+  "SL114": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s08_elders_kowtow",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_13.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s08_elders_kowtow_s2.png"
+  },
+  "SL115": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s03_fy_cliff_calm",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_13.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s03_fy_cliff_calm_s2.png"
+  },
+  "SL116": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s07_clan_head_prayer",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_13.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s07_clan_head_prayer_s2.png"
+  },
+  "SL117": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l06_bloody_handprint",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_13.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l06_bloody_handprint_s1.png"
+  },
+  "SL118": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s07_clan_head_prayer",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_14.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s07_clan_head_prayer_s0.png"
+  },
+  "SL119": {
+   "arm": "OFF",
+   "book": "lotm",
+   "sid": "l06_bloody_handprint",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_14.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/lotm/l06_bloody_handprint_s1.png"
+  },
+  "SL120": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s06_energy_surge_boom",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_14.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s06_energy_surge_boom_s2.png"
+  },
+  "SL121": {
+   "arm": "ON",
+   "book": "lotm",
+   "sid": "l07_mirror_temple_wound",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_14.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/lotm/l07_mirror_temple_wound_s0.png"
+  },
+  "SL122": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s14_reborn_window",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_14.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s14_reborn_window_s1.png"
+  },
+  "SL123": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s13_young_palms_fist",
+   "seed_k": 1,
+   "sheet": "StyleLock_sheet_14.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s13_young_palms_fist_s1.png"
+  },
+  "SL124": {
+   "arm": "OFF",
+   "book": "ri",
+   "sid": "s09_corridor_elder",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_14.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/OFF/ri/s09_corridor_elder_s0.png"
+  },
+  "SL125": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s02_accuser4_female",
+   "seed_k": 2,
+   "sheet": "StyleLock_sheet_14.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s02_accuser4_female_s2.png"
+  },
+  "SL126": {
+   "arm": "ON",
+   "book": "ri",
+   "sid": "s14_reborn_window",
+   "seed_k": 0,
+   "sheet": "StyleLock_sheet_14.png",
+   "file": "data/scratch/diagnostic/style_lock/raw/ON/ri/s14_reborn_window_s0.png"
+  }
+ }
+}
