@@ -174,7 +174,7 @@ def _extract_gaze(text: str) -> tuple[str | None, tuple[str, ...], str | None]:
     if hit := _first_match(_GAZE_WINDOW_RE, text):
         return "back or three-quarter view", ("facing camera", "frontal view"), hit
     if hit := _first_match(_GAZE_DOWN_RE, text):
-        return "looking down, eyes averted downward", ("looking at camera", "eye contact"), hit
+        return "looking down, eyes averted", ("looking at camera", "eye contact"), hit
     if hit := _first_match(_GAZE_SOMEONE_RE, text):
         return "eyeline toward subject", ("looking away", "averted gaze"), hit
     return None, (), None

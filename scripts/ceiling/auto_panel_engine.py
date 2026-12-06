@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import importlib
 import os
 import json
 import re
@@ -14,10 +13,6 @@ from pathlib import Path
 from typing import Any
 
 from scripts.ceiling import action_pose, body_state, crowd_variety, fallback_ladder, staging_spec, style_lock
-
-
-def _fit_to_budget(parts: list[str]) -> str:
-    return importlib.import_module("echotales.pipeline.persona.prompt").fit_to_budget(parts)
 from scripts.ceiling.ccip_utils import detect_faces, embed_ccip
 from scripts.ceiling.prop_ledger import strip_hidden
 from scripts.ceiling.run_sentinels import _vlm_check
@@ -1054,7 +1049,7 @@ def compile_autonomous_prompt(
 
     crowd_parts = [p.strip() for p in crowd_clause.split(";") if p.strip()] if crowd_clause else []
 
-    # Priority order for CLIP 77-token budget:
+    # Priority order for Z-Image-Turbo (512-token Qwen3 encoder; no 77-token CLIP truncation):
     # style anchor -> subject identity -> action pose -> staging -> body state -> crowd -> tail
     ordered_parts = [
         style_lock.STYLE_LOCK_ANCHOR if use_style else "",
@@ -1074,7 +1069,7 @@ def compile_autonomous_prompt(
         _clean_replan_part(f"Natural colouring unchanged by the coloured light: {id_anchor}" if (id_anchor and not is_past) else "", scrub_realism=use_style),
         _clean_replan_part(novel_tail, scrub_realism=use_style),
     ]
-    return _fit_to_budget([p for p in ordered_parts if p])
+    return ", ".join(p for p in ordered_parts if p)
 
 
 def _has_hard_border_or_white_fill(path: Path) -> bool:
@@ -1294,7 +1289,7 @@ def run_autonomous_scene_render(
             seed=9100 + idx * 17,
             lora_path=active_lora if use_mc else None,
             lora_scale=0.68,
-            negative_prompt=_fit_to_budget(neg_terms) if neg_terms else "",
+            negative_prompt=", ".join(neg_terms) if neg_terms else "",
         ))
     if t2i_jobs:
         _unload_ollama()
@@ -1407,7 +1402,7 @@ def run_autonomous_scene_render(
                 seed=19100 + attempt * 1000 + idx * 31,
                 lora_path=active_lora if use_mc else None,
                 lora_scale=0.68,
-                negative_prompt=_fit_to_budget(retry_neg) if retry_neg else "",
+                negative_prompt=", ".join(retry_neg) if retry_neg else "",
             ))
         _unload_ollama()
         render_t2i_batch(retry_jobs)
@@ -1460,7 +1455,7 @@ def run_autonomous_scene_render(
                     seed=29100 + _rung * 1000 + j * 31,
                     lora_path=active_lora if use_mc else None,
                     lora_scale=0.68,
-                    negative_prompt=_fit_to_budget(fb_neg) if fb_neg else "",
+                    negative_prompt=", ".join(fb_neg) if fb_neg else "",
                 ))
             _unload_ollama()
             render_t2i_batch(fb_jobs)

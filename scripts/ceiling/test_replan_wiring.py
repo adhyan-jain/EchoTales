@@ -175,7 +175,7 @@ def test_action_pose_flag_wires_positive_and_negative(monkeypatch: pytest.Monkey
     pr = ape.compile_autonomous_prompt(pnl, wb, traits, negative_out=neg)  # type: ignore[arg-type]
     low = pr.lower()
     assert "hands apart, open palms up, separate hands" in low
-    assert "looking down, eyes averted downward" in low
+    assert "looking down, eyes averted" in low
     neg_low = ", ".join(neg).lower()
     assert "clasped hands" in neg_low
     assert "praying hands" in neg_low
@@ -222,7 +222,7 @@ def test_positive_exclusion_phrases_in_compiled_prompt(monkeypatch: pytest.Monke
     assert "neat intact garments" in low
     assert "youthful smooth 15-year-old face" in low
     assert "hands apart, open palms up, separate hands" in low
-    assert "looking down, eyes averted downward" in low
+    assert "looking down, eyes averted" in low
 
     neg_low = ", ".join(neg).lower()
     assert "photorealistic" in neg_low
@@ -264,7 +264,7 @@ def test_no_clip_truncation_and_crowded_under_512_qwen_budget(monkeypatch: pytes
         "action_pose": (
             "kneeling" in pr
             and "hands apart, open palms up, separate hands" in pr
-            and "looking down, eyes averted downward" in pr
+            and "looking down, eyes averted" in pr
         ),
         "staging": ("ring" in pr or "altar" in pr),
         "body_state": ("youthful smooth 15-year-old face" in pr and "bloodstained" in pr),
