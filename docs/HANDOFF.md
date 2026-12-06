@@ -284,3 +284,8 @@ Open: QA does not gate (prop-check FAIL panels are kept, no redraw); red glowing
 - Added `scripts/ceiling/crowd_variety.py` (`describe_crowd_members`, `render_crowd_clause`, `crowd_variety_enabled`) with `scripts/ceiling/test_crowd_variety.py` (9 synthetic unit tests). Deterministically generates N distinct `(age, hair, beard, build, expression)` descriptors from a seed, respecting text/explicit group facts and never contradicting locked looks.
 - Both modules are pure and unwired (no edits to `auto_panel_engine.py`): `body_state` plugs into `compile_autonomous_prompt` / `merge_fact_cues`, and `crowd_variety` plugs into `extract_canon_cast_traits` (`GROUP:{gid}`) / `compile_autonomous_prompt`.
 
+## 17. Re-plan item 5: action_pose vocabulary (2026-12-06, unwired, unmeasured on GPU)
+- Added `scripts/ceiling/action_pose.py` (`extract_action_pose`, `render_action_pose_terms`, `action_pose_enabled`) with `scripts/ceiling/test_action_pose.py` (16 synthetic unit tests, including owner defect G61).
+- Maps generic hands (reusing `staging_spec.extract_staging_spec` for `hands` plus reaching and holding named objects), gaze (looking down, out of window, staring at someone), and posture (kneeling, kowtowing, standing, sitting at desk, lying) to <= 12-token positive clauses, negative terms, and trigger citations; unknown text returns empty.
+- Pure and unwired (no edits to `auto_panel_engine.py`); plugs into `compile_autonomous_prompt` alongside `staging_clause` behind `ECHOTALES_ACTION_POSE=1`.
+
