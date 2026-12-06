@@ -117,8 +117,11 @@ _POSTURE_RULES: tuple[tuple[re.Pattern[str], str, tuple[str, ...]], ...] = (
 
 
 def action_pose_enabled() -> bool:
-    """Return True when ECHOTALES_ACTION_POSE is explicitly enabled (off by default)."""
-    return os.environ.get("ECHOTALES_ACTION_POSE", "0").strip().lower() in ("1", "true", "on", "yes")
+    """Return True when ECHOTALES_ACTION_POSE or ECHOTALES_REPLAN is enabled (off by default)."""
+    return any(
+        os.environ.get(k, "0").strip().lower() in ("1", "true", "on", "yes")
+        for k in ("ECHOTALES_REPLAN", "ECHOTALES_ACTION_POSE")
+    )
 
 
 def _first_match(pattern: re.Pattern[str], text: str) -> str | None:

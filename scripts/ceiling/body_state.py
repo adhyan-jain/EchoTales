@@ -32,8 +32,11 @@ _AGE_NUM_RE = re.compile(r"\b(\d{1,2})(?:-year-old|\s+years?\s+old)\b", re.I)
 
 
 def body_state_enabled() -> bool:
-    """Return True when ECHOTALES_BODY_STATE is explicitly enabled (off by default)."""
-    return os.environ.get("ECHOTALES_BODY_STATE", "0").strip().lower() in ("1", "true", "on", "yes")
+    """Return True when ECHOTALES_BODY_STATE or ECHOTALES_REPLAN is enabled (off by default)."""
+    return any(
+        os.environ.get(k, "0").strip().lower() in ("1", "true", "on", "yes")
+        for k in ("ECHOTALES_REPLAN", "ECHOTALES_BODY_STATE")
+    )
 
 
 def _first_match(pattern: re.Pattern[str], text: str) -> str | None:

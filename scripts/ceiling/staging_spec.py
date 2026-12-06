@@ -109,8 +109,11 @@ _FACING_FOCAL_RE = re.compile(
 
 
 def staging_spec_enabled() -> bool:
-    """Return True when ECHOTALES_STAGING_SPEC is explicitly enabled (off by default)."""
-    return os.environ.get("ECHOTALES_STAGING_SPEC", "0").strip().lower() in ("1", "true", "on", "yes")
+    """Return True when ECHOTALES_STAGING_SPEC or ECHOTALES_REPLAN is enabled (off by default)."""
+    return any(
+        os.environ.get(k, "0").strip().lower() in ("1", "true", "on", "yes")
+        for k in ("ECHOTALES_REPLAN", "ECHOTALES_STAGING_SPEC")
+    )
 
 
 def _first_match(pattern: re.Pattern[str], text: str) -> str | None:
