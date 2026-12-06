@@ -153,8 +153,11 @@ def test_body_state_flag_wires_positive_and_negative(monkeypatch: pytest.MonkeyP
     neg: list[str] = []
 
     pr = ape.compile_autonomous_prompt(pnl, wb, traits, negative_out=neg)  # type: ignore[arg-type]
-    assert "15-year-old" in pr
-    assert count_tokens(pr) <= 75
+    low = pr.lower()
+    assert "youthful smooth 15-year-old face" in low
+    assert "clean unstained robe" in low
+    assert "uninjured unmarked skin" in low
+    assert "neat intact garments" in low
     neg_low = ", ".join(neg).lower()
     assert "blood" in neg_low
     assert "adult" in neg_low
@@ -170,9 +173,9 @@ def test_action_pose_flag_wires_positive_and_negative(monkeypatch: pytest.Monkey
     neg: list[str] = []
 
     pr = ape.compile_autonomous_prompt(pnl, wb, traits, negative_out=neg)  # type: ignore[arg-type]
-    assert "hands apart palms up" in pr
-    assert "looking down" in pr
-    assert count_tokens(pr) <= 75
+    low = pr.lower()
+    assert "hands apart, open palms up, separate hands" in low
+    assert "looking down, eyes averted downward" in low
     neg_low = ", ".join(neg).lower()
     assert "clasped hands" in neg_low
     assert "praying hands" in neg_low
@@ -188,12 +191,50 @@ def test_crowd_variety_flag_wires_distinct_members(monkeypatch: pytest.MonkeyPat
     pr = ape.compile_autonomous_prompt(pnl, wb, traits)  # type: ignore[arg-type]
     assert "1." in pr
     assert any(f"{i}." in pr for i in (2, 3, 4))
-    assert count_tokens(pr) <= 75
 
 
-def test_clip_77_budget_and_crowded_truncation_report(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_style_lock_anchor_short_and_positive() -> None:
+    anchor = style_lock.STYLE_LOCK_ANCHOR
+    words = anchor.split()
+    assert len(words) <= 20, f"STYLE_LOCK_ANCHOR too long ({len(words)} words): {anchor!r}"
+    low = anchor.lower()
+    assert "2d" in low
+    assert "cel-shaded" in low
+    assert "lineart" in low
+    assert "flat colour" in low
+    assert "flat 2d" in low
+    assert "illustration" in low
+
+
+def test_positive_exclusion_phrases_in_compiled_prompt(monkeypatch: pytest.MonkeyPatch) -> None:
     _clear_flags(monkeypatch)
     monkeypatch.setenv("ECHOTALES_REPLAN", "1")
+    wb = _fixture_bible()
+    traits = _fixture_traits()
+    pnl = _fixture_panels()[0]
+    neg: list[str] = []
+
+    pr = ape.compile_autonomous_prompt(pnl, wb, traits, negative_out=neg)  # type: ignore[arg-type]
+    low = pr.lower()
+    assert "flat 2d" in low and "illustration" in low
+    assert "clean unstained robe" in low
+    assert "uninjured unmarked skin" in low
+    assert "neat intact garments" in low
+    assert "youthful smooth 15-year-old face" in low
+    assert "hands apart, open palms up, separate hands" in low
+    assert "looking down, eyes averted downward" in low
+
+    neg_low = ", ".join(neg).lower()
+    assert "photorealistic" in neg_low
+    assert "blood" in neg_low
+    assert "adult" in neg_low
+    assert "clasped hands" in neg_low
+
+
+def test_no_clip_truncation_and_crowded_under_512_qwen_budget(monkeypatch: pytest.MonkeyPatch) -> None:
+    _clear_flags(monkeypatch)
+    monkeypatch.setenv("ECHOTALES_REPLAN", "1")
+    assert not hasattr(ape, "_fit_to_budget"), "_fit_to_budget must be removed from auto_panel_engine"
     wb = _fixture_bible()
     traits = _fixture_traits()
     crowded_pnl = ape.AutoPanelSpec(
@@ -210,25 +251,27 @@ def test_clip_77_budget_and_crowded_truncation_report(monkeypatch: pytest.Monkey
     neg: list[str] = []
     pr = ape.compile_autonomous_prompt(crowded_pnl, wb, traits, negative_out=neg)  # type: ignore[arg-type]
 
-    tok = count_tokens(pr)
-    assert tok <= 75, f"Prompt exceeded CLIP 75-token usable limit: {tok} tokens -> {pr}"
+    # Word-count proxy (no Qwen3 tokenizer loaded on CPU)
+    word_count = len(pr.split())
+    print(f"\n[CROWDED_PROMPT_REPORT] word_count_proxy={word_count}/512 prompt={pr!r}")
+    assert word_count < 512, f"Prompt exceeded 512-token Qwen3 budget proxy: {word_count} words -> {pr}"
     assert pr.startswith(style_lock.STYLE_LOCK_ANCHOR)
     assert "Fang Yuan" in pr
 
-    # Report which priority categories survived truncation
-    survived = {
+    present = {
         "style_anchor": style_lock.STYLE_LOCK_ANCHOR in pr,
         "subject_identity": "Fang Yuan" in pr,
-        "action_pose": ("kneeling" in pr or "hands apart" in pr or "looking down" in pr),
-        "staging": ("hostile" in pr or "ring" in pr or "altar" in pr),
-        "body_state": ("15-year-old" in pr or "bloodstained" in pr),
+        "action_pose": (
+            "kneeling" in pr
+            and "hands apart, open palms up, separate hands" in pr
+            and "looking down, eyes averted downward" in pr
+        ),
+        "staging": ("ring" in pr or "altar" in pr),
+        "body_state": ("youthful smooth 15-year-old face" in pr and "bloodstained" in pr),
         "crowd": ("1." in pr and "2." in pr),
     }
-    print(f"\n[CROWDED_TRUNCATION_REPORT] tokens={tok}/75 survived={survived} prompt={pr!r}")
-    assert survived["style_anchor"]
-    assert survived["subject_identity"]
-    # Crowd is lowest priority and must be truncated before higher-priority clauses under tight CLIP budget
-    assert not survived["crowd"]
+    for key, ok in present.items():
+        assert ok, f"Missing expected clause {key!r} in non-truncated prompt: {pr!r}"
 
     # Negatives from body_state, action_pose, and style_lock are all forwarded
     neg_low = ", ".join(neg).lower()
