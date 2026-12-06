@@ -353,3 +353,64 @@ def test_induce_part_with_candidates_retries_on_unknown_id():
     res = gp.induce_part("shot_grammar", EXC, fake_llm, max_attempts=2, use_candidates=True)
     assert res.valid and res.attempts == 2
     assert len(calls) == 2 and "Q999" in calls[1]
+
+
+# ---- K1 run 5: schema repair -------------------------------------------------------------------------------------
+
+def test_repair_fragment_wraps_string_evidence_into_list():
+    out = gp.repair_fragment({
+        "leak_list": [
+            {"term": "laser", "reason": "modern", "contrast_evidence": "Q4"},
+            {"term": "phone", "reason": "modern", "contrast_evidence": "   "},
+        ],
+        "pacing": {"value": "slow", "evidence": "Q1"},
+    })
+    assert out["leak_list"][0]["contrast_evidence"] == ["Q4"]
+    assert out["leak_list"][1]["contrast_evidence"] == []
+    assert out["pacing"]["evidence"] == ["Q1"]
+
+
+def test_induce_part_oneshot_schema_repair_fixes_validation_error():
+    calls: list[str] = []
+
+    def fake_llm(prompt: str) -> str:
+        calls.append(prompt)
+        if len(calls) == 1:
+            return json.dumps({
+                "typical_shots": "medium close-ups",
+                "pacing": "slow and deliberate",
+            })
+        assert "REPAIR" in prompt
+        assert "medium close-ups" in prompt
+        return json.dumps({
+            "typical_shots": {"value": "medium close-ups", "evidence": ["Q1"]},
+            "pacing": {"value": "slow and deliberate", "evidence": ["Q2"]},
+        })
+
+    res = gp.induce_part(
+        "shot_grammar", EXC, fake_llm, max_attempts=1, repair=True, use_candidates=True
+    )
+    assert res.valid
+    assert len(calls) == 2
+    assert res.data["typical_shots"]["value"] == "medium close-ups"
+
+
+def test_induce_part_oneshot_schema_repair_stays_validator_gated():
+    calls: list[str] = []
+
+    def fake_llm(prompt: str) -> str:
+        calls.append(prompt)
+        if len(calls) == 1:
+            return json.dumps({"typical_shots": "close", "pacing": "slow"})
+        # Repaired JSON matches schema shape, but cites an unknown candidate ID -> must still be rejected.
+        return json.dumps({
+            "typical_shots": {"value": "close", "evidence": ["Q999"]},
+            "pacing": {"value": "slow", "evidence": ["Q1"]},
+        })
+
+    res = gp.induce_part(
+        "shot_grammar", EXC, fake_llm, max_attempts=1, repair=True, use_candidates=True
+    )
+    assert not res.valid
+    assert len(calls) == 2
+    assert any("Q999" in e for e in res.errors)

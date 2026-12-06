@@ -29,6 +29,7 @@ from scripts.diagnostic.genre_profile import PARTS, induce_split
 
 CTX = 8192
 NUM_PREDICT = 1400
+RETRY_NUM_PREDICT = 800
 BUDGET = 14000  # chars; ~4k tokens, leaves room for the ~700-token part prompt and the answer inside 8192
 HOST = "http://127.0.0.1:11434"
 TEXTS = ROOT / "data/scratch/diagnostic/texts"
@@ -111,6 +112,64 @@ def redact(msg: str) -> str:
     return re.split(r"['\"]", re.sub(r"(['\"]).*?\1", "<quote>", msg))[0][:200]
 
 
+def build_chat_options(repeat_retry: bool = False) -> dict:
+    opts: dict[str, object] = {"temperature": 0.1, "num_ctx": CTX, "num_predict": NUM_PREDICT}
+    if repeat_retry:
+        opts["temperature"] = 0.2
+        opts["repeat_penalty"] = 1.15
+        opts["num_predict"] = RETRY_NUM_PREDICT
+    return opts
+
+
+def _is_repeat_limit_500(code: int, body: str) -> bool:
+    return code == 500 and "repeat" in body.lower()
+
+
+def call_ollama(
+    model: str,
+    prompt: str,
+    *,
+    part: str,
+    errors: list[dict],
+    repeat_parts: set[str] | None = None,
+) -> tuple[str, dict]:
+    d, out = None, ""
+    repeat_retry = repeat_parts is not None and part in repeat_parts
+    # Why: one ollama HTTP 500 killed a whole book on the first run (ri, after 8 calls). A failed call is retried once;
+    # on token repeat-limit 500s, bump temperature/repeat_penalty and lower num_predict for that part.
+    for attempt in (1, 2):
+        body = {
+            "model": model,
+            "messages": [{"role": "user", "content": prompt}],
+            "stream": False,
+            "think": False,
+            "keep_alive": "2m",
+            "format": "json",
+            "options": build_chat_options(repeat_retry=repeat_retry),
+        }
+        req = urllib.request.Request(
+            f"{HOST}/api/chat",
+            data=json.dumps(body).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=900) as r:
+                d = json.loads(r.read())
+            out = d["message"]["content"]
+            break
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode(errors="replace")[:300]
+            errors.append({"part": part, "attempt": attempt, "http": e.code, "body": err_body})
+            if _is_repeat_limit_500(e.code, err_body):
+                repeat_retry = True
+                if repeat_parts is not None:
+                    repeat_parts.add(part)
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            errors.append({"part": part, "attempt": attempt, "error": str(e)[:200]})
+        time.sleep(5)
+    return out, d or {}
+
+
 def run_book(model: str, book: str) -> dict:
     texts, idx = load_book(book)
     tag = model.replace(":", "_") + (f"_{TAG}" if TAG else "")
@@ -118,29 +177,14 @@ def run_book(model: str, book: str) -> dict:
     rawdir.mkdir(parents=True, exist_ok=True)
     calls: list[dict] = []
     errors: list[dict] = []
+    repeat_parts: set[str] = set()
     vram = {"seen": ""}
 
     def llm(prompt: str) -> str:
-        body = {"model": model, "messages": [{"role": "user", "content": prompt}], "stream": False, "think": False, "keep_alive": "2m",
-                "format": "json", "options": {"temperature": 0.1, "num_ctx": CTX, "num_predict": NUM_PREDICT}}
         t = time.time()
-        req = urllib.request.Request(f"{HOST}/api/chat", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
-        part = re.search(r"PART: (\w+)", prompt).group(1)
-        d, out = None, ""
-        # Why: one ollama HTTP 500 killed a whole book on the first run (ri, after 8 calls). A failed call is retried once, then
-        # logged with the server's message and returned empty, which the part validator counts as an invalid attempt.
-        for attempt in (1, 2):
-            try:
-                with urllib.request.urlopen(req, timeout=900) as r:
-                    d = json.loads(r.read())
-                out = d["message"]["content"]
-                break
-            except urllib.error.HTTPError as e:
-                errors.append({"part": part, "attempt": attempt, "http": e.code, "body": e.read().decode(errors="replace")[:300]})
-            except (urllib.error.URLError, TimeoutError, OSError) as e:
-                errors.append({"part": part, "attempt": attempt, "error": str(e)[:200]})
-            time.sleep(5)
-        d = d or {}
+        m = re.search(r"PART: (\w+)", prompt)
+        part = m.group(1) if m else "unknown"
+        out, d = call_ollama(model, prompt, part=part, errors=errors, repeat_parts=repeat_parts)
         if not vram["seen"]:
             vram["seen"] = ollama_ps()
         calls.append({"part": part, "seconds": round(time.time() - t, 1),

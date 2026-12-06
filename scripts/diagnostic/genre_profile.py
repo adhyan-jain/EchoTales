@@ -444,16 +444,20 @@ class SplitResult:
 
 def repair_fragment(node):
     """Shape repairs that never invent text: an over-long evidence quote is cut to a word-boundary prefix (still verbatim, so the
-    in-excerpt check still applies) and a list `value` is joined. Why: ministral-3:8b ignored the 40-char quote limit in 24/24
-    first-run parts (K1_split run 1), so the limit rejected the model's format, not its evidence."""
+    in-excerpt check still applies), a string evidence field is wrapped in a list, and a list `value` is joined. Why: ministral-3:8b
+    ignored the 40-char quote limit in 24/24 first-run parts (K1_split run 1) and returned string contrast_evidence in 4/7 run-4 leak_list parts."""
     if isinstance(node, list):
         return [repair_fragment(x) for x in node]
     if not isinstance(node, dict):
         return node
     out = {}
     for k, v in node.items():
-        if k in ("evidence", "contrast_evidence") and isinstance(v, list):
-            v = [_cut(q) if isinstance(q, str) else q for q in v]
+        if k in ("evidence", "contrast_evidence"):
+            if isinstance(v, str):
+                s = v.strip()
+                v = [_cut(s)] if s else []
+            elif isinstance(v, list):
+                v = [_cut(q) if isinstance(q, str) else q for q in v]
         elif k == "value" and isinstance(v, list):
             v = "; ".join(str(x) for x in v)
         else:
@@ -466,6 +470,58 @@ def _cut(q: str) -> str:
     if len(q) <= MAX_QUOTE:
         return q
     return q[:MAX_QUOTE].rsplit(" ", 1)[0].rstrip(" ,;:.-") or q[:MAX_QUOTE]
+
+
+SCHEMA_REPAIR_PROMPT = """PART: {name}
+REPAIR the invalid JSON below to match the exact required schema.
+Required keys and types: {keys}
+Error: {error}
+{cand_block}
+Invalid output:
+{bad_output}
+
+Return ONLY one valid JSON object matching the schema. Do not invent quotes."""
+
+
+def _schema_repair_prompt(
+    name: str,
+    bad_output: str,
+    error: str,
+    candidates: Sequence[str] | None = None,
+) -> str:
+    keys, _ = PART_SPEC[name]
+    if candidates is not None:
+        cand_block = (
+            "Cite 1-3 candidate IDs from CANDIDATES below (for example [\"Q1\"]) in every evidence/contrast_evidence list.\n"
+            f"CANDIDATES:\n{format_candidates(candidates)}"
+        )
+    else:
+        cand_block = f"Every evidence quote must be verbatim from the excerpts (under {MAX_QUOTE} characters)."
+    clean_err = re.sub(r"\s*For further information visit https?://\S+", "", error)[:300]
+    return SCHEMA_REPAIR_PROMPT.format(
+        name=name,
+        keys=keys,
+        error=clean_err,
+        cand_block=cand_block,
+        bad_output=bad_output[:1800],
+    )
+
+
+def _validate_part_payload(
+    name: str,
+    data: dict,
+    text_excerpts: Sequence[str],
+    repair: bool,
+    candidates: Sequence[str] | None,
+) -> tuple[BaseModel, list[str]]:
+    if repair:
+        data = repair_fragment(data)
+    if candidates is not None:
+        data, id_errs = resolve_candidate_ids(data, candidates)
+        if id_errs:
+            raise ProfileRejected("; ".join(id_errs[:8]))
+    obj = parse_part(name, data)
+    return obj, validate_part(name, obj, text_excerpts)
 
 
 def induce_part(
@@ -482,22 +538,32 @@ def induce_part(
     candidates = extract_candidates(text_excerpts) if use_candidates else None
     for _ in range(max_attempts):
         res.attempts += 1
+        raw = llm_call(part_prompt(name, body, feedback, candidates=candidates))
         try:
-            data = _extract_json(llm_call(part_prompt(name, body, feedback, candidates=candidates)))
-            if repair:
-                data = repair_fragment(data)
-            if candidates is not None:
-                data, id_errs = resolve_candidate_ids(data, candidates)
-                if id_errs:
-                    raise ProfileRejected("; ".join(id_errs[:8]))
-            obj = parse_part(name, data)
+            obj, errs = _validate_part_payload(
+                name, _extract_json(raw), text_excerpts, repair, candidates
+            )
             res.data = obj.model_dump()
-            res.errors = validate_part(name, obj, text_excerpts)
+            res.errors = errs
             if not res.errors:
                 res.valid = True
                 return res
         except (ProfileRejected, ValidationError) as e:
-            res.errors = [str(e)[:300]]
+            if repair and raw.strip():
+                repaired_raw = llm_call(_schema_repair_prompt(name, raw, str(e), candidates))
+                try:
+                    obj, errs = _validate_part_payload(
+                        name, _extract_json(repaired_raw), text_excerpts, repair, candidates
+                    )
+                    res.data = obj.model_dump()
+                    res.errors = errs
+                    if not res.errors:
+                        res.valid = True
+                        return res
+                except (ProfileRejected, ValidationError) as e2:
+                    res.errors = [str(e2)[:300]]
+            else:
+                res.errors = [str(e)[:300]]
         feedback = "A previous answer was rejected for: " + "; ".join(res.errors[:8]) + "\n"
     return res
 
