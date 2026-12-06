@@ -37,6 +37,7 @@ V4 = ROOT / "data/scratch/ceiling/sentinels_v4_step0"
 LOTM_MAP = V4 / "lotm_new_map.json"
 LOTM_CAPTURE = V4 / "lotm_new_capture.json"
 LOTM_BD_DIR = ROOT / "data/scratch/ceiling/chapter_bd/lotm_ch01"
+LOTM_SUITE_REPORT = ROOT / "data/scratch/ceiling/auto_suite_m16b/autonomous_suite_report.json"
 LOTM_FACTS = ROOT / "data/scratch/ceiling/auto_suite_m16b/lotm_ch01_full/world_facts.json"
 LOTM_DB = ROOT / "data/db/lord-of-the-mysteries.db"
 
@@ -82,14 +83,11 @@ def _compile_ri_replan_prompts() -> dict[str, str]:
 
 def _compile_lotm_replan_prompts() -> dict[str, str]:
     from scripts.ceiling import auto_panel_engine as eng
-    from scripts.ceiling import run_autonomous_suite as suite
-    from scripts.ceiling.world_director import DONGHUA_STYLE_LEAD, LOTM_PALETTE
-    from scripts.ceiling.world_state import Fact, clean_facts, is_aside
+    from scripts.ceiling.world_director import DONGHUA_STYLE_LEAD, LOTM_PALETTE, WorldBible
+    from scripts.ceiling.world_state import Fact, clean_facts
 
     bd_paths = sorted(LOTM_BD_DIR.glob("w*.json"))
     breakdowns = [json.loads(p.read_text(encoding="utf-8")) for p in bd_paths]
-    raw_lines = suite._load_chapter_prose(LOTM_DB, "lord-of-the-mysteries", 1).split("\n")
-    prose = "\n".join(b for b in raw_lines if not is_aside(b))
     facts = [Fact(**f) for f in json.loads(LOTM_FACTS.read_text(encoding="utf-8"))]
     labels = Counter(
         n.get("label", "")
@@ -102,8 +100,9 @@ def _compile_lotm_replan_prompts() -> dict[str, str]:
         [sp.get("span_text", "") for b in breakdowns for sp in b.get("figurative_spans", [])],
         labels.most_common(1)[0][0] if labels else "",
     )
+    suite_entry = json.loads(LOTM_SUITE_REPORT.read_text(encoding="utf-8"))[0]
     wb = dataclasses.replace(
-        suite.extract_world_bible_from_data("lord-of-the-mysteries", breakdowns, prose),
+        WorldBible(**suite_entry["world_bible_full"]),
         style_lead=f"{DONGHUA_STYLE_LEAD} {LOTM_PALETTE}",
         cinematic=True,
     )
