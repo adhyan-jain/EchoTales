@@ -248,3 +248,9 @@ Root causes found and fixed, each a generic bug, not a LotM rule:
 - `world_prop_replacements` is grounded in the prose and loses words the style lead already says (an unmentioned "crimson veil" put red cloth on heads in m14).
 
 Open: QA does not gate (prop-check FAIL panels are kept, no redraw); red glowing eyes/red hair in a few close-ups; one shirtless panel; no chapter-level identity lock or shared room/moon-position list; ORV not re-run with these fixes. Outputs: `data/scratch/ceiling/auto_suite_m12..m15/`.
+
+## 10. Step 3 gate calibration on model-made labels (2026-12-06, measured)
+- Labels: the owner pasted Gate_label_form (90 frames), Bakeoff rows s03-s14 and the Seq sheet, all judged by a Claude model, NOT by the owner (s01-s02 bake-off rows are the owner's). They are a stand-in until the owner spot-checks; do not treat them as an independent human reference.
+- `python -m scripts.diagnostic.gate_calibrate` false-reject rate on frames the labeller called OK: identity 16/30 (53.3%), people_count 36/78 (46.2%), costume_colour 29/50 (58.0%). All three FAIL the 2% rule, so no hard gate ships; checks stay ranking scores only (Step 3 rule).
+- Likely cause (not yet verified): the checks are thresholded on raw CCIP / YOLO / histogram values and disagree with the labeller on age, crowd and blood cases; threshold tuning or a different signal is needed before any gate is enabled.
+- Seq verdict (model-made): colour-match harmless and marginally positive; flow is limited by content (outfit ledger, prop ledger, POV staging, shot variety).
