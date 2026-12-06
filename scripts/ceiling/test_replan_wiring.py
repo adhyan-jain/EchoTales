@@ -268,7 +268,7 @@ def test_no_clip_truncation_and_crowded_under_512_qwen_budget(monkeypatch: pytes
         ),
         "staging": ("ring" in pr or "altar" in pr),
         "body_state": ("youthful smooth 15-year-old face" in pr and "bloodstained" in pr),
-        "crowd": ("1." in pr and "2." in pr),
+        "crowd": ("background clan elders with varied faces and builds, in grey robes" in pr and "1." not in pr),
     }
     for key, ok in present.items():
         assert ok, f"Missing expected clause {key!r} in non-truncated prompt: {pr!r}"
@@ -278,3 +278,83 @@ def test_no_clip_truncation_and_crowded_under_512_qwen_budget(monkeypatch: pytes
     assert "photorealistic" in neg_low
     assert "clasped hands" in neg_low
     assert "adult" in neg_low
+
+
+@pytest.mark.parametrize(
+    "shot_framing,is_ecu",
+    [
+        ("Close-up", False),
+        ("Extreme close-up", True),
+        ("MCU of the hero", False),
+        ("soft-edged oval vignette inset, medium close-up", False),
+        ("tight shot on his eyes", False),
+    ],
+)
+def test_non_crowd_close_shot_emits_no_crowd_clause(
+    monkeypatch: pytest.MonkeyPatch, shot_framing: str, is_ecu: bool
+) -> None:
+    _clear_flags(monkeypatch)
+    monkeypatch.setenv("ECHOTALES_REPLAN", "1")
+    wb = _fixture_bible()
+    traits = _fixture_traits()
+    pnl = ape.AutoPanelSpec(
+        panel_id="p_close",
+        beat_index=1,
+        shot_framing=shot_framing,
+        time_grade="Cold moonlight",
+        subject_ref="hero",
+        subject_action_and_emotion="smiling coldly",
+        gaze_direction="looking forward",
+        choreography="surrounded by elders in the distance",
+        setting_anchor="Ancestral hall",
+        is_extreme_closeup=is_ecu,
+    )
+    pr = ape.compile_autonomous_prompt(pnl, wb, traits)  # type: ignore[arg-type]
+    assert "1." not in pr
+    assert "2." not in pr
+    assert "background clan elders" not in pr.lower()
+
+
+def test_crowd_subject_roster_excludes_composition_and_repeats_group_cues_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _clear_flags(monkeypatch)
+    monkeypatch.setenv("ECHOTALES_REPLAN", "1")
+    wb = _fixture_bible()
+    traits = {
+        "hero": {
+            "label": "Fang Yuan",
+            "cues": ["deep green robes torn to shreds", "short black hair"],
+        },
+        "GROUP:elders": {
+            "label": "clan elders",
+            "tier": "crowd",
+            "count": 3,
+            "composition": "elders engage in physical altercations during competition",
+            "attire_cues": ["loose white ceremonial garments", "torn deep green robes"],
+            "moods": ["solemn", "wary"],
+            "cues": [
+                "elders engage in physical altercations during competition",
+                "loose white ceremonial garments",
+                "solemn",
+                "wary",
+            ],
+        },
+    }
+    pnl = ape.AutoPanelSpec(
+        panel_id="p_crowd",
+        beat_index=2,
+        shot_framing="Wide shot",
+        time_grade="Torchlight",
+        subject_ref="GROUP:elders",
+        subject_action_and_emotion="elders kneeling in rows",
+        gaze_direction="heads bowed",
+        choreography="Fang Yuan in torn deep green robes stands nearby",
+        setting_anchor="Ancestral hall",
+    )
+    pr = ape.compile_autonomous_prompt(pnl, wb, traits)  # type: ignore[arg-type]
+    assert "1." in pr and "2." in pr and "3." in pr
+    assert "elders engage in physical altercations" not in pr
+    assert "torn deep green robes" not in pr.split("Setting:")[0]
+    assert pr.count("loose white ceremonial garments") == 1
+    assert pr.count("solemn") == 1
