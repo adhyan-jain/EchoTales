@@ -265,3 +265,8 @@ Open: QA does not gate (prop-check FAIL panels are kept, no redraw); red glowing
 - Pass counts by arm (all 14 rows, 42 frames per arm): A Z-Image-Turbo Q4_K_M 15/42 (mean look 3.00), D two-stage 15/42 (3.00), C NoobAI-XL 1.1 0/42 (1.02). Rows s03-s14 only: A 9/36, D 9/36, C 0/36.
 - C is the off-model arm (chibi, collage, shirtless). NoobAI is out as a standalone model on this evidence.
 - A and D tie on pass rate and look; D costs 35.97 s/shot vs 26.42 s for A (Bakeoff_report.md). Provisional choice: arm A (current), since the refine step buys nothing here. Owner spot-check still pending.
+
+## 13. Owner spot-check of 10 gate frames (2026-12-06)
+- Owner agreed with the model label direction on 6/10 (G06, G14, G22, G33, G68, G77); corrected 4/10: G01 costume (tattered clothes), G18 identity (not the actual elders), G50 and G61 identity (face differs each panel). The model labels were too lenient on identity. Overrides are in `Gate_label_form.md` notes ("OWNER:").
+- Recalibration after overrides: identity 14/27, people_count 36/78, costume 29/49 false rejects; still all FAIL the 2% rule, but the OK labels are now known to be unreliable, so these numbers are not a verdict on the checks.
+- Owner's verdict: almost all images unusable. Wants manhwa/animated look, NOT hyper-realistic; positioning/staging beyond common sense. Specific defects: ancestral-tablet scene drawn as kneeling to living elders; elders must be distinct from each other and from the real elders; a second white-haired standing man beside the kneeler; Bai Ning Bing duplicated and off-description; hands drawn clasped as praying when the text has him checking his palms; demonic face on a child; blood carried over after reincarnation; face and clothes change every panel.
