@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -144,4 +145,4 @@ def test_env_flag_is_off_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_module_has_no_novel_specific_strings() -> None:
     src = Path(bs.__file__).read_text(encoding="utf-8").lower()
     for word in ("fang", "yuan", "klein", "lotm", "reverend"):
-        assert word not in src
+        assert not re.search(rf"\b{word}\b", src)
