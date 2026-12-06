@@ -260,3 +260,8 @@ Open: QA does not gate (prop-check FAIL panels are kept, no redraw); red glowing
 - Bake-off rescored for staging: s03, s08, s09 now 0/9 (were 6, 6, 2). Rows passing: s06, s11, s14 at 6/9 each; s01-s02 are the owner's.
 - Plan change in `docs/design/master_plan.md` B2: planner emits a staging spec per panel; ControlNet pose/depth from the blocking map; staging becomes gate check 4. Not implemented yet; staging check calibration not run (needs a pose estimator).
 
+
+## 12. Bake-off key opened (2026-12-06, model-made scores for s03-s14, owner for s01-s02)
+- Pass counts by arm (all 14 rows, 42 frames per arm): A Z-Image-Turbo Q4_K_M 15/42 (mean look 3.00), D two-stage 15/42 (3.00), C NoobAI-XL 1.1 0/42 (1.02). Rows s03-s14 only: A 9/36, D 9/36, C 0/36.
+- C is the off-model arm (chibi, collage, shirtless). NoobAI is out as a standalone model on this evidence.
+- A and D tie on pass rate and look; D costs 35.97 s/shot vs 26.42 s for A (Bakeoff_report.md). Provisional choice: arm A (current), since the refine step buys nothing here. Owner spot-check still pending.
