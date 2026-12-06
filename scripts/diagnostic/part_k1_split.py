@@ -34,8 +34,9 @@ HOST = "http://127.0.0.1:11434"
 TEXTS = ROOT / "data/scratch/diagnostic/texts"
 RAW = ROOT / "data/scratch/diagnostic/K1_split"
 RES = OUT / "K1_split"
-TAG = os.environ.get("K1_TAG", "")  # names a later run so run 1 files are kept (run2 = new prompt, run3 = new prompt + repair)
-REPAIR = os.environ.get("K1_REPAIR") == "1"  # run 2: shape repairs, see genre_profile.repair_fragment
+TAG = os.environ.get("K1_TAG", "")  # names a later run so run 1 files are kept (run2 = new prompt, run3 = new prompt + repair, run4 = candidates)
+REPAIR = os.environ.get("K1_REPAIR") == "1"  # run 2+: shape repairs, see genre_profile.repair_fragment
+CANDIDATES = os.environ.get("K1_CANDIDATES", "1") == "1"  # run 4+: numbered candidate quotes, model cites IDs
 COPYRIGHTED = {"ri", "lotm", "orv"}
 FREE_MIB = 1500
 
@@ -147,7 +148,15 @@ def run_book(model: str, book: str) -> dict:
         (rawdir / f"{book}_{len(calls):02d}_{calls[-1]['part']}.txt").write_text(out)
         return out
 
-    res = induce_split(texts, llm, novel_id=book, induced_by=f"{model} via genre_profile.induce_split", max_attempts=2, repair=REPAIR)
+    res = induce_split(
+        texts,
+        llm,
+        novel_id=book,
+        induced_by=f"{model} via genre_profile.induce_split",
+        max_attempts=2,
+        repair=REPAIR,
+        use_candidates=CANDIDATES,
+    )
     copy = book in COPYRIGHTED
     parts = {}
     for n in PARTS:

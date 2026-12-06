@@ -262,3 +262,94 @@ def test_repair_fragment_trims_quotes_and_joins_values():
     out = repair_fragment({"a": {"value": ["x", "y"], "evidence": [long_q]}})
     assert out["a"]["value"] == "x; y"
     assert len(out["a"]["evidence"][0]) <= MAX_QUOTE and long_q.startswith(out["a"]["evidence"][0])
+
+
+# ---- K1 candidate-quote mode (run 4) -----------------------------------------------------------------------------
+
+def test_extract_candidates_returns_verbatim_short_phrases():
+    excerpts = [
+        "The crimson moon hung above the gaslit street. He drew a brass revolver from his coat.",
+        "Rain drummed on cobblestones, cold and relentless, as carriages rattled past.",
+    ]
+    cands = gp.extract_candidates(excerpts)
+    assert len(cands) >= 3
+    hay = gp._norm("\n".join(excerpts))
+    for q in cands:
+        words = q.split()
+        assert 3 <= len(words) <= 8
+        assert len(q) <= gp.MAX_QUOTE
+        assert gp._norm(q) in hay
+
+
+def test_extract_candidates_deduplicates_and_respects_max_candidates():
+    excerpts = [f"Sentence number {i} has four words." for i in range(100)]
+    excerpts.append("Sentence number 0 has four words.")  # duplicate
+    cands = gp.extract_candidates(excerpts, max_candidates=20)
+    assert len(cands) == 20
+    assert len({gp._norm(q) for q in cands}) == 20
+
+
+def test_resolve_candidate_ids_maps_valid_ids_and_flags_unknown():
+    cands = ["crimson moon hung", "brass revolver", "gaslit street"]
+    frag = {
+        "palette": {"value": "dark", "evidence": ["Q1", "q3"]},
+        "leak_list": [{"term": "laser", "reason": "modern", "contrast_evidence": [2, "Q2: brass revolver"]}],
+    }
+    resolved, errs = gp.resolve_candidate_ids(frag, cands)
+    assert errs == []
+    assert resolved["palette"]["evidence"] == ["crimson moon hung", "gaslit street"]
+    assert resolved["leak_list"][0]["contrast_evidence"] == ["brass revolver", "brass revolver"]
+
+    bad = {"palette": {"value": "dark", "evidence": ["Q99", "not an id", 0, True]}}
+    _, bad_errs = gp.resolve_candidate_ids(bad, cands)
+    assert len(bad_errs) == 4
+
+
+def test_induce_split_with_candidates_resolves_ids_to_exact_text():
+    cands = gp.extract_candidates(EXC)
+    assert len(cands) >= 2
+
+    def fake_llm(prompt: str) -> str:
+        name = next(n for n in gp.PARTS if f"PART: {n}\n" in prompt)
+        assert "CANDIDATES:" in prompt and "Q1:" in prompt
+        if name == "world":
+            return json.dumps({
+                "genres": [
+                    {"value": "gothic mystery", "weight": 0.6, "evidence": ["Q1"]},
+                    {"value": "period thriller", "weight": 0.4, "evidence": ["Q2"]},
+                ],
+                "world_bible_link": "w",
+            })
+        if name == "leak_list":
+            return json.dumps({
+                "leak_list": [{"term": "smartphone", "reason": "modern", "contrast_evidence": ["Q2"]}]
+            })
+        part_fields = {
+            "visual_style": ("line_weight", "shading", "palette", "lighting_mood", "format_convention"),
+            "shot_grammar": ("typical_shots", "pacing"),
+            "lettering_sfx": ("balloon_style", "sfx_style"),
+            "voice_music": ("voice_direction", "music_direction"),
+        }[name]
+        return json.dumps({f: {"value": "x", "evidence": ["Q1"]} for f in part_fields})
+
+    res = gp.induce_split(EXC, fake_llm, novel_id="n", induced_by="t", use_candidates=True)
+    assert res.profile is not None
+    assert gp.validate_profile(res.profile, EXC) == []
+    assert res.profile.genres[0].evidence == [cands[0]]
+    assert res.profile.leak_list[0].contrast_evidence == [cands[1]]
+
+
+def test_induce_part_with_candidates_retries_on_unknown_id():
+    calls: list[str] = []
+
+    def fake_llm(prompt: str) -> str:
+        calls.append(prompt)
+        qid = "Q999" if len(calls) == 1 else "Q1"
+        return json.dumps({
+            "typical_shots": {"value": "close", "evidence": [qid]},
+            "pacing": {"value": "slow", "evidence": ["Q1"]},
+        })
+
+    res = gp.induce_part("shot_grammar", EXC, fake_llm, max_attempts=2, use_candidates=True)
+    assert res.valid and res.attempts == 2
+    assert len(calls) == 2 and "Q999" in calls[1]

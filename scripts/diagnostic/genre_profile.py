@@ -280,9 +280,126 @@ EXCERPTS:
 {excerpts}
 """
 
+CANDIDATE_PART_PROMPT = """PART: {name}
+You fill one part of a GenreProfile for an adaptation pipeline. Use ONLY the excerpts below.
+Return one JSON object with exactly these keys: {keys}
+{hint}
+For every evidence (or contrast_evidence) list, cite 1-3 candidate IDs from CANDIDATES below (for example ["Q1", "Q4"])
+instead of typing quotes yourself. Each value is a single string, never a list. Do not invent a field you cannot support.
+{feedback}
+CANDIDATES:
+{candidates}
 
-def part_prompt(name: str, excerpts: str, feedback: str) -> str:
+EXCERPTS:
+{excerpts}
+"""
+
+_CAND_ID_RE = re.compile(r"^\s*\[?\s*[Qq]?(\d+)\s*\]?(?:\s*[:\-].*)?$")
+
+
+def extract_candidates(
+    text_excerpts: Sequence[str],
+    max_candidates: int = 60,
+    min_words: int = 3,
+    max_words: int = 8,
+) -> list[str]:
+    """Extract verbatim 3-8 word candidate quotes (<= MAX_QUOTE chars) by sentence/clause splitting."""
+    all_cands: list[str] = []
+    seen: set[str] = set()
+
+    def _add(phrase: str) -> None:
+        key = _norm(phrase)
+        if key and key not in seen:
+            seen.add(key)
+            all_cands.append(phrase)
+
+    for block in text_excerpts:
+        for sent in re.split(r"(?<=[.!?])\s+|\n+", block):
+            sent = sent.strip()
+            if not sent:
+                continue
+            for clause in re.split(r"[;:,—–]+|--", sent):
+                words = list(re.finditer(r"\S+", clause))
+                if len(words) < min_words:
+                    continue
+                i = 0
+                while i + min_words <= len(words):
+                    best_end = None
+                    for end in range(min(i + max_words, len(words)), i + min_words - 1, -1):
+                        cand = clause[words[i].start() : words[end - 1].end()]
+                        if len(cand) <= MAX_QUOTE:
+                            best_end = end
+                            _add(cand)
+                            break
+                    i = best_end if best_end is not None else i + 1
+
+    if max_candidates > 0 and len(all_cands) > max_candidates:
+        return [all_cands[int(i * len(all_cands) / max_candidates)] for i in range(max_candidates)]
+    return all_cands
+
+
+def format_candidates(candidates: Sequence[str]) -> str:
+    return "\n".join(f"Q{i + 1}: {q}" for i, q in enumerate(candidates))
+
+
+def resolve_candidate_ids(node, candidates: Sequence[str]) -> tuple[object, list[str]]:
+    """Replace candidate IDs in `evidence` / `contrast_evidence` lists with exact candidate text."""
+    errs: list[str] = []
+
+    def _resolve_item(item) -> str | None:
+        if isinstance(item, int) and not isinstance(item, bool):
+            idx = item
+        elif isinstance(item, str):
+            m = _CAND_ID_RE.match(item)
+            if not m:
+                errs.append(f"invalid candidate id {item!r}")
+                return None
+            idx = int(m.group(1))
+        else:
+            errs.append(f"invalid candidate id {item!r}")
+            return None
+        if 1 <= idx <= len(candidates):
+            return candidates[idx - 1]
+        errs.append(f"unknown candidate id {item!r} (valid: Q1..Q{len(candidates)})")
+        return None
+
+    def _walk(val):
+        if isinstance(val, list):
+            return [_walk(x) for x in val]
+        if not isinstance(val, dict):
+            return val
+        out = {}
+        for k, v in val.items():
+            if k in ("evidence", "contrast_evidence") and isinstance(v, list):
+                resolved = []
+                for item in v:
+                    q = _resolve_item(item)
+                    if q is not None:
+                        resolved.append(q)
+                out[k] = resolved
+            else:
+                out[k] = _walk(v)
+        return out
+
+    return _walk(node), errs
+
+
+def part_prompt(
+    name: str,
+    excerpts: str,
+    feedback: str,
+    candidates: Sequence[str] | None = None,
+) -> str:
     keys, hint = PART_SPEC[name]
+    if candidates is not None:
+        return CANDIDATE_PART_PROMPT.format(
+            name=name,
+            keys=keys,
+            hint=hint,
+            feedback=feedback,
+            candidates=format_candidates(candidates),
+            excerpts=excerpts,
+        )
     return PART_PROMPT.format(name=name, keys=keys, hint=hint, mq=MAX_QUOTE, feedback=feedback, excerpts=excerpts)
 
 
@@ -352,16 +469,28 @@ def _cut(q: str) -> str:
 
 
 def induce_part(
-    name: str, text_excerpts: Sequence[str], llm_call: Callable[[str], str], max_attempts: int = 2, repair: bool = False
+    name: str,
+    text_excerpts: Sequence[str],
+    llm_call: Callable[[str], str],
+    max_attempts: int = 2,
+    repair: bool = False,
+    use_candidates: bool = False,
 ) -> PartResult:
     res = PartResult()
     feedback = ""
     body = "\n".join(text_excerpts)
+    candidates = extract_candidates(text_excerpts) if use_candidates else None
     for _ in range(max_attempts):
         res.attempts += 1
         try:
-            data = _extract_json(llm_call(part_prompt(name, body, feedback)))
-            obj = parse_part(name, repair_fragment(data) if repair else data)
+            data = _extract_json(llm_call(part_prompt(name, body, feedback, candidates=candidates)))
+            if repair:
+                data = repair_fragment(data)
+            if candidates is not None:
+                data, id_errs = resolve_candidate_ids(data, candidates)
+                if id_errs:
+                    raise ProfileRejected("; ".join(id_errs[:8]))
+            obj = parse_part(name, data)
             res.data = obj.model_dump()
             res.errors = validate_part(name, obj, text_excerpts)
             if not res.errors:
@@ -380,9 +509,13 @@ def induce_split(
     induced_by: str = "",
     max_attempts: int = 2,
     repair: bool = False,
+    use_candidates: bool = False,
 ) -> SplitResult:
     """Six independent small calls; the profile is assembled only when every part passed its own validator."""
-    parts = {n: induce_part(n, text_excerpts, llm_call, max_attempts, repair) for n in PARTS}
+    parts = {
+        n: induce_part(n, text_excerpts, llm_call, max_attempts, repair, use_candidates=use_candidates)
+        for n in PARTS
+    }
     if not all(r.valid for r in parts.values()):
         return SplitResult(parts, None)
     data: dict = {"novel_id": novel_id, "induced_by": induced_by}
