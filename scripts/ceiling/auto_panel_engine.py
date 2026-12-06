@@ -12,7 +12,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
-from scripts.ceiling import fallback_ladder
+from scripts.ceiling import fallback_ladder, staging_spec
 from scripts.ceiling.ccip_utils import detect_faces, embed_ccip
 from scripts.ceiling.prop_ledger import strip_hidden
 from scripts.ceiling.run_sentinels import _vlm_check
@@ -905,6 +905,15 @@ def compile_autonomous_prompt(
     # are not that genre. An empty lead means "no style claim"; induced_style_lead() supplies a profile-backed one.
     style_lead = strip_hidden(world_bible.style_lead, panel.hidden_props)
     replacements = strip_hidden(world_bible.world_prop_replacements, panel.hidden_props)
+    staging_clause = ""
+    if staging_spec.staging_spec_enabled():
+        st_spec = staging_spec.extract_staging_spec({
+            "subject_ref": panel.subject_ref,
+            "participants": [],
+            "action": f"{action_txt} {choreography} {panel.gaze_direction}",
+            "setting": setting_txt,
+        })
+        staging_clause = staging_spec.render_staging_clause(st_spec)
     raw = (
         f"{style_lead} {shot_txt}. "
         + (f"Setting: {setting_txt}. " if setting_txt else "")
@@ -913,6 +922,7 @@ def compile_autonomous_prompt(
         + (f"Appearance & attire: {c_cues}{', ' + era_attire if era_attire else ''}. " if c_cues else (f"{era_attire}. " if era_attire else ""))
         + (f"Natural colouring unchanged by the coloured light: {identity_anchor(c_cues)}. " if identity_anchor(c_cues) and not is_past else "")
         + (f"{choreography}. " if choreography else "")
+        + (f"{staging_clause}. " if staging_clause else "")
         # world_bible.forbidden_tropes is NOT appended: m12 put "modern medical tech, digital surveillance" there and
         # the CFG-free model drew a CRT monitor in 22 of 30 panels (a negative idea phrased positively is still drawn).
         + (f"{_novel_clauses(replacements, style_lead)}." if _novel_clauses(replacements, style_lead) else "")
