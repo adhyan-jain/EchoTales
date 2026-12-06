@@ -49,7 +49,7 @@ _RELATION_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
         "hostile",
         re.compile(
             r"\b(?:hostile|angry|furious|menacing|threatening|jeering|shouting\s+at|accusing|glaring\s+at|"
-            r"surround(?:s|ed|ing)?|closing\s+in|encircl(?:e|es|ing)|corner(?:ed|ing)?|ambush(?:ed|ing)?|"
+            r"surround(?:s|ed|ing)?|closing\s+in|encircl(?:e|es|ing)|corner(?:ed|ing)|ambush(?:ed|ing)?|"
             r"attack(?:s|ing)?|confront(?:s|ing)?)\b",
             re.I,
         ),
@@ -91,7 +91,7 @@ _FORMATION_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ),
     (
         "pair",
-        re.compile(r"\b(?:two\s+people|pair|both\s+of\s+them|facing\s+each\s+other)\b", re.I),
+        re.compile(r"\b(?:two\s+people|in\s+a\s+pair|conversing\s+pair|both\s+of\s+them|facing\s+each\s+other)\b", re.I),
     ),
 )
 
@@ -131,44 +131,104 @@ def _panel_text(panel: Mapping[str, Any]) -> str:
     return " ".join(p.strip() for p in parts if p and p.strip())
 
 
+_MIRROR_RE = re.compile(r"\b(?:mirror|reflection)\b", re.I)
+_SOLO_ACTION_RE = re.compile(
+    r"\b(?:a\s+single|one\s+(?:man|woman|boy|girl|cultivator|person|figure|righteous)|"
+    r"alone|solitary|by\s+(?:him|her)self)\b",
+    re.I,
+)
+_GROUP_TEXT_RE = re.compile(
+    r"\b(?:crowd|elders|warriors|villagers|enemies|accusers|soldiers|guards|people|congregation|"
+    r"acolyte[s]?|more\s+than\s+\w+|four|five|ten|several|many|two\s+people|both\s+of\s+them|facing\s+each\s+other)\b",
+    re.I,
+)
+_CROWD_TEXT_RE = re.compile(
+    r"\b(?:crowd|elders|warriors|villagers|enemies|accusers|soldiers|guards|congregation|"
+    r"more\s+than\s+\w+|four|five|ten|many|several)\b",
+    re.I,
+)
+_CROWD_PARTICIPANT_RE = re.compile(
+    r"\b(?:crowd|group|elders|warriors|villagers|enemies|accusers|soldiers|guards|factions)\b",
+    re.I,
+)
+_EXPLICIT_SINGLE_HAND_RE = re.compile(
+    r"\b(?:one\s+hand\b|pointing\s+(?:at|to|toward))\b",
+    re.I,
+)
+
+
+def _group_capacity(panel: Mapping[str, Any], text: str) -> tuple[bool, bool, bool]:
+    """Return (has_pair, has_group_of_2plus_others, has_crowd) for relation/formation gating."""
+    action_only = str(panel.get("action") or panel.get("subject_action_and_emotion") or "")
+    if _MIRROR_RE.search(text):
+        return False, False, False
+
+    participants = panel.get("participants")
+    if isinstance(participants, (list, tuple, set)) and len(participants) > 0:
+        n_part = len(participants)
+        has_crowd_part = any(_CROWD_PARTICIPANT_RE.search(str(p)) for p in participants)
+        has_group = n_part >= 3 or has_crowd_part
+        has_pair = n_part >= 2 or has_group
+        has_crowd = has_crowd_part or n_part >= 4 or bool(_CROWD_TEXT_RE.search(text))
+        return has_pair, has_group, has_crowd
+
+    if _SOLO_ACTION_RE.search(action_only):
+        return False, False, False
+
+    has_group = bool(_GROUP_TEXT_RE.search(text))
+    has_crowd = bool(_CROWD_TEXT_RE.search(text))
+    return has_group, has_group, has_crowd
+
+
 def extract_staging_spec(panel: Mapping[str, Any]) -> dict[str, Any]:
     """Derive a rule-based staging spec from a panel dict, citing triggering words for every field."""
     text = _panel_text(panel)
     participants = panel.get("participants")
     n_participants = len(participants) if isinstance(participants, (list, tuple, set)) else 0
+    has_pair, has_group, has_crowd = _group_capacity(panel, text)
 
     object_of_focus = _first_match(_OBJECT_RE, text)
     object_cite = object_of_focus
 
     hands: str | None = None
     hands_cite: str | None = None
-    for pat, pose in _HANDS_RULES:
-        hit = _first_match(pat, text)
-        if hit:
-            hands, hands_cite = pose, hit
-            break
+    action_only = str(panel.get("action") or panel.get("subject_action_and_emotion") or "")
+    if not _EXPLICIT_SINGLE_HAND_RE.search(action_only):
+        for pat, pose in _HANDS_RULES:
+            hit = _first_match(pat, text)
+            if hit:
+                hands, hands_cite = pose, hit
+                break
 
     relation = "solo"
     relation_cite: str | None = None
-    for rel, pat in _RELATION_RULES:
-        hit = _first_match(pat, text)
-        if hit:
-            relation, relation_cite = rel, hit
-            break
-    if relation == "solo" and object_of_focus:
-        kneel_hit = _first_match(re.compile(r"\bkneel(?:ing|s)?\b", re.I), text)
-        if kneel_hit:
-            relation, relation_cite = "worshipping", kneel_hit
+    if has_group or has_pair:
+        for rel, pat in _RELATION_RULES:
+            if rel in ("worshipping", "hostile", "allied") and not has_group:
+                continue
+            hit = _first_match(pat, text)
+            if hit:
+                relation, relation_cite = rel, hit
+                break
+        if relation == "solo" and has_group and object_of_focus:
+            kneel_hit = _first_match(re.compile(r"\bkneel(?:ing|s)?\b", re.I), text)
+            if kneel_hit:
+                relation, relation_cite = "worshipping", kneel_hit
 
     formation = "single"
     formation_cite: str | None = None
-    for form, pat in _FORMATION_RULES:
-        hit = _first_match(pat, text)
-        if hit:
-            formation, formation_cite = form, hit
-            break
-    if formation == "single" and relation == "conversing" and n_participants == 2:
-        formation, formation_cite = "pair", relation_cite
+    if has_group or has_pair:
+        for form, pat in _FORMATION_RULES:
+            if form == "ring" and not has_crowd:
+                continue
+            if form in ("rows", "line") and not has_group:
+                continue
+            hit = _first_match(pat, text)
+            if hit:
+                formation, formation_cite = form, hit
+                break
+        if formation == "single" and relation == "conversing" and (n_participants == 2 or has_pair):
+            formation, formation_cite = "pair", relation_cite
 
     facing = "toward_camera"
     facing_cite: str | None = None
@@ -176,13 +236,13 @@ def extract_staging_spec(panel: Mapping[str, Any]) -> dict[str, Any]:
         facing, facing_cite = "toward_object", hit
     elif object_of_focus and relation == "worshipping":
         facing, facing_cite = "toward_object", relation_cite
-    elif hit := _first_match(_FACING_EACH_OTHER_RE, text):
+    elif (has_pair or has_group) and (hit := _first_match(_FACING_EACH_OTHER_RE, text)):
         facing, facing_cite = "toward_each_other", hit
-    elif relation == "conversing":
+    elif relation == "conversing" and (has_pair or has_group):
         facing, facing_cite = "toward_each_other", relation_cite
-    elif hit := _first_match(_FACING_FOCAL_RE, text):
+    elif has_group and (hit := _first_match(_FACING_FOCAL_RE, text)):
         facing, facing_cite = "toward_focal", hit
-    elif relation == "hostile":
+    elif has_group and relation == "hostile":
         facing, facing_cite = "toward_focal", relation_cite
 
     return {

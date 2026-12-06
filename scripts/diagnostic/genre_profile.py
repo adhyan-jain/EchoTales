@@ -19,6 +19,16 @@ from pydantic import BaseModel, Field, ValidationError, field_validator
 MAX_QUOTE = 40
 SCHEMA_VERSION = "k1.0"
 
+_STYLE_LEAD_FORBIDDEN_RE = re.compile(
+    r"\b(?:"
+    r"blood|bloody|bloodstained|bleeding|wound|wounded|wounds|torn|tattered|ripped|shredded|"
+    r"dying|dead|death|corpse|injured|injury|scar|scarred|bruise|bruised|"
+    r"robes?|cloth|armou?r|"
+    r"dusk|sunset|sunrise|dawn|night|midnight|rain|rainy|moon|moonlight|lamps?|prologue|after|afterglow"
+    r")\b",
+    re.I,
+)
+
 
 def _norm(s: str) -> str:
     return (
@@ -143,7 +153,9 @@ def _check_leaks(errs: list[str], hay: str | None, leaks: list[LeakTerm]) -> Non
                 )
 
 
-def validate_profile(p: GenreProfile, excerpts: Sequence[str] | None = None) -> list[str]:
+def validate_profile(
+    p: GenreProfile, excerpts: Sequence[str] | None = None, *, check_style_lead: bool = True
+) -> list[str]:
     """Return rule violations (empty = accepted). With `excerpts`, every quote must occur verbatim in them."""
     errs: list[str] = []
     hay = _norm("\n".join(excerpts)) if excerpts is not None else None
@@ -153,6 +165,13 @@ def validate_profile(p: GenreProfile, excerpts: Sequence[str] | None = None) -> 
         if not c.value.strip():
             errs.append(f"{path}: empty value")
         _check_quotes(errs, hay, path, c.evidence)
+    if check_style_lead:
+        for field_name in ("line_weight", "shading", "palette", "lighting_mood"):
+            val = getattr(p.visual_style, field_name).value
+            if m := _STYLE_LEAD_FORBIDDEN_RE.search(val):
+                errs.append(
+                    f"visual_style.{field_name}: style_lead must describe rendering technique only, found {m.group(0)!r}"
+                )
     _check_genres(errs, hay, p.genres)
     _check_leaks(errs, hay, p.leak_list)
     return errs

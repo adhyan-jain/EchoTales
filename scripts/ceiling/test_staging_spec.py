@@ -161,6 +161,43 @@ def test_env_flag_is_off_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
     assert ss.staging_spec_enabled() is False
 
 
+def test_mirror_reflection_is_solo_and_corner_noun_not_hostile() -> None:
+    """Defect 3: l07 mirror/reflection scene must be solo, never 'hostile, facing focal subject'."""
+    p = _panel(
+        subject_ref="hero",
+        participants=[],
+        action="tilts head slightly, downward toward his own reflection in the mirror, stillness of horror",
+        setting="the crimson moonlight illuminating the corner of the cracked dressing mirror",
+    )
+    spec = ss.extract_staging_spec(p)
+    assert spec["relation"] == "solo"
+    assert spec["formation"] == "single"
+    assert "hostile" not in ss.render_staging_clause(spec).lower()
+
+
+def test_single_person_and_pair_of_eyes_do_not_trigger_ring_or_pair() -> None:
+    """Defect 3: s02 single woman shouting must not get 'hostile ring'; 'pair of eyes' must not get 'pair'."""
+    p_s02 = _panel(
+        subject_ref="GROUP:factions",
+        participants=[],
+        action="A single female cultivator stands rigid and shaking with fury, one hand pointing at her enemy, a few blurred warriors stand ringed behind her",
+        setting="open mountainside clearing, seen from the encircling ring",
+    )
+    spec_s02 = ss.extract_staging_spec(p_s02)
+    assert spec_s02["relation"] == "solo"
+    assert spec_s02["formation"] == "single"
+
+    p_eyes = _panel(
+        subject_ref="hero",
+        participants=[],
+        action="A pair of clear young eyes, full of complex feeling",
+        setting="inside a room at an open wooden window",
+    )
+    spec_eyes = ss.extract_staging_spec(p_eyes)
+    assert spec_eyes["formation"] == "single"
+    assert ss.staging_spec_enabled() is False
+
+
 def test_module_has_no_novel_specific_strings() -> None:
     src = Path(ss.__file__).read_text(encoding="utf-8").lower()
     for word in ("fang", "yuan", "klein", "lotm", "reverend"):

@@ -39,9 +39,21 @@ def body_state_enabled() -> bool:
     )
 
 
+_NEGATION_PREFIX_RE = re.compile(
+    r"\b(?:no|not|without|never|free\s+of)\s+(?:visible\s+|any\s+|apparent\s+)?$",
+    re.I,
+)
+
+
 def _first_match(pattern: re.Pattern[str], text: str) -> str | None:
-    m = pattern.search(text)
-    return m.group(0).strip() if m else None
+    for m in pattern.finditer(text):
+        prefix = text[max(0, m.start() - 40):m.start()]
+        # Restrict negation check to the current clause/parenthetical.
+        prefix = re.split(r"[,.;:()\[\]]", prefix)[-1]
+        if _NEGATION_PREFIX_RE.search(prefix):
+            continue
+        return m.group(0).strip()
+    return None
 
 
 def classify_age_band(age: int | str | None, text: str = "") -> tuple[str | None, int | None, str | None]:
@@ -82,17 +94,25 @@ def classify_age_band(age: int | str | None, text: str = "") -> tuple[str | None
     return "elder", num, cite
 
 
-def extract_body_state(text: str, *, age: int | str | None = None) -> dict[str, Any]:
+def extract_body_state(
+    text: str,
+    *,
+    age: int | str | None = None,
+    attire_text: str | None = None,
+) -> dict[str, Any]:
     """Extract body-state flags from text with verbatim citations for every active flag."""
     blood_cite = _first_match(_BLOOD_RE, text)
     wounds_cite = _first_match(_WOUND_RE, text)
     torn_cite = _first_match(_TORN_CLOTHES_RE, text)
     age_band, age_value, age_cite = classify_age_band(age, text)
+    garment_src = attire_text if attire_text is not None else text
+    has_robe = bool(re.search(r"\brobes?\b", garment_src, re.I))
 
     return {
         "blood": blood_cite is not None,
         "wounds": wounds_cite is not None,
         "torn_clothes": torn_cite is not None,
+        "has_robe": has_robe,
         "age_band": age_band,
         "age_value": age_value,
         "citations": {
@@ -109,16 +129,22 @@ def render_body_state_terms(state: Mapping[str, Any]) -> dict[str, Any]:
     positive: list[str] = []
     negative: list[str] = []
 
-    if state.get("blood"):
+    has_blood = bool(state.get("blood"))
+    has_wounds = bool(state.get("wounds"))
+    garment_word = "robe" if state.get("has_robe") else "clothes"
+
+    if has_blood:
         positive.append("bloodstained")
     else:
-        positive.append("clean unstained robe")
+        if not has_wounds:
+            positive.append(f"clean unstained {garment_word}")
         negative.extend(["blood", "bloodstained", "bleeding"])
 
-    if state.get("wounds"):
+    if has_wounds:
         positive.append("wounded")
     else:
-        positive.append("uninjured unmarked skin")
+        if not has_blood:
+            positive.append("uninjured unmarked skin")
         negative.extend(["wounds", "scars"])
 
     if state.get("torn_clothes"):
@@ -171,6 +197,7 @@ class BodyStateLedger:
         text: str,
         *,
         age: int | str | None = None,
+        attire_text: str | None = None,
         is_reincarnation: bool = False,
     ) -> dict[str, Any]:
         """Update and return the state for (character, epoch, scene) from scene text."""
@@ -179,7 +206,7 @@ class BodyStateLedger:
             self._entries.pop(key, None)
             self._epoch_ages.pop((character, epoch), None)
 
-        parsed = extract_body_state(text, age=age)
+        parsed = extract_body_state(text, age=age, attire_text=attire_text)
         prev = self._entries.get(key)
 
         if parsed["age_band"] is not None:

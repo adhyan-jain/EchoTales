@@ -104,3 +104,44 @@ def test_induced_palette_preserved_after_style_anchor(monkeypatch: pytest.Monkey
     pr = ape.compile_autonomous_prompt(_sample_panel(), wb, {})
     assert pr.startswith(sl.STYLE_LOCK_ANCHOR)
     assert "Cool slate-blue mist and warm amber lantern glow." in pr
+
+
+def test_style_lead_sanitiser_drops_content_and_scene_time_clauses(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Defect 1: RI induced style_lead from Replan_prompts.jsonl leaked blood, torn cloth, dusk, sunset, dying."""
+    monkeypatch.setenv("ECHOTALES_REPLAN", "1")
+    ri_style_lead = (
+        "firm dark contour lines, heavier on armour-less robes and torn cloth, thin on faces. "
+        "hard cel shading plus painted blood and dusk glow; matte stone and wood surfaces. "
+        "dusk blood-orange and deep red against gray rock in the prologue; night blue-black with warm village lights after. "
+        "low-key and tense: sunset afterglow on a dying man, then rain-soft night with scattered warm lamps."
+    )
+    pnl = _sample_panel(
+        panel_id="s12_reborn_eyes_match_cut",
+        shot_framing="extreme close-up on a pair of eyes in profile",
+        time_grade="drizzling spring night rain, cool night air, distant glowing village lights",
+        subject_action_and_emotion="A pair of clear young eyes, full of complex feeling",
+        gaze_direction="out of the window toward the distant village lights",
+        setting_anchor="inside a room at an open wooden window on a drizzling spring night",
+    )
+    wb = _sample_bible(style_lead=ri_style_lead)
+    pr = ape.compile_autonomous_prompt(pnl, wb, {"hero": {"label": "Hero", "cues": ["15-year-old boy"]}})
+    low = pr.lower()
+    for leaked in ("blood", "torn", "dusk", "sunset", "dying", "armour", "prologue", "lamps"):
+        assert leaked not in low, f"leaked term {leaked!r} found in prompt: {pr}"
+    assert "firm dark contour lines" in low
+    assert "matte stone and wood surfaces" in low
+
+
+def test_lotm_style_lead_dedupes_anchor_clauses_while_keeping_donghua_look(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Defect 5: when style lock is on, drop duplicated technique clauses ('full-bleed frame', 'visible cel-shaded linework') but keep donghua look terms."""
+    monkeypatch.setenv("ECHOTALES_REPLAN", "1")
+    from scripts.ceiling.world_director import DONGHUA_STYLE_LEAD, LOTM_PALETTE
+
+    wb = _sample_bible(world_id="lord-of-the-mysteries", style_lead=f"{DONGHUA_STYLE_LEAD} {LOTM_PALETTE}")
+    pr = ape.compile_autonomous_prompt(_sample_panel(), wb, {})
+    assert pr.startswith(sl.STYLE_LOCK_ANCHOR)
+    rest = pr[len(sl.STYLE_LOCK_ANCHOR):].lower()
+    assert "full-bleed frame" not in rest
+    assert "visible cel-shaded linework" not in rest
+    for keep in ("donghua", "painterly", "cinematic", "muted rich colour"):
+        assert keep in rest, f"expected donghua look term {keep!r} in prompt: {pr}"

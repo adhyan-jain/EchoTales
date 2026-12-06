@@ -1018,10 +1018,12 @@ def compile_autonomous_prompt(
         if body_state_ledger is not None:
             epoch = panel.epoch_override or str(c_info.get("epoch") or "default")
             scene = panel.location_group or str(panel.beat_index)
-            body_state_ledger.update_from_text(panel.subject_ref, epoch, scene, bs_text, age=c_info.get("age"))
+            body_state_ledger.update_from_text(
+                panel.subject_ref, epoch, scene, bs_text, age=c_info.get("age"), attire_text=c_cues
+            )
             bs_terms = body_state_ledger.render_prompt_terms(panel.subject_ref, epoch, scene)
         else:
-            bs_state = body_state.extract_body_state(bs_text, age=c_info.get("age"))
+            bs_state = body_state.extract_body_state(bs_text, age=c_info.get("age"), attire_text=c_cues)
             bs_terms = body_state.render_body_state_terms(bs_state)
         body_state_clause = str(bs_terms.get("positive_clause") or "")
         bs_negatives = [str(n) for n in (bs_terms.get("negative") or []) if n]
@@ -1044,7 +1046,10 @@ def compile_autonomous_prompt(
     id_cues = "" if is_crowd_subject else (c_cues if (c_cues and not is_past) else "")
     id_body = f"{subject_prefix}{id_cues}".strip(", ")
     subject_clause = f"{c_label}: {id_body}" if id_body else str(c_label)
-    novel_tail = _novel_clauses(replacements, style_lead)
+    replan_style_lead = style_lock.sanitise_style_lead(style_lead)
+    if use_style:
+        replan_style_lead = style_lock.dedupe_style_lead(replan_style_lead)
+    novel_tail = _novel_clauses(replacements, replan_style_lead)
     id_anchor = identity_anchor(c_cues)
 
     crowd_parts = [p.strip() for p in crowd_clause.split(";") if p.strip()] if crowd_clause else []
@@ -1053,7 +1058,7 @@ def compile_autonomous_prompt(
     # style anchor -> subject identity -> action pose -> staging -> body state -> crowd -> tail
     ordered_parts = [
         style_lock.STYLE_LOCK_ANCHOR if use_style else "",
-        _clean_replan_part(style_lead, scrub_realism=use_style),
+        _clean_replan_part(replan_style_lead, scrub_realism=use_style),
         _clean_replan_part(subject_clause, scrub_realism=use_style),
         _clean_replan_part(action_pose_clause, scrub_realism=use_style),
         _clean_replan_part(action_txt, scrub_realism=use_style),
@@ -1133,7 +1138,7 @@ def induced_style_lead(profile_path: str | Path) -> str:
         prof = GenreProfile.model_validate_json(path.read_text(encoding="utf-8"))
     except ValueError:
         return ""
-    return "" if validate_profile(prof) else style_lead_from_profile(prof)
+    return "" if validate_profile(prof, check_style_lead=False) else style_lead_from_profile(prof)
 
 
 def build_anchor_portrait_prompt(info: dict[str, Any], style_lead: str = "") -> str:

@@ -34,6 +34,64 @@ _REALISM_TERM_RE = re.compile(
     re.I,
 )
 
+_STYLE_LEAD_LEAK_RE = re.compile(
+    r"\b(?:"
+    r"blood|bloody|bloodstained|bleeding|wound|wounded|wounds|torn|tattered|ripped|shredded|"
+    r"dying|dead|death|corpse|injured|injury|scar|scarred|bruise|bruised|"
+    r"robes?|cloth|armou?r|"
+    r"dusk|sunset|sunrise|dawn|night|midnight|rain|rainy|moon|moonlight|lamps?|gaslight|prologue|after|afterglow"
+    r")\b",
+    re.I,
+)
+
+
+def sanitise_style_lead(text: str) -> str:
+    """Drop content/body-state and scene-specific time/light clauses from an induced style_lead."""
+    if not text or not text.strip():
+        return ""
+    had_period = text.strip().endswith(".")
+    kept = [
+        c.strip()
+        for c in re.split(r"[.;,:]+", text)
+        if c.strip() and not _STYLE_LEAD_LEAK_RE.search(c)
+    ]
+    if not kept:
+        return ""
+    joined = ", ".join(kept)
+    return f"{joined}." if had_period and not joined.endswith(".") else joined
+
+
+_DEDUPE_FILLER = frozenset({"with", "visible", "clean", "and", "the", "frame"})
+
+
+def dedupe_style_lead(text: str, anchor: str = STYLE_LOCK_ANCHOR) -> str:
+    """Drop clauses from a per-novel style_lead already covered by STYLE_LOCK_ANCHOR."""
+    if not text or not text.strip():
+        return ""
+    had_period = text.strip().endswith(".")
+    anchor_low = anchor.lower()
+
+    def _covered(fragment: str) -> bool:
+        words = [w for w in re.findall(r"[a-z]{4,}", fragment.lower()) if w not in _DEDUPE_FILLER]
+        return bool(words) and all(w[:4] in anchor_low for w in words)
+
+    kept: list[str] = []
+    for raw_clause in re.split(r"[,;]+", text):
+        clause = raw_clause.strip().rstrip(".")
+        if not clause:
+            continue
+        # Strip trailing "with ..." modifier if its technique words are already in the anchor.
+        m_with = re.search(r"\s+with\s+(.+)$", clause, re.I)
+        if m_with and _covered(m_with.group(1)):
+            clause = clause[:m_with.start()].strip()
+        if not clause or _covered(clause):
+            continue
+        kept.append(clause)
+    if not kept:
+        return ""
+    joined = ", ".join(kept)
+    return f"{joined}." if had_period and not joined.endswith(".") else joined
+
 
 def _flag_on(name: str) -> bool:
     return os.environ.get(name, "0").strip().lower() in ("1", "true", "on", "yes")
