@@ -150,7 +150,18 @@ def _coerce_panel(panel_or_text: str | Mapping[str, Any]) -> tuple[dict[str, Any
     return {"action": text}, text
 
 
+_EXPLICIT_HAND_POSE_RE = re.compile(
+    r"\b(?:one\s+hand\s+(?:outstretched|pointing|raised|extended|held)|"
+    r"pointing\s+(?:at|to|toward)|hands?\s+pressed\s+together)\b",
+    re.I,
+)
+
+
 def _extract_hands(panel: Mapping[str, Any], text: str) -> tuple[str | None, tuple[str, ...], str | None]:
+    action_only = str(panel.get("action") or panel.get("subject_action_and_emotion") or "")
+    if _EXPLICIT_HAND_POSE_RE.search(action_only):
+        return None, (), None
+
     st_spec = staging_spec.extract_staging_spec(panel)
     st_hands = st_spec.get("hands")
     if st_hands:

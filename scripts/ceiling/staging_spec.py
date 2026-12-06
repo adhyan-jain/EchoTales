@@ -151,6 +151,10 @@ _CROWD_PARTICIPANT_RE = re.compile(
     r"\b(?:crowd|group|elders|warriors|villagers|enemies|accusers|soldiers|guards|factions)\b",
     re.I,
 )
+_EXPLICIT_SINGLE_HAND_RE = re.compile(
+    r"\b(?:one\s+hand\b|pointing\s+(?:at|to|toward))\b",
+    re.I,
+)
 
 
 def _group_capacity(panel: Mapping[str, Any], text: str) -> tuple[bool, bool, bool]:
@@ -188,11 +192,13 @@ def extract_staging_spec(panel: Mapping[str, Any]) -> dict[str, Any]:
 
     hands: str | None = None
     hands_cite: str | None = None
-    for pat, pose in _HANDS_RULES:
-        hit = _first_match(pat, text)
-        if hit:
-            hands, hands_cite = pose, hit
-            break
+    action_only = str(panel.get("action") or panel.get("subject_action_and_emotion") or "")
+    if not _EXPLICIT_SINGLE_HAND_RE.search(action_only):
+        for pat, pose in _HANDS_RULES:
+            hit = _first_match(pat, text)
+            if hit:
+                hands, hands_cite = pose, hit
+                break
 
     relation = "solo"
     relation_cite: str | None = None

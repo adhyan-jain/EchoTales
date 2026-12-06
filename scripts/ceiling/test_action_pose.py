@@ -174,3 +174,20 @@ def test_holding_requires_explicit_object_noun_not_body_part_or_onto() -> None:
 
     res_side = ap.extract_action_pose("He stands motionless at the centre, clutching his side.")
     assert "holding" not in res_side["positive_clause"].lower()
+
+
+def test_explicit_hand_pose_in_action_suppresses_conflicting_hand_clause() -> None:
+    """Defect 4: s01 'one hand outstretched palm up' and s02 'one hand pointing' must not get conflicting hand poses."""
+    res_s01 = ap.extract_action_pose({
+        "action": "A single male cultivator stands braced, one hand outstretched palm up as if demanding something",
+        "choreography": "leaning forward with his other hand on his weapon",
+    })
+    pos_s01 = res_s01["positive_clause"].lower()
+    assert "hands apart" not in pos_s01
+    assert "separate hands" not in pos_s01
+
+    res_s02 = ap.extract_action_pose({
+        "action": "A single female cultivator stands rigid, one hand pointing at her enemy",
+        "choreography": "with her other hand gripping a weapon",
+    })
+    assert "holding" not in res_s02["positive_clause"].lower()
