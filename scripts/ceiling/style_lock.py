@@ -39,7 +39,7 @@ _STYLE_LEAD_LEAK_RE = re.compile(
     r"blood|bloody|bloodstained|bleeding|wound|wounded|wounds|torn|tattered|ripped|shredded|"
     r"dying|dead|death|corpse|injured|injury|scar|scarred|bruise|bruised|"
     r"robes?|cloth|armou?r|"
-    r"dusk|sunset|sunrise|dawn|night|midnight|rain|rainy|moon|moonlight|lamps?|prologue|after|afterglow"
+    r"dusk|sunset|sunrise|dawn|night|midnight|rain|rainy|moon|moonlight|lamps?|gaslight|prologue|after|afterglow"
     r")\b",
     re.I,
 )
