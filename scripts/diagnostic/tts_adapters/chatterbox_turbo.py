@@ -14,14 +14,26 @@ TAGS = {"[laugh]": "[laugh]", "[chuckle]": "[chuckle]", "[sigh]": "[sigh]", "[ga
 
 
 def make_adapter() -> ProcAdapter:
-    return ProcAdapter("chatterbox_turbo", True, os.path.abspath(__file__), "t3_turbo_v1.safetensors", TAGS)
+    ad = ProcAdapter("chatterbox_turbo", True, os.path.abspath(__file__), "t3_turbo_v1.safetensors", TAGS)
+    # Use repo .venv python as fallback when the isolated venv has not been populated (chatterbox-tts is already in .venv).
+    venv_py = ENV.parents[3] / ".venv" / "bin" / "python"
+    if not (ENV / "chatterbox_turbo" / "lib").exists() or not any((ENV / "chatterbox_turbo" / "lib").rglob("chatterbox")):
+        if venv_py.exists():
+            ad.py = venv_py
+    return ad
 
 
 def _load():
+    import numpy as np
     import torch
     import torchaudio as ta
     from chatterbox.tts_turbo import ChatterboxTurboTTS
 
+    orig_norm = ChatterboxTurboTTS.norm_loudness
+    # chatterbox 0.1.7 returns float64 here under numpy 2, which the float32 S3 tokenizer rejects.
+    ChatterboxTurboTTS.norm_loudness = lambda self, w, s, target_lufs=-27: np.asarray(
+        orig_norm(self, w, s, target_lufs), dtype=np.float32
+    )
     model = ChatterboxTurboTTS.from_local(str(ENV / "weights" / "chatterbox_turbo"), "cuda" if torch.cuda.is_available() else "cpu")
 
     def synth(text, tone, ref, out):

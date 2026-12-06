@@ -22,6 +22,14 @@ def make_adapter() -> ProcAdapter:
     return ProcAdapter("orpheus", True, os.path.abspath(__file__), "orpheus-3b-0.1-ft-q4_k_m.gguf", TAGS)
 
 
+def decode_snac_token(tok: int, pos: int) -> int | None:
+    """Decode one Orpheus custom token id into a [0, 4096) SNAC code at stream position `pos`."""
+    if tok < 128266:
+        return None
+    code = tok - 128256 - 10 - (pos % 7) * 4096
+    return code if 0 <= code < 4096 else None
+
+
 def _load():
     import numpy as np
     import soundfile as sf
@@ -47,9 +55,11 @@ def _load():
         ids = [128259, *llm.tokenize(f"{VOICE}: {text}".encode(), add_bos=True, special=False), 128009, 128260, 128261, 128257]
         codes: list[int] = []
         for tok in llm.generate(ids, temp=0.6, top_p=0.8, repeat_penalty=1.3):
-            if tok == 128258 or len(codes) > 1200:
+            if tok in (128258, 128009) or len(codes) >= 2450:
                 break
-            codes.append(tok - 128256 - 10 - (len(codes) % 7) * 4096)
+            code = decode_snac_token(int(tok), len(codes))
+            if code is not None:
+                codes.append(code)
         if len(codes) < 7:
             raise RuntimeError("Orpheus produced fewer than one audio frame")
         sf.write(out, np.asarray(to_wave(codes), dtype="float32"), 24000)

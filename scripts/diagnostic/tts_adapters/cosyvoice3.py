@@ -19,6 +19,13 @@ def make_adapter() -> ProcAdapter:
     return ProcAdapter("cosyvoice3", True, os.path.abspath(__file__), "llm.pt", TAGS)
 
 
+def build_instruct(tone: str | None) -> str:
+    """Format CosyVoice3 instruct prompt from an optional breakdown tone."""
+    if tone:
+        return f"You are a helpful assistant. Speak in a {tone} tone.<|endofprompt|>"
+    return "You are a helpful assistant.<|endofprompt|>"
+
+
 def _load():
     src = ENV / "src" / "CosyVoice"
     sys.path[:0] = [str(src), str(src / "third_party" / "Matcha-TTS")]
@@ -30,7 +37,7 @@ def _load():
     def synth(text, tone, ref, out):
         if not ref:
             raise ValueError("CosyVoice3 needs a reference clip (--ref-audio)")
-        instruct = f"You are a helpful assistant. Speak in a {tone} tone.<|endofprompt|>" if tone else "You are a helpful assistant.<|endofprompt|>"
+        instruct = build_instruct(tone)
         chunks = [j["tts_speech"] for j in model.inference_instruct2(text, instruct, ref, stream=False)]
         import torch
 
