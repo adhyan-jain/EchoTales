@@ -448,6 +448,11 @@ def extract_canon_cast_traits(
             cnt = _g(g, "count", None)
             if cnt is not None:
                 entry["count"] = int(cnt)
+            entry["attire_cues"] = [str(x).strip() for x in (_g(g, "attire_cues", []) or []) if str(x).strip()]
+            entry["moods"] = [str(x).strip() for x in (_g(g, "moods", []) or []) if str(x).strip()]
+            comp = str(_g(g, "composition", "") or "").strip()
+            if comp:
+                entry["composition"] = comp
         traits[f"GROUP:{gid}"] = entry
     return traits
 
@@ -870,41 +875,72 @@ def _crowd_group_count(info: dict[str, Any]) -> int:
     return int(m.group(1)) if m else 3
 
 
+_CLOSE_SHOT_RE = re.compile(r"\b(?:ecu|mcu|cu|close(?:[\s-]*up)?|closeup|inset|eyes?)\b", re.I)
+
+
+def _is_close_shot(panel: AutoPanelSpec) -> bool:
+    """Return True for CU/ECU/MCU/inset/eyes shots using existing shot-scale fields."""
+    return bool(panel.is_extreme_closeup or _CLOSE_SHOT_RE.search(panel.shot_framing or ""))
+
+
+def _group_attire_and_moods(g_info: dict[str, Any], named_cues: list[str]) -> tuple[list[str], list[str]]:
+    """Extract group attire and mood cues, excluding composition sentences and named-cast cues."""
+    if "attire_cues" in g_info or "moods" in g_info:
+        attire = [str(x).strip() for x in (g_info.get("attire_cues") or []) if str(x).strip()]
+        moods = [str(x).strip() for x in (g_info.get("moods") or []) if str(x).strip()]
+    else:
+        comp = str(g_info.get("composition") or "").strip().lower()
+        raw = [str(x).strip() for x in (g_info.get("cues") or []) if str(x).strip() and str(x).strip().lower() != comp]
+        attire = [x for x in raw if _GARMENT_RE.search(x)]
+        moods = [x for x in raw if x not in attire]
+    return (
+        crowd_variety.filter_named_cues(attire, named_cues),
+        crowd_variety.filter_named_cues(moods, named_cues),
+    )
+
+
 def _build_crowd_clause(
     panel: AutoPanelSpec,
     cast_traits: dict[str, dict[str, Any]],
     c_info: dict[str, Any],
     context_text: str,
 ) -> str:
-    """Render distinct member descriptors for crowd subjects or background groups."""
+    """Render crowd roster for crowd subjects, or at most one short background clause for wide named-subject shots."""
+    del context_text  # Composition/setting text already places background figures and must not leak lead attire.
     is_crowd_subject = panel.subject_ref.startswith("GROUP:") or c_info.get("tier") == "crowd"
-    targets = (
-        [(panel.subject_ref, c_info)]
-        if is_crowd_subject
-        else [(k, v) for k, v in cast_traits.items() if k.startswith("GROUP:") or v.get("tier") == "crowd"]
-    )
-    if not targets:
-        return ""
-    locked_looks = {
-        k: {"hair": ", ".join(str(c) for c in (v.get("cues") or []))}
-        for k, v in cast_traits.items()
-        if not k.startswith("GROUP:") and v.get("tier") != "crowd" and v.get("cues")
-    }
-    clauses: list[str] = []
-    for _gid, g_info in targets:
+
+    named_cues: list[str] = []
+    locked_looks: dict[str, dict[str, str]] = {}
+    for k, v in cast_traits.items():
+        if k.startswith("GROUP:") or v.get("tier") == "crowd":
+            continue
+        cues = [str(c).strip() for c in (*(v.get("cues") or ()), *(v.get("past_cues") or ())) if str(c).strip()]
+        if cues:
+            named_cues.extend(cues)
+            locked_looks[k] = {"hair": ", ".join(cues)}
+    if panel.costume and panel.costume.strip():
+        named_cues.append(panel.costume.strip())
+
+    if not is_crowd_subject:
+        if _is_close_shot(panel):
+            return ""
+        targets = [(k, v) for k, v in cast_traits.items() if k.startswith("GROUP:") or v.get("tier") == "crowd"]
+        if not targets:
+            return ""
+        _gid, g_info = targets[0]
         noun = str(g_info.get("group_noun") or g_info.get("label") or "crowd").strip()
-        members = crowd_variety.describe_crowd_members(
-            noun,
-            _crowd_group_count(g_info),
-            seed=panel.beat_index,
-            text=context_text,
-            group_facts=g_info.get("cues") or [],
-            locked_looks=locked_looks or None,
-        )
-        rendered = crowd_variety.render_crowd_clause(members)
-        if rendered:
-            clauses.append(rendered)
-    return "; ".join(clauses)
+        attire, _moods = _group_attire_and_moods(g_info, named_cues)
+        return crowd_variety.render_background_clause(noun, attire_cues=attire)
+
+    noun = str(c_info.get("group_noun") or c_info.get("label") or "crowd").strip()
+    members = crowd_variety.describe_crowd_members(
+        noun,
+        _crowd_group_count(c_info),
+        seed=panel.beat_index,
+        locked_looks=locked_looks or None,
+    )
+    attire, moods = _group_attire_and_moods(c_info, named_cues)
+    return crowd_variety.render_crowd_clause(members, group_cues=[*attire, *moods])
 
 
 def _clean_replan_part(text: str, *, scrub_realism: bool) -> str:

@@ -129,6 +129,53 @@ def _role_bucket(group_noun: str) -> str:
     return "general"
 
 
+_STOP_TOKENS = frozenset({
+    "the", "and", "for", "with", "not", "from", "into", "that", "this",
+    "their", "they", "them", "his", "her", "its", "are", "was", "were",
+})
+
+
+def _cue_tokens(text: str) -> set[str]:
+    tokens: set[str] = set()
+    for w in re.findall(r"[a-z]{3,}", text.lower()):
+        if w in _STOP_TOKENS:
+            continue
+        if len(w) > 3 and w.endswith("s") and not w.endswith(("ss", "us", "is")):
+            w = w[:-1]
+        tokens.add(w)
+    return tokens
+
+
+def filter_named_cues(group_cues: Sequence[str], named_cues: Sequence[str]) -> list[str]:
+    """Drop group/extracted cues that duplicate or substantially match any named character's cues."""
+    named_clean = [str(c).strip() for c in named_cues if str(c).strip()]
+    named_pairs = [(c.lower(), _cue_tokens(c)) for c in named_clean]
+    kept: list[str] = []
+    seen: set[str] = set()
+    for raw in group_cues:
+        cue = str(raw).strip()
+        if not cue:
+            continue
+        low = cue.lower()
+        if low in seen:
+            continue
+        tok = _cue_tokens(low)
+        matched = False
+        for n_low, n_tok in named_pairs:
+            if low == n_low or (len(low) >= 4 and (low in n_low or n_low in low)):
+                matched = True
+                break
+            if len(tok) >= 2 and n_tok:
+                overlap = len(tok & n_tok)
+                if overlap >= 2 and (tok <= n_tok or overlap / len(tok) >= 0.6):
+                    matched = True
+                    break
+        if not matched:
+            seen.add(low)
+            kept.append(cue)
+    return kept
+
+
 def _extract_group_facts(text: str, group_facts: Sequence[str] | str | None) -> list[str]:
     facts: list[str] = []
     if isinstance(group_facts, str) and group_facts.strip():
@@ -182,6 +229,7 @@ def describe_crowd_members(
 
     slot_locks: dict[int, dict[str, str]] = {}
     excluded_hairs: set[str] = set()
+    named_attire_cues: list[str] = []
     if locked_looks:
         for k, v in locked_looks.items():
             parsed = _parse_locked_entry(v)
@@ -193,8 +241,15 @@ def describe_crowd_members(
                     break
             if matched_slot is not None:
                 slot_locks[matched_slot] = parsed
-            elif "hair" in parsed:
-                excluded_hairs.add(parsed["hair"].lower())
+            else:
+                if "hair" in parsed:
+                    excluded_hairs.add(parsed["hair"].lower())
+                for ck in ("attire", "cues", "raw"):
+                    if ck in parsed:
+                        named_attire_cues.append(parsed[ck])
+
+    if named_attire_cues and facts:
+        facts = filter_named_cues(facts, named_attire_cues)
 
     filtered_hair = [h for h in hair_pool if h.lower() not in excluded_hairs]
     if filtered_hair:
@@ -242,9 +297,37 @@ def describe_crowd_members(
     return members
 
 
-def render_crowd_clause(members: Sequence[Mapping[str, Any]]) -> str:
-    """Render crowd member descriptors into a concise prompt clause."""
+def render_crowd_clause(
+    members: Sequence[Mapping[str, Any]],
+    *,
+    group_cues: Sequence[str] = (),
+) -> str:
+    """Render crowd member descriptors into a concise prompt clause with group cues once at the end."""
     if not members:
         return ""
     clauses = [f"{m.get('index', i + 1)}. {m['descriptor']}" for i, m in enumerate(members) if m.get("descriptor")]
+    if group_cues:
+        seen: set[str] = set()
+        cleaned: list[str] = []
+        for raw in group_cues:
+            cue = str(raw).strip()
+            if cue and cue.lower() not in seen:
+                seen.add(cue.lower())
+                cleaned.append(cue)
+        if cleaned:
+            clauses.append(", ".join(cleaned))
     return "; ".join(clauses)
+
+
+def render_background_clause(group_noun: str, attire_cues: Sequence[str] = ()) -> str:
+    """Render a single short background crowd clause for wide shots with a named subject."""
+    noun = group_noun.strip() or "crowd"
+    seen: set[str] = set()
+    attire: list[str] = []
+    for raw in attire_cues:
+        cue = str(raw).strip()
+        if cue and cue.lower() not in seen:
+            seen.add(cue.lower())
+            attire.append(cue)
+    base = f"background {noun} with varied faces and builds"
+    return f"{base}, in {', '.join(attire)}" if attire else base
