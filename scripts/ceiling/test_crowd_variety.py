@@ -19,7 +19,7 @@ def test_five_elders_give_five_distinct_old_descriptors() -> None:
     old_markers = ("old", "elder", "elderly", "aged", "senior")
     for m in members:
         for key in ("age", "hair", "beard", "build", "expression", "descriptor"):
-            assert key in m and m[key]
+            assert m.get(key)
         assert any(tok in m["age"].lower() for tok in old_markers)
 
 

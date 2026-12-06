@@ -63,10 +63,9 @@ def classify_age_band(age: int | str | None, text: str = "") -> tuple[str | None
         elif s in ("adult",):
             return "adult", None, None
 
-    if num is None and text:
-        if m := _AGE_NUM_RE.search(text):
-            num = int(m.group(1))
-            cite = m.group(0).strip()
+    if num is None and text and (m := _AGE_NUM_RE.search(text)):
+        num = int(m.group(1))
+        cite = m.group(0).strip()
 
     if num is None:
         return None, None, None

@@ -102,7 +102,7 @@ def crowd_variety_enabled() -> bool:
 
 
 def _stable_rng(seed: int, group_noun: str) -> random.Random:
-    digest = hashlib.sha256(f"{seed}:{group_noun.strip().lower()}".encode("utf-8")).digest()
+    digest = hashlib.sha256(f"{seed}:{group_noun.strip().lower()}".encode()).digest()
     return random.Random(int.from_bytes(digest[:8], "big"))
 
 
