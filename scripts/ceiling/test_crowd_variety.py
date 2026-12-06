@@ -142,3 +142,32 @@ def test_filter_named_cues_drops_lead_costume_and_keeps_group_attire() -> None:
     filtered = cv.filter_named_cues(group_attire, named)
     assert "torn deep green robes" not in filtered
     assert "varied sect martial attire (NOT lead green)" in filtered
+
+
+def test_render_crowd_clause_single_member_has_no_numbering() -> None:
+    members = cv.describe_crowd_members("cultivators", 1, seed=4)
+    clause = cv.render_crowd_clause(members, group_cues=["varied sect martial attire"])
+    assert clause
+    assert not clause.startswith("1.")
+    assert "1." not in clause
+    assert "2." not in clause
+    assert "varied sect martial attire" in clause
+
+
+def test_render_crowd_and_background_rephrase_not_colour_positively() -> None:
+    members = cv.describe_crowd_members("cultivators", 3, seed=4)
+    crowd_clause = cv.render_crowd_clause(
+        members,
+        group_cues=["varied sect martial attire (NOT hero green)", "wary"],
+    )
+    assert "not " not in crowd_clause.lower()
+    assert "green" not in crowd_clause.lower()
+    assert "varied sect martial attire in browns, greys, blues and blacks" in crowd_clause
+
+    bg_clause = cv.render_background_clause(
+        "cultivators",
+        attire_cues=["varied sect martial attire (NOT hero green)"],
+    )
+    assert "not " not in bg_clause.lower()
+    assert "green" not in bg_clause.lower()
+    assert "varied sect martial attire in browns, greys, blues and blacks" in bg_clause

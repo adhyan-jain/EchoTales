@@ -358,3 +358,49 @@ def test_crowd_subject_roster_excludes_composition_and_repeats_group_cues_once(
     assert "torn deep green robes" not in pr.split("Setting:")[0]
     assert pr.count("loose white ceremonial garments") == 1
     assert pr.count("solemn") == 1
+
+
+@pytest.mark.parametrize(
+    "shot_framing,action_text",
+    [
+        ("medium close-up low angle on one cultivator", "A single cultivator stands braced"),
+        ("Medium shot", "A single cultivator points accusingly"),
+        ("Close-up", "One elder glares coldly"),
+    ],
+)
+def test_crowd_subject_close_or_single_emits_one_unnumbered_member(
+    monkeypatch: pytest.MonkeyPatch,
+    shot_framing: str,
+    action_text: str,
+) -> None:
+    _clear_flags(monkeypatch)
+    monkeypatch.setenv("ECHOTALES_REPLAN", "1")
+    wb = _fixture_bible()
+    traits = {
+        "hero": {"label": "Fang Yuan", "cues": ["deep green robes", "short black hair"]},
+        "GROUP:cultivators": {
+            "label": "sect cultivators",
+            "tier": "crowd",
+            "count": 3,
+            "attire_cues": ["varied sect martial attire (NOT hero green)"],
+            "moods": ["wary", "roaring"],
+        },
+    }
+    pnl = ape.AutoPanelSpec(
+        panel_id="p_single_crowd",
+        beat_index=2,
+        shot_framing=shot_framing,
+        time_grade="Sunset",
+        subject_ref="GROUP:cultivators",
+        subject_action_and_emotion=action_text,
+        gaze_direction="glaring ahead",
+        choreography="",
+        setting_anchor="Mountain clearing",
+    )
+    pr = ape.compile_autonomous_prompt(pnl, wb, traits)  # type: ignore[arg-type]
+    assert "1." not in pr
+    assert "2." not in pr
+    assert "3." not in pr
+    assert "not " not in pr.lower()
+    assert "green" not in pr.lower()
+    assert "varied sect martial attire in browns, greys, blues and blacks" in pr
