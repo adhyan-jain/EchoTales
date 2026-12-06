@@ -333,10 +333,18 @@ def cmd_blind(_args: argparse.Namespace) -> None:
     print(f"[replan] wrote {(len(items) + per_sheet - 1) // per_sheet} sheets, {len(key)} tiles", flush=True)
 
 
-def _arm_timing(arm: str) -> dict[str, Any]:
+def _arm_timing(arm: str, manifest_keys: set[tuple[str, str, int]] | None = None) -> dict[str, Any]:
     log_p = SL_RUN_LOG if arm == "OFF" else RUN_LOG
-    recs = [json.loads(x) for x in log_p.read_text(encoding="utf-8").splitlines()] if log_p.exists() else []
-    imgs = [r for r in recs if r.get("arm") == arm and r.get("phase") == "image"]
+    recs = [json.loads(x) for x in log_p.read_text(encoding="utf-8").splitlines() if x.strip()] if log_p.exists() else []
+    by_key: dict[tuple[str, str, int], dict[str, Any]] = {}
+    for r in recs:
+        if r.get("arm") != arm or r.get("phase") != "image" or "k" not in r:
+            continue
+        key = (str(r.get("book", "")), str(r.get("sid", "")), int(r["k"]))
+        if manifest_keys is not None and key not in manifest_keys:
+            continue
+        by_key[key] = r
+    imgs = list(by_key.values())
     secs = sorted(float(r["seconds"]) for r in imgs)
     if not secs:
         return {"n": 0}
@@ -371,12 +379,13 @@ def cmd_metrics(_args: argparse.Namespace) -> None:
                     by_book[book]["pass_num"] += 1
         total_num = by_book["ri"]["pass_num"] + by_book["lotm"]["pass_num"]
         total_den = by_book["ri"]["eligible_den"] + by_book["lotm"]["eligible_den"]
+        manifest_keys = {(book, sid, k) for _arm, book, sid, k, _p in arm_items}
         summary["arms"][arm] = {
             "yolo_count_pass_num": total_num,
             "yolo_count_eligible_den": total_den,
             "total_frames": len(arm_items),
             "by_book": by_book,
-            "timing": _arm_timing(arm),
+            "timing": _arm_timing(arm, manifest_keys),
         }
 
     (OUT / "Replan_metrics.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
