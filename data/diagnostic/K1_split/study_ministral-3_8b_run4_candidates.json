@@ -1,0 +1,363 @@
+{
+ "book": "study",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "excerpt_blocks": [
+  0,
+  2,
+  4,
+  6,
+  8,
+  10,
+  12,
+  14,
+  16,
+  18,
+  20,
+  22,
+  24,
+  26,
+  28,
+  30,
+  32,
+  34,
+  36,
+  38,
+  40,
+  42,
+  44,
+  46,
+  48,
+  50,
+  52,
+  54,
+  56,
+  58,
+  60,
+  62,
+  64,
+  66,
+  68
+ ],
+ "excerpt_chars": 7878,
+ "excerpt_sha256": "0c4da4aecb1199f6",
+ "parts_valid": 3,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "genres": [
+     {
+      "value": "Historical Fiction",
+      "evidence": [
+       "The campaign brought honours and",
+       "attached to the Berkshires",
+       "which shattered the bone and grazed the",
+       "and was therefore as free as air"
+      ],
+      "weight": 0.4
+     },
+     {
+      "value": "Mystery",
+      "evidence": [
+       "\"He is sure to be at the laboratory",
+       "\"And yet you say he is not a",
+       "characteristic reaction.\" As he spoke",
+       "and Lefevre of Montpellier"
+      ],
+      "weight": 0.35
+     },
+     {
+      "value": "Detective Fiction",
+      "evidence": [
+       "\"He is sure to be at the laboratory",
+       "\"And yet you say he is not a",
+       "characteristic reaction.\" As he spoke",
+       "and Lefevre of Montpellier"
+      ],
+      "weight": 0.25
+     }
+    ],
+    "world_bible_link": ""
+   }
+  },
+  "visual_style": {
+   "valid": true,
+   "attempts": 2,
+   "errors": [],
+   "data": {
+    "line_weight": {
+     "value": "thin to moderately thick with dynamic emphasis",
+     "evidence": [
+      "which shattered the bone and grazed the",
+      "running towards us with a test-tube in"
+     ]
+    },
+    "shading": {
+     "value": "minimal to nonexistent (flat or near-flat)",
+     "evidence": [
+      "running towards us with a test-tube in",
+      "dull mahogany colour"
+     ]
+    },
+    "palette": {
+     "value": "earthy and muted with occasional bright accents (e.g., blue flames, mahogany tones)",
+     "evidence": [
+      "running towards us with a test-tube in",
+      "dull mahogany colour"
+     ]
+    },
+    "lighting_mood": {
+     "value": "naturalistic with focused highlights (e.g., test-tube glow, chemical reactions)",
+     "evidence": [
+      "running towards us with a test-tube in",
+      "characteristic reaction.\" As he spoke"
+     ]
+    },
+    "format_convention": {
+     "value": "paged manga",
+     "evidence": [
+      "running towards us with a test-tube in",
+      "dull mahogany colour"
+     ]
+    }
+   }
+  },
+  "shot_grammar": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "2 validation errors for ShotGrammar\ntypical_shots\n  Input should be a valid dictionary or instance of Claim [type=model_type, input_value=\"medium close-ups of Holm...ointing at test tubes).\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\npacing\n  Inp"
+   ],
+   "data": null
+  },
+  "lettering_sfx": {
+   "valid": true,
+   "attempts": 2,
+   "errors": [],
+   "data": {
+    "balloon_style": {
+     "value": "thin, jagged-edged speech balloons with irregular, handwritten-like contours (speech) and irregular, organic shapes for thought balloons (e.g., 'whatever have you been doing with yourself'), contrasting with sharp, geometric SFX markers (e.g., test-tube reactions)",
+     "evidence": [
+      "\"Whatever have you been doing with",
+      "\"That's a strange thing",
+      "cry of pleasure."
+     ]
+    },
+    "sfx_style": {
+     "value": "exaggerated, dynamic sound effects with jagged, irregular lettering (e.g., 'cry of pleasure'—Q31) and abrupt, bold typographic emphasis for impactful sounds (e.g., 'test-tube reactions'—Q32, Q39); minimalist, geometric icons for recurring elements (e.g., retorts, Bunsen lamps) overlaid with fine, wavy lines for organic sounds (e.g., 'blue flickering flames'—Q29)",
+     "evidence": [
+      "running towards us with a test-tube in",
+      "which bristled with retorts",
+      "I add this small quantity of blood to"
+     ]
+    }
+   }
+  },
+  "voice_music": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "no JSON object in model output"
+   ],
+   "data": {
+    "voice_direction": {
+     "value": "A commanding, authoritative, yet slightly weary and introspective tone with a hint of dry wit and sharp observation. The narration should convey a mix of exhaustion from past hardships (e.g., war injuries, financial struggles) and a grounded, pragmatic worldview. Dialogue should alternate between Holmes' razor-sharp intellect (e.g., [",
+     "evidence": [
+      "The campaign brought honours and",
+      "who threw me across a pack-horse",
+      "\"Whatever have you been doing with",
+      "it is the most practical medico-legal",
+      "characteristic reaction.\" As he spoke"
+     ]
+    },
+    "music_direction": {
+     "value": "A score blending **dramatic orchestral grandeur** (for Holmes' deductive intensity and scientific revelations) with **melancholic, folk-inspired strings** (to underscore Watson’s reflective, weary narration). Key elements include:\n- **Cello/viola harmonies** (deep, resonant, and slightly dissonant) to mirror the text’s themes of injury, survival, and the weight of history (e.g., [",
+     "evidence": []
+    }
+   }
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "leak_list[0]: term 'chemical laboratory' occurs in the source text, so it is in-world",
+    "leak_list[1]: term 'Bunsen lamps' occurs in the source text, so it is in-world",
+    "leak_list[2]: term 'medico-legal discovery' occurs in the source text, so it is in-world",
+    "leak_list[3]: term 'test-tube' occurs in the source text, so it is in-world",
+    "leak_list[4]: term 'chemical pipette' occurs in the source text, so it is in-world",
+    "leak_list[5]: term 'hæmoglobin' occurs in the source text, so it is in-world",
+    "leak_list[6]: term 'dabble with poisons' occurs in the source text, so it is in-world",
+    "leak_list[7]: term 'plaster' occurs in the source text, so it is in-world",
+    "leak_list[8]: term 'Baker Street' occurs in the source text, so it is in-world"
+   ],
+   "data": {
+    "leak_list": [
+     {
+      "term": "chemical laboratory",
+      "reason": "The setting is a historical military and medical context (post-Afghanistan campaign, late 19th century), not a modern hospital laboratory.",
+      "contrast_evidence": [
+       "Stamford gave me a few more particulars"
+      ]
+     },
+     {
+      "term": "Bunsen lamps",
+      "reason": "Bunsen burners were not widely used in the context of military or early medical settings described; the focus is on battlefield trauma and rudimentary medical knowledge.",
+      "contrast_evidence": [
+       "which bristled with retorts"
+      ]
+     },
+     {
+      "term": "medico-legal discovery",
+      "reason": "The narrative emphasizes battlefield survival and basic medical intervention, not forensic science or legal applications of blood tests.",
+      "contrast_evidence": [
+       "it is the most practical medico-legal"
+      ]
+     },
+     {
+      "term": "test-tube",
+      "reason": "The context is a battlefield and early medical treatment, where such precise laboratory equipment would not be available or relevant.",
+      "contrast_evidence": [
+       "running towards us with a test-tube in"
+      ]
+     },
+     {
+      "term": "chemical pipette",
+      "reason": "The setting is a post-war, impoverished London with limited access to advanced scientific tools, not a chemistry lab.",
+      "contrast_evidence": [
+       "I add this small quantity of blood to"
+      ]
+     },
+     {
+      "term": "hæmoglobin",
+      "reason": "The narrative focuses on battlefield injuries and basic medical care, not advanced biochemical analysis.",
+      "contrast_evidence": [
+       "characteristic reaction.\" As he spoke"
+      ]
+     },
+     {
+      "term": "dabble with poisons",
+      "reason": "The context is a soldier's survival story and early medical observations, not chemical experimentation or toxicology.",
+      "contrast_evidence": [
+       "\"I have to be careful"
+      ]
+     },
+     {
+      "term": "plaster",
+      "reason": "While bandages are mentioned, the term 'plaster' (as in surgical plaster) is anachronistic for the described medical context.",
+      "contrast_evidence": [
+       "\"Very interesting reading it might be"
+      ]
+     },
+     {
+      "term": "Baker Street",
+      "reason": "The narrative is set in London but does not yet reference Baker Street as a specific address for Holmes' lodgings.",
+      "contrast_evidence": [
+       "Sherlock Holmes seemed delighted at the"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 13.3,
+   "prompt_tokens": 3227,
+   "gen_tokens": 158,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 7.1,
+   "prompt_tokens": 3223,
+   "gen_tokens": 219,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 6.9,
+   "prompt_tokens": 3240,
+   "gen_tokens": 216,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 8.1,
+   "prompt_tokens": 3214,
+   "gen_tokens": 265,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 6.9,
+   "prompt_tokens": 3300,
+   "gen_tokens": 198,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 11.0,
+   "prompt_tokens": 3216,
+   "gen_tokens": 378,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 7.5,
+   "prompt_tokens": 3303,
+   "gen_tokens": 236,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 16.9,
+   "prompt_tokens": 3212,
+   "gen_tokens": 614,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 30.9,
+   "prompt_tokens": null,
+   "gen_tokens": null,
+   "done_reason": null
+  },
+  {
+   "part": "leak_list",
+   "seconds": 13.9,
+   "prompt_tokens": 3241,
+   "gen_tokens": 487,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 14.2,
+   "prompt_tokens": 3336,
+   "gen_tokens": 503,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [
+  {
+   "part": "voice_music",
+   "attempt": 1,
+   "http": 500,
+   "body": "{\"error\":\"prediction aborted, token repeat limit reached\"}"
+  },
+  {
+   "part": "voice_music",
+   "attempt": 2,
+   "http": 500,
+   "body": "{\"error\":\"prediction aborted, token repeat limit reached\"}"
+  }
+ ],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

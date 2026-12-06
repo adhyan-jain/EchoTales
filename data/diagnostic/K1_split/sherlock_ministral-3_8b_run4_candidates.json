@@ -1,0 +1,302 @@
+{
+ "book": "sherlock",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "excerpt_blocks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21
+ ],
+ "excerpt_chars": 6950,
+ "excerpt_sha256": "30ff95f67861f144",
+ "parts_valid": 3,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "genres": [
+     {
+      "value": "detective_fiction",
+      "evidence": [
+       "To Sherlock Holmes she is always the",
+       "In his eyes she eclipses and",
+       "deeply attracted by the study of crime",
+       "and clearing up those mysteries which",
+       "tragedy of the Atkinson brothers at",
+       "successfully for the reigning family of",
+       "dreams and was hot upon the scent of",
+       "you may be interested in this.\" He threw"
+      ],
+      "weight": 0.7
+     },
+     {
+      "value": "psychological_thriller",
+      "evidence": [
+       "To Sherlock Holmes she is always the",
+       "In his eyes she eclipses and",
+       "But for the trained reasoner to admit",
+       "might throw a doubt upon all his mental",
+       "of dubious and questionable memory.",
+       "in part my own."
+      ],
+      "weight": 0.2
+     },
+     {
+      "value": "noir",
+      "evidence": [
+       "deeply attracted by the study of crime",
+       "dreams and was hot upon the scent of",
+       "\"It is simplicity itself"
+      ],
+      "weight": 0.1
+     }
+    ],
+    "world_bible_link": ""
+   }
+  },
+  "visual_style": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "invalid candidate id {'line_weight': \"Q24 ('his tall, spare figure pass[ing] twice in a dark silhouette'), Q25 ('He was pacing the room swiftly')\", 'shading': \"Q24 ('dark silhouette'), Q25 ('pacing the room swiftly—suggests dynamic movement requiring bold/contrasting shading), Q30 ('brilliantly lit'"
+   ],
+   "data": null
+  },
+  "shot_grammar": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "2 validation errors for ShotGrammar\ntypical_shots\n  Input should be a valid dictionary or instance of Claim [type=model_type, input_value=\"medium close-ups of Holm... shots of Holmes pacing\", input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\npacing\n  Inp"
+   ],
+   "data": null
+  },
+  "lettering_sfx": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "balloon_style": {
+     "value": "traditional speech balloons with minimalist, angular outlines (common in noir or classic detective genres) and thought balloons with a softer, wavy or cloud-like shape to distinguish introspection",
+     "evidence": [
+      "To Sherlock Holmes she is always the",
+      "In his eyes she eclipses and",
+      "in part my own."
+     ]
+    },
+    "sfx_style": {
+     "value": "dry, clipped sound effects with a slightly exaggerated emphasis on mechanical or observational cues (e.g., *click* for deduction, *swish* for pacing; minimalist, almost sparse to match Holmes' analytical tone)",
+     "evidence": [
+      "He was pacing the room swiftly",
+      "his attitude and manner told their own",
+      "he waved me to an armchair"
+     ]
+    }
+   }
+  },
+  "voice_music": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "voice_direction": {
+     "value": "A commanding, analytical, and slightly detached narration with a mix of dry wit and sharp observation. The speech should reflect Sherlock Holmes' razor-sharp intellect, his occasional dry humor, and his occasional moments of genuine warmth (e.g., toward Watson). Watson’s voice should be more grounded, earnest, and slightly awestruck by Holmes’ brilliance, with a touch of warmth and domesticity (e.g., marriage, home life).",
+     "evidence": [
+      "To Sherlock Holmes she is always the",
+      "In his eyes she eclipses and",
+      "akin to love for Irene Adler.",
+      "I take it",
+      "but as a lover he would have placed",
+      "They were admirable things for the",
+      "But for the trained reasoner to admit",
+      "might throw a doubt upon all his mental",
+      "would not be more disturbing than a",
+      "of dubious and questionable memory."
+     ]
+    },
+    "music_direction": {
+     "value": "The score should blend eerie tension with intellectual intrigue, using dissonant, low-frequency hums or subtle electronic textures to underscore Holmes’ analytical focus. Watson’s moments should feature warmer, more organic strings or piano melodies, evoking warmth and domesticity. Key moments (e.g., the note’s arrival) should use a haunting, unresolved chord or a sudden shift in rhythm to mirror the mystery’s unsettling nature.",
+     "evidence": [
+      "dreams and was hot upon the scent of",
+      "in part my own.",
+      "he waved me to an armchair",
+      "gasogene in the corner.",
+      "\"Wedlock suits you",
+      "\"Seven!\" I answered.",
+      "And in practice again",
+      "\"I see it",
+      "getting yourself very wet lately",
+      "\" said I",
+      "had you lived a few centuries ago.",
+      "can't imagine how you deduce it.",
+      "and my wife has given her notice",
+      "\"It is simplicity itself",
+      "of your left shoe",
+      "someone who has very carelessly scraped",
+      "my double deduction that you had been",
+      "As to your practice",
+      "with a black mark of nitrate of silver",
+      "secreted his stethoscope",
+      "an active member of the medical",
+      "\" I remarked",
+      "easily do it myself",
+      "And yet I believe that my eyes are",
+      "lighting a cigarette",
+      "you have frequently seen the steps which",
+      "\"Then how many are there?\"",
+      "That is just my point.",
+      "By the way",
+      "you may be interested in this.\" He threw",
+      "lying open upon the table.",
+      "The note was undated",
+      "at a quarter to eight o'clock"
+     ]
+    }
+   }
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "leak_list[0]: term 'cocaine' occurs in the source text, so it is in-world",
+    "leak_list[1]: term 'iodoform' occurs in the source text, so it is in-world",
+    "leak_list[2]: term 'nitrate of silver' occurs in the source text, so it is in-world",
+    "leak_list[3]: term 'gasogene' occurs in the source text, so it is in-world",
+    "leak_list[4]: term 'stethoscope' occurs in the source text, so it is in-world"
+   ],
+   "data": {
+    "leak_list": [
+     {
+      "term": "cocaine",
+      "reason": "Anachronistic drug use; cocaine was not widely known or used in the 19th-century setting implied by the excerpts.",
+      "contrast_evidence": [
+       "To Sherlock Holmes she is always the",
+       "In his eyes she eclipses and",
+       "akin to love for Irene Adler."
+      ]
+     },
+     {
+      "term": "iodoform",
+      "reason": "Iodoform was not commonly used or referenced in the 1880s as a medical treatment in the context of a Victorian detective story.",
+      "contrast_evidence": [
+       "of your left shoe",
+       "secreted his stethoscope"
+      ]
+     },
+     {
+      "term": "nitrate of silver",
+      "reason": "Nitrate of silver (silver nitrate) was not a common or widely recognized substance in the context of the 1880s for the purposes described in the excerpts.",
+      "contrast_evidence": [
+       "of your left shoe"
+      ]
+     },
+     {
+      "term": "gasogene",
+      "reason": "A gasogene (a device for generating illuminating gas) is anachronistic for a Victorian setting, as it was not a common household item in the 1880s.",
+      "contrast_evidence": [
+       "gasogene in the corner."
+      ]
+     },
+     {
+      "term": "stethoscope",
+      "reason": "While stethoscopes existed in the 19th century, the specific mention of 'secreting' one in a hat is anachronistic and overly modernized for the setting.",
+      "contrast_evidence": [
+       "secreted his stethoscope"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 12.2,
+   "prompt_tokens": 2927,
+   "gen_tokens": 181,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 11.3,
+   "prompt_tokens": 2923,
+   "gen_tokens": 360,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 8.9,
+   "prompt_tokens": 3012,
+   "gen_tokens": 300,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 15.2,
+   "prompt_tokens": 2914,
+   "gen_tokens": 380,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 6.0,
+   "prompt_tokens": 3008,
+   "gen_tokens": 171,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 5.3,
+   "prompt_tokens": 2916,
+   "gen_tokens": 154,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 11.8,
+   "prompt_tokens": 2912,
+   "gen_tokens": 422,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 9.2,
+   "prompt_tokens": 2941,
+   "gen_tokens": 310,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 10.1,
+   "prompt_tokens": 3036,
+   "gen_tokens": 349,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

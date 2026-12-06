@@ -1,0 +1,299 @@
+{
+ "book": "alice",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "excerpt_blocks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30
+ ],
+ "excerpt_chars": 11453,
+ "excerpt_sha256": "6a8117d9fbce1dea",
+ "parts_valid": 3,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "genres": [
+     {
+      "value": "Fantasy",
+      "evidence": [
+       "when suddenly a White Rabbit with pink",
+       "had never before seen a rabbit with",
+       "The rabbit-hole went straight on like a",
+       "cupboards and book-shelves",
+       "\"Well!\" thought Alice to herself",
+       "\"I wonder if I shall fall right through",
+       "But do cats eat bats",
+       "\"Do bats eat cats?\" for",
+       "if I only knew how to begin.\" For",
+       "(\"which certainly was not here before"
+      ],
+      "weight": 0.6
+     },
+     {
+      "value": "Adventure",
+      "evidence": [
+       "Down the Rabbit-Hole",
+       "and fortunately was just in time to see",
+       "away went Alice like the wind",
+       "behind it when she turned the corner",
+       "she came upon a low curtain she had",
+       "and to her great delight it fitted!",
+       "by the little door",
+       "and her face brightened up at the"
+      ],
+      "weight": 0.3
+     },
+     {
+      "value": "Whimsical Humor",
+      "evidence": [
+       "\"Well!\" thought Alice to herself",
+       "but then I wonder what Latitude or",
+       "\"Do bats eat cats?\" for",
+       "\"and even if my head would go through",
+       "\" she said",
+       "said Alice to herself"
+      ],
+      "weight": 0.1
+     }
+    ],
+    "world_bible_link": ""
+   }
+  },
+  "visual_style": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "visual_style.format_convention: no evidence quote"
+   ],
+   "data": {
+    "line_weight": {
+     "value": "thin to medium",
+     "evidence": [
+      "Down the Rabbit-Hole",
+      "when suddenly a White Rabbit with pink",
+      "behind it when she turned the corner"
+     ]
+    },
+    "shading": {
+     "value": "minimal to none (flat with subtle implied texture)",
+     "evidence": [
+      "Down the Rabbit-Hole",
+      "book her sister was reading",
+      "cupboards and book-shelves"
+     ]
+    },
+    "palette": {
+     "value": "vibrant and saturated (e.g., pink eyes of the rabbit, bright garden, contrasting dark hall)",
+     "evidence": [
+      "when suddenly a White Rabbit with pink",
+      "passage into the loveliest garden you",
+      "and her face brightened up at the"
+     ]
+    },
+    "lighting_mood": {
+     "value": "dynamic and directional (e.g., sudden contrasts like dark well vs. bright garden)",
+     "evidence": [
+      "cupboards and book-shelves",
+      "but it was all dark overhead",
+      "passage into the loveliest garden you"
+     ]
+    },
+    "format_convention": {
+     "value": "paged manga",
+     "evidence": []
+    }
+   }
+  },
+  "shot_grammar": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "2 validation errors for ShotGrammar\ntypical_shots\n  Input should be a valid dictionary or instance of Claim [type=model_type, input_value='medium close-ups of Alic...escending into darkness', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/model_type\npacing\n  Inp"
+   ],
+   "data": null
+  },
+  "lettering_sfx": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "balloon_style": {
+     "value": "whimsical and dynamic with irregular, flowing shapes; speech balloons often extend in unexpected directions (e.g., trailing, curved, or branching) to reflect Alice’s surreal surroundings and her imaginative, childlike perspective. Thought balloons are softer, wispy, or semi-transparent to distinguish internal musings from external dialogue.",
+     "evidence": [
+      "Down the Rabbit-Hole",
+      "\"Well!\" thought Alice to herself",
+      "\"I wonder if I shall fall right through"
+     ]
+    },
+    "sfx_style": {
+     "value": "exaggerated, playful, and layered with sound design that blends the mundane with the fantastical. Physical impacts (e.g., falls, collisions) use deep, resonant tones with echo-like tails (e.g., 'thump! thump!' → *thwump-whump-whump* with trailing reverb). Whimsical sounds (e.g., rabbit’s speech, transformations) incorporate high-pitched, almost musical tones or abrupt cuts (e.g., 'Oh my ears and whiskers!' → *pitter-patter* or *tinkling*).",
+     "evidence": [
+      "and fortunately was just in time to see",
+      "away went Alice like the wind",
+      "*      *      *      *      *      *"
+     ]
+    }
+   }
+  },
+  "voice_music": {
+   "valid": true,
+   "attempts": 2,
+   "errors": [],
+   "data": {
+    "voice_direction": {
+     "value": "Whimsical, curious, and slightly mischievous with a childlike wonder and occasional self-reflective humor. The narration should balance playful naivety with moments of sharp observation, as Alice transitions from bewilderment to bold curiosity. Her speech is rapid and imaginative, often interrupted by internal musings or sudden questions.",
+     "evidence": [
+      "Down the Rabbit-Hole",
+      "\"Well!\" thought Alice to herself",
+      "\"I wonder if I shall fall right through"
+     ]
+    },
+    "music_direction": {
+     "value": "A playful, shifting score that blends **Liszt-inspired chromatic whimsy** (e.g., *Rhapsody on a Theme by Paganini*) with **Dvořák-like folk-inspired melodies** (e.g., *New World Symphony*) to mirror Alice’s surreal descent. The music should oscillate between **light, airy staccato** (for her floating curiosity) and **dramatic, plunging harmonies** (for the rabbit-hole’s descent). Use **minimalist punctuation** (e.g., Glass) for her internal monologues, with sudden **jazz-like syncopation** (e.g., *Bebop* influences) when she acts impulsively (e.g., chasing the rabbit).",
+     "evidence": [
+      "The rabbit-hole went straight on like a",
+      "Either the well was very deep",
+      "away went Alice like the wind"
+     ]
+    }
+   }
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "9 validation errors for LeakPart\nleak_list.0.contrast_evidence\n  Input should be a valid list [type=list_type, input_value='Q4', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nleak_list.1.contrast_evidence\n  Input should be a valid list [type=list_type"
+   ],
+   "data": null
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 13.2,
+   "prompt_tokens": 4106,
+   "gen_tokens": 215,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 7.0,
+   "prompt_tokens": 4102,
+   "gen_tokens": 170,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 12.6,
+   "prompt_tokens": 4183,
+   "gen_tokens": 205,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 15.2,
+   "prompt_tokens": 4093,
+   "gen_tokens": 367,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 9.6,
+   "prompt_tokens": 4183,
+   "gen_tokens": 293,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 21.0,
+   "prompt_tokens": 4095,
+   "gen_tokens": 255,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 24.8,
+   "prompt_tokens": null,
+   "gen_tokens": null,
+   "done_reason": null
+  },
+  {
+   "part": "voice_music",
+   "seconds": 9.5,
+   "prompt_tokens": 4105,
+   "gen_tokens": 290,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 17.8,
+   "prompt_tokens": 4120,
+   "gen_tokens": 616,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 14.6,
+   "prompt_tokens": 4215,
+   "gen_tokens": 488,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [
+  {
+   "part": "lettering_sfx",
+   "attempt": 1,
+   "http": 500,
+   "body": "{\"error\":\"prediction aborted, token repeat limit reached\"}"
+  },
+  {
+   "part": "voice_music",
+   "attempt": 1,
+   "http": 500,
+   "body": "{\"error\":\"prediction aborted, token repeat limit reached\"}"
+  },
+  {
+   "part": "voice_music",
+   "attempt": 2,
+   "http": 500,
+   "body": "{\"error\":\"prediction aborted, token repeat limit reached\"}"
+  }
+ ],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

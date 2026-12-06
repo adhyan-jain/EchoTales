@@ -1,0 +1,220 @@
+{
+ "book": "ri",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": true,
+ "excerpt_blocks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79,
+  80,
+  81,
+  82,
+  83,
+  84,
+  85,
+  86,
+  87,
+  88,
+  89,
+  90,
+  91
+ ],
+ "excerpt_chars": 12942,
+ "excerpt_sha256": "918d51a03579516b",
+ "parts_valid": 5,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": true,
+   "attempts": 1,
+   "errors": []
+  },
+  "visual_style": {
+   "valid": true,
+   "attempts": 1,
+   "errors": []
+  },
+  "shot_grammar": {
+   "valid": true,
+   "attempts": 2,
+   "errors": []
+  },
+  "lettering_sfx": {
+   "valid": true,
+   "attempts": 1,
+   "errors": []
+  },
+  "voice_music": {
+   "valid": true,
+   "attempts": 2,
+   "errors": []
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "5 validation errors for LeakPart\nleak_list.0.contrast_evidence\n  Input should be a valid list [type=list_type, input_value=<quote>, input_type=str]\n    For further information visit https://errors.pyd"
+   ]
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 45.8,
+   "prompt_tokens": 4257,
+   "gen_tokens": 211,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 8.7,
+   "prompt_tokens": 4253,
+   "gen_tokens": 243,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 10.3,
+   "prompt_tokens": 4244,
+   "gen_tokens": 307,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 9.4,
+   "prompt_tokens": 4327,
+   "gen_tokens": 268,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 8.8,
+   "prompt_tokens": 4246,
+   "gen_tokens": 194,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 28.8,
+   "prompt_tokens": null,
+   "gen_tokens": null,
+   "done_reason": null
+  },
+  {
+   "part": "voice_music",
+   "seconds": 12.6,
+   "prompt_tokens": 4256,
+   "gen_tokens": 403,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 19.6,
+   "prompt_tokens": 4271,
+   "gen_tokens": 672,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 12.1,
+   "prompt_tokens": 4362,
+   "gen_tokens": 377,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [
+  {
+   "part": "voice_music",
+   "attempt": 1,
+   "http": 500,
+   "body": "{\"error\":\"prediction aborted, token repeat limit reached\"}"
+  },
+  {
+   "part": "voice_music",
+   "attempt": 2,
+   "http": 500,
+   "body": "{\"error\":\"prediction aborted, token repeat limit reached\"}"
+  }
+ ],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}
