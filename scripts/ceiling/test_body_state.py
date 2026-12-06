@@ -146,3 +146,37 @@ def test_module_has_no_novel_specific_strings() -> None:
     src = Path(bs.__file__).read_text(encoding="utf-8").lower()
     for word in ("fang", "yuan", "klein", "lotm", "reverend"):
         assert not re.search(rf"\b{word}\b", src)
+
+
+def test_positive_body_state_suppresses_opposite_clean_phrases() -> None:
+    """Defect 2: bloodstained must suppress 'uninjured unmarked skin'; wounded must suppress 'clean unstained'."""
+    st_blood = bs.extract_body_state("palm upturned to reveal the bloodied imprint", attire_text="Linen shirts")
+    terms_blood = bs.render_body_state_terms(st_blood)
+    pos_blood = terms_blood["positive_clause"].lower()
+    assert "bloodstained" in pos_blood
+    assert "uninjured unmarked skin" not in pos_blood
+    assert "clean unstained" not in pos_blood
+
+    st_wound = bs.extract_body_state("wounded warrior clutching his side", attire_text="martial attire")
+    terms_wound = bs.render_body_state_terms(st_wound)
+    pos_wound = terms_wound["positive_clause"].lower()
+    assert "wounded" in pos_wound
+    assert "clean unstained" not in pos_wound
+    assert "uninjured unmarked skin" not in pos_wound
+
+
+def test_negated_wound_does_not_trigger_wounded_and_robe_is_attire_gated() -> None:
+    """Defect 2: s09 'no visible wound' must not trigger wounded; 'robe' only when attire says robe."""
+    st = bs.extract_body_state(
+        "A cluster of elders talk in low voices. forehead knocked against floor (no visible wound).",
+        attire_text="Linen shirts",
+    )
+    assert st["wounds"] is False
+    terms = bs.render_body_state_terms(st)
+    pos = terms["positive_clause"].lower()
+    assert "wounded" not in pos
+    assert "robe" not in pos
+    assert "clean unstained clothes" in pos
+
+    st_robe = bs.extract_body_state("standing calmly", attire_text="ceremonial white robes")
+    assert "clean unstained robe" in bs.render_body_state_terms(st_robe)["positive_clause"].lower()

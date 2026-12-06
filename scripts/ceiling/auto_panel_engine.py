@@ -1018,10 +1018,12 @@ def compile_autonomous_prompt(
         if body_state_ledger is not None:
             epoch = panel.epoch_override or str(c_info.get("epoch") or "default")
             scene = panel.location_group or str(panel.beat_index)
-            body_state_ledger.update_from_text(panel.subject_ref, epoch, scene, bs_text, age=c_info.get("age"))
+            body_state_ledger.update_from_text(
+                panel.subject_ref, epoch, scene, bs_text, age=c_info.get("age"), attire_text=c_cues
+            )
             bs_terms = body_state_ledger.render_prompt_terms(panel.subject_ref, epoch, scene)
         else:
-            bs_state = body_state.extract_body_state(bs_text, age=c_info.get("age"))
+            bs_state = body_state.extract_body_state(bs_text, age=c_info.get("age"), attire_text=c_cues)
             bs_terms = body_state.render_body_state_terms(bs_state)
         body_state_clause = str(bs_terms.get("positive_clause") or "")
         bs_negatives = [str(n) for n in (bs_terms.get("negative") or []) if n]
