@@ -155,6 +155,7 @@ class RenderJob:
     seed: int
     lora_path: Path | None = None
     lora_scale: float = 0.7
+    negative_prompt: str = ""
 
 
 def render_t2i_batch(jobs: list[RenderJob], *, root: Path | None = None) -> list[Path]:

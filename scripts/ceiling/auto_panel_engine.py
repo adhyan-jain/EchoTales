@@ -12,7 +12,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
-from scripts.ceiling import fallback_ladder, staging_spec
+from scripts.ceiling import fallback_ladder, staging_spec, style_lock
 from scripts.ceiling.ccip_utils import detect_faces, embed_ccip
 from scripts.ceiling.prop_ledger import strip_hidden
 from scripts.ceiling.run_sentinels import _vlm_check
@@ -928,7 +928,7 @@ def compile_autonomous_prompt(
         + (f"{_novel_clauses(replacements, style_lead)}." if _novel_clauses(replacements, style_lead) else "")
     )
     raw = re.sub(r"\bliquor worm\b", "tiny thumb-sized round pearl-white Liquor worm grub", raw, flags=re.I)
-    return sanitize_cfg_free_prompt(raw)
+    return style_lock.apply_style_lock(sanitize_cfg_free_prompt(raw))
 
 
 def _has_hard_border_or_white_fill(path: Path) -> bool:
@@ -1028,7 +1028,7 @@ def build_anchor_portrait_prompt(info: dict[str, Any], style_lead: str = "") -> 
     ]
     if cues_txt:
         parts.append(f"Appearance & attire: {cues_txt}.")
-    return sanitize_cfg_free_prompt(" ".join(p for p in parts if p))
+    return style_lock.apply_style_lock(sanitize_cfg_free_prompt(" ".join(p for p in parts if p)))
 
 
 def _derive_creature_hint(pnl: AutoPanelSpec) -> str:
