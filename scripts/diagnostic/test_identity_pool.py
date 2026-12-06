@@ -149,3 +149,51 @@ def test_build_sheets_and_owner_form(tmp_path: Path) -> None:
     assert "| lead | pick number | note |" in form_text
     for lead in EXPECTED_LEADS:
         assert f"| {lead} |" in form_text
+
+
+def test_gu_yue_bo_matches_owner_reference_no_white_hair() -> None:
+    prompt = ip.build_identity_prompt("gu_yue_bo")
+    low = prompt.lower()
+    assert "black hair with silver-streaked sideburns" in low
+    assert "carved jade-and-silver guan hair crown" in low
+    for forbidden in ("white hair", "grizzled white", "white-and-grey"):
+        assert forbidden not in low, f"forbidden term {forbidden!r} found in gu_yue_bo prompt: {prompt}"
+
+
+def test_bai_ning_bing_has_canon_physical_description_from_overrides() -> None:
+    overrides_path = ip.OVERRIDES_JSON
+    assert overrides_path.exists(), f"missing overrides file: {overrides_path}"
+    data = json.loads(overrides_path.read_text(encoding="utf-8"))
+    assert "bai_ning_bing" in data
+    entry = data["bai_ning_bing"]
+    assert entry["clauses"]
+    assert entry["source_refs"]
+
+    prompt = ip.build_identity_prompt("bai_ning_bing")
+    low = prompt.lower()
+    for required in (
+        "15-year-old boy",
+        "striking cold handsome face",
+        "white hair",
+        "calm black eyes",
+        "white robes",
+    ):
+        assert required in low, f"missing {required!r} in bai_ning_bing prompt: {prompt}"
+
+
+def test_klein_single_body_no_slash_alternatives() -> None:
+    overrides_path = ip.OVERRIDES_JSON
+    assert overrides_path.exists(), f"missing overrides file: {overrides_path}"
+    data = json.loads(overrides_path.read_text(encoding="utf-8"))
+    assert "klein/zhou_mingrui" in data
+    entry = data["klein/zhou_mingrui"]
+    assert entry["clauses"]
+    assert entry["source_refs"]
+
+    prompt = ip.build_identity_prompt("klein/zhou_mingrui")
+    low = prompt.lower()
+    assert "Klein Moretti" in prompt
+    assert "black hair" in low
+    assert "brown eyes" in low
+    assert "thin scholarly young man" in low
+    assert "/" not in prompt, f"unexpected '/' alternative in klein prompt: {prompt}"
