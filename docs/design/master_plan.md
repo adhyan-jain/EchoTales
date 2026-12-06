@@ -79,6 +79,21 @@ Every result reports time per panel, projected GPU-hours per chapter, and a mode
 
 ---
 
+## Re-plan 2026-12-06: generation quality before gate tuning (owner verdict)
+
+Evidence: owner spot-check of 10 gate frames (HANDOFF 13): almost all images unusable; RI manhwa look was getting decent (Step 0 sheets), other novels need much more tuning; wants manhwa/animated look, never hyper-realistic; staging beyond common sense. Gate calibration (Step 3) is paused: a gate cannot rescue images this far off, and the labels it was calibrated on were too lenient.
+
+Order (each item measured on RI and LotM, owner spot-check of 10 frames before a number is believed; nothing hand-coded per novel, patterns learned from the text per K1 and the induce-per-novel rule):
+1. **Style lock, all novels:** one cel-shaded manhwa/anime style anchor ahead of every prompt, photoreal/3D/realistic terms in the negative and never produced by a refine stage; arm D's refine stays off (A and D tie, HANDOFF 12). Per-novel palette and light come from the induced profile, not from the style anchor itself.
+2. **Cast by role, distinct people:** every named person and every group member type (clan elders vs ancestral tablets vs servants) gets its own description from the text; a group is never N copies of one face. Objects of worship (tablets, altars) are named subjects of the shot, not scenery.
+3. **Staging spec per panel** (B2): relation to the focal character (hostile / allied / worshipping / conversing), facing, formation, from the text; ControlNet pose/depth from the blocking map for rings, kneeling rows, conversations.
+4. **Body-state ledger:** blood, wounds, torn clothes and age are tied to the scene/epoch window in the text and reset at reincarnation or scene change (the clan head is not bloody after the reset, the boy is not an adult).
+5. **Action vocabulary:** hands, gaze and gesture phrases from the text map to explicit pose notes (examining palms means hands apart, not clasped in prayer).
+6. **Continuity:** one locked face/outfit per person per epoch across the whole scene (identity + outfit ledger), checked by CCIP against that person's reference, not by absolute thresholds.
+7. Then re-run Steps 2c/3/4 gates on top of images the owner finds usable.
+
+Hold: Part B items not listed above stay behind these.
+
 ## Part B: Next (only after Part A's gates pass)
 
 **B1. Short direct prompt path**

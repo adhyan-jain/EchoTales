@@ -270,3 +270,7 @@ Open: QA does not gate (prop-check FAIL panels are kept, no redraw); red glowing
 - Owner agreed with the model label direction on 6/10 (G06, G14, G22, G33, G68, G77); corrected 4/10: G01 costume (tattered clothes), G18 identity (not the actual elders), G50 and G61 identity (face differs each panel). The model labels were too lenient on identity. Overrides are in `Gate_label_form.md` notes ("OWNER:").
 - Recalibration after overrides: identity 14/27, people_count 36/78, costume 29/49 false rejects; still all FAIL the 2% rule, but the OK labels are now known to be unreliable, so these numbers are not a verdict on the checks.
 - Owner's verdict: almost all images unusable. Wants manhwa/animated look, NOT hyper-realistic; positioning/staging beyond common sense. Specific defects: ancestral-tablet scene drawn as kneeling to living elders; elders must be distinct from each other and from the real elders; a second white-haired standing man beside the kneeler; Bai Ning Bing duplicated and off-description; hands drawn clasped as praying when the text has him checking his palms; demonic face on a child; blood carried over after reincarnation; face and clothes change every panel.
+
+## 14. Re-plan (2026-12-06): generation quality first
+- `docs/design/master_plan.md` section "Re-plan 2026-12-06" (7 items: style lock, cast by role, staging spec + ControlNet, body-state ledger, action vocabulary, continuity, then gates). Step 3 gate calibration paused. Owner reasoning: RI manhwa look was decent; other novels need tuning.
+
