@@ -51,11 +51,17 @@ _REACHING_RE = re.compile(
 _HOLDING_RE = re.compile(
     r"\b(?:hold(?:s|ing)?|held|grip(?:s|ping|ped)?|clutch(?:es|ed|ing)?|carry(?:ing)?|carried)"
     r"\s+(?:(?:a|an|the|his|her|their)\s+)?"
-    r"(?!(?:on|back|up|out|breath|still|together)\b)"
+    r"(?!(?:on|onto|back|up|out|breath|still|together)\b)"
     r"([a-z][a-z-]*(?:\s+[a-z][a-z-]*){0,2}?)"
     r"(?=\s+(?:in|with|at|to|on|from|as|while|and|or|before|near|by|over|under)\b|[,.!?;:]|$)",
     re.I,
 )
+
+_NON_OBJECT_NOUNS = frozenset({
+    "side", "wound", "wounds", "injury", "injuries", "chest", "head", "face",
+    "stomach", "belly", "arm", "arms", "hand", "hands", "shoulder", "shoulders",
+    "leg", "legs", "knee", "knees", "throat", "neck", "heart", "back", "self",
+})
 
 _GAZE_WINDOW_RE = re.compile(
     r"\b(?:look(?:s|ed|ing)?|gaz(?:e|es|ed|ing)|star(?:e|es|ed|ing)|peer(?:s|ed|ing)?)"
@@ -101,7 +107,8 @@ _POSTURE_RULES: tuple[tuple[re.Pattern[str], str, tuple[str, ...]], ...] = (
     ),
     (
         re.compile(
-            r"\b(?:lying|lies|lain|reclin(?:e|es|ed|ing)|sprawl(?:ed|s|ing)?)"
+            r"\b(?:lying|lies(?!\s+(?:between|ahead|beyond|behind|before|under|near|in\s+the\s+distance))|lain|"
+            r"reclin(?:e|es|ed|ing)|sprawl(?:ed|s|ing)?)"
             r"(?:\s+(?:down|on|in|across|still))?\b",
             re.I,
         ),
@@ -164,7 +171,8 @@ def _extract_hands(panel: Mapping[str, Any], text: str) -> tuple[str | None, tup
 
     if m := _HOLDING_RE.search(text):
         obj = m.group(1).strip()
-        if obj:
+        head_noun = obj.lower().split()[-1] if obj else ""
+        if obj and head_noun not in _NON_OBJECT_NOUNS:
             return f"holding {obj}", ("empty hands",), m.group(0).strip()
 
     return None, (), None

@@ -159,6 +159,18 @@ def test_env_flag_default_off_and_mapping_input(monkeypatch: pytest.MonkeyPatch)
         "action": "sitting at his desk",
         "gaze_direction": "looking down at the ledger",
     })
-    assert "sitting at desk" in res["positive_clause"].lower()
+    assert "sitting at desk" in res["positive_clause"]
     assert "looking down" in res["positive_clause"].lower()
     assert len(res["positive_clause"].split()) <= 12
+
+
+def test_holding_requires_explicit_object_noun_not_body_part_or_onto() -> None:
+    """Defect 3: 'holding onto their wounds' and 'clutching his side' must not emit 'holding ...'."""
+    res_wounds = ap.extract_action_pose(
+        "The warriors take a step backwards, some holding onto their wounds; the stained rock lies between them."
+    )
+    assert "holding" not in res_wounds["positive_clause"].lower()
+    assert "lying" not in res_wounds["positive_clause"].lower()
+
+    res_side = ap.extract_action_pose("He stands motionless at the centre, clutching his side.")
+    assert "holding" not in res_side["positive_clause"].lower()
