@@ -10,7 +10,7 @@ import urllib.request
 from collections import Counter
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 from scripts.ceiling import action_pose, body_state, crowd_variety, fallback_ladder, staging_spec, style_lock
 from scripts.ceiling.ccip_utils import detect_faces, embed_ccip
@@ -53,6 +53,8 @@ def _unload_ollama() -> None:
 
 
 def _ollama_json(prompt: str, *, model: str = "ministral-3:8b", max_tokens: int = 1200, keep_alive: int | str = "5m") -> dict[str, Any]:
+    if os.environ.get("ECHOTALES_LLM_MODE") == "stub":
+        return {}
     for use_format in (True, False):
         body: dict[str, Any] = {
             "model": model,
@@ -60,7 +62,7 @@ def _ollama_json(prompt: str, *, model: str = "ministral-3:8b", max_tokens: int 
             "stream": False,
             "think": False,
             "keep_alive": keep_alive,
-            "options": {"temperature": 0.1, "num_ctx": 8192, "num_predict": max_tokens},
+            "options": {"temperature": 0.1, "seed": 0, "num_ctx": 8192, "num_predict": max_tokens},
         }
         if use_format:
             body["format"] = "json"
@@ -124,16 +126,25 @@ _GARMENT_RE = re.compile(
 )
 
 
-def ground_phrase(phrase: str, corpus: str, default: str) -> str:
+def ground_phrase(phrase: str, corpus: str, default: str, *, forbidden: Iterable[str] = ()) -> str:
     """Keep only comma-separated items whose content words occur in the chapter text.
 
     Why: m9 LotM drew an embroidered dragon robe in 7 of 8 panels because the world bible LLM guessed
     "embroidered dragon robe" from genre alone; nothing in chapter 1 supports it. An item survives only if some
-    4+ letter word in it (matched by a 5-letter stem) appears in the prose.
+    4+ letter word in it (matched by a 5-letter stem) appears in the prose, and it is not a figurative/forbidden span.
     """
     low = corpus.lower()
+    forb_word_sets = [
+        {w for w in re.findall(r"[a-z]{4,}", f.lower())}
+        for f in forbidden
+        if f and f.strip()
+    ]
+    forb_word_sets = [ws for ws in forb_word_sets if ws]
     kept = []
     for item in re.split(r"[,;]", phrase):
+        all_words = set(re.findall(r"[a-z]{4,}", item.lower()))
+        if any(fws <= all_words for fws in forb_word_sets):
+            continue
         words = [w for w in re.findall(r"[a-z]{4,}", item.lower()) if w not in {"plain", "simple", "layered", "wide", "dark", "authentic"}]
         # The head noun (last word) must be in the prose: m12 kept "crimson velvet coat" because the moon is crimson
         # and a curtain is velvet, overriding the text's linen shirt.
@@ -196,17 +207,26 @@ def extract_world_bible_from_data(
         p for p in (re.sub(r"[*_`#]+", "", str(x)).strip().lower() for x in (raw_props if isinstance(raw_props, list) else []))
         if 3 <= len(p) <= 30
     ))[:8]
+    figurative_forbidden = [
+        str(val)
+        for b in breakdowns
+        for val in (
+            *(_g(sp, "non_literal_vehicle", "") for sp in (_g(b, "figurative_spans", []) or [])),
+            *(_g(m, "item", "") for m in (_g(b, "must_not_show", []) or [])),
+        )
+        if str(val).strip()
+    ]
     return WorldBible(
         world_forbidden_props=world_props,
         # Grounded like attire: m14 kept an LLM-guessed "crimson veil" that the text never mentions, and every panel got red cloth on heads.
-        world_prop_replacements=ground_phrase(sanitize_cfg_free_prompt(_clean(res.get("positive_replacements"), "")), sample_prose, "") if world_props else "",
+        world_prop_replacements=ground_phrase(sanitize_cfg_free_prompt(_clean(res.get("positive_replacements"), "")), sample_prose, "", forbidden=figurative_forbidden) if world_props else "",
         world_id=novel_id,
         interiors=ground_phrase(_clean(res.get("interiors"), ""), sample_prose, ""),
         light_sources=ground_phrase(_clean(res.get("light_sources"), ""), sample_prose, ""),
         genre_label=_clean(res.get("genre_label"), "dark fantasy webtoon world"),
         combat_aesthetic=_clean(res.get("combat_aesthetic"), "authentic world combat energy and stances"),
         attire_aesthetic=ground_phrase(
-            _garments_only(_clean(res.get("attire_aesthetic"), "")), sample_prose, "everyday clothes of the era and place in the text"
+            _garments_only(_clean(res.get("attire_aesthetic"), "")), sample_prose, "everyday clothes of the era and place in the text", forbidden=figurative_forbidden
         ),
         elder_build_default=_clean(res.get("elder_build_default"), "lean weathered martial elder build"),
         forbidden_tropes=sanitize_cfg_free_prompt(_clean(res.get("forbidden_tropes"), "authentic world robes only")),
