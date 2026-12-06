@@ -6,9 +6,8 @@ import os
 import re
 
 STYLE_LOCK_ANCHOR = (
-    "2D cel-shaded manhwa anime illustration, clean crisp ink linework, "
-    "flat cel-shaded colour fills with sharp shadow edges, "
-    "hand-drawn 2D animated key frame, stylised illustration, full-bleed frame."
+    "Flat 2D cel-shaded manhwa anime illustration, clean ink lineart, "
+    "flat colour fills, sharp shadow edges, full-bleed hand-drawn frame."
 )
 
 STYLE_LOCK_NEGATIVE_TERMS: tuple[str, ...] = (

@@ -112,28 +112,39 @@ def render_body_state_terms(state: Mapping[str, Any]) -> dict[str, Any]:
     if state.get("blood"):
         positive.append("bloodstained")
     else:
+        positive.append("clean unstained robe")
         negative.extend(["blood", "bloodstained", "bleeding"])
 
     if state.get("wounds"):
         positive.append("wounded")
     else:
+        positive.append("uninjured unmarked skin")
         negative.extend(["wounds", "scars"])
 
     if state.get("torn_clothes"):
         positive.append("tattered clothes")
     else:
+        positive.append("neat intact garments")
         negative.extend(["torn clothes", "tattered clothes"])
 
     age_band = state.get("age_band")
     age_value = state.get("age_value")
     if age_band == "child":
-        positive.append(f"{age_value}-year-old" if age_value is not None else "young child")
+        positive.append(
+            f"youthful smooth {age_value}-year-old face"
+            if age_value is not None
+            else "youthful smooth young child face"
+        )
         negative.extend(["adult", "beard", "facial hair", "demonic", "fangs", "glowing eyes"])
     elif age_band == "teen":
-        positive.append(f"{age_value}-year-old" if age_value is not None else "teenager")
+        positive.append(
+            f"youthful smooth {age_value}-year-old face"
+            if age_value is not None
+            else "youthful smooth teenager face"
+        )
         negative.extend(["adult", "beard", "facial hair", "demonic", "fangs", "glowing eyes"])
     elif age_band == "elder":
-        positive.append("elderly")
+        positive.append("elderly weathered face")
         negative.extend(["child", "teenager"])
 
     return {
