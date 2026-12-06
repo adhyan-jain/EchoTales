@@ -1,0 +1,225 @@
+{
+ "book": "lotm",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": true,
+ "excerpt_blocks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72
+ ],
+ "excerpt_chars": 10185,
+ "excerpt_sha256": "b5c05cce924ec97b",
+ "parts_valid": 4,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": true,
+   "attempts": 1,
+   "errors": []
+  },
+  "visual_style": {
+   "valid": true,
+   "attempts": 2,
+   "errors": []
+  },
+  "shot_grammar": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "invalid candidate id {<quote>: <quote>, <quote>: [<quote>, <quote>, <quote>, <quote>]}; invalid candidate id {<quote>: <quote>, <quote>: [<quote>, <quote>]}; invalid candidate id {"
+   ]
+  },
+  "lettering_sfx": {
+   "valid": true,
+   "attempts": 1,
+   "errors": []
+  },
+  "voice_music": {
+   "valid": true,
+   "attempts": 1,
+   "errors": []
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "leak_list[0]: term <quote> occurs in the source text, so it is in-world"
+   ]
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 20.5,
+   "prompt_tokens": 3610,
+   "gen_tokens": 227,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 7.8,
+   "prompt_tokens": 3606,
+   "gen_tokens": 232,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 9.7,
+   "prompt_tokens": 3623,
+   "gen_tokens": 315,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 12.7,
+   "prompt_tokens": 3597,
+   "gen_tokens": 435,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 11.0,
+   "prompt_tokens": 1845,
+   "gen_tokens": 421,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 6.2,
+   "prompt_tokens": 3689,
+   "gen_tokens": 171,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 7.0,
+   "prompt_tokens": 1568,
+   "gen_tokens": 259,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 5.8,
+   "prompt_tokens": 3599,
+   "gen_tokens": 159,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 9.8,
+   "prompt_tokens": 3595,
+   "gen_tokens": 318,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 16.8,
+   "prompt_tokens": 3624,
+   "gen_tokens": 596,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 3.8,
+   "prompt_tokens": 1820,
+   "gen_tokens": 121,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 21.9,
+   "prompt_tokens": 3674,
+   "gen_tokens": 383,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 6.4,
+   "prompt_tokens": 1783,
+   "gen_tokens": 222,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [
+  {
+   "part": "leak_list",
+   "attempt": 1,
+   "http": 500,
+   "body": "{\"error\":\"prediction aborted, token repeat limit reached\"}"
+  }
+ ],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

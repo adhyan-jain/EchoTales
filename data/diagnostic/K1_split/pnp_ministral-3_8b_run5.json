@@ -1,0 +1,325 @@
+{
+ "book": "pnp",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "excerpt_blocks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23
+ ],
+ "excerpt_chars": 9526,
+ "excerpt_sha256": "5ac2feb60002f99d",
+ "parts_valid": 5,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "genres": [
+     {
+      "value": "Romantic Comedy",
+      "evidence": [
+       "Not all that Mrs.",
+       "and already had Mrs.",
+       "Jane was as much gratified by this as"
+      ],
+      "weight": 0.4
+     },
+     {
+      "value": "Satire/Social Commentary",
+      "evidence": [
+       "most disagreeable man in the world",
+       "unless I am particularly acquainted with",
+       "and coldly said"
+      ],
+      "weight": 0.3
+     },
+     {
+      "value": "Coming-of-Age (Social Awakening)",
+      "evidence": [
+       "He was quite young",
+       "he was lively and unreserved",
+       "with great spirit among her friends"
+      ],
+      "weight": 0.2
+     },
+     {
+      "value": "Class/Social Hierarchy Satire",
+      "evidence": [
+       "Bingley was good-looking and",
+       "turned the tide of his popularity",
+       "whose dislike of his general behaviour"
+      ],
+      "weight": 0.1
+     }
+    ],
+    "world_bible_link": ""
+   }
+  },
+  "visual_style": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "line_weight": {
+     "value": "thin to medium",
+     "evidence": [
+      "Not all that Mrs.",
+      "he was lively and unreserved"
+     ]
+    },
+    "shading": {
+     "value": "subtle cross-hatching with soft gradients",
+     "evidence": [
+      "Bingley was good-looking and",
+      "Such amiable qualities must speak for"
+     ]
+    },
+    "palette": {
+     "value": "soft pastels with muted earth tones and occasional bright accents (e.g., blue coats, elegant dresses)",
+     "evidence": [
+      "and already had Mrs.",
+      "whose dislike of his general behaviour",
+      "elegant than their dresses."
+     ]
+    },
+    "lighting_mood": {
+     "value": "warm, intimate candlelit glow with occasional dramatic shadows (e.g., contrast between Bingley’s charm and Darcy’s forbidding presence)",
+     "evidence": [
+      "And when the party entered the",
+      "who came from the dance for a few",
+      "unless I am particularly acquainted with"
+     ]
+    },
+    "format_convention": {
+     "value": "paged manga",
+     "evidence": [
+      "Not all that Mrs.",
+      "he was lively and unreserved",
+      "who came from the dance for a few"
+     ]
+    }
+   }
+  },
+  "shot_grammar": {
+   "valid": true,
+   "attempts": 2,
+   "errors": [],
+   "data": {
+    "typical_shots": {
+     "value": "close-ups of expressive faces (e.g., Mrs. Bennet’s animated reactions, Darcy’s detached disdain), medium shots of social interactions (e.g., Bingley dancing, Darcy’s dismissive glances), and wide shots of the assembly room to emphasize group dynamics and contrast (e.g., the lively vs. aloof characters).",
+     "evidence": [
+      "Not all that Mrs.",
+      "to sit down for two dances",
+      "unless I am particularly acquainted with"
+     ]
+    },
+    "pacing": {
+     "value": "fast cuts between rapid dialogue exchanges (e.g., Mrs. Bennet’s rambling excitement, Darcy’s sharp retorts) and slower, deliberate framing for key revelations (e.g., Darcy’s cold dismissal of Elizabeth).",
+     "evidence": [
+      "Not all that Mrs.",
+      "to sit down for two dances",
+      "unless I am particularly acquainted with"
+     ]
+    }
+   }
+  },
+  "lettering_sfx": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "balloon_style": {
+     "value": "speech: rounded, slightly larger with a soft gradient shadow; thought: jagged or irregular edges with a muted color (e.g., grayish-blue) to distinguish from speech; sound effects: small, circular or angular icons with bold outlines (e.g., 'ding' for announcements, 'whoosh' for movement, 'clink' for objects).",
+     "evidence": [
+      "Not all that Mrs.",
+      "I hate to see you standing about by",
+      "and coldly said"
+     ]
+    },
+    "sfx_style": {
+     "value": "dynamic and expressive: speech bubbles contain subtle visual cues (e.g., wavy lines for emphasis, italicized text for internal dialogue); sound effects use minimalist icons with color-coded themes (e.g., red for conflict, gold for admiration, blue for social interaction).",
+     "evidence": [
+      "most disagreeable man in the world",
+      "\"You are dancing with the only handsome",
+      "he did not admire her at all"
+     ]
+    }
+   }
+  },
+  "voice_music": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "voice_direction": {
+     "value": "Warm, lively, and expressive with a mix of playful wit and sharp social observation. The narration should balance Mrs. Bennet’s exaggerated enthusiasm with Mr. Darcy’s icy detachment and Elizabeth’s spirited defiance. Use a conversational tone for dialogue, with subtle shifts in cadence to reflect character dynamics (e.g., Mrs. Bennet’s rapid-fire excitement vs. Mr. Darcy’s measured, dismissive delivery).",
+     "evidence": [
+      "Not all that Mrs.",
+      "he was lively and unreserved",
+      "to sit down for two dances"
+     ]
+    },
+    "music_direction": {
+     "value": "A score blending **upbeat waltz-inspired melodies** (for the lively assembly scenes and Bingley’s charm) with **dramatic, dissonant strings** (to underscore Darcy’s arrogance and Elizabeth’s defiance). Use **light orchestral textures** (violin-driven) for the ballroom’s social whirl, contrasting with **sparse, staccato piano** during Darcy’s cold exchanges. Themes should evolve from **joyful folk-like motifs** (for the Bennets’ hopes) to **tension-laden harmonies** (when Darcy’s pride clashes with Elizabeth’s wit).",
+     "evidence": [
+      "Bingley was good-looking and",
+      "turned the tide of his popularity",
+      "most disagreeable man in the world"
+     ]
+    }
+   }
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "leak_list[0]: term 'blue coat' occurs in the source text, so it is in-world",
+    "leak_list[1]: term 'black horse' occurs in the source text, so it is in-world",
+    "leak_list[2]: term 'ten thousand a year' occurs in the source text, so it is in-world",
+    "leak_list[3]: term 'Derbyshire' occurs in the source text, so it is in-world",
+    "leak_list[4]: term 'fancying himself so very great' occurs in the source text, so it is in-world",
+    "leak_list[5]: term 'set-downs' occurs in the source text, so it is in-world"
+   ],
+   "data": {
+    "leak_list": [
+     {
+      "term": "blue coat",
+      "reason": "Occurs in the excerpts ('he wore a blue coat')",
+      "contrast_evidence": [
+       "Not all that Mrs."
+      ]
+     },
+     {
+      "term": "black horse",
+      "reason": "Occurs in the excerpts ('rode a black horse')",
+      "contrast_evidence": [
+       "Not all that Mrs."
+      ]
+     },
+     {
+      "term": "ten thousand a year",
+      "reason": "Occurs in the excerpts ('having ten thousand a year')",
+      "contrast_evidence": [
+       "Not all that Mrs."
+      ]
+     },
+     {
+      "term": "Derbyshire",
+      "reason": "Occurs in the excerpts ('large estate in Derbyshire')",
+      "contrast_evidence": [
+       "Not all that Mrs."
+      ]
+     },
+     {
+      "term": "fancying himself so very great",
+      "reason": "Occurs in the excerpts ('fancying himself so very great')",
+      "contrast_evidence": [
+       "fancying himself so very great!"
+      ]
+     },
+     {
+      "term": "set-downs",
+      "reason": "Occurs in the excerpts ('give him one of your set-downs')",
+      "contrast_evidence": [
+       "I shall have nothing to wish for.\""
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 18.3,
+   "prompt_tokens": 3504,
+   "gen_tokens": 198,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 7.4,
+   "prompt_tokens": 3500,
+   "gen_tokens": 227,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 8.5,
+   "prompt_tokens": 3491,
+   "gen_tokens": 266,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 8.8,
+   "prompt_tokens": 1641,
+   "gen_tokens": 342,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 6.9,
+   "prompt_tokens": 3576,
+   "gen_tokens": 206,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 6.9,
+   "prompt_tokens": 3493,
+   "gen_tokens": 202,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 9.1,
+   "prompt_tokens": 3489,
+   "gen_tokens": 285,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 11.8,
+   "prompt_tokens": 3518,
+   "gen_tokens": 388,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 14.0,
+   "prompt_tokens": 3666,
+   "gen_tokens": 285,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

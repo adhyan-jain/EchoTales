@@ -1,0 +1,378 @@
+{
+ "book": "sherlock",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "excerpt_blocks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21
+ ],
+ "excerpt_chars": 6950,
+ "excerpt_sha256": "30ff95f67861f144",
+ "parts_valid": 4,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "genres": [
+     {
+      "value": "detective_fiction",
+      "evidence": [
+       "To Sherlock Holmes she is always the",
+       "In his eyes she eclipses and",
+       "deeply attracted by the study of crime",
+       "and clearing up those mysteries which",
+       "tragedy of the Atkinson brothers at",
+       "successfully for the reigning family of",
+       "dreams and was hot upon the scent of",
+       "my double deduction that you had been"
+      ],
+      "weight": 0.6
+     },
+     {
+      "value": "mystery",
+      "evidence": [
+       "To Sherlock Holmes she is always the",
+       "In his eyes she eclipses and",
+       "tragedy of the Atkinson brothers at",
+       "successfully for the reigning family of",
+       "The note was undated",
+       "at a quarter to eight o'clock"
+      ],
+      "weight": 0.3
+     },
+     {
+      "value": "psychological_thriller",
+      "evidence": [
+       "To Sherlock Holmes she is always the",
+       "In his eyes she eclipses and",
+       "might throw a doubt upon all his mental",
+       "of dubious and questionable memory.",
+       "in part my own."
+      ],
+      "weight": 0.1
+     }
+    ],
+    "world_bible_link": ""
+   }
+  },
+  "visual_style": {
+   "valid": true,
+   "attempts": 2,
+   "errors": [],
+   "data": {
+    "line_weight": {
+     "value": "thin to medium",
+     "evidence": [
+      "He was pacing the room swiftly"
+     ]
+    },
+    "shading": {
+     "value": "subtle and minimal, with emphasis on contrast (e.g., silhouettes, lighting)",
+     "evidence": [
+      "He was pacing the room swiftly"
+     ]
+    },
+    "palette": {
+     "value": "muted and earthy with occasional high-contrast accents (e.g., bright lighting vs. dark backgrounds)",
+     "evidence": [
+      "I saw his tall",
+      "He was pacing the room swiftly"
+     ]
+    },
+    "lighting_mood": {
+     "value": "dramatic and directional (e.g., focused on action, shadows, or key details like Holmes' pacing)",
+     "evidence": [
+      "I saw his tall",
+      "He was pacing the room swiftly"
+     ]
+    },
+    "format_convention": {
+     "value": "paged manga",
+     "evidence": [
+      "I saw his tall",
+      "He was pacing the room swiftly"
+     ]
+    }
+   }
+  },
+  "shot_grammar": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "invalid candidate id {'value': 'medium-long shots of Holmes in motion', 'evidence': ['Q25', 'Q26']}; invalid candidate id {'value': 'tight close-ups of hands/facial expressions during deduction', 'evidence': ['Q52']}; invalid candidate id {'value': 'motion shots vs. close-ups', 'evidence': ['Q30']};"
+   ],
+   "data": null
+  },
+  "lettering_sfx": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "balloon_style": {
+     "value": "traditional speech balloons with clear typographic distinction between speaker tags and dialogue (e.g., italicized or bold for speaker names, speech in plain text)",
+     "evidence": [
+      "\"Wedlock suits you",
+      "\"Seven!\" I answered.",
+      "And in practice again",
+      "\"I see it",
+      "getting yourself very wet lately",
+      "\" said I",
+      "had you lived a few centuries ago.",
+      "can't imagine how you deduce it.",
+      "and my wife has given her notice",
+      "\"It is simplicity itself",
+      "of your left shoe",
+      "someone who has very carelessly scraped",
+      "my double deduction that you had been",
+      "As to your practice",
+      "with a black mark of nitrate of silver",
+      "secreted his stethoscope",
+      "an active member of the medical",
+      "\" I remarked",
+      "easily do it myself",
+      "And yet I believe that my eyes are",
+      "lighting a cigarette",
+      "you have frequently seen the steps which",
+      "\"Then how many are there?\"",
+      "That is just my point.",
+      "By the way",
+      "you may be interested in this.\" He threw",
+      "lying open upon the table.",
+      "The note was undated",
+      "at a quarter to eight o'clock"
+     ]
+    },
+    "sfx_style": {
+     "value": "minimalist and descriptive sound effects integrated into dialogue or as subtle visual cues (e.g., 'ding' for the bell, 'swish' for footsteps, 'click' for the gasogene, or italicized/parenthetical sound cues like '(pacing)' or '(chuckling)')",
+     "evidence": [
+      "He was pacing the room swiftly",
+      "his attitude and manner told their own",
+      "gasogene in the corner.",
+      "\"Wedlock suits you",
+      "\"I see it",
+      "getting yourself very wet lately",
+      "\" said I",
+      "had you lived a few centuries ago.",
+      "\"It is simplicity itself",
+      "of your left shoe",
+      "someone who has very carelessly scraped",
+      "my double deduction that you had been",
+      "with a black mark of nitrate of silver",
+      "secreted his stethoscope",
+      "an active member of the medical",
+      "\" I remarked",
+      "lighting a cigarette",
+      "you have frequently seen the steps which",
+      "\"Then how many are there?\"",
+      "That is just my point.",
+      "By the way",
+      "you may be interested in this.\" He threw",
+      "lying open upon the table.",
+      "The note was undated",
+      "at a quarter to eight o'clock"
+     ]
+    }
+   }
+  },
+  "voice_music": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "voice_direction": {
+     "value": "A commanding, analytical, and slightly detached narration with a touch of dry wit and intellectual intensity. The speech should alternate between Watson’s warm, reflective, and slightly sentimental tone (evoking personal connection and emotional depth) and Holmes’ razor-sharp, precise, and almost mocking logic (with a hint of underlying passion masked by detachment).",
+     "evidence": [
+      "To Sherlock Holmes she is always the",
+      "In his eyes she eclipses and",
+      "I take it",
+      "but as a lover he would have placed",
+      "But for the trained reasoner to admit",
+      "might throw a doubt upon all his mental",
+      "of dubious and questionable memory.",
+      "mind with my wooing",
+      "\"Wedlock suits you",
+      "\"It is simplicity itself"
+     ]
+    },
+    "music_direction": {
+     "value": "A score blending **dramatic tension** (e.g., leitmotifs for Holmes’ deductive focus, e.g., dissonant brass or plucked strings for his intensity) with **nostalgic warmth** (e.g., soft strings or piano arpeggios for Watson’s introspection). Contrast Holmes’ scenes with **minimalist, almost clinical** textures (e.g., sparse piano or prepared percussion) to emphasize his detachment, while Watson’s reflections use **richer harmonies** (e.g., cello or violin swells). The note’s arrival could trigger a **sudden, ominous shift** (e.g., a deep cello glissando or a sudden drop in tempo).",
+     "evidence": [
+      "He was pacing the room swiftly",
+      "his attitude and manner told their own",
+      "dreams and was hot upon the scent of",
+      "he waved me to an armchair",
+      "gasogene in the corner.",
+      "getting yourself very wet lately",
+      "and my wife has given her notice",
+      "easily do it myself",
+      "\"Then how many are there?\"",
+      "lying open upon the table."
+     ]
+    }
+   }
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "invalid candidate id 'lighting a cigarette [Q52]'; invalid candidate id 'might throw a doubt upon all his mental'; invalid candidate id 'an active member of the medical'; invalid candidate id 'I knew little of my former friend and'; invalid candidate id 'a sheet of thick, pink-tinted notepaper'; inv"
+   ],
+   "data": {
+    "leak_list": [
+     {
+      "term": "cocaine",
+      "reason": "Anachronistic recreational drug use in a historical detective setting; the term does not appear in the excerpts, which focus on Victorian-era medical and observational practices.",
+      "contrast_evidence": [
+       "deeply attracted by the study of crime",
+       "and clearing up those mysteries which"
+      ]
+     },
+     {
+      "term": "iodoform",
+      "reason": "A medical term referencing a chemical compound used in antiseptics, which appears in the excerpts but is only mentioned in a context of deduction (e.g., Holmes deducing Watson's profession), not as a common or anachronistic term in the broader world.",
+      "contrast_evidence": [
+       "with a black mark of nitrate of silver",
+       "I saw his tall"
+      ]
+     },
+     {
+      "term": "gasogene",
+      "reason": "Anachronistic reference to a device for generating illuminating gas, which is not mentioned in the excerpts as part of the setting or world.",
+      "contrast_evidence": [
+       "gasogene in the corner.",
+       "account of his doings"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 11.3,
+   "prompt_tokens": 2927,
+   "gen_tokens": 191,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 6.2,
+   "prompt_tokens": 2923,
+   "gen_tokens": 194,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 8.8,
+   "prompt_tokens": 1566,
+   "gen_tokens": 343,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 6.6,
+   "prompt_tokens": 3003,
+   "gen_tokens": 209,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 11.6,
+   "prompt_tokens": 2914,
+   "gen_tokens": 418,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 11.9,
+   "prompt_tokens": 1798,
+   "gen_tokens": 466,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 5.5,
+   "prompt_tokens": 3008,
+   "gen_tokens": 162,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 7.4,
+   "prompt_tokens": 1526,
+   "gen_tokens": 282,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 14.1,
+   "prompt_tokens": 2916,
+   "gen_tokens": 525,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 10.0,
+   "prompt_tokens": 2912,
+   "gen_tokens": 352,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 12.7,
+   "prompt_tokens": 2941,
+   "gen_tokens": 459,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 7.8,
+   "prompt_tokens": 1787,
+   "gen_tokens": 291,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 7.1,
+   "prompt_tokens": 3015,
+   "gen_tokens": 227,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 8.9,
+   "prompt_tokens": 1562,
+   "gen_tokens": 344,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

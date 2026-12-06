@@ -1,0 +1,230 @@
+{
+ "book": "ri",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": true,
+ "excerpt_blocks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79,
+  80,
+  81,
+  82,
+  83,
+  84,
+  85,
+  86,
+  87,
+  88,
+  89,
+  90,
+  91
+ ],
+ "excerpt_chars": 12942,
+ "excerpt_sha256": "918d51a03579516b",
+ "parts_valid": 4,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": true,
+   "attempts": 1,
+   "errors": []
+  },
+  "visual_style": {
+   "valid": true,
+   "attempts": 1,
+   "errors": []
+  },
+  "shot_grammar": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "invalid candidate id {<quote>: <quote>, <quote>: [<quote>, <quote>]}; invalid candidate id {<quote>: <quote>, <quote>: [<quote>]}"
+   ]
+  },
+  "lettering_sfx": {
+   "valid": true,
+   "attempts": 1,
+   "errors": []
+  },
+  "voice_music": {
+   "valid": true,
+   "attempts": 1,
+   "errors": []
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "leak_list[0]: term <quote> occurs in the source text, so it is in-world"
+   ]
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 16.0,
+   "prompt_tokens": 4257,
+   "gen_tokens": 206,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 9.4,
+   "prompt_tokens": 4253,
+   "gen_tokens": 280,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 7.3,
+   "prompt_tokens": 4244,
+   "gen_tokens": 195,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 9.6,
+   "prompt_tokens": 1598,
+   "gen_tokens": 374,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 5.1,
+   "prompt_tokens": 4340,
+   "gen_tokens": 109,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 6.8,
+   "prompt_tokens": 1510,
+   "gen_tokens": 258,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 4.9,
+   "prompt_tokens": 4246,
+   "gen_tokens": 105,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 12.0,
+   "prompt_tokens": 4242,
+   "gen_tokens": 382,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 18.8,
+   "prompt_tokens": 4271,
+   "gen_tokens": 645,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 7.7,
+   "prompt_tokens": 1802,
+   "gen_tokens": 284,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 21.5,
+   "prompt_tokens": 4343,
+   "gen_tokens": 752,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 9.3,
+   "prompt_tokens": 1829,
+   "gen_tokens": 306,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

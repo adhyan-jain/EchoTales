@@ -1,0 +1,371 @@
+{
+ "book": "alice",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "excerpt_blocks": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30
+ ],
+ "excerpt_chars": 11453,
+ "excerpt_sha256": "6a8117d9fbce1dea",
+ "parts_valid": 4,
+ "parts_total": 6,
+ "assembled": false,
+ "parts": {
+  "world": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "genres": [
+     {
+      "value": "Fantasy",
+      "evidence": [
+       "when suddenly a White Rabbit with pink",
+       "had never before seen a rabbit with",
+       "The rabbit-hole went straight on like a",
+       "\"I wonder if I shall fall right through",
+       "if I only knew how to begin.\" For",
+       "(\"which certainly was not here before"
+      ],
+      "weight": 0.6
+     },
+     {
+      "value": "Adventure",
+      "evidence": [
+       "Down the Rabbit-Hole",
+       "and fortunately was just in time to see",
+       "away went Alice like the wind",
+       "behind it when she turned the corner",
+       "and to her great delight it fitted!",
+       "by the little door"
+      ],
+      "weight": 0.3
+     },
+     {
+      "value": "Whimsical Humor",
+      "evidence": [
+       "\"Well!\" thought Alice to herself",
+       "But do cats eat bats",
+       "\"Do bats eat cats?\" for",
+       "said Alice to herself",
+       "and I don't care which happens!\""
+      ],
+      "weight": 0.1
+     }
+    ],
+    "world_bible_link": ""
+   }
+  },
+  "visual_style": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "visual_style.format_convention: no evidence quote"
+   ],
+   "data": {
+    "line_weight": {
+     "value": "thin, delicate lines with occasional bold accents for emphasis (e.g., the rabbit-hole’s edge, the golden key)",
+     "evidence": [
+      "The rabbit-hole went straight on like a"
+     ]
+    },
+    "shading": {
+     "value": "minimal shading with soft, implied gradients (e.g., the dark well’s depth suggested by darkness rather than heavy cross-hatching)",
+     "evidence": [
+      "and fortunately was just in time to see",
+      "but it was all dark overhead"
+     ]
+    },
+    "palette": {
+     "value": "vibrant yet muted earth tones (greens, browns, pinks) with occasional bright accents (golden key, cherry-tart flavors)",
+     "evidence": [
+      "when suddenly a White Rabbit with pink",
+      "\" beautifully printed on it in large"
+     ]
+    },
+    "lighting_mood": {
+     "value": "warm, directional lighting with soft contrasts (e.g., the hall’s lamps casting pools of light, the garden’s brightness)",
+     "evidence": [
+      "but it was all dark overhead",
+      "passage into the loveliest garden you"
+     ]
+    },
+    "format_convention": {
+     "value": "paged manga",
+     "evidence": []
+    }
+   }
+  },
+  "shot_grammar": {
+   "valid": true,
+   "attempts": 2,
+   "errors": [],
+   "data": {
+    "typical_shots": {
+     "value": "medium close-up, extreme close-up (e.g., Alice's hands, the golden key, the bottle), wide shots (e.g., the rabbit-hole, the garden), and dynamic tracking shots (e.g., Alice's descent down the rabbit-hole)",
+     "evidence": [
+      "Down the Rabbit-Hole",
+      "The rabbit-hole went straight on like a",
+      "cupboards and book-shelves",
+      "she came upon a low curtain she had",
+      "and to her great delight it fitted!",
+      "by the little door",
+      "\" beautifully printed on it in large"
+     ]
+    },
+    "pacing": {
+     "value": "fast-paced with abrupt cuts and quick transitions, interspersed with moments of contemplative stillness (e.g., Alice's internal monologue)",
+     "evidence": [
+      "Down the Rabbit-Hole",
+      "The rabbit-hole went straight on like a",
+      "\"Well!\" thought Alice to herself",
+      "away went Alice like the wind",
+      "wondering how she was ever to get out",
+      "if I only knew how to begin.\" For",
+      "I wonder what I should be like then?\""
+     ]
+    }
+   }
+  },
+  "lettering_sfx": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "balloon_style": {
+     "value": "whimsical and expressive with varied shapes and sizes, often irregular or anthropomorphic to match the surreal, dreamlike tone of the narrative",
+     "evidence": [
+      "Down the Rabbit-Hole",
+      "\"Well!\" thought Alice to herself",
+      "I wonder what I should be like then?\""
+     ]
+    },
+    "sfx_style": {
+     "value": "playful and exaggerated, with a mix of soft, dreamy ambient sounds (e.g., falling, floating) and abrupt, comedic punctuations (e.g., thumps, sudden drops) to emphasize the absurdity and wonder of the descent",
+     "evidence": [
+      "and fortunately was just in time to see",
+      "away went Alice like the wind",
+      "*      *      *      *      *      *"
+     ]
+    }
+   }
+  },
+  "voice_music": {
+   "valid": true,
+   "attempts": 2,
+   "errors": [],
+   "data": {
+    "voice_direction": {
+     "value": "Whimsical, curious, and slightly mischievous with a childlike wonder and occasional self-reflective humor. The narration should balance playful naivety with moments of sharp observation, as Alice transitions between wonderment and pragmatic concern (e.g., questioning her size, safety, or the absurdity of her surroundings).",
+     "evidence": [
+      "Down the Rabbit-Hole",
+      "\"Well!\" thought Alice to herself",
+      "But do cats eat bats"
+     ]
+    },
+    "music_direction": {
+     "value": "A playful, shifting score that mirrors Alice’s surreal descent—mixing light orchestral whimsy (e.g., delicate strings for wonder) with abrupt, disorienting shifts (e.g., abrupt brass stabs or dissonant harmonies to emphasize the rabbit-hole’s fall or the well’s descent). Key influences: *Down the Rabbit-Hole*’s dreamlike ambiguity and *Q9*’s plunging tension, contrasted with *Q24*’s surreal, almost conversational humor.",
+     "evidence": [
+      "The rabbit-hole went straight on like a",
+      "\"Well!\" thought Alice to herself",
+      "But do cats eat bats"
+     ]
+    }
+   }
+  },
+  "leak_list": {
+   "valid": false,
+   "attempts": 2,
+   "errors": [
+    "leak_list[0]: term 'waistcoat-pocket' occurs in the source text, so it is in-world",
+    "leak_list[1]: term 'watch' occurs in the source text, so it is in-world",
+    "leak_list[2]: term 'latitude or longitude' occurs in the source text, so it is in-world",
+    "leak_list[3]: term 'bats' occurs in the source text, so it is in-world",
+    "leak_list[4]: term 'poison' occurs in the source text, so it is in-world",
+    "leak_list[5]: term 'Antipathies' occurs in the source text, so it is in-world",
+    "leak_list[6]: term 'New Zealand or Australia' occurs in the source text, so it is in-world",
+    "leak_list[7]: term 'curtsey' occurs in the source text, so it is in-world"
+   ],
+   "data": {
+    "leak_list": [
+     {
+      "term": "waistcoat-pocket",
+      "reason": "Anachronistic garment detail; waistcoats were not commonly worn by rabbits in this fantastical setting.",
+      "contrast_evidence": [
+       "Down the Rabbit-Hole"
+      ]
+     },
+     {
+      "term": "watch",
+      "reason": "A modern timekeeping device; rabbits in this world do not use watches.",
+      "contrast_evidence": [
+       "Down the Rabbit-Hole"
+      ]
+     },
+     {
+      "term": "latitude or longitude",
+      "reason": "Scientific terms out of place in a whimsical, nonsensical world.",
+      "contrast_evidence": [
+       "but then I wonder what Latitude or"
+      ]
+     },
+     {
+      "term": "bats",
+      "reason": "Bats are not part of the whimsical, rabbit-centric world's natural elements.",
+      "contrast_evidence": [
+       "But do cats eat bats"
+      ]
+     },
+     {
+      "term": "poison",
+      "reason": "The concept of labeling substances as 'poison' is a modern, cautionary human construct.",
+      "contrast_evidence": [
+       "this bottle was not marked \"poison"
+      ]
+     },
+     {
+      "term": "Antipathies",
+      "reason": "Anachronistic term for a fictional or invented country; the world does not use such geographical terms.",
+      "contrast_evidence": [
+       "\"I wonder if I shall fall right through"
+      ]
+     },
+     {
+      "term": "New Zealand or Australia",
+      "reason": "Modern geographical references; the world does not acknowledge real-world locations.",
+      "contrast_evidence": [
+       "\"I wonder if I shall fall right through"
+      ]
+     },
+     {
+      "term": "curtsey",
+      "reason": "A formal, human social gesture not fitting for a falling, dreamlike scenario.",
+      "contrast_evidence": [
+       "\"I wonder if I shall fall right through"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world",
+   "seconds": 16.3,
+   "prompt_tokens": 4106,
+   "gen_tokens": 180,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 13.7,
+   "prompt_tokens": 4102,
+   "gen_tokens": 223,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 11.5,
+   "prompt_tokens": 1637,
+   "gen_tokens": 447,
+   "done_reason": "stop"
+  },
+  {
+   "part": "visual_style",
+   "seconds": 8.2,
+   "prompt_tokens": 4190,
+   "gen_tokens": 236,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 13.6,
+   "prompt_tokens": 4093,
+   "gen_tokens": 445,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 8.1,
+   "prompt_tokens": 1864,
+   "gen_tokens": 293,
+   "done_reason": "stop"
+  },
+  {
+   "part": "shot_grammar",
+   "seconds": 7.0,
+   "prompt_tokens": 4181,
+   "gen_tokens": 189,
+   "done_reason": "stop"
+  },
+  {
+   "part": "lettering_sfx",
+   "seconds": 6.5,
+   "prompt_tokens": 4095,
+   "gen_tokens": 149,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 9.6,
+   "prompt_tokens": 4091,
+   "gen_tokens": 290,
+   "done_reason": "stop"
+  },
+  {
+   "part": "voice_music",
+   "seconds": 8.2,
+   "prompt_tokens": 4109,
+   "gen_tokens": 237,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 15.9,
+   "prompt_tokens": 4120,
+   "gen_tokens": 540,
+   "done_reason": "stop"
+  },
+  {
+   "part": "leak_list",
+   "seconds": 12.3,
+   "prompt_tokens": 4312,
+   "gen_tokens": 393,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}
