@@ -876,11 +876,20 @@ def _crowd_group_count(info: dict[str, Any]) -> int:
 
 
 _CLOSE_SHOT_RE = re.compile(r"\b(?:ecu|mcu|cu|close(?:[\s-]*up)?|closeup|inset|eyes?)\b", re.I)
+_SINGLE_MEMBER_RE = re.compile(r"\b(?:a\s+single|one)\b", re.I)
 
 
 def _is_close_shot(panel: AutoPanelSpec) -> bool:
     """Return True for CU/ECU/MCU/inset/eyes shots using existing shot-scale fields."""
     return bool(panel.is_extreme_closeup or _CLOSE_SHOT_RE.search(panel.shot_framing or ""))
+
+
+def _is_single_crowd_member(panel: AutoPanelSpec) -> bool:
+    """Return True when a crowd/group subject is framed as a close shot or explicitly singular."""
+    if _is_close_shot(panel):
+        return True
+    beat_text = f"{panel.shot_framing or ''} {panel.subject_action_and_emotion or ''}"
+    return bool(_SINGLE_MEMBER_RE.search(beat_text))
 
 
 def _group_attire_and_moods(g_info: dict[str, Any], named_cues: list[str]) -> tuple[list[str], list[str]]:
@@ -933,9 +942,10 @@ def _build_crowd_clause(
         return crowd_variety.render_background_clause(noun, attire_cues=attire)
 
     noun = str(c_info.get("group_noun") or c_info.get("label") or "crowd").strip()
+    count = 1 if _is_single_crowd_member(panel) else _crowd_group_count(c_info)
     members = crowd_variety.describe_crowd_members(
         noun,
-        _crowd_group_count(c_info),
+        count,
         seed=panel.beat_index,
         locked_looks=locked_looks or None,
     )

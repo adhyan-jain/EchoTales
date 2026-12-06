@@ -297,6 +297,39 @@ def describe_crowd_members(
     return members
 
 
+_NOT_PAREN_RE = re.compile(r"\s*\(\s*not\b([^)]*)\)", re.I)
+_COLOUR_RE = re.compile(
+    r"\b(red|crimson|scarlet|orange|yellow|gold|golden|green|emerald|jade|blue|indigo|navy|"
+    r"purple|violet|pink|white|black|grey|gray|brown)\b",
+    re.I,
+)
+_NEUTRAL_ATTIRE_COLOURS: tuple[tuple[str, frozenset[str]], ...] = (
+    ("browns", frozenset({"brown"})),
+    ("greys", frozenset({"grey", "gray"})),
+    ("blues", frozenset({"blue", "indigo", "navy"})),
+    ("blacks", frozenset({"black"})),
+)
+
+
+def sanitize_positive_cue(cue: str) -> str:
+    """Drop '(NOT ...)' negations and list positive neutral colour alternatives when a colour was forbidden."""
+    text = str(cue).strip()
+    if not text:
+        return ""
+    forbidden_colours: set[str] = set()
+    for match in _NOT_PAREN_RE.finditer(text):
+        for col in _COLOUR_RE.findall(match.group(1)):
+            forbidden_colours.add(col.lower())
+    cleaned = re.sub(r"\s+", " ", _NOT_PAREN_RE.sub("", text)).strip(" ,;")
+    if not cleaned or not forbidden_colours:
+        return cleaned
+    alts = [plural for plural, stems in _NEUTRAL_ATTIRE_COLOURS if not (stems & forbidden_colours)]
+    if not alts:
+        return cleaned
+    colour_list = f"{', '.join(alts[:-1])} and {alts[-1]}" if len(alts) > 1 else alts[0]
+    return f"{cleaned} in {colour_list}"
+
+
 def render_crowd_clause(
     members: Sequence[Mapping[str, Any]],
     *,
@@ -305,12 +338,18 @@ def render_crowd_clause(
     """Render crowd member descriptors into a concise prompt clause with group cues once at the end."""
     if not members:
         return ""
-    clauses = [f"{m.get('index', i + 1)}. {m['descriptor']}" for i, m in enumerate(members) if m.get("descriptor")]
+    valid = [m for m in members if m.get("descriptor")]
+    if not valid:
+        return ""
+    if len(valid) == 1:
+        clauses = [str(valid[0]["descriptor"])]
+    else:
+        clauses = [f"{m.get('index', i + 1)}. {m['descriptor']}" for i, m in enumerate(valid)]
     if group_cues:
         seen: set[str] = set()
         cleaned: list[str] = []
         for raw in group_cues:
-            cue = str(raw).strip()
+            cue = sanitize_positive_cue(str(raw).strip())
             if cue and cue.lower() not in seen:
                 seen.add(cue.lower())
                 cleaned.append(cue)
@@ -325,7 +364,7 @@ def render_background_clause(group_noun: str, attire_cues: Sequence[str] = ()) -
     seen: set[str] = set()
     attire: list[str] = []
     for raw in attire_cues:
-        cue = str(raw).strip()
+        cue = sanitize_positive_cue(str(raw).strip())
         if cue and cue.lower() not in seen:
             seen.add(cue.lower())
             attire.append(cue)
