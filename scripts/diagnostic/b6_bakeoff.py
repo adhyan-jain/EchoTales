@@ -129,13 +129,16 @@ def make_asr_fn() -> tuple[Callable[[Path, TestLine], tuple[float | None, str]],
 
     try:
         import librosa
-        from transformers import pipeline
+        from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor, pipeline
 
+        asr_model = AutoModelForSpeechSeq2Seq.from_pretrained("openai/whisper-base.en", local_files_only=True)
+        asr_proc = AutoProcessor.from_pretrained("openai/whisper-base.en", local_files_only=True)
         pipe = pipeline(
             "automatic-speech-recognition",
-            model="openai/whisper-base.en",
+            model=asr_model,
+            tokenizer=asr_proc.tokenizer,
+            feature_extractor=asr_proc.feature_extractor,
             device="cpu",
-            model_kwargs={"local_files_only": True},
         )
 
         def _hf(wav: Path, line: TestLine) -> tuple[float | None, str]:
@@ -147,8 +150,10 @@ def make_asr_fn() -> tuple[Callable[[Path, TestLine], tuple[float | None, str]],
 
         return _hf, "openai/whisper-base.en (local CPU)"
     except Exception as exc:
+        err_name = type(exc).__name__
+
         def _none(wav: Path, line: TestLine) -> tuple[float | None, str]:
-            return None, f"NOT RUN ({type(exc).__name__})"
+            return None, f"NOT RUN ({err_name})"
 
         return _none, "NOT RUN (no local ASR installed)"
 

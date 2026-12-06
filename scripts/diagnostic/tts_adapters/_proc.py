@@ -69,6 +69,8 @@ class ProcAdapter:
 
 def worker_loop(load) -> None:
     """`load()` returns synth(text, tone, ref, out). Peak VRAM is printed to stderr per reply for the run log."""
+    proto_out = sys.stdout
+    sys.stdout = sys.stderr
     synth = load()
     for raw in sys.stdin:
         req = json.loads(raw)
@@ -77,5 +79,5 @@ def worker_loop(load) -> None:
             msg: dict = {"ok": True}
         except Exception as exc:  # reported to the harness as an `error` row, then the loop continues
             msg = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
-        sys.stdout.write(json.dumps(msg) + "\n")
-        sys.stdout.flush()
+        proto_out.write(json.dumps(msg) + "\n")
+        proto_out.flush()

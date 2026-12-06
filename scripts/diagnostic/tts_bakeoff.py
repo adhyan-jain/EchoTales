@@ -90,8 +90,13 @@ def make_adapters() -> dict[str, EngineAdapter]:
 
 
 def wav_duration(path: Path) -> float:
-    with wave.open(str(path), "rb") as fh:
-        return fh.getnframes() / float(fh.getframerate())
+    try:
+        with wave.open(str(path), "rb") as fh:
+            return fh.getnframes() / float(fh.getframerate())
+    except wave.Error:
+        import soundfile as sf
+
+        return float(sf.info(str(path)).duration)
 
 
 def lufs(path: Path) -> float | None:
