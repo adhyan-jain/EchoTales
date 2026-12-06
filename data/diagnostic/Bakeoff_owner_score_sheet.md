@@ -4,24 +4,24 @@ Look at `data/diagnostic/Bakeoff_blind_sheet.png`. Each sentinel row has 9 frame
 
 | frame | sentinel requirement | P/F | look 1-5 | note |
 |---|---|---|---|---|
-| s01-1 | angry accusing cultivator confronting Fang Yuan | | | |
-| s01-2 | angry accusing cultivator confronting Fang Yuan | | | |
-| s01-3 | angry accusing cultivator confronting Fang Yuan | | | |
-| s01-4 | angry accusing cultivator confronting Fang Yuan | | | |
-| s01-5 | angry accusing cultivator confronting Fang Yuan | | | |
-| s01-6 | angry accusing cultivator confronting Fang Yuan | | | |
-| s01-7 | angry accusing cultivator confronting Fang Yuan | | | |
-| s01-8 | angry accusing cultivator confronting Fang Yuan | | | |
-| s01-9 | angry accusing cultivator confronting Fang Yuan | | | |
-| s02-1 | furious woman shouting at Fang Yuan | | | |
-| s02-2 | furious woman shouting at Fang Yuan | | | |
-| s02-3 | furious woman shouting at Fang Yuan | | | |
-| s02-4 | furious woman shouting at Fang Yuan | | | |
-| s02-5 | furious woman shouting at Fang Yuan | | | |
-| s02-6 | furious woman shouting at Fang Yuan | | | |
-| s02-7 | furious woman shouting at Fang Yuan | | | |
-| s02-8 | furious woman shouting at Fang Yuan | | | |
-| s02-9 | furious woman shouting at Fang Yuan | | | |
+| s01-1 | angry accusing cultivator confronting Fang Yuan |P|4| |Green robe is leaking for all of the frames of all of s01-N and s02-N
+| s01-2 | angry accusing cultivator confronting Fang Yuan |P|2| |
+| s01-3 | angry accusing cultivator confronting Fang Yuan |P|4|
+| s01-4 | angry accusing cultivator confronting Fang Yuan |F|0|
+| s01-5 | angry accusing cultivator confronting Fang Yuan |F|0|
+| s01-6 | angry accusing cultivator confronting Fang Yuan |P|4|
+| s01-7 | angry accusing cultivator confronting Fang Yuan |F|0|
+| s01-8 | angry accusing cultivator confronting Fang Yuan |P|3|
+| s01-9 | angry accusing cultivator confronting Fang Yuan |P|4| |
+| s02-1 | furious woman shouting at Fang Yuan | F|0 | |
+| s02-2 | furious woman shouting at Fang Yuan | P|2 | |
+| s02-3 | furious woman shouting at Fang Yuan | F|0 | |
+| s02-4 | furious woman shouting at Fang Yuan | P|2 | |
+| s02-5 | furious woman shouting at Fang Yuan | P| 2| |
+| s02-6 | furious woman shouting at Fang Yuan | P| 3| |
+| s02-7 | furious woman shouting at Fang Yuan | F| 0| |
+| s02-8 | furious woman shouting at Fang Yuan | P| 4| |
+| s02-9 | furious woman shouting at Fang Yuan | P| 2| |
 | s03-1 | blood-soaked torn deep green robes, calm face surrounded by warriors | | | |
 | s03-2 | blood-soaked torn deep green robes, calm face surrounded by warriors | | | |
 | s03-3 | blood-soaked torn deep green robes, calm face surrounded by warriors | | | |
