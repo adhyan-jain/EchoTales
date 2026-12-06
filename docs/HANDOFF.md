@@ -1,7 +1,7 @@
 # EchoTales — Handoff (Active State Only)
 
 ## Resume block (update every step)
-- **Step state:** Steps 0, 1, 2a, 2b done; Steps 2c and 3 waiting on owner hand-labelled known-good frames. Wan 2.2 TI2V-5B (`21c0ecdc`): fits 8 GB (6.21 GiB reserved), 319/236 s per clip, not adopted over LTX.
+- **Step state:** Steps 0, 1, 2a, 2b done; Step 3 blind hand-label set built (90 frames, 10 sheets, `Gate_label_form.md`, `gate_calibrate.py`), waiting on owner labelling before running calibration / Step 2c. Wan 2.2 TI2V-5B (`21c0ecdc`): fits 8 GB (6.21 GiB reserved), 319/236 s per clip, not adopted over LTX.
 - **Running agents/jobs:** none verified running.
 - **GPU handoff files (`data/scratch/diagnostic/GPU_FREE .. GPU_FREE4`):** unverified (0-byte files exist; no definition found in repo scripts/docs).
 - **Routing rule:** planning in main, regular tasks `agy:runner`, important work Claude subagents.
@@ -178,6 +178,13 @@ Not verified: whether the ledger helps on a multi-outfit sequence; owner blind p
 - **Projection, hero shot per 12 panels in a 27-panel chapter (3 shots):** Wan about 3 x 5.3 min = 16 min (0.27 GPU-h) per pass, about 0.8 GPU-h with a 3-seed best-of; LTX about 3 x 13 s = 0.01 GPU-h.
 - **Not measured:** fewer steps, Q8_0 GGUF, a reference-encoder check of the CPU text embeddings, a toned-down lotm_c lighting prompt. Single judge (me, from stills, not playback).
 - **Cleanup for the owner:** `data/scratch/diagnostic/wan/` holds 8.0 GB of weights; delete it if Wan is dropped.
+
+## 7. Step 3 gate blind hand-label set (2026-12-06, blind, unlabelled)
+
+- **Selection (90 frames, stratified, shuffled):** 32 bake-off arm `AD` + 32 bake-off arm `D` (14 RI sentinels across seeds `s0..s2`) + 14 Step 0 RI `detailed` + 12 Step 0 LotM `detailed` (`6` `lotm_new` + `6` `lotm_old`). All 14 RI and 6 rendered LotM sentinels are represented.
+- **Artifacts:** opaque key `data/diagnostic/Gate_label_key.json` (do not open before labelling), 10 3x3 contact sheets `data/diagnostic/Gate_label_sheets/page_01.png` .. `page_10.png` (untracked PNGs), and owner form `data/diagnostic/Gate_label_form.md` (`frame id | identity OK? | people count OK? | costume colour OK? | notes`).
+- **Scripts & tests:** `scripts/diagnostic/gate_sheets.py` (sheet/form/key builder, no automated scoring), `scripts/diagnostic/gate_calibrate.py` (parses form + key, runs CCIP relative identity via `ccip_utils.py`, YOLO people count, torso HSV histogram vs costume swatch, prints `num/den` FRR and `<= 2%` rule verdict), and `scripts/diagnostic/test_gate_calibrate.py` (5 unit tests passing).
+- **Blind invariant:** no automated check or score was run on the 90 frames; calibration waits on owner labelling.
 
 ## Active Stage — Stage A (Baseline Restoration & Evaluation Harness)
 > Status check 2026-12-05: the Gate A artifacts below exist (`data/eval/v68_baseline/sentinel_sheet.png` and `sentinel_report.json`, 2026-12-01) and the report says `overall_gate_passed: false` (identity 6/13, VLM 28/30, cards 2/3). No owner sign-off is recorded in this file, and later work (autonomous panel engine, section above) ran outside the A-G gates. Treat the "rendering sentinel panels" line in Gate A as done, not in progress; the sign-off state is unverified.
