@@ -45,6 +45,7 @@ SEED_BASE = 8100
 
 POOL_SCRATCH = ROOT / "data/scratch/diagnostic/identity_pool"
 PROMPTS_JSONL = OUT / "IdentityPool_prompts.jsonl"
+OVERRIDES_JSON = OUT / "IdentityPool_overrides.json"
 
 _RI_S2_BD = ROOT / "data/gold/breakdowns/ri_ch01_s2.json"
 _LOTM_S1_BD = ROOT / "data/gold/breakdowns/lotm_ch01_s1.json"
@@ -107,7 +108,35 @@ def _spec_identity_and_attire(spec_key: str) -> tuple[str, str]:
     return _strip_blood_wound_torn(identity), attire
 
 
+def _load_overrides(path: Path = OVERRIDES_JSON) -> dict[str, dict[str, Any]]:
+    """Load per-lead prompt overrides (lead -> {clauses, source_refs})."""
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return data if isinstance(data, dict) else {}
+
+
+def _apply_overrides(lead: str, ident: str, attire: str, source: str) -> tuple[str, str, str]:
+    """Apply IdentityPool_overrides.json clauses and source_refs over engine description."""
+    entry = _load_overrides().get(lead)
+    if not entry:
+        return ident, attire, source
+    clauses = [str(c).strip() for c in (entry.get("clauses") or []) if str(c).strip()]
+    if clauses:
+        ident = eng._clean_prompt_fragment(", ".join(clauses))
+    refs = [str(r).strip() for r in (entry.get("source_refs") or []) if str(r).strip()]
+    if refs:
+        source = f"{source} + overrides[{OVERRIDES_JSON.name}]: {'; '.join(refs)}"
+    return ident, attire, source
+
+
 def _extract_lead_parts(lead: str) -> tuple[str, str, str]:
+    """Return (identity_text, everyday_attire, source_tag) with overrides applied."""
+    ident, attire, source = _extract_engine_lead_parts(lead)
+    return _apply_overrides(lead, ident, attire, source)
+
+
+def _extract_engine_lead_parts(lead: str) -> tuple[str, str, str]:
     """Return (identity_text, everyday_attire, source_tag) from REPLAN's exact sources."""
     if lead == "fang_yuan/teen":
         spec_key = RI_SPEC_KEYS["fang_yuan__body2_15yo"]
@@ -122,7 +151,19 @@ def _extract_lead_parts(lead: str) -> tuple[str, str, str]:
     if lead == "gu_yue_bo":
         spec_key = RI_SPEC_KEYS["gu_yue_bo"]
         ident, attire = _spec_identity_and_attire(spec_key)
-        return ident, attire, f"WORLD_CHARACTER_SPECS[{spec_key!r}] via RI_SPEC_KEYS"
+        ident = re.sub(
+            r"\bgrizzled white and iron-silver hair\b",
+            "black hair with silver-streaked sideburns",
+            ident,
+            flags=re.I,
+        )
+        ident = re.sub(
+            r"\bgrizzled white-and-grey\b",
+            "black",
+            ident,
+            flags=re.I,
+        )
+        return ident, attire, f"WORLD_CHARACTER_SPECS[{spec_key!r}] via RI_SPEC_KEYS (owner-ref hair fix)"
 
     if lead == "bai_ning_bing":
         info = _load_gold_trait(_RI_S2_BD, "reverend-insanity", "bai_ning_bing")

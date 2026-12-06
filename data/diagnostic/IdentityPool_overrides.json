@@ -1,0 +1,27 @@
+{
+  "bai_ning_bing": {
+    "clauses": [
+      "Bai Ning Bing",
+      "15-year-old boy",
+      "striking cold handsome face",
+      "white hair",
+      "calm black eyes",
+      "white robes"
+    ],
+    "source_refs": [
+      "RI epub p. 107: 'white-clothed young man'",
+      "RI epub pp. 133-135: 'white clothed, white haired young man', eyes black that turn 'azure like crystals' when he uses his power"
+    ]
+  },
+  "klein/zhou_mingrui": {
+    "clauses": [
+      "Klein Moretti",
+      "black hair",
+      "brown eyes",
+      "thin scholarly young man"
+    ],
+    "source_refs": [
+      "lotm_ch01_s1.json: Klein Moretti's body (single body, no '/' alternatives)"
+    ]
+  }
+}
