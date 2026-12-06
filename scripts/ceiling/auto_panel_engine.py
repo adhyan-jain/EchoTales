@@ -1044,7 +1044,8 @@ def compile_autonomous_prompt(
     id_cues = "" if is_crowd_subject else (c_cues if (c_cues and not is_past) else "")
     id_body = f"{subject_prefix}{id_cues}".strip(", ")
     subject_clause = f"{c_label}: {id_body}" if id_body else str(c_label)
-    novel_tail = _novel_clauses(replacements, style_lead)
+    replan_style_lead = style_lock.sanitise_style_lead(style_lead)
+    novel_tail = _novel_clauses(replacements, replan_style_lead)
     id_anchor = identity_anchor(c_cues)
 
     crowd_parts = [p.strip() for p in crowd_clause.split(";") if p.strip()] if crowd_clause else []
@@ -1053,7 +1054,7 @@ def compile_autonomous_prompt(
     # style anchor -> subject identity -> action pose -> staging -> body state -> crowd -> tail
     ordered_parts = [
         style_lock.STYLE_LOCK_ANCHOR if use_style else "",
-        _clean_replan_part(style_lead, scrub_realism=use_style),
+        _clean_replan_part(replan_style_lead, scrub_realism=use_style),
         _clean_replan_part(subject_clause, scrub_realism=use_style),
         _clean_replan_part(action_pose_clause, scrub_realism=use_style),
         _clean_replan_part(action_txt, scrub_realism=use_style),
@@ -1133,7 +1134,7 @@ def induced_style_lead(profile_path: str | Path) -> str:
         prof = GenreProfile.model_validate_json(path.read_text(encoding="utf-8"))
     except ValueError:
         return ""
-    return "" if validate_profile(prof) else style_lead_from_profile(prof)
+    return "" if validate_profile(prof, check_style_lead=False) else style_lead_from_profile(prof)
 
 
 def build_anchor_portrait_prompt(info: dict[str, Any], style_lead: str = "") -> str:

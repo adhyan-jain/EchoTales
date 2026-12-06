@@ -414,3 +414,27 @@ def test_induce_part_oneshot_schema_repair_stays_validator_gated():
     assert not res.valid
     assert len(calls) == 2
     assert any("Q999" in e for e in res.errors)
+
+
+def test_rejects_style_lead_with_content_or_scene_time_terms():
+    d = good()
+    d["visual_style"]["line_weight"] = _claim(
+        "firm dark contour lines, heavier on armour-less robes and torn cloth", "gaslit street"
+    )
+    d["visual_style"]["shading"] = _claim(
+        "hard cel shading plus painted blood and dusk glow", "gaslit street"
+    )
+    d["visual_style"]["lighting_mood"] = _claim(
+        "sunset afterglow on a dying man, then rain-soft night with scattered warm lamps", "crimson moon"
+    )
+    errs = gp.validate_profile(gp.GenreProfile.model_validate(d), EXC)
+    assert any("visual_style.line_weight" in e for e in errs)
+    assert any("visual_style.shading" in e for e in errs)
+    assert any("visual_style.lighting_mood" in e for e in errs)
+
+    clean = good()
+    clean["visual_style"]["line_weight"] = _claim("firm dark contour lines, thin on faces", "gaslit street")
+    clean["visual_style"]["shading"] = _claim("hard cel shading, matte stone and wood surfaces", "gaslit street")
+    clean["visual_style"]["palette"] = _claim("desaturated slate and muted earth tones", "gaslit street")
+    clean["visual_style"]["lighting_mood"] = _claim("low-key high-contrast chiaroscuro", "gaslit street")
+    assert gp.validate_profile(gp.GenreProfile.model_validate(clean), EXC) == []
