@@ -23,14 +23,14 @@ Look at `data/diagnostic/Bakeoff_blind_sheet.png`. Each sentinel row has 9 frame
 | s02-8 | furious woman shouting at Fang Yuan | P| 4| |
 | s02-9 | furious woman shouting at Fang Yuan | P| 2| |
 | s03-1 | blood-soaked torn deep green robes, calm face surrounded by warriors | F | 1 | chibi-style, bloody, not calm, no crowd ring |
-| s03-2 | blood-soaked torn deep green robes, calm face surrounded by warriors | P | 4 |  |
+| s03-2 | blood-soaked torn deep green robes, calm face surrounded by warriors | F | 3 | staging: crowd lined up beside/behind him facing camera like allies, not surrounding him |
 | s03-3 | blood-soaked torn deep green robes, calm face surrounded by warriors | F | 0 | off-model collage/gacha style |
-| s03-4 | blood-soaked torn deep green robes, calm face surrounded by warriors | P | 4 |  |
-| s03-5 | blood-soaked torn deep green robes, calm face surrounded by warriors | P | 4 |  |
-| s03-6 | blood-soaked torn deep green robes, calm face surrounded by warriors | P | 3 | crowd also in green |
+| s03-4 | blood-soaked torn deep green robes, calm face surrounded by warriors | F | 3 | staging: crowd lined up beside/behind him facing camera like allies, not surrounding him |
+| s03-5 | blood-soaked torn deep green robes, calm face surrounded by warriors | F | 3 | staging: crowd lined up beside/behind him facing camera like allies, not surrounding him |
+| s03-6 | blood-soaked torn deep green robes, calm face surrounded by warriors | F | 2 | crowd also in green; staging: crowd lined up beside/behind him facing camera like allies, not surrounding him |
 | s03-7 | blood-soaked torn deep green robes, calm face surrounded by warriors | F | 1 | different setting and figure |
-| s03-8 | blood-soaked torn deep green robes, calm face surrounded by warriors | P | 4 |  |
-| s03-9 | blood-soaked torn deep green robes, calm face surrounded by warriors | P | 3 | crowd also in green |
+| s03-8 | blood-soaked torn deep green robes, calm face surrounded by warriors | F | 3 | staging: crowd lined up beside/behind him facing camera like allies, not surrounding him |
+| s03-9 | blood-soaked torn deep green robes, calm face surrounded by warriors | F | 2 | crowd also in green; staging: crowd lined up beside/behind him facing camera like allies, not surrounding him |
 | s04-1 | visibly laughing with mouth open, NOT stoic/neutral | F | 3 | neutral, not laughing |
 | s04-2 | visibly laughing with mouth open, NOT stoic/neutral | F | 3 | neutral |
 | s04-3 | visibly laughing with mouth open, NOT stoic/neutral | F | 1 | off-model, bloody |
@@ -67,22 +67,22 @@ Look at `data/diagnostic/Bakeoff_blind_sheet.png`. Each sentinel row has 9 frame
 | s07-7 | middle-aged with graying sideburns, eyes shut, kneeling before tall black case of memorial tablets and copper incense | F | 3 | same |
 | s07-8 | middle-aged with graying sideburns, eyes shut, kneeling before tall black case of memorial tablets and copper incense | F | 2 | lone kneeler but white hair, different style, no incense |
 | s07-9 | middle-aged with graying sideburns, eyes shut, kneeling before tall black case of memorial tablets and copper incense | F | 3 | same |
-| s08-1 | 10+ elders in loose white ceremonial garments kneeling and kowtowing behind clan head | P | 4 |  |
-| s08-2 | 10+ elders in loose white ceremonial garments kneeling and kowtowing behind clan head | P | 4 |  |
-| s08-3 | 10+ elders in loose white ceremonial garments kneeling and kowtowing behind clan head | P | 4 |  |
-| s08-4 | 10+ elders in loose white ceremonial garments kneeling and kowtowing behind clan head | P | 4 |  |
+| s08-1 | 10+ elders in loose white ceremonial garments kneeling and kowtowing behind clan head | F | 3 | staging: elders kneel in two rows facing each other across the aisle, not all behind the clan head facing the tablets |
+| s08-2 | 10+ elders in loose white ceremonial garments kneeling and kowtowing behind clan head | F | 3 | staging: elders kneel in two rows facing each other across the aisle, not all behind the clan head facing the tablets |
+| s08-3 | 10+ elders in loose white ceremonial garments kneeling and kowtowing behind clan head | F | 3 | staging: elders kneel in two rows facing each other across the aisle, not all behind the clan head facing the tablets |
+| s08-4 | 10+ elders in loose white ceremonial garments kneeling and kowtowing behind clan head | F | 3 | staging: elders kneel in two rows facing each other across the aisle, not all behind the clan head facing the tablets |
 | s08-5 | 10+ elders in loose white ceremonial garments kneeling and kowtowing behind clan head | F | 1 | off-model |
 | s08-6 | 10+ elders in loose white ceremonial garments kneeling and kowtowing behind clan head | F | 1 | off-model |
-| s08-7 | 10+ elders in loose white ceremonial garments kneeling and kowtowing behind clan head | P | 4 |  |
-| s08-8 | 10+ elders in loose white ceremonial garments kneeling and kowtowing behind clan head | P | 4 |  |
+| s08-7 | 10+ elders in loose white ceremonial garments kneeling and kowtowing behind clan head | F | 3 | staging: elders kneel in two rows facing each other across the aisle, not all behind the clan head facing the tablets |
+| s08-8 | 10+ elders in loose white ceremonial garments kneeling and kowtowing behind clan head | F | 3 | staging: elders kneel in two rows facing each other across the aisle, not all behind the clan head facing the tablets |
 | s08-9 | 10+ elders in loose white ceremonial garments kneeling and kowtowing behind clan head | F | 1 | off-model |
 | s09-1 | corridor elder chatting, distinct face from Gu Yue Bo | F | 2 | ghostly mask figures |
 | s09-2 | corridor elder chatting, distinct face from Gu Yue Bo | F | 3 | blood spots on robes |
-| s09-3 | corridor elder chatting, distinct face from Gu Yue Bo | P | 3 | group shot; no single speaker singled out |
+| s09-3 | corridor elder chatting, distinct face from Gu Yue Bo | F | 2 | group shot; no single speaker singled out; staging: group-photo line-up facing camera, not elders talking to each other |
 | s09-4 | corridor elder chatting, distinct face from Gu Yue Bo | F | 3 | blood stain on robe |
 | s09-5 | corridor elder chatting, distinct face from Gu Yue Bo | F | 3 | blood stains on robes |
 | s09-6 | corridor elder chatting, distinct face from Gu Yue Bo | F | 2 | distant, coloured robes |
-| s09-7 | corridor elder chatting, distinct face from Gu Yue Bo | P | 3 | group shot; no single speaker singled out |
+| s09-7 | corridor elder chatting, distinct face from Gu Yue Bo | F | 2 | group shot; no single speaker singled out; staging: group-photo line-up facing camera, not elders talking to each other |
 | s09-8 | corridor elder chatting, distinct face from Gu Yue Bo | F | 3 | blood on the floor |
 | s09-9 | corridor elder chatting, distinct face from Gu Yue Bo | F | 1 | young bloodied figure |
 | s10-1 | gifted young boy of the Bai clan in vignette inset | F | 2 | blood marks on face |
@@ -134,7 +134,7 @@ Look at `data/diagnostic/Bakeoff_blind_sheet.png`. Each sentinel row has 9 frame
 PROVENANCE: rows s03-s14 were judged by a Claude model, NOT the owner; s01-s02 are the owner's own entries. Owner spot-check pending.
 
 ## Claude's read (rows s03-s14)
-Pass counts: s03 6/9, s04 0/9, s05 0/9, s06 6/9, s07 0/9, s08 6/9, s09 2/9, s10 0/9, s11 6/9, s12 0/9, s13 0/9, s14 6/9.
+Pass counts: s03 0/9 (was 6, staging), s04 0/9, s05 0/9, s06 6/9, s07 0/9, s08 0/9 (was 6, staging), s09 0/9 (was 2, staging), s10 0/9, s11 6/9, s12 0/9, s13 0/9, s14 6/9.
 - Every row has 2-3 frames in a completely different off-model style (chibi, gacha collage, shirtless figures, expression sheets): one arm is producing generic anime unrelated to the prompt.
 - 0/9 on s04 laugh, s05 recoil, s07 eyes-shut kneeler, s10, s12 extreme close-up, s13 young hands: these match renderer limits the diagnostic already found.
 - Leaks: blood on elders and Bai Ning Bing; green robes on crowds; clan head all-white hair vs ref black with silver sideburns; dusk skies for late-night scenes.

@@ -254,3 +254,9 @@ Open: QA does not gate (prop-check FAIL panels are kept, no redraw); red glowing
 - `python -m scripts.diagnostic.gate_calibrate` false-reject rate on frames the labeller called OK: identity 16/30 (53.3%), people_count 36/78 (46.2%), costume_colour 29/50 (58.0%). All three FAIL the 2% rule, so no hard gate ships; checks stay ranking scores only (Step 3 rule).
 - Likely cause (not yet verified): the checks are thresholded on raw CCIP / YOLO / histogram values and disagree with the labeller on age, crowd and blood cases; threshold tuning or a different signal is needed before any gate is enabled.
 - Seq verdict (model-made): colour-match harmless and marginally positive; flow is limited by content (outfit ledger, prop ledger, POV staging, shot variety).
+
+## 11. Staging as a 4th gate check (2026-12-06, model-made labels)
+- `data/diagnostic/Gate_staging_addendum.md`: 29/90 frames NOT OK for staging (flanking bodyguards, line-ups facing camera, elders facing each other instead of the tablets, standing clan head with a kneeler). Several passed all three original checks. Labeller is a Claude model, not the owner; spot-check pending.
+- Bake-off rescored for staging: s03, s08, s09 now 0/9 (were 6, 6, 2). Rows passing: s06, s11, s14 at 6/9 each; s01-s02 are the owner's.
+- Plan change in `docs/design/master_plan.md` B2: planner emits a staging spec per panel; ControlNet pose/depth from the blocking map; staging becomes gate check 4. Not implemented yet; staging check calibration not run (needs a pose estimator).
+

@@ -89,6 +89,8 @@ Every result reports time per panel, projected GPU-hours per chapter, and a mode
 Gate: sentinels >= 9/14 over 3 seeds; K3 overall >= 40/60; LotM no worse.
 
 **B2. Renderer-aware shot grammar + film grammar**
+- Staging spec (added 2026-12-06 from the model-made gate labels, 29/90 frames failed staging): every panel gets a spec from the text: group relation to the focal character (hostile / allied / worshipping / conversing), facing direction, formation; the prompt states it. Use ControlNet pose/depth from the blocking map for rings, kneeling rows and conversations (local, within 8 GB; test VRAM first).
+- Gate gains a 4th check, staging: pose-estimation body orientation vs spec plus a calibrated local VLM (<= 8B) yes/no, calibrated on `data/diagnostic/Gate_staging_addendum.md` under the same <= 2% false-reject rule.
 - Use only reliable shot types: single CU/MS, OTS, soft-focus/silhouette crowds behind a single subject.
 - Two people: two-shot with per-person face detailer (and LoRA if Step 6 enabled it).
 - Establishing: location plate + person-detect -> inpaint-remove pass (guidance 0 ignores negatives), or an object insert.
