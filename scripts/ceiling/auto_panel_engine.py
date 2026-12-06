@@ -12,6 +12,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
+from scripts.ceiling import fallback_ladder
 from scripts.ceiling.ccip_utils import detect_faces, embed_ccip
 from scripts.ceiling.prop_ledger import strip_hidden
 from scripts.ceiling.run_sentinels import _vlm_check
@@ -1246,6 +1247,53 @@ def run_autonomous_scene_render(
             det_p = det_dir / f"{pnl.panel_id}.png"
             det_p.write_bytes(raw_p.read_bytes())
             qa_by_id[pnl.panel_id] = _run_panel_qa(pnl, det_p)
+
+    # Step 5: a panel still failing at the retry cap steps to a more reliable shot type (D3 table), once per rung.
+    # Off by default (ECHOTALES_FALLBACK_LADDER) until the ladder is measured on a real chapter.
+    if fallback_ladder.ladder_enabled():
+        shot_table = fallback_ladder.load_shot_table()
+        log_path = out_dir / "fallback_log.jsonl"
+        tried: dict[str, list[str]] = {}
+        live = list(panels)
+        exhausted: set[str] = set()
+        for _rung in range(len(fallback_ladder.SHOT_ORDER)):
+            stepped: list[tuple[int, AutoPanelSpec]] = []
+            for i, pnl in enumerate(live):
+                qa = qa_by_id[pnl.panel_id]
+                if pnl.panel_id in exhausted or not _needs_retry(qa):
+                    continue
+                hist = tried.setdefault(pnl.panel_id, [])
+                hist.append(fallback_ladder.classify_shot(pnl.shot_framing, pnl.subject_ref, pnl.is_extreme_closeup))
+                new_pnl, _ev = fallback_ladder.fallback_panel(pnl, qa, shot_table, tried=hist, log_path=log_path)
+                if new_pnl is None:
+                    exhausted.add(pnl.panel_id)
+                else:
+                    stepped.append((i, new_pnl))
+            if not stepped:
+                break
+            fb_jobs: list[RenderJob] = []
+            for j, (i, pnl) in enumerate(stepped, 1):
+                live[i] = pnl
+                c_tier = cast_traits.get(pnl.subject_ref, {}).get("tier", "B")
+                active_lora = past_mc_lora_path if pnl.narrative_layer in ("past", "memory") else mc_lora_path
+                use_mc = c_tier == "A" and active_lora is not None and active_lora.exists()
+                raw_p = raw_dir / f"{pnl.panel_id}.png"
+                raw_p.unlink(missing_ok=True)
+                fb_jobs.append(RenderJob(
+                    prompt=compile_autonomous_prompt(pnl, world_bible, cast_traits, forbidden_items=bd_forbidden, spec_key_map=spec_key_map),
+                    out_path=raw_p,
+                    width=pnl.aspect_w,
+                    height=pnl.aspect_h,
+                    seed=29100 + _rung * 1000 + j * 31,
+                    lora_path=active_lora if use_mc else None,
+                    lora_scale=0.68,
+                ))
+            _unload_ollama()
+            render_t2i_batch(fb_jobs)
+            for _i, pnl in stepped:
+                det_p = det_dir / f"{pnl.panel_id}.png"
+                det_p.write_bytes((raw_dir / f"{pnl.panel_id}.png").read_bytes())
+                qa_by_id[pnl.panel_id] = _run_panel_qa(pnl, det_p)
 
     results: list[dict[str, Any]] = []
     for pnl in panels:
