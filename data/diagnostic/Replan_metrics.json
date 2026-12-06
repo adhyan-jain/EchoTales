@@ -1,0 +1,52 @@
+{
+ "arms": {
+  "OFF": {
+   "yolo_count_pass_num": 32,
+   "yolo_count_eligible_den": 60,
+   "total_frames": 63,
+   "by_book": {
+    "ri": {
+     "pass_num": 19,
+     "eligible_den": 42,
+     "total_frames": 42
+    },
+    "lotm": {
+     "pass_num": 13,
+     "eligible_den": 18,
+     "total_frames": 21
+    }
+   },
+   "timing": {
+    "n": 63,
+    "mean_s": 24.51,
+    "median_s": 24.71,
+    "peak_alloc_gib": 5.63,
+    "peak_reserved_gib": 7.26
+   }
+  },
+  "REPLAN": {
+   "yolo_count_pass_num": 22,
+   "yolo_count_eligible_den": 60,
+   "total_frames": 63,
+   "by_book": {
+    "ri": {
+     "pass_num": 7,
+     "eligible_den": 42,
+     "total_frames": 42
+    },
+    "lotm": {
+     "pass_num": 15,
+     "eligible_den": 18,
+     "total_frames": 21
+    }
+   },
+   "timing": {
+    "n": 126,
+    "mean_s": 98.21,
+    "median_s": 27.17,
+    "peak_alloc_gib": 5.63,
+    "peak_reserved_gib": 7.26
+   }
+  }
+ }
+}
