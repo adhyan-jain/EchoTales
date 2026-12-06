@@ -1,0 +1,99 @@
+# Step 3 Gate Owner Label Form (Blind)
+1. Open the contact sheets in `data/diagnostic/Gate_label_sheets/page_01.png` .. `page_10.png` (do NOT open `Gate_label_key.json`).
+2. For each frame ID (`G01`..`G90`), judge the three checks against the planned cast and costume printed under that tile.
+3. Fill `identity OK?`, `people count OK?`, and `costume colour OK?` with `OK` or `NOT OK` (leave blank or `NA` if not applicable).
+4. Identity: intended character recognisable; People count: count matches planned cast; Costume: clothing colour matches planned costume.
+5. Add optional notes, then run `python -m scripts.diagnostic.gate_calibrate` to compute per-check false-reject rates.
+
+| frame id | identity OK? | people count OK? | costume colour OK? | notes |
+|---|---|---|---|---|
+| G01 | | | | |
+| G02 | | | | |
+| G03 | | | | |
+| G04 | | | | |
+| G05 | | | | |
+| G06 | | | | |
+| G07 | | | | |
+| G08 | | | | |
+| G09 | | | | |
+| G10 | | | | |
+| G11 | | | | |
+| G12 | | | | |
+| G13 | | | | |
+| G14 | | | | |
+| G15 | | | | |
+| G16 | | | | |
+| G17 | | | | |
+| G18 | | | | |
+| G19 | | | | |
+| G20 | | | | |
+| G21 | | | | |
+| G22 | | | | |
+| G23 | | | | |
+| G24 | | | | |
+| G25 | | | | |
+| G26 | | | | |
+| G27 | | | | |
+| G28 | | | | |
+| G29 | | | | |
+| G30 | | | | |
+| G31 | | | | |
+| G32 | | | | |
+| G33 | | | | |
+| G34 | | | | |
+| G35 | | | | |
+| G36 | | | | |
+| G37 | | | | |
+| G38 | | | | |
+| G39 | | | | |
+| G40 | | | | |
+| G41 | | | | |
+| G42 | | | | |
+| G43 | | | | |
+| G44 | | | | |
+| G45 | | | | |
+| G46 | | | | |
+| G47 | | | | |
+| G48 | | | | |
+| G49 | | | | |
+| G50 | | | | |
+| G51 | | | | |
+| G52 | | | | |
+| G53 | | | | |
+| G54 | | | | |
+| G55 | | | | |
+| G56 | | | | |
+| G57 | | | | |
+| G58 | | | | |
+| G59 | | | | |
+| G60 | | | | |
+| G61 | | | | |
+| G62 | | | | |
+| G63 | | | | |
+| G64 | | | | |
+| G65 | | | | |
+| G66 | | | | |
+| G67 | | | | |
+| G68 | | | | |
+| G69 | | | | |
+| G70 | | | | |
+| G71 | | | | |
+| G72 | | | | |
+| G73 | | | | |
+| G74 | | | | |
+| G75 | | | | |
+| G76 | | | | |
+| G77 | | | | |
+| G78 | | | | |
+| G79 | | | | |
+| G80 | | | | |
+| G81 | | | | |
+| G82 | | | | |
+| G83 | | | | |
+| G84 | | | | |
+| G85 | | | | |
+| G86 | | | | |
+| G87 | | | | |
+| G88 | | | | |
+| G89 | | | | |
+| G90 | | | | |
