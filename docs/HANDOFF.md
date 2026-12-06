@@ -1,7 +1,7 @@
 # EchoTales — Handoff (Active State Only)
 
 ## Resume block (update every step)
-- **Step state:** Steps 0, 1, 2a, 2b done; Step 3 blind hand-label set built (90 frames, 10 sheets, `Gate_label_form.md`, `gate_calibrate.py`), waiting on owner labelling before running calibration / Step 2c. Wan 2.2 TI2V-5B (`21c0ecdc`): fits 8 GB (6.21 GiB reserved), 319/236 s per clip, not adopted over LTX. K1 split run 5 (`ministral-3:8b`, 500 repeat-limit retry + one-shot schema repair): `30/42` parts valid (`0/7` books, section 9). Step 5 fallback ladder (`scripts/ceiling/fallback_ladder.py`, env `ECHOTALES_FALLBACK_LADDER`, off) and Step 8 bible gate (`scripts/ceiling/bible_gate.py`) built with unit tests, unmeasured (section 8). Part B6 local TTS bake-off: `chatterbox_turbo` RAN `30/30` (RTF 0.329, LUFS -26.20, peak>-1dB 1/30, clip 1/30, WER 0.0342 on 25/30, speaker consistency 0.9064, ref sim 0.8623, peak VRAM 3.63 GiB); `cosyvoice3`, `orpheus`, `indextts2` `NOT RUN` (section 9).
+- **Step state:** Steps 0, 1, 2a, 2b done; Step 3 blind hand-label set built (90 frames, 10 sheets, `Gate_label_form.md`, `gate_calibrate.py`), paused per Re-plan 2026-12-06. Re-plan item 3 / B2 `staging_spec` (`scripts/ceiling/staging_spec.py`, env `ECHOTALES_STAGING_SPEC=1`, off by default) built with unit tests, unmeasured on rendered frames (section 15). Wan 2.2 TI2V-5B (`21c0ecdc`): fits 8 GB (6.21 GiB reserved), 319/236 s per clip, not adopted over LTX. K1 split run 5 (`ministral-3:8b`, 500 repeat-limit retry + one-shot schema repair): `30/42` parts valid (`0/7` books, section 9). Step 5 fallback ladder (`scripts/ceiling/fallback_ladder.py`, env `ECHOTALES_FALLBACK_LADDER`, off) and Step 8 bible gate (`scripts/ceiling/bible_gate.py`) built with unit tests, unmeasured (section 8). Part B6 local TTS bake-off: `chatterbox_turbo` RAN `30/30` (RTF 0.329, LUFS -26.20, peak>-1dB 1/30, clip 1/30, WER 0.0342 on 25/30, speaker consistency 0.9064, ref sim 0.8623, peak VRAM 3.63 GiB); `cosyvoice3`, `orpheus`, `indextts2` `NOT RUN` (section 9).
 - **Running agents/jobs:** none verified running.
 - **GPU handoff files (`data/scratch/diagnostic/GPU_FREE .. GPU_FREE4`):** unverified (0-byte files exist; no definition found in repo scripts/docs).
 - **Routing rule:** planning in main, regular tasks `agy:runner`, important work Claude subagents.
@@ -273,4 +273,9 @@ Open: QA does not gate (prop-check FAIL panels are kept, no redraw); red glowing
 
 ## 14. Re-plan (2026-12-06): generation quality first
 - `docs/design/master_plan.md` section "Re-plan 2026-12-06" (7 items: style lock, cast by role, staging spec + ControlNet, body-state ledger, action vocabulary, continuity, then gates). Step 3 gate calibration paused. Owner reasoning: RI manhwa look was decent; other novels need tuning.
+
+## 15. Re-plan item 3: panel staging_spec (2026-12-06, unmeasured on GPU)
+- Added `scripts/ceiling/staging_spec.py` (`extract_staging_spec`, `render_staging_clause`, `staging_spec_enabled`) with `scripts/ceiling/test_staging_spec.py` (9 synthetic unit tests).
+- Rule-based extraction of `relation`, `facing`, `formation`, `object_of_focus`, and `hands` with per-field `citations` and `solo`/`single` fallback; `render_staging_clause` emits a <= 15-token phrase.
+- Wired OFF by default behind `ECHOTALES_STAGING_SPEC=1` in `scripts/ceiling/auto_panel_engine.py:assemble_zimage_prompt`. Not yet measured on rendered frames or ControlNet blocking.
 
