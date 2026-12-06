@@ -12,7 +12,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
-from scripts.ceiling import fallback_ladder, staging_spec, style_lock
+from scripts.ceiling import action_pose, body_state, crowd_variety, fallback_ladder, staging_spec, style_lock
 from scripts.ceiling.ccip_utils import detect_faces, embed_ccip
 from scripts.ceiling.prop_ledger import strip_hidden
 from scripts.ceiling.run_sentinels import _vlm_check
@@ -439,11 +439,16 @@ def extract_canon_cast_traits(
     # 3. Include groups with their attire/composition cues
     for g in _g(parts, "groups", []) or []:
         gid = str(_g(g, "group_id"))
-        traits[f"GROUP:{gid}"] = {
+        entry: dict[str, Any] = {
             "label": str(_g(g, "label")),
             "tier": "crowd",
             "cues": [str(_g(g, "composition", "")), *(_g(g, "attire_cues", []) or []), *(_g(g, "moods", []) or [])][:6],
         }
+        if crowd_variety.crowd_variety_enabled():
+            cnt = _g(g, "count", None)
+            if cnt is not None:
+                entry["count"] = int(cnt)
+        traits[f"GROUP:{gid}"] = entry
     return traits
 
 
@@ -856,6 +861,59 @@ def apply_outfits(
     return out
 
 
+def _crowd_group_count(info: dict[str, Any]) -> int:
+    raw = info.get("count")
+    if isinstance(raw, int) and raw > 0:
+        return raw
+    blob = " ".join(str(x) for x in [info.get("label", ""), *(info.get("cues") or [])])
+    m = re.search(r"\b(\d+)\b", blob)
+    return int(m.group(1)) if m else 3
+
+
+def _build_crowd_clause(
+    panel: AutoPanelSpec,
+    cast_traits: dict[str, dict[str, Any]],
+    c_info: dict[str, Any],
+    context_text: str,
+) -> str:
+    """Render distinct member descriptors for crowd subjects or background groups."""
+    is_crowd_subject = panel.subject_ref.startswith("GROUP:") or c_info.get("tier") == "crowd"
+    targets = (
+        [(panel.subject_ref, c_info)]
+        if is_crowd_subject
+        else [(k, v) for k, v in cast_traits.items() if k.startswith("GROUP:") or v.get("tier") == "crowd"]
+    )
+    if not targets:
+        return ""
+    locked_looks = {
+        k: {"hair": ", ".join(str(c) for c in (v.get("cues") or []))}
+        for k, v in cast_traits.items()
+        if not k.startswith("GROUP:") and v.get("tier") != "crowd" and v.get("cues")
+    }
+    clauses: list[str] = []
+    for _gid, g_info in targets:
+        noun = str(g_info.get("group_noun") or g_info.get("label") or "crowd").strip()
+        members = crowd_variety.describe_crowd_members(
+            noun,
+            _crowd_group_count(g_info),
+            seed=panel.beat_index,
+            text=context_text,
+            group_facts=g_info.get("cues") or [],
+            locked_looks=locked_looks or None,
+        )
+        rendered = crowd_variety.render_crowd_clause(members)
+        if rendered:
+            clauses.append(rendered)
+    return "; ".join(clauses)
+
+
+def _clean_replan_part(text: str, *, scrub_realism: bool) -> str:
+    cleaned = sanitize_cfg_free_prompt(
+        re.sub(r"\bliquor worm\b", "tiny thumb-sized round pearl-white Liquor worm grub", text, flags=re.I)
+    )
+    return style_lock.scrub_realism_terms(cleaned) if scrub_realism else cleaned
+
+
 def compile_autonomous_prompt(
     panel: AutoPanelSpec,
     world_bible: WorldBible,
@@ -863,6 +921,8 @@ def compile_autonomous_prompt(
     *,
     forbidden_items: tuple[str, ...] = (),
     spec_key_map: dict[str, str] | None = None,
+    body_state_ledger: body_state.BodyStateLedger | None = None,
+    negative_out: list[str] | None = None,
 ) -> str:
     """Assemble CFG-free Z-Image prompt following drama ordering with zero negative-token or metadata leaks."""
     c_info = cast_traits.get(panel.subject_ref, {})
@@ -905,8 +965,33 @@ def compile_autonomous_prompt(
     # are not that genre. An empty lead means "no style claim"; induced_style_lead() supplies a profile-backed one.
     style_lead = strip_hidden(world_bible.style_lead, panel.hidden_props)
     replacements = strip_hidden(world_bible.world_prop_replacements, panel.hidden_props)
+    gaze_txt = _clean_prompt_fragment(panel.gaze_direction, all_fb)
+
+    use_style = style_lock.style_lock_enabled()
+    use_staging = staging_spec.staging_spec_enabled()
+    use_body = body_state.body_state_enabled()
+    use_crowd = crowd_variety.crowd_variety_enabled()
+    use_action = action_pose.action_pose_enabled()
+    any_replan = use_style or use_staging or use_body or use_crowd or use_action
+
+    if not any_replan:
+        raw = (
+            f"{style_lead} {shot_txt}. "
+            + (f"Setting: {setting_txt}. " if setting_txt else "")
+            + f"{time_grade}. "
+            f"{c_label}: {subject_prefix}{c_cues + ', ' if c_cues and not is_past else ''}{action_txt}, {gaze_txt}. "
+            + (f"Appearance & attire: {c_cues}{', ' + era_attire if era_attire else ''}. " if c_cues else (f"{era_attire}. " if era_attire else ""))
+            + (f"Natural colouring unchanged by the coloured light: {identity_anchor(c_cues)}. " if identity_anchor(c_cues) and not is_past else "")
+            + (f"{choreography}. " if choreography else "")
+            # world_bible.forbidden_tropes is NOT appended: m12 put "modern medical tech, digital surveillance" there and
+            # the CFG-free model drew a CRT monitor in 22 of 30 panels (a negative idea phrased positively is still drawn).
+            + (f"{_novel_clauses(replacements, style_lead)}." if _novel_clauses(replacements, style_lead) else "")
+        )
+        raw = re.sub(r"\bliquor worm\b", "tiny thumb-sized round pearl-white Liquor worm grub", raw, flags=re.I)
+        return style_lock.apply_style_lock(sanitize_cfg_free_prompt(raw))
+
     staging_clause = ""
-    if staging_spec.staging_spec_enabled():
+    if use_staging:
         st_spec = staging_spec.extract_staging_spec({
             "subject_ref": panel.subject_ref,
             "participants": [],
@@ -914,21 +999,77 @@ def compile_autonomous_prompt(
             "setting": setting_txt,
         })
         staging_clause = staging_spec.render_staging_clause(st_spec)
-    raw = (
-        f"{style_lead} {shot_txt}. "
-        + (f"Setting: {setting_txt}. " if setting_txt else "")
-        + f"{time_grade}. "
-        f"{c_label}: {subject_prefix}{c_cues + ', ' if c_cues and not is_past else ''}{action_txt}, {_clean_prompt_fragment(panel.gaze_direction, all_fb)}. "
-        + (f"Appearance & attire: {c_cues}{', ' + era_attire if era_attire else ''}. " if c_cues else (f"{era_attire}. " if era_attire else ""))
-        + (f"Natural colouring unchanged by the coloured light: {identity_anchor(c_cues)}. " if identity_anchor(c_cues) and not is_past else "")
-        + (f"{choreography}. " if choreography else "")
-        + (f"{staging_clause}. " if staging_clause else "")
-        # world_bible.forbidden_tropes is NOT appended: m12 put "modern medical tech, digital surveillance" there and
-        # the CFG-free model drew a CRT monitor in 22 of 30 panels (a negative idea phrased positively is still drawn).
-        + (f"{_novel_clauses(replacements, style_lead)}." if _novel_clauses(replacements, style_lead) else "")
+
+    action_pose_clause = ""
+    ap_negatives: list[str] = []
+    if use_action:
+        ap_pose = action_pose.extract_action_pose({
+            "action": action_txt,
+            "choreography": choreography,
+            "gaze_direction": panel.gaze_direction,
+        })
+        action_pose_clause = str(ap_pose.get("positive_clause") or "")
+        ap_negatives = [str(n) for n in (ap_pose.get("negative") or []) if n]
+
+    body_state_clause = ""
+    bs_negatives: list[str] = []
+    if use_body:
+        bs_text = " ".join(p for p in (action_txt, choreography, panel.canon_facts, c_cues) if p)
+        if body_state_ledger is not None:
+            epoch = panel.epoch_override or str(c_info.get("epoch") or "default")
+            scene = panel.location_group or str(panel.beat_index)
+            body_state_ledger.update_from_text(panel.subject_ref, epoch, scene, bs_text, age=c_info.get("age"))
+            bs_terms = body_state_ledger.render_prompt_terms(panel.subject_ref, epoch, scene)
+        else:
+            bs_state = body_state.extract_body_state(bs_text, age=c_info.get("age"))
+            bs_terms = body_state.render_body_state_terms(bs_state)
+        body_state_clause = str(bs_terms.get("positive_clause") or "")
+        bs_negatives = [str(n) for n in (bs_terms.get("negative") or []) if n]
+
+    crowd_clause = ""
+    if use_crowd:
+        crowd_clause = _build_crowd_clause(panel, cast_traits, c_info, f"{action_txt} {choreography} {setting_txt}")
+
+    neg_terms = list(
+        dict.fromkeys([
+            *(style_lock.STYLE_LOCK_NEGATIVE_TERMS if use_style else ()),
+            *bs_negatives,
+            *ap_negatives,
+        ])
     )
-    raw = re.sub(r"\bliquor worm\b", "tiny thumb-sized round pearl-white Liquor worm grub", raw, flags=re.I)
-    return style_lock.apply_style_lock(sanitize_cfg_free_prompt(raw))
+    if negative_out is not None:
+        negative_out[:] = neg_terms
+
+    is_crowd_subject = use_crowd and (panel.subject_ref.startswith("GROUP:") or c_info.get("tier") == "crowd")
+    id_cues = "" if is_crowd_subject else (c_cues if (c_cues and not is_past) else "")
+    id_body = f"{subject_prefix}{id_cues}".strip(", ")
+    subject_clause = f"{c_label}: {id_body}" if id_body else str(c_label)
+    novel_tail = _novel_clauses(replacements, style_lead)
+    id_anchor = identity_anchor(c_cues)
+
+    crowd_parts = [p.strip() for p in crowd_clause.split(";") if p.strip()] if crowd_clause else []
+
+    # Priority order for Z-Image-Turbo (512-token Qwen3 encoder; no 77-token CLIP truncation):
+    # style anchor -> subject identity -> action pose -> staging -> body state -> crowd -> tail
+    ordered_parts = [
+        style_lock.STYLE_LOCK_ANCHOR if use_style else "",
+        _clean_replan_part(style_lead, scrub_realism=use_style),
+        _clean_replan_part(subject_clause, scrub_realism=use_style),
+        _clean_replan_part(action_pose_clause, scrub_realism=use_style),
+        _clean_replan_part(action_txt, scrub_realism=use_style),
+        _clean_replan_part(gaze_txt, scrub_realism=use_style),
+        _clean_replan_part(staging_clause, scrub_realism=use_style),
+        _clean_replan_part(shot_txt, scrub_realism=use_style),
+        _clean_replan_part(body_state_clause, scrub_realism=use_style),
+        *[_clean_replan_part(cp, scrub_realism=use_style) for cp in crowd_parts],
+        _clean_replan_part(f"Setting: {setting_txt}" if setting_txt else "", scrub_realism=use_style),
+        _clean_replan_part(time_grade, scrub_realism=use_style),
+        _clean_replan_part(choreography, scrub_realism=use_style),
+        _clean_replan_part(era_attire, scrub_realism=use_style),
+        _clean_replan_part(f"Natural colouring unchanged by the coloured light: {id_anchor}" if (id_anchor and not is_past) else "", scrub_realism=use_style),
+        _clean_replan_part(novel_tail, scrub_realism=use_style),
+    ]
+    return ", ".join(p for p in ordered_parts if p)
 
 
 def _has_hard_border_or_white_fill(path: Path) -> bool:
@@ -1118,9 +1259,18 @@ def run_autonomous_scene_render(
         # hidden_props (prop ledger) join the QA list: a prop the viewpoint has not seen yet showing up is a fail.
         return list(dict.fromkeys([*pnl.forbidden_qa_props, *pnl.hidden_props, *world_bible.world_forbidden_props, "speech bubble", "text box", "split panel"]))
 
+    bs_ledger = body_state.BodyStateLedger() if body_state.body_state_enabled() else None
+
     for idx, pnl in enumerate(panels, 1):
+        neg_terms: list[str] = []
         prompt = compile_autonomous_prompt(
-            pnl, world_bible, cast_traits, forbidden_items=bd_forbidden, spec_key_map=spec_key_map
+            pnl,
+            world_bible,
+            cast_traits,
+            forbidden_items=bd_forbidden,
+            spec_key_map=spec_key_map,
+            body_state_ledger=bs_ledger,
+            negative_out=neg_terms,
         )
         c_tier = cast_traits.get(pnl.subject_ref, {}).get("tier", "B")
         active_lora = past_mc_lora_path if pnl.narrative_layer in ("past", "memory") else mc_lora_path
@@ -1139,6 +1289,7 @@ def run_autonomous_scene_render(
             seed=9100 + idx * 17,
             lora_path=active_lora if use_mc else None,
             lora_scale=0.68,
+            negative_prompt=", ".join(neg_terms) if neg_terms else "",
         ))
     if t2i_jobs:
         _unload_ollama()
@@ -1231,8 +1382,10 @@ def run_autonomous_scene_render(
             use_mc = c_tier == "A" and active_lora is not None and active_lora.exists()
             raw_p = raw_dir / f"{pnl.panel_id}.png"
             raw_p.unlink(missing_ok=True)
+            retry_neg: list[str] = []
             base_prompt = compile_autonomous_prompt(
-                pnl, world_bible, cast_traits, forbidden_items=bd_forbidden, spec_key_map=spec_key_map
+                pnl, world_bible, cast_traits, forbidden_items=bd_forbidden, spec_key_map=spec_key_map,
+                body_state_ledger=bs_ledger, negative_out=retry_neg,
             )
             all_fb = tuple(dict.fromkeys([*bd_forbidden, *pnl.forbidden_qa_props, *world_bible.world_forbidden_props]))
             setting_restatement = _clean_prompt_fragment(pnl.setting_anchor, all_fb)
@@ -1249,6 +1402,7 @@ def run_autonomous_scene_render(
                 seed=19100 + attempt * 1000 + idx * 31,
                 lora_path=active_lora if use_mc else None,
                 lora_scale=0.68,
+                negative_prompt=", ".join(retry_neg) if retry_neg else "",
             ))
         _unload_ollama()
         render_t2i_batch(retry_jobs)
@@ -1289,14 +1443,19 @@ def run_autonomous_scene_render(
                 use_mc = c_tier == "A" and active_lora is not None and active_lora.exists()
                 raw_p = raw_dir / f"{pnl.panel_id}.png"
                 raw_p.unlink(missing_ok=True)
+                fb_neg: list[str] = []
                 fb_jobs.append(RenderJob(
-                    prompt=compile_autonomous_prompt(pnl, world_bible, cast_traits, forbidden_items=bd_forbidden, spec_key_map=spec_key_map),
+                    prompt=compile_autonomous_prompt(
+                        pnl, world_bible, cast_traits, forbidden_items=bd_forbidden, spec_key_map=spec_key_map,
+                        body_state_ledger=bs_ledger, negative_out=fb_neg,
+                    ),
                     out_path=raw_p,
                     width=pnl.aspect_w,
                     height=pnl.aspect_h,
                     seed=29100 + _rung * 1000 + j * 31,
                     lora_path=active_lora if use_mc else None,
                     lora_scale=0.68,
+                    negative_prompt=", ".join(fb_neg) if fb_neg else "",
                 ))
             _unload_ollama()
             render_t2i_batch(fb_jobs)

@@ -25,9 +25,9 @@ from scripts.ceiling import staging_spec
 _MAX_POSITIVE_TOKENS = 12
 
 _HANDS_POSITIVE_MAP: dict[str, tuple[str, tuple[str, ...]]] = {
-    "hands apart, not clasped": ("hands apart palms up", ("clasped hands", "praying hands")),
-    "clenched fists": ("clenched fists", ("open palms", "relaxed hands")),
-    "hands clasped": ("hands clasped", ("hands apart", "open palms")),
+    "hands apart, not clasped": ("hands apart, open palms up, separate hands", ("clasped hands", "praying hands")),
+    "clenched fists": ("tightly clenched fists", ("open palms", "relaxed hands")),
+    "hands clasped": ("hands clasped together", ("hands apart", "open palms")),
 }
 
 _PALMS_POSSESSIVE_RE = re.compile(
@@ -117,8 +117,11 @@ _POSTURE_RULES: tuple[tuple[re.Pattern[str], str, tuple[str, ...]], ...] = (
 
 
 def action_pose_enabled() -> bool:
-    """Return True when ECHOTALES_ACTION_POSE is explicitly enabled (off by default)."""
-    return os.environ.get("ECHOTALES_ACTION_POSE", "0").strip().lower() in ("1", "true", "on", "yes")
+    """Return True when ECHOTALES_ACTION_POSE or ECHOTALES_REPLAN is enabled (off by default)."""
+    return any(
+        os.environ.get(k, "0").strip().lower() in ("1", "true", "on", "yes")
+        for k in ("ECHOTALES_REPLAN", "ECHOTALES_ACTION_POSE")
+    )
 
 
 def _first_match(pattern: re.Pattern[str], text: str) -> str | None:
@@ -151,13 +154,13 @@ def _extract_hands(panel: Mapping[str, Any], text: str) -> tuple[str | None, tup
         return str(st_hands), (), cite
 
     if hit := _first_match(_PALMS_POSSESSIVE_RE, text):
-        return "hands apart palms up", ("clasped hands", "praying hands"), hit
+        return "hands apart, open palms up, separate hands", ("clasped hands", "praying hands"), hit
 
     if hit := _first_match(_CLENCH_DETERMINER_RE, text):
-        return "clenched fist", ("open palms", "relaxed hands"), hit
+        return "tightly clenched fist", ("open palms", "relaxed hands"), hit
 
     if hit := _first_match(_REACHING_RE, text):
-        return "reaching out", ("arms crossed", "hands at sides"), hit
+        return "arm reaching out, uncrossed", ("arms crossed", "hands at sides"), hit
 
     if m := _HOLDING_RE.search(text):
         obj = m.group(1).strip()
@@ -171,7 +174,7 @@ def _extract_gaze(text: str) -> tuple[str | None, tuple[str, ...], str | None]:
     if hit := _first_match(_GAZE_WINDOW_RE, text):
         return "back or three-quarter view", ("facing camera", "frontal view"), hit
     if hit := _first_match(_GAZE_DOWN_RE, text):
-        return "looking down", ("looking at camera", "eye contact"), hit
+        return "looking down, eyes averted", ("looking at camera", "eye contact"), hit
     if hit := _first_match(_GAZE_SOMEONE_RE, text):
         return "eyeline toward subject", ("looking away", "averted gaze"), hit
     return None, (), None

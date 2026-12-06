@@ -97,8 +97,11 @@ _ATTIRE_FACT_RE = re.compile(
 
 
 def crowd_variety_enabled() -> bool:
-    """Return True when ECHOTALES_CROWD_VARIETY is explicitly enabled (off by default)."""
-    return os.environ.get("ECHOTALES_CROWD_VARIETY", "0").strip().lower() in ("1", "true", "on", "yes")
+    """Return True when ECHOTALES_CROWD_VARIETY or ECHOTALES_REPLAN is enabled (off by default)."""
+    return any(
+        os.environ.get(k, "0").strip().lower() in ("1", "true", "on", "yes")
+        for k in ("ECHOTALES_REPLAN", "ECHOTALES_CROWD_VARIETY")
+    )
 
 
 def _stable_rng(seed: int, group_noun: str) -> random.Random:

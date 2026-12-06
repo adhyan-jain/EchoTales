@@ -32,8 +32,11 @@ _AGE_NUM_RE = re.compile(r"\b(\d{1,2})(?:-year-old|\s+years?\s+old)\b", re.I)
 
 
 def body_state_enabled() -> bool:
-    """Return True when ECHOTALES_BODY_STATE is explicitly enabled (off by default)."""
-    return os.environ.get("ECHOTALES_BODY_STATE", "0").strip().lower() in ("1", "true", "on", "yes")
+    """Return True when ECHOTALES_BODY_STATE or ECHOTALES_REPLAN is enabled (off by default)."""
+    return any(
+        os.environ.get(k, "0").strip().lower() in ("1", "true", "on", "yes")
+        for k in ("ECHOTALES_REPLAN", "ECHOTALES_BODY_STATE")
+    )
 
 
 def _first_match(pattern: re.Pattern[str], text: str) -> str | None:
@@ -109,28 +112,39 @@ def render_body_state_terms(state: Mapping[str, Any]) -> dict[str, Any]:
     if state.get("blood"):
         positive.append("bloodstained")
     else:
+        positive.append("clean unstained robe")
         negative.extend(["blood", "bloodstained", "bleeding"])
 
     if state.get("wounds"):
         positive.append("wounded")
     else:
+        positive.append("uninjured unmarked skin")
         negative.extend(["wounds", "scars"])
 
     if state.get("torn_clothes"):
         positive.append("tattered clothes")
     else:
+        positive.append("neat intact garments")
         negative.extend(["torn clothes", "tattered clothes"])
 
     age_band = state.get("age_band")
     age_value = state.get("age_value")
     if age_band == "child":
-        positive.append(f"{age_value}-year-old" if age_value is not None else "young child")
+        positive.append(
+            f"youthful smooth {age_value}-year-old face"
+            if age_value is not None
+            else "youthful smooth young child face"
+        )
         negative.extend(["adult", "beard", "facial hair", "demonic", "fangs", "glowing eyes"])
     elif age_band == "teen":
-        positive.append(f"{age_value}-year-old" if age_value is not None else "teenager")
+        positive.append(
+            f"youthful smooth {age_value}-year-old face"
+            if age_value is not None
+            else "youthful smooth teenager face"
+        )
         negative.extend(["adult", "beard", "facial hair", "demonic", "fangs", "glowing eyes"])
     elif age_band == "elder":
-        positive.append("elderly")
+        positive.append("elderly weathered face")
         negative.extend(["child", "teenager"])
 
     return {

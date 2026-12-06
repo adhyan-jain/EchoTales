@@ -6,9 +6,8 @@ import os
 import re
 
 STYLE_LOCK_ANCHOR = (
-    "2D cel-shaded manhwa anime illustration, clean crisp ink linework, "
-    "flat cel-shaded colour fills with sharp shadow edges, "
-    "hand-drawn 2D animated key frame, stylised illustration, full-bleed frame."
+    "Flat 2D cel-shaded manhwa anime illustration, clean ink lineart, "
+    "flat colour fills, sharp shadow edges, full-bleed hand-drawn frame."
 )
 
 STYLE_LOCK_NEGATIVE_TERMS: tuple[str, ...] = (
@@ -36,9 +35,18 @@ _REALISM_TERM_RE = re.compile(
 )
 
 
+def _flag_on(name: str) -> bool:
+    return os.environ.get(name, "0").strip().lower() in ("1", "true", "on", "yes")
+
+
+def replan_enabled() -> bool:
+    """Return True when ECHOTALES_REPLAN=1 umbrella flag is enabled."""
+    return _flag_on("ECHOTALES_REPLAN")
+
+
 def style_lock_enabled() -> bool:
-    """Return True when ECHOTALES_STYLE_LOCK is explicitly enabled (off by default)."""
-    return os.environ.get("ECHOTALES_STYLE_LOCK", "0").strip().lower() in ("1", "true", "on", "yes")
+    """Return True when ECHOTALES_STYLE_LOCK or ECHOTALES_REPLAN is enabled (off by default)."""
+    return replan_enabled() or _flag_on("ECHOTALES_STYLE_LOCK")
 
 
 def style_lock_negative_prompt() -> str:
