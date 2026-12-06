@@ -1047,6 +1047,8 @@ def compile_autonomous_prompt(
     id_body = f"{subject_prefix}{id_cues}".strip(", ")
     subject_clause = f"{c_label}: {id_body}" if id_body else str(c_label)
     replan_style_lead = style_lock.sanitise_style_lead(style_lead)
+    if use_style:
+        replan_style_lead = style_lock.dedupe_style_lead(replan_style_lead)
     novel_tail = _novel_clauses(replacements, replan_style_lead)
     id_anchor = identity_anchor(c_cues)
 

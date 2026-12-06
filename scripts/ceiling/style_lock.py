@@ -61,6 +61,38 @@ def sanitise_style_lead(text: str) -> str:
     return f"{joined}." if had_period and not joined.endswith(".") else joined
 
 
+_DEDUPE_FILLER = frozenset({"with", "visible", "clean", "and", "the", "frame"})
+
+
+def dedupe_style_lead(text: str, anchor: str = STYLE_LOCK_ANCHOR) -> str:
+    """Drop clauses from a per-novel style_lead already covered by STYLE_LOCK_ANCHOR."""
+    if not text or not text.strip():
+        return ""
+    had_period = text.strip().endswith(".")
+    anchor_low = anchor.lower()
+
+    def _covered(fragment: str) -> bool:
+        words = [w for w in re.findall(r"[a-z]{4,}", fragment.lower()) if w not in _DEDUPE_FILLER]
+        return bool(words) and all(w[:4] in anchor_low for w in words)
+
+    kept: list[str] = []
+    for raw_clause in re.split(r"[,;]+", text):
+        clause = raw_clause.strip().rstrip(".")
+        if not clause:
+            continue
+        # Strip trailing "with ..." modifier if its technique words are already in the anchor.
+        m_with = re.search(r"\s+with\s+(.+)$", clause, re.I)
+        if m_with and _covered(m_with.group(1)):
+            clause = clause[:m_with.start()].strip()
+        if not clause or _covered(clause):
+            continue
+        kept.append(clause)
+    if not kept:
+        return ""
+    joined = ", ".join(kept)
+    return f"{joined}." if had_period and not joined.endswith(".") else joined
+
+
 def _flag_on(name: str) -> bool:
     return os.environ.get(name, "0").strip().lower() in ("1", "true", "on", "yes")
 

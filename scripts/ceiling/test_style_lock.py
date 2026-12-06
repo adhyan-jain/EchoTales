@@ -130,3 +130,18 @@ def test_style_lead_sanitiser_drops_content_and_scene_time_clauses(monkeypatch: 
         assert leaked not in low, f"leaked term {leaked!r} found in prompt: {pr}"
     assert "firm dark contour lines" in low
     assert "matte stone and wood surfaces" in low
+
+
+def test_lotm_style_lead_dedupes_anchor_clauses_while_keeping_donghua_look(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Defect 5: when style lock is on, drop duplicated technique clauses ('full-bleed frame', 'visible cel-shaded linework') but keep donghua look terms."""
+    monkeypatch.setenv("ECHOTALES_REPLAN", "1")
+    from scripts.ceiling.world_director import DONGHUA_STYLE_LEAD, LOTM_PALETTE
+
+    wb = _sample_bible(world_id="lord-of-the-mysteries", style_lead=f"{DONGHUA_STYLE_LEAD} {LOTM_PALETTE}")
+    pr = ape.compile_autonomous_prompt(_sample_panel(), wb, {})
+    assert pr.startswith(sl.STYLE_LOCK_ANCHOR)
+    rest = pr[len(sl.STYLE_LOCK_ANCHOR):].lower()
+    assert "full-bleed frame" not in rest
+    assert "visible cel-shaded linework" not in rest
+    for keep in ("donghua", "painterly", "cinematic", "muted rich colour"):
+        assert keep in rest, f"expected donghua look term {keep!r} in prompt: {pr}"
