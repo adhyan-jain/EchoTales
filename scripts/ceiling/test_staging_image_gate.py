@@ -90,3 +90,42 @@ def test_nobody_behind_focus_overlap() -> None:
     # Disjoint two-side standoff -> 0 overlaps
     p_disjoint = [PersonBox(0.9, (40, 150, 210, 600)), PersonBox(0.8, (320, 220, 470, 540))]
     assert count_behind_focus_overlaps(p_disjoint) == 0
+
+
+def test_ritual_pose_skeleton_generated(tmp_path: Path) -> None:
+    from scripts.ceiling.staging_layout import render_staging_pose_image
+
+    st_rows = SimpleNamespace(population="crowd", bg_relation="ritual_same_direction", formation="rows_facing_focus")
+    out = tmp_path / "pose.png"
+    im = render_staging_pose_image(st_rows, 512, 640, out_path=out)
+    assert out.exists()
+    assert im.size == (512, 640)
+    # Non-black pixels drawn for skeletons
+    assert im.getextrema()[0][1] > 0
+
+
+def test_crowd_hostile_far_side_allows_rank_overlap(tmp_path: Path) -> None:
+    img = tmp_path / "crowd.png"
+    Image.new("RGB", (512, 640)).save(img)
+    st = SimpleNamespace(sentinel_id="s05", population="crowd", bg_relation="hostile_far_side", formation="standoff_two_sides")
+    # Crowd in ranks on the far side naturally has overlapping 2D person boxes
+    persons = [
+        PersonBox(0.9, (180, 160, 320, 520)),
+        PersonBox(0.85, (230, 170, 360, 510)),
+        PersonBox(0.8, (100, 180, 210, 500)),
+    ]
+    res = evaluate_image_staging(st, img, persons=persons, faces=[])
+    assert res.passed, res.detail
+
+
+def test_small_group_allied_conversing_passes(tmp_path: Path) -> None:
+    img = tmp_path / "group.png"
+    Image.new("RGB", (512, 640)).save(img)
+    st = SimpleNamespace(sentinel_id="s09", population="small_group", bg_relation="allied_behind", formation="none")
+    persons = [
+        PersonBox(0.9, (100, 120, 260, 580)),
+        PersonBox(0.88, (210, 130, 360, 570)),
+        PersonBox(0.82, (340, 140, 470, 560)),
+    ]
+    res = evaluate_image_staging(st, img, persons=persons, faces=[])
+    assert res.passed, res.detail

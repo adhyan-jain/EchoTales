@@ -1,0 +1,257 @@
+{
+ "book": "sherlock",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "scope": "volume",
+ "excerpt_blocks": [
+  10000,
+  10021,
+  10042,
+  10063,
+  10084,
+  10105,
+  10126,
+  10147,
+  10168,
+  10189,
+  10210,
+  10231,
+  10252,
+  10273,
+  10294,
+  10315,
+  20000,
+  20029,
+  20058,
+  20087,
+  20116,
+  20145,
+  20174,
+  20203,
+  20232,
+  20261,
+  20290,
+  20319,
+  30000,
+  40000,
+  40025,
+  40050,
+  40075,
+  40100,
+  40125,
+  40150,
+  40175,
+  40200,
+  40225,
+  40250,
+  40275,
+  40300,
+  50000,
+  50032,
+  50064,
+  50096,
+  50128,
+  50160,
+  50192,
+  50224,
+  50256,
+  50288,
+  50320,
+  60000,
+  60025,
+  60050,
+  60075,
+  60100,
+  60125,
+  60150,
+  60175,
+  60200,
+  60225,
+  60250,
+  60275,
+  60300,
+  70000,
+  70031,
+  70062,
+  70093,
+  70124,
+  70155,
+  70186,
+  70217,
+  70248,
+  70279,
+  70310,
+  80000,
+  80038,
+  80076,
+  80114,
+  80152,
+  80190,
+  80228,
+  80266,
+  80304
+ ],
+ "excerpt_chars": 12312,
+ "excerpt_sha256": "ed20e71692f00d37",
+ "parts_valid": 1,
+ "parts_total": 1,
+ "assembled": false,
+ "parts": {
+  "world_setting": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "tech_level": "late_industrial_electric",
+    "supernatural_or_magic": false,
+    "real_world_analogue": {
+     "value": "Victorian England (1880s–1890s)",
+     "evidence": [
+      "The Project Gutenberg eBook of The",
+      "\"You did it very nicely",
+      "\" said the inspector with a grin."
+     ]
+    },
+    "light_sources": [
+     {
+      "value": "gas-flare lanterns",
+      "evidence": [
+       "As we rolled into Eyford Station we saw"
+      ]
+     },
+     {
+      "value": "candlelight",
+      "evidence": [
+       "there are some on the stall with the"
+      ]
+     },
+     {
+      "value": "electric lighting (implied by 'Underground' context)",
+      "evidence": [
+       "there are some on the stall with the"
+      ]
+     }
+    ],
+    "everyday_objects": [
+     {
+      "value": "typewritten documents",
+      "evidence": [
+       "\"They are typewritten"
+      ]
+     },
+     {
+      "value": "hunting crop",
+      "evidence": [
+       "but Holmes' hunting crop came down on"
+      ]
+     },
+     {
+      "value": "revolver",
+      "evidence": [
+       "but Holmes' hunting crop came down on"
+      ]
+     },
+     {
+      "value": "lead pencils",
+      "evidence": [
+       "agency for recovering lost lead pencils"
+      ]
+     },
+     {
+      "value": "brandy and sniffer",
+      "evidence": [
+       "as our word.\""
+      ]
+     }
+    ],
+    "dress": [
+     {
+      "value": "fashionable Victorian coats and hats",
+      "evidence": [
+       "Was dressed in"
+      ]
+     },
+     {
+      "value": "ordinary clothes",
+      "evidence": [
+       "without either his gun or his hat"
+      ]
+     },
+     {
+      "value": "whimsical or 'faddy' dress",
+      "evidence": [
+       "In dress now"
+      ]
+     }
+    ],
+    "architecture": [
+     {
+      "value": "Baker Street residences with 'dummy bell-ropes'",
+      "evidence": [
+       "Sherlock Holmes leaned back in his chair"
+      ]
+     },
+     {
+      "value": "ventilators that do not function",
+      "evidence": [
+       "and a long mirror."
+      ]
+     },
+     {
+      "value": "plainly furnished rooms",
+      "evidence": [
+       "if we do not succeed in clearing the"
+      ]
+     }
+    ],
+    "transport": [
+     {
+      "value": "horse-drawn cabs",
+      "evidence": [
+       "Watson?\" he yelled."
+      ]
+     },
+     {
+      "value": "Underground (subway) railway",
+      "evidence": [
+       "As we rolled into Eyford Station we saw"
+      ]
+     },
+     {
+      "value": "steam-powered railway stations with smoke plumes",
+      "evidence": [
+       "As we rolled into Eyford Station we saw"
+      ]
+     }
+    ],
+    "absent_things": [
+     "automobiles (no mention of cars beyond early prototypes)",
+     "modern medical technology (only 'medical instincts' referenced)",
+     "television, radio, or mass-produced consumer electronics",
+     "globalized communication networks (no internet or widespread telephones)",
+     "heavy industry pollution beyond 'gigantic smoke plumes' (no factories described)"
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world_setting",
+   "seconds": 27.2,
+   "prompt_tokens": 4509,
+   "gen_tokens": 473,
+   "done_reason": "stop"
+  },
+  {
+   "part": "world_setting",
+   "seconds": 17.0,
+   "prompt_tokens": 1931,
+   "gen_tokens": 642,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

@@ -76,3 +76,17 @@ def test_call_ollama_retries_500_repeat_limit_with_penalty_and_lower_predict(mon
     assert seen_payloads[1]["options"]["num_predict"] < k1.NUM_PREDICT
     assert len(errors) == 1 and errors[0]["http"] == 500
     assert meta["done_reason"] == "stop"
+
+
+def test_sample_across_chapters_spreads_across_volume():
+    chapters = [
+        (ch, [f"Chapter {ch} block {i} with some world text." for i in range(20)])
+        for ch in range(1, 11)
+    ]
+    texts, idx = k1.sample_across_chapters(chapters, budget=1200, max_chapters=5)
+    assert sum(len(t) for t in texts) <= 1200
+    assert len(texts) == len(idx) and len(texts) > 0
+    joined = " ".join(texts)
+    assert "Chapter 1 " in joined
+    assert "Chapter 10 " in joined
+    assert any(f"Chapter {c} " in joined for c in (4, 5, 6, 7))

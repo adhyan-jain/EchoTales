@@ -25,7 +25,7 @@ from pathlib import Path
 
 from scripts.diagnostic import k3_lib as k
 from scripts.diagnostic.common import OUT, ROOT
-from scripts.diagnostic.genre_profile import PARTS, induce_split
+from scripts.diagnostic.genre_profile import ALL_PARTS, PARTS, induce_split
 
 CTX = 8192
 NUM_PREDICT = 1400
@@ -47,6 +47,20 @@ def _blocks_from_md(path: str) -> tuple[list[str], list[int]]:
     return [t for _, t in rows], [i for i, _ in rows]
 
 
+def _db_chapters(db_name: str) -> list[tuple[int, list[str]]]:
+    c = sqlite3.connect(f"file:{ROOT / 'data/db' / db_name}?mode=ro", uri=True)
+    try:
+        rows = c.execute("select number, blocks_json from chapter order by number").fetchall()
+    finally:
+        c.close()
+    out: list[tuple[int, list[str]]] = []
+    for num, raw in rows:
+        blocks = [k.normalize_source(b["text"]) for b in json.loads(raw) if b.get("text", "").strip()]
+        if blocks:
+            out.append((int(num), blocks))
+    return out
+
+
 def _orv_blocks() -> tuple[list[str], list[int]]:
     c = sqlite3.connect(f"file:{ROOT / 'data/db/omniscient-readers-viewpoint.db'}?mode=ro", uri=True)
     try:
@@ -57,12 +71,47 @@ def _orv_blocks() -> tuple[list[str], list[int]]:
     return [b["text"] for b in blocks], [b["index"] for b in blocks]
 
 
-def sample_even(texts: list[str], idx: list[int]) -> tuple[list[str], list[int]]:
-    """Every n-th block, n the smallest step that fits BUDGET, so the model sees the whole chapter's spread, not its first page."""
+def sample_even(texts: list[str], idx: list[int], budget: int = BUDGET) -> tuple[list[str], list[int]]:
+    """Every n-th block, n the smallest step that fits budget, so the model sees the whole spread, not just the first page."""
+    if not texts:
+        return [], []
     step = 1
-    while sum(len(t) for t in texts[::step]) > BUDGET:
+    while step < len(texts) and sum(len(t) for t in texts[::step]) > budget:
         step += 1
-    return texts[::step], idx[::step]
+    out_t, out_i = texts[::step], idx[::step]
+    # If a single paragraph still exceeds budget, truncate it to fit instead of returning empty.
+    if len(out_t) == 1 and len(out_t[0]) > budget:
+        out_t = [out_t[0][:budget]]
+    while len(out_t) > 1 and sum(len(t) for t in out_t) > budget:
+        out_t.pop()
+        out_i.pop()
+    return out_t, out_i
+
+
+def sample_across_chapters(
+    chapters: list[tuple[int, list[str]]],
+    *,
+    budget: int = BUDGET,
+    max_chapters: int = 8,
+) -> tuple[list[str], list[int]]:
+    """Sample evenly across multiple chapters of a volume within `budget`."""
+    if not chapters:
+        return [], []
+    if len(chapters) > max_chapters:
+        indices = [int(round(i * (len(chapters) - 1) / (max_chapters - 1))) for i in range(max_chapters)]
+        # Deduplicate while preserving order
+        seen: set[int] = set()
+        selected = [chapters[j] for j in indices if not (j in seen or seen.add(j))]
+    else:
+        selected = list(chapters)
+    per_ch = max(1, budget // len(selected))
+    all_texts: list[str] = []
+    all_idx: list[int] = []
+    for ch_num, blocks in selected:
+        t_ch, i_ch = sample_even(blocks, [ch_num * 10000 + i for i in range(len(blocks))], budget=per_ch)
+        all_texts.extend(t_ch)
+        all_idx.extend(i_ch)
+    return all_texts, all_idx
 
 
 def _public_domain(book: str) -> list[str]:
@@ -78,7 +127,27 @@ def _public_domain(book: str) -> list[str]:
     return paras
 
 
-def load_book(book: str) -> tuple[list[str], list[int]]:
+_BOOK_DBS = {
+    "ri": "reverend-insanity.db",
+    "lotm": "lord-of-the-mysteries.db",
+    "orv": "omniscient-readers-viewpoint.db",
+}
+
+
+def _public_domain_volume(book: str) -> list[tuple[int, list[str]]]:
+    raw_text = (TEXTS / f"{book}.txt").read_text(encoding="utf-8")
+    paras = [p for p in re.split(r"\n\s*\n", k.join_paragraph_lines(k.normalize_source(raw_text))) if p.strip()]
+    # Partition paragraphs into 8 equal sections so sampling spans early, middle, and late chapters.
+    n_sec = 8
+    size = max(1, len(paras) // n_sec)
+    return [(i + 1, paras[i * size : (i + 1) * size if i < n_sec - 1 else len(paras)]) for i in range(n_sec) if paras[i * size :]]
+
+
+def load_book(book: str, *, scope: str = "chapter1") -> tuple[list[str], list[int]]:
+    if scope == "volume":
+        if book in _BOOK_DBS:
+            return sample_across_chapters(_db_chapters(_BOOK_DBS[book]))
+        return sample_across_chapters(_public_domain_volume(book))
     if book in ("ri", "lotm"):
         texts, idx = _blocks_from_md(f"data/diagnostic/{book}_ch1/00_source.md")
     elif book == "orv":
@@ -170,8 +239,9 @@ def call_ollama(
     return out, d or {}
 
 
-def run_book(model: str, book: str) -> dict:
-    texts, idx = load_book(book)
+def run_book(model: str, book: str, *, parts_list: tuple[str, ...] | None = None, scope: str = "chapter1") -> dict:
+    active_parts = parts_list or (ALL_PARTS if os.environ.get("K1_ALL_PARTS") == "1" else PARTS)
+    texts, idx = load_book(book, scope=scope)
     tag = model.replace(":", "_") + (f"_{TAG}" if TAG else "")
     rawdir = RAW / tag
     rawdir.mkdir(parents=True, exist_ok=True)
@@ -200,18 +270,19 @@ def run_book(model: str, book: str) -> dict:
         max_attempts=2,
         repair=REPAIR,
         use_candidates=CANDIDATES,
+        parts=active_parts,
     )
     copy = book in COPYRIGHTED
     parts = {}
-    for n in PARTS:
+    for n in active_parts:
         pr = res.parts[n]
         parts[n] = {"valid": pr.valid, "attempts": pr.attempts,
                     "errors": [redact(e) if copy else e[:300] for e in pr.errors]}
         if not copy:
             parts[n]["data"] = pr.data
     out = {"book": book, "model": model, "num_ctx": CTX, "num_predict": NUM_PREDICT, "copyrighted": copy,
-           "excerpt_blocks": idx, "excerpt_chars": sum(map(len, texts)), "excerpt_sha256": hashlib.sha256("\n".join(texts).encode()).hexdigest()[:16],
-           "parts_valid": sum(p["valid"] for p in parts.values()), "parts_total": len(PARTS), "assembled": res.profile is not None,
+           "scope": scope, "excerpt_blocks": idx, "excerpt_chars": sum(map(len, texts)), "excerpt_sha256": hashlib.sha256("\n".join(texts).encode()).hexdigest()[:16],
+           "parts_valid": sum(p["valid"] for p in parts.values()), "parts_total": len(active_parts), "assembled": res.profile is not None,
            "parts": parts, "calls": calls, "call_errors": errors, "ollama_ps": vram["seen"]}
     if res.profile is not None and not copy:
         out["profile"] = res.profile.model_dump()

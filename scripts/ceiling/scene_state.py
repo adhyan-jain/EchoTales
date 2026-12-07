@@ -6,7 +6,7 @@ import json
 import logging
 import os
 import re
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -142,9 +142,42 @@ class InferredSceneState:
     location_id: str | None
     reasons: dict[str, str] = field(default_factory=dict)
     fallbacks: dict[str, str] = field(default_factory=dict)
+    shot_framing: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+_SHOT_VARIETY_CYCLE: tuple[str, ...] = (
+    "extreme close-up profile",
+    "low-angle medium-close insert focusing on hands and posture",
+    "wide full-figure shot from the opposite side angle",
+    "high-angle three-quarter medium shot",
+)
+
+
+def enforce_location_shot_variety(states: list[InferredSceneState] | tuple[InferredSceneState, ...]) -> list[InferredSceneState]:
+    """Ensure consecutive panels in the same location_id differ in shot size or camera angle."""
+    out: list[InferredSceneState] = []
+    prev_loc: str | None = None
+    run_idx = 0
+    for st in states:
+        loc = st.location_id or ""
+        next_loc_same = bool(loc) and (loc == prev_loc)
+        if next_loc_same:
+            run_idx += 1
+        else:
+            run_idx = 0
+        # Check if this panel is part of a consecutive same-location run (either previous or next matches)
+        idx_in_list = len(out)
+        has_next_same = bool(loc) and idx_in_list + 1 < len(states) and (states[idx_in_list + 1].location_id or "") == loc
+        if (next_loc_same or has_next_same) and not st.shot_framing:
+            framing = _SHOT_VARIETY_CYCLE[run_idx % len(_SHOT_VARIETY_CYCLE)]
+            out.append(replace(st, shot_framing=framing))
+        else:
+            out.append(st)
+        prev_loc = loc
+    return out
 
 
 _INSET_SHOT_TYPES = frozenset({"inset", "thought_inset", "referenced_inset"})

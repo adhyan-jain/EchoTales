@@ -1,0 +1,44 @@
+# Gold world_setting reference for K1_split benchmark books.
+# Closed tech_level enum: pre_industrial | early_industrial_steam | late_industrial_electric | modern_digital | futuristic
+books:
+  lotm:
+    tech_level: early_industrial_steam
+    supernatural_or_magic: true
+    real_world_analogue: "Victorian-era Europe; the steam engine era has just started"
+    source: owner
+
+  ri:
+    tech_level: pre_industrial
+    supernatural_or_magic: true
+    real_world_analogue: "Pre-industrial dynastic China; mountain clan villages and agrarian towns"
+    source: "drafted, owner to check"
+
+  orv:
+    tech_level: modern_digital
+    supernatural_or_magic: true
+    real_world_analogue: "2010s Seoul, South Korea; subways, smartphones, and urban office buildings"
+    source: "drafted, owner to check"
+
+  pnp:
+    tech_level: pre_industrial
+    supernatural_or_magic: false
+    real_world_analogue: "Regency-era England (1810s); horse-drawn carriages and country estates"
+    source: "drafted, owner to check"
+
+  sherlock:
+    tech_level: late_industrial_electric
+    supernatural_or_magic: false
+    real_world_analogue: "Late Victorian London (1880s-1890s); railways, telegraph, gaslight, and hansom cabs"
+    source: "drafted, owner to check"
+
+  alice:
+    tech_level: early_industrial_steam
+    supernatural_or_magic: true
+    real_world_analogue: "Mid-Victorian England (1860s) framing a fantastical dreamland"
+    source: "drafted, owner to check"
+
+  study:
+    tech_level: late_industrial_electric
+    supernatural_or_magic: false
+    real_world_analogue: "Late Victorian London (1880s); hansom cabs, telegraph, and gaslamps"
+    source: "drafted, owner to check"

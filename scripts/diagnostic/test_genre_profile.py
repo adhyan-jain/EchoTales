@@ -438,3 +438,88 @@ def test_rejects_style_lead_with_content_or_scene_time_terms():
     clean["visual_style"]["palette"] = _claim("desaturated slate and muted earth tones", "gaslit street")
     clean["visual_style"]["lighting_mood"] = _claim("low-key high-contrast chiaroscuro", "gaslit street")
     assert gp.validate_profile(gp.GenreProfile.model_validate(clean), EXC) == []
+
+
+def _good_world_setting() -> dict:
+    return {
+        "tech_level": "early_industrial_steam",
+        "supernatural_or_magic": True,
+        "real_world_analogue": _claim("late 19th-century European industrial city", "gaslit street"),
+        "light_sources": [_claim("street lamp", "gaslit street")],
+        "everyday_objects": [_claim("pocket timepiece", "brass revolver")],
+        "dress": [_claim("linen shirt", "gaslit street")],
+        "architecture": [_claim("stone townhouse", "gaslit street")],
+        "transport": [_claim("steam carriage", "gaslit street")],
+        "absent_things": ["smartphones", "electric neon signs"],
+    }
+
+
+def test_world_setting_part_accepts_valid():
+    assert "world_setting" in gp.PART_MODELS
+    assert "world_setting" in gp.ALL_PARTS
+    assert gp.TECH_LEVELS == (
+        "pre_industrial",
+        "early_industrial_steam",
+        "late_industrial_electric",
+        "modern_digital",
+        "futuristic",
+    )
+    obj = gp.parse_part("world_setting", _good_world_setting())
+    assert gp.validate_part("world_setting", obj, EXC) == []
+
+
+def test_world_setting_rejects_invalid_tech_level():
+    bad = _good_world_setting()
+    bad["tech_level"] = "steampunk_fantasy"
+    with pytest.raises(ValidationError):
+        gp.parse_part("world_setting", bad)
+
+
+def test_world_setting_rejects_missing_or_fabricated_quote():
+    bad = _good_world_setting()
+    bad["real_world_analogue"]["evidence"] = []
+    bad["light_sources"] = [_claim("street lamp", "not in the text at all")]
+    bad["dress"] = []
+    bad["absent_things"] = [""]
+    obj = gp.parse_part("world_setting", bad)
+    errs = gp.validate_part("world_setting", obj, EXC)
+    assert any("real_world_analogue: no evidence" in e for e in errs)
+    assert any("light_sources[0]: quote not found" in e for e in errs)
+    assert any("dress: empty" in e for e in errs)
+    assert any("absent_things[0]" in e for e in errs)
+
+
+def test_world_setting_induce_part_with_candidates():
+    ws = _good_world_setting()
+    ws["real_world_analogue"]["evidence"] = ["Q1"]
+    for k in ("light_sources", "everyday_objects", "dress", "architecture", "transport"):
+        ws[k][0]["evidence"] = ["Q1"]
+
+    res = gp.induce_part("world_setting", EXC, lambda _: json.dumps(ws), use_candidates=True)
+    assert res.valid, res.errors
+    assert res.data is not None
+    assert res.data["tech_level"] == "early_industrial_steam"
+    assert res.data["supernatural_or_magic"] is True
+    assert res.data["light_sources"][0]["evidence"]
+
+
+def test_world_setting_assembled_in_induce_split():
+    calls: list[str] = []
+
+    def fake_llm(prompt: str) -> str:
+        name = next(n for n in gp.ALL_PARTS if f"PART: {n}\n" in prompt)
+        calls.append(name)
+        if name == "world_setting":
+            return json.dumps(_good_world_setting())
+        if name == "world":
+            return json.dumps({"genres": [{**_claim("mystery", "crimson moon"), "weight": 1.0}], "world_bible_link": "w"})
+        if name == "leak_list":
+            return json.dumps({"leak_list": [{"term": "smartphone", "reason": "anachronistic", "contrast_evidence": ["gaslit street"]}]})
+        fields = gp.PART_MODELS[name].model_fields
+        return json.dumps({f: _claim("x", "gaslit street") for f in fields})
+
+    res = gp.induce_split(EXC, fake_llm, novel_id="n", induced_by="t", parts=gp.ALL_PARTS)
+    assert res.profile is not None
+    assert res.profile.world_setting is not None
+    assert res.profile.world_setting.tech_level == "early_industrial_steam"
+    assert calls == list(gp.ALL_PARTS)

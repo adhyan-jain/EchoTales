@@ -1,0 +1,249 @@
+{
+ "book": "sherlock",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "scope": "volume",
+ "excerpt_blocks": [
+  10000,
+  10021,
+  10042,
+  10063,
+  10084,
+  10105,
+  10126,
+  10147,
+  10168,
+  10189,
+  10210,
+  10231,
+  10252,
+  10273,
+  10294,
+  10315,
+  20000,
+  20029,
+  20058,
+  20087,
+  20116,
+  20145,
+  20174,
+  20203,
+  20232,
+  20261,
+  20290,
+  20319,
+  30000,
+  40000,
+  40025,
+  40050,
+  40075,
+  40100,
+  40125,
+  40150,
+  40175,
+  40200,
+  40225,
+  40250,
+  40275,
+  40300,
+  50000,
+  50032,
+  50064,
+  50096,
+  50128,
+  50160,
+  50192,
+  50224,
+  50256,
+  50288,
+  50320,
+  60000,
+  60025,
+  60050,
+  60075,
+  60100,
+  60125,
+  60150,
+  60175,
+  60200,
+  60225,
+  60250,
+  60275,
+  60300,
+  70000,
+  70031,
+  70062,
+  70093,
+  70124,
+  70155,
+  70186,
+  70217,
+  70248,
+  70279,
+  70310,
+  80000,
+  80038,
+  80076,
+  80114,
+  80152,
+  80190,
+  80228,
+  80266,
+  80304
+ ],
+ "excerpt_chars": 12312,
+ "excerpt_sha256": "ed20e71692f00d37",
+ "parts_valid": 1,
+ "parts_total": 1,
+ "assembled": false,
+ "parts": {
+  "world_setting": {
+   "valid": true,
+   "attempts": 2,
+   "errors": [],
+   "data": {
+    "tech_level": "late_industrial_electric",
+    "supernatural_or_magic": false,
+    "real_world_analogue": {
+     "value": "Victorian England (1880s–1890s)",
+     "evidence": [
+      "The Project Gutenberg eBook of The",
+      "\"You did it very nicely",
+      "• You provide"
+     ]
+    },
+    "light_sources": [
+     {
+      "value": "gas-flare street lighting",
+      "evidence": [
+       "there are some on the stall with the"
+      ]
+     },
+     {
+      "value": "candles or oil lamps in indoor settings",
+      "evidence": [
+       "\"We have retained these things for some",
+       "and a long mirror."
+      ]
+     }
+    ],
+    "everyday_objects": [
+     {
+      "value": "typewritten documents",
+      "evidence": [
+       "\"They are typewritten"
+      ]
+     },
+     {
+      "value": "hunting crop (as a prop)",
+      "evidence": [
+       "but Holmes' hunting crop came down on"
+      ]
+     },
+     {
+      "value": "brandy and brandy glasses",
+      "evidence": [
+       "pray tell me what it is that you"
+      ]
+     }
+    ],
+    "dress": [
+     {
+      "value": "tailored suits with vests and waistcoats",
+      "evidence": [
+       "Was dressed in"
+      ]
+     },
+     {
+      "value": "long coats and hats for men",
+      "evidence": [
+       "without either his gun or his hat"
+      ]
+     },
+     {
+      "value": "plain dresses with long sleeves for women",
+      "evidence": [
+       "and a long mirror."
+      ]
+     }
+    ],
+    "architecture": [
+     {
+      "value": "Baker Street residences with indoor plumbing",
+      "evidence": [
+       "police inspector suggested that I should"
+      ]
+     },
+     {
+      "value": "wooden stiles and country estates with lodges",
+      "evidence": [
+       "\" said Holmes as we climbed the stile",
+       "of the Boscombe Valley estate"
+      ]
+     },
+     {
+      "value": "gaslit streets and railway stations",
+      "evidence": [
+       "there are some on the stall with the",
+       "As we rolled into Eyford Station we saw"
+      ]
+     }
+    ],
+    "transport": [
+     {
+      "value": "horse-drawn carriages (e.g., gigs)",
+      "evidence": [
+       "Give him an arm back into his chair"
+      ]
+     },
+     {
+      "value": "underground railway (London Underground)",
+      "evidence": [
+       "police inspector suggested that I should"
+      ]
+     },
+     {
+      "value": "cabs (horse-drawn)",
+      "evidence": [
+       "Watson?\" he yelled."
+      ]
+     }
+    ],
+    "absent_things": [
+     "automobiles (except possibly early prototypes)",
+     "electric streetcars or trams",
+     "modern medical technology (e.g., X-rays, antibiotics)",
+     "telephones (though telegraphs may exist)",
+     "mass-produced consumer electronics"
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world_setting",
+   "seconds": 11.9,
+   "prompt_tokens": 4509,
+   "gen_tokens": 405,
+   "done_reason": "stop"
+  },
+  {
+   "part": "world_setting",
+   "seconds": 17.4,
+   "prompt_tokens": 1861,
+   "gen_tokens": 693,
+   "done_reason": "stop"
+  },
+  {
+   "part": "world_setting",
+   "seconds": 17.1,
+   "prompt_tokens": 4575,
+   "gen_tokens": 581,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

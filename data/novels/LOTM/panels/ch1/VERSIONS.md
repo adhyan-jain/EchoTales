@@ -35,3 +35,9 @@ before Studio renders got their own version directory. They are placeholders, no
 
 ## v_r2_lotm-no-red-figure (2026-11-20) - scratch render, not in this folder
 Panel-quality round 2, `data/scratch/panel_quality/out_r2_lotm/` (blocks 0-40, 16 panels). Block 24 no longer draws a red-glowing extra person (a misspelt name in a one-person cast is now that person). Same desk, lamp, pipes and costume in all 16 panels. Not yet right: 6 of 16 panels show a bright daylight window although the text says night.
+
+## v71_image-staging (2026-12-08, copied from `sentinels_v5_lotm`)
+4-panel LotM Ch1 staging check (`l01`, `l04`, `l05`, `l07`) with hand-written donghua style lead. Verdict: staging gate passed, but hand-written prompt injected steampunk gear/candle props not grounded in Ch1 text.
+
+## v72_world-facts-v6 (2026-12-08)
+All 7 LotM Ch1 sentinels (`l01`-`l07`) rendered with induced `world_setting` style lead, period light sources, tech-level negatives, and fake gear props stripped (`data/diagnostic/LotM_V6_sheet.png`). Verdict: staging gate `6/7` (`l01`-`l06` PASS; `l07_mirror_temple_wound` failed solo `persons==1` because the mirror reflection counted as a 2nd person/face).

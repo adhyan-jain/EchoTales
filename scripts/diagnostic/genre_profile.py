@@ -13,6 +13,7 @@ import json
 import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
@@ -94,6 +95,41 @@ class VoiceMusic(BaseModel):
     music_direction: Claim
 
 
+TECH_LEVELS = (
+    "pre_industrial",
+    "early_industrial_steam",
+    "late_industrial_electric",
+    "modern_digital",
+    "futuristic",
+)
+TechLevel = Literal[
+    "pre_industrial",
+    "early_industrial_steam",
+    "late_industrial_electric",
+    "modern_digital",
+    "futuristic",
+]
+WORLD_SETTING_LIST_FIELDS = (
+    "light_sources",
+    "everyday_objects",
+    "dress",
+    "architecture",
+    "transport",
+)
+
+
+class WorldSetting(BaseModel):
+    tech_level: TechLevel
+    supernatural_or_magic: bool
+    real_world_analogue: Claim
+    light_sources: list[Claim] = Field(default_factory=list)
+    everyday_objects: list[Claim] = Field(default_factory=list)
+    dress: list[Claim] = Field(default_factory=list)
+    architecture: list[Claim] = Field(default_factory=list)
+    transport: list[Claim] = Field(default_factory=list)
+    absent_things: list[str] = Field(default_factory=list)
+
+
 class GenreProfile(BaseModel):
     schema_version: str = SCHEMA_VERSION
     novel_id: str
@@ -107,6 +143,7 @@ class GenreProfile(BaseModel):
     lettering_sfx: Lettering
     voice_music: VoiceMusic
     leak_list: list[LeakTerm]
+    world_setting: WorldSetting | None = None
     notes: str = ""
 
 
@@ -174,6 +211,8 @@ def validate_profile(
                 )
     _check_genres(errs, hay, p.genres)
     _check_leaks(errs, hay, p.leak_list)
+    if p.world_setting is not None:
+        errs.extend(validate_part("world_setting", p.world_setting, excerpts))
     return errs
 
 
@@ -238,6 +277,7 @@ def induce(
 # No hosted model is involved: the caller injects a local `llm_call`.
 
 PARTS = ("world", "visual_style", "shot_grammar", "lettering_sfx", "voice_music", "leak_list")
+ALL_PARTS = (*PARTS, "world_setting")
 
 
 class WorldPart(BaseModel):
@@ -256,6 +296,7 @@ PART_MODELS: dict[str, type[BaseModel]] = {
     "lettering_sfx": Lettering,
     "voice_music": VoiceMusic,
     "leak_list": LeakPart,
+    "world_setting": WorldSetting,
 }
 
 _CLAIM = "{value, evidence}"
@@ -284,6 +325,21 @@ PART_SPEC = {
         "leak_list: a list of {term, reason, contrast_evidence}",
         "Terms that would be anachronistic or out of genre for THIS world. A term must NOT occur in the excerpts; "
         "contrast_evidence quotes the line that fixes the setting.",
+    ),
+    "world_setting": (
+        f"tech_level (one of {', '.join(TECH_LEVELS)}), supernatural_or_magic (bool), "
+        f"real_world_analogue ({_CLAIM}), "
+        f"light_sources, everyday_objects, dress, architecture, transport (each a list of 1-5 {_CLAIM}), "
+        "absent_things (list of strings)",
+        "Infer the world's technological era and material culture from the excerpts. "
+        "tech_level definitions: pre_industrial (muscle/animal/wind/water power, no steam engines or factories); "
+        "early_industrial_steam (steam engines, railways, or factories starting, no general electric grid); "
+        "late_industrial_electric (electric lights, telegraph/telephone, early automobiles); "
+        "modern_digital (smartphones, computers, internet, modern cities); "
+        "futuristic (spaceflight, advanced sci-fi). "
+        "real_world_analogue gives the closest historical place and decade with evidence. "
+        "For light_sources, everyday_objects, dress, architecture, and transport, extract 1-5 short noun phrases each with evidence (do not leave them empty). "
+        "absent_things lists things this world clearly does not have.",
     ),
 }
 
@@ -439,6 +495,22 @@ def validate_part(name: str, obj: BaseModel, excerpts: Sequence[str] | None = No
         if not obj.leak_list:  # type: ignore[attr-defined]
             errs.append("leak_list: empty")
         _check_leaks(errs, hay, obj.leak_list)  # type: ignore[attr-defined]
+    elif name == "world_setting":
+        ws: WorldSetting = obj  # type: ignore[assignment]
+        if not ws.real_world_analogue.value.strip():
+            errs.append("world_setting.real_world_analogue: empty value")
+        _check_quotes(errs, hay, "world_setting.real_world_analogue", ws.real_world_analogue.evidence)
+        for field_name in WORLD_SETTING_LIST_FIELDS:
+            items = getattr(ws, field_name)
+            if field_name != "transport" and not items:
+                errs.append(f"world_setting.{field_name}: empty")
+            for i, c in enumerate(items):
+                if not c.value.strip():
+                    errs.append(f"world_setting.{field_name}[{i}]: empty value")
+                _check_quotes(errs, hay, f"world_setting.{field_name}[{i}]", c.evidence)
+        for i, item in enumerate(ws.absent_things):
+            if not item.strip():
+                errs.append(f"world_setting.absent_things[{i}]: empty value")
     else:
         for field_name, c in obj.__dict__.items():
             if not c.value.strip():
@@ -595,21 +667,22 @@ def induce_split(
     max_attempts: int = 2,
     repair: bool = False,
     use_candidates: bool = False,
+    parts: Sequence[str] = PARTS,
 ) -> SplitResult:
-    """Six independent small calls; the profile is assembled only when every part passed its own validator."""
-    parts = {
+    """Independent small calls per part; the profile is assembled only when every part passed its own validator."""
+    part_results = {
         n: induce_part(n, text_excerpts, llm_call, max_attempts, repair, use_candidates=use_candidates)
-        for n in PARTS
+        for n in parts
     }
-    if not all(r.valid for r in parts.values()):
-        return SplitResult(parts, None)
+    if not all(r.valid for r in part_results.values()) or not set(PARTS).issubset(parts):
+        return SplitResult(part_results, None)
     data: dict = {"novel_id": novel_id, "induced_by": induced_by}
-    for n in PARTS:
-        frag = parts[n].data or {}
+    for n in parts:
+        frag = part_results[n].data or {}
         data.update(frag if n in ("world", "leak_list") else {n: frag})
     prof = GenreProfile.model_validate(data)
     # The assembled profile must pass the whole-profile validator too; a disagreement is a bug here, not a model failure.
     errs = validate_profile(prof, text_excerpts)
     if errs:
         raise ProfileRejected("parts valid but assembled profile rejected: " + "; ".join(errs[:5]))
-    return SplitResult(parts, prof)
+    return SplitResult(part_results, prof)
