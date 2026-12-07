@@ -651,3 +651,9 @@ Whenever a decision is made or reversed, or a phase step lands, add or update an
   - `pocket` (`marius`, warm): 9.19 s wall / 25.60 s audio, RTF 0.359 (2.79x real-time), peak RSS 1,601 MiB.
   - `chatterbox` (`original`, `hifitts9136`, CPU): 282.45 s wall / 33.32 s audio, RTF 8.477 (0.12x real-time), peak RSS 5,915 MiB.
 - **Status**: implemented, unit-tested (`test_pocket_tts.py`, stubbed without model download), and trial-measured on CPU. Self-voice cloning is wired behind `--consent-self` and blocked on HF login.
+
+### D74. Pipeline changes must be multi-genre compatible; layers allowed; world vocabulary comes from the novel, never hardcoded (2026-12-07, owner)
+- **Decided**: pipeline changes may add layers, provided they are multi-genre compatible. Code-owned phrase tables and schemas hold genre-neutral structure only (time of day, spatial side, formation, population, injury) and fill world-specific nouns at runtime from the novel's own genre profile or world spec (never hardcoded RI or single-genre vocabulary).
+- **Why**: the world settings, attire, architecture, and props differ greatly from novel to novel (e.g. xianxia in RI vs Victorian occult in LotM); hardcoding world nouns in shared pipeline modules causes genre leakage and breaks non-RI books.
+- **Effect**: `scripts/ceiling/scene_state.py` uses closed enums and genre-neutral slot templates parameterized by `NovelVocab`, with an automated test (`test_no_ri_specific_tokens_in_scene_state_module`) rejecting RI-specific tokens in `scene_state.py` and multi-genre validation across RI and LotM.
+- **Status**: decided and enforced in `scene_state.py`.

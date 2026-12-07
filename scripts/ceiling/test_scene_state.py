@@ -1,25 +1,61 @@
-"""Tests for scene-state inference, continuity enforcement, accuracy scoring, and v3+state prompt gating."""
+"""Tests for closed-enum scene-state inference, genre-neutral slot replacement, contradiction checks, and RI-token ban."""
 
 from __future__ import annotations
 
+import logging
 import os
+import re
+from pathlib import Path
 from unittest import mock
 
+import pytest
+
 from scripts.ceiling.scene_state import (
+    VALID_BG_RELATIONS,
+    VALID_BODY_STATES,
+    VALID_FORMATIONS,
+    VALID_POPULATIONS,
+    VALID_TIME_OF_DAY,
     InferredSceneState,
+    NovelVocab,
+    check_prompt_contradictions,
     enforce_continuity,
     evaluate_scene_state_accuracy,
-    format_scene_state_clause,
     infer_scene_states,
+    render_slot_phrases,
 )
 from scripts.ceiling.world_director import build_v3_sentinels
 
 
-def test_infer_scene_states_stub_returns_all_fields_and_reasons() -> None:
+def test_closed_enums_match_spec() -> None:
+    assert set(VALID_TIME_OF_DAY) == {"morning", "midday", "afternoon", "sunset", "night"}
+    assert set(VALID_POPULATIONS) == {"solo", "solo_faceless_bg", "small_group", "crowd"}
+    assert set(VALID_BG_RELATIONS) == {"none", "hostile_far_side", "allied_behind", "ritual_same_direction"}
+    assert set(VALID_FORMATIONS) == {"none", "ring_facing_subject", "rows_facing_focus", "standoff_two_sides"}
+    assert set(VALID_BODY_STATES) == {"unharmed", "wounded_bloody_torn"}
+
+
+def test_no_ri_specific_tokens_in_scene_state_module() -> None:
+    src = Path("scripts/ceiling/scene_state.py").read_text(encoding="utf-8")
+    ri_tokens = [
+        r"\bGu\b",
+        r"\bcultivation\b",
+        r"\bxuanhuan\b",
+        r"\bancestral\b",
+        r"\bFang Yuan\b",
+        r"\bclan head\b",
+        r"\belder\b",
+    ]
+    for pat in ri_tokens:
+        matches = re.findall(pat, src, flags=re.IGNORECASE)
+        assert not matches, f"RI-specific token {pat!r} found in scene_state.py: {matches}"
+
+
+def test_infer_scene_states_stub_returns_closed_enums_and_reasons() -> None:
     blocks = [
         "They stood on the cliff edge in a tense standoff for six hours until evening.",
-        "Fang Yuan laughed at the setting sun, robes torn and stained with blood.",
-        "Late in the night, spring rain fell on the village as the clan head prayed.",
+        "He laughed at the setting sun, coat torn and stained with blood.",
+        "Late in the night, spring rain fell on the village as the leader prayed.",
         "Alone in his room at night, he looked out the window at the rain.",
     ]
     windows = [
@@ -34,48 +70,208 @@ def test_infer_scene_states_stub_returns_all_fields_and_reasons() -> None:
     assert set(states.keys()) == {"s01", "s02", "s03", "s04"}
     for sid, st in states.items():
         assert isinstance(st, InferredSceneState), sid
-        assert st.population in {"solo", "solo_with_faceless_bg", "group"}
-        assert st.bg_relation in {"hostile", "allied", "none"}
-        assert st.time_of_day
-        assert st.formation
-        assert st.body_state
+        assert st.time_of_day in VALID_TIME_OF_DAY
+        assert st.population in VALID_POPULATIONS
+        assert st.bg_relation in VALID_BG_RELATIONS
+        assert st.formation in VALID_FORMATIONS
+        assert st.body_state in VALID_BODY_STATES
         assert st.location_id
-        assert st.location_text
-        assert isinstance(st.must_not, list)
         for field in ("time_of_day", "population", "bg_relation", "formation", "body_state", "location_id"):
             assert st.reasons.get(field), f"missing reason for {sid}.{field}"
 
 
-def test_enforce_continuity_time_never_moves_backward_and_location_reused() -> None:
+def test_invalid_enum_falls_back_to_none_and_logs_warning(caplog: pytest.LogCaptureFixture) -> None:
+    raw = [
+        InferredSceneState(
+            sentinel_id="s_bad",
+            time_of_day="twilight_zone",
+            population="duet",
+            bg_relation="ambiguous",
+            formation="triangle",
+            body_state="sleepy",
+            location_id="unknown_mars_base",
+            reasons={},
+        )
+    ]
+    with caplog.at_level(logging.WARNING, logger="scripts.ceiling.scene_state"):
+        enforced = enforce_continuity(
+            raw,
+            continuous_flags=[False],
+            allowed_locations={"mountain_cliff", "fy_room"},
+        )
+    st = enforced[0]
+    assert st.time_of_day is None
+    assert st.population is None
+    assert st.bg_relation is None
+    assert st.formation is None
+    assert st.body_state is None
+    assert st.location_id is None
+    assert set(st.fallbacks.keys()) == {
+        "time_of_day",
+        "population",
+        "bg_relation",
+        "formation",
+        "body_state",
+        "location_id",
+    }
+    assert "fallback" in caplog.text.lower()
+
+
+def test_enforce_continuity_time_never_moves_backward() -> None:
     raw = [
         InferredSceneState(
             sentinel_id="a",
             time_of_day="sunset",
             population="solo",
             bg_relation="none",
-            formation="alone",
+            formation="none",
             body_state="unharmed",
             location_id="fy_room",
-            location_text="dark timber bedroom with open lattice window overlooking rainy village",
-            must_not=[],
             reasons={},
         ),
         InferredSceneState(
             sentinel_id="b",
-            time_of_day="afternoon",  # invalid backward jump in continuous scene
+            time_of_day="afternoon",
             population="solo",
             bg_relation="none",
-            formation="alone",
+            formation="none",
             body_state="unharmed",
             location_id="fy_room",
-            location_text="different description that should be replaced",
-            must_not=[],
             reasons={},
         ),
     ]
     enforced = enforce_continuity(raw, continuous_flags=[False, True])
     assert enforced[1].time_of_day == "sunset"
-    assert enforced[1].location_text == enforced[0].location_text
+
+
+def test_llm_infer_uses_num_ctx_4096() -> None:
+    from scripts.ceiling.scene_state import _llm_infer_one
+
+    fake_resp = mock.MagicMock()
+    fake_resp.json.return_value = {
+        "message": {
+            "content": (
+                '{"time_of_day": "night", "population": "solo", "bg_relation": "none", '
+                '"formation": "none", "body_state": "unharmed", "location_id": "bedroom", '
+                '"continuous_with_prev": false, "reasons": {}}'
+            )
+        }
+    }
+    with mock.patch("scripts.ceiling.scene_state.httpx.post", return_value=fake_resp) as post_mock:
+        _llm_infer_one(
+            "l01",
+            "window",
+            "prior",
+            None,
+            ["bedroom"],
+            model="ministral-3:8b",
+            ollama_url="http://127.0.0.1:11434/api/chat",
+        )
+    payload = post_mock.call_args.kwargs["json"]
+    assert payload["options"]["num_ctx"] == 4096
+
+
+def test_render_slot_phrases_uses_runtime_novel_vocab() -> None:
+    st = InferredSceneState(
+        sentinel_id="s07",
+        time_of_day="night",
+        population="crowd",
+        bg_relation="ritual_same_direction",
+        formation="rows_facing_focus",
+        body_state="unharmed",
+        location_id="hall",
+    )
+    generic = render_slot_phrases(st)
+    assert "the place of worship" in generic["background_people"]
+    assert "the figures" in generic["background_people"]
+
+    lotm_vocab = NovelVocab(figures="parishioners", focus="the stone altar", garment="coats")
+    lotm_slots = render_slot_phrases(st, vocab=lotm_vocab)
+    assert "the stone altar" in lotm_slots["background_people"]
+    assert "coats" in lotm_slots["subject_pose"]
+
+
+def test_v3_flag_off_is_byte_identical_and_flag_on_replaces_slots_without_append() -> None:
+    base = build_v3_sentinels()
+    off = build_v3_sentinels(scene_states=None)
+    assert [s.prompt for s in base] == [s.prompt for s in off]
+
+    st = InferredSceneState(
+        sentinel_id="s01_accuser1",
+        time_of_day="morning",
+        population="solo_faceless_bg",
+        bg_relation="hostile_far_side",
+        formation="standoff_two_sides",
+        body_state="unharmed",
+        location_id="mountain_cliff",
+    )
+    on = build_v3_sentinels(scene_states={"s01_accuser1": st})
+    assert on[0].prompt != base[0].prompt
+    assert "Scene state:" not in on[0].prompt
+    assert "clear morning daylight" in on[0].prompt
+    assert "Late-afternoon" not in on[0].prompt
+    assert "behind him" not in on[0].prompt
+    assert on[1].prompt == base[1].prompt
+
+
+def test_invalid_slot_keeps_unchanged_v3_text() -> None:
+    base = build_v3_sentinels()
+    st = InferredSceneState(
+        sentinel_id="s01_accuser1",
+        time_of_day=None,
+        population=None,
+        bg_relation=None,
+        formation=None,
+        body_state=None,
+        location_id=None,
+        fallbacks={"time_of_day": "bad"},
+    )
+    on = build_v3_sentinels(scene_states={"s01_accuser1": st})
+    assert on[0].prompt == base[0].prompt
+
+
+def test_contradiction_checker_detects_all_four_patterns() -> None:
+    p_two_times = "Late-afternoon sunlight on the cliff. Bright midday light."
+    assert any(c["type"] == "two_times_of_day" for c in check_prompt_contradictions(p_two_times))
+
+    p_behind = "Cultivators stand behind him on the cliff."
+    assert any(
+        c["type"] == "behind_when_hostile"
+        for c in check_prompt_contradictions(p_behind, bg_relation="hostile_far_side")
+    )
+
+    p_bow = "The clan head is bowing deeply toward a person in the hall."
+    assert any(c["type"] == "bow_toward_person" for c in check_prompt_contradictions(p_bow))
+
+    p_two_faces = (
+        "Fang Yuan: strong chiseled masculine jawline, deep-set piercing narrow dark obsidian eyes. "
+        "Another clause: strong chiseled masculine jawline, deep-set piercing narrow dark obsidian eyes."
+    )
+    assert any(c["type"] == "multiple_face_clauses" for c in check_prompt_contradictions(p_two_faces))
+
+
+def test_all_14_flag_on_prompts_have_zero_contradictions() -> None:
+    sample_states = {
+        "s01_accuser1": InferredSceneState("s01_accuser1", "afternoon", "solo_faceless_bg", "allied_behind", "none", "unharmed", "mountain_cliff"),
+        "s02_accuser4_female": InferredSceneState("s02_accuser4_female", "afternoon", "solo_faceless_bg", "allied_behind", "none", "unharmed", "mountain_cliff"),
+        "s03_fy_cliff_calm": InferredSceneState("s03_fy_cliff_calm", "afternoon", "solo_faceless_bg", "hostile_far_side", "standoff_two_sides", "wounded_bloody_torn", "mountain_cliff"),
+        "s04_fy_laughing": InferredSceneState("s04_fy_laughing", "sunset", "crowd", "hostile_far_side", "ring_facing_subject", "wounded_bloody_torn", "mountain_cliff"),
+        "s05_crowd_reaction_laugh": InferredSceneState("s05_crowd_reaction_laugh", "sunset", "crowd", "hostile_far_side", "standoff_two_sides", "unharmed", "mountain_cliff"),
+        "s06_energy_surge_boom": InferredSceneState("s06_energy_surge_boom", "sunset", "solo_faceless_bg", "hostile_far_side", "standoff_two_sides", "wounded_bloody_torn", "mountain_cliff"),
+        "s07_clan_head_prayer": InferredSceneState("s07_clan_head_prayer", "night", "crowd", "ritual_same_direction", "rows_facing_focus", "unharmed", "ancestral_hall"),
+        "s08_elders_kowtow": InferredSceneState("s08_elders_kowtow", "night", "crowd", "ritual_same_direction", "rows_facing_focus", "unharmed", "ancestral_hall"),
+        "s09_corridor_elder": InferredSceneState("s09_corridor_elder", "night", "small_group", "allied_behind", "none", "unharmed", "ancestral_hall_corridor"),
+        "s10_bai_ning_bing_inset": InferredSceneState("s10_bai_ning_bing_inset", "night", "solo", "none", "none", "unharmed", "thought_inset"),
+        "s11_clan_head_window": InferredSceneState("s11_clan_head_window", "night", "solo", "none", "none", "unharmed", "garret_window"),
+        "s12_reborn_eyes_match_cut": InferredSceneState("s12_reborn_eyes_match_cut", "night", "solo", "none", "none", "unharmed", "fy_room"),
+        "s13_young_palms_fist": InferredSceneState("s13_young_palms_fist", "night", "solo", "none", "none", "unharmed", "fy_room"),
+        "s14_reborn_window": InferredSceneState("s14_reborn_window", "night", "solo", "none", "none", "unharmed", "fy_room"),
+    }
+    specs = build_v3_sentinels(scene_states=sample_states)
+    for sp in specs:
+        st = sample_states[sp.sentinel_id]
+        issues = check_prompt_contradictions(sp.prompt, bg_relation=st.bg_relation)
+        assert not issues, f"{sp.sentinel_id} had contradictions: {issues}"
 
 
 def test_evaluate_scene_state_accuracy_with_denominators() -> None:
@@ -83,26 +279,20 @@ def test_evaluate_scene_state_accuracy_with_denominators() -> None:
         "s01": InferredSceneState(
             sentinel_id="s01",
             time_of_day="afternoon",
-            population="solo_with_faceless_bg",
-            bg_relation="allied",
-            formation="old male accuser pointing, faceless cultivators behind him",
-            body_state="unharmed, pointing angrily",
+            population="solo_faceless_bg",
+            bg_relation="allied_behind",
+            formation="none",
+            body_state="unharmed",
             location_id="mountain_cliff",
-            location_text="jagged mountain cliff",
-            must_not=["ninja"],
-            reasons={},
         ),
         "s02": InferredSceneState(
             sentinel_id="s02",
-            time_of_day="night",  # mismatch
+            time_of_day="night",
             population="solo",
             bg_relation="none",
-            formation="solo",
+            formation="none",
             body_state="unharmed",
             location_id="other",
-            location_text="other",
-            must_not=[],
-            reasons={},
         ),
     }
     gold = {
@@ -113,7 +303,6 @@ def test_evaluate_scene_state_accuracy_with_denominators() -> None:
             "formation": "old male accuser pointing, faceless cultivators behind him",
             "body_state": "unharmed, pointing angrily",
             "location_id": "mountain_cliff",
-            "must_not": ["ninja"],
         },
         "s02": {
             "time_of_day": "afternoon",
@@ -122,7 +311,6 @@ def test_evaluate_scene_state_accuracy_with_denominators() -> None:
             "formation": "solo",
             "body_state": "unharmed",
             "location_id": "other",
-            "must_not": [],
         },
     }
     acc = evaluate_scene_state_accuracy(pred, gold)
@@ -130,30 +318,8 @@ def test_evaluate_scene_state_accuracy_with_denominators() -> None:
     assert acc["fields"]["time_of_day"]["total"] == 2
     assert acc["fields"]["population"]["correct"] == 2
     assert acc["fields"]["population"]["total"] == 2
-
-
-def test_v3_flag_off_is_byte_identical_and_flag_on_injects_clause() -> None:
-    base = build_v3_sentinels()
-    off = build_v3_sentinels(scene_states=None)
-    assert [s.prompt for s in base] == [s.prompt for s in off]
-
-    st = InferredSceneState(
-        sentinel_id="s01_accuser1",
-        time_of_day="afternoon",
-        population="solo_with_faceless_bg",
-        bg_relation="allied",
-        formation="old male accuser pointing in foreground, few faceless allies behind him",
-        body_state="unharmed, pointing angrily",
-        location_id="mountain_cliff",
-        location_text="rocky mountain cliff ledge",
-        must_not=["ninja"],
-        reasons={},
-    )
-    clause = format_scene_state_clause(st)
-    on = build_v3_sentinels(scene_states={"s01_accuser1": st})
-    assert on[0].prompt != base[0].prompt
-    assert clause in on[0].prompt
-    assert on[1].prompt == base[1].prompt
+    assert acc["fields"]["bg_relation"]["correct"] == 2
+    assert acc["fields"]["bg_relation"]["total"] == 2
 
 
 def test_two_col_v3state_sheet_builds_png(tmp_path) -> None:
