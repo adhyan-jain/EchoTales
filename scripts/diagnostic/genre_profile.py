@@ -119,15 +119,106 @@ WORLD_SETTING_LIST_FIELDS = (
 
 
 class WorldSetting(BaseModel):
-    tech_level: TechLevel
+    tech_level: TechLevel = "pre_industrial"
     supernatural_or_magic: bool
     real_world_analogue: Claim
+    tech_artifacts: list[Claim] = Field(default_factory=list)
     light_sources: list[Claim] = Field(default_factory=list)
     everyday_objects: list[Claim] = Field(default_factory=list)
     dress: list[Claim] = Field(default_factory=list)
     architecture: list[Claim] = Field(default_factory=list)
     transport: list[Claim] = Field(default_factory=list)
     absent_things: list[str] = Field(default_factory=list)
+
+
+# Genre-neutral artifact -> tech_level table (generic technology nouns only, ordered high->low for specificity).
+ARTIFACT_TIER_RULES: tuple[tuple[TechLevel, tuple[str, ...]], ...] = (
+    (
+        "futuristic",
+        (
+            "spaceship", "starship", "hyperdrive", "warp drive", "laser gun", "laser rifle",
+            "plasma", "hologram", "android", "cyborg", "cybernetic", "hovercar", "mecha", "force field",
+        ),
+    ),
+    (
+        "modern_digital",
+        (
+            "smartphone", "cellphone", "mobile phone", "computer", "laptop", "tablet",
+            "internet", "website", "email", "wifi", "subway", "metro", "television",
+            "airplane", "jet", "plastic", "fluorescent", "digital", "monitor", "elevator", "skyscraper",
+        ),
+    ),
+    (
+        "late_industrial_electric",
+        (
+            "electric light", "electric lamp", "incandescent", "light bulb", "lightbulb",
+            "electric", "electricity", "telephone", "telegraph", "telegram", "radio",
+            "automobile", "motorcar", "gramophone", "phonograph", "typewriter", "camera", "photograph",
+            "hydraulic",
+        ),
+    ),
+    (
+        "early_industrial_steam",
+        (
+            "steam engine", "steamship", "steamboat", "locomotive", "railway", "railroad",
+            "train", "factory", "smokestack", "gas lamp", "gas lantern", "gas streetlamp", "coal gas",
+            "gas-flare", "gas flare", "kerosene lamp", "pocket watch", "pocket-watch", "pocket timepiece",
+            "revolver", "pistol", "handgun", "shotgun", "rifle", "fountain pen",
+            "printing press", "newspaper", "mechanical pipe", "trackless carriage", "steam", "boiler", "clockwork",
+        ),
+    ),
+    (
+        "pre_industrial",
+        (
+            "oil lamp", "candle", "torch", "hearth", "fireplace", "sword", "spear",
+            "bow", "arrow", "dagger", "shield", "armor", "horse", "carriage",
+            "wagon", "cart", "wooden boat", "quill", "parchment", "scroll",
+        ),
+    ),
+)
+
+_ARTIFACT_PATTERNS: tuple[tuple[TechLevel, re.Pattern[str]], ...] = tuple(
+    (
+        tier,
+        re.compile(r"\b(?:" + "|".join(re.escape(term) for term in terms) + r")s?\b", re.I),
+    )
+    for tier, terms in ARTIFACT_TIER_RULES
+)
+
+
+def infer_tech_level_from_artifacts(ws: WorldSetting) -> TechLevel:
+    """Map evidenced technology artifacts to a tech_level using evidence-weighted dominant tier."""
+    scores: dict[TechLevel, int] = {t: 0 for t in TECH_LEVELS}
+    distinct: dict[TechLevel, int] = {t: 0 for t in TECH_LEVELS}
+    # Prefer tech_artifacts; include light_sources, transport, everyday_objects as supporting evidence.
+    weighted_sources: list[tuple[int, Claim]] = [
+        *((2, c) for c in ws.tech_artifacts),
+        *((1, c) for c in (*ws.light_sources, *ws.transport, *ws.everyday_objects)),
+    ]
+    for src_mult, claim in weighted_sources:
+        text = claim.value.strip()
+        if not text:
+            continue
+        weight = max(1, len([q for q in claim.evidence if q.strip()])) * src_mult
+        matched_tier: TechLevel | None = None
+        for tier, pat in _ARTIFACT_PATTERNS:
+            if pat.search(text):
+                matched_tier = tier
+                break
+        if matched_tier is not None:
+            scores[matched_tier] += weight
+            distinct[matched_tier] += 1
+
+    # Post-pre_industrial tiers compete by evidence weight; timeless pre-industrial items
+    # (candles, horses) coexist in later eras. A single rare higher-tier mention (distinct <= 1
+    # when pre_industrial is strongly evidenced) cannot override pre_industrial.
+    higher_tiers = [t for t in TECH_LEVELS if t != "pre_industrial" and scores[t] > 0]
+    if not higher_tiers:
+        return "pre_industrial"
+    best_higher = max(higher_tiers, key=lambda t: (scores[t], distinct[t], -TECH_LEVELS.index(t)))
+    if distinct[best_higher] == 1 and scores["pre_industrial"] >= scores[best_higher]:
+        return "pre_industrial"
+    return best_higher
 
 
 class GenreProfile(BaseModel):
@@ -327,17 +418,14 @@ PART_SPEC = {
         "contrast_evidence quotes the line that fixes the setting.",
     ),
     "world_setting": (
-        f"tech_level (one of {', '.join(TECH_LEVELS)}), supernatural_or_magic (bool), "
+        "supernatural_or_magic (bool), "
         f"real_world_analogue ({_CLAIM}), "
-        f"light_sources, everyday_objects, dress, architecture, transport (each a list of 1-5 {_CLAIM}), "
+        f"tech_artifacts, light_sources, everyday_objects, dress, architecture, transport (each a list of 1-5 {_CLAIM}), "
         "absent_things (list of strings)",
-        "Infer the world's technological era and material culture from the excerpts. "
-        "tech_level definitions: pre_industrial (muscle/animal/wind/water power, no steam engines or factories); "
-        "early_industrial_steam (steam engines, railways, or factories starting, no general electric grid); "
-        "late_industrial_electric (electric lights, telegraph/telephone, early automobiles); "
-        "modern_digital (smartphones, computers, internet, modern cities); "
-        "futuristic (spaceflight, advanced sci-fi). "
-        "real_world_analogue gives the closest historical place and decade with evidence. "
+        "Infer the world's material culture and concrete technology artifacts from the excerpts. "
+        "real_world_analogue gives the closest historical place and era with evidence. "
+        "tech_artifacts lists 1-5 concrete technology, weapon, lighting, communication, or vehicle artifacts explicitly present in the excerpts "
+        "(e.g. sword, oil lamp, gas lamp, steam engine, revolver, telegraph, electric light, smartphone, subway). "
         "For light_sources, everyday_objects, dress, architecture, and transport, extract 1-5 short noun phrases each with evidence (do not leave them empty). "
         "absent_things lists things this world clearly does not have.",
     ),
@@ -482,7 +570,12 @@ def parse_part(name: str, data: dict) -> BaseModel:
     """Validate the shape of one part; a model that wraps the fragment in its own part name is tolerated."""
     if set(data) == {name} and isinstance(data[name], dict):
         data = data[name]
-    return PART_MODELS[name].model_validate(data)
+    obj = PART_MODELS[name].model_validate(data)
+    if name == "world_setting":
+        ws: WorldSetting = obj  # type: ignore[assignment]
+        if "tech_level" not in data or ws.tech_artifacts:
+            ws.tech_level = infer_tech_level_from_artifacts(ws)
+    return obj
 
 
 def validate_part(name: str, obj: BaseModel, excerpts: Sequence[str] | None = None) -> list[str]:
@@ -500,6 +593,10 @@ def validate_part(name: str, obj: BaseModel, excerpts: Sequence[str] | None = No
         if not ws.real_world_analogue.value.strip():
             errs.append("world_setting.real_world_analogue: empty value")
         _check_quotes(errs, hay, "world_setting.real_world_analogue", ws.real_world_analogue.evidence)
+        for i, c in enumerate(ws.tech_artifacts):
+            if not c.value.strip():
+                errs.append(f"world_setting.tech_artifacts[{i}]: empty value")
+            _check_quotes(errs, hay, f"world_setting.tech_artifacts[{i}]", c.evidence)
         for field_name in WORLD_SETTING_LIST_FIELDS:
             items = getattr(ws, field_name)
             if field_name != "transport" and not items:
