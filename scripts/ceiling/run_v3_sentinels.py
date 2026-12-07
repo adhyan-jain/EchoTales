@@ -115,6 +115,62 @@ def build_four_col_v3_sheet(
     return out_path
 
 
+def build_two_col_v3state_sheet(
+    v3state_report: dict[str, Any],
+    v3_detailed_dir: Path,
+    out_path: Path,
+    *,
+    col_w: int = 384,
+    col_h: int = 480,
+) -> Path:
+    """Build 14-row 2-column A/B sheet: `v3 world+anchor (owner liked)` | `v3 + scene state`."""
+    rows = v3state_report["sentinels"]
+    font_hdr = _load_font(15)
+    font_sub = _load_font(12)
+    pad, row_hdr_h, cap_h = 12, 34, 24
+    cols = 2
+    w = pad + cols * (col_w + pad)
+    h = pad + max(1, len(rows)) * (row_hdr_h + cap_h + col_h + pad)
+    canvas = Image.new("RGB", (w, h), (16, 18, 22))
+    draw = ImageDraw.Draw(canvas)
+
+    for r_i, s_new in enumerate(rows):
+        sid = s_new["id"]
+        y0 = pad + r_i * (row_hdr_h + cap_h + col_h + pad)
+        st = s_new["status"]
+        col_bg = (22, 118, 52) if st == "PASS" else ((90, 90, 96) if st == "SKIPPED" else (148, 36, 36))
+        draw.rectangle([pad, y0, w - pad, y0 + row_hdr_h - 4], fill=(32, 36, 42))
+        draw.rectangle([pad, y0, pad + 78, y0 + row_hdr_h - 4], fill=col_bg)
+        draw.text((pad + 10, y0 + 7), st, fill=(255, 255, 255), font=font_hdr)
+        rel = s_new["rel"]
+        draw.text(
+            (pad + 90, y0 + 8),
+            f"{sid} | top={rel.get('argmax_group')} ({rel.get('argmax_score', 0):.3f}) margin={rel.get('margin', 0):+.3f}",
+            fill=(242, 244, 248),
+            font=font_sub,
+        )
+
+        entries = [
+            ("v3 world+anchor (owner liked)", v3_detailed_dir / f"{sid}.png"),
+            ("v3 + scene state", Path(s_new["path"])),
+        ]
+        for c_i, (lbl, img_p) in enumerate(entries):
+            x0 = pad + c_i * (col_w + pad)
+            cy = y0 + row_hdr_h
+            draw.rectangle([x0, cy, x0 + col_w, cy + cap_h], fill=(44, 48, 56))
+            draw.text((x0 + 8, cy + 5), lbl, fill=(235, 240, 245), font=font_sub)
+            tile = Image.new("RGB", (col_w, col_h), (28, 30, 34))
+            if img_p.exists():
+                with Image.open(img_p) as im:
+                    fit = ImageOps.contain(im.convert("RGB"), (col_w, col_h))
+                tile.paste(fit, ((col_w - fit.width) // 2, (col_h - fit.height) // 2))
+            canvas.paste(tile, (x0, cy + cap_h))
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path)
+    return out_path
+
+
 def load_anchor_picks(
     picks_file: Path,
 ) -> tuple[dict[str, Path], dict[str, tuple[int, int, int, int] | None]]:
@@ -187,6 +243,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--only", nargs="*", default=[], help="Optional subset of sentinel IDs to render")
     ap.add_argument("--report-2a", default="data/scratch/ceiling/sentinels_2a/ceiling_report.json")
     ap.add_argument("--infer-emotions", action="store_true", help="Use ministral-3:8b over Ch1 scene breakdowns to infer dynamic emotions/gaze")
+    ap.add_argument("--scene-state", action="store_true", help="Enable v3+state arm: inject inferred scene-state clause into v3 prompts")
+    ap.add_argument("--scene-state-json", default="", help="Optional precomputed scene_states.json path")
+    ap.add_argument("--scene-state-model", default="ministral-3:8b", help="Local ollama model for scene-state inference")
+    ap.add_argument("--v3-detailed-dir", default="data/scratch/ceiling/sentinels_v3/detailed", help="Existing v3 detailed images for 2-col A/B sheet")
+    ap.add_argument("--v3state-sheet", default="data/diagnostic/V3state_sheet.png", help="Output 2-col A/B sheet path when --scene-state is enabled")
     args = ap.parse_args(argv)
 
     emotion_overrides: dict[str, str] = {}
@@ -208,6 +269,19 @@ def main(argv: list[str] | None = None) -> int:
             )
             print(f"[world_director] LLM emotion overrides: {emotion_overrides}", flush=True)
 
+    scene_states = None
+    if args.scene_state:
+        from scripts.ceiling.scene_state import InferredSceneState, infer_scene_states, load_ri_ch1_blocks
+
+        if args.scene_state_json and Path(args.scene_state_json).exists():
+            raw_ss = json.loads(Path(args.scene_state_json).read_text(encoding="utf-8"))
+            scene_states = {k: InferredSceneState(**v) for k, v in raw_ss.items()}
+        else:
+            spec_yaml = yaml.safe_load(DEFAULT_SPEC.read_text(encoding="utf-8"))
+            blocks = load_ri_ch1_blocks()
+            windows = [{"id": s["id"], "block_range": s["block_range"]} for s in spec_yaml["sentinels"]]
+            scene_states = infer_scene_states(blocks, windows, model=args.scene_state_model)
+
     stop_ollama()
     out_dir = Path(args.out)
     raw_dir = out_dir / "raw"
@@ -222,7 +296,7 @@ def main(argv: list[str] | None = None) -> int:
         crop = fs[0].crop if fs else Image.open(p).convert("RGB")
         ref_embs[cid] = embed_ccip(crop)
 
-    all_specs = build_v3_sentinels(emotion_overrides)
+    all_specs = build_v3_sentinels(emotion_overrides, scene_states=scene_states)
     specs = [s for s in all_specs if not args.only or s.sentinel_id in args.only]
     fy_lora = Path(args.fy_lora) if args.fy_lora else None
 
@@ -316,10 +390,29 @@ def main(argv: list[str] | None = None) -> int:
             "rel": rel,
             "vlm": vlm,
         })
+    scene_states = None
+    if args.scene_state:
+        from scripts.ceiling.scene_state import InferredSceneState, infer_scene_states, load_ri_ch1_blocks
+
+        if args.scene_state_json and Path(args.scene_state_json).exists():
+            raw_ss = json.loads(Path(args.scene_state_json).read_text(encoding="utf-8"))
+            scene_states = {k: InferredSceneState(**v) for k, v in raw_ss.items()}
+        else:
+            spec_yaml = yaml.safe_load(DEFAULT_SPEC.read_text(encoding="utf-8"))
+            blocks = load_ri_ch1_blocks()
+            windows = [{"id": s["id"], "block_range": s["block_range"]} for s in spec_yaml["sentinels"]]
+            scene_states = infer_scene_states(blocks, windows, model=args.scene_state_model)
+
     stop_ollama()
 
     report = {"sentinels": results}
     (out_dir / "v3_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    prompts_payload = {sp.sentinel_id: sp.prompt for sp in specs}
+    (out_dir / "prompts.json").write_text(json.dumps(prompts_payload, indent=2), encoding="utf-8")
+    if args.scene_state:
+        Path("data/diagnostic/V3state_prompts.json").write_text(json.dumps(prompts_payload, indent=2), encoding="utf-8")
+        ab_sheet = build_two_col_v3state_sheet(report, Path(args.v3_detailed_dir), Path(args.v3state_sheet))
+        print(f"v3+state A/B sheet complete -> {ab_sheet}", flush=True)
     sheet = build_four_col_v3_sheet(report, Path(args.report_2a), out_dir / "v3_comparison_sheet.png")
     print(f"v3 sentinels complete -> {sheet}", flush=True)
     return 0

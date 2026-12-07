@@ -154,3 +154,31 @@ def test_v3_flag_off_is_byte_identical_and_flag_on_injects_clause() -> None:
     assert on[0].prompt != base[0].prompt
     assert clause in on[0].prompt
     assert on[1].prompt == base[1].prompt
+
+
+def test_two_col_v3state_sheet_builds_png(tmp_path) -> None:
+    from PIL import Image
+
+    from scripts.ceiling.run_v3_sentinels import build_two_col_v3state_sheet
+
+    v3_dir = tmp_path / "v3"
+    v3_dir.mkdir()
+    new_dir = tmp_path / "new"
+    new_dir.mkdir()
+    Image.new("RGB", (64, 64), (20, 40, 60)).save(v3_dir / "s01_accuser1.png")
+    Image.new("RGB", (64, 64), (80, 40, 20)).save(new_dir / "s01_accuser1.png")
+    report = {
+        "sentinels": [
+            {
+                "id": "s01_accuser1",
+                "path": str(new_dir / "s01_accuser1.png"),
+                "status": "PASS",
+                "rel": {"argmax_group": "accuser_male", "argmax_score": 0.61, "margin": 0.12},
+            }
+        ]
+    }
+    out = build_two_col_v3state_sheet(report, v3_dir, tmp_path / "sheet.png")
+    assert out.exists()
+    with Image.open(out) as im:
+        assert im.width > 700
+        assert im.height > 400
