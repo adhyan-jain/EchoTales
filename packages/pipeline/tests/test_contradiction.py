@@ -361,3 +361,52 @@ class TestRecallHarness:
             r, build_self_retrieval_cases(r), mode=EvalMode.SELF_RETRIEVAL
         )
         assert "smoke test" in result.summary()
+
+
+def test_eval_package_reexports_all_retriever_eval_symbols() -> None:
+    import echotales.pipeline.eval as pkg
+
+    expected = {
+        "DEFAULT_KS",
+        "GATE_ALIAS_TYPE",
+        "GATE_K",
+        "GATE_THRESHOLD",
+        "EvalMode",
+        "RecallResult",
+        "RetrievalCase",
+        "build_gold_retrieval_cases",
+        "build_self_retrieval_cases",
+        "evaluate_recall",
+        "load_gold_cases",
+        "miss_report",
+    }
+    assert expected <= set(pkg.__all__)
+    for name in expected:
+        assert hasattr(pkg, name)
+
+
+def test_cmd_eval_runs_on_stub_store(tmp_path, monkeypatch) -> None:
+    from argparse import Namespace
+
+    from echotales.core.enums import BlockType
+    from echotales.core.models import Block, Chapter
+    from echotales.pipeline.commands import cmd_eval
+
+    db_path = tmp_path / "t.db"
+    s = Store(str(db_path))
+    s.add_novel("n", "N", "x.epub", "generic")
+    s.add_chapter(Chapter(novel_id="n", number=1.0, title="C1", source_href="c1.html",
+                          blocks=[Block(index=0, block_type=BlockType.PROSE, text="Elizabeth spoke.")]))
+    s.conn.commit()
+    s.close()
+
+    monkeypatch.chdir(tmp_path)
+    rc = cmd_eval(Namespace(
+        db=str(db_path),
+        novel="n",
+        gold=str(tmp_path / "missing.jsonl"),
+        validate_gold=False,
+        report=False,
+        global_seed=20260923,
+    ))
+    assert rc == 0
