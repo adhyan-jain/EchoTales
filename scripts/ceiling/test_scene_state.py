@@ -522,3 +522,97 @@ def test_scene_ledger_updates_on_stated_departure_and_location_change() -> None:
     assert states["s2"].population == "solo"
     assert states["s2"].bg_relation == "none"
     assert states["s2"].location_id == "study"
+
+
+def test_staging_closeup_on_surrounded_subject_puts_enemies_far_side_not_behind() -> None:
+    from scripts.ceiling.scene_state import SceneFacts, staging
+
+    facts = SceneFacts(
+        scene_id="scene_0",
+        time_of_day="sunset",
+        scene_population="crowd",
+        arrangement="ring_facing_subject",
+        body_state="wounded_bloody_torn",
+        location_id="mountain_cliff",
+        sides={"hero": "lone", "accuser_1": "coalition", "accuser_2": "coalition", "crowd": "coalition"},
+        hostile_pairs=(("lone", "coalition"),),
+    )
+
+    # Close-up/medium on surrounded hero: solo_faceless_bg, hostile_far_side, never ring_facing_subject
+    st_hero = staging("medium", "hero", facts, sentinel_id="s03")
+    assert st_hero.population == "solo_faceless_bg"
+    assert st_hero.bg_relation == "hostile_far_side"
+    assert st_hero.formation != "ring_facing_subject"
+    assert st_hero.time_of_day == "sunset"
+    assert st_hero.body_state == "wounded_bloody_torn"
+
+    # Close-up/medium on accuser: solo_faceless_bg, allied_behind (his own side behind him)
+    st_accuser = staging("medium", "accuser_1", facts, sentinel_id="s01")
+    assert st_accuser.population == "solo_faceless_bg"
+    assert st_accuser.bg_relation == "allied_behind"
+    assert st_accuser.formation == "none"
+
+    # Wide/establishing shot: follows scene_facts population and shows ring arrangement
+    st_wide = staging("wide", "hero", facts, sentinel_id="s04")
+    assert st_wide.population == "crowd"
+    assert st_wide.bg_relation == "hostile_far_side"
+    assert st_wide.formation == "ring_facing_subject"
+
+
+def test_staging_ritual_arrangement_gives_ritual_same_direction() -> None:
+    from scripts.ceiling.scene_state import SceneFacts, staging
+
+    facts = SceneFacts(
+        scene_id="scene_1",
+        time_of_day="night",
+        scene_population="crowd",
+        arrangement="rows_facing_focus",
+        body_state="unharmed",
+        location_id="ceremonial_hall",
+        sides={"leader": "congregation", "followers": "congregation"},
+        hostile_pairs=(),
+    )
+    st_wide = staging("wide", "leader", facts, sentinel_id="s07")
+    assert st_wide.population == "crowd"
+    assert st_wide.bg_relation == "ritual_same_direction"
+    assert st_wide.formation == "rows_facing_focus"
+
+
+def test_staging_lotm_scene_gives_sensible_output() -> None:
+    from scripts.ceiling.scene_state import SceneFacts, staging
+
+    lotm_facts = SceneFacts(
+        scene_id="lotm_s0",
+        time_of_day="night",
+        scene_population="solo",
+        arrangement="none",
+        body_state="wounded_bloody_torn",
+        location_id="bedroom",
+        sides={"protagonist": "lone"},
+        hostile_pairs=(),
+    )
+    st_mirror = staging("close_up", "protagonist", lotm_facts, sentinel_id="l07_mirror_temple_wound")
+    assert st_mirror.population == "solo"
+    assert st_mirror.bg_relation == "none"
+    assert st_mirror.formation == "none"
+    assert st_mirror.time_of_day == "night"
+    assert st_mirror.body_state == "wounded_bloody_torn"
+    assert st_mirror.location_id == "bedroom"
+
+    # Also test a LotM multi-person standoff scene (genre-neutrality)
+    lotm_standoff = SceneFacts(
+        scene_id="lotm_s1",
+        time_of_day="night",
+        scene_population="small_group",
+        arrangement="standoff_two_sides",
+        body_state="unharmed",
+        location_id="alleyway",
+        sides={"detective": "investigators", "partner": "investigators", "cultist": "cult"},
+        hostile_pairs=(("investigators", "cult"),),
+    )
+    st_det = staging("close_up", "detective", lotm_standoff, sentinel_id="l_det")
+    assert st_det.population == "solo_faceless_bg"
+    assert st_det.bg_relation == "allied_behind"
+    st_cult = staging("close_up", "cultist", lotm_standoff, sentinel_id="l_cult")
+    assert st_cult.population == "solo_faceless_bg"
+    assert st_cult.bg_relation == "hostile_far_side"
