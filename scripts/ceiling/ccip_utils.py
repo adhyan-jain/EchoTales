@@ -14,6 +14,10 @@ _YOLO_REPO = "deepghs/anime_face_detection"
 _YOLO_FILE = "face_detect_v1.4_s/model.onnx"
 _YOLO_THRESHOLD = 0.307
 
+_PERSON_REPO = "deepghs/anime_person_detection"
+_PERSON_FILE = "person_detect_v1.3_s/model.onnx"
+_PERSON_THRESHOLD = 0.35
+
 _CCIP_REPO = "deepghs/ccip_onnx"
 _CCIP_FEAT_FILE = "ccip-v2-caformer_s36-10/model_feat.onnx"
 _CCIP_METRICS_FILE = "ccip-v2-caformer_s36-10/model_metrics.onnx"
@@ -30,6 +34,12 @@ class FaceBox:
     confidence: float
     pad_box: tuple[int, int, int, int]
     raw_box: tuple[int, int, int, int]
+
+
+@dataclass(slots=True)
+class PersonBox:
+    confidence: float
+    box: tuple[int, int, int, int]
 
 
 def _ort(repo_id: str, filename: str, *, local_only: bool = True):
@@ -97,6 +107,46 @@ def detect_faces(
             continue
         kept.append(FaceBox(img.crop(pad_b), True, conf, pad_b, raw_b))
         if len(kept) >= max_faces:
+            break
+    return kept
+
+
+def detect_persons(
+    image_path: str | Path,
+    *,
+    score_threshold: float = _PERSON_THRESHOLD,
+    max_persons: int = 24,
+) -> list[PersonBox]:
+    """Detect person bounding boxes via local ONNX YOLOv8 (`deepghs/anime_person_detection`)."""
+    with Image.open(image_path) as im_raw:
+        img = im_raw.convert("RGB")
+    w, h = img.size
+    sess = _ort(_PERSON_REPO, _PERSON_FILE)
+    resized = img.resize((640, 640), Image.Resampling.BILINEAR)
+    arr = (np.asarray(resized, dtype=np.float32) / 255.0).transpose(2, 0, 1)[None]
+    out = sess.run(None, {"images": arr})[0][0]
+    preds = out if out.shape[0] == 5 else out.T
+    confs = preds[4]
+    sx, sy = w / 640.0, h / 640.0
+    cands: list[tuple[float, tuple[int, int, int, int]]] = []
+    for idx in np.where(confs >= score_threshold)[0]:
+        conf = float(confs[idx])
+        cx, cy, bw, bh = [float(v) for v in preds[:4, idx]]
+        box = (
+            max(0, int((cx - bw * 0.5) * sx)),
+            max(0, int((cy - bh * 0.5) * sy)),
+            min(w, int((cx + bw * 0.5) * sx)),
+            min(h, int((cy + bh * 0.5) * sy)),
+        )
+        if box[2] > box[0] + 16 and box[3] > box[1] + 16:
+            cands.append((conf, box))
+    cands.sort(key=lambda item: -item[0])
+    kept: list[PersonBox] = []
+    for conf, box in cands:
+        if any(_iou(box, k.box) >= 0.45 for k in kept):
+            continue
+        kept.append(PersonBox(conf, box))
+        if len(kept) >= max_persons:
             break
     return kept
 

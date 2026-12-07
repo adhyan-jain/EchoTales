@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +20,8 @@ from scripts.ceiling.run_sentinels import (
     DEFAULT_V68_REPORT,
     _vlm_check,
 )
+from scripts.ceiling.staging_image_gate import evaluate_image_staging
+from scripts.ceiling.staging_layout import needs_layout_controlnet, render_staging_layout_depth
 from scripts.ceiling.style_eval import DEFAULT_IDENTITY_GROUPS, relative_identity_eval
 from scripts.ceiling.world_director import (
     WORLD_CHARACTER_SPECS,
@@ -115,6 +119,71 @@ def build_four_col_v3_sheet(
     return out_path
 
 
+def build_three_col_v5_sheet(
+    v5_report: dict[str, Any],
+    v3_detailed_dir: Path,
+    v4_detailed_dir: Path,
+    out_path: Path,
+    *,
+    col_w: int = 340,
+    col_h: int = 420,
+) -> Path:
+    """Build 3-column side-by-side sheet: `v3 | V4staging | V5`."""
+    rows = v5_report["sentinels"]
+    font_hdr = _load_font(15)
+    font_sub = _load_font(11)
+    pad, row_hdr_h, cap_h = 10, 38, 22
+    cols = 3
+    w = pad + cols * (col_w + pad)
+    h = pad + max(1, len(rows)) * (row_hdr_h + cap_h + col_h + pad)
+    canvas = Image.new("RGB", (w, h), (16, 18, 22))
+    draw = ImageDraw.Draw(canvas)
+
+    for r_i, s_new in enumerate(rows):
+        sid = s_new["id"]
+        y0 = pad + r_i * (row_hdr_h + cap_h + col_h + pad)
+        st = s_new["status"]
+        col_bg = (22, 118, 52) if st == "PASS" else ((90, 90, 96) if st == "SKIPPED" else (148, 36, 36))
+        draw.rectangle([pad, y0, w - pad, y0 + row_hdr_h - 4], fill=(32, 36, 42))
+        draw.rectangle([pad, y0, pad + 78, y0 + row_hdr_h - 4], fill=col_bg)
+        draw.text((pad + 10, y0 + 9), st, fill=(255, 255, 255), font=font_hdr)
+        ic = s_new.get("image_check", {})
+        draw.text(
+            (pad + 90, y0 + 4),
+            f"{sid} | rule={ic.get('rule')} | {ic.get('detail', '')}",
+            fill=(242, 244, 248),
+            font=font_sub,
+        )
+        rel = s_new.get("rel", {})
+        draw.text(
+            (pad + 90, y0 + 20),
+            f"id={rel.get('argmax_group')} ({rel.get('argmax_score', 0):.3f}) margin={rel.get('margin', 0):+.3f}",
+            fill=(195, 210, 228),
+            font=font_sub,
+        )
+
+        entries = [
+            ("v3", v3_detailed_dir / f"{sid}.png"),
+            ("V4staging", v4_detailed_dir / f"{sid}.png"),
+            (f"V5 ({st})", Path(s_new["path"])),
+        ]
+        for c_i, (lbl, img_p) in enumerate(entries):
+            x0 = pad + c_i * (col_w + pad)
+            cy = y0 + row_hdr_h
+            draw.rectangle([x0, cy, x0 + col_w, cy + cap_h], fill=(44, 48, 56))
+            draw.text((x0 + 8, cy + 4), lbl, fill=(235, 240, 245), font=font_sub)
+            tile = Image.new("RGB", (col_w, col_h), (28, 30, 34))
+            if img_p.exists():
+                with Image.open(img_p) as im:
+                    fit = ImageOps.contain(im.convert("RGB"), (col_w, col_h))
+                tile.paste(fit, ((col_w - fit.width) // 2, (col_h - fit.height) // 2))
+            canvas.paste(tile, (x0, cy + cap_h))
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path)
+    return out_path
+
+
 def build_two_col_v3state_sheet(
     v3state_report: dict[str, Any],
     v3_detailed_dir: Path,
@@ -159,6 +228,71 @@ def build_two_col_v3state_sheet(
             cy = y0 + row_hdr_h
             draw.rectangle([x0, cy, x0 + col_w, cy + cap_h], fill=(44, 48, 56))
             draw.text((x0 + 8, cy + 5), lbl, fill=(235, 240, 245), font=font_sub)
+            tile = Image.new("RGB", (col_w, col_h), (28, 30, 34))
+            if img_p.exists():
+                with Image.open(img_p) as im:
+                    fit = ImageOps.contain(im.convert("RGB"), (col_w, col_h))
+                tile.paste(fit, ((col_w - fit.width) // 2, (col_h - fit.height) // 2))
+            canvas.paste(tile, (x0, cy + cap_h))
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path)
+    return out_path
+
+
+def build_three_col_v5_sheet(
+    v5_report: dict[str, Any],
+    v3_detailed_dir: Path,
+    v4_detailed_dir: Path,
+    out_path: Path,
+    *,
+    col_w: int = 340,
+    col_h: int = 420,
+) -> Path:
+    """Build 3-column side-by-side sheet: `v3 | V4staging | V5`."""
+    rows = v5_report["sentinels"]
+    font_hdr = _load_font(15)
+    font_sub = _load_font(11)
+    pad, row_hdr_h, cap_h = 10, 38, 22
+    cols = 3
+    w = pad + cols * (col_w + pad)
+    h = pad + max(1, len(rows)) * (row_hdr_h + cap_h + col_h + pad)
+    canvas = Image.new("RGB", (w, h), (16, 18, 22))
+    draw = ImageDraw.Draw(canvas)
+
+    for r_i, s_new in enumerate(rows):
+        sid = s_new["id"]
+        y0 = pad + r_i * (row_hdr_h + cap_h + col_h + pad)
+        st = s_new["status"]
+        col_bg = (22, 118, 52) if st == "PASS" else ((90, 90, 96) if st == "SKIPPED" else (148, 36, 36))
+        draw.rectangle([pad, y0, w - pad, y0 + row_hdr_h - 4], fill=(32, 36, 42))
+        draw.rectangle([pad, y0, pad + 78, y0 + row_hdr_h - 4], fill=col_bg)
+        draw.text((pad + 10, y0 + 9), st, fill=(255, 255, 255), font=font_hdr)
+        ic = s_new.get("image_check", {})
+        draw.text(
+            (pad + 90, y0 + 4),
+            f"{sid} | rule={ic.get('rule')} | {ic.get('detail', '')}",
+            fill=(242, 244, 248),
+            font=font_sub,
+        )
+        rel = s_new.get("rel", {})
+        draw.text(
+            (pad + 90, y0 + 20),
+            f"id={rel.get('argmax_group')} ({rel.get('argmax_score', 0):.3f}) margin={rel.get('margin', 0):+.3f}",
+            fill=(195, 210, 228),
+            font=font_sub,
+        )
+
+        entries = [
+            ("v3", v3_detailed_dir / f"{sid}.png"),
+            ("V4staging", v4_detailed_dir / f"{sid}.png"),
+            (f"V5 ({st})", Path(s_new["path"])),
+        ]
+        for c_i, (lbl, img_p) in enumerate(entries):
+            x0 = pad + c_i * (col_w + pad)
+            cy = y0 + row_hdr_h
+            draw.rectangle([x0, cy, x0 + col_w, cy + cap_h], fill=(44, 48, 56))
+            draw.text((x0 + 8, cy + 4), lbl, fill=(235, 240, 245), font=font_sub)
             tile = Image.new("RGB", (col_w, col_h), (28, 30, 34))
             if img_p.exists():
                 with Image.open(img_p) as im:
@@ -239,7 +373,7 @@ _RI_SHOT_DIRECTOR: dict[str, tuple[str, str]] = {
     "s01_accuser1": ("medium", "accuser"),
     "s02_accuser4_female": ("medium", "accuser"),
     "s03_fy_cliff_calm": ("medium", "protagonist"),
-    "s04_fy_laughing": ("wide", "protagonist"),
+    "s04_fy_laughing": ("medium", "protagonist"),
     "s05_crowd_reaction_laugh": ("wide", "crowd"),
     "s06_energy_surge_boom": ("medium", "protagonist"),
     "s07_clan_head_prayer": ("wide", "leader"),
@@ -302,8 +436,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--scene-state", action="store_true", help="Enable v3+state arm: inject inferred scene-state clause into v3 prompts")
     ap.add_argument("--scene-state-json", default="", help="Optional precomputed scene_states.json path")
     ap.add_argument("--scene-state-model", default="ministral-3:8b", help="Local ollama model for scene-state inference")
-    ap.add_argument("--v3-detailed-dir", default="data/scratch/ceiling/sentinels_v3/detailed", help="Existing v3 detailed images for 2-col A/B sheet")
+    ap.add_argument("--v3-detailed-dir", default="data/scratch/ceiling/sentinels_v3/detailed", help="Existing v3 detailed images for comparison sheet")
+    ap.add_argument("--v4-detailed-dir", default="data/scratch/ceiling/sentinels_v4_staging/detailed", help="Existing V4staging detailed images for 3-col sheet")
     ap.add_argument("--v3state-sheet", default="data/diagnostic/V3state_sheet.png", help="Output 2-col A/B sheet path when --scene-state is enabled")
+    ap.add_argument("--v5-sheet", default="", help="Optional 3-col sheet path (v3 | V4staging | V5)")
+    ap.add_argument("--control-scale", type=float, default=0.48, help="ControlNet conditioning scale for enum layout depth guides")
     args = ap.parse_args(argv)
 
     emotion_overrides: dict[str, str] = {}
@@ -349,14 +486,36 @@ def main(argv: list[str] | None = None) -> int:
     specs = [s for s in all_specs if not args.only or s.sentinel_id in args.only]
     fy_lora = Path(args.fy_lora) if args.fy_lora else None
 
-    # 1. Render standard t2i sentinels (all masters + non-ControlNet shots)
+    import torch
+    if torch.cuda.is_available():
+        torch.cuda.reset_peak_memory_stats()
+    t_render_start = time.time()
+
+    # 1. Split between standard t2i sentinels and enum-driven ControlNet layout conditioning
     t2i_jobs: list[RenderJob] = []
-    cn_specs: list[V3SentinelSpec] = []
+    cn_jobs: list[ControlNetJob] = []
+    legacy_s08_cn: list[V3SentinelSpec] = []
     for sp in specs:
-        # Lock s08_elders_kowtow onto s07_clan_head_prayer depth if s07 is in scope or already rendered
+        st_obj = scene_states.get(sp.sentinel_id) if scene_states else None
+        if st_obj is not None and needs_layout_controlnet(st_obj):
+            layout_p = cn_dir / f"{sp.sentinel_id}_layout.png"
+            render_staging_layout_depth(st_obj, sp.width, sp.height, out_path=layout_p)
+            cn_jobs.append(ControlNetJob(
+                prompt=sp.prompt,
+                control_image_path=layout_p,
+                out_path=raw_dir / f"{sp.sentinel_id}.png",
+                width=sp.width,
+                height=sp.height,
+                seed=sp.seed,
+                control_scale=args.control_scale,
+                lora_path=fy_lora if (sp.use_mc_lora and fy_lora and fy_lora.exists()) else None,
+                lora_scale=0.68,
+            ))
+            continue
+        # Legacy v3 path when --scene-state is off: lock s08 onto s07 depth
         s07_raw = raw_dir / "s07_clan_head_prayer.png"
-        if sp.sentinel_id == "s08_elders_kowtow" and (any(x.sentinel_id == "s07_clan_head_prayer" for x in specs) or s07_raw.exists()):
-            cn_specs.append(sp)
+        if scene_states is None and sp.sentinel_id == "s08_elders_kowtow" and (any(x.sentinel_id == "s07_clan_head_prayer" for x in specs) or s07_raw.exists()):
+            legacy_s08_cn.append(sp)
             continue
         t2i_jobs.append(RenderJob(
             prompt=sp.prompt,
@@ -370,10 +529,9 @@ def main(argv: list[str] | None = None) -> int:
     if t2i_jobs:
         render_t2i_batch(t2i_jobs)
 
-    # 2. ControlNet Depth lock for matching architectural hall cuts (s07 -> s08)
-    if cn_specs:
+    if legacy_s08_cn:
         s07_depth = extract_depth_map(raw_dir / "s07_clan_head_prayer.png", cn_dir / "s07_hall_depth.png")
-        cn_jobs = [
+        cn_jobs.extend(
             ControlNetJob(
                 prompt=sp.prompt,
                 control_image_path=s07_depth,
@@ -383,37 +541,82 @@ def main(argv: list[str] | None = None) -> int:
                 seed=sp.seed,
                 control_scale=0.38,
             )
-            for sp in cn_specs
-        ]
+            for sp in legacy_s08_cn
+        )
+    if cn_jobs:
         render_controlnet_batch(cn_jobs)
 
-    # 3. Anchor-Conditioned Face Detailer (zero LoRA needed for clan_head/elders/accusers!)
-    det_jobs: list[DetailJob] = []
-    for sp in specs:
-        raw_p = raw_dir / f"{sp.sentinel_id}.png"
-        det_p = det_dir / f"{sp.sentinel_id}.png"
-        job = build_face_detail_job(
-            raw_p,
-            det_p,
-            seed=sp.seed + 500,
-            fallback_prompt=sp.prompt,
-            char_key=sp.char_key,
-            anchor_char_key=sp.anchor_char_key,
-            time_grade=sp.time_grade,
-            picks=picks,
-            anchor_boxes=anchor_boxes,
-            skip_face_detail=sp.skip_face_detail,
-            lora_path=fy_lora if sp.use_mc_lora else None,
-        )
-        if job is None:
-            det_p.parent.mkdir(parents=True, exist_ok=True)
-            det_p.write_bytes(raw_p.read_bytes())
-            continue
-        det_jobs.append(job)
-    if det_jobs:
-        render_face_detail_batch(det_jobs)
+    # 3. Anchor-Conditioned Face Detailer
+    def _detail_specs(target_specs: list[V3SentinelSpec]) -> None:
+        d_jobs: list[DetailJob] = []
+        for sp in target_specs:
+            raw_p = raw_dir / f"{sp.sentinel_id}.png"
+            det_p = det_dir / f"{sp.sentinel_id}.png"
+            job = build_face_detail_job(
+                raw_p,
+                det_p,
+                seed=sp.seed + 500,
+                fallback_prompt=sp.prompt,
+                char_key=sp.char_key,
+                anchor_char_key=sp.anchor_char_key,
+                time_grade=sp.time_grade,
+                picks=picks,
+                anchor_boxes=anchor_boxes,
+                skip_face_detail=sp.skip_face_detail,
+                lora_path=fy_lora if sp.use_mc_lora else None,
+            )
+            if job is None:
+                det_p.parent.mkdir(parents=True, exist_ok=True)
+                det_p.write_bytes(raw_p.read_bytes())
+                continue
+            d_jobs.append(job)
+        if d_jobs:
+            render_face_detail_batch(d_jobs)
 
-    # 4. Evaluate identity + VLM checks + assemble 4-col sheet
+    _detail_specs(specs)
+
+    # 3b. allied_behind -> solo fallback if Z-Image draws visible background faces
+    if scene_states is not None:
+        fallback_ids: list[str] = []
+        for sp in specs:
+            st_obj = scene_states.get(sp.sentinel_id)
+            if st_obj is not None and st_obj.bg_relation == "allied_behind":
+                chk = evaluate_image_staging(st_obj, det_dir / f"{sp.sentinel_id}.png")
+                if not chk.passed:
+                    print(f"[staging-fallback] {sp.sentinel_id} failed allied_behind ({chk.detail}); falling back to solo", flush=True)
+                    scene_states[sp.sentinel_id] = replace(
+                        st_obj,
+                        population="solo",
+                        bg_relation="none",
+                        formation="none",
+                        fallbacks={**st_obj.fallbacks, "allied_behind": f"solo_fallback({chk.detail})"},
+                    )
+                    fallback_ids.append(sp.sentinel_id)
+        if fallback_ids:
+            all_specs = build_v3_sentinels(emotion_overrides, scene_states=scene_states)
+            specs = [s for s in all_specs if not args.only or s.sentinel_id in args.only]
+            fb_specs = [s for s in specs if s.sentinel_id in fallback_ids]
+            fb_t2i: list[RenderJob] = []
+            for sp in fb_specs:
+                for p in (raw_dir / f"{sp.sentinel_id}.png", det_dir / f"{sp.sentinel_id}.png"):
+                    p.unlink(missing_ok=True)
+                fb_t2i.append(RenderJob(
+                    prompt=sp.prompt,
+                    out_path=raw_dir / f"{sp.sentinel_id}.png",
+                    width=sp.width,
+                    height=sp.height,
+                    seed=sp.seed,
+                    lora_path=fy_lora if (sp.use_mc_lora and fy_lora and fy_lora.exists()) else None,
+                    lora_scale=0.68,
+                ))
+            render_t2i_batch(fb_t2i)
+            _detail_specs(fb_specs)
+
+    render_elapsed = time.time() - t_render_start
+    sec_per_shot = render_elapsed / max(1, len(specs))
+    peak_vram_gb = (torch.cuda.max_memory_allocated() / (1024 ** 3)) if torch.cuda.is_available() else 0.0
+
+    # 4. Evaluate image-level staging + identity + VLM checks
     results: list[dict[str, Any]] = []
     for sp in specs:
         det_p = det_dir / f"{sp.sentinel_id}.png"
@@ -428,7 +631,16 @@ def main(argv: list[str] | None = None) -> int:
             vlm = _vlm_check(det_p, "male", ["cicada or green glowing insect"])
         elif sp.sentinel_id == "s05_crowd_reaction_laugh":
             vlm = _vlm_check(det_p, "", ["medieval steel plate armor or drawn katana"])
-        st = rel["status"] if exp_list else "SKIPPED"
+
+        st_obj = scene_states.get(sp.sentinel_id) if scene_states else None
+        img_chk = evaluate_image_staging(st_obj, det_p).to_dict() if st_obj is not None else {}
+
+        if st_obj is not None:
+            st = "PASS" if img_chk["passed"] else "FAIL"
+            if exp_list and rel["status"] == "FAIL":
+                st = "FAIL"
+        else:
+            st = rel["status"] if exp_list else "SKIPPED"
         if vlm and (vlm.get("wrong_gender") == "FAIL" or vlm.get("prop_error") == "FAIL"):
             st = "FAIL"
         results.append({
@@ -438,23 +650,35 @@ def main(argv: list[str] | None = None) -> int:
             "anchor_used": sp.anchor_char_key,
             "rel": rel,
             "vlm": vlm,
+            "image_check": img_chk,
         })
-    scene_states = _load_or_infer_scene_states(
-        enabled=args.scene_state,
-        scene_state_json=args.scene_state_json,
-        model=args.scene_state_model,
-    )
 
     stop_ollama()
 
-    report = {"sentinels": results}
+    report = {
+        "sentinels": results,
+        "metrics": {
+            "sec_per_shot": round(sec_per_shot, 2),
+            "peak_vram_gb": round(peak_vram_gb, 2),
+            "total_elapsed_s": round(render_elapsed, 2),
+        },
+    }
     (out_dir / "v3_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     prompts_payload = {sp.sentinel_id: sp.prompt for sp in specs}
     (out_dir / "prompts.json").write_text(json.dumps(prompts_payload, indent=2), encoding="utf-8")
     if args.scene_state:
         Path("data/diagnostic/V3state_prompts.json").write_text(json.dumps(prompts_payload, indent=2), encoding="utf-8")
-        ab_sheet = build_two_col_v3state_sheet(report, Path(args.v3_detailed_dir), Path(args.v3state_sheet))
-        print(f"v3+state A/B sheet complete -> {ab_sheet}", flush=True)
+        if args.v5_sheet:
+            v5_sheet = build_three_col_v5_sheet(
+                report,
+                Path(args.v3_detailed_dir),
+                Path(args.v4_detailed_dir),
+                Path(args.v5_sheet),
+            )
+            print(f"V5 3-col sheet complete -> {v5_sheet} (sec/shot={sec_per_shot:.2f}s, peak_vram={peak_vram_gb:.2f}GB)", flush=True)
+        else:
+            ab_sheet = build_two_col_v3state_sheet(report, Path(args.v3_detailed_dir), Path(args.v3state_sheet))
+            print(f"v3+state A/B sheet complete -> {ab_sheet}", flush=True)
     sheet = build_four_col_v3_sheet(report, Path(args.report_2a), out_dir / "v3_comparison_sheet.png")
     print(f"v3 sentinels complete -> {sheet}", flush=True)
     return 0
