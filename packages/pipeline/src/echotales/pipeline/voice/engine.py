@@ -33,7 +33,7 @@ from __future__ import annotations
 import contextlib
 import struct
 import wave
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
 
@@ -232,6 +232,84 @@ class ChatterboxEngine:
         return request.out_path
 
 
+@dataclass(slots=True)
+class PocketEngine:
+    """Kyutai Pocket TTS (~100M params), CPU-only, loaded lazily.
+
+    Preset voices use the ungated `kyutai/pocket-tts-without-voice-cloning`
+    weights. Voice cloning from a `--voice-sample` WAV requires explicit
+    `--consent-self` confirmation and the gated `kyutai/pocket-tts` weights.
+    """
+
+    name: str = "pocket"
+    sample_rate: int = 24000
+    voice: str = "alba"
+    voice_sample: Path | None = None
+    consent_self: bool = False
+    device: str = "cpu"
+    _model: object | None = None
+    _voice_states: dict[str, object] = field(default_factory=dict)
+
+    def _ensure_model(self) -> object:
+        if self._model is None:
+            from pocket_tts import TTSModel
+
+            self._model = TTSModel.load_model()
+            self.sample_rate = getattr(self._model, "sample_rate", self.sample_rate)
+        return self._model
+
+    def close(self) -> None:
+        self._model = None
+        self._voice_states.clear()
+
+    def _voice_state(self, model: object, sample: Path | None) -> object:
+        key = f"sample:{sample}" if sample is not None else f"preset:{self.voice}"
+        if key not in self._voice_states:
+            prompt: object = sample if sample is not None else self.voice
+            self._voice_states[key] = model.get_state_for_audio_prompt(prompt)  # type: ignore[attr-defined]
+        return self._voice_states[key]
+
+    def synthesize(self, request: SynthesisRequest) -> Path:
+        import torch
+        from echotales.pipeline.voice.delivery import split_for_tts, strip_enclosing_quotes
+
+        sample = self.voice_sample if self.voice_sample is not None else request.reference_clip
+        if sample is not None and not self.consent_self:
+            raise ValueError(
+                "voice cloning requires explicit --consent-self confirmation "
+                "(Kyutai's terms forbid cloning without consent, and EchoTales forbids cloning real voice actors)"
+            )
+
+        model = self._ensure_model()
+        if sample is not None and not getattr(model, "has_voice_cloning", False):
+            raise RuntimeError(
+                "Pocket TTS voice-cloning weights (kyutai/pocket-tts) are unavailable; "
+                "accept the terms at https://huggingface.co/kyutai/pocket-tts and run `hf auth login`"
+            )
+
+        state = self._voice_state(model, sample)
+        chunks = split_for_tts(strip_enclosing_quotes(request.text)) or [request.text]
+        gap = torch.zeros(int(self.sample_rate * 0.25), dtype=torch.float32)
+        parts: list[torch.Tensor] = []
+        for i, chunk in enumerate(chunks):
+            piece = model.generate_audio(state, chunk)  # type: ignore[attr-defined]
+            if piece.ndim > 1:
+                piece = piece.squeeze(0)
+            if i:
+                parts.append(gap)
+            parts.append(piece.detach().cpu().to(torch.float32))
+        wav = torch.cat(parts, dim=-1) if len(parts) > 1 else parts[0]
+        pcm16 = (wav.clamp(-1.0, 1.0) * 32767.0).to(torch.int16).numpy().tobytes()
+
+        request.out_path.parent.mkdir(parents=True, exist_ok=True)
+        with wave.open(str(request.out_path), "wb") as fh:
+            fh.setnchannels(1)
+            fh.setsampwidth(2)
+            fh.setframerate(self.sample_rate)
+            fh.writeframes(pcm16)
+        return request.out_path
+
+
 def release_engine(engine: object) -> None:
     """Free an engine's model if it has something to free; an engine without `close` (stub, hosted) needs nothing."""
     close = getattr(engine, "close", None)
@@ -252,6 +330,8 @@ def get_engine(name: str = "stub", **kwargs: object) -> TTSEngine:
         return StubEngine(**kwargs)  # type: ignore[arg-type]
     if name == "chatterbox":
         return ChatterboxEngine(**kwargs)  # type: ignore[arg-type]
+    if name == "pocket":
+        return PocketEngine(**kwargs)  # type: ignore[arg-type]
     from echotales.pipeline.engines import registry
 
     raise ValueError(f"unknown TTS engine {name!r}; expected {registry.expected(registry.names('tts'))}")

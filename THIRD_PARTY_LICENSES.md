@@ -24,6 +24,7 @@ relicensed (decision D7 in `docs/design/decisions.md`).
 | Illustrious | alternative image engine | non-commercial | **stated here** (D7) |
 | Z-Image Turbo (Tongyi-MAI/Z-Image-Turbo) | default image model, loaded by the compiled-route worker | Apache-2.0 | **stated here** (`docs/design/decisions.md` D58; EVOLUTION 4.161 setup line; `engines/registry.py`). Weights are placed by hand and are not in this repository |
 | Chatterbox TTS (Resemble AI) | speech synthesis | permissive (MIT) | **verify** |
+| Pocket TTS (`pocket`, Kyutai Labs) | CPU speech synthesis (~100M params) | CC-BY-4.0 (weights); MIT (code) | **stated here** (`engines/registry.py`, Kyutai Labs, CC-BY-4.0) |
 | LaMa (big-lama, advimman/lama) | clean plates for the motion comic (`comic-inpaint` engine `lama`) | Apache-2.0 | **stated here** (`engines/registry.py`); verify against the upstream repository before a release |
 | Depth Anything V2 Small (25M parameters) | depth for the motion comic (`comic-depth`) | Apache-2.0 | **stated here** (`engines/registry.py`). Only the Small release is Apache-2.0; the Base and Large releases are non-commercial, so do not swap them in |
 | OpenCV (Telea inpainting) | fallback clean plates when no GPU or weights | Apache-2.0 | **stated here** (`engines/registry.py`) |

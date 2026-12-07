@@ -38,7 +38,7 @@ def test_replaced_lists_are_reproduced() -> None:
     assert compute.IMAGE_PROVIDERS == ("local", "stub")
     assert compute.SECONDS_PER_PANEL == {
         "stub": 0.3, "sdxl": 45.0, "illustrious": 45.0, "noobai": 45.0, "refined": 60.0, "manga": 60.0}
-    assert reg.names("tts") == ("stub", "chatterbox")  # elevenlabs removed with the hosted engines (D71)
+    assert reg.names("tts") == ("stub", "chatterbox", "pocket")  # elevenlabs removed with the hosted engines (D71)
     assert reg.names("video", surface="motion-clip") == ("stub", "svd")
     assert reg.names("ocr") == ("rapidocr", "easyocr")
     assert reg.names("inpaint") == ("cv", "lama")

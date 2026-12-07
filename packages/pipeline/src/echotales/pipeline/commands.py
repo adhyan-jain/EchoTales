@@ -1060,14 +1060,31 @@ def cmd_voice(args: argparse.Namespace) -> int:
         if refusal:
             print(f"WARNING: voicing anyway (--allow-unlocked): {refusal}")
         # Chatterbox and ollama share the one 8 GB card; a resident model made the load OOM (see cmd_reference).
-        unload_ollama_models(prefix="voice: ")
+        if engine_name in engine_registry.names("tts", where="gpu"):
+            unload_ollama_models(prefix="voice: ")
+
+    engine_kwargs: dict[str, Any] = {}
+    if engine_name == "pocket":
+        voice_sample = getattr(args, "voice_sample", None)
+        consent_self = bool(getattr(args, "consent_self", False))
+        if voice_sample is not None and not consent_self:
+            print(
+                "error: --voice-sample requires --consent-self to confirm self-voice cloning",
+                file=sys.stderr,
+            )
+            return 2
+        engine_kwargs = {
+            "voice": getattr(args, "voice", "alba"),
+            "voice_sample": voice_sample,
+            "consent_self": consent_self,
+        }
 
     report = render_novel(
         args.novel,
         store,
         bank,
         out_dir=args.out,
-        engine=get_engine(engine_name),
+        engine=get_engine(engine_name, **engine_kwargs),
         chapters=wanted,
         seed=args.seed,
         synthesize=not args.dry_run,
