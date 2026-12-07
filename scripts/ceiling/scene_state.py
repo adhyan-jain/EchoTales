@@ -32,6 +32,40 @@ TIME_RANK: dict[str, int] = {
     "night": 4,
 }
 
+ENUM_DEFINITIONS: dict[str, dict[str, str]] = {
+    "time_of_day": {
+        "morning": "Early daylight hours from dawn through morning.",
+        "midday": "Bright high-sun noon or midday hours.",
+        "afternoon": "Daylight hours after noon before dusk or sunset.",
+        "sunset": "Evening dusk or setting-sun twilight hours.",
+        "night": "Darkness after nightfall, midnight, or night hours.",
+    },
+    "population": {
+        "solo": "Only one person is present in the frame with no one else around.",
+        "solo_faceless_bg": "One main foreground subject with indistinct or secondary figures in the background.",
+        "small_group": "A handful of distinct named or interacting people (roughly 2 to 6).",
+        "crowd": "Many people (more than 6) gathered together in the scene.",
+    },
+    "bg_relation": {
+        "none": "No other people are present in the background (required when population is solo).",
+        "hostile_far_side": "Background or surrounding figures are adversaries opposing, surrounding, or attacking the subject.",
+        "allied_behind": "Background or accompanying figures are allies, supporters, or peers standing or conversing with the subject.",
+        "ritual_same_direction": "Participants are arranged in ordered ceremony or worship facing the same shared focus.",
+    },
+    "formation": {
+        "none": "No special geometric formation (solo figure, casual standing, or conversing peers).",
+        "ring_facing_subject": "Figures surround the central subject on all sides facing inward.",
+        "rows_facing_focus": "Figures kneel or stand in ordered rows facing the same direction toward a shared focus.",
+        "standoff_two_sides": "Two opposing sides face each other across an open gap.",
+    },
+    "body_state": {
+        "unharmed": "Uninjured and wearing intact, clean garments.",
+        "wounded_bloody_torn": "Visibly injured, bleeding, or wearing torn or bloodstained garments.",
+    },
+}
+
+_SCENE_SEP_RE = re.compile(r"^\s*[.\u2026*\-_=~\s]{2,}\s*$")
+
 
 @dataclass(frozen=True, slots=True)
 class NovelVocab:
@@ -358,35 +392,47 @@ def _stub_infer_one(
     )
 
 
-def _llm_infer_one(
-    sid: str,
-    window_text: str,
-    prior_text: str,
-    prev_state: InferredSceneState | None,
-    allowed_locations: list[str],
+def _format_enum_guide() -> str:
+    lines: list[str] = []
+    for field_name, defs in ENUM_DEFINITIONS.items():
+        lines.append(f"- {field_name}:")
+        for key, desc in defs.items():
+            lines.append(f"    - {key}: {desc}")
+    return "\n".join(lines)
+
+
+def segment_scenes(
+    blocks: list[str],
+    sentinel_windows: list[dict[str, Any]],
     *,
-    model: str,
-    ollama_url: str,
-) -> tuple[InferredSceneState, bool]:
-    prev_json = json.dumps(prev_state.to_dict(), ensure_ascii=False) if prev_state else "null"
-    locs_json = json.dumps(allowed_locations, ensure_ascii=False)
-    prompt = (
-        "You are a visual continuity director for a story-to-storyboard pipeline.\n"
-        "Read PRIOR CONTEXT, TARGET SCENE WINDOW, and PREVIOUS SCENE STATE.\n"
-        "Output ONLY a JSON object with CLOSED ENUM values from the exact lists below:\n"
-        f"- time_of_day: one of {list(VALID_TIME_OF_DAY)}\n"
-        f"- population: one of {list(VALID_POPULATIONS)}\n"
-        f"- bg_relation: one of {list(VALID_BG_RELATIONS)} (must be 'none' if population is 'solo')\n"
-        f"- formation: one of {list(VALID_FORMATIONS)}\n"
-        f"- body_state: one of {list(VALID_BODY_STATES)}\n"
-        f"- location_id: one of {locs_json} (if list is non-empty, pick the closest exact key; otherwise short snake_case id)\n"
-        "- continuous_with_prev: boolean (true if continuous with previous scene without a major time/place cut)\n"
-        "- reasons: JSON object mapping each of [time_of_day, population, bg_relation, formation, body_state, location_id] to a brief reason.\n\n"
-        f"PREVIOUS SCENE STATE:\n{prev_json}\n\n"
-        f"PRIOR CONTEXT:\n{prior_text}\n\n"
-        f"TARGET SCENE WINDOW ({sid}):\n{window_text}\n\n"
-        "Output ONLY valid JSON."
-    )
+    min_scene_blocks: int = 6,
+) -> tuple[list[tuple[int, int]], dict[str, int]]:
+    """Segment chapter blocks into scenes at separator lines and map each window to its scene index."""
+    if not blocks:
+        return [(0, 0)], {str(w["id"]): 0 for w in sentinel_windows}
+
+    scenes: list[tuple[int, int]] = []
+    cur_start = 0
+    for idx, blk in enumerate(blocks):
+        if _SCENE_SEP_RE.match(blk) and (idx - cur_start) >= min_scene_blocks and (idx + 1) < len(blocks):
+            scenes.append((cur_start, idx - 1))
+            cur_start = idx + 1
+    scenes.append((cur_start, len(blocks) - 1))
+
+    win_to_scene: dict[str, int] = {}
+    for w in sentinel_windows:
+        sid = str(w["id"])
+        lo = int(w["block_range"][0])
+        matched = len(scenes) - 1
+        for s_idx, (s_lo, s_hi) in enumerate(scenes):
+            if s_lo <= lo <= s_hi:
+                matched = s_idx
+                break
+        win_to_scene[sid] = matched
+    return scenes, win_to_scene
+
+
+def _post_ollama_json(prompt: str, *, model: str, ollama_url: str) -> dict[str, Any]:
     resp = httpx.post(
         ollama_url,
         json={
@@ -400,8 +446,76 @@ def _llm_infer_one(
         timeout=120.0,
     )
     resp.raise_for_status()
-    raw_content = resp.json()["message"]["content"]
-    data = json.loads(raw_content)
+    return json.loads(resp.json()["message"]["content"])
+
+
+def _llm_infer_scene_opening(
+    scene_idx: int,
+    opening_text: str,
+    allowed_locations: list[str],
+    *,
+    model: str,
+    ollama_url: str,
+) -> InferredSceneState:
+    locs_json = json.dumps(allowed_locations, ensure_ascii=False)
+    prompt = (
+        "You are a visual continuity director for a story-to-storyboard pipeline.\n"
+        "Read the SCENE OPENING text below and establish the baseline scene-level facts.\n"
+        "Output ONLY a JSON object with CLOSED ENUM values using these definitions:\n"
+        f"{_format_enum_guide()}\n"
+        f"- location_id: one of {locs_json} (if non-empty, pick the closest exact key; otherwise short snake_case id)\n"
+        "- reasons: JSON object mapping each of [time_of_day, population, bg_relation, formation, body_state, location_id] to a brief reason.\n\n"
+        f"SCENE OPENING (scene_{scene_idx}):\n{opening_text}\n\n"
+        "Output ONLY valid JSON."
+    )
+    data = _post_ollama_json(prompt, model=model, ollama_url=ollama_url)
+    return InferredSceneState(
+        sentinel_id=f"scene_{scene_idx}",
+        time_of_day=data.get("time_of_day"),
+        population=data.get("population"),
+        bg_relation=data.get("bg_relation"),
+        formation=data.get("formation"),
+        body_state=data.get("body_state"),
+        location_id=data.get("location_id"),
+        reasons={str(k): str(v) for k, v in (data.get("reasons") or {}).items()},
+    )
+
+
+def _llm_infer_one(
+    sid: str,
+    window_text: str,
+    prior_text: str,
+    prev_state: InferredSceneState | None,
+    allowed_locations: list[str],
+    *,
+    model: str,
+    ollama_url: str,
+    last_delta_out: dict[str, bool] | None = None,
+) -> tuple[InferredSceneState, bool]:
+    ledger_json = json.dumps(prev_state.to_dict(), ensure_ascii=False) if prev_state else "null"
+    locs_json = json.dumps(allowed_locations, ensure_ascii=False)
+    prompt = (
+        "You are a visual continuity director for a story-to-storyboard pipeline.\n"
+        "You are given a carried-forward SCENE LEDGER, short PRIOR CONTEXT, and TARGET SCENE WINDOW.\n"
+        "Carry forward LEDGER facts unless TARGET SCENE WINDOW explicitly states a change.\n"
+        "Output ONLY a JSON object with CLOSED ENUM values using these definitions:\n"
+        f"{_format_enum_guide()}\n"
+        f"- location_id: one of {locs_json} (if non-empty, pick the closest exact key; otherwise short snake_case id)\n"
+        "- time_changed: boolean (true ONLY if TARGET SCENE WINDOW explicitly states a new, later time of day)\n"
+        "- presence_change_stated: boolean (true ONLY if TARGET SCENE WINDOW explicitly states arrivals, departures, dispersal, or a solo/inset framing)\n"
+        "- location_changed: boolean (true ONLY if TARGET SCENE WINDOW explicitly moves to a different place or room)\n"
+        "- continuous_with_prev: boolean (true if continuous with previous shot without a major time/place cut)\n"
+        "- reasons: JSON object mapping each of [time_of_day, population, bg_relation, formation, body_state, location_id] to a brief reason.\n\n"
+        f"SCENE LEDGER (carried forward):\n{ledger_json}\n\n"
+        f"PRIOR CONTEXT:\n{prior_text}\n\n"
+        f"TARGET SCENE WINDOW ({sid}):\n{window_text}\n\n"
+        "Output ONLY valid JSON."
+    )
+    data = _post_ollama_json(prompt, model=model, ollama_url=ollama_url)
+    if last_delta_out is not None:
+        last_delta_out["time_changed"] = bool(data.get("time_changed", False))
+        last_delta_out["presence_change_stated"] = bool(data.get("presence_change_stated", False))
+        last_delta_out["location_changed"] = bool(data.get("location_changed", False))
     state = InferredSceneState(
         sentinel_id=sid,
         time_of_day=data.get("time_of_day"),
@@ -416,6 +530,88 @@ def _llm_infer_one(
     return state, cont
 
 
+def _apply_ledger_update(
+    ledger: InferredSceneState,
+    shot: InferredSceneState,
+    deltas: dict[str, bool],
+    *,
+    allowed_locations: set[str] | None,
+) -> InferredSceneState:
+    """Merge per-shot changes into the code-owned scene ledger."""
+    fb = dict(shot.fallbacks)
+    reasons = dict(shot.reasons)
+
+    cand_tod = _validate_enum(
+        shot.time_of_day, VALID_TIME_OF_DAY, sentinel_id=shot.sentinel_id, field_name="time_of_day", fallbacks=fb
+    )
+    if deltas.get("time_changed") and cand_tod is not None:
+        if ledger.time_of_day is None or TIME_RANK[cand_tod] >= TIME_RANK[ledger.time_of_day]:
+            tod = cand_tod
+        else:
+            tod = ledger.time_of_day
+            reasons["time_of_day"] = f"{reasons.get('time_of_day', '')} [ledger kept {tod}]".strip()
+    else:
+        tod = ledger.time_of_day if ledger.time_of_day is not None else cand_tod
+
+    cand_pop = _validate_enum(
+        shot.population, VALID_POPULATIONS, sentinel_id=shot.sentinel_id, field_name="population", fallbacks=fb
+    )
+    cand_bg = _validate_enum(
+        shot.bg_relation, VALID_BG_RELATIONS, sentinel_id=shot.sentinel_id, field_name="bg_relation", fallbacks=fb
+    )
+    cand_form = _validate_enum(
+        shot.formation, VALID_FORMATIONS, sentinel_id=shot.sentinel_id, field_name="formation", fallbacks=fb
+    )
+    if deltas.get("presence_change_stated") or ledger.population is None:
+        pop = cand_pop if cand_pop is not None else ledger.population
+        bg_rel = cand_bg if cand_bg is not None else ledger.bg_relation
+        form = cand_form if cand_form is not None else ledger.formation
+    else:
+        pop = ledger.population
+        bg_rel = cand_bg if (cand_bg is not None and cand_bg != "none" and pop != "solo") else ledger.bg_relation
+        form = cand_form if (cand_form is not None and cand_form != "none" and pop != "solo") else ledger.formation
+
+    if pop == "solo":
+        bg_rel = "none"
+        form = "none"
+
+    cand_body = _validate_enum(
+        shot.body_state, VALID_BODY_STATES, sentinel_id=shot.sentinel_id, field_name="body_state", fallbacks=fb
+    )
+    if cand_body is not None:
+        if (
+            cand_body == "unharmed"
+            and ledger.body_state == "wounded_bloody_torn"
+            and not deltas.get("presence_change_stated")
+            and not deltas.get("location_changed")
+        ):
+            body = ledger.body_state
+        else:
+            body = cand_body
+    else:
+        body = ledger.body_state
+
+    cand_loc = _validate_location_id(
+        shot.location_id, allowed_locations=allowed_locations, sentinel_id=shot.sentinel_id, fallbacks=fb
+    )
+    if deltas.get("location_changed") and cand_loc is not None:
+        loc_id = cand_loc
+    else:
+        loc_id = ledger.location_id if ledger.location_id is not None else cand_loc
+
+    return InferredSceneState(
+        sentinel_id=shot.sentinel_id,
+        time_of_day=tod,
+        population=pop,
+        bg_relation=bg_rel,
+        formation=form,
+        body_state=body,
+        location_id=loc_id,
+        reasons=reasons,
+        fallbacks=fb,
+    )
+
+
 def infer_scene_states(
     blocks: list[str],
     sentinel_windows: list[dict[str, Any]],
@@ -423,42 +619,64 @@ def infer_scene_states(
     allowed_locations: list[str] | None = None,
     model: str = DEFAULT_LLM_MODEL,
     ollama_url: str = DEFAULT_OLLAMA_URL,
-    prior_block_pad: int = 12,
+    prior_block_pad: int = 6,
+    opening_block_pad: int = 16,
 ) -> dict[str, InferredSceneState]:
-    """Infer closed-enum scene state sequentially over chapter blocks for each sentinel window."""
+    """Infer scene-level facts once per scene opening and carry them forward in a code-owned ledger."""
     use_stub = os.environ.get("ECHOTALES_LLM_MODE", "").strip().lower() == "stub"
     loc_list = list(allowed_locations or [])
     loc_set = set(loc_list) if loc_list else None
+    scenes, win_to_scene = segment_scenes(blocks, sentinel_windows)
+
+    scene_ledgers: dict[int, InferredSceneState] = {}
+    for s_idx, (s_lo, s_hi) in enumerate(scenes):
+        op_hi = min(s_hi, s_lo + opening_block_pad - 1)
+        opening_text = "\n".join(f"[{i}] {blocks[i]}" for i in range(s_lo, op_hi + 1))
+        if use_stub:
+            raw_open = _stub_infer_one(f"scene_{s_idx}", opening_text, "", None, loc_list)
+        else:
+            raw_open = _llm_infer_scene_opening(
+                s_idx, opening_text, loc_list, model=model, ollama_url=ollama_url
+            )
+        scene_ledgers[s_idx] = enforce_continuity([raw_open], [False], allowed_locations=loc_set)[0]
+
     raw_states: list[InferredSceneState] = []
     continuous_flags: list[bool] = []
-    prev_state: InferredSceneState | None = None
+    prev_scene_idx: int | None = None
 
     for idx, win in enumerate(sentinel_windows):
         sid = str(win["id"])
+        s_idx = win_to_scene[sid]
+        ledger = scene_ledgers[s_idx]
         lo, hi = int(win["block_range"][0]), int(win["block_range"][1])
-        prior_lo = max(0, lo - prior_block_pad)
+        scene_lo = scenes[s_idx][0]
+        prior_lo = max(scene_lo, lo - prior_block_pad)
         prior_text = "\n".join(f"[{i}] {blocks[i]}" for i in range(prior_lo, lo))
         window_text = "\n".join(f"[{i}] {blocks[i]}" for i in range(max(0, lo), min(len(blocks), hi + 1)))
 
         if use_stub:
-            st = _stub_infer_one(sid, window_text, prior_text, prev_state, loc_list)
-            cont = bool(win.get("continuous_with_prev", idx > 0))
+            st = _stub_infer_one(sid, window_text, prior_text, ledger, loc_list)
+            cont = bool(win.get("continuous_with_prev", prev_scene_idx == s_idx))
+            merged = st
         else:
+            deltas: dict[str, bool] = {}
             st, llm_cont = _llm_infer_one(
                 sid,
                 window_text,
                 prior_text,
-                prev_state,
+                ledger,
                 loc_list,
                 model=model,
                 ollama_url=ollama_url,
+                last_delta_out=deltas,
             )
-            cont = bool(win["continuous_with_prev"]) if "continuous_with_prev" in win else llm_cont
+            cont = bool(win["continuous_with_prev"]) if "continuous_with_prev" in win else (prev_scene_idx == s_idx and llm_cont)
+            merged = _apply_ledger_update(ledger, st, deltas, allowed_locations=loc_set)
+            scene_ledgers[s_idx] = merged
 
-        raw_states.append(st)
+        raw_states.append(merged)
         continuous_flags.append(cont)
-        enforced_so_far = enforce_continuity(raw_states, continuous_flags, allowed_locations=loc_set)
-        prev_state = enforced_so_far[-1]
+        prev_scene_idx = s_idx
 
     final_list = enforce_continuity(raw_states, continuous_flags, allowed_locations=loc_set)
     return {st.sentinel_id: st for st in final_list}
