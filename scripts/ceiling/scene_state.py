@@ -532,9 +532,20 @@ def _stub_infer_one(
     )
 
 
-def _format_enum_guide() -> str:
+def _format_layer_a_enum_guide() -> str:
+    """Enum guide for Layer A story facts only (no shot-level framing enums)."""
+    layer_a_defs = {
+        "time_of_day": ENUM_DEFINITIONS["time_of_day"],
+        "scene_population": {
+            "solo": "Only one person is physically present in the scene.",
+            "small_group": "A handful of people (roughly 2 to 6) are present in the scene.",
+            "crowd": "Many people (more than 6, e.g. a gathering, army, or over 10 people) are present in the scene.",
+        },
+        "arrangement": ENUM_DEFINITIONS["formation"],
+        "body_state": ENUM_DEFINITIONS["body_state"],
+    }
     lines: list[str] = []
-    for field_name, defs in ENUM_DEFINITIONS.items():
+    for field_name, defs in layer_a_defs.items():
         lines.append(f"- {field_name}:")
         for key, desc in defs.items():
             lines.append(f"    - {key}: {desc}")
@@ -631,14 +642,15 @@ def _llm_infer_scene_opening(
     prompt = (
         "You are a story continuity analyst for a story-to-storyboard pipeline.\n"
         "Read the SCENE OPENING text below and extract ONLY Layer A story-level scene facts (NOT camera framing or shot composition).\n"
-        "Do NOT output solo or solo_faceless_bg just because one person speaks; report who is physically present in the scene.\n"
+        "Report who is physically present in the scene (solo / small_group / crowd) and the scene-level arrangement.\n"
+        "For time_of_day, always choose one of the 5 valid enum values (never \"none\" or null; if unclear, pick \"afternoon\" for outdoor daylight or \"night\" only if darkness/night/lamps are mentioned).\n"
         "Output ONLY a JSON object with CLOSED ENUM values using these definitions:\n"
-        f"{_format_enum_guide()}\n"
+        f"{_format_layer_a_enum_guide()}\n"
         f"- location_id: one of {locs_json} (if non-empty, pick the closest exact key; otherwise short snake_case id)\n"
         "- sides: JSON object mapping each active role/character/group in the scene to a short side label (e.g. {\"protagonist\": \"side_a\", \"accuser\": \"side_b\", \"crowd\": \"side_b\"})\n"
         "- hostile_pairs: JSON array of 2-element arrays of mutually hostile side labels (e.g. [[\"side_a\", \"side_b\"]] or [])\n"
         "- character_body_states: JSON object mapping role/character to \"unharmed\" or \"wounded_bloody_torn\"\n"
-        "- reasons: JSON object mapping each of [time_of_day, population, bg_relation, formation, body_state, location_id] to a brief reason.\n\n"
+        "- reasons: JSON object mapping each of [time_of_day, scene_population, arrangement, body_state, location_id] to a brief reason.\n\n"
         f"SCENE OPENING (scene_{scene_idx}):\n{opening_text}\n\n"
         "Output ONLY valid JSON."
     )
@@ -647,12 +659,14 @@ def _llm_infer_scene_opening(
         layer_a_out["sides"] = _parse_sides(data.get("sides"))
         layer_a_out["hostile_pairs"] = _parse_hostile_pairs(data.get("hostile_pairs"))
         layer_a_out["character_body_states"] = _parse_char_body_states(data.get("character_body_states"))
+    pop_val = data.get("scene_population") or data.get("population")
+    form_val = data.get("arrangement") or data.get("formation")
     return InferredSceneState(
         sentinel_id=f"scene_{scene_idx}",
         time_of_day=data.get("time_of_day"),
-        population=data.get("population"),
+        population=pop_val,
         bg_relation=data.get("bg_relation"),
-        formation=data.get("formation"),
+        formation=form_val,
         body_state=data.get("body_state"),
         location_id=data.get("location_id"),
         reasons={str(k): str(v) for k, v in (data.get("reasons") or {}).items()},
@@ -678,16 +692,16 @@ def _llm_infer_one(
         "You are given a carried-forward SCENE LEDGER of Layer A story facts, short PRIOR CONTEXT, and TARGET SCENE WINDOW.\n"
         "Infer ONLY Layer A story-level facts (NOT camera framing). Carry forward LEDGER facts unless TARGET SCENE WINDOW explicitly states a change.\n"
         "Output ONLY a JSON object with CLOSED ENUM values using these definitions:\n"
-        f"{_format_enum_guide()}\n"
+        f"{_format_layer_a_enum_guide()}\n"
         f"- location_id: one of {locs_json} (if non-empty, pick the closest exact key; otherwise short snake_case id)\n"
         "- sides: JSON object mapping each active role/character/group in the scene to a short side label\n"
         "- hostile_pairs: JSON array of 2-element arrays of mutually hostile side labels\n"
         "- character_body_states: JSON object mapping role/character to \"unharmed\" or \"wounded_bloody_torn\"\n"
         "- time_changed: boolean (true ONLY if TARGET SCENE WINDOW explicitly states a new, later time of day)\n"
-        "- presence_change_stated: boolean (true ONLY if TARGET SCENE WINDOW explicitly states arrivals, departures, or dispersal in the story)\n"
-        "- location_changed: boolean (true ONLY if TARGET SCENE WINDOW explicitly moves to a different place or room)\n"
+        "- presence_change_stated: boolean (true ONLY if TARGET SCENE WINDOW explicitly states arrivals, departures, dispersal, or cuts to a lone character in another setting)\n"
+        "- location_changed: boolean (true ONLY if TARGET SCENE WINDOW explicitly moves or cuts to a different place, character, or room)\n"
         "- continuous_with_prev: boolean (true if continuous with previous shot without a major time/place cut)\n"
-        "- reasons: JSON object mapping each of [time_of_day, population, bg_relation, formation, body_state, location_id] to a brief reason.\n\n"
+        "- reasons: JSON object mapping each of [time_of_day, scene_population, arrangement, body_state, location_id] to a brief reason.\n\n"
         f"SCENE LEDGER (carried forward):\n{ledger_json}\n\n"
         f"PRIOR CONTEXT:\n{prior_text}\n\n"
         f"TARGET SCENE WINDOW ({sid}):\n{window_text}\n\n"
@@ -702,12 +716,14 @@ def _llm_infer_one(
         layer_a_out["sides"] = _parse_sides(data.get("sides"))
         layer_a_out["hostile_pairs"] = _parse_hostile_pairs(data.get("hostile_pairs"))
         layer_a_out["character_body_states"] = _parse_char_body_states(data.get("character_body_states"))
+    pop_val = data.get("scene_population") or data.get("population")
+    form_val = data.get("arrangement") or data.get("formation")
     state = InferredSceneState(
         sentinel_id=sid,
         time_of_day=data.get("time_of_day"),
-        population=data.get("population"),
+        population=pop_val,
         bg_relation=data.get("bg_relation"),
-        formation=data.get("formation"),
+        formation=form_val,
         body_state=data.get("body_state"),
         location_id=data.get("location_id"),
         reasons={str(k): str(v) for k, v in (data.get("reasons") or {}).items()},
@@ -832,7 +848,7 @@ def infer_layer_a_and_b(
     model: str = DEFAULT_LLM_MODEL,
     ollama_url: str = DEFAULT_OLLAMA_URL,
     prior_block_pad: int = 6,
-    opening_block_pad: int = 6,
+    opening_block_pad: int = 12,
 ) -> tuple[dict[str, SceneFacts], dict[str, InferredSceneState]]:
     """Infer Layer A SceneFacts per scene in a code-owned ledger, then compute Layer B shot staging."""
     use_stub = os.environ.get("ECHOTALES_LLM_MODE", "").strip().lower() == "stub"
@@ -934,7 +950,7 @@ def infer_scene_states(
     model: str = DEFAULT_LLM_MODEL,
     ollama_url: str = DEFAULT_OLLAMA_URL,
     prior_block_pad: int = 6,
-    opening_block_pad: int = 6,
+    opening_block_pad: int = 12,
 ) -> dict[str, InferredSceneState]:
     """Infer scene-level facts once per scene opening and carry them forward in a code-owned ledger."""
     _, layer_b = infer_layer_a_and_b(
