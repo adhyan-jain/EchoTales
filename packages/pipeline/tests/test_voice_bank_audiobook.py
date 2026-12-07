@@ -123,3 +123,29 @@ def test_audiobook_kind_merges_both_audiobook_corpora_and_is_the_default(monkeyp
     assert {v.speaker_id for v in merged.voices} == {"hifitts1", "libritts_r1"}
     assert (merged.bank_id, merged.licence) == ("audiobook", "CC BY 4.0")
     assert bank_mod.DEFAULT_BANK_KIND == "audiobook"
+
+
+def test_ravdess_loader_and_commercial_flag(tmp_path: Path) -> None:
+    from echotales.pipeline.voice.bank import is_commercial_ok, load_ravdess
+
+    actor1 = tmp_path / "Actor_01"
+    actor2 = tmp_path / "Actor_02"
+    _tone(actor1 / "03-01-05-02-01-01-01.wav", 3.5)  # male, angry, strong
+    _tone(actor1 / "03-01-01-01-01-01-01.wav", 3.5)  # male, neutral
+    _tone(actor2 / "03-01-03-02-01-01-02.wav", 3.5)  # female, happy, strong
+    _tone(actor2 / "03-02-03-02-01-01-02.wav", 3.5)  # song channel -> ignored
+
+    bank = load_ravdess(tmp_path)
+    assert (bank.bank_id, bank.licence) == ("ravdess", "CC BY-NC-SA 4.0")
+    assert [(v.speaker_id, v.gender) for v in bank.voices] == [
+        ("ravdess01", "male"),
+        ("ravdess02", "female"),
+    ]
+    assert set(bank.voices[0].emotion_clips) == {"angry", "neutral"}
+    assert set(bank.voices[1].emotion_clips) == {"happy"}
+    assert noncommercial_refusal("ravdess", m4b=True, allowed=False).code is ErrorCode.LICENCE_REFUSED
+    assert is_commercial_ok("ravdess") is False
+    assert is_commercial_ok("cremad") is True
+    assert is_commercial_ok("vctk") is True
+    assert is_commercial_ok("libritts_r") is True
+    assert is_commercial_ok("hifitts") is True

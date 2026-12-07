@@ -186,6 +186,7 @@ BANK_LICENCES: dict[str, str] = {
     "vctk": "CC BY 4.0",
     "cremad": "ODbL 1.0",
     "ears": "CC BY-NC 4.0",
+    "ravdess": "CC BY-NC-SA 4.0",
     "libritts_r": "CC BY 4.0",
     "hifitts": "CC BY 4.0",
     "audiobook": "CC BY 4.0",
@@ -624,9 +625,67 @@ def load_hifitts(root: str | Path) -> VoiceBank:
     return VoiceBank(list(by_speaker.values()), **_stamp("hifitts"))
 
 
+_RAVDESS_EMOTIONS: dict[str, str] = {
+    "01": "neutral",
+    "02": "calm",
+    "03": "happy",
+    "04": "sad",
+    "05": "angry",
+    "06": "fear",
+    "07": "disgust",
+    "08": "surprised",
+}
+
+
+def load_ravdess(root: str | Path) -> VoiceBank:
+    """Load RAVDESS speech recordings (CC BY-NC-SA 4.0, non-commercial test-only).
+
+    Expects `<root>/Actor_XX/*.wav` (or `**/*.wav` under `root`) with standard
+    7-field filenames `03-01-<emotion>-<intensity>-<stmt>-<rep>-<actor>.wav`.
+    Only audio-only speech (`03-01-*`) is loaded; song (`03-02-*`) is ignored.
+    """
+    root = Path(root)
+    if not root.is_dir():
+        raise FileNotFoundError(f"RAVDESS directory not found: {root}")
+    best: dict[tuple[str, str], tuple[int, Path]] = {}
+    for clip in sorted(root.rglob("*.wav")):
+        parts = clip.stem.split("-")
+        if len(parts) != 7 or parts[0] != "03" or parts[1] != "01":
+            continue
+        emotion = _RAVDESS_EMOTIONS.get(parts[2])
+        if emotion is None:
+            continue
+        intensity_rank = 0 if parts[3] == "02" else 1
+        actor = parts[6]
+        key = (actor, emotion)
+        if key not in best or intensity_rank < best[key][0]:
+            best[key] = (intensity_rank, clip)
+
+    by_actor: dict[str, dict[str, Path]] = {}
+    for (actor, emotion), (_rank, clip) in best.items():
+        by_actor.setdefault(actor, {})[emotion] = clip
+
+    voices: list[BankVoice] = []
+    for actor, clips in sorted(by_actor.items()):
+        if not actor.isdigit():
+            continue
+        gender = "male" if int(actor) % 2 == 1 else "female"
+        voices.append(
+            BankVoice(
+                speaker_id=f"ravdess{actor}",
+                gender=gender,
+                age=ASSUMED_READER_AGE,
+                accent="North American",
+                reference_clip=clips.get("neutral") or next(iter(clips.values())),
+                emotion_clips=clips,
+            )
+        )
+    return VoiceBank(voices, **_stamp("ravdess"))
+
+
 #: Bank kinds `echotales voice`, the Studio voice job and audio QA accept, and the folder each one lives in under
 #: the bank root. One table so the call sites cannot drift apart again.
-BANK_KINDS: tuple[str, ...] = ("audiobook", "vctk", "cremad", "ears", "libritts_r", "hifitts")
+BANK_KINDS: tuple[str, ...] = ("audiobook", "vctk", "cremad", "ears", "ravdess", "libritts_r", "hifitts")
 #: The default bank: Hi-Fi TTS plus LibriTTS-R, both LibriVox audiobook readers under CC BY 4.0. The owner rejected
 #: VCTK for audiobooks on 2026-11-19 ("trash for an audiobook pov": students reading news prompts), and the narrator
 #: picked from the audition (`voice-audition`, 2026-11-19) is a LibriTTS-R reader, so one corpus alone cannot hold
@@ -636,6 +695,7 @@ _COMBINED: dict[str, tuple[str, ...]] = {"audiobook": ("hifitts", "libritts_r")}
 _BANK_SUBDIR: dict[str, tuple[str, ...]] = {
     "ears": ("ears",),
     "cremad": ("cremad", "extract"),
+    "ravdess": ("ravdess",),
     "libritts_r": ("libritts_r",),
     "hifitts": ("hifitts",),
 }
@@ -658,13 +718,20 @@ def load_bank(kind: str, root: str | Path) -> VoiceBank:
         root = sub
     loader = {
         "vctk": load_vctk, "cremad": load_cremad, "ears": load_ears,
-        "libritts_r": load_libritts_r, "hifitts": load_hifitts,
+        "ravdess": load_ravdess, "libritts_r": load_libritts_r, "hifitts": load_hifitts,
     }[kind]
     return loader(root)
 
 
 #: Banks whose licence forbids distributing audio made from them commercially.
 NONCOMMERCIAL_BANKS = {k: v for k, v in BANK_LICENCES.items() if "-NC" in v}
+
+
+def is_commercial_ok(kind: str) -> bool:
+    """Whether `kind`'s licence permits commercial distribution."""
+    if kind not in BANK_LICENCES:
+        raise ValueError(f"unknown bank kind {kind!r}")
+    return kind not in NONCOMMERCIAL_BANKS
 
 
 def noncommercial_refusal(kind: str, *, m4b: bool, allowed: bool) -> str | None:
