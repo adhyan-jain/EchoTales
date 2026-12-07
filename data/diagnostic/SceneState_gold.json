@@ -21,10 +21,10 @@
       "must_not": ["Fang Yuan", "green robes"]
     },
     "s03_fy_cliff_calm": {
-      "time_of_day": "sunset",
-      "population": "group",
+      "time_of_day": "afternoon",
+      "population": "solo_with_faceless_bg",
       "bg_relation": "hostile",
-      "formation": "Fang Yuan at cliff edge surrounded by enemies all around him",
+      "formation": "Fang Yuan alone at cliff edge in foreground; enemies facing him from the far side, nobody behind him",
       "body_state": "injured, covered in blood, torn deep green robe, calm expression",
       "location_id": "mountain_cliff",
       "must_not": ["ally behind him", "bystander behind him"]
@@ -49,7 +49,7 @@
     },
     "s06_energy_surge_boom": {
       "time_of_day": "sunset",
-      "population": "group",
+      "population": "solo_with_faceless_bg",
       "bg_relation": "hostile",
       "formation": "Fang Yuan in foreground with nobody behind him, attacking enemies in front hurled back",
       "body_state": "injured, bloodied, torn robes, engulfed in blinding energy surge",
