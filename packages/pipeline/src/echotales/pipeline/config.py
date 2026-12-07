@@ -60,7 +60,7 @@ def _load_config_json() -> dict[str, object]:
     voice = raw.get("voice", {})
     if "narrator" in voice:
         out["voice_narrator"] = voice["narrator"]
-    for key in ("master_lufs", "true_peak_db"):
+    for key in ("master_lufs", "true_peak_db", "exaggeration", "cfg_weight"):
         if key in voice:
             out[f"voice_{key}"] = float(voice[key])
     if "model" in voice:
@@ -179,20 +179,21 @@ class Settings(BaseSettings):
     #: the dashboard) read the final revision and were byte-for-byte unchanged on three serials
     #: (scripts/prefix_audit/product_parity.py). Costs about 9% more attribute rows and ~50% more persona-stage time.
     persona_prefix_causal: bool = True
-    #: Bank speaker id that reads the narration, chosen by ear (`config.json` voice.narrator). The narrator reads
-    #: most of every chapter (184 of 245 lines on RI), so it is a taste decision, not something to pick by id order.
-    #: Empty: `voice/runner.py::_narrator_voice`'s deterministic choice.
-    voice_narrator: str = ""
+    #: Bank speaker id that reads the narration, chosen by ear (`config.json` voice.narrator). Default `p360` is the
+    #: VCTK p360 reference (`hf://kyutai/tts-voices/vctk/p360_023_enhanced.wav`, CC BY 4.0) selected in the 2026-12-08
+    #: emotion trial (`ex11`).
+    voice_narrator: str = "p360"
     #: Chapter master (`voice/export.py::normalise_chapter_track`): integrated loudness and true-peak ceiling in dB
     #: (`voice.master_lufs`, `voice.true_peak_db` in config.json). Measured before the master ran by default: assembled
     #: chapters ranged -21.7 to -16.1 LUFS and 148 of 237 audio labels were loudness or clip risk
     #: (data/diagnostic/G_audio_results.md, J_root_causes_and_plan.md A1).
     voice_master_lufs: float = -16.0
-    #: Chatterbox model: "turbo" (default) or "original" (`voice.model` in config.json). Turbo measured RTF 0.30 vs 0.67,
-    #: WER 0.032 vs 0.050 and 0/30 clipped lines vs 3/30 on 30 frozen lines, but 10 LU quieter (-26.2 vs -19.9 LUFS), so
-    #: per-line loudness (`voice/levels.py`) and the chapter master are what make it usable
-    #: (data/diagnostic/G_audio_results.md). Turbo ignores exaggeration/cfg_weight and takes style and non-verbal tags.
-    voice_model: str = "turbo"
+    #: Chatterbox model: "original" (default from 2026-12-08 ex11 narrator decision) or "turbo" (`voice.model` in
+    #: config.json). Turbo ignores exaggeration/cfg_weight and takes style and non-verbal tags.
+    voice_model: str = "original"
+    #: Default Chatterbox original exaggeration and cfg_weight (`voice.exaggeration`, `voice.cfg_weight` in config.json).
+    voice_exaggeration: float = 1.1
+    voice_cfg_weight: float = 0.5
     #: Optional local directory holding the Turbo weights (`ECHOTALES_VOICE_TURBO_DIR` in .env; machine-specific, so
     #: not config.json). Empty: `ChatterboxTurboTTS.from_pretrained` (Hugging Face cache or download).
     voice_turbo_dir: str = ""

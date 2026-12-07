@@ -38,6 +38,35 @@ from pathlib import Path
 from typing import Protocol
 
 
+DEFAULT_NARRATOR_REF = "p360"
+DEFAULT_EXAGGERATION = 1.1
+DEFAULT_CFG_WEIGHT = 0.5
+P360_HF_REPO = "kyutai/tts-voices"
+P360_HF_FILENAME = "vctk/p360_023_enhanced.wav"
+P360_CUT_SECONDS = 8.60
+
+
+def resolve_p360_reference(cache_dir: Path | None = None) -> Path:
+    """Return the 8.60s VCTK p360 narrator reference WAV in a gitignored cache, downloading if absent."""
+    import soundfile as sf
+    from echotales.pipeline import paths
+    from huggingface_hub import hf_hub_download
+
+    target_dir = cache_dir if cache_dir is not None else paths.CACHE_DIR / "voices"
+    cached = target_dir / "p360_023_enhanced_8s60.wav"
+    if cached.is_file():
+        return cached
+    src = Path(hf_hub_download(repo_id=P360_HF_REPO, filename=P360_HF_FILENAME))
+    x, sr = sf.read(str(src), dtype="float32", always_2d=False)
+    cut_frames = int(P360_CUT_SECONDS * sr)
+    trimmed = x[:cut_frames]
+    target_dir.mkdir(parents=True, exist_ok=True)
+    tmp = cached.with_suffix(".tmp.wav")
+    sf.write(str(tmp), trimmed, sr, subtype="PCM_16")
+    tmp.replace(cached)
+    return cached
+
+
 @dataclass(slots=True)
 class SynthesisRequest:
     """One line to render."""
@@ -45,12 +74,13 @@ class SynthesisRequest:
     text: str
     out_path: Path
     reference_clip: Path | None = None
-    exaggeration: float = 0.5
-    cfg_weight: float = 0.5
+    exaggeration: float = DEFAULT_EXAGGERATION
+    cfg_weight: float = DEFAULT_CFG_WEIGHT
     #: Turbo-only delivery tokens, written into the text. A style token ("[angry]") goes on every chunk, a
     #: non-verbal one ("[laugh]") on the first. The original model has no tags and would read them aloud.
     style_tag: str = ""
     nonverbal_tag: str = ""
+    seed: int | None = None
 
 
 #: The Turbo tokenizer's added tokens (`added_tokens.json` of the weights, 19 entries) minus the two the audit found
@@ -124,6 +154,9 @@ class ChatterboxEngine:
     #: original model loaded whatever was configured (J_root_causes_and_plan.md section 3).
     model_id: str = ""
     device: str = "cuda"
+    default_reference: str | Path | None = DEFAULT_NARRATOR_REF
+    default_exaggeration: float = DEFAULT_EXAGGERATION
+    default_cfg_weight: float = DEFAULT_CFG_WEIGHT
     _model: object | None = None
 
     @property
@@ -184,6 +217,10 @@ class ChatterboxEngine:
         from echotales.pipeline.voice.delivery import split_for_tts, strip_enclosing_quotes
 
         model = self._ensure_model()
+        if request.seed is not None:
+            torch.manual_seed(request.seed)
+            if torch.cuda.is_available():
+                torch.cuda.manual_seed_all(request.seed)
         # A literal quote mark makes the model shift register, and inputs past ~300 characters drop trailing
         # words; so the line is unquoted and spoken in sentence-sized pieces joined with a short breath.
         chunks = split_for_tts(strip_enclosing_quotes(request.text)) or [request.text]
@@ -192,8 +229,15 @@ class ChatterboxEngine:
         turbo = self.variant == "turbo"
         style = sanitise_turbo_tags(request.style_tag) if turbo else ""
         nonverbal = sanitise_turbo_tags(request.nonverbal_tag) if turbo else ""
+        if request.reference_clip is not None:
+            prompt: str | None = str(request.reference_clip)
+        elif self.default_reference == "p360":
+            prompt = str(resolve_p360_reference())
+        elif self.default_reference is not None:
+            prompt = str(self.default_reference)
+        else:
+            prompt = None
         for i, chunk in enumerate(chunks):
-            prompt = str(request.reference_clip) if request.reference_clip else None
             if turbo:
                 # Turbo logs a warning and ignores exaggeration and cfg_weight; its levers are the tag tokens.
                 lead = " ".join(t for t in (style, nonverbal if i == 0 else "") if t)

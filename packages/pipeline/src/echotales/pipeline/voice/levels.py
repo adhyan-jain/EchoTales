@@ -10,14 +10,18 @@ from *one* voice; the 18 LU was between voices, from reference-clip level, not f
 
 from __future__ import annotations
 
+import logging
 import math
 import shutil
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
 from echotales.pipeline.voice import qa
 from echotales.pipeline.voice.engine import SynthesisRequest, TTSEngine
+
+logger = logging.getLogger(__name__)
 
 #: Where each line lands. The M4B step later takes the whole book to -18 LUFS, so this is relative headroom.
 TARGET_LUFS = -20.0
@@ -29,6 +33,9 @@ PEAK_CEILING = 10 ** (-1.0 / 20)
 #: distance from it.
 EXPECTED_CPS = 16.0
 MAX_RETRIES = 2
+#: Per-line ASR misread guard threshold, chosen from the 2026-12-08 emotion trial (`SCORES.md`: ex11 mean WER
+#: 0.061 across 8 lines of 10-15 words). Catches >=2-word misreads (~0.15+) while ignoring 1-word Whisper quirks.
+WER_RETRY_THRESHOLD = 0.15
 
 
 def normalise_file(path: Path, target_lufs: float = TARGET_LUFS) -> float | None:
@@ -54,8 +61,45 @@ def normalise_file(path: Path, target_lufs: float = TARGET_LUFS) -> float | None
 @dataclass(slots=True)
 class TakeResult:
     retries: int = 0
-    #: True when the last allowed take was still outside the pace band.
+    #: True when the last allowed take was still outside the pace band or above `WER_RETRY_THRESHOLD`.
     gave_up: bool = False
+    wer: float | None = None
+
+
+def whisper_line_transcriber(model_id: str = "openai/whisper-base.en", device: str | None = None) -> Callable[[Path], str]:
+    """Lazily loaded single-line Whisper ASR wrapper for the per-line misread guard."""
+    asr_holder: list[object] = []
+
+    def _run(path: Path) -> str:
+        import librosa
+        import torch
+        from echotales.pipeline.hwaccel import pick_device
+        from transformers import pipeline
+
+        if not asr_holder:
+            dev = pick_device(device)
+            asr_holder.append(
+                pipeline(
+                    "automatic-speech-recognition",
+                    model=model_id,
+                    device=dev,
+                    dtype=torch.float16 if dev.startswith("cuda") else torch.float32,
+                )
+            )
+        asr = asr_holder[0]
+        x, sr = qa.read_mono(path)
+        y = librosa.resample(x, orig_sr=sr, target_sr=16000) if sr != 16000 else x
+        return asr({"raw": y, "sampling_rate": 16000}, chunk_length_s=30)["text"].strip()  # type: ignore[operator]
+
+    def _close() -> None:
+        if asr_holder:
+            from echotales.pipeline.hwaccel import free_cuda_cache
+
+            asr_holder.clear()
+            free_cuda_cache()
+
+    _run.close = _close  # type: ignore[attr-defined]
+    return _run
 
 
 def _pace_error(text: str, path: Path) -> float | None:
@@ -76,27 +120,54 @@ def _in_band(text: str, path: Path) -> bool | None:
     return None if cps is None else qa.PACE_BAND[0] <= cps <= qa.PACE_BAND[1]
 
 
-def synthesize_checked(engine: TTSEngine, request: SynthesisRequest, *, max_retries: int = MAX_RETRIES) -> TakeResult:
-    """Synthesise, and re-synthesise up to `max_retries` times while the take's speech rate is outside the band
-    (a truncated, repeated or runaway generation), keeping the take closest to the expected rate."""
+def _score_take(
+    text: str,
+    path: Path,
+    transcribe_line: Callable[[Path], str] | None,
+    wer_threshold: float,
+) -> tuple[bool, tuple[float, float], float | None]:
+    pace_err = _pace_error(text, path)
+    pace_ok = pace_err is None or bool(_in_band(text, path))
+    wer: float | None = None
+    wer_ok = True
+    if transcribe_line is not None:
+        heard = transcribe_line(path)
+        wer = float(qa.compare_text(text, heard)["wer"])
+        wer_ok = wer <= wer_threshold
+    score = (wer if wer is not None else 0.0, pace_err if pace_err is not None else 0.0)
+    return bool(pace_ok and wer_ok), score, wer
+
+
+def synthesize_checked(
+    engine: TTSEngine,
+    request: SynthesisRequest,
+    *,
+    max_retries: int = MAX_RETRIES,
+    transcribe_line: Callable[[Path], str] | None = None,
+    wer_threshold: float = WER_RETRY_THRESHOLD,
+) -> TakeResult:
+    """Synthesise, and re-synthesise up to `max_retries` times with a new seed when pace is out of band or ASR WER
+    exceeds `wer_threshold`, keeping the best take."""
     engine.synthesize(request)
-    result = TakeResult()
     path = request.out_path
-    err = _pace_error(request.text, path)
-    if err is None or _in_band(request.text, path):
+    ok, best_score, best_wer = _score_take(request.text, path, transcribe_line, wer_threshold)
+    result = TakeResult(wer=best_wer)
+    if ok:
         return result
     best = path.with_suffix(".best.wav")
     shutil.copyfile(path, best)
-    best_err = err
+    base_seed = request.seed if request.seed is not None else 0
     try:
-        for _ in range(max_retries):
+        for attempt in range(1, max_retries + 1):
             result.retries += 1
-            engine.synthesize(request)
-            e = _pace_error(request.text, path)
-            if e is not None and e < best_err:
-                best_err = e
+            retry_req = replace(request, seed=base_seed + attempt)
+            engine.synthesize(retry_req)
+            ok, score, wer = _score_take(request.text, path, transcribe_line, wer_threshold)
+            if score < best_score:
+                best_score = score
+                best_wer = wer
                 shutil.copyfile(path, best)
-            if e is not None and _in_band(request.text, path):
+            if ok:
                 break
         else:
             result.gave_up = True
@@ -105,4 +176,14 @@ def synthesize_checked(engine: TTSEngine, request: SynthesisRequest, *, max_retr
         # half-written retry while the better earlier take was deleted with the temp copy.
         shutil.copyfile(best, path)
         best.unlink(missing_ok=True)
+    result.wer = best_wer
+    if result.retries:
+        log = logger.warning if result.gave_up else logger.info
+        log(
+            "voice take %s: kept best after %d retries (wer=%s, gave_up=%s)",
+            path.name,
+            result.retries,
+            f"{best_wer:.3f}" if best_wer is not None else "n/a",
+            result.gave_up,
+        )
     return result
