@@ -5,11 +5,6 @@ Tick a box here when finished and tell Claude which one.
 
 Folder for every file below: `data/diagnostic/`
 
-## 0. Pick one face per character (quickest, unlocks consistent faces)
-- [ ] Sheets: [Fang Yuan teen](IdentityPool_fang_yuan_teen.png) [Fang Yuan adult](IdentityPool_fang_yuan_adult.png) [Gu Yue Bo](IdentityPool_gu_yue_bo.png) [Bai Ning Bing](IdentityPool_bai_ning_bing.png) [Klein](IdentityPool_klein_zhou_mingrui.png)
-- [ ] Form: [IdentityPool_owner_form.md](IdentityPool_owner_form.md): one number (1-12) per character, or "none"
-- Unlocks: a consistent face LoRA per character, then a same-face check sheet
-
 ## 1. Gate hand labels (biggest blocker, about 90 frames)
 - [ ] Open sheets: [page_01](Gate_label_sheets/page_01.png) [page_02](Gate_label_sheets/page_02.png) [page_03](Gate_label_sheets/page_03.png) [page_04](Gate_label_sheets/page_04.png) [page_05](Gate_label_sheets/page_05.png) [page_06](Gate_label_sheets/page_06.png) [page_07](Gate_label_sheets/page_07.png) [page_08](Gate_label_sheets/page_08.png) [page_09](Gate_label_sheets/page_09.png) [page_10](Gate_label_sheets/page_10.png)
 - [ ] Fill form: [Gate_label_form.md](Gate_label_form.md) (OK / NOT OK for identity, people count, costume colour; G01-G90)
