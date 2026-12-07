@@ -13,6 +13,12 @@ from PIL import Image, ImageDraw, ImageOps
 
 from echotales.pipeline.paths import asset_dir
 from scripts.ceiling.scene_state import NovelVocab, SceneFacts, render_location_clause, render_slot_phrases, staging
+from scripts.ceiling.setting_gate import (
+    DEFAULT_DUPLICATE_THRESHOLD,
+    evaluate_image_setting,
+    find_near_duplicates,
+    unload_setting_model,
+)
 from scripts.ceiling.staging_image_gate import evaluate_image_staging
 from scripts.ceiling.world_director import DONGHUA_STYLE_LEAD
 from scripts.ceiling.world_style import build_tech_negative_prompt, build_world_style_lead
@@ -47,16 +53,18 @@ def build_lotm_two_col_sheet(
     v5_dir: Path,
     out_path: Path,
     *,
+    prev_label: str = "V6",
+    curr_label: str = "V7",
     col_w: int = 340,
     col_h: int = 420,
 ) -> Path:
-    """Build 2-column LotM comparison sheet: `V5 | V6` with gate verdict per cell."""
+    """Build 2-column LotM comparison sheet: `prev_label | curr_label` with staging + setting verdicts."""
     from scripts.ceiling.run_v3_sentinels import _load_font
 
     rows = v6_report["panels"]
     font_hdr = _load_font(15)
     font_sub = _load_font(11)
-    pad, row_hdr_h, cap_h = 10, 38, 22
+    pad, row_hdr_h, cap_h = 10, 40, 22
     cols = 2
     w = pad + cols * (col_w + pad)
     h = pad + max(1, len(rows)) * (row_hdr_h + cap_h + col_h + pad)
@@ -71,19 +79,25 @@ def build_lotm_two_col_sheet(
     for r_i, s_new in enumerate(rows):
         sid = s_new["sentinel_id"]
         y0 = pad + r_i * (row_hdr_h + cap_h + col_h + pad)
-        st = "PASS" if s_new["passed"] else "FAIL"
-        col_bg = (22, 118, 52) if st == "PASS" else (148, 36, 36)
+        stg_ok = bool(s_new.get("passed", False))
+        set_chk = s_new.get("setting_check", {})
+        set_ok = bool(set_chk.get("passed", True))
+        all_ok = stg_ok and set_ok
+        st = "PASS" if all_ok else "FAIL"
+        stg_lbl = "PASS" if stg_ok else "FAIL"
+        set_lbl = "PASS" if set_ok else "FAIL"
+        col_bg = (22, 118, 52) if all_ok else (148, 36, 36)
         draw.rectangle([pad, y0, w - pad, y0 + row_hdr_h - 4], fill=(32, 36, 42))
         draw.rectangle([pad, y0, pad + 78, y0 + row_hdr_h - 4], fill=col_bg)
-        draw.text((pad + 10, y0 + 9), st, fill=(255, 255, 255), font=font_hdr)
-        draw.text((pad + 90, y0 + 4), f"{sid} | rule={s_new.get('rule')}", fill=(242, 244, 248), font=font_sub)
-        draw.text((pad + 90, y0 + 20), s_new.get("detail", ""), fill=(195, 210, 228), font=font_sub)
+        draw.text((pad + 10, y0 + 10), st, fill=(255, 255, 255), font=font_hdr)
+        draw.text((pad + 90, y0 + 4), f"{sid} | stg={stg_lbl} ({s_new.get('detail', '')})", fill=(242, 244, 248), font=font_sub)
+        draw.text((pad + 90, y0 + 20), f"set={set_lbl} ({set_chk.get('detail', '')})", fill=(195, 210, 228), font=font_sub)
 
         v5_row = v5_by_id.get(sid)
-        v5_lbl = "V5 (" + ("PASS" if v5_row and v5_row.get("passed") else ("FAIL" if v5_row else "N/A")) + ")"
+        v5_lbl = f"{prev_label} (" + ("PASS" if v5_row and v5_row.get("passed") else ("FAIL" if v5_row else "N/A")) + ")"
         entries = [
             (v5_lbl, v5_dir / f"{sid}.png"),
-            (f"V6 ({st})", Path(s_new["path"])),
+            (f"{curr_label} (stg={stg_lbl} set={set_lbl})", Path(s_new["path"])),
         ]
         for c_i, (lbl, img_p) in enumerate(entries):
             x0 = pad + c_i * (col_w + pad)
@@ -108,8 +122,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--map-json", default="data/scratch/ceiling/sentinels_v4_step0/lotm_new_map.json")
     ap.add_argument("--out", default=DEFAULT_LOTM_OUT)
     ap.add_argument("--world-setting-json", default="", help="Optional induced world_setting JSON path")
-    ap.add_argument("--v5-dir", default="data/novels/LOTM/panels/ch1/v71_image-staging", help="V5 LotM panels dir for 2-col sheet")
+    ap.add_argument("--v5-dir", default="data/novels/LOTM/panels/ch1/v72_world-facts-v6", help="Previous LotM panels dir for 2-col sheet")
+    ap.add_argument("--prev-label", default="V6")
+    ap.add_argument("--curr-label", default="V7")
     ap.add_argument("--lotm-sheet", default="", help="Optional 2-col LotM comparison sheet path")
+    ap.add_argument("--dup-threshold", type=float, default=DEFAULT_DUPLICATE_THRESHOLD)
     ap.add_argument("--seed-base", type=int, default=7700)
     args = ap.parse_args(argv)
 
@@ -185,21 +202,59 @@ def main(argv: list[str] | None = None) -> int:
         torch.cuda.reset_peak_memory_stats()
     t0 = time.time()
     render_t2i_batch(jobs)
+
+    # Rule G: embedding-similarity check for near-duplicate compositions; re-roll above threshold
+    _REROLL_FRAMINGS = (
+        "High-angle three-quarter medium shot from the opposite side.",
+        "Low-angle wide composition showing the desk and room depth.",
+    )
+    job_by_id = {sid: job for sid, job in zip(LOTM_PANEL_IDS, jobs, strict=True)}
+    for attempt in (1, 2):
+        dups = find_near_duplicates([j.out_path for j in jobs], threshold=args.dup_threshold)
+        unload_setting_model()
+        if not dups:
+            break
+        rr_jobs: list[RenderJob] = []
+        for p, prev_p, sim in dups:
+            sid = p.stem
+            j = job_by_id[sid]
+            print(f"[lotm-dup-reroll] {sid} sim={sim:.4f} vs {prev_p.stem} (attempt {attempt}); re-rolling", flush=True)
+            p.unlink(missing_ok=True)
+            framing = _REROLL_FRAMINGS[(attempt - 1) % len(_REROLL_FRAMINGS)]
+            new_prompt = f"{framing} {j.prompt}"
+            prompt_dump[sid] = new_prompt
+            rr_job = RenderJob(
+                prompt=new_prompt,
+                out_path=j.out_path,
+                width=j.width,
+                height=j.height,
+                seed=j.seed + 101 * attempt,
+                negative_prompt=j.negative_prompt,
+            )
+            job_by_id[sid] = rr_job
+            rr_jobs.append(rr_job)
+        render_t2i_batch(rr_jobs)
+
     elapsed = time.time() - t0
     peak_vram_gb = (torch.cuda.max_memory_allocated() / (1024 ** 3)) if torch.cuda.is_available() else 0.0
 
     results = []
     for sid, job in zip(LOTM_PANEL_IDS, jobs, strict=True):
         chk = evaluate_image_staging(states[sid], job.out_path).to_dict()
+        set_chk = evaluate_image_setting(states[sid], job.out_path).to_dict()
+        chk["setting_check"] = set_chk
         chk["path"] = str(job.out_path)
         results.append(chk)
-        print(f"[lotm] {sid}: passed={chk['passed']} ({chk['detail']})", flush=True)
+        print(f"[lotm] {sid}: stg={chk['passed']} ({chk['detail']}) | set={set_chk['passed']} ({set_chk['detail']})", flush=True)
+    unload_setting_model()
 
     passed_n = sum(1 for r in results if r["passed"])
+    setting_n = sum(1 for r in results if r["setting_check"]["passed"])
     report = {
         "panels": results,
         "metrics": {
             "staging_passed": f"{passed_n}/{len(results)}",
+            "setting_passed": f"{setting_n}/{len(results)}",
             "sec_per_shot": round(elapsed / len(jobs), 2),
             "peak_vram_gb": round(peak_vram_gb, 2),
             "total_elapsed_s": round(elapsed, 2),
@@ -208,7 +263,13 @@ def main(argv: list[str] | None = None) -> int:
     (out_dir / "prompts.json").write_text(json.dumps(prompt_dump, indent=2), encoding="utf-8")
     (out_dir / "lotm_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     if args.lotm_sheet:
-        sheet = build_lotm_two_col_sheet(report, Path(args.v5_dir), Path(args.lotm_sheet))
+        sheet = build_lotm_two_col_sheet(
+            report,
+            Path(args.v5_dir),
+            Path(args.lotm_sheet),
+            prev_label=args.prev_label,
+            curr_label=args.curr_label,
+        )
         print(f"[lotm] sheet -> {sheet}", flush=True)
     return 0
 
