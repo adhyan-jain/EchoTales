@@ -25,12 +25,12 @@
    }
   },
   "REPLAN": {
-   "yolo_count_pass_num": 22,
+   "yolo_count_pass_num": 24,
    "yolo_count_eligible_den": 60,
    "total_frames": 63,
    "by_book": {
     "ri": {
-     "pass_num": 7,
+     "pass_num": 9,
      "eligible_den": 42,
      "total_frames": 42
     },
@@ -41,9 +41,9 @@
     }
    },
    "timing": {
-    "n": 126,
-    "mean_s": 98.21,
-    "median_s": 27.17,
+    "n": 63,
+    "mean_s": 31.07,
+    "median_s": 31.45,
     "peak_alloc_gib": 5.63,
     "peak_reserved_gib": 7.26
    }
