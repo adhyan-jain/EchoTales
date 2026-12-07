@@ -1,34 +1,34 @@
 {
   "fields": {
     "time_of_day": {
-      "correct": 11,
-      "total": 14,
-      "accuracy": 0.7857
-    },
-    "population": {
-      "correct": 7,
-      "total": 14,
-      "accuracy": 0.5
-    },
-    "bg_relation": {
-      "correct": 7,
-      "total": 14,
-      "accuracy": 0.5
-    },
-    "formation": {
-      "correct": 10,
-      "total": 14,
-      "accuracy": 0.7143
-    },
-    "body_state": {
       "correct": 12,
       "total": 14,
       "accuracy": 0.8571
     },
-    "location_id": {
+    "population": {
       "correct": 9,
       "total": 14,
       "accuracy": 0.6429
+    },
+    "bg_relation": {
+      "correct": 10,
+      "total": 14,
+      "accuracy": 0.7143
+    },
+    "formation": {
+      "correct": 11,
+      "total": 14,
+      "accuracy": 0.7857
+    },
+    "body_state": {
+      "correct": 11,
+      "total": 14,
+      "accuracy": 0.7857
+    },
+    "location_id": {
+      "correct": 11,
+      "total": 14,
+      "accuracy": 0.7857
     }
   },
   "per_sentinel": {
@@ -37,22 +37,22 @@
       "population": false,
       "bg_relation": false,
       "formation": false,
-      "body_state": true,
-      "location_id": false
+      "body_state": false,
+      "location_id": true
     },
     "s02_accuser4_female": {
       "time_of_day": false,
       "population": false,
       "bg_relation": false,
       "formation": true,
-      "body_state": true,
-      "location_id": false
+      "body_state": false,
+      "location_id": true
     },
     "s03_fy_cliff_calm": {
-      "time_of_day": false,
-      "population": false,
+      "time_of_day": true,
+      "population": true,
       "bg_relation": true,
-      "formation": false,
+      "formation": true,
       "body_state": true,
       "location_id": true
     },
@@ -68,30 +68,30 @@
       "time_of_day": true,
       "population": true,
       "bg_relation": true,
-      "formation": true,
+      "formation": false,
       "body_state": false,
       "location_id": true
     },
     "s06_energy_surge_boom": {
       "time_of_day": true,
-      "population": false,
-      "bg_relation": false,
+      "population": true,
+      "bg_relation": true,
       "formation": true,
-      "body_state": false,
+      "body_state": true,
       "location_id": true
     },
     "s07_clan_head_prayer": {
       "time_of_day": true,
       "population": true,
-      "bg_relation": false,
-      "formation": false,
+      "bg_relation": true,
+      "formation": true,
       "body_state": true,
       "location_id": true
     },
     "s08_elders_kowtow": {
       "time_of_day": true,
       "population": true,
-      "bg_relation": false,
+      "bg_relation": true,
       "formation": true,
       "body_state": true,
       "location_id": true
@@ -99,7 +99,7 @@
     "s09_corridor_elder": {
       "time_of_day": true,
       "population": true,
-      "bg_relation": false,
+      "bg_relation": true,
       "formation": true,
       "body_state": true,
       "location_id": true
@@ -107,7 +107,7 @@
     "s10_bai_ning_bing_inset": {
       "time_of_day": true,
       "population": false,
-      "bg_relation": true,
+      "bg_relation": false,
       "formation": true,
       "body_state": true,
       "location_id": true
