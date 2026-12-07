@@ -698,8 +698,23 @@ def build_v3_sentinels(
             slots["lighting"] = f"{replacements['lighting']}."
         if "background_people" in replacements:
             slots["background_people"] = f"{replacements['background_people']}."
+        if getattr(st, "bg_relation", None) == "ritual_same_direction" or getattr(st, "formation", None) == "rows_facing_focus":
+            # Rear view puts backs to the camera so everyone faces the focal object naturally and stays faceless.
+            focus_phrase = ri_vocab.focus or "the focal object"
+            slots["setting"] = (
+                f"{WORLD_STYLE_LEAD} Rear view from behind the kneeling rows, backs to camera, "
+                f"all facing away toward {focus_phrase}."
+            )
+            slots["subject_pose"] = slots["subject_pose"].replace("with eyes shut ", "")
+        elif getattr(st, "shot_framing", ""):
+            slots["setting"] = f"{WORLD_STYLE_LEAD} {st.shot_framing.capitalize()}."
         if "subject_pose" in replacements:
-            slots["subject_pose"] = f"{slots['subject_pose']} ({replacements['subject_pose']})."
+            body_phrase = replacements["subject_pose"]
+            if getattr(st, "body_state", "unharmed") != "unharmed":
+                # Prepend injury state before the long face DNA so it survives prompt attention/truncation.
+                slots["subject_pose"] = f"{body_phrase}; {slots['subject_pose']}"
+            else:
+                slots["subject_pose"] = f"{slots['subject_pose']} ({body_phrase})."
         ordered = [
             slots["setting"],
             slots["lighting"],

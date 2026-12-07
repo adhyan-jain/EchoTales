@@ -12,6 +12,7 @@ from typing import Any
 import yaml
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+from echotales.pipeline.paths import asset_dir
 from scripts.ceiling.auto_select import stop_ollama
 from scripts.ceiling.ccip_utils import detect_faces, embed_ccip
 from scripts.ceiling.run_sentinels import (
@@ -20,15 +21,22 @@ from scripts.ceiling.run_sentinels import (
     DEFAULT_V68_REPORT,
     _vlm_check,
 )
+from scripts.ceiling.scene_state import enforce_location_shot_variety
 from scripts.ceiling.staging_image_gate import evaluate_image_staging
-from scripts.ceiling.staging_layout import needs_layout_controlnet, render_staging_layout_depth
+from scripts.ceiling.staging_layout import (
+    needs_layout_controlnet,
+    render_staging_layout_depth,
+    render_staging_pose_image,
+)
 from scripts.ceiling.style_eval import DEFAULT_IDENTITY_GROUPS, relative_identity_eval
 from scripts.ceiling.world_director import (
     WORLD_CHARACTER_SPECS,
+    WORLD_STYLE_LEAD,
     V3SentinelSpec,
     build_v3_sentinels,
     infer_panel_emotions,
 )
+from scripts.ceiling.world_style import build_tech_negative_prompt, build_world_style_lead
 from scripts.ceiling.zimage_runner import (
     ControlNetJob,
     DetailJob,
@@ -40,6 +48,7 @@ from scripts.ceiling.zimage_runner import (
 )
 
 DEFAULT_MARGIN = 0.05
+DEFAULT_V6_OUT = str(asset_dir("reverend-insanity", "panels") / "ch1" / "v72_world-facts-v6")
 
 
 def _load_font(size: int = 13) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -119,6 +128,75 @@ def build_four_col_v3_sheet(
     return out_path
 
 
+def build_four_col_v6_sheet(
+    v6_report: dict[str, Any],
+    v3_detailed_dir: Path,
+    v4_detailed_dir: Path,
+    v5_detailed_dir: Path,
+    out_path: Path,
+    *,
+    col_w: int = 290,
+    col_h: int = 360,
+) -> Path:
+    """Build 4-column side-by-side sheet: `v3 | V4 | V5 | V6` with staging and identity verdicts."""
+    rows = v6_report["sentinels"]
+    font_hdr = _load_font(15)
+    font_sub = _load_font(11)
+    pad, row_hdr_h, cap_h = 10, 40, 22
+    cols = 4
+    w = pad + cols * (col_w + pad)
+    h = pad + max(1, len(rows)) * (row_hdr_h + cap_h + col_h + pad)
+    canvas = Image.new("RGB", (w, h), (16, 18, 22))
+    draw = ImageDraw.Draw(canvas)
+
+    for r_i, s_new in enumerate(rows):
+        sid = s_new["id"]
+        y0 = pad + r_i * (row_hdr_h + cap_h + col_h + pad)
+        st = s_new["status"]
+        ic = s_new.get("image_check", {})
+        stg_ok = ic.get("passed", False)
+        stg_lbl = "PASS" if stg_ok else "FAIL"
+        col_bg = (22, 118, 52) if st == "PASS" else ((90, 90, 96) if st == "SKIPPED" else (148, 36, 36))
+        draw.rectangle([pad, y0, w - pad, y0 + row_hdr_h - 4], fill=(32, 36, 42))
+        draw.rectangle([pad, y0, pad + 78, y0 + row_hdr_h - 4], fill=col_bg)
+        draw.text((pad + 10, y0 + 10), st, fill=(255, 255, 255), font=font_hdr)
+        draw.text(
+            (pad + 90, y0 + 4),
+            f"{sid} | stg={stg_lbl} ({ic.get('rule')}: {ic.get('detail', '')})",
+            fill=(242, 244, 248),
+            font=font_sub,
+        )
+        rel = s_new.get("rel", {})
+        draw.text(
+            (pad + 90, y0 + 20),
+            f"id={rel.get('status')} top={rel.get('argmax_group')} ({rel.get('argmax_score', 0):.3f}) margin={rel.get('margin', 0):+.3f}",
+            fill=(195, 210, 228),
+            font=font_sub,
+        )
+
+        entries = [
+            ("v3", v3_detailed_dir / f"{sid}.png"),
+            ("V4", v4_detailed_dir / f"{sid}.png"),
+            ("V5", v5_detailed_dir / f"{sid}.png"),
+            (f"V6 (stg={stg_lbl}, all={st})", Path(s_new["path"])),
+        ]
+        for c_i, (lbl, img_p) in enumerate(entries):
+            x0 = pad + c_i * (col_w + pad)
+            cy = y0 + row_hdr_h
+            draw.rectangle([x0, cy, x0 + col_w, cy + cap_h], fill=(44, 48, 56))
+            draw.text((x0 + 6, cy + 4), lbl, fill=(235, 240, 245), font=font_sub)
+            tile = Image.new("RGB", (col_w, col_h), (28, 30, 34))
+            if img_p.exists():
+                with Image.open(img_p) as im:
+                    fit = ImageOps.contain(im.convert("RGB"), (col_w, col_h))
+                tile.paste(fit, ((col_w - fit.width) // 2, (col_h - fit.height) // 2))
+            canvas.paste(tile, (x0, cy + cap_h))
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path)
+    return out_path
+
+
 def build_three_col_v5_sheet(
     v5_report: dict[str, Any],
     v3_detailed_dir: Path,
@@ -172,6 +250,75 @@ def build_three_col_v5_sheet(
             cy = y0 + row_hdr_h
             draw.rectangle([x0, cy, x0 + col_w, cy + cap_h], fill=(44, 48, 56))
             draw.text((x0 + 8, cy + 4), lbl, fill=(235, 240, 245), font=font_sub)
+            tile = Image.new("RGB", (col_w, col_h), (28, 30, 34))
+            if img_p.exists():
+                with Image.open(img_p) as im:
+                    fit = ImageOps.contain(im.convert("RGB"), (col_w, col_h))
+                tile.paste(fit, ((col_w - fit.width) // 2, (col_h - fit.height) // 2))
+            canvas.paste(tile, (x0, cy + cap_h))
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path)
+    return out_path
+
+
+def build_four_col_v6_sheet(
+    v6_report: dict[str, Any],
+    v3_detailed_dir: Path,
+    v4_detailed_dir: Path,
+    v5_detailed_dir: Path,
+    out_path: Path,
+    *,
+    col_w: int = 290,
+    col_h: int = 360,
+) -> Path:
+    """Build 4-column side-by-side sheet: `v3 | V4 | V5 | V6` with staging and identity verdicts."""
+    rows = v6_report["sentinels"]
+    font_hdr = _load_font(15)
+    font_sub = _load_font(11)
+    pad, row_hdr_h, cap_h = 10, 40, 22
+    cols = 4
+    w = pad + cols * (col_w + pad)
+    h = pad + max(1, len(rows)) * (row_hdr_h + cap_h + col_h + pad)
+    canvas = Image.new("RGB", (w, h), (16, 18, 22))
+    draw = ImageDraw.Draw(canvas)
+
+    for r_i, s_new in enumerate(rows):
+        sid = s_new["id"]
+        y0 = pad + r_i * (row_hdr_h + cap_h + col_h + pad)
+        st = s_new["status"]
+        ic = s_new.get("image_check", {})
+        stg_ok = ic.get("passed", False)
+        stg_lbl = "PASS" if stg_ok else "FAIL"
+        col_bg = (22, 118, 52) if st == "PASS" else ((90, 90, 96) if st == "SKIPPED" else (148, 36, 36))
+        draw.rectangle([pad, y0, w - pad, y0 + row_hdr_h - 4], fill=(32, 36, 42))
+        draw.rectangle([pad, y0, pad + 78, y0 + row_hdr_h - 4], fill=col_bg)
+        draw.text((pad + 10, y0 + 10), st, fill=(255, 255, 255), font=font_hdr)
+        draw.text(
+            (pad + 90, y0 + 4),
+            f"{sid} | stg={stg_lbl} ({ic.get('rule')}: {ic.get('detail', '')})",
+            fill=(242, 244, 248),
+            font=font_sub,
+        )
+        rel = s_new.get("rel", {})
+        draw.text(
+            (pad + 90, y0 + 20),
+            f"id={rel.get('status')} top={rel.get('argmax_group')} ({rel.get('argmax_score', 0):.3f}) margin={rel.get('margin', 0):+.3f}",
+            fill=(195, 210, 228),
+            font=font_sub,
+        )
+
+        entries = [
+            ("v3", v3_detailed_dir / f"{sid}.png"),
+            ("V4", v4_detailed_dir / f"{sid}.png"),
+            ("V5", v5_detailed_dir / f"{sid}.png"),
+            (f"V6 (stg={stg_lbl}, all={st})", Path(s_new["path"])),
+        ]
+        for c_i, (lbl, img_p) in enumerate(entries):
+            x0 = pad + c_i * (col_w + pad)
+            cy = y0 + row_hdr_h
+            draw.rectangle([x0, cy, x0 + col_w, cy + cap_h], fill=(44, 48, 56))
+            draw.text((x0 + 6, cy + 4), lbl, fill=(235, 240, 245), font=font_sub)
             tile = Image.new("RGB", (col_w, col_h), (28, 30, 34))
             if img_p.exists():
                 with Image.open(img_p) as im:
@@ -240,6 +387,75 @@ def build_two_col_v3state_sheet(
     return out_path
 
 
+def build_four_col_v6_sheet(
+    v6_report: dict[str, Any],
+    v3_detailed_dir: Path,
+    v4_detailed_dir: Path,
+    v5_detailed_dir: Path,
+    out_path: Path,
+    *,
+    col_w: int = 290,
+    col_h: int = 360,
+) -> Path:
+    """Build 4-column side-by-side sheet: `v3 | V4 | V5 | V6` with staging and identity verdicts."""
+    rows = v6_report["sentinels"]
+    font_hdr = _load_font(15)
+    font_sub = _load_font(11)
+    pad, row_hdr_h, cap_h = 10, 40, 22
+    cols = 4
+    w = pad + cols * (col_w + pad)
+    h = pad + max(1, len(rows)) * (row_hdr_h + cap_h + col_h + pad)
+    canvas = Image.new("RGB", (w, h), (16, 18, 22))
+    draw = ImageDraw.Draw(canvas)
+
+    for r_i, s_new in enumerate(rows):
+        sid = s_new["id"]
+        y0 = pad + r_i * (row_hdr_h + cap_h + col_h + pad)
+        st = s_new["status"]
+        ic = s_new.get("image_check", {})
+        stg_ok = ic.get("passed", False)
+        stg_lbl = "PASS" if stg_ok else "FAIL"
+        col_bg = (22, 118, 52) if st == "PASS" else ((90, 90, 96) if st == "SKIPPED" else (148, 36, 36))
+        draw.rectangle([pad, y0, w - pad, y0 + row_hdr_h - 4], fill=(32, 36, 42))
+        draw.rectangle([pad, y0, pad + 78, y0 + row_hdr_h - 4], fill=col_bg)
+        draw.text((pad + 10, y0 + 10), st, fill=(255, 255, 255), font=font_hdr)
+        draw.text(
+            (pad + 90, y0 + 4),
+            f"{sid} | stg={stg_lbl} ({ic.get('rule')}: {ic.get('detail', '')})",
+            fill=(242, 244, 248),
+            font=font_sub,
+        )
+        rel = s_new.get("rel", {})
+        draw.text(
+            (pad + 90, y0 + 20),
+            f"id={rel.get('status')} top={rel.get('argmax_group')} ({rel.get('argmax_score', 0):.3f}) margin={rel.get('margin', 0):+.3f}",
+            fill=(195, 210, 228),
+            font=font_sub,
+        )
+
+        entries = [
+            ("v3", v3_detailed_dir / f"{sid}.png"),
+            ("V4", v4_detailed_dir / f"{sid}.png"),
+            ("V5", v5_detailed_dir / f"{sid}.png"),
+            (f"V6 (stg={stg_lbl}, all={st})", Path(s_new["path"])),
+        ]
+        for c_i, (lbl, img_p) in enumerate(entries):
+            x0 = pad + c_i * (col_w + pad)
+            cy = y0 + row_hdr_h
+            draw.rectangle([x0, cy, x0 + col_w, cy + cap_h], fill=(44, 48, 56))
+            draw.text((x0 + 6, cy + 4), lbl, fill=(235, 240, 245), font=font_sub)
+            tile = Image.new("RGB", (col_w, col_h), (28, 30, 34))
+            if img_p.exists():
+                with Image.open(img_p) as im:
+                    fit = ImageOps.contain(im.convert("RGB"), (col_w, col_h))
+                tile.paste(fit, ((col_w - fit.width) // 2, (col_h - fit.height) // 2))
+            canvas.paste(tile, (x0, cy + cap_h))
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path)
+    return out_path
+
+
 def build_three_col_v5_sheet(
     v5_report: dict[str, Any],
     v3_detailed_dir: Path,
@@ -293,6 +509,75 @@ def build_three_col_v5_sheet(
             cy = y0 + row_hdr_h
             draw.rectangle([x0, cy, x0 + col_w, cy + cap_h], fill=(44, 48, 56))
             draw.text((x0 + 8, cy + 4), lbl, fill=(235, 240, 245), font=font_sub)
+            tile = Image.new("RGB", (col_w, col_h), (28, 30, 34))
+            if img_p.exists():
+                with Image.open(img_p) as im:
+                    fit = ImageOps.contain(im.convert("RGB"), (col_w, col_h))
+                tile.paste(fit, ((col_w - fit.width) // 2, (col_h - fit.height) // 2))
+            canvas.paste(tile, (x0, cy + cap_h))
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path)
+    return out_path
+
+
+def build_four_col_v6_sheet(
+    v6_report: dict[str, Any],
+    v3_detailed_dir: Path,
+    v4_detailed_dir: Path,
+    v5_detailed_dir: Path,
+    out_path: Path,
+    *,
+    col_w: int = 290,
+    col_h: int = 360,
+) -> Path:
+    """Build 4-column side-by-side sheet: `v3 | V4 | V5 | V6` with staging and identity verdicts."""
+    rows = v6_report["sentinels"]
+    font_hdr = _load_font(15)
+    font_sub = _load_font(11)
+    pad, row_hdr_h, cap_h = 10, 40, 22
+    cols = 4
+    w = pad + cols * (col_w + pad)
+    h = pad + max(1, len(rows)) * (row_hdr_h + cap_h + col_h + pad)
+    canvas = Image.new("RGB", (w, h), (16, 18, 22))
+    draw = ImageDraw.Draw(canvas)
+
+    for r_i, s_new in enumerate(rows):
+        sid = s_new["id"]
+        y0 = pad + r_i * (row_hdr_h + cap_h + col_h + pad)
+        st = s_new["status"]
+        ic = s_new.get("image_check", {})
+        stg_ok = ic.get("passed", False)
+        stg_lbl = "PASS" if stg_ok else "FAIL"
+        col_bg = (22, 118, 52) if st == "PASS" else ((90, 90, 96) if st == "SKIPPED" else (148, 36, 36))
+        draw.rectangle([pad, y0, w - pad, y0 + row_hdr_h - 4], fill=(32, 36, 42))
+        draw.rectangle([pad, y0, pad + 78, y0 + row_hdr_h - 4], fill=col_bg)
+        draw.text((pad + 10, y0 + 10), st, fill=(255, 255, 255), font=font_hdr)
+        draw.text(
+            (pad + 90, y0 + 4),
+            f"{sid} | stg={stg_lbl} ({ic.get('rule')}: {ic.get('detail', '')})",
+            fill=(242, 244, 248),
+            font=font_sub,
+        )
+        rel = s_new.get("rel", {})
+        draw.text(
+            (pad + 90, y0 + 20),
+            f"id={rel.get('status')} top={rel.get('argmax_group')} ({rel.get('argmax_score', 0):.3f}) margin={rel.get('margin', 0):+.3f}",
+            fill=(195, 210, 228),
+            font=font_sub,
+        )
+
+        entries = [
+            ("v3", v3_detailed_dir / f"{sid}.png"),
+            ("V4", v4_detailed_dir / f"{sid}.png"),
+            ("V5", v5_detailed_dir / f"{sid}.png"),
+            (f"V6 (stg={stg_lbl}, all={st})", Path(s_new["path"])),
+        ]
+        for c_i, (lbl, img_p) in enumerate(entries):
+            x0 = pad + c_i * (col_w + pad)
+            cy = y0 + row_hdr_h
+            draw.rectangle([x0, cy, x0 + col_w, cy + cap_h], fill=(44, 48, 56))
+            draw.text((x0 + 6, cy + 4), lbl, fill=(235, 240, 245), font=font_sub)
             tile = Image.new("RGB", (col_w, col_h), (28, 30, 34))
             if img_p.exists():
                 with Image.open(img_p) as im:
@@ -428,7 +713,7 @@ def _load_or_infer_scene_states(
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Render & verify v3 World-Grounded + ControlNet + Anchor Face Detailer sentinels")
     ap.add_argument("--picks-file", default="data/scratch/ceiling/cast_v2/picks.json")
-    ap.add_argument("--out", default="data/scratch/ceiling/sentinels_v3")
+    ap.add_argument("--out", default=DEFAULT_V6_OUT)
     ap.add_argument("--fy-lora", default="", help="Optional protagonist LoRA path for fy_body1")
     ap.add_argument("--only", nargs="*", default=[], help="Optional subset of sentinel IDs to render")
     ap.add_argument("--report-2a", default="data/scratch/ceiling/sentinels_2a/ceiling_report.json")
@@ -436,11 +721,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--scene-state", action="store_true", help="Enable v3+state arm: inject inferred scene-state clause into v3 prompts")
     ap.add_argument("--scene-state-json", default="", help="Optional precomputed scene_states.json path")
     ap.add_argument("--scene-state-model", default="ministral-3:8b", help="Local ollama model for scene-state inference")
-    ap.add_argument("--v3-detailed-dir", default="data/scratch/ceiling/sentinels_v3/detailed", help="Existing v3 detailed images for comparison sheet")
-    ap.add_argument("--v4-detailed-dir", default="data/scratch/ceiling/sentinels_v4_staging/detailed", help="Existing V4staging detailed images for 3-col sheet")
+    ap.add_argument("--world-setting-json", default="", help="Optional induced world_setting JSON path to build style lead & negatives")
+    ap.add_argument("--v3-detailed-dir", default="data/novels/RI/panels/ch1/v69_v3-world-anchor", help="Existing v3 detailed images for comparison sheet")
+    ap.add_argument("--v4-detailed-dir", default="data/novels/RI/panels/ch1/v70_scene-staging/detailed", help="Existing V4staging detailed images for comparison sheet")
+    ap.add_argument("--v5-detailed-dir", default="data/novels/RI/panels/ch1/v71_image-staging/detailed", help="Existing V5 detailed images for 4-col V6 sheet")
     ap.add_argument("--v3state-sheet", default="data/diagnostic/V3state_sheet.png", help="Output 2-col A/B sheet path when --scene-state is enabled")
     ap.add_argument("--v5-sheet", default="", help="Optional 3-col sheet path (v3 | V4staging | V5)")
-    ap.add_argument("--control-scale", type=float, default=0.48, help="ControlNet conditioning scale for enum layout depth guides")
+    ap.add_argument("--v6-sheet", default="", help="Optional 4-col sheet path (v3 | V4 | V5 | V6)")
+    ap.add_argument("--control-scale", type=float, default=0.48, help="ControlNet conditioning scale for enum layout guides")
     args = ap.parse_args(argv)
 
     emotion_overrides: dict[str, str] = {}
@@ -467,6 +755,19 @@ def main(argv: list[str] | None = None) -> int:
         scene_state_json=args.scene_state_json,
         model=args.scene_state_model,
     )
+    if scene_states:
+        ordered_keys = list(scene_states.keys())
+        varied = enforce_location_shot_variety([scene_states[k] for k in ordered_keys])
+        scene_states = dict(zip(ordered_keys, varied, strict=True))
+
+    world_style_lead = ""
+    world_neg_prompt = ""
+    if args.world_setting_json and Path(args.world_setting_json).exists():
+        ws_data = json.loads(Path(args.world_setting_json).read_text(encoding="utf-8"))
+        if "parts" in ws_data and "world_setting" in ws_data["parts"]:
+            ws_data = ws_data["parts"]["world_setting"].get("data") or ws_data
+        world_style_lead = build_world_style_lead(ws_data)
+        world_neg_prompt = build_tech_negative_prompt(ws_data)
 
     stop_ollama()
     if args.scene_state:
@@ -486,6 +787,11 @@ def main(argv: list[str] | None = None) -> int:
         ref_embs[cid] = embed_ccip(crop)
 
     all_specs = build_v3_sentinels(emotion_overrides, scene_states=scene_states)
+    if world_style_lead:
+        all_specs = [
+            replace(s, prompt=s.prompt.replace(WORLD_STYLE_LEAD, world_style_lead, 1))
+            for s in all_specs
+        ]
     specs = [s for s in all_specs if not args.only or s.sentinel_id in args.only]
     fy_lora = Path(args.fy_lora) if args.fy_lora else None
 
@@ -502,7 +808,10 @@ def main(argv: list[str] | None = None) -> int:
         st_obj = scene_states.get(sp.sentinel_id) if scene_states else None
         if st_obj is not None and needs_layout_controlnet(st_obj):
             layout_p = cn_dir / f"{sp.sentinel_id}_layout.png"
-            render_staging_layout_depth(st_obj, sp.width, sp.height, out_path=layout_p)
+            if st_obj.bg_relation == "ritual_same_direction" or st_obj.formation == "rows_facing_focus":
+                render_staging_pose_image(st_obj, sp.width, sp.height, out_path=layout_p)
+            else:
+                render_staging_layout_depth(st_obj, sp.width, sp.height, out_path=layout_p)
             cn_jobs.append(ControlNetJob(
                 prompt=sp.prompt,
                 control_image_path=layout_p,
@@ -528,6 +837,7 @@ def main(argv: list[str] | None = None) -> int:
             seed=sp.seed,
             lora_path=fy_lora if (sp.use_mc_lora and fy_lora and fy_lora.exists()) else None,
             lora_scale=0.68,
+            negative_prompt=world_neg_prompt,
         ))
     if t2i_jobs:
         render_t2i_batch(t2i_jobs)
@@ -578,12 +888,12 @@ def main(argv: list[str] | None = None) -> int:
 
     _detail_specs(specs)
 
-    # 3b. allied_behind -> solo fallback if Z-Image draws visible background faces
+    # 3b. allied_behind -> solo fallback ONLY for solo_faceless_bg if Z-Image draws visible background faces
     if scene_states is not None:
         fallback_ids: list[str] = []
         for sp in specs:
             st_obj = scene_states.get(sp.sentinel_id)
-            if st_obj is not None and st_obj.bg_relation == "allied_behind":
+            if st_obj is not None and st_obj.population == "solo_faceless_bg" and st_obj.bg_relation == "allied_behind":
                 chk = evaluate_image_staging(st_obj, det_dir / f"{sp.sentinel_id}.png")
                 if not chk.passed:
                     print(f"[staging-fallback] {sp.sentinel_id} failed allied_behind ({chk.detail}); falling back to solo", flush=True)
@@ -658,9 +968,13 @@ def main(argv: list[str] | None = None) -> int:
 
     stop_ollama()
 
+    staging_passed = sum(1 for r in results if r["image_check"].get("passed"))
+    overall_passed = sum(1 for r in results if r["status"] == "PASS")
     report = {
         "sentinels": results,
         "metrics": {
+            "staging_passed": f"{staging_passed}/{len(results)}",
+            "overall_passed": f"{overall_passed}/{len(results)}",
             "sec_per_shot": round(sec_per_shot, 2),
             "peak_vram_gb": round(peak_vram_gb, 2),
             "total_elapsed_s": round(render_elapsed, 2),
@@ -670,7 +984,16 @@ def main(argv: list[str] | None = None) -> int:
     prompts_payload = {sp.sentinel_id: sp.prompt for sp in specs}
     (out_dir / "prompts.json").write_text(json.dumps(prompts_payload, indent=2), encoding="utf-8")
     if args.scene_state:
-        if args.v5_sheet:
+        if args.v6_sheet:
+            v6_sheet = build_four_col_v6_sheet(
+                report,
+                Path(args.v3_detailed_dir),
+                Path(args.v4_detailed_dir),
+                Path(args.v5_detailed_dir),
+                Path(args.v6_sheet),
+            )
+            print(f"V6 4-col sheet complete -> {v6_sheet} (staging={staging_passed}/{len(results)}, overall={overall_passed}/{len(results)}, sec/shot={sec_per_shot:.2f}s, peak_vram={peak_vram_gb:.2f}GB)", flush=True)
+        elif args.v5_sheet:
             v5_sheet = build_three_col_v5_sheet(
                 report,
                 Path(args.v3_detailed_dir),

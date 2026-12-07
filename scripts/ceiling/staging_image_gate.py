@@ -95,9 +95,19 @@ def evaluate_image_staging(
         rule = "faceless_background"
         detail = f"faces={n_f}(==1), persons={n_p}(<=4)"
     elif bg_rel == "hostile_far_side" or form in ("standoff_two_sides", "ring_facing_subject"):
-        passed = n_p >= 2 and overlaps == 0
-        rule = "nobody_behind_focus"
-        detail = f"persons={n_p}(>=2), behind_overlap={overlaps}(==0), faces={n_f}"
+        if pop == "crowd":
+            # A crowd in ranks on the far side naturally has overlapping 2D person boxes.
+            passed = n_p >= 2
+            rule = "crowd_far_side"
+        else:
+            passed = n_p >= 2 and overlaps == 0
+            rule = "nobody_behind_focus"
+        detail = f"persons={n_p}(>=2), behind_overlap={overlaps}, faces={n_f}"
+    elif pop == "small_group" and bg_rel == "allied_behind":
+        # Conversing peers in a small group can stand side-by-side with slight 2D box overlap.
+        passed = n_p >= 2
+        rule = "group_conversing"
+        detail = f"persons={n_p}(>=2), behind_overlap={overlaps}, faces={n_f}"
     else:
         passed = n_p >= 1 and overlaps == 0
         rule = "group_no_overlap"

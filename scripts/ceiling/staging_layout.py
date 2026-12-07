@@ -167,3 +167,71 @@ def render_staging_layout_depth(
         out_path.parent.mkdir(parents=True, exist_ok=True)
         blurred.save(out_path)
     return blurred
+
+
+def _draw_kneeling_pose_skeleton(
+    draw: ImageDraw.ImageDraw,
+    cx: float,
+    cy: float,
+    scale: float,
+) -> None:
+    """Draw a rear-view kneeling OpenPose-style stick skeleton (no face keypoints, backs to camera)."""
+    lw = max(2, int(round(4 * scale)))
+    neck_y = cy - 22.0 * scale
+    head_y = cy - 36.0 * scale
+    hip_y = cy + 16.0 * scale
+    sh_w = 22.0 * scale
+    hip_w = 14.0 * scale
+    knee_y = cy + 32.0 * scale
+
+    # Back-of-head node (no eyes/nose -> naturally faceless rear view)
+    draw.line([(cx, head_y), (cx, neck_y)], fill=(255, 0, 0), width=lw)
+    # Shoulders
+    draw.line([(cx - sh_w, neck_y), (cx + sh_w, neck_y)], fill=(255, 170, 0), width=lw)
+    # Arms resting / clasped forward
+    draw.line([(cx - sh_w, neck_y), (cx - sh_w * 0.85, cy + 4.0 * scale)], fill=(0, 255, 0), width=lw)
+    draw.line([(cx + sh_w, neck_y), (cx + sh_w * 0.85, cy + 4.0 * scale)], fill=(0, 170, 255), width=lw)
+    # Spine
+    draw.line([(cx, neck_y), (cx, hip_y)], fill=(0, 255, 170), width=lw)
+    # Hips and kneeling knees
+    draw.line([(cx - hip_w, hip_y), (cx + hip_w, hip_y)], fill=(0, 85, 255), width=lw)
+    draw.line([(cx - hip_w, hip_y), (cx - hip_w * 1.15, knee_y)], fill=(170, 0, 255), width=lw)
+    draw.line([(cx + hip_w, hip_y), (cx + hip_w * 1.15, knee_y)], fill=(255, 0, 170), width=lw)
+    for px, py, col in (
+        (cx, head_y, (255, 0, 0)),
+        (cx, neck_y, (255, 85, 0)),
+        (cx - sh_w, neck_y, (255, 170, 0)),
+        (cx + sh_w, neck_y, (85, 255, 0)),
+        (cx, hip_y, (0, 255, 170)),
+    ):
+        r = max(2.0, 4.0 * scale)
+        draw.ellipse([px - r, py - r, px + r, py + r], fill=col)
+
+
+def render_staging_pose_image(
+    state: Any,
+    width: int,
+    height: int,
+    out_path: Path | None = None,
+) -> Image.Image:
+    """Generate an OpenPose-style skeleton control image for ritual_same_direction / rows_facing_focus."""
+    pop = getattr(state, "population", "small_group") or "small_group"
+    canvas = Image.new("RGB", (width, height), (0, 0, 0))
+    draw = ImageDraw.Draw(canvas)
+
+    base_scale = min(width, height) / 768.0
+    # Leader kneeling in front of the rows, closest to the focal object
+    _draw_kneeling_pose_skeleton(draw, width * 0.50, height * 0.48, scale=base_scale * 1.15)
+    # Ordered rows kneeling behind the leader (closer to camera, backs to camera)
+    n_rows = 3 if pop == "crowd" else 2
+    row_ys = [0.62, 0.75, 0.88][:n_rows]
+    col_xs = [0.22, 0.37, 0.63, 0.78] if pop == "crowd" else [0.32, 0.68]
+    for r_i, ry in enumerate(row_ys):
+        scale = base_scale * (1.25 + r_i * 0.22)
+        for cx in col_xs:
+            _draw_kneeling_pose_skeleton(draw, width * cx, height * ry, scale=scale)
+
+    if out_path is not None:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        canvas.save(out_path)
+    return canvas
