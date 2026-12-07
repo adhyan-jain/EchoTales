@@ -1,0 +1,132 @@
+{
+  "novel_id": "reverend-insanity",
+  "chapter": 1,
+  "sentinels": {
+    "s01_accuser1": {
+      "time_of_day": "afternoon",
+      "population": "solo_with_faceless_bg",
+      "bg_relation": "allied",
+      "formation": "old male accuser in foreground pointing, a few faceless righteous cultivators standing behind him",
+      "body_state": "unharmed, pointing angrily, full of hatred",
+      "location_id": "mountain_cliff",
+      "must_not": ["ninja", "giant figure", "Fang Yuan"]
+    },
+    "s02_accuser4_female": {
+      "time_of_day": "afternoon",
+      "population": "solo_with_faceless_bg",
+      "bg_relation": "allied",
+      "formation": "solo female accuser in foreground with hateful posture, a few faceless people behind her",
+      "body_state": "unharmed, hateful posture and furious expression",
+      "location_id": "mountain_cliff",
+      "must_not": ["Fang Yuan", "green robes"]
+    },
+    "s03_fy_cliff_calm": {
+      "time_of_day": "afternoon",
+      "population": "solo_with_faceless_bg",
+      "bg_relation": "hostile",
+      "formation": "Fang Yuan alone at cliff edge in foreground; enemies facing him from the far side, nobody behind him",
+      "body_state": "injured, covered in blood, torn deep green robe, calm expression",
+      "location_id": "mountain_cliff",
+      "must_not": ["ally behind him", "bystander behind him"]
+    },
+    "s04_fy_laughing": {
+      "time_of_day": "sunset",
+      "population": "group",
+      "bg_relation": "hostile",
+      "formation": "Fang Yuan at center surrounded by enemies facing him",
+      "body_state": "injured, deathly pale, torn deep green robe with blood stains, laughing openly",
+      "location_id": "mountain_cliff",
+      "must_not": ["stoic neutral face", "ally behind him"]
+    },
+    "s05_crowd_reaction_laugh": {
+      "time_of_day": "sunset",
+      "population": "group",
+      "bg_relation": "hostile",
+      "formation": "large righteous crowd in face-off against Fang Yuan, leaders in front, ranks behind, stepping back",
+      "body_state": "wary, alarmed, stepping backwards",
+      "location_id": "mountain_cliff",
+      "must_not": ["katana", "plate armor"]
+    },
+    "s06_energy_surge_boom": {
+      "time_of_day": "sunset",
+      "population": "solo_with_faceless_bg",
+      "bg_relation": "hostile",
+      "formation": "Fang Yuan in foreground with nobody behind him, attacking enemies in front hurled back",
+      "body_state": "injured, bloodied, torn robes, engulfed in blinding energy surge",
+      "location_id": "mountain_cliff",
+      "must_not": ["person behind Fang Yuan", "halo", "radiating light burst", "war flag"]
+    },
+    "s07_clan_head_prayer": {
+      "time_of_day": "night",
+      "population": "group",
+      "bg_relation": "allied",
+      "formation": "clan head kneeling in front facing ancestor tablets; elders kneeling in ordered rows behind him facing the same direction",
+      "body_state": "unharmed, white ceremonial robes, eyes shut, hands together praying",
+      "location_id": "ancestral_hall",
+      "must_not": ["bowing to a living person", "random old crowd"]
+    },
+    "s08_elders_kowtow": {
+      "time_of_day": "night",
+      "population": "group",
+      "bg_relation": "allied",
+      "formation": "clan head kneeling in front, elders kneeling in ordered rows behind him facing the same direction toward ancestor tablets, seen from another angle",
+      "body_state": "unharmed, loose white ceremonial garments, kowtowing with foreheads to the floor",
+      "location_id": "ancestral_hall",
+      "must_not": ["bowing to a living person", "elders in front of clan head"]
+    },
+    "s09_corridor_elder": {
+      "time_of_day": "night",
+      "population": "group",
+      "bg_relation": "allied",
+      "formation": "clan head and specific canon clan elders standing and conversing in ancestral hall corridor",
+      "body_state": "unharmed, loose white ceremonial garments, relieved discussion",
+      "location_id": "ancestral_hall_corridor",
+      "must_not": ["girlish red-haired figure", "random old crowd"]
+    },
+    "s10_bai_ning_bing_inset": {
+      "time_of_day": "night",
+      "population": "solo",
+      "bg_relation": "none",
+      "formation": "solo thought-inset portrait, nobody in the background",
+      "body_state": "unharmed, youthful prodigy, white hair, white and blue robe",
+      "location_id": "thought_inset",
+      "must_not": ["background people", "crowd"]
+    },
+    "s11_clan_head_window": {
+      "time_of_day": "night",
+      "population": "solo",
+      "bg_relation": "none",
+      "formation": "clan head alone inside third-floor garret room looking out of a window",
+      "body_state": "unharmed, white ceremonial robes, contemplative, sighing",
+      "location_id": "garret_window",
+      "must_not": ["balcony", "elders", "crowd"]
+    },
+    "s12_reborn_eyes_match_cut": {
+      "time_of_day": "night",
+      "population": "solo",
+      "bg_relation": "none",
+      "formation": "reborn young Fang Yuan alone in room looking out of the window",
+      "body_state": "unharmed, 15-year-old youth, clear eyes reflecting village lights",
+      "location_id": "fy_room",
+      "must_not": ["cicada", "insect", "balcony", "crowd"]
+    },
+    "s13_young_palms_fist": {
+      "time_of_day": "night",
+      "population": "solo",
+      "bg_relation": "none",
+      "formation": "exactly one person alone in fy_room with same window view as s12",
+      "body_state": "unharmed, 15-year-old youth, stretching out pale young palms and slowly clenching them into a fist",
+      "location_id": "fy_room",
+      "must_not": ["duplicated face", "reflected face", "second person", "cicada", "insect"]
+    },
+    "s14_reborn_window": {
+      "time_of_day": "night",
+      "population": "solo",
+      "bg_relation": "none",
+      "formation": "young Fang Yuan alone by the window in fy_room, different composition from s12",
+      "body_state": "unharmed, 15-year-old youth, standing by open window letting spring rain hit him",
+      "location_id": "fy_room",
+      "must_not": ["cicada", "insect", "bearded elder", "crowd"]
+    }
+  }
+}
