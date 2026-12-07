@@ -1,0 +1,222 @@
+{
+ "book": "sherlock",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "scope": "volume",
+ "excerpt_blocks": [
+  10000,
+  10021,
+  10042,
+  10063,
+  10084,
+  10105,
+  10126,
+  10147,
+  10168,
+  10189,
+  10210,
+  10231,
+  10252,
+  10273,
+  10294,
+  10315,
+  20000,
+  20029,
+  20058,
+  20087,
+  20116,
+  20145,
+  20174,
+  20203,
+  20232,
+  20261,
+  20290,
+  20319,
+  30000,
+  40000,
+  40025,
+  40050,
+  40075,
+  40100,
+  40125,
+  40150,
+  40175,
+  40200,
+  40225,
+  40250,
+  40275,
+  40300,
+  50000,
+  50032,
+  50064,
+  50096,
+  50128,
+  50160,
+  50192,
+  50224,
+  50256,
+  50288,
+  50320,
+  60000,
+  60025,
+  60050,
+  60075,
+  60100,
+  60125,
+  60150,
+  60175,
+  60200,
+  60225,
+  60250,
+  60275,
+  60300,
+  70000,
+  70031,
+  70062,
+  70093,
+  70124,
+  70155,
+  70186,
+  70217,
+  70248,
+  70279,
+  70310,
+  80000,
+  80038,
+  80076,
+  80114,
+  80152,
+  80190,
+  80228,
+  80266,
+  80304
+ ],
+ "excerpt_chars": 12312,
+ "excerpt_sha256": "ed20e71692f00d37",
+ "parts_valid": 1,
+ "parts_total": 1,
+ "assembled": false,
+ "parts": {
+  "world_setting": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "tech_level": "late_industrial_electric",
+    "supernatural_or_magic": false,
+    "real_world_analogue": {
+     "value": "Victorian England (1880s–1890s)",
+     "evidence": [
+      "The Project Gutenberg eBook of The",
+      "Sherlock Holmes leaned back in his chair",
+      "\"You did it very nicely"
+     ]
+    },
+    "light_sources": [
+     {
+      "value": "gas-flare streetlights",
+      "evidence": [
+       "there are some on the stall with the"
+      ]
+     },
+     {
+      "value": "candles and oil lamps in homes",
+      "evidence": [
+       "pray tell me what it is that you"
+      ]
+     }
+    ],
+    "everyday_objects": [
+     {
+      "value": "typewritten documents",
+      "evidence": [
+       "\"They are typewritten"
+      ]
+     },
+     {
+      "value": "hunting crops",
+      "evidence": [
+       "but Holmes' hunting crop came down on"
+      ]
+     },
+     {
+      "value": "revolvers",
+      "evidence": [
+       "as our word.\""
+      ]
+     }
+    ],
+    "dress": [
+     {
+      "value": "fashionable Victorian coats",
+      "evidence": [
+       "Was dressed in"
+      ]
+     },
+     {
+      "value": "long mirrors",
+      "evidence": [
+       "and a long mirror."
+      ]
+     }
+    ],
+    "architecture": [
+     {
+      "value": "Baker Street residences",
+      "evidence": [
+       "police inspector suggested that I should"
+      ]
+     },
+     {
+      "value": "plainly furnished rooms",
+      "evidence": [
+       "and a long mirror."
+      ]
+     }
+    ],
+    "transport": [
+     {
+      "value": "horse-drawn cabs",
+      "evidence": [
+       "Watson?\" he yelled."
+      ]
+     },
+     {
+      "value": "Underground trains",
+      "evidence": [
+       "police inspector suggested that I should"
+      ]
+     }
+    ],
+    "absent_things": [
+     "modern automobiles (except early models)",
+     "smartphones",
+     "computers",
+     "internet",
+     "spaceflight",
+     "advanced medical technology"
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world_setting",
+   "seconds": 10.9,
+   "prompt_tokens": 4509,
+   "gen_tokens": 335,
+   "done_reason": "stop"
+  },
+  {
+   "part": "world_setting",
+   "seconds": 11.0,
+   "prompt_tokens": 1791,
+   "gen_tokens": 429,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

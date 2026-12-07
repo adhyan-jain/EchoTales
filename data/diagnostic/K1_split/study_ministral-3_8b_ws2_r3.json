@@ -1,0 +1,246 @@
+{
+ "book": "study",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "scope": "volume",
+ "excerpt_blocks": [
+  10000,
+  10014,
+  10028,
+  10042,
+  10056,
+  10070,
+  10084,
+  10098,
+  20000,
+  20010,
+  20020,
+  20030,
+  20040,
+  20050,
+  20060,
+  20070,
+  20080,
+  20090,
+  20100,
+  30000,
+  30009,
+  30018,
+  30027,
+  30036,
+  30045,
+  30054,
+  30063,
+  30072,
+  30081,
+  30090,
+  30099,
+  30108,
+  40000,
+  40011,
+  40022,
+  40033,
+  40044,
+  40055,
+  40066,
+  40077,
+  40088,
+  40099,
+  50000,
+  50016,
+  50032,
+  50048,
+  50064,
+  50080,
+  50096,
+  60000,
+  60014,
+  60028,
+  60042,
+  60056,
+  60070,
+  60084,
+  60098,
+  70000,
+  70013,
+  70026,
+  70039,
+  70052,
+  70065,
+  70078,
+  70091,
+  70104,
+  80000,
+  80022,
+  80044,
+  80066,
+  80088,
+  80110
+ ],
+ "excerpt_chars": 11628,
+ "excerpt_sha256": "519639d122c43efd",
+ "parts_valid": 1,
+ "parts_total": 1,
+ "assembled": false,
+ "parts": {
+  "world_setting": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "tech_level": "early_industrial_steam",
+    "supernatural_or_magic": false,
+    "real_world_analogue": {
+     "value": "Victorian England (1880s–1890s) with frontier elements (Utah Territory, 1860s)",
+     "evidence": [
+      "The Project Gutenberg eBook of A Study",
+      "and this is the slack season.",
+      "John Ferrier uttered these consoling"
+     ]
+    },
+    "light_sources": [
+     {
+      "value": "candles",
+      "evidence": [
+       "The Project Gutenberg eBook of A Study",
+       "\"Had he a whip in his hand?\""
+      ]
+     },
+     {
+      "value": "oil lamps",
+      "evidence": [
+       "and this is the slack season."
+      ]
+     },
+     {
+      "value": "gaslight (in Baker Street)",
+      "evidence": [
+       "John Ferrier uttered these consoling"
+      ]
+     }
+    ],
+    "everyday_objects": [
+     {
+      "value": "cigars",
+      "evidence": [
+       "\" said I."
+      ]
+     },
+     {
+      "value": "whiskey and water",
+      "evidence": [
+       "\"Had he a whip in his hand?\""
+      ]
+     },
+     {
+      "value": "ointment boxes",
+      "evidence": [
+       "ointment box containing a couple of"
+      ]
+     },
+     {
+      "value": "rusty shotguns",
+      "evidence": [
+       "the rusty old shotgun which hung upon"
+      ]
+     },
+     {
+      "value": "telegraph/telegrams",
+      "evidence": [
+       "\" said Holmes to the two detectives."
+      ]
+     }
+    ],
+    "dress": [
+     {
+      "value": "top hats",
+      "evidence": [
+       "\" said he"
+      ]
+     },
+     {
+      "value": "riding whips",
+      "evidence": [
+       "\"Had he a whip in his hand?\""
+      ]
+     },
+     {
+      "value": "clean-shaven grizzled men",
+      "evidence": [
+       "clean-shaven man with grizzly hair."
+      ]
+     }
+    ],
+    "architecture": [
+     {
+      "value": "Baker Street suites",
+      "evidence": [
+       "\" said he"
+      ]
+     },
+     {
+      "value": "rural shotgun-hung bedrooms",
+      "evidence": [
+       "the rusty old shotgun which hung upon"
+      ]
+     },
+     {
+      "value": "Utah Temple",
+      "evidence": [
+       "The house is watched on every side."
+      ]
+     }
+    ],
+    "transport": [
+     {
+      "value": "cabs",
+      "evidence": [
+       "before you have all the evidence."
+      ]
+     },
+     {
+      "value": "mountain mules",
+      "evidence": [
+       "a-leanin' up agin the railings"
+      ]
+     },
+     {
+      "value": "telegraphic communication",
+      "evidence": [
+       "\"Had he a whip in his hand?\""
+      ]
+     }
+    ],
+    "absent_things": [
+     "electric streetlights (generalized)",
+     "automobiles",
+     "telephones",
+     "computers",
+     "modern medical mortuaries",
+     "urban skyscrapers",
+     "firearms beyond shotguns"
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world_setting",
+   "seconds": 13.4,
+   "prompt_tokens": 4377,
+   "gen_tokens": 462,
+   "done_reason": "stop"
+  },
+  {
+   "part": "world_setting",
+   "seconds": 15.3,
+   "prompt_tokens": 2012,
+   "gen_tokens": 604,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

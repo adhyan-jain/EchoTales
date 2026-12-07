@@ -1,0 +1,193 @@
+{
+ "book": "alice",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "scope": "volume",
+ "excerpt_blocks": [
+  10000,
+  10014,
+  10028,
+  10042,
+  10056,
+  10070,
+  10084,
+  10098,
+  20000,
+  20011,
+  20022,
+  20033,
+  20044,
+  20055,
+  20066,
+  20077,
+  20088,
+  20099,
+  30000,
+  30011,
+  30022,
+  30033,
+  30044,
+  30055,
+  30066,
+  30077,
+  30088,
+  30099,
+  40000,
+  40007,
+  40014,
+  40021,
+  40028,
+  40035,
+  40042,
+  40049,
+  40056,
+  40063,
+  40070,
+  40077,
+  40084,
+  40091,
+  40098,
+  40105,
+  50000,
+  50008,
+  50016,
+  50024,
+  50032,
+  50040,
+  50048,
+  50056,
+  50064,
+  50072,
+  50080,
+  50088,
+  50096,
+  50104,
+  60000,
+  60008,
+  60016,
+  60024,
+  60032,
+  60040,
+  60048,
+  60056,
+  60064,
+  60072,
+  60080,
+  60088,
+  60096,
+  60104,
+  70000,
+  70010,
+  70020,
+  70030,
+  70040,
+  70050,
+  70060,
+  70070,
+  70080,
+  70090,
+  70100,
+  80000,
+  80017,
+  80034,
+  80051,
+  80068,
+  80085,
+  80102
+ ],
+ "excerpt_chars": 12690,
+ "excerpt_sha256": "5d3e0fa2adaa8c67",
+ "parts_valid": 1,
+ "parts_total": 1,
+ "assembled": false,
+ "parts": {
+  "world_setting": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "tech_level": "early_industrial_steam",
+    "supernatural_or_magic": true,
+    "real_world_analogue": {
+     "value": "Victorian England (1860s–1870s)",
+     "evidence": [
+      "The Project Gutenberg eBook of Alice's",
+      "Alice sighed wearily.",
+      "\" Alice gently remarked"
+     ]
+    },
+    "light_sources": [
+     {
+      "value": "candles, oil lamps, gas lighting in wealthier homes",
+      "evidence": [
+       "the Duchess was sitting on a",
+       "and we've no time to wash the things"
+      ]
+     }
+    ],
+    "everyday_objects": [
+     {
+      "value": "thimbles, teacups, saucepans, goldfish bowls, croquet mallets",
+      "evidence": [
+       "any more!\" And here poor Alice began to",
+       "the Duchess was sitting on a",
+       "\" Alice gently remarked"
+      ]
+     }
+    ],
+    "dress": [
+     {
+      "value": "petticoats, waistcoats, frilly collars, bonnets",
+      "evidence": [
+       "the Duchess was sitting on a",
+       "\" Alice gently remarked"
+      ]
+     }
+    ],
+    "architecture": [
+     {
+      "value": "three-legged stools, small doorways, large kitchens, garden pathways",
+      "evidence": [
+       "the Duchess was sitting on a",
+       "want to get to",
+       "other side of the garden"
+      ]
+     }
+    ],
+    "transport": [
+     {
+      "value": "swimming (Mouse), running (White Rabbit), walking (Alice), horse-drawn carriages",
+      "evidence": [
+       "so many out-of-the-way things had",
+       "went off like an arrow.",
+       "and there stood the Queen in front of"
+      ]
+     }
+    ],
+    "absent_things": [
+     "automobiles, electric lights, factories, railways, telephones, modern clothing, flying hedgehogs"
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world_setting",
+   "seconds": 13.5,
+   "prompt_tokens": 4751,
+   "gen_tokens": 363,
+   "done_reason": "stop"
+  },
+  {
+   "part": "world_setting",
+   "seconds": 10.4,
+   "prompt_tokens": 1892,
+   "gen_tokens": 375,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

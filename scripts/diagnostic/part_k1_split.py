@@ -76,11 +76,13 @@ def sample_even(texts: list[str], idx: list[int], budget: int = BUDGET) -> tuple
     if not texts:
         return [], []
     step = 1
-    while sum(len(t) for t in texts[::step]) > budget:
+    while step < len(texts) and sum(len(t) for t in texts[::step]) > budget:
         step += 1
     out_t, out_i = texts[::step], idx[::step]
-    # If even a single block per step still exceeds budget (e.g. very long paragraphs), trim trailing blocks.
-    while out_t and sum(len(t) for t in out_t) > budget:
+    # If a single paragraph still exceeds budget, truncate it to fit instead of returning empty.
+    if len(out_t) == 1 and len(out_t[0]) > budget:
+        out_t = [out_t[0][:budget]]
+    while len(out_t) > 1 and sum(len(t) for t in out_t) > budget:
         out_t.pop()
         out_i.pop()
     return out_t, out_i

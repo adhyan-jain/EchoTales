@@ -479,11 +479,13 @@ def test_world_setting_rejects_missing_or_fabricated_quote():
     bad = _good_world_setting()
     bad["real_world_analogue"]["evidence"] = []
     bad["light_sources"] = [_claim("street lamp", "not in the text at all")]
+    bad["dress"] = []
     bad["absent_things"] = [""]
     obj = gp.parse_part("world_setting", bad)
     errs = gp.validate_part("world_setting", obj, EXC)
     assert any("real_world_analogue: no evidence" in e for e in errs)
     assert any("light_sources[0]: quote not found" in e for e in errs)
+    assert any("dress: empty" in e for e in errs)
     assert any("absent_things[0]" in e for e in errs)
 
 

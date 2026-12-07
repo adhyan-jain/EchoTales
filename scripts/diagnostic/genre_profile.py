@@ -329,11 +329,16 @@ PART_SPEC = {
     "world_setting": (
         f"tech_level (one of {', '.join(TECH_LEVELS)}), supernatural_or_magic (bool), "
         f"real_world_analogue ({_CLAIM}), "
-        f"light_sources/everyday_objects/dress/architecture/transport (short lists of {_CLAIM}), "
+        f"light_sources, everyday_objects, dress, architecture, transport (each a list of 1-5 {_CLAIM}), "
         "absent_things (list of strings)",
         "Infer the world's technological era and material culture from the excerpts. "
-        "real_world_analogue gives the closest historical place and decade (or 'none' with evidence). "
-        "Each item in light_sources, everyday_objects, dress, architecture, transport is a short noun phrase with verbatim evidence. "
+        "tech_level definitions: pre_industrial (muscle/animal/wind/water power, no steam engines or factories); "
+        "early_industrial_steam (steam engines, railways, or factories starting, no general electric grid); "
+        "late_industrial_electric (electric lights, telegraph/telephone, early automobiles); "
+        "modern_digital (smartphones, computers, internet, modern cities); "
+        "futuristic (spaceflight, advanced sci-fi). "
+        "real_world_analogue gives the closest historical place and decade with evidence. "
+        "For light_sources, everyday_objects, dress, architecture, and transport, extract 1-5 short noun phrases each with evidence (do not leave them empty). "
         "absent_things lists things this world clearly does not have.",
     ),
 }
@@ -497,6 +502,8 @@ def validate_part(name: str, obj: BaseModel, excerpts: Sequence[str] | None = No
         _check_quotes(errs, hay, "world_setting.real_world_analogue", ws.real_world_analogue.evidence)
         for field_name in WORLD_SETTING_LIST_FIELDS:
             items = getattr(ws, field_name)
+            if field_name != "transport" and not items:
+                errs.append(f"world_setting.{field_name}: empty")
             for i, c in enumerate(items):
                 if not c.value.strip():
                     errs.append(f"world_setting.{field_name}[{i}]: empty value")
@@ -667,7 +674,7 @@ def induce_split(
         n: induce_part(n, text_excerpts, llm_call, max_attempts, repair, use_candidates=use_candidates)
         for n in parts
     }
-    if not all(r.valid for r in part_results.values()):
+    if not all(r.valid for r in part_results.values()) or not set(PARTS).issubset(parts):
         return SplitResult(part_results, None)
     data: dict = {"novel_id": novel_id, "induced_by": induced_by}
     for n in parts:

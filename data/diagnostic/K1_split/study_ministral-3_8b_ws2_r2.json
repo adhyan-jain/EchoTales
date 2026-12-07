@@ -1,0 +1,280 @@
+{
+ "book": "study",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "scope": "volume",
+ "excerpt_blocks": [
+  10000,
+  10014,
+  10028,
+  10042,
+  10056,
+  10070,
+  10084,
+  10098,
+  20000,
+  20010,
+  20020,
+  20030,
+  20040,
+  20050,
+  20060,
+  20070,
+  20080,
+  20090,
+  20100,
+  30000,
+  30009,
+  30018,
+  30027,
+  30036,
+  30045,
+  30054,
+  30063,
+  30072,
+  30081,
+  30090,
+  30099,
+  30108,
+  40000,
+  40011,
+  40022,
+  40033,
+  40044,
+  40055,
+  40066,
+  40077,
+  40088,
+  40099,
+  50000,
+  50016,
+  50032,
+  50048,
+  50064,
+  50080,
+  50096,
+  60000,
+  60014,
+  60028,
+  60042,
+  60056,
+  60070,
+  60084,
+  60098,
+  70000,
+  70013,
+  70026,
+  70039,
+  70052,
+  70065,
+  70078,
+  70091,
+  70104,
+  80000,
+  80022,
+  80044,
+  80066,
+  80088,
+  80110
+ ],
+ "excerpt_chars": 11628,
+ "excerpt_sha256": "519639d122c43efd",
+ "parts_valid": 1,
+ "parts_total": 1,
+ "assembled": false,
+ "parts": {
+  "world_setting": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "tech_level": "early_industrial_steam",
+    "supernatural_or_magic": false,
+    "real_world_analogue": {
+     "value": "Victorian England (1880s–1890s) with frontier elements (Utah Territory, 1860s)",
+     "evidence": [
+      "The Project Gutenberg eBook of A Study",
+      "\"Had he a whip in his hand?\"",
+      "\"I wouldn't have the Scotland Yarders"
+     ]
+    },
+    "light_sources": [
+     {
+      "value": "candles",
+      "evidence": [
+       "The Project Gutenberg eBook of A Study",
+       "\"Had he a whip in his hand?\""
+      ]
+     },
+     {
+      "value": "gas lamps",
+      "evidence": [
+       "The Project Gutenberg eBook of A Study",
+       "\"I wouldn't have the Scotland Yarders"
+      ]
+     },
+     {
+      "value": "oil lamps",
+      "evidence": [
+       "\"Had he a whip in his hand?\""
+      ]
+     }
+    ],
+    "everyday_objects": [
+     {
+      "value": "shotguns",
+      "evidence": [
+       "The Project Gutenberg eBook of A Study",
+       "\"Had he a whip in his hand?\""
+      ]
+     },
+     {
+      "value": "ointment boxes",
+      "evidence": [
+       "\"I wouldn't have the Scotland Yarders"
+      ]
+     },
+     {
+      "value": "cigars",
+      "evidence": [
+       "The Project Gutenberg eBook of A Study"
+      ]
+     },
+     {
+      "value": "whiskey",
+      "evidence": [
+       "\"Had he a whip in his hand?\""
+      ]
+     },
+     {
+      "value": "newspapers",
+      "evidence": [
+       "The Project Gutenberg eBook of A Study"
+      ]
+     }
+    ],
+    "dress": [
+     {
+      "value": "coats",
+      "evidence": [
+       "The Project Gutenberg eBook of A Study"
+      ]
+     },
+     {
+      "value": "riding whips",
+      "evidence": [
+       "\"Had he a whip in his hand?\""
+      ]
+     },
+     {
+      "value": "boots",
+      "evidence": [
+       "The Project Gutenberg eBook of A Study"
+      ]
+     },
+     {
+      "value": "hats",
+      "evidence": [
+       "\"Had he a whip in his hand?\""
+      ]
+     }
+    ],
+    "architecture": [
+     {
+      "value": "wooden houses",
+      "evidence": [
+       "The Project Gutenberg eBook of A Study"
+      ]
+     },
+     {
+      "value": "shotgun-loaded bedrooms",
+      "evidence": [
+       "\"Had he a whip in his hand?\""
+      ]
+     },
+     {
+      "value": "cabins",
+      "evidence": [
+       "\"I wouldn't have the Scotland Yarders"
+      ]
+     },
+     {
+      "value": "rock formations",
+      "evidence": [
+       "\"I wouldn't have the Scotland Yarders"
+      ]
+     }
+    ],
+    "transport": [
+     {
+      "value": "horses",
+      "evidence": [
+       "The Project Gutenberg eBook of A Study"
+      ]
+     },
+     {
+      "value": "wagons",
+      "evidence": [
+       "\"Had he a whip in his hand?\""
+      ]
+     },
+     {
+      "value": "foot travel",
+      "evidence": [
+       "The Project Gutenberg eBook of A Study"
+      ]
+     },
+     {
+      "value": "boats",
+      "evidence": [
+       "\"I wouldn't have the Scotland Yarders"
+      ]
+     }
+    ],
+    "absent_things": [
+     "automobiles",
+     "electric lights",
+     "telephones",
+     "computers",
+     "modern medical equipment",
+     "airplanes",
+     "trains",
+     "factories",
+     "industrial machinery",
+     "mass-produced goods",
+     "urban skyscrapers",
+     "electricity grids",
+     "advanced firearms",
+     "modern clothing materials",
+     "rubber tires",
+     "bicycles",
+     "cameras",
+     "radios",
+     "refrigerators",
+     "indoor plumbing",
+     "sewers"
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world_setting",
+   "seconds": 23.1,
+   "prompt_tokens": 4377,
+   "gen_tokens": 786,
+   "done_reason": "stop"
+  },
+  {
+   "part": "world_setting",
+   "seconds": 19.9,
+   "prompt_tokens": 2342,
+   "gen_tokens": 722,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}

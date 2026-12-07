@@ -1,0 +1,184 @@
+{
+ "book": "pnp",
+ "model": "ministral-3:8b",
+ "num_ctx": 8192,
+ "num_predict": 1400,
+ "copyrighted": false,
+ "scope": "volume",
+ "excerpt_blocks": [
+  10000,
+  10030,
+  10060,
+  10090,
+  10120,
+  10150,
+  10180,
+  10210,
+  10240,
+  10270,
+  20000,
+  20025,
+  20050,
+  20075,
+  20100,
+  20125,
+  20150,
+  20175,
+  20200,
+  20225,
+  20250,
+  20275,
+  30000,
+  30045,
+  30090,
+  30135,
+  30180,
+  30225,
+  30270,
+  40000,
+  40028,
+  40056,
+  40084,
+  40112,
+  40140,
+  40168,
+  40196,
+  40224,
+  40252,
+  40280,
+  50000,
+  50033,
+  50066,
+  50099,
+  50132,
+  50165,
+  50198,
+  50231,
+  50264,
+  60000,
+  60027,
+  60054,
+  60081,
+  60108,
+  60135,
+  60162,
+  60189,
+  60216,
+  60243,
+  60270,
+  70000,
+  70033,
+  70066,
+  70099,
+  70132,
+  70165,
+  70198,
+  70231,
+  70264,
+  80000,
+  80034,
+  80068,
+  80102,
+  80136,
+  80170,
+  80204,
+  80238,
+  80272
+ ],
+ "excerpt_chars": 11805,
+ "excerpt_sha256": "df90d64ad907273b",
+ "parts_valid": 1,
+ "parts_total": 1,
+ "assembled": false,
+ "parts": {
+  "world_setting": {
+   "valid": true,
+   "attempts": 1,
+   "errors": [],
+   "data": {
+    "tech_level": "early_industrial_steam",
+    "supernatural_or_magic": false,
+    "real_world_analogue": {
+     "value": "Regency England (early 19th century, ~1810s)",
+     "evidence": [
+      "The Project Gutenberg eBook of Pride and",
+      "as they walked along",
+      "They were not welcomed home very",
+      "I shall be glad to have the library",
+      "\"But there seems indelicacy in directing"
+     ]
+    },
+    "light_sources": [
+     {
+      "value": "candles, oil lamps, fireplaces",
+      "evidence": [
+       "had lost much of its animation",
+       "Putting away the letter immediately"
+      ]
+     }
+    ],
+    "everyday_objects": [
+     {
+      "value": "pocket-watch, letter-writing, pocketbooks, carriages, snuffboxes",
+      "evidence": [
+       "Putting away the letter immediately",
+       "received them exactly as might be",
+       "Long and the Gouldings soon."
+      ]
+     }
+    ],
+    "dress": [
+     {
+      "value": "empire waist gowns, spencer jackets, bonnets, gloves, riding habits",
+      "evidence": [
+       "as they walked along",
+       "\" said Elizabeth",
+       "on to go back with us?"
+      ]
+     }
+    ],
+    "architecture": [
+     {
+      "value": "country estates, townhouses, libraries, ballrooms, gardens",
+      "evidence": [
+       "I shall be glad to have the library",
+       "\"But there seems indelicacy in directing",
+       "be more economically"
+      ]
+     }
+    ],
+    "transport": [
+     {
+      "value": "postchaises, carriages, walking, occasional stagecoaches",
+      "evidence": [
+       "as they walked along",
+       "and within four hours of their leaving",
+       "be more economically"
+      ]
+     }
+    ],
+    "absent_things": [
+     "electricity, railways, telegraphs, automobiles, telephones, modern medicine, industrial factories (visible), mass-produced goods"
+    ]
+   }
+  }
+ },
+ "calls": [
+  {
+   "part": "world_setting",
+   "seconds": 11.8,
+   "prompt_tokens": 4210,
+   "gen_tokens": 382,
+   "done_reason": "stop"
+  },
+  {
+   "part": "world_setting",
+   "seconds": 10.0,
+   "prompt_tokens": 1820,
+   "gen_tokens": 382,
+   "done_reason": "stop"
+  }
+ ],
+ "call_errors": [],
+ "ollama_ps": "NAME              ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL                   \nministral-3:8b    1922accd5827    6.2 GB    100% GPU     8192       llamacpp    About a minute from now    \n"
+}
