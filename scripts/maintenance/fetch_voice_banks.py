@@ -126,16 +126,21 @@ def fetch_libritts_r(
                 meta = pf.read(columns=["speaker_id", "id", "chapter_id", "text_normalized"]).to_pydict()
                 groups = _row_groups(pf)
                 cand: list[int] = []
+                queued: dict[str, int] = {}
                 for r, t in enumerate(meta["text_normalized"]):
                     spk = meta["speaker_id"][r]
                     if spk not in gender or gender[spk][1] != tsv_sub:
                         continue
-                    if done.get(spk, 0) >= per_speaker:
+                    already = done.get(spk, 0)
+                    if already >= per_speaker:
                         continue
-                    if spk not in done and max_speakers is not None and len(done) >= max_speakers:
+                    if spk not in done and max_speakers is not None and len(done) + len(queued) >= max_speakers:
+                        continue
+                    if queued.get(spk, 0) >= (per_speaker - already) * 2:
                         continue
                     if 120 <= len(t) <= 300:
                         cand.append(r)
+                        queued[spk] = queued.get(spk, 0) + 1
                 by_group: dict[int, list[int]] = {}
                 for r in cand:
                     by_group.setdefault(_group_of(groups, r), []).append(r)
