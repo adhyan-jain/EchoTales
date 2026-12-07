@@ -147,7 +147,7 @@ def test_replan_eval_reuses_v3_anchor_detailer_helper_and_leaves_lotm_unanchored
     monkeypatch.setattr(
         v3,
         "detect_faces",
-        lambda _p: [FaceBox(raw_box=(20, 20, 80, 80), crop=Image.new("RGB", (60, 60)), prob=0.9)],
+        lambda _p: [FaceBox(crop=Image.new("RGB", (60, 60)), detected=True, confidence=0.9, pad_box=(16, 16, 84, 84), raw_box=(20, 20, 80, 80))],
     )
 
     picks = {"accuser_male": tmp_path / "accuser_male.png"}

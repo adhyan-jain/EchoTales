@@ -123,12 +123,24 @@ def scrub_realism_terms(text: str) -> str:
     return cleaned.strip(" ,")
 
 
-def apply_style_lock(prompt: str) -> str:
-    """Scrub realism terms and prepend STYLE_LOCK_ANCHOR when ECHOTALES_STYLE_LOCK is enabled."""
+def resolve_style_anchor(world_id: str = "", style_lead: str = "") -> str:
+    """Return the novel's own approved style anchor (RI -> WORLD_STYLE_LEAD; others -> sanitised style_lead)."""
+    if world_id == "reverend-insanity":
+        from scripts.ceiling.world_director import WORLD_STYLE_LEAD
+
+        return WORLD_STYLE_LEAD
+    cleaned = sanitise_style_lead(style_lead)
+    return scrub_realism_terms(cleaned) if cleaned else ""
+
+
+def apply_style_lock(prompt: str, anchor: str = "") -> str:
+    """Scrub realism terms and prepend `anchor` (if provided) when ECHOTALES_STYLE_LOCK is enabled."""
     if not style_lock_enabled():
         return prompt
-    body = prompt.strip()
-    if body.startswith(STYLE_LOCK_ANCHOR):
-        body = body[len(STYLE_LOCK_ANCHOR):].strip()
-    body = scrub_realism_terms(body)
-    return f"{STYLE_LOCK_ANCHOR} {body}".strip() if body else STYLE_LOCK_ANCHOR
+    body = scrub_realism_terms(prompt.strip())
+    anchor_clean = scrub_realism_terms(anchor.strip())
+    if anchor_clean:
+        if body.startswith(anchor_clean):
+            body = body[len(anchor_clean):].strip(" ,")
+        return f"{anchor_clean} {body}".strip() if body else anchor_clean
+    return body

@@ -68,8 +68,8 @@ def test_every_assembled_prompt_starts_with_style_anchor(monkeypatch: pytest.Mon
     assert ri_pr.count(WORLD_STYLE_LEAD) == 1
 
     novels = [
-        _sample_bible(world_id="novel-a", style_lead="Warm crimson-gold sunset palette."),
-        _sample_bible(world_id="novel-b", style_lead="Cool indigo mist and pale moonlight."),
+        _sample_bible(world_id="novel-a", style_lead="Warm crimson-gold painterly palette."),
+        _sample_bible(world_id="novel-b", style_lead="Cool indigo mist and pale ink wash."),
     ]
     for wb in novels:
         pr = ape.compile_autonomous_prompt(_sample_panel(), wb, {"hero": {"label": "Hero", "cues": ["dark hair", "grey coat"]}})
