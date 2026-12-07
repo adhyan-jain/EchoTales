@@ -1,0 +1,168 @@
+{
+  "fields": {
+    "time_of_day": {
+      "correct": 11,
+      "total": 14,
+      "accuracy": 0.7857
+    },
+    "population": {
+      "correct": 7,
+      "total": 14,
+      "accuracy": 0.5
+    },
+    "bg_relation": {
+      "correct": 9,
+      "total": 14,
+      "accuracy": 0.6429
+    },
+    "formation": {
+      "correct": 7,
+      "total": 14,
+      "accuracy": 0.5
+    },
+    "body_state": {
+      "correct": 7,
+      "total": 14,
+      "accuracy": 0.5
+    },
+    "location_id": {
+      "correct": 12,
+      "total": 14,
+      "accuracy": 0.8571
+    },
+    "must_not": {
+      "correct": 5,
+      "total": 14,
+      "accuracy": 0.3571
+    }
+  },
+  "per_sentinel": {
+    "s01_accuser1": {
+      "time_of_day": false,
+      "population": false,
+      "bg_relation": false,
+      "formation": false,
+      "body_state": false,
+      "location_id": false,
+      "must_not": true
+    },
+    "s02_accuser4_female": {
+      "time_of_day": false,
+      "population": true,
+      "bg_relation": false,
+      "formation": true,
+      "body_state": false,
+      "location_id": false,
+      "must_not": true
+    },
+    "s03_fy_cliff_calm": {
+      "time_of_day": false,
+      "population": false,
+      "bg_relation": true,
+      "formation": true,
+      "body_state": true,
+      "location_id": true,
+      "must_not": false
+    },
+    "s04_fy_laughing": {
+      "time_of_day": true,
+      "population": false,
+      "bg_relation": true,
+      "formation": true,
+      "body_state": true,
+      "location_id": true,
+      "must_not": true
+    },
+    "s05_crowd_reaction_laugh": {
+      "time_of_day": true,
+      "population": false,
+      "bg_relation": true,
+      "formation": true,
+      "body_state": false,
+      "location_id": true,
+      "must_not": false
+    },
+    "s06_energy_surge_boom": {
+      "time_of_day": true,
+      "population": true,
+      "bg_relation": true,
+      "formation": false,
+      "body_state": true,
+      "location_id": true,
+      "must_not": true
+    },
+    "s07_clan_head_prayer": {
+      "time_of_day": true,
+      "population": false,
+      "bg_relation": false,
+      "formation": true,
+      "body_state": true,
+      "location_id": true,
+      "must_not": false
+    },
+    "s08_elders_kowtow": {
+      "time_of_day": true,
+      "population": true,
+      "bg_relation": false,
+      "formation": true,
+      "body_state": true,
+      "location_id": true,
+      "must_not": false
+    },
+    "s09_corridor_elder": {
+      "time_of_day": true,
+      "population": true,
+      "bg_relation": false,
+      "formation": false,
+      "body_state": true,
+      "location_id": true,
+      "must_not": false
+    },
+    "s10_bai_ning_bing_inset": {
+      "time_of_day": true,
+      "population": false,
+      "bg_relation": true,
+      "formation": true,
+      "body_state": false,
+      "location_id": true,
+      "must_not": false
+    },
+    "s11_clan_head_window": {
+      "time_of_day": true,
+      "population": true,
+      "bg_relation": true,
+      "formation": false,
+      "body_state": false,
+      "location_id": true,
+      "must_not": true
+    },
+    "s12_reborn_eyes_match_cut": {
+      "time_of_day": true,
+      "population": false,
+      "bg_relation": true,
+      "formation": false,
+      "body_state": true,
+      "location_id": true,
+      "must_not": false
+    },
+    "s13_young_palms_fist": {
+      "time_of_day": true,
+      "population": true,
+      "bg_relation": true,
+      "formation": false,
+      "body_state": false,
+      "location_id": true,
+      "must_not": false
+    },
+    "s14_reborn_window": {
+      "time_of_day": true,
+      "population": true,
+      "bg_relation": true,
+      "formation": false,
+      "body_state": false,
+      "location_id": true,
+      "must_not": false
+    }
+  },
+  "model": "ministral-3:8b"
+}

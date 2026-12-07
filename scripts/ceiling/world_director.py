@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from typing import Any
 
 from scripts.ceiling.specs import CharacterSpec
 
@@ -249,7 +250,10 @@ def infer_panel_emotions(
     return {str(k): str(v).strip() for k, v in parsed.items() if isinstance(v, str) and v.strip()}
 
 
-def build_v3_sentinels(emotion_overrides: dict[str, str] | None = None) -> list[V3SentinelSpec]:
+def build_v3_sentinels(
+    emotion_overrides: dict[str, str] | None = None,
+    scene_states: dict[str, Any] | None = None,
+) -> list[V3SentinelSpec]:
     """Build 14 Ch 1 sentinel prompts using WorldBible + SceneLightingCurve + canon elders + LLM emotion overrides."""
     emo = emotion_overrides or {}
     fy1 = WORLD_CHARACTER_SPECS["fy_body1"]
@@ -271,7 +275,7 @@ def build_v3_sentinels(emotion_overrides: dict[str, str] | None = None) -> list[
     g_corridor = "Warm hanging lantern glow along a dark-timber clan corridor while cool slate-blue spring rain falls outside open eaves."
     g_window_night = "Cool dark slate-blue rain-washed night light from an open wooden lattice window, tiny warm distant village lantern lights far below."
 
-    return [
+    specs = [
         V3SentinelSpec(
             sentinel_id="s01_accuser1",
             char_key="accuser_male",
@@ -519,3 +523,15 @@ def build_v3_sentinels(emotion_overrides: dict[str, str] | None = None) -> list[
             ),
         ),
     ]
+    if not scene_states:
+        return specs
+    from scripts.ceiling.scene_state import format_scene_state_clause
+
+    out: list[V3SentinelSpec] = []
+    for sp in specs:
+        st = scene_states.get(sp.sentinel_id)
+        if st is not None:
+            out.append(replace(sp, prompt=f"{sp.prompt} {format_scene_state_clause(st)}"))
+        else:
+            out.append(sp)
+    return out
