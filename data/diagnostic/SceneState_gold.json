@@ -128,5 +128,97 @@
       "location_id": "fy_room",
       "must_not": ["cicada", "insect", "bearded elder", "crowd"]
     }
+  },
+  "layer_a": {
+    "s01_accuser1": {
+      "scene_population": {"value": "crowd", "source_blocks": [1, 12]},
+      "arrangement": {"value": "ring_facing_subject", "source_blocks": [8, 12]},
+      "location_id": {"value": "mountain_cliff", "source_blocks": [6, 14]}
+    },
+    "s02_accuser4_female": {
+      "scene_population": {"value": "crowd", "source_blocks": [1, 12]},
+      "arrangement": {"value": "ring_facing_subject", "source_blocks": [8, 12]},
+      "location_id": {"value": "mountain_cliff", "source_blocks": [6, 14]}
+    },
+    "s03_fy_cliff_calm": {
+      "time_of_day": {"value": "sunset", "source_blocks": [14]},
+      "scene_population": {"value": "crowd", "source_blocks": [12]},
+      "arrangement": {"value": "ring_facing_subject", "source_blocks": [8, 12]},
+      "body_state": {"value": "wounded_bloody_torn", "source_blocks": [5, 7]},
+      "location_id": {"value": "mountain_cliff", "source_blocks": [6, 14]}
+    },
+    "s04_fy_laughing": {
+      "time_of_day": {"value": "sunset", "source_blocks": [14, 18]},
+      "scene_population": {"value": "crowd", "source_blocks": [8, 12, 16]},
+      "arrangement": {"value": "ring_facing_subject", "source_blocks": [8, 12]},
+      "body_state": {"value": "wounded_bloody_torn", "source_blocks": [5, 7, 17]},
+      "location_id": {"value": "mountain_cliff", "source_blocks": [14, 17]}
+    },
+    "s05_crowd_reaction_laugh": {
+      "time_of_day": {"value": "sunset", "source_blocks": [14, 18]},
+      "scene_population": {"value": "crowd", "source_blocks": [12, 16]},
+      "arrangement": {"value": "ring_facing_subject", "source_blocks": [8, 12]},
+      "location_id": {"value": "mountain_cliff", "source_blocks": [14, 17]}
+    },
+    "s06_energy_surge_boom": {
+      "time_of_day": {"value": "sunset", "source_blocks": [14, 18]},
+      "scene_population": {"value": "crowd", "source_blocks": [29]},
+      "arrangement": {"value": "ring_facing_subject", "source_blocks": [8, 12, 29]},
+      "body_state": {"value": "wounded_bloody_torn", "source_blocks": [5, 7, 29]},
+      "location_id": {"value": "mountain_cliff", "source_blocks": [14, 17]}
+    },
+    "s07_clan_head_prayer": {
+      "time_of_day": {"value": "night", "source_blocks": [32]},
+      "scene_population": {"value": "crowd", "source_blocks": [39]},
+      "arrangement": {"value": "rows_facing_focus", "source_blocks": [38, 39]},
+      "body_state": {"value": "unharmed", "source_blocks": [39]},
+      "location_id": {"value": "ancestral_hall", "source_blocks": [36, 42, 57]}
+    },
+    "s08_elders_kowtow": {
+      "time_of_day": {"value": "night", "source_blocks": [32]},
+      "scene_population": {"value": "crowd", "source_blocks": [39]},
+      "arrangement": {"value": "rows_facing_focus", "source_blocks": [39, 40, 41]},
+      "body_state": {"value": "unharmed", "source_blocks": [39]},
+      "location_id": {"value": "ancestral_hall", "source_blocks": [42]}
+    },
+    "s09_corridor_elder": {
+      "time_of_day": {"value": "night", "source_blocks": [32, 62]},
+      "scene_population": {"value": "small_group", "source_blocks": [50, 57]},
+      "arrangement": {"value": "none", "source_blocks": [57, 63]},
+      "body_state": {"value": "unharmed", "source_blocks": [39]},
+      "location_id": {"value": "ancestral_hall_corridor", "source_blocks": [57, 73]}
+    },
+    "s10_bai_ning_bing_inset": {
+      "time_of_day": {"value": "night", "source_blocks": [32, 62]},
+      "body_state": {"value": "unharmed", "source_blocks": [51, 52, 53]}
+    },
+    "s11_clan_head_window": {
+      "time_of_day": {"value": "night", "source_blocks": [76]},
+      "scene_population": {"value": "solo", "source_blocks": [72, 73]},
+      "arrangement": {"value": "none", "source_blocks": [75]},
+      "body_state": {"value": "unharmed", "source_blocks": [74, 78]},
+      "location_id": {"value": "garret_window", "source_blocks": [75]}
+    },
+    "s12_reborn_eyes_match_cut": {
+      "time_of_day": {"value": "night", "source_blocks": [79]},
+      "scene_population": {"value": "solo", "source_blocks": [79, 85]},
+      "arrangement": {"value": "none", "source_blocks": [79]},
+      "body_state": {"value": "unharmed", "source_blocks": [83]},
+      "location_id": {"value": "fy_room", "source_blocks": [80, 84]}
+    },
+    "s13_young_palms_fist": {
+      "time_of_day": {"value": "night", "source_blocks": [79]},
+      "scene_population": {"value": "solo", "source_blocks": [83]},
+      "arrangement": {"value": "none", "source_blocks": [83]},
+      "body_state": {"value": "unharmed", "source_blocks": [83]},
+      "location_id": {"value": "fy_room", "source_blocks": [80, 84]}
+    },
+    "s14_reborn_window": {
+      "time_of_day": {"value": "night", "source_blocks": [79]},
+      "scene_population": {"value": "solo", "source_blocks": [80, 85]},
+      "arrangement": {"value": "none", "source_blocks": [80]},
+      "body_state": {"value": "unharmed", "source_blocks": [83]},
+      "location_id": {"value": "fy_room", "source_blocks": [80, 84]}
+    }
   }
 }
