@@ -235,6 +235,26 @@ def build_face_detail_job(
     )
 
 
+def _load_or_infer_scene_states(
+    *,
+    enabled: bool,
+    scene_state_json: str,
+    model: str,
+) -> dict[str, Any] | None:
+    """Load precomputed scene states or infer them once from RI Ch 1 blocks."""
+    if not enabled:
+        return None
+    from scripts.ceiling.scene_state import InferredSceneState, infer_scene_states, load_ri_ch1_blocks
+
+    if scene_state_json and Path(scene_state_json).exists():
+        raw_ss = json.loads(Path(scene_state_json).read_text(encoding="utf-8"))
+        return {k: InferredSceneState(**v) for k, v in raw_ss.items()}
+    spec_yaml = yaml.safe_load(DEFAULT_SPEC.read_text(encoding="utf-8"))
+    blocks = load_ri_ch1_blocks()
+    windows = [{"id": s["id"], "block_range": s["block_range"]} for s in spec_yaml["sentinels"]]
+    return infer_scene_states(blocks, windows, model=model)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Render & verify v3 World-Grounded + ControlNet + Anchor Face Detailer sentinels")
     ap.add_argument("--picks-file", default="data/scratch/ceiling/cast_v2/picks.json")
@@ -269,18 +289,11 @@ def main(argv: list[str] | None = None) -> int:
             )
             print(f"[world_director] LLM emotion overrides: {emotion_overrides}", flush=True)
 
-    scene_states = None
-    if args.scene_state:
-        from scripts.ceiling.scene_state import InferredSceneState, infer_scene_states, load_ri_ch1_blocks
-
-        if args.scene_state_json and Path(args.scene_state_json).exists():
-            raw_ss = json.loads(Path(args.scene_state_json).read_text(encoding="utf-8"))
-            scene_states = {k: InferredSceneState(**v) for k, v in raw_ss.items()}
-        else:
-            spec_yaml = yaml.safe_load(DEFAULT_SPEC.read_text(encoding="utf-8"))
-            blocks = load_ri_ch1_blocks()
-            windows = [{"id": s["id"], "block_range": s["block_range"]} for s in spec_yaml["sentinels"]]
-            scene_states = infer_scene_states(blocks, windows, model=args.scene_state_model)
+    scene_states = _load_or_infer_scene_states(
+        enabled=args.scene_state,
+        scene_state_json=args.scene_state_json,
+        model=args.scene_state_model,
+    )
 
     stop_ollama()
     out_dir = Path(args.out)
@@ -390,18 +403,11 @@ def main(argv: list[str] | None = None) -> int:
             "rel": rel,
             "vlm": vlm,
         })
-    scene_states = None
-    if args.scene_state:
-        from scripts.ceiling.scene_state import InferredSceneState, infer_scene_states, load_ri_ch1_blocks
-
-        if args.scene_state_json and Path(args.scene_state_json).exists():
-            raw_ss = json.loads(Path(args.scene_state_json).read_text(encoding="utf-8"))
-            scene_states = {k: InferredSceneState(**v) for k, v in raw_ss.items()}
-        else:
-            spec_yaml = yaml.safe_load(DEFAULT_SPEC.read_text(encoding="utf-8"))
-            blocks = load_ri_ch1_blocks()
-            windows = [{"id": s["id"], "block_range": s["block_range"]} for s in spec_yaml["sentinels"]]
-            scene_states = infer_scene_states(blocks, windows, model=args.scene_state_model)
+    scene_states = _load_or_infer_scene_states(
+        enabled=args.scene_state,
+        scene_state_json=args.scene_state_json,
+        model=args.scene_state_model,
+    )
 
     stop_ollama()
 

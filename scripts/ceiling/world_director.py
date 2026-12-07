@@ -525,13 +525,188 @@ def build_v3_sentinels(
     ]
     if not scene_states:
         return specs
-    from scripts.ceiling.scene_state import format_scene_state_clause
+
+    from scripts.ceiling.scene_state import NovelVocab, render_slot_phrases
+
+    ri_vocab = NovelVocab(
+        figures="cultivators",
+        focus="the ancestral memorial tablets",
+        garment="robes",
+    )
+
+    slot_map: dict[str, dict[str, str]] = {
+        "s01_accuser1": {
+            "setting": f"{WORLD_STYLE_LEAD} Medium-close low-angle shot on a blood-stained rocky mountain cliff.",
+            "lighting": g_afternoon,
+            "subject_pose": (
+                f"{am.label}: {am.age} {am.gender}, {am.face_shape}, {am.hair}, {am.facial_hair}, {am.build}, "
+                f"wearing {am.attire}, thrusting an accusing finger forward and shouting furiously."
+            ),
+            "background_people": "Distant blurred Gu Master cultivators in robes behind him.",
+            "tail": f"{wb.forbidden_tropes}.",
+        },
+        "s02_accuser4_female": {
+            "setting": f"{WORLD_STYLE_LEAD} Dramatic medium-close shot on a jagged rocky cliff plateau.",
+            "lighting": g_afternoon,
+            "subject_pose": (
+                f"{af.label}: {af.age} {af.gender}, {af.face_shape}, {af.hair}, {af.build}, "
+                f"wearing {af.attire}, shouting with bitter tear-rimmed eyes and furious hatred as wind whips loose dark hair strands."
+            ),
+            "background_people": "",
+            "tail": f"{wb.forbidden_tropes}.",
+        },
+        "s03_fy_cliff_calm": {
+            "setting": f"{WORLD_STYLE_LEAD} Dramatic low-angle medium-wide shot on a jagged blood-stained mountain cliff ledge.",
+            "lighting": g_sunset,
+            "subject_pose": (
+                f"Standing at center foreground: {fy1.label}, {fy1.age} {fy1.gender}, {fy1.face_shape}, {fy1.hair}, {fy1.facial_hair}, "
+                f"wearing tattered bloodstained deep forest-green Chinese cultivation robes billowing in mountain wind, calm icy detached eyes."
+            ),
+            "background_people": "Across a wide open combat gap far in the background stand scattered distant righteous Gu Masters in robes with glowing spiritual Gu wards, never crowding near him.",
+            "tail": f"{wb.forbidden_tropes}.",
+        },
+        "s04_fy_laughing": {
+            "setting": f"{WORLD_STYLE_LEAD} Expressive medium shot at the solitary rocky cliff edge overlooking vast mountain peaks.",
+            "lighting": g_dusk,
+            "subject_pose": (
+                f"{fy1.label}: {fy1.age} {fy1.gender}, {fy1.face_shape}, {fy1.hair}, {fy1.facial_hair}, "
+                f"wearing tattered bloodstained deep forest-green wide-sleeved cultivation robes, pale bruised cheek, "
+                f"sober bitter-serene half-smile gazing toward the horizon with ruthless calm clarity."
+            ),
+            "background_people": "completely empty air behind him with zero bystanders.",
+            "tail": f"{wb.forbidden_tropes}.",
+        },
+        "s05_crowd_reaction_laugh": {
+            "setting": f"{WORLD_STYLE_LEAD} Medium-wide dramatic reverse shot on the dark rocky mountain ridge facing away from the cliff edge, NO Fang Yuan anywhere in frame.",
+            "lighting": g_dusk,
+            "subject_pose": (
+                f"Four distinct righteous Gu Masters—{am.label} ({am.age}, {am.face_shape}, {am.hair}, {am.facial_hair}, {am.attire}), "
+                f"a wary younger scholar-cultivator in dark-indigo robes, a wounded female cultivator clutching her bandaged sleeve, and a lean bearded elder in grey silk robes—recoiling a step back in alarm while raising faint luminous jade and amber Gu spirit shields in their palms."
+            ),
+            "background_people": "",
+            "tail": f"{wb.forbidden_tropes}.",
+        },
+        "s06_energy_surge_boom": {
+            "setting": f"{WORLD_STYLE_LEAD} Vertical full-bleed dramatic low-angle climax shot on the dark bloodstained mountain cliff edge.",
+            "lighting": g_twilight_climax,
+            "subject_pose": (
+                f"Centered heroically: blood-streaked {fy1.label} ({fy1.age}, {_FY_MASCULINE_FACE_DNA}, crimson blood on cheek and chest, deeply tattered blood-soaked dark forest-green robes whipping violently), "
+                f"grim fierce unyielding expression as blinding crimson-and-emerald Gu aperture energy detonates outward from his chest."
+            ),
+            "background_people": "hurling distant dark silhouettes of attacking Gu Masters backward across the cliff.",
+            "tail": f"{wb.forbidden_tropes}.",
+        },
+        "s07_clan_head_prayer": {
+            "setting": f"{WORLD_STYLE_LEAD} Medium-wide three-quarter shot inside a solemn dark-timber ancestral hall.",
+            "lighting": g_hall,
+            "subject_pose": (
+                f"In foreground center, kneeling upright with eyes shut in solemn prayer before a tall black-lacquered ancestral shrine holding tiered wooden memorial tablets and smoking copper incense: "
+                f"{ch.label} ({ch.age} {ch.gender}, {ch.face_shape}, {ch.hair}, {ch.facial_hair}, {ch.build}, wearing {ch.attire})."
+            ),
+            "background_people": (
+                "Ordered straight rows of distinct canon clan elders kneel behind him in plain white ceremonial robes: "
+                "a short pockmarked old man with a full head of fiery red hair and beard (Gu Yue Chi Lian), "
+                "a tall narrow horse-faced senior man (Gu Yue Mo Chen), a hunched treebark-wrinkled old woman (Gu Yue Yao Ji), "
+                "and varied middle-aged martial male branch leaders."
+            ),
+            "tail": f"{wb.forbidden_tropes}.",
+        },
+        "s08_elders_kowtow": {
+            "setting": f"{WORLD_STYLE_LEAD} Symmetrical one-point perspective high-angle shot inside the candlelit dark-timber ancestral hall looking straight down the central aisle toward the far altar wall.",
+            "lighting": g_hall,
+            "subject_pose": (
+                "Eight distinct clan elders—including a short red-haired old man, a tall gaunt horse-faced elder, a hunched elderly woman, "
+                "and varied middle-aged bearded male branch elders—in loose ivory-white ceremonial robes, led by the white-haired Clan Head."
+            ),
+            "background_people": "kneeling in two straight grid-aligned parallel columns of four behind the Clan Head, every elder seen from behind facing strictly straight ahead toward the tall black-lacquered memorial shrine on the far wall in solemn kowtow.",
+            "tail": f"{wb.forbidden_tropes}.",
+        },
+        "s09_corridor_elder": {
+            "setting": f"{WORLD_STYLE_LEAD} Medium three-shot standing inside a traditional dark-wood ancestral temple corridor.",
+            "lighting": g_corridor,
+            "subject_pose": (
+                f"Standing and conversing quietly in loose post-ceremony grouping: {el.label} ({el.age} {el.gender}, {el.face_shape}, {el.hair}, {el.facial_hair}, {el.build}, wearing {el.attire}) "
+                f"beside short pockmarked old man Gu Yue Chi Lian (with a full head of fiery red hair and trimmed red-grey beard, wearing plain ivory ceremonial robes) "
+                f"and tall narrow horse-faced senior man Gu Yue Mo Chen (iron-grey hair, stern narrow jaw, ivory ceremonial robes)."
+            ),
+            "background_people": "",
+            "tail": f"{wb.forbidden_tropes}.",
+        },
+        "s10_bai_ning_bing_inset": {
+            "setting": f"{WORLD_STYLE_LEAD} Dramatic medium-close portrait emerging from swirling cool white mist.",
+            "lighting": "Cool pale mist and chiaroscuro ink lighting.",
+            "subject_pose": (
+                "A strikingly handsome 15-year-old rival prodigy boy with shoulder-length glossy silver-white hair, sharp refined pale features, cold piercing ice-blue eyes, aloof half-smirk, "
+                "wearing crisp white and ice-blue Chinese cultivation martial robes."
+            ),
+            "background_people": "",
+            "tail": f"{wb.forbidden_tropes}.",
+        },
+        "s11_clan_head_window": {
+            "setting": f"{WORLD_STYLE_LEAD} Atmospheric interior three-quarter side-back shot inside a third-floor dark wooden garret room.",
+            "lighting": g_window_night,
+            "subject_pose": (
+                f"Standing inside beside an open wooden lattice window looking out over rain-slicked dark roofs and warm village lanterns below: "
+                f"{ch.label} ({ch.age} {ch.gender}, {ch.hair}, {ch.facial_hair}, wearing {ch.attire})."
+            ),
+            "background_people": "",
+            "tail": f"{wb.forbidden_tropes}.",
+        },
+        "s12_reborn_eyes_match_cut": {
+            "setting": f"{WORLD_STYLE_LEAD} Cinematic atmospheric close-up three-quarter profile inside a dark-wood bedroom at an open wooden lattice window looking out onto glowing golden village lanterns in spring rain.",
+            "lighting": g_window_night,
+            "subject_pose": (
+                f"{fy2.label} ({fy2.face_shape}, {fy2.hair}, wearing {fy2.attire}) gazes outward through the rain-speckled window with subtle stunned shock and a sharp gleaming gaze reflecting distant warm village lights."
+            ),
+            "background_people": "",
+            "tail": "",
+        },
+        "s13_young_palms_fist": {
+            "setting": f"{WORLD_STYLE_LEAD} Expressive medium-close three-quarter shot inside a dark-wood bedroom standing beside an open rainy lattice window, looking OUT through the open window with both hands resting calmly on the wooden windowsill.",
+            "lighting": g_window_night,
+            "subject_pose": (
+                f"{fy2.label} ({fy2.age} {fy2.gender}, {fy2.face_shape}, {fy2.hair}, {fy2.build}, wearing {fy2.attire}), "
+                f"{emo.get('s13_young_palms_fist', 'subtle breathless shock melting into burning dark excitement and a sharp thrilled half-smirk as he realizes he has truly regressed 500 years into his past')}."
+            ),
+            "background_people": "",
+            "tail": "",
+        },
+        "s14_reborn_window": {
+            "setting": f"{WORLD_STYLE_LEAD} Full-figure three-quarter side-view inside a dark-wood bedroom standing right beside a tall open wooden lattice window with hands resting at his sides and gazing intently OUT through the open window at the rainy village lantern lights far below.",
+            "lighting": g_window_night,
+            "subject_pose": (
+                f"{fy2.label} ({fy2.age} {fy2.gender}, {fy2.face_shape}, {fy2.hair}, {fy2.facial_hair}, {fy2.build}, wearing {fy2.attire}), "
+                f"{emo.get('s14_reborn_window', 'face turned toward the open window with subtle stunned awe turning into burning dark excitement, triumphant sharp smirk, and fierce ambition gleaming in his eyes as he looks out over his reborn world')}."
+            ),
+            "background_people": "",
+            "tail": "",
+        },
+    }
 
     out: list[V3SentinelSpec] = []
     for sp in specs:
         st = scene_states.get(sp.sentinel_id)
-        if st is not None:
-            out.append(replace(sp, prompt=f"{sp.prompt} {format_scene_state_clause(st)}"))
-        else:
+        if st is None:
             out.append(sp)
+            continue
+        slots = dict(slot_map[sp.sentinel_id])
+        replacements = render_slot_phrases(st, vocab=ri_vocab)
+        if not replacements:
+            out.append(sp)
+            continue
+        if "lighting" in replacements:
+            slots["lighting"] = f"{replacements['lighting']}."
+        if "background_people" in replacements:
+            slots["background_people"] = f"{replacements['background_people']}."
+        if "subject_pose" in replacements:
+            slots["subject_pose"] = f"{slots['subject_pose']} ({replacements['subject_pose']})."
+        ordered = [
+            slots["setting"],
+            slots["lighting"],
+            slots["subject_pose"],
+            slots["background_people"],
+            slots["tail"],
+        ]
+        new_prompt = " ".join(p.strip() for p in ordered if p and p.strip())
+        out.append(replace(sp, prompt=new_prompt))
     return out
