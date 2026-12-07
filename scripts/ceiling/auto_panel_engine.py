@@ -1112,10 +1112,9 @@ def compile_autonomous_prompt(
     id_cues = "" if is_crowd_subject else (c_cues if (c_cues and not is_past) else "")
     id_body = f"{subject_prefix}{id_cues}".strip(", ")
     subject_clause = f"{c_label}: {id_body}" if id_body else str(c_label)
-    replan_style_lead = style_lock.sanitise_style_lead(style_lead)
-    if use_style:
-        replan_style_lead = style_lock.dedupe_style_lead(replan_style_lead)
-    novel_tail = _novel_clauses(replacements, replan_style_lead)
+    style_anchor = style_lock.resolve_style_anchor(world_bible.world_id, style_lead) if use_style else ""
+    replan_style_lead = "" if use_style else style_lock.sanitise_style_lead(style_lead)
+    novel_tail = _novel_clauses(replacements, style_anchor or replan_style_lead)
     id_anchor = identity_anchor(c_cues)
 
     crowd_parts = [p.strip() for p in crowd_clause.split(";") if p.strip()] if crowd_clause else []
@@ -1123,7 +1122,7 @@ def compile_autonomous_prompt(
     # Priority order for Z-Image-Turbo (512-token Qwen3 encoder; no 77-token CLIP truncation):
     # style anchor -> subject identity -> action pose -> staging -> body state -> crowd -> tail
     ordered_parts = [
-        style_lock.STYLE_LOCK_ANCHOR if use_style else "",
+        _clean_replan_part(style_anchor, scrub_realism=True) if use_style else "",
         _clean_replan_part(replan_style_lead, scrub_realism=use_style),
         _clean_replan_part(subject_clause, scrub_realism=use_style),
         _clean_replan_part(action_pose_clause, scrub_realism=use_style),
@@ -1240,7 +1239,7 @@ def build_anchor_portrait_prompt(info: dict[str, Any], style_lead: str = "") -> 
     ]
     if cues_txt:
         parts.append(f"Appearance & attire: {cues_txt}.")
-    return style_lock.apply_style_lock(sanitize_cfg_free_prompt(" ".join(p for p in parts if p)))
+    return style_lock.apply_style_lock(sanitize_cfg_free_prompt(" ".join(p for p in parts if p)), anchor=style_lead)
 
 
 def _derive_creature_hint(pnl: AutoPanelSpec) -> str:

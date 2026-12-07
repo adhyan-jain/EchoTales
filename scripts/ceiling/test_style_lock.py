@@ -58,17 +58,32 @@ def test_style_lock_off_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_every_assembled_prompt_starts_with_style_anchor(monkeypatch: pytest.MonkeyPatch) -> None:
+    from scripts.ceiling.world_director import WORLD_STYLE_LEAD
+
     monkeypatch.setenv("ECHOTALES_STYLE_LOCK", "1")
+    ri_wb = _sample_bible(world_id="reverend-insanity", style_lead="")
+    ri_pr = ape.compile_autonomous_prompt(_sample_panel(), ri_wb, {"hero": {"label": "Hero", "cues": ["dark hair"]}})
+    assert ri_pr.startswith(WORLD_STYLE_LEAD), f"RI prompt did not start with WORLD_STYLE_LEAD: {ri_pr[:120]}"
+    assert "Flat 2D cel-shaded" not in ri_pr
+    assert ri_pr.count(WORLD_STYLE_LEAD) == 1
+
     novels = [
-        _sample_bible(world_id="novel-a", style_lead="Warm crimson-gold sunset palette."),
-        _sample_bible(world_id="novel-b", style_lead="Cool indigo mist and pale moonlight."),
-        _sample_bible(world_id="novel-c", style_lead=""),
+        _sample_bible(world_id="novel-a", style_lead="Warm crimson-gold painterly palette."),
+        _sample_bible(world_id="novel-b", style_lead="Cool indigo mist and pale ink wash."),
     ]
     for wb in novels:
         pr = ape.compile_autonomous_prompt(_sample_panel(), wb, {"hero": {"label": "Hero", "cues": ["dark hair", "grey coat"]}})
-        assert pr.startswith(sl.STYLE_LOCK_ANCHOR), f"prompt for {wb.world_id} did not start with STYLE_LOCK_ANCHOR: {pr[:120]}"
+        lead_prefix = wb.style_lead.rstrip(".")
+        assert pr.startswith(lead_prefix), f"prompt for {wb.world_id} did not start with its style_lead: {pr[:120]}"
+        assert "Flat 2D cel-shaded" not in pr
+        assert pr.count(lead_prefix) == 1, f"doubled style_lead in prompt: {pr[:160]}"
         anchor_pr = ape.build_anchor_portrait_prompt({"label": "Hero", "cues": ["dark hair"]}, wb.style_lead)
-        assert anchor_pr.startswith(sl.STYLE_LOCK_ANCHOR), f"anchor prompt did not start with STYLE_LOCK_ANCHOR: {anchor_pr[:120]}"
+        assert anchor_pr.startswith(wb.style_lead), f"anchor prompt did not start with style_lead: {anchor_pr[:120]}"
+        assert "Flat 2D cel-shaded" not in anchor_pr
+
+    empty_wb = _sample_bible(world_id="novel-c", style_lead="")
+    empty_pr = ape.compile_autonomous_prompt(_sample_panel(), empty_wb, {"hero": {"label": "Hero", "cues": ["dark hair"]}})
+    assert "Flat 2D cel-shaded" not in empty_pr
 
 
 def test_no_prompt_contains_realistic_photo_or_3d_terms(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -102,8 +117,9 @@ def test_induced_palette_preserved_after_style_anchor(monkeypatch: pytest.Monkey
     monkeypatch.setenv("ECHOTALES_STYLE_LOCK", "1")
     wb = _sample_bible(style_lead="Cool slate-blue mist and warm amber lantern glow.")
     pr = ape.compile_autonomous_prompt(_sample_panel(), wb, {})
-    assert pr.startswith(sl.STYLE_LOCK_ANCHOR)
-    assert "Cool slate-blue mist and warm amber lantern glow." in pr
+    assert pr.startswith("Cool slate-blue mist and warm amber lantern glow.")
+    assert "Flat 2D cel-shaded" not in pr
+    assert pr.count("Cool slate-blue mist and warm amber lantern glow.") == 1
 
 
 def test_style_lead_sanitiser_drops_content_and_scene_time_clauses(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -133,15 +149,40 @@ def test_style_lead_sanitiser_drops_content_and_scene_time_clauses(monkeypatch: 
 
 
 def test_lotm_style_lead_dedupes_anchor_clauses_while_keeping_donghua_look(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Defect 5: when style lock is on, drop duplicated technique clauses ('full-bleed frame', 'visible cel-shaded linework') but keep donghua look terms."""
+    """LotM uses its donghua style_lead as anchor with no generic flat line, no WORLD_STYLE_LEAD leak, and no doubling."""
     monkeypatch.setenv("ECHOTALES_REPLAN", "1")
-    from scripts.ceiling.world_director import DONGHUA_STYLE_LEAD, LOTM_PALETTE
+    from scripts.ceiling.world_director import DONGHUA_STYLE_LEAD, LOTM_PALETTE, WORLD_STYLE_LEAD
 
     wb = _sample_bible(world_id="lord-of-the-mysteries", style_lead=f"{DONGHUA_STYLE_LEAD} {LOTM_PALETTE}")
     pr = ape.compile_autonomous_prompt(_sample_panel(), wb, {})
-    assert pr.startswith(sl.STYLE_LOCK_ANCHOR)
-    rest = pr[len(sl.STYLE_LOCK_ANCHOR):].lower()
-    assert "full-bleed frame" not in rest
-    assert "visible cel-shaded linework" not in rest
+    assert pr.startswith(DONGHUA_STYLE_LEAD.rstrip("."))
+    assert "Flat 2D cel-shaded" not in pr
+    assert WORLD_STYLE_LEAD not in pr
+    assert "Korean dark-fantasy webtoon" not in pr
+    assert pr.count("Hand-painted 2D anime donghua key frame") == 1
+    low = pr.lower()
     for keep in ("donghua", "painterly", "cinematic", "muted rich colour"):
-        assert keep in rest, f"expected donghua look term {keep!r} in prompt: {pr}"
+        assert keep in low, f"expected donghua look term {keep!r} in prompt: {pr}"
+
+
+def test_ri_and_lotm_replan_prompts_use_own_style_lead_no_leak(monkeypatch: pytest.MonkeyPatch) -> None:
+    """RI REPLAN starts with WORLD_STYLE_LEAD (no Flat 2D cel-shaded); LotM REPLAN has no WORLD_STYLE_LEAD (K3)."""
+    monkeypatch.setenv("ECHOTALES_REPLAN", "1")
+    monkeypatch.setenv("ECHOTALES_LLM_MODE", "stub")
+    from scripts.ceiling.world_director import DONGHUA_STYLE_LEAD, WORLD_STYLE_LEAD
+    from scripts.diagnostic import replan_eval
+
+    ri_prompts = replan_eval._compile_ri_replan_prompts()
+    assert len(ri_prompts) == 14
+    for sid, pr in ri_prompts.items():
+        assert pr.startswith(WORLD_STYLE_LEAD), f"{sid}: RI prompt did not start with WORLD_STYLE_LEAD: {pr[:120]}"
+        assert "Flat 2D cel-shaded" not in pr, f"{sid}: generic flat line leaked into RI prompt"
+        assert pr.count(WORLD_STYLE_LEAD) == 1, f"{sid}: doubled WORLD_STYLE_LEAD"
+
+    lotm_prompts = replan_eval._compile_lotm_replan_prompts()
+    assert len(lotm_prompts) == 7
+    for sid, pr in lotm_prompts.items():
+        assert pr.startswith(DONGHUA_STYLE_LEAD.rstrip(".")), f"{sid}: LotM prompt did not start with DONGHUA_STYLE_LEAD: {pr[:120]}"
+        assert "Flat 2D cel-shaded" not in pr, f"{sid}: generic flat line leaked into LotM prompt"
+        assert WORLD_STYLE_LEAD not in pr, f"{sid}: WORLD_STYLE_LEAD leaked into LotM prompt (K3)"
+        assert "Korean dark-fantasy webtoon" not in pr, f"{sid}: RI genre term leaked into LotM prompt"

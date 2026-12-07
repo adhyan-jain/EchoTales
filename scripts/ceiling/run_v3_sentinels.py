@@ -115,6 +115,70 @@ def build_four_col_v3_sheet(
     return out_path
 
 
+def load_anchor_picks(
+    picks_file: Path,
+) -> tuple[dict[str, Path], dict[str, tuple[int, int, int, int] | None]]:
+    """Load cast anchor image paths and detected face boxes from `picks_file`."""
+    raw_picks = json.loads(Path(picks_file).read_text(encoding="utf-8"))
+    picks: dict[str, Path] = {}
+    anchor_boxes: dict[str, tuple[int, int, int, int] | None] = {}
+    for cid, rp in raw_picks.items():
+        p = Path(rp)
+        picks[cid] = p
+        fs = detect_faces(p)
+        anchor_boxes[cid] = fs[0].raw_box if fs else None
+    return picks, anchor_boxes
+
+
+def build_face_detail_job(
+    src_path: Path,
+    out_path: Path,
+    *,
+    seed: int,
+    fallback_prompt: str,
+    char_key: str | None,
+    anchor_char_key: str | None,
+    time_grade: str,
+    picks: dict[str, Path],
+    anchor_boxes: dict[str, tuple[int, int, int, int] | None],
+    skip_face_detail: bool = False,
+    lora_path: Path | None = None,
+    lora_scale: float = 0.72,
+    strength: float = 0.45,
+    anchor_blend: float = 0.52,
+) -> DetailJob | None:
+    """Build an Anchor-Conditioned DetailJob for the largest detected face, or None if skipped/no face."""
+    fs = detect_faces(src_path)
+    if not fs or skip_face_detail:
+        return None
+    best_face = max(
+        fs,
+        key=lambda f: (f.raw_box[2] - f.raw_box[0]) * (f.raw_box[3] - f.raw_box[1]),
+    )
+    cspec = WORLD_CHARACTER_SPECS.get(char_key or "")
+    face_pr = (
+        f"Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon close-up, "
+        f"{cspec.age} {cspec.gender}, {cspec.face_shape}, {cspec.facial_hair}, {cspec.expression_default}, "
+        f"{time_grade}"
+        if cspec
+        else fallback_prompt
+    )
+    ak = anchor_char_key
+    return DetailJob(
+        src_path=src_path,
+        out_path=out_path,
+        face_box=best_face.raw_box,
+        prompt=face_pr,
+        seed=seed,
+        strength=strength,
+        lora_path=lora_path if (lora_path and lora_path.exists()) else None,
+        lora_scale=lora_scale,
+        anchor_ref_path=Path(picks[ak]) if (ak and ak in picks) else None,
+        anchor_face_box=anchor_boxes.get(ak) if ak else None,
+        anchor_blend=anchor_blend,
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Render & verify v3 World-Grounded + ControlNet + Anchor Face Detailer sentinels")
     ap.add_argument("--picks-file", default="data/scratch/ceiling/cast_v2/picks.json")
@@ -151,15 +215,12 @@ def main(argv: list[str] | None = None) -> int:
     cn_dir = out_dir / "control"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    picks = json.loads(Path(args.picks_file).read_text(encoding="utf-8"))
+    picks, anchor_boxes = load_anchor_picks(Path(args.picks_file))
     ref_embs: dict[str, Any] = {}
-    anchor_boxes: dict[str, tuple[int, int, int, int] | None] = {}
-    for cid, rp in picks.items():
-        p = Path(rp)
+    for cid, p in picks.items():
         fs = detect_faces(p)
         crop = fs[0].crop if fs else Image.open(p).convert("RGB")
         ref_embs[cid] = embed_ccip(crop)
-        anchor_boxes[cid] = fs[0].raw_box if fs else None
 
     all_specs = build_v3_sentinels(emotion_overrides)
     specs = [s for s in all_specs if not args.only or s.sentinel_id in args.only]
@@ -208,37 +269,24 @@ def main(argv: list[str] | None = None) -> int:
     for sp in specs:
         raw_p = raw_dir / f"{sp.sentinel_id}.png"
         det_p = det_dir / f"{sp.sentinel_id}.png"
-        fs = detect_faces(raw_p)
-        if not fs or sp.skip_face_detail:
+        job = build_face_detail_job(
+            raw_p,
+            det_p,
+            seed=sp.seed + 500,
+            fallback_prompt=sp.prompt,
+            char_key=sp.char_key,
+            anchor_char_key=sp.anchor_char_key,
+            time_grade=sp.time_grade,
+            picks=picks,
+            anchor_boxes=anchor_boxes,
+            skip_face_detail=sp.skip_face_detail,
+            lora_path=fy_lora if sp.use_mc_lora else None,
+        )
+        if job is None:
             det_p.parent.mkdir(parents=True, exist_ok=True)
             det_p.write_bytes(raw_p.read_bytes())
             continue
-        ak = sp.anchor_char_key
-        best_face = max(
-            fs,
-            key=lambda f: (f.raw_box[2] - f.raw_box[0]) * (f.raw_box[3] - f.raw_box[1]),
-        )
-        cspec = WORLD_CHARACTER_SPECS.get(sp.char_key or "")
-        face_pr = (
-            f"Dark moody crimson-and-ink painterly Korean dark-fantasy webtoon close-up, "
-            f"{cspec.age} {cspec.gender}, {cspec.face_shape}, {cspec.facial_hair}, {cspec.expression_default}, "
-            f"{sp.time_grade}"
-            if cspec
-            else sp.prompt
-        )
-        det_jobs.append(DetailJob(
-            src_path=raw_p,
-            out_path=det_p,
-            face_box=best_face.raw_box,
-            prompt=face_pr,
-            seed=sp.seed + 500,
-            strength=0.45,
-            lora_path=fy_lora if (sp.use_mc_lora and fy_lora and fy_lora.exists()) else None,
-            lora_scale=0.72,
-            anchor_ref_path=Path(picks[ak]) if (ak and ak in picks) else None,
-            anchor_face_box=anchor_boxes.get(ak) if ak else None,
-            anchor_blend=0.52,
-        ))
+        det_jobs.append(job)
     if det_jobs:
         render_face_detail_batch(det_jobs)
 

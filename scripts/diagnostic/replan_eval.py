@@ -32,6 +32,7 @@ SL_RUN_LOG = ROOT / "data/scratch/diagnostic/style_lock/run_log.jsonl"
 RP_DIR = ROOT / "data/scratch/diagnostic/replan"
 RUN_LOG = RP_DIR / "run_log.jsonl"
 PROMPTS_JSONL = OUT / "Replan_prompts.jsonl"
+CAST_V2_PICKS = ROOT / "data/scratch/ceiling/cast_v2/picks.json"
 
 V4 = ROOT / "data/scratch/ceiling/sentinels_v4_step0"
 LOTM_MAP = V4 / "lotm_new_map.json"
@@ -62,15 +63,13 @@ def _log(rec: dict[str, Any]) -> None:
 
 def _compile_ri_replan_prompts() -> dict[str, str]:
     import scripts.ceiling.world_director as wd
-    from scripts.ceiling.auto_panel_engine import induced_style_lead
-    from scripts.ceiling.run_autonomous_suite import INDUCED_PROFILES
 
     orig = wd.WorldBible
 
     def with_lead(**kw: Any) -> Any:
         wb = orig(**kw)
-        if not wb.style_lead and "reverend-insanity" in INDUCED_PROFILES:
-            wb = dataclasses.replace(wb, style_lead=induced_style_lead(INDUCED_PROFILES["reverend-insanity"]))
+        if not wb.style_lead:
+            wb = dataclasses.replace(wb, style_lead=wd.WORLD_STYLE_LEAD)
         return wb
 
     wd.WorldBible = with_lead  # type: ignore[assignment,misc]
@@ -165,11 +164,48 @@ def cmd_prompts(_args: argparse.Namespace) -> None:
     _write_prompts_jsonl(jobs)
 
 
+def build_ri_detail_jobs(
+    ri_items: list[tuple[str, str, int, str, tuple[int, int], int, Path, Path]],
+    *,
+    picks: dict[str, Path],
+    anchor_boxes: dict[str, tuple[int, int, int, int] | None],
+) -> list[Any]:
+    """Build v3 anchor-conditioned DetailJobs for RI frames; copy unanchored/skipped frames as-is."""
+    from scripts.ceiling import run_v3_sentinels as v3
+    from scripts.ceiling.world_director import build_v3_sentinels
+
+    v3_by_sid = {sp.sentinel_id: sp for sp in build_v3_sentinels()}
+    det_jobs: list[Any] = []
+    for _book, sid, _k, prompt, _wh, seed, pre_p, out_p in ri_items:
+        if out_p.exists():
+            continue
+        sp = v3_by_sid[sid]
+        job = v3.build_face_detail_job(
+            pre_p,
+            out_p,
+            seed=int(seed) + 500,
+            fallback_prompt=prompt,
+            char_key=sp.char_key,
+            anchor_char_key=sp.anchor_char_key,
+            time_grade=sp.time_grade,
+            picks=picks,
+            anchor_boxes=anchor_boxes,
+            skip_face_detail=sp.skip_face_detail,
+        )
+        if job is None:
+            out_p.parent.mkdir(parents=True, exist_ok=True)
+            out_p.write_bytes(pre_p.read_bytes())
+            continue
+        det_jobs.append(job)
+    return det_jobs
+
+
 def cmd_render(_args: argparse.Namespace) -> None:
     import torch
     from diffusers import ZImagePipeline
 
     from scripts.ceiling import auto_panel_engine as eng
+    from scripts.ceiling import run_v3_sentinels as v3
     from scripts.ceiling import zimage_runner as zr
 
     # Verify all 63 baseline OFF frames exist before rendering.
@@ -189,64 +225,94 @@ def cmd_render(_args: argparse.Namespace) -> None:
     _write_prompts_jsonl(all_jobs)
     eng._unload_ollama()
 
+    pre_dir = RP_DIR / "raw" / "REPLAN_pre_detail" / "ri"
     todo = [j for j in all_jobs if not raw_path("REPLAN", j[0], j[1], j[2]).exists()]
     if not todo:
         print("[replan] arm REPLAN: nothing to do", flush=True)
         return
 
-    torch.cuda.reset_peak_memory_stats()
-    t0 = time.time()
-    embeds = zr.encode_prompts([j[3] for j in todo])
-    _log({
-        "arm": "REPLAN",
-        "phase": "encode",
-        "n": len(todo),
-        "seconds": round(time.time() - t0, 1),
-        "peak_alloc_gib": round(torch.cuda.max_memory_allocated() / 2**30, 2),
-        "peak_reserved_gib": round(torch.cuda.max_memory_reserved() / 2**30, 2),
-    })
-
-    torch.cuda.reset_peak_memory_stats()
-    t0 = time.time()
-    transformer, vae, scheduler = zr._load_transformer_and_vae(zr.model_dir())
-    _log({
-        "arm": "REPLAN",
-        "phase": "load",
-        "seconds": round(time.time() - t0, 1),
-        "alloc_gib": round(torch.cuda.memory_allocated() / 2**30, 2),
-        "peak_alloc_gib": round(torch.cuda.max_memory_allocated() / 2**30, 2),
-    })
-    pipe = ZImagePipeline(scheduler=scheduler, vae=vae, text_encoder=None, tokenizer=None, transformer=transformer)
-
-    for i, ((book, sid, k, _pr, (w, h), seed), emb) in enumerate(zip(todo, embeds, strict=True), 1):
+    t2i_todo = [
+        j for j in todo
+        if j[0] != "ri" or not (pre_dir / f"{j[1]}_s{j[2]}.png").exists()
+    ]
+    if t2i_todo:
         torch.cuda.reset_peak_memory_stats()
         t0 = time.time()
-        img = pipe(
-            prompt_embeds=[emb.to("cuda")],
-            height=max(256, h // 16 * 16),
-            width=max(256, w // 16 * 16),
-            num_inference_steps=zr.STEPS,
-            guidance_scale=zr.GUIDANCE,
-            generator=torch.Generator("cuda").manual_seed(int(seed)),
-        ).images[0]
-        out_p = raw_path("REPLAN", book, sid, k)
-        out_p.parent.mkdir(parents=True, exist_ok=True)
-        img.save(out_p)
+        embeds = zr.encode_prompts([j[3] for j in t2i_todo])
         _log({
             "arm": "REPLAN",
-            "book": book,
-            "phase": "image",
-            "sid": sid,
-            "k": k,
-            "seconds": round(time.time() - t0, 2),
+            "phase": "encode",
+            "n": len(t2i_todo),
+            "seconds": round(time.time() - t0, 1),
             "peak_alloc_gib": round(torch.cuda.max_memory_allocated() / 2**30, 2),
             "peak_reserved_gib": round(torch.cuda.max_memory_reserved() / 2**30, 2),
-            "i": f"{i}/{len(todo)}",
         })
 
-    del pipe, transformer, vae
-    gc.collect()
-    torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats()
+        t0 = time.time()
+        transformer, vae, scheduler = zr._load_transformer_and_vae(zr.model_dir())
+        _log({
+            "arm": "REPLAN",
+            "phase": "load",
+            "seconds": round(time.time() - t0, 1),
+            "alloc_gib": round(torch.cuda.memory_allocated() / 2**30, 2),
+            "peak_alloc_gib": round(torch.cuda.max_memory_allocated() / 2**30, 2),
+        })
+        pipe = ZImagePipeline(scheduler=scheduler, vae=vae, text_encoder=None, tokenizer=None, transformer=transformer)
+
+        for i, ((book, sid, k, _pr, (w, h), seed), emb) in enumerate(zip(t2i_todo, embeds, strict=True), 1):
+            torch.cuda.reset_peak_memory_stats()
+            t0 = time.time()
+            img = pipe(
+                prompt_embeds=[emb.to("cuda")],
+                height=max(256, h // 16 * 16),
+                width=max(256, w // 16 * 16),
+                num_inference_steps=zr.STEPS,
+                guidance_scale=zr.GUIDANCE,
+                generator=torch.Generator("cuda").manual_seed(int(seed)),
+            ).images[0]
+            out_p = (pre_dir / f"{sid}_s{k}.png") if book == "ri" else raw_path("REPLAN", book, sid, k)
+            out_p.parent.mkdir(parents=True, exist_ok=True)
+            img.save(out_p)
+            _log({
+                "arm": "REPLAN",
+                "book": book,
+                "phase": "image",
+                "sid": sid,
+                "k": k,
+                "seconds": round(time.time() - t0, 2),
+                "peak_alloc_gib": round(torch.cuda.max_memory_allocated() / 2**30, 2),
+                "peak_reserved_gib": round(torch.cuda.max_memory_reserved() / 2**30, 2),
+                "i": f"{i}/{len(t2i_todo)}",
+            })
+
+        del pipe, transformer, vae
+        gc.collect()
+        torch.cuda.empty_cache()
+
+    # Apply v3 anchor face detailer to RI frames using cast_v2/picks.json; LotM has no picks and stays unanchored.
+    ri_items = [
+        (book, sid, k, pr, wh, seed, pre_dir / f"{sid}_s{k}.png", raw_path("REPLAN", book, sid, k))
+        for book, sid, k, pr, wh, seed in todo
+        if book == "ri"
+    ]
+    if ri_items:
+        picks, anchor_boxes = v3.load_anchor_picks(CAST_V2_PICKS)
+        det_jobs = build_ri_detail_jobs(ri_items, picks=picks, anchor_boxes=anchor_boxes)
+        if det_jobs:
+            torch.cuda.reset_peak_memory_stats()
+            t0 = time.time()
+            v3.render_face_detail_batch(det_jobs)
+            _log({
+                "arm": "REPLAN",
+                "book": "ri",
+                "phase": "face_detail",
+                "n": len(det_jobs),
+                "seconds": round(time.time() - t0, 1),
+                "peak_alloc_gib": round(torch.cuda.max_memory_allocated() / 2**30, 2),
+                "peak_reserved_gib": round(torch.cuda.max_memory_reserved() / 2**30, 2),
+            })
+        print("[replan] LotM has no cast_v2 picks: left unanchored", flush=True)
 
 
 def _frame_manifest() -> list[tuple[str, str, str, int, Path]]:
@@ -426,6 +492,47 @@ def cmd_metrics(_args: argparse.Namespace) -> None:
     print(json.dumps(summary, indent=1), flush=True)
 
 
+def cmd_v3restore_sheet(_args: argparse.Namespace) -> None:
+    """Build labelled 3-column comparison sheet for the 14 RI sentinels (seed 0)."""
+    v3_dir = ROOT / "data/scratch/ceiling/sentinels_v3/detailed"
+    flat_dir = RP_DIR / "raw/REPLAN_v3_flat/ri"
+    cols = [
+        ("v3 world+anchor (owner liked)", lambda sid: v3_dir / f"{sid}.png"),
+        ("REPLAN flat (current)", lambda sid: flat_dir / f"{sid}_s0.png"),
+        ("REPLAN restored", lambda sid: raw_path("REPLAN", "ri", sid, 0)),
+    ]
+    cw, ch = 320, 400
+    pad, row_hdr_h, cap_h = 10, 28, 24
+    W = pad + len(cols) * (cw + pad)
+    H = pad + len(d.SID_ORDER) * (row_hdr_h + cap_h + ch + pad)
+    canvas = Image.new("RGB", (W, H), (16, 18, 22))
+    dr = ImageDraw.Draw(canvas)
+    f_hdr = d.font(15)
+    f_sub = d.font(12)
+
+    for r_i, sid in enumerate(d.SID_ORDER):
+        y0 = pad + r_i * (row_hdr_h + cap_h + ch + pad)
+        dr.rectangle([pad, y0, W - pad, y0 + row_hdr_h - 4], fill=(32, 36, 42))
+        dr.text((pad + 8, y0 + 5), f"{sid} (seed 0)", fill=(242, 244, 248), font=f_hdr)
+        for c_i, (label, path_fn) in enumerate(cols):
+            x0 = pad + c_i * (cw + pad)
+            cy = y0 + row_hdr_h
+            dr.rectangle([x0, cy, x0 + cw, cy + cap_h], fill=(44, 48, 56))
+            dr.text((x0 + 6, cy + 4), label, fill=(235, 240, 245), font=f_sub)
+            tile = Image.new("RGB", (cw, ch), (28, 30, 34))
+            img_p = path_fn(sid)
+            if img_p.exists():
+                with Image.open(img_p) as im:
+                    fit = ImageOps.contain(im.convert("RGB"), (cw, ch))
+                tile.paste(fit, ((cw - fit.width) // 2, (ch - fit.height) // 2))
+            canvas.paste(tile, (x0, cy + cap_h))
+
+    out_p = OUT / "V3restore_sheet.png"
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_p)
+    print(f"[replan] wrote {out_p}", flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -433,8 +540,15 @@ def main() -> None:
     sub.add_parser("render")
     sub.add_parser("blind")
     sub.add_parser("metrics")
+    sub.add_parser("v3restore-sheet")
     args = ap.parse_args()
-    {"prompts": cmd_prompts, "render": cmd_render, "blind": cmd_blind, "metrics": cmd_metrics}[args.cmd](args)
+    {
+        "prompts": cmd_prompts,
+        "render": cmd_render,
+        "blind": cmd_blind,
+        "metrics": cmd_metrics,
+        "v3restore-sheet": cmd_v3restore_sheet,
+    }[args.cmd](args)
 
 
 if __name__ == "__main__":
