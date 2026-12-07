@@ -469,6 +469,9 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     stop_ollama()
+    if args.scene_state:
+        stop_ollama(args.scene_state_model)
+        time.sleep(2.0)
     out_dir = Path(args.out)
     raw_dir = out_dir / "raw"
     det_dir = out_dir / "detailed"
@@ -667,7 +670,6 @@ def main(argv: list[str] | None = None) -> int:
     prompts_payload = {sp.sentinel_id: sp.prompt for sp in specs}
     (out_dir / "prompts.json").write_text(json.dumps(prompts_payload, indent=2), encoding="utf-8")
     if args.scene_state:
-        Path("data/diagnostic/V3state_prompts.json").write_text(json.dumps(prompts_payload, indent=2), encoding="utf-8")
         if args.v5_sheet:
             v5_sheet = build_three_col_v5_sheet(
                 report,
@@ -677,6 +679,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             print(f"V5 3-col sheet complete -> {v5_sheet} (sec/shot={sec_per_shot:.2f}s, peak_vram={peak_vram_gb:.2f}GB)", flush=True)
         else:
+            Path("data/diagnostic/V3state_prompts.json").write_text(json.dumps(prompts_payload, indent=2), encoding="utf-8")
             ab_sheet = build_two_col_v3state_sheet(report, Path(args.v3_detailed_dir), Path(args.v3state_sheet))
             print(f"v3+state A/B sheet complete -> {ab_sheet}", flush=True)
     sheet = build_four_col_v3_sheet(report, Path(args.report_2a), out_dir / "v3_comparison_sheet.png")
