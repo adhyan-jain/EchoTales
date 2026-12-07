@@ -11,6 +11,7 @@ import contextlib
 import os
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 from echotales.pipeline.engines import registry as engine_registry
 
@@ -395,7 +396,23 @@ def build_parser() -> argparse.ArgumentParser:
         "--engine",
         default="chatterbox",
         choices=list(engine_registry.names("tts")),
-        help="chatterbox (default) needs a GPU; stub writes silent WAVs of realistic duration for tests and previews",
+        help="chatterbox (default) needs a GPU; pocket runs on CPU; stub writes silent WAVs for tests and previews",
+    )
+    p_voice.add_argument(
+        "--voice",
+        default="alba",
+        help="preset voice name for --engine pocket (default: alba)",
+    )
+    p_voice.add_argument(
+        "--voice-sample",
+        type=Path,
+        default=None,
+        help="reference WAV clip for self-voice cloning with --engine pocket (requires --consent-self)",
+    )
+    p_voice.add_argument(
+        "--consent-self",
+        action="store_true",
+        help="confirm the --voice-sample recording is your own voice or one you have explicit permission to clone",
     )
     p_voice.add_argument(
         "--allow-unlocked", action="store_true",

@@ -152,6 +152,9 @@ ENGINES: tuple[EngineSpec, ...] = (
     EngineSpec("stub", "tts", "local-low", _APACHE_REPO, True, "tts", note="silent placeholder audio"),
     EngineSpec("chatterbox", "tts", "local-low", "MIT", True, "tts", where="gpu", setup_label="Chatterbox TTS",
                note="Resemble AI; weights fetched by the package on first use"),
+    EngineSpec("pocket", "tts", "local-low", "CC-BY-4.0", True, "tts", where="cpu", setup_label="Pocket TTS",
+               params_b=0.1, ram_mb=1000,
+               note="Kyutai Labs (~100M params, CPU real-time; code MIT, weights CC-BY-4.0)"),
     # ---- video: the chapter video (`echotales anime`, the `video` job) ----
     EngineSpec("stills", "video", "local-low", _APACHE_REPO, True, "anime-video", note="ffmpeg pans over the stills"),
     EngineSpec("ltx-local", "video", "local-low", _UNCHECKED, None, "anime-video", where="gpu", vram_mb=7400,
