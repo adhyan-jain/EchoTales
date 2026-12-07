@@ -122,3 +122,56 @@ def test_ollama_json_respects_stub_mode(monkeypatch: pytest.MonkeyPatch) -> None
     )
     assert eng._ollama_json("hello") == {}
 
+
+
+def test_replan_eval_reuses_v3_anchor_detailer_helper_and_leaves_lotm_unanchored(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """RI jobs reuse run_v3_sentinels.build_face_detail_job with cast_v2 picks and blend 0.52; LotM stays unanchored."""
+    from PIL import Image
+
+    from scripts.ceiling import run_v3_sentinels as v3
+    from scripts.ceiling.ccip_utils import FaceBox
+
+    assert hasattr(v3, "load_anchor_picks"), "run_v3_sentinels must expose load_anchor_picks helper"
+    assert hasattr(v3, "build_face_detail_job"), "run_v3_sentinels must expose build_face_detail_job helper"
+    assert hasattr(reval, "build_ri_detail_jobs"), "replan_eval must expose build_ri_detail_jobs"
+
+    fake_raw = tmp_path / "pre_detail" / "ri"
+    fake_out = tmp_path / "out" / "ri"
+    fake_raw.mkdir(parents=True)
+    for sid in ("s01_accuser1", "s12_reborn_eyes_match_cut", "s10_bai_ning_bing_inset"):
+        Image.new("RGB", (128, 128), (120, 120, 120)).save(fake_raw / f"{sid}_s0.png")
+
+    monkeypatch.setattr(
+        v3,
+        "detect_faces",
+        lambda _p: [FaceBox(raw_box=(20, 20, 80, 80), crop=Image.new("RGB", (60, 60)), prob=0.9)],
+    )
+
+    picks = {"accuser_male": tmp_path / "accuser_male.png"}
+    picks["accuser_male"].write_bytes(b"fake")
+    boxes = {"accuser_male": (10, 10, 50, 50)}
+
+    ri_items = [
+        ("ri", "s01_accuser1", 0, "prompt s01", (768, 960), 7001, fake_raw / "s01_accuser1_s0.png", fake_out / "s01_accuser1_s0.png"),
+        ("ri", "s12_reborn_eyes_match_cut", 0, "prompt s12", (768, 896), 7012, fake_raw / "s12_reborn_eyes_match_cut_s0.png", fake_out / "s12_reborn_eyes_match_cut_s0.png"),
+        ("ri", "s10_bai_ning_bing_inset", 0, "prompt s10", (640, 832), 7010, fake_raw / "s10_bai_ning_bing_inset_s0.png", fake_out / "s10_bai_ning_bing_inset_s0.png"),
+    ]
+    det_jobs = reval.build_ri_detail_jobs(ri_items, picks=picks, anchor_boxes=boxes)
+
+    # s12 has skip_face_detail=True so it is copied, not detailed; s01 and s10 get DetailJobs.
+    assert [j.out_path.name for j in det_jobs] == ["s01_accuser1_s0.png", "s10_bai_ning_bing_inset_s0.png"]
+    assert (fake_out / "s12_reborn_eyes_match_cut_s0.png").exists()
+
+    s01_job = det_jobs[0]
+    assert s01_job.anchor_ref_path == picks["accuser_male"]
+    assert s01_job.anchor_face_box == (10, 10, 50, 50)
+    assert s01_job.anchor_blend == 0.52
+    assert s01_job.strength == 0.45
+    assert s01_job.seed == 7001 + 500
+
+    s10_job = det_jobs[1]
+    assert s10_job.anchor_ref_path is None
+    assert s10_job.anchor_blend == 0.52

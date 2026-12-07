@@ -216,7 +216,8 @@ def test_positive_exclusion_phrases_in_compiled_prompt(monkeypatch: pytest.Monke
 
     pr = ape.compile_autonomous_prompt(pnl, wb, traits, negative_out=neg)  # type: ignore[arg-type]
     low = pr.lower()
-    assert "flat 2d" in low and "illustration" in low
+    assert "muted ink-wash palette" in low
+    assert "flat 2d cel-shaded" not in low
     assert "clean unstained robe" in low
     assert "uninjured unmarked skin" in low
     assert "neat intact garments" in low
@@ -255,11 +256,12 @@ def test_no_clip_truncation_and_crowded_under_512_qwen_budget(monkeypatch: pytes
     word_count = len(pr.split())
     print(f"\n[CROWDED_PROMPT_REPORT] word_count_proxy={word_count}/512 prompt={pr!r}")
     assert word_count < 512, f"Prompt exceeded 512-token Qwen3 budget proxy: {word_count} words -> {pr}"
-    assert pr.startswith(style_lock.STYLE_LOCK_ANCHOR)
+    assert pr.startswith("Muted ink-wash palette.")
+    assert "Flat 2D cel-shaded" not in pr
     assert "Fang Yuan" in pr
 
     present = {
-        "style_anchor": style_lock.STYLE_LOCK_ANCHOR in pr,
+        "style_anchor": "Muted ink-wash palette." in pr,
         "subject_identity": "Fang Yuan" in pr,
         "action_pose": (
             "kneeling" in pr
