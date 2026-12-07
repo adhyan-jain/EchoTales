@@ -112,6 +112,26 @@ BODY_STATE_PHRASES: dict[str, str] = {
 
 
 @dataclass
+class SceneFacts:
+    """Layer A: story-level scene facts inferred from the text (per scene)."""
+
+    scene_id: str
+    time_of_day: str | None
+    scene_population: str | None
+    arrangement: str | None
+    body_state: str | None
+    location_id: str | None
+    sides: dict[str, str] = field(default_factory=dict)
+    hostile_pairs: tuple[tuple[str, str], ...] = ()
+    character_body_states: dict[str, str] = field(default_factory=dict)
+    reasons: dict[str, str] = field(default_factory=dict)
+    fallbacks: dict[str, str] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
 class InferredSceneState:
     sentinel_id: str
     time_of_day: str | None
@@ -125,6 +145,126 @@ class InferredSceneState:
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+_INSET_SHOT_TYPES = frozenset({"inset", "thought_inset", "referenced_inset"})
+_CLOSE_SHOT_TYPES = frozenset(
+    {"close_up", "closeup", "medium", "medium_close", "extreme_close", "insert", "portrait", "bust"}
+)
+_WIDE_SHOT_TYPES = frozenset({"wide", "establishing", "medium_wide", "group", "full", "master"})
+_COLLECTIVE_ROLES = frozenset({"crowd", "coalition", "followers", "allies", "opponents", "enemies", "group"})
+
+
+def _resolve_focus_side(focus_key: str, sides_norm: dict[str, str]) -> str | None:
+    if not focus_key or not sides_norm:
+        return None
+    if focus_key in sides_norm:
+        return sides_norm[focus_key]
+    focus_tokens = {t for t in re.split(r"[^a-z0-9]+", focus_key) if len(t) >= 3}
+    for k, side in sides_norm.items():
+        if k in focus_key or focus_key in k:
+            return side
+        k_tokens = {t for t in re.split(r"[^a-z0-9]+", k) if len(t) >= 3}
+        if focus_tokens & k_tokens:
+            return side
+    return None
+
+
+def staging(
+    shot_type: str | None,
+    focus_character: str | None,
+    scene_facts: SceneFacts,
+    *,
+    sentinel_id: str = "",
+) -> InferredSceneState:
+    """Layer B: deterministic, genre-neutral shot staging from shot_type, focus_character, and Layer A SceneFacts."""
+    sid = sentinel_id or scene_facts.scene_id
+    st_type = (shot_type or "medium").strip().lower().replace("-", "_").replace(" ", "_")
+    focus_key = (focus_character or "").strip().lower()
+
+    # Resolve focus character's body_state if per-character state is available.
+    char_body_norm = {str(k).strip().lower(): str(v).strip().lower() for k, v in scene_facts.character_body_states.items()}
+    body_state = char_body_norm.get(focus_key)
+    if body_state is None and focus_key:
+        for k, v in char_body_norm.items():
+            if k in focus_key or focus_key in k:
+                body_state = v
+                break
+    if body_state not in VALID_BODY_STATES:
+        body_state = scene_facts.body_state
+
+    sides_norm = {str(k).strip().lower(): str(v).strip().lower() for k, v in scene_facts.sides.items()}
+    hostile_set = {frozenset((str(a).strip().lower(), str(b).strip().lower())) for a, b in scene_facts.hostile_pairs if a and b}
+
+    if st_type in _INSET_SHOT_TYPES or scene_facts.scene_population == "solo":
+        pop = "solo"
+        bg_rel = "none"
+        form = "none"
+    elif scene_facts.arrangement == "rows_facing_focus":
+        bg_rel = "ritual_same_direction"
+        form = "rows_facing_focus"
+        pop = "solo_faceless_bg" if st_type in _CLOSE_SHOT_TYPES else (scene_facts.scene_population or "crowd")
+    else:
+        focus_side = _resolve_focus_side(focus_key, sides_norm)
+        if focus_side is not None:
+            same_side_others = any(k != focus_key and k not in focus_key and s == focus_side for k, s in sides_norm.items())
+            allies_present = same_side_others or (focus_key in _COLLECTIVE_ROLES and scene_facts.scene_population in ("small_group", "crowd"))
+            present_sides = set(sides_norm.values())
+            opponents_present = any(
+                focus_side in pair and any(s in pair and s != focus_side for s in present_sides)
+                for pair in hostile_set
+            )
+        else:
+            opponents_present = bool(hostile_set) or scene_facts.arrangement in (
+                "ring_facing_subject",
+                "standoff_two_sides",
+            )
+            allies_present = not opponents_present and scene_facts.scene_population in (
+                "solo_faceless_bg",
+                "small_group",
+                "crowd",
+            )
+
+        is_wide = st_type in _WIDE_SHOT_TYPES
+        if not is_wide:
+            # Close-up / medium on one character: solo or solo_faceless_bg.
+            # Focus's own side goes behind; opponents go only on the far side, never behind (even if scene is a ring).
+            if allies_present:
+                pop = "solo_faceless_bg"
+                bg_rel = "allied_behind"
+                form = "none"
+            elif opponents_present:
+                pop = "solo_faceless_bg"
+                bg_rel = "hostile_far_side"
+                form = "standoff_two_sides"
+            else:
+                pop = "solo"
+                bg_rel = "none"
+                form = "none"
+        else:
+            # Wide / establishing shot: population follows scene facts and arrangement (e.g. ring) may be shown.
+            pop = scene_facts.scene_population or "small_group"
+            if opponents_present:
+                bg_rel = "hostile_far_side"
+            elif allies_present:
+                bg_rel = "allied_behind"
+            else:
+                bg_rel = "none"
+            form = scene_facts.arrangement or "none"
+
+    reasons = dict(scene_facts.reasons)
+    reasons["staging"] = f"shot_type={st_type}, focus={focus_key or 'none'} -> {pop}/{bg_rel}/{form}"
+    return InferredSceneState(
+        sentinel_id=sid,
+        time_of_day=scene_facts.time_of_day,
+        population=pop,
+        bg_relation=bg_rel,
+        formation=form,
+        body_state=body_state,
+        location_id=scene_facts.location_id,
+        reasons=reasons,
+        fallbacks=dict(scene_facts.fallbacks),
+    )
 
 
 def _validate_enum(
@@ -449,6 +589,35 @@ def _post_ollama_json(prompt: str, *, model: str, ollama_url: str) -> dict[str, 
     return json.loads(resp.json()["message"]["content"])
 
 
+def _parse_sides(raw: Any) -> dict[str, str]:
+    if not isinstance(raw, dict):
+        return {}
+    return {str(k).strip().lower(): str(v).strip().lower() for k, v in raw.items() if str(k).strip() and str(v).strip()}
+
+
+def _parse_hostile_pairs(raw: Any) -> tuple[tuple[str, str], ...]:
+    if not isinstance(raw, list):
+        return ()
+    pairs: list[tuple[str, str]] = []
+    for item in raw:
+        if isinstance(item, (list, tuple)) and len(item) >= 2:
+            a, b = str(item[0]).strip().lower(), str(item[1]).strip().lower()
+            if a and b and a != b:
+                pairs.append((a, b))
+    return tuple(pairs)
+
+
+def _parse_char_body_states(raw: Any) -> dict[str, str]:
+    if not isinstance(raw, dict):
+        return {}
+    out: dict[str, str] = {}
+    for k, v in raw.items():
+        nv = str(v).strip().lower()
+        if str(k).strip() and nv in VALID_BODY_STATES:
+            out[str(k).strip().lower()] = nv
+    return out
+
+
 def _llm_infer_scene_opening(
     scene_idx: int,
     opening_text: str,
@@ -456,19 +625,28 @@ def _llm_infer_scene_opening(
     *,
     model: str,
     ollama_url: str,
+    layer_a_out: dict[str, Any] | None = None,
 ) -> InferredSceneState:
     locs_json = json.dumps(allowed_locations, ensure_ascii=False)
     prompt = (
-        "You are a visual continuity director for a story-to-storyboard pipeline.\n"
-        "Read the SCENE OPENING text below and establish the baseline scene-level facts.\n"
+        "You are a story continuity analyst for a story-to-storyboard pipeline.\n"
+        "Read the SCENE OPENING text below and extract ONLY Layer A story-level scene facts (NOT camera framing or shot composition).\n"
+        "Do NOT output solo or solo_faceless_bg just because one person speaks; report who is physically present in the scene.\n"
         "Output ONLY a JSON object with CLOSED ENUM values using these definitions:\n"
         f"{_format_enum_guide()}\n"
         f"- location_id: one of {locs_json} (if non-empty, pick the closest exact key; otherwise short snake_case id)\n"
+        "- sides: JSON object mapping each active role/character/group in the scene to a short side label (e.g. {\"protagonist\": \"side_a\", \"accuser\": \"side_b\", \"crowd\": \"side_b\"})\n"
+        "- hostile_pairs: JSON array of 2-element arrays of mutually hostile side labels (e.g. [[\"side_a\", \"side_b\"]] or [])\n"
+        "- character_body_states: JSON object mapping role/character to \"unharmed\" or \"wounded_bloody_torn\"\n"
         "- reasons: JSON object mapping each of [time_of_day, population, bg_relation, formation, body_state, location_id] to a brief reason.\n\n"
         f"SCENE OPENING (scene_{scene_idx}):\n{opening_text}\n\n"
         "Output ONLY valid JSON."
     )
     data = _post_ollama_json(prompt, model=model, ollama_url=ollama_url)
+    if layer_a_out is not None:
+        layer_a_out["sides"] = _parse_sides(data.get("sides"))
+        layer_a_out["hostile_pairs"] = _parse_hostile_pairs(data.get("hostile_pairs"))
+        layer_a_out["character_body_states"] = _parse_char_body_states(data.get("character_body_states"))
     return InferredSceneState(
         sentinel_id=f"scene_{scene_idx}",
         time_of_day=data.get("time_of_day"),
@@ -491,18 +669,22 @@ def _llm_infer_one(
     model: str,
     ollama_url: str,
     last_delta_out: dict[str, bool] | None = None,
+    layer_a_out: dict[str, Any] | None = None,
 ) -> tuple[InferredSceneState, bool]:
     ledger_json = json.dumps(prev_state.to_dict(), ensure_ascii=False) if prev_state else "null"
     locs_json = json.dumps(allowed_locations, ensure_ascii=False)
     prompt = (
-        "You are a visual continuity director for a story-to-storyboard pipeline.\n"
-        "You are given a carried-forward SCENE LEDGER, short PRIOR CONTEXT, and TARGET SCENE WINDOW.\n"
-        "Carry forward LEDGER facts unless TARGET SCENE WINDOW explicitly states a change.\n"
+        "You are a story continuity analyst for a story-to-storyboard pipeline.\n"
+        "You are given a carried-forward SCENE LEDGER of Layer A story facts, short PRIOR CONTEXT, and TARGET SCENE WINDOW.\n"
+        "Infer ONLY Layer A story-level facts (NOT camera framing). Carry forward LEDGER facts unless TARGET SCENE WINDOW explicitly states a change.\n"
         "Output ONLY a JSON object with CLOSED ENUM values using these definitions:\n"
         f"{_format_enum_guide()}\n"
         f"- location_id: one of {locs_json} (if non-empty, pick the closest exact key; otherwise short snake_case id)\n"
+        "- sides: JSON object mapping each active role/character/group in the scene to a short side label\n"
+        "- hostile_pairs: JSON array of 2-element arrays of mutually hostile side labels\n"
+        "- character_body_states: JSON object mapping role/character to \"unharmed\" or \"wounded_bloody_torn\"\n"
         "- time_changed: boolean (true ONLY if TARGET SCENE WINDOW explicitly states a new, later time of day)\n"
-        "- presence_change_stated: boolean (true ONLY if TARGET SCENE WINDOW explicitly states arrivals, departures, dispersal, or a solo/inset framing)\n"
+        "- presence_change_stated: boolean (true ONLY if TARGET SCENE WINDOW explicitly states arrivals, departures, or dispersal in the story)\n"
         "- location_changed: boolean (true ONLY if TARGET SCENE WINDOW explicitly moves to a different place or room)\n"
         "- continuous_with_prev: boolean (true if continuous with previous shot without a major time/place cut)\n"
         "- reasons: JSON object mapping each of [time_of_day, population, bg_relation, formation, body_state, location_id] to a brief reason.\n\n"
@@ -516,6 +698,10 @@ def _llm_infer_one(
         last_delta_out["time_changed"] = bool(data.get("time_changed", False))
         last_delta_out["presence_change_stated"] = bool(data.get("presence_change_stated", False))
         last_delta_out["location_changed"] = bool(data.get("location_changed", False))
+    if layer_a_out is not None:
+        layer_a_out["sides"] = _parse_sides(data.get("sides"))
+        layer_a_out["hostile_pairs"] = _parse_hostile_pairs(data.get("hostile_pairs"))
+        layer_a_out["character_body_states"] = _parse_char_body_states(data.get("character_body_states"))
     state = InferredSceneState(
         sentinel_id=sid,
         time_of_day=data.get("time_of_day"),
@@ -612,7 +798,33 @@ def _apply_ledger_update(
     )
 
 
-def infer_scene_states(
+def _merge_scene_meta(
+    base: dict[str, Any],
+    update: dict[str, Any],
+    *,
+    reset: bool = False,
+) -> dict[str, Any]:
+    if reset:
+        return {
+            "sides": dict(update.get("sides") or {}),
+            "hostile_pairs": tuple(update.get("hostile_pairs") or ()),
+            "character_body_states": dict(update.get("character_body_states") or {}),
+        }
+    sides = dict(base.get("sides") or {})
+    sides.update(update.get("sides") or {})
+    pairs_set = {tuple(sorted((a, b))) for a, b in (base.get("hostile_pairs") or ())}
+    for a, b in (update.get("hostile_pairs") or ()):
+        pairs_set.add(tuple(sorted((a, b))))
+    char_body = dict(base.get("character_body_states") or {})
+    char_body.update(update.get("character_body_states") or {})
+    return {
+        "sides": sides,
+        "hostile_pairs": tuple(sorted(pairs_set)),
+        "character_body_states": char_body,
+    }
+
+
+def infer_layer_a_and_b(
     blocks: list[str],
     sentinel_windows: list[dict[str, Any]],
     *,
@@ -620,31 +832,35 @@ def infer_scene_states(
     model: str = DEFAULT_LLM_MODEL,
     ollama_url: str = DEFAULT_OLLAMA_URL,
     prior_block_pad: int = 6,
-    opening_block_pad: int = 16,
-) -> dict[str, InferredSceneState]:
-    """Infer scene-level facts once per scene opening and carry them forward in a code-owned ledger."""
+    opening_block_pad: int = 6,
+) -> tuple[dict[str, SceneFacts], dict[str, InferredSceneState]]:
+    """Infer Layer A SceneFacts per scene in a code-owned ledger, then compute Layer B shot staging."""
     use_stub = os.environ.get("ECHOTALES_LLM_MODE", "").strip().lower() == "stub"
     loc_list = list(allowed_locations or [])
     loc_set = set(loc_list) if loc_list else None
     scenes, win_to_scene = segment_scenes(blocks, sentinel_windows)
 
     scene_ledgers: dict[int, InferredSceneState] = {}
+    scene_meta: dict[int, dict[str, Any]] = {}
     for s_idx, (s_lo, s_hi) in enumerate(scenes):
         op_hi = min(s_hi, s_lo + opening_block_pad - 1)
         opening_text = "\n".join(f"[{i}] {blocks[i]}" for i in range(s_lo, op_hi + 1))
+        meta_out: dict[str, Any] = {}
         if use_stub:
             raw_open = _stub_infer_one(f"scene_{s_idx}", opening_text, "", None, loc_list)
         else:
             raw_open = _llm_infer_scene_opening(
-                s_idx, opening_text, loc_list, model=model, ollama_url=ollama_url
+                s_idx, opening_text, loc_list, model=model, ollama_url=ollama_url, layer_a_out=meta_out
             )
         scene_ledgers[s_idx] = enforce_continuity([raw_open], [False], allowed_locations=loc_set)[0]
+        scene_meta[s_idx] = _merge_scene_meta({}, meta_out, reset=True)
 
+    layer_a_by_sid: dict[str, SceneFacts] = {}
     raw_states: list[InferredSceneState] = []
     continuous_flags: list[bool] = []
     prev_scene_idx: int | None = None
 
-    for idx, win in enumerate(sentinel_windows):
+    for win in sentinel_windows:
         sid = str(win["id"])
         s_idx = win_to_scene[sid]
         ledger = scene_ledgers[s_idx]
@@ -660,6 +876,7 @@ def infer_scene_states(
             merged = st
         else:
             deltas: dict[str, bool] = {}
+            meta_out = {}
             st, llm_cont = _llm_infer_one(
                 sid,
                 window_text,
@@ -669,17 +886,67 @@ def infer_scene_states(
                 model=model,
                 ollama_url=ollama_url,
                 last_delta_out=deltas,
+                layer_a_out=meta_out,
             )
             cont = bool(win["continuous_with_prev"]) if "continuous_with_prev" in win else (prev_scene_idx == s_idx and llm_cont)
             merged = _apply_ledger_update(ledger, st, deltas, allowed_locations=loc_set)
             scene_ledgers[s_idx] = merged
+            scene_meta[s_idx] = _merge_scene_meta(
+                scene_meta[s_idx],
+                meta_out,
+                reset=bool(deltas.get("presence_change_stated") or deltas.get("location_changed")),
+            )
 
-        raw_states.append(merged)
+        meta = scene_meta[s_idx]
+        facts = SceneFacts(
+            scene_id=f"scene_{s_idx}",
+            time_of_day=merged.time_of_day,
+            scene_population=merged.population,
+            arrangement=merged.formation,
+            body_state=merged.body_state,
+            location_id=merged.location_id,
+            sides=dict(meta.get("sides") or {}),
+            hostile_pairs=tuple(meta.get("hostile_pairs") or ()),
+            character_body_states=dict(meta.get("character_body_states") or {}),
+            reasons=dict(merged.reasons),
+            fallbacks=dict(merged.fallbacks),
+        )
+        layer_a_by_sid[sid] = facts
+
+        if "shot_type" in win or "focus_character" in win:
+            shot_state = staging(win.get("shot_type"), win.get("focus_character"), facts, sentinel_id=sid)
+        else:
+            shot_state = merged
+
+        raw_states.append(shot_state)
         continuous_flags.append(cont)
         prev_scene_idx = s_idx
 
     final_list = enforce_continuity(raw_states, continuous_flags, allowed_locations=loc_set)
-    return {st.sentinel_id: st for st in final_list}
+    return layer_a_by_sid, {st.sentinel_id: st for st in final_list}
+
+
+def infer_scene_states(
+    blocks: list[str],
+    sentinel_windows: list[dict[str, Any]],
+    *,
+    allowed_locations: list[str] | None = None,
+    model: str = DEFAULT_LLM_MODEL,
+    ollama_url: str = DEFAULT_OLLAMA_URL,
+    prior_block_pad: int = 6,
+    opening_block_pad: int = 6,
+) -> dict[str, InferredSceneState]:
+    """Infer scene-level facts once per scene opening and carry them forward in a code-owned ledger."""
+    _, layer_b = infer_layer_a_and_b(
+        blocks,
+        sentinel_windows,
+        allowed_locations=allowed_locations,
+        model=model,
+        ollama_url=ollama_url,
+        prior_block_pad=prior_block_pad,
+        opening_block_pad=opening_block_pad,
+    )
+    return layer_b
 
 
 _TIME_BUCKETS: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -839,6 +1106,45 @@ def evaluate_scene_state_accuracy(
                 ok = _formation_matches_gold(p.formation, str(g[f]))
             else:
                 ok = _body_matches_gold(p.body_state, str(g[f]))
+            if ok:
+                counts[f]["correct"] += 1
+            row[f] = ok
+        per_sentinel[sid] = row
+
+    summary = {
+        f: {
+            "correct": c["correct"],
+            "total": c["total"],
+            "accuracy": round(c["correct"] / c["total"], 4) if c["total"] else 0.0,
+        }
+        for f, c in counts.items()
+    }
+    return {"fields": summary, "per_sentinel": per_sentinel}
+
+
+def evaluate_layer_a_accuracy(
+    predicted: dict[str, SceneFacts],
+    gold_layer_a: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Score predicted Layer A SceneFacts against text-grounded Layer A gold fields."""
+    fields = ("time_of_day", "scene_population", "arrangement", "body_state", "location_id")
+    counts: dict[str, dict[str, int]] = {f: {"correct": 0, "total": 0} for f in fields}
+    per_sentinel: dict[str, dict[str, Any]] = {}
+
+    for sid, g in gold_layer_a.items():
+        p = predicted.get(sid)
+        row: dict[str, Any] = {}
+        for f in fields:
+            if f not in g:
+                continue
+            entry = g[f]
+            gold_val = str(entry["value"] if isinstance(entry, dict) else entry).strip().lower()
+            counts[f]["total"] += 1
+            if p is None:
+                row[f] = False
+                continue
+            pred_val = getattr(p, f, None)
+            ok = pred_val is not None and str(pred_val).strip().lower() == gold_val
             if ok:
                 counts[f]["correct"] += 1
             row[f] = ok
