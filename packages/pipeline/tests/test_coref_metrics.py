@@ -162,12 +162,22 @@ def test_max_weight_matching_agrees_with_scipy_on_random_matrices():
     import numpy as np
 
     rng = random.Random(20260923)
-    for _ in range(25):
-        rows, cols = rng.randint(1, 6), rng.randint(1, 6)
+    for _ in range(40):
+        rows, cols = rng.randint(1, 15), rng.randint(1, 15)
         w = [[rng.uniform(0, 1) for _ in range(cols)] for _ in range(rows)]
         arr = np.array(w)
         r, c = linear_sum_assignment(-arr)
         assert close(_max_weight_matching(w), float(arr[r, c].sum()))
+
+
+def test_ceafe_matches_with_many_unmatched_clusters():
+    gold = part(A=[1, 2], B=[3, 4])
+    system = {("n", 1.0, 1): "A", ("n", 1.0, 2): "A", ("n", 1.0, 3): "B", ("n", 1.0, 4): "B"}
+    for i in range(5, 505):
+        system[("n", 1.0, i)] = f"S{i}"
+    s = ceafe(gold, system)
+    assert close(s.recall, 1.0)
+    assert close(s.precision, 2.0 / 502.0)
 
 
 # --- CoNLL average & LEA ----------------------------------------------------
