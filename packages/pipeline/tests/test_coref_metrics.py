@@ -15,7 +15,9 @@ from echotales.pipeline.eval.coref_score import (
     b_cubed,
     ceafe,
     conll_f1,
+    lea,
     muc,
+    score_all,
 )
 
 
@@ -32,7 +34,7 @@ def close(actual: float, expected: float) -> bool:
 
 def test_identical_partitions_score_one_everywhere():
     p = part(A=[1, 2, 3], B=[4, 5])
-    for score in (muc(p, p), b_cubed(p, p), ceafe(p, p)):
+    for score in (muc(p, p), b_cubed(p, p), ceafe(p, p), lea(p, p)):
         assert close(score.precision, 1.0) and close(score.recall, 1.0)
         assert close(score.f1, 1.0)
     assert close(conll_f1(muc(p, p), b_cubed(p, p), ceafe(p, p)), 1.0)
@@ -43,6 +45,7 @@ def test_empty_partitions_do_not_divide_by_zero():
     assert ceafe(empty, empty).f1 == 0.0
     assert muc(empty, empty).f1 == 0.0
     assert b_cubed(empty, empty).f1 == 0.0
+    assert lea(empty, empty).f1 == 0.0
 
 
 # --- over-merging: gold {1..5},{6,7} vs system one cluster of all 7 ---------
@@ -167,10 +170,91 @@ def test_max_weight_matching_agrees_with_scipy_on_random_matrices():
         assert close(_max_weight_matching(w), float(arr[r, c].sum()))
 
 
-# --- CoNLL average ----------------------------------------------------------
+# --- CoNLL average & LEA ----------------------------------------------------
 
 def test_conll_f1_is_the_unweighted_mean_of_the_three():
     a = MetricScore("a", 1.0, 1.0)      # F1 1.0
     b = MetricScore("b", 0.5, 0.5)      # F1 0.5
     c = MetricScore("c", 0.0, 0.0)      # F1 0.0
     assert close(conll_f1(a, b, c), 0.5)
+
+
+def test_lea_on_overmerge(overmerged):
+    # Gold A={1..5} (10 links, w=5), B={6,7} (1 link, w=2) vs System X={1..7} (21 links, w=7)
+    # Recall: every gold link is in X -> 1.0
+    # Precision: X preserves C(5,2)+C(2,2) = 11 of 21 links -> 11/21
+    gold, system = overmerged
+    s = lea(gold, system)
+    assert s.name == "LEA"
+    assert close(s.recall, 1.0)
+    assert close(s.precision, 11 / 21)
+
+
+def test_lea_on_oversplit(oversplit):
+    # Gold A={1,2,3,4} (6 links, w=4) vs System X={1,2}, Y={3,4}
+    # Recall: preserves 2 of 6 links -> 1/3; Precision: both system clusters pure -> 1.0
+    gold, system = oversplit
+    s = lea(gold, system)
+    assert close(s.recall, 1 / 3)
+    assert close(s.precision, 1.0)
+
+
+def test_lea_singletons_and_missing_mentions():
+    # Singletons score 1 iff present as a singleton on the other side (Moosavi & Strube 2016)
+    gold = part(A=[1, 2], B=[3], C=[4], D=[5])
+    botched = part(A=[1, 2], WRONG=[3, 4, 5])
+    s = lea(gold, botched)
+    assert close(s.recall, 2 / 5)
+    assert close(s.precision, 2 / 5)
+
+    # Missing mentions from system score 0 recall, including singletons
+    only_singletons = part(B=[1], C=[2])
+    empty: dict[tuple[str, float, int], str] = {}
+    s_empty = lea(only_singletons, empty)
+    assert close(s_empty.recall, 0.0)
+    assert close(s_empty.precision, 0.0)
+
+
+def test_score_all_includes_lea_without_changing_conll():
+    from echotales.core.enums import AliasType, BlockType, ReferenceMode, SpanType, TargetKind
+    from echotales.core.models import Block, Chapter, Mention
+    from echotales.core.store import Store
+    from echotales.pipeline.eval.gold import (
+        GoldMention,
+        GoldSet,
+        MentionKind,
+        Provenance,
+        ReviewDepth,
+    )
+
+    store = Store(":memory:")
+    store.add_novel("n", "N", "x.epub", "generic")
+    store.add_chapter(Chapter(
+        novel_id="n", number=1.0, title="Ch1", source_href="c1.html",
+        blocks=[Block(index=0, block_type=BlockType.PROSE, text="Alice saw Alice. Bob arrived.")],
+    ))
+    store.add_mentions([
+        Mention(
+            id=f"m{i}", novel_id="n", segment_id="s1", chapter=1.0, block_index=0, offset=off,
+            text=surf, alias_type=AliasType.RIGID_NAME, span_type=SpanType.NARRATION_ACTION,
+            reference_mode=ReferenceMode.PRESENT, target_kind=TargetKind.SELF, target_id=tid,
+        )
+        for i, (surf, off, tid) in enumerate([("Alice", 0, "e1"), ("Alice", 10, "e1"), ("Bob", 17, "e2")])
+    ])
+    store.conn.commit()
+    gold = GoldSet(novel_id="n", mentions=[
+        GoldMention("n", 1.0, 0, "Alice", "A", MentionKind.CHARACTER, provenance=Provenance.HUMAN, confirmed=True, confirmed_by="t", review_depth=ReviewDepth.PER_RECORD),
+        GoldMention("n", 1.0, 10, "Alice", "A", MentionKind.CHARACTER, provenance=Provenance.HUMAN, confirmed=True, confirmed_by="t", review_depth=ReviewDepth.PER_RECORD),
+        GoldMention("n", 1.0, 17, "Bob", "B", MentionKind.CHARACTER, provenance=Provenance.HUMAN, confirmed=True, confirmed_by="t", review_depth=ReviewDepth.PER_RECORD),
+    ])
+    scores = score_all(store, "n", gold)
+    names = [m.name for m in scores]
+    assert names == ["MUC", "B3", "CEAFe", "LEA", "CoNLL"]
+    for m in scores:
+        assert close(m.f1, 1.0)
+    # CoNLL remains the unweighted mean of MUC, B3, CEAFe only
+    gold_p = {m.key: m.identity for m in gold.mentions}
+    sys_p = {("n", 1.0, 0, "alice"): "e1", ("n", 1.0, 10, "alice"): "e2", ("n", 1.0, 17, "bob"): "e2"}
+    assert close(conll_f1(muc(gold_p, sys_p), b_cubed(gold_p, sys_p), ceafe(gold_p, sys_p)),
+                 (muc(gold_p, sys_p).f1 + b_cubed(gold_p, sys_p).f1 + ceafe(gold_p, sys_p).f1) / 3)
+    store.close()

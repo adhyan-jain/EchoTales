@@ -377,6 +377,53 @@ def conll_f1(*scores: MetricScore) -> float:
     return sum(s.f1 for s in scores) / len(scores) if scores else 0.0
 
 
+def lea(gold: dict[Key, str], system: dict[Key, str]) -> MetricScore:
+    """Moosavi & Strube (2016) link-based entity-aware coreference F1.
+
+    Weights each entity by its size (`|e|`) and measures the fraction of its
+    internal links recovered on the other side (`C(|e & c|, 2) / C(|e|, 2)`).
+    Singletons receive a virtual self-link of weight 1 and resolve iff the
+    mention is also a singleton on the other side, avoiding MUC's singleton
+    blindness and B-cubed's singleton inflation.
+    """
+
+    def _side(
+        a_clusters: list[set[Key]],
+        b_of: dict[Key, str],
+        b_sizes: dict[str, int],
+    ) -> tuple[float, float]:
+        num = den = 0.0
+        for cluster in a_clusters:
+            size = len(cluster)
+            if size == 1:
+                only = next(iter(cluster))
+                b_cid = b_of.get(only)
+                res = 1.0 if (b_cid is not None and b_sizes[b_cid] == 1) else 0.0
+            else:
+                all_links = size * (size - 1) / 2.0
+                counts: dict[str, int] = defaultdict(int)
+                for key in cluster:
+                    b_cid = b_of.get(key)
+                    if b_cid is not None:
+                        counts[b_cid] += 1
+                common_links = sum(cnt * (cnt - 1) / 2.0 for cnt in counts.values())
+                res = common_links / all_links
+            num += size * res
+            den += size
+        return num, den
+
+    gold_sizes: dict[str, int] = defaultdict(int)
+    for cid in gold.values():
+        gold_sizes[cid] += 1
+    sys_sizes: dict[str, int] = defaultdict(int)
+    for cid in system.values():
+        sys_sizes[cid] += 1
+
+    r_num, r_den = _side(_grouped(gold), system, sys_sizes)
+    p_num, p_den = _side(_grouped(system), gold, gold_sizes)
+    return MetricScore("LEA", _ratio(p_num, p_den), _ratio(r_num, r_den))
+
+
 def _max_weight_matching(weights: list[list[float]]) -> float:
     """Maximum-weight one-to-one assignment (Jonker-Volgenant, O(n^3)).
 
@@ -439,9 +486,9 @@ def _max_weight_matching(weights: list[list[float]]) -> float:
 
 
 def score_all(store: Store, novel_id: str, gold: GoldSet) -> list[MetricScore]:
-    """MUC, B-cubed and CEAF-e over one gold set, plus the CoNLL average.
+    """MUC, B-cubed, CEAF-e and LEA over one gold set, plus the CoNLL average.
 
-    Uses the same offset-translated mention matching as `score_b3`, so the two
+    Uses the same offset-translated mention matching as `score_b3`, so the metrics
     disagree only where their definitions disagree, never because they looked at
     different mentions.
     """
@@ -452,10 +499,11 @@ def score_all(store: Store, novel_id: str, gold: GoldSet) -> list[MetricScore]:
         for key, target_id in system_of.items()
         if target_id and key in gold_partition
     }
-    scores = [
+    conll_scores = [
         muc(gold_partition, system_partition),
         b_cubed(gold_partition, system_partition),
         ceafe(gold_partition, system_partition),
     ]
-    average = conll_f1(*scores)
-    return [*scores, MetricScore("CoNLL", average, average, f1_only=True)]
+    lea_score = lea(gold_partition, system_partition)
+    average = conll_f1(*conll_scores)
+    return [*conll_scores, lea_score, MetricScore("CoNLL", average, average, f1_only=True)]
