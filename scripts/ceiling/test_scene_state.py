@@ -348,3 +348,177 @@ def test_two_col_v3state_sheet_builds_png(tmp_path) -> None:
     with Image.open(out) as im:
         assert im.width > 700
         assert im.height > 400
+
+
+def test_segment_scenes_splits_on_separators_after_min_blocks() -> None:
+    from scripts.ceiling.scene_state import segment_scenes
+
+    blocks = [
+        "Dialogue line 1.",
+        "Dialogue line 2.",
+        "……",  # short 2-block lead-in: should NOT split into its own tiny scene
+        "Narration on the cliff in the afternoon.",
+        "Enemies surrounded him.",
+        "More tension.",
+        "Sunset arrived.",
+        "……",  # after 7 blocks: real scene break
+        "Night rain fell on the village.",
+        "Inside the hall, they prayed.",
+    ]
+    windows = [
+        {"id": "w1", "block_range": [0, 1]},
+        {"id": "w2", "block_range": [3, 6]},
+        {"id": "w3", "block_range": [8, 9]},
+    ]
+    scenes, win_to_scene = segment_scenes(blocks, windows)
+    assert len(scenes) == 2
+    assert win_to_scene["w1"] == 0
+    assert win_to_scene["w2"] == 0
+    assert win_to_scene["w3"] == 1
+
+
+def test_scene_ledger_carries_forward_time_location_and_presence_without_changes() -> None:
+    from scripts.ceiling.scene_state import infer_scene_states
+
+    # Opening establishes afternoon, cliff, crowd, hostile_far_side, ring_facing_subject.
+    # Shot 2 is pure internal monologue with no departure/arrival/location change:
+    # ledger must carry forward population/bg_relation/formation/location_id/time_of_day.
+    blocks = [
+        "Dialogue opening.",
+        "On the mountain cliff in the afternoon, a crowd of enemies surrounded him.",
+        "He stood bleeding in torn clothes.",
+        "He remembered his past life and laughed silently to himself.",
+        "His thoughts drifted over many years without mentioning anyone else.",
+    ]
+    windows = [
+        {"id": "s1", "block_range": [0, 0]},
+        {"id": "s2", "block_range": [3, 4]},
+    ]
+
+    calls: list[str] = []
+
+    def fake_post(url, *, json=None, timeout=None):
+        content_prompt = json["messages"][0]["content"]
+        calls.append(content_prompt)
+        resp = mock.MagicMock()
+        if "SCENE OPENING" in content_prompt:
+            payload = {
+                "time_of_day": "afternoon",
+                "population": "crowd",
+                "bg_relation": "hostile_far_side",
+                "formation": "ring_facing_subject",
+                "body_state": "wounded_bloody_torn",
+                "location_id": "mountain_cliff",
+                "reasons": {"time_of_day": "opening", "population": "opening", "bg_relation": "opening", "formation": "opening", "body_state": "opening", "location_id": "opening"},
+            }
+        elif "TARGET SCENE WINDOW (s1)" in content_prompt:
+            payload = {
+                "time_changed": False,
+                "time_of_day": "afternoon",
+                "presence_change_stated": False,
+                "population": "solo",
+                "bg_relation": "none",
+                "formation": "none",
+                "body_state": "unharmed",
+                "location_changed": False,
+                "location_id": "mountain_cliff",
+                "continuous_with_prev": False,
+                "reasons": {"time_of_day": "unchanged", "population": "unchanged", "bg_relation": "unchanged", "formation": "unchanged", "body_state": "unchanged", "location_id": "unchanged"},
+            }
+        else:
+            # s2 monologue: model sees solo in window, but presence_change_stated is False
+            payload = {
+                "time_changed": False,
+                "time_of_day": "morning",  # tries to move backward!
+                "presence_change_stated": False,
+                "population": "solo",
+                "bg_relation": "none",
+                "formation": "none",
+                "body_state": "unharmed",
+                "location_changed": False,
+                "location_id": "unknown_place",
+                "continuous_with_prev": True,
+                "reasons": {"time_of_day": "monologue", "population": "only him", "bg_relation": "none", "formation": "none", "body_state": "none", "location_id": "none"},
+            }
+        import json as _json
+        resp.json.return_value = {"message": {"content": _json.dumps(payload)}}
+        return resp
+
+    with mock.patch("scripts.ceiling.scene_state.httpx.post", side_effect=fake_post):
+        states = infer_scene_states(blocks, windows, allowed_locations=["mountain_cliff"])
+
+    assert any("SCENE OPENING" in c for c in calls)
+    assert states["s1"].time_of_day == "afternoon"
+    assert states["s1"].location_id == "mountain_cliff"
+    assert states["s2"].time_of_day == "afternoon"  # never moves backward
+    assert states["s2"].population == "crowd"  # carried forward from scene ledger
+    assert states["s2"].bg_relation == "hostile_far_side"
+    assert states["s2"].formation == "ring_facing_subject"
+    assert states["s2"].location_id == "mountain_cliff"
+
+
+def test_scene_ledger_updates_on_stated_departure_and_location_change() -> None:
+    from scripts.ceiling.scene_state import infer_scene_states
+
+    blocks = [
+        "At night in the hall, everyone gathered.",
+        "The crowd dispersed and left him alone in the study by the window.",
+    ]
+    windows = [
+        {"id": "s1", "block_range": [0, 0]},
+        {"id": "s2", "block_range": [1, 1]},
+    ]
+
+    def fake_post(url, *, json=None, timeout=None):
+        import json as _json
+        content_prompt = json["messages"][0]["content"]
+        resp = mock.MagicMock()
+        if "SCENE OPENING" in content_prompt:
+            payload = {
+                "time_of_day": "night",
+                "population": "crowd",
+                "bg_relation": "allied_behind",
+                "formation": "none",
+                "body_state": "unharmed",
+                "location_id": "hall",
+                "reasons": {},
+            }
+        elif "TARGET SCENE WINDOW (s1)" in content_prompt:
+            payload = {
+                "time_changed": False,
+                "time_of_day": "night",
+                "presence_change_stated": False,
+                "population": "crowd",
+                "bg_relation": "allied_behind",
+                "formation": "none",
+                "body_state": "unharmed",
+                "location_changed": False,
+                "location_id": "hall",
+                "continuous_with_prev": False,
+                "reasons": {},
+            }
+        else:
+            payload = {
+                "time_changed": False,
+                "time_of_day": "night",
+                "presence_change_stated": True,
+                "population": "solo",
+                "bg_relation": "none",
+                "formation": "none",
+                "body_state": "unharmed",
+                "location_changed": True,
+                "location_id": "study",
+                "continuous_with_prev": True,
+                "reasons": {},
+            }
+        resp.json.return_value = {"message": {"content": _json.dumps(payload)}}
+        return resp
+
+    with mock.patch("scripts.ceiling.scene_state.httpx.post", side_effect=fake_post):
+        states = infer_scene_states(blocks, windows, allowed_locations=["hall", "study"])
+
+    assert states["s1"].population == "crowd"
+    assert states["s1"].location_id == "hall"
+    assert states["s2"].population == "solo"
+    assert states["s2"].bg_relation == "none"
+    assert states["s2"].location_id == "study"
