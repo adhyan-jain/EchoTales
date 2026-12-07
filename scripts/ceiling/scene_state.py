@@ -94,7 +94,7 @@ POPULATION_PHRASES: dict[str, str] = {
 BG_RELATION_PHRASES: dict[str, str] = {
     "none": "nobody else in the background, empty space behind the subject",
     "hostile_far_side": "{figures} stand on the far side of the frame, facing the subject in opposition, none beside or behind the subject",
-    "allied_behind": "{figures} stand behind the subject in support, facing the same direction",
+    "allied_behind": "at most 2 or 3 distant out-of-focus back-lit silhouettes of {figures} far behind the subject, faces completely hidden in shadow, no visible facial features",
     "ritual_same_direction": "{figures} are arranged behind the leader, all facing the same direction toward {focus}",
 }
 
@@ -227,16 +227,13 @@ def staging(
 
         is_wide = st_type in _WIDE_SHOT_TYPES
         if not is_wide:
-            # Close-up / medium on one character: solo or solo_faceless_bg.
-            # Focus's own side goes behind; opponents go only on the far side, never behind (even if scene is a ring).
+            # Close-up / medium on one character:
+            # - Allies on focus's side -> solo_faceless_bg + allied_behind (at most 2-3 back-lit silhouettes).
+            # - Hostile others with no allies -> truly SOLO with no background figures (opponents get a separate wide reverse shot).
             if allies_present:
                 pop = "solo_faceless_bg"
                 bg_rel = "allied_behind"
                 form = "none"
-            elif opponents_present:
-                pop = "solo_faceless_bg"
-                bg_rel = "hostile_far_side"
-                form = "standoff_two_sides"
             else:
                 pop = "solo"
                 bg_rel = "none"

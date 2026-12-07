@@ -538,11 +538,11 @@ def test_staging_closeup_on_surrounded_subject_puts_enemies_far_side_not_behind(
         hostile_pairs=(("lone", "coalition"),),
     )
 
-    # Close-up/medium on surrounded hero: solo_faceless_bg, hostile_far_side, never ring_facing_subject
+    # Close-up/medium on surrounded hero with no allies: truly solo, no background figures
     st_hero = staging("medium", "hero", facts, sentinel_id="s03")
-    assert st_hero.population == "solo_faceless_bg"
-    assert st_hero.bg_relation == "hostile_far_side"
-    assert st_hero.formation != "ring_facing_subject"
+    assert st_hero.population == "solo"
+    assert st_hero.bg_relation == "none"
+    assert st_hero.formation == "none"
     assert st_hero.time_of_day == "sunset"
     assert st_hero.body_state == "wounded_bloody_torn"
 
@@ -614,5 +614,6 @@ def test_staging_lotm_scene_gives_sensible_output() -> None:
     assert st_det.population == "solo_faceless_bg"
     assert st_det.bg_relation == "allied_behind"
     st_cult = staging("close_up", "cultist", lotm_standoff, sentinel_id="l_cult")
-    assert st_cult.population == "solo_faceless_bg"
-    assert st_cult.bg_relation == "hostile_far_side"
+    assert st_cult.population == "solo"
+    assert st_cult.bg_relation == "none"
+    assert st_cult.formation == "none"
