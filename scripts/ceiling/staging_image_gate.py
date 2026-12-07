@@ -87,9 +87,9 @@ def evaluate_image_staging(
         rule = "ritual_rows"
         detail = f"persons={n_p}(>=2), faces={n_f}(<=1), leader_front={has_front_leader}"
     elif pop == "solo":
-        passed = n_p == 1 and overlaps == 0
+        passed = n_p == 1 and n_f >= 1 and overlaps == 0
         rule = "solo"
-        detail = f"persons={n_p}(==1), faces={n_f}, behind_overlap={overlaps}"
+        detail = f"persons={n_p}(==1), faces={n_f}(>=1), behind_overlap={overlaps}"
     elif pop == "solo_faceless_bg" and bg_rel == "allied_behind":
         passed = n_f == 1 and n_p <= 4
         rule = "faceless_background"

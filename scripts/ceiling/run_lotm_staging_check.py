@@ -12,7 +12,7 @@ from typing import Any
 from PIL import Image, ImageDraw, ImageOps
 
 from echotales.pipeline.paths import asset_dir
-from scripts.ceiling.scene_state import NovelVocab, SceneFacts, render_slot_phrases, staging
+from scripts.ceiling.scene_state import NovelVocab, SceneFacts, render_location_clause, render_slot_phrases, staging
 from scripts.ceiling.staging_image_gate import evaluate_image_staging
 from scripts.ceiling.world_director import DONGHUA_STYLE_LEAD
 from scripts.ceiling.world_style import build_tech_negative_prompt, build_world_style_lead
@@ -121,13 +121,18 @@ def main(argv: list[str] | None = None) -> int:
     style_lead = ""
     neg_prompt = ""
     if args.world_setting_json and Path(args.world_setting_json).exists():
-        ws_data = json.loads(Path(args.world_setting_json).read_text(encoding="utf-8"))
-        if "parts" in ws_data and "world_setting" in ws_data["parts"]:
-            ws_data = ws_data["parts"]["world_setting"].get("data") or ws_data
-        style_lead = build_world_style_lead(ws_data)
+        raw_ws = json.loads(Path(args.world_setting_json).read_text(encoding="utf-8"))
+        vis_data = raw_ws.get("parts", {}).get("visual_style", {}).get("data") if "parts" in raw_ws else None
+        ws_data = raw_ws["parts"]["world_setting"].get("data") or raw_ws if ("parts" in raw_ws and "world_setting" in raw_ws["parts"]) else raw_ws
+        style_lead = build_world_style_lead(ws_data, style_anchor=DONGHUA_STYLE_LEAD, visual_style=vis_data)
         neg_prompt = build_tech_negative_prompt(ws_data)
 
-    vocab = NovelVocab(figures="figures", focus="the altar", garment="linen shirt")
+    vocab = NovelVocab(
+        figures="figures",
+        focus="the altar",
+        garment="linen shirt",
+        locations={"bedroom": "inside a dimly lit Victorian bedroom"},
+    )
     facts = SceneFacts(
         scene_id="lotm_ch01",
         time_of_day="night",
@@ -145,8 +150,20 @@ def main(argv: list[str] | None = None) -> int:
         states[sid] = st
         slots = render_slot_phrases(st, vocab=vocab)
         base_prompt = _FAKE_GEAR_PROP_RE.sub("", prompts[sid].strip())
+        loc_clause = render_location_clause(st, vocab=vocab)
+        if sid == "l01_waking_headache":
+            base_prompt = base_prompt.replace(
+                "Setting: total darkness seen from behind closed eyes. darkness.",
+                f"Setting: {loc_clause}.",
+            ).replace(
+                "none:,",
+                "Zhou Mingrui (young man in a linen shirt, furrowed brow with a splitting headache, eyes half-open):",
+            )
         if style_lead:
-            base_prompt = f"{style_lead} {_strip_style_lead(base_prompt)}".strip()
+            stripped = _strip_style_lead(base_prompt)
+            if loc_clause and loc_clause.lower() not in stripped.lower():
+                stripped = f"{loc_clause}. {stripped}"
+            base_prompt = f"{style_lead} {stripped}".strip()
         bg_clause = slots.get("background_people", "")
         full_prompt = f"{base_prompt} {bg_clause}.".strip() if bg_clause else base_prompt
         prompt_dump[sid] = full_prompt

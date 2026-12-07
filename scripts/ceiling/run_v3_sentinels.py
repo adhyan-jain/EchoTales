@@ -763,10 +763,10 @@ def main(argv: list[str] | None = None) -> int:
     world_style_lead = ""
     world_neg_prompt = ""
     if args.world_setting_json and Path(args.world_setting_json).exists():
-        ws_data = json.loads(Path(args.world_setting_json).read_text(encoding="utf-8"))
-        if "parts" in ws_data and "world_setting" in ws_data["parts"]:
-            ws_data = ws_data["parts"]["world_setting"].get("data") or ws_data
-        world_style_lead = build_world_style_lead(ws_data)
+        raw_ws = json.loads(Path(args.world_setting_json).read_text(encoding="utf-8"))
+        vis_data = raw_ws.get("parts", {}).get("visual_style", {}).get("data") if "parts" in raw_ws else None
+        ws_data = raw_ws["parts"]["world_setting"].get("data") or raw_ws if ("parts" in raw_ws and "world_setting" in raw_ws["parts"]) else raw_ws
+        world_style_lead = build_world_style_lead(ws_data, style_anchor=WORLD_STYLE_LEAD, visual_style=vis_data)
         world_neg_prompt = build_tech_negative_prompt(ws_data)
 
     stop_ollama()
@@ -810,8 +810,10 @@ def main(argv: list[str] | None = None) -> int:
             layout_p = cn_dir / f"{sp.sentinel_id}_layout.png"
             if st_obj.bg_relation == "ritual_same_direction" or st_obj.formation == "rows_facing_focus":
                 render_staging_pose_image(st_obj, sp.width, sp.height, out_path=layout_p)
+                cn_scale = max(float(args.control_scale), 0.65)
             else:
                 render_staging_layout_depth(st_obj, sp.width, sp.height, out_path=layout_p)
+                cn_scale = float(args.control_scale)
             cn_jobs.append(ControlNetJob(
                 prompt=sp.prompt,
                 control_image_path=layout_p,
@@ -819,7 +821,7 @@ def main(argv: list[str] | None = None) -> int:
                 width=sp.width,
                 height=sp.height,
                 seed=sp.seed,
-                control_scale=args.control_scale,
+                control_scale=cn_scale,
                 lora_path=fy_lora if (sp.use_mc_lora and fy_lora and fy_lora.exists()) else None,
                 lora_scale=0.68,
             ))
@@ -865,6 +867,10 @@ def main(argv: list[str] | None = None) -> int:
         for sp in target_specs:
             raw_p = raw_dir / f"{sp.sentinel_id}.png"
             det_p = det_dir / f"{sp.sentinel_id}.png"
+            st_obj = scene_states.get(sp.sentinel_id) if scene_states else None
+            is_rear_ritual = st_obj is not None and (
+                st_obj.bg_relation == "ritual_same_direction" or st_obj.formation == "rows_facing_focus"
+            )
             job = build_face_detail_job(
                 raw_p,
                 det_p,
@@ -875,7 +881,7 @@ def main(argv: list[str] | None = None) -> int:
                 time_grade=sp.time_grade,
                 picks=picks,
                 anchor_boxes=anchor_boxes,
-                skip_face_detail=sp.skip_face_detail,
+                skip_face_detail=sp.skip_face_detail or is_rear_ritual,
                 lora_path=fy_lora if sp.use_mc_lora else None,
             )
             if job is None:
@@ -935,7 +941,11 @@ def main(argv: list[str] | None = None) -> int:
         det_p = det_dir / f"{sp.sentinel_id}.png"
         fs = detect_faces(det_p)
         embs = [embed_ccip(f.crop) for f in fs]
-        exp_list = [sp.char_key] if sp.char_key else []
+        st_obj = scene_states.get(sp.sentinel_id) if scene_states else None
+        is_rear_ritual = st_obj is not None and (
+            st_obj.bg_relation == "ritual_same_direction" or st_obj.formation == "rows_facing_focus"
+        )
+        exp_list = [sp.char_key] if (sp.char_key and not is_rear_ritual) else []
         rel = relative_identity_eval(embs, exp_list, ref_embs, margin=DEFAULT_MARGIN, identity_groups=DEFAULT_IDENTITY_GROUPS)
         vlm: dict[str, Any] = {}
         if sp.sentinel_id == "s02_accuser4_female":

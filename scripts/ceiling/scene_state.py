@@ -74,6 +74,7 @@ class NovelVocab:
     figures: str = "the figures"
     focus: str = "the place of worship"
     garment: str = "garments"
+    locations: dict[str, str] = field(default_factory=dict)
 
 
 TIME_OF_DAY_PHRASES: dict[str, str] = {
@@ -86,7 +87,7 @@ TIME_OF_DAY_PHRASES: dict[str, str] = {
 
 POPULATION_PHRASES: dict[str, str] = {
     "solo": "single lone subject",
-    "solo_faceless_bg": "one foreground subject with distant indistinct {figures}",
+    "solo_faceless_bg": "one clearly detailed foreground subject with distant indistinct background {figures}",
     "small_group": "a small group of distinct {figures}",
     "crowd": "a large crowd of {figures}",
 }
@@ -94,7 +95,7 @@ POPULATION_PHRASES: dict[str, str] = {
 BG_RELATION_PHRASES: dict[str, str] = {
     "none": "nobody else in the background, empty space behind the subject",
     "hostile_far_side": "{figures} stand on the far side of the frame, facing the subject in opposition, none beside or behind the subject",
-    "allied_behind": "at most 2 or 3 distant out-of-focus back-lit silhouettes of {figures} far behind the subject, faces completely hidden in shadow, no visible facial features",
+    "allied_behind": "at most 2 or 3 distant out-of-focus background silhouettes of {figures} far behind the main subject (only those distant background {figures} have shadowed faces; the main foreground subject's face is clearly visible and detailed)",
     "ritual_same_direction": "{figures} are arranged behind the leader, all facing the same direction toward {focus}",
 }
 
@@ -154,6 +155,20 @@ _SHOT_VARIETY_CYCLE: tuple[str, ...] = (
     "wide full-figure shot from the opposite side angle",
     "high-angle three-quarter medium shot",
 )
+
+
+def render_location_clause(state: Any, *, vocab: NovelVocab | None = None) -> str:
+    """Return an explicit location clause sourced from state.location_id so shot variety never strips setting."""
+    loc_id = (getattr(state, "location_id", None) or "").strip()
+    if not loc_id:
+        return ""
+    if vocab is not None and vocab.locations:
+        if loc_id in vocab.locations:
+            return vocab.locations[loc_id]
+        norm_key = loc_id.lower().replace(" ", "_")
+        if norm_key in vocab.locations:
+            return vocab.locations[norm_key]
+    return f"in {loc_id.replace('_', ' ')}"
 
 
 def enforce_location_shot_variety(states: list[InferredSceneState] | tuple[InferredSceneState, ...]) -> list[InferredSceneState]:
