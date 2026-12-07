@@ -71,12 +71,14 @@ comparison.
 | Hi-Fi TTS (OpenSLR 109; Bakhturina et al., NVIDIA) | narrator and character voices, ten studio-quality readers | CC BY 4.0 | **stated here** (`voice/bank.py`) |
 | LibriTTS-R (OpenSLR 141; Koizumi et al.) | narrator and character voices, restored LibriVox readers | CC BY 4.0 | **stated here** (`voice/bank.py`) |
 | EARS | emotion recordings (opt-in bank) | CC BY-NC 4.0 (not for a commercial release) | **stated here** (`voice/bank.py`) |
-| CSTR VCTK 0.92 | comparison only; rejected as a book voice | CC BY 4.0 | **stated here** (`voice/bank.py`) |
+| CSTR VCTK 0.92 | default narrator reference (`p360`, `hf://kyutai/tts-voices/vctk/p360_023_enhanced.wav`, 8.60s cut); comparison bank | CC BY 4.0 | **stated here** (`voice/engine.py`, `voice/bank.py`) |
 | CREMA-D | emotion recordings (opt-in bank) | ODbL 1.0 (Open Database License) | **stated here** (`voice/bank.py`) |
 
 Attribution CC BY 4.0 requires, to show wherever a voice made from these banks is published: "Voices cloned from
-reference recordings in Hi-Fi TTS (NVIDIA, CC BY 4.0, openslr.org/109) and LibriTTS-R (CC BY 4.0, openslr.org/141); the
-readers are LibriVox volunteers." The app does not show this yet; add it before any public release.
+reference recordings in CSTR VCTK Corpus 0.92 (University of Edinburgh, speaker p360, CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/), Hi-Fi TTS (NVIDIA, CC BY 4.0, openslr.org/109), and LibriTTS-R
+(CC BY 4.0, openslr.org/141); the LibriTTS-R and Hi-Fi TTS readers are LibriVox volunteers." The app does not show
+this yet; add it before any public release.
 
 A voice a person uploads in the Studio is their own, or one they have permission to use; it is stored with a consent
 record, kept in that project only, and is not a bank. EchoTales does not clone real or famous voice actors.

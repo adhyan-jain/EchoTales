@@ -35,12 +35,12 @@ class _Recorder:
 def _engine(model_id: str, rec: _Recorder, monkeypatch: pytest.MonkeyPatch) -> ChatterboxEngine:
     monkeypatch.setattr(ChatterboxEngine, "_load_turbo", lambda self: rec)
     monkeypatch.setattr(ChatterboxEngine, "_load_original", lambda self: rec)
-    return ChatterboxEngine(model_id=model_id)
+    return ChatterboxEngine(model_id=model_id, default_reference=None)
 
 
-def test_turbo_is_the_configured_default() -> None:
-    assert get_settings().voice_model == "turbo"
-    assert ChatterboxEngine().variant == "turbo"
+def test_original_is_the_configured_default() -> None:
+    assert get_settings().voice_model == "original"
+    assert ChatterboxEngine().variant == "original"
 
 
 def test_the_variant_selects_the_loader(monkeypatch: pytest.MonkeyPatch) -> None:

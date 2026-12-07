@@ -657,3 +657,11 @@ Whenever a decision is made or reversed, or a phase step lands, add or update an
 - **Why**: the world settings, attire, architecture, and props differ greatly from novel to novel (e.g. xianxia in RI vs Victorian occult in LotM); hardcoding world nouns in shared pipeline modules causes genre leakage and breaks non-RI books.
 - **Effect**: `scripts/ceiling/scene_state.py` uses closed enums and genre-neutral slot templates parameterized by `NovelVocab`, with an automated test (`test_no_ri_specific_tokens_in_scene_state_module`) rejecting RI-specific tokens in `scene_state.py` and multi-genre validation across RI and LotM.
 - **Status**: decided and enforced in `scene_state.py`.
+
+
+### D75. Chatterbox original + VCTK p360 (`ex11`) is the default narrator, with per-line Whisper WER guard (2026-12-08, owner)
+- **Decided**: the default narrator is Chatterbox original (`ResembleAI/chatterbox`, MIT, `voice.model="original"`), cloned from the VCTK `p360` reference (`hf://kyutai/tts-voices/vctk/p360_023_enhanced.wav`, CC BY 4.0, 8.60s clean cut, cached at runtime in gitignored `data/cache/voices/`) at `exaggeration=1.1` and `cfg_weight=0.5`.
+- **Why**: listening to `data/novels/RI/audio/emotion_trial/` (`SCORES.md`), the owner selected `chatterbox_ex11` over `chatterbox_ex05`, `chatterbox_ex08`, and Pocket `michael` ("ex11 is better since it is easier to find distinction over the different emotions"; F0 range 17.62 st, speaker sim 0.836, WER 0.061, DNSMOS OVRL 3.59, RTF 0.603, peak VRAM 3607 MB).
+- **Per-line misread guard**: because `ex11` had WER 0.061 on the 8 trial lines (10-15 words each), `voice/levels.py::synthesize_checked` runs a per-line local ASR check (`openai/whisper-base.en` via `whisper_line_transcriber`, threshold `WER_RETRY_THRESHOLD = 0.15`), regenerating with a new seed up to 2 retries and keeping and logging the best take.
+- **Privacy and attribution**: owner voice samples are never committed or used as defaults; VCTK `p360` CC BY 4.0 attribution is recorded in `THIRD_PARTY_LICENSES.md` and `NOTICE`.
+- **Status**: implemented and unit-tested with stubs in `test_narrator_ex11.py`.

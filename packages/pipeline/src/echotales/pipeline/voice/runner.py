@@ -194,6 +194,8 @@ def _narrator_voice(bank: VoiceBank, preferred: str = "") -> str:
     voice by speaker id rather than at random, so the narrator does not change between runs -- it is the one voice a
     listener hears in every chapter, and the one whose consistency matters most.
     """
+    if preferred == "p360":
+        return "p360"
     if preferred and any(v.speaker_id == preferred for v in bank.voices):
         return preferred
     if preferred:
@@ -304,6 +306,8 @@ def render_novel(
     min_character_confidence: float = MIN_CHARACTER_CONFIDENCE,
     reference_f0: dict[str, float | None] | None = None,
     tone_dir: str | Path | None = None,
+    transcribe_line: object | None = None,
+    wer_guard: bool = True,
 ) -> VoiceReport:
     """Cast the novel, build its script, and render it.
 
@@ -371,6 +375,12 @@ def render_novel(
     wanted = chapters if chapters is not None else store.chapter_numbers(novel_id)
 
     _SLOT_METHODS = (AttributionMethod.ANONYMOUS_SLOT, AttributionMethod.EPITHET_SLOT)
+
+    asr_line = transcribe_line
+    owned_asr = False
+    if asr_line is None and synthesize and wer_guard and getattr(engine, "name", "") != "stub":
+        asr_line = levels.whisper_line_transcriber()
+        owned_asr = True
 
     for chapter in wanted:
         report.chapters += 1
@@ -644,7 +654,9 @@ def render_novel(
                             cfg_weight=settings.cfg_weight,
                             style_tag=style_tag,
                             nonverbal_tag=nonverbal_tag,
+                            seed=seed,
                         ),
+                        transcribe_line=asr_line,  # type: ignore[arg-type]
                     )
                     report.retried_takes += take.retries
                     report.retry_gave_up += take.gave_up
@@ -681,6 +693,8 @@ def render_novel(
                         gaps=gaps_for(voiced),
                     ))
                 )
+    if owned_asr and hasattr(asr_line, "close"):
+        asr_line.close()  # type: ignore[union-attr]
 
     _write_outputs(out_dir, manifest, casting, report.engine, bank)
     return report

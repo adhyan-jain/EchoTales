@@ -12,6 +12,7 @@ Models
   qwen2.5:7b (Alibaba)                       Apache-2.0
 
 Voice banks (narrator reference voices)
+  CSTR VCTK 0.92 (speaker p360, hf://kyutai/tts-voices/vctk/p360_023_enhanced.wav)  CC BY 4.0
   LibriTTS-R                                 CC BY 4.0
   Hi-Fi TTS                                  CC BY 4.0
 
