@@ -235,6 +235,33 @@ def build_face_detail_job(
     )
 
 
+_RI_SHOT_DIRECTOR: dict[str, tuple[str, str]] = {
+    "s01_accuser1": ("medium", "accuser"),
+    "s02_accuser4_female": ("medium", "accuser"),
+    "s03_fy_cliff_calm": ("medium", "protagonist"),
+    "s04_fy_laughing": ("wide", "protagonist"),
+    "s05_crowd_reaction_laugh": ("wide", "crowd"),
+    "s06_energy_surge_boom": ("medium", "protagonist"),
+    "s07_clan_head_prayer": ("wide", "leader"),
+    "s08_elders_kowtow": ("wide", "followers"),
+    "s09_corridor_elder": ("wide", "elder"),
+    "s10_bai_ning_bing_inset": ("inset", "prodigy"),
+    "s11_clan_head_window": ("medium", "leader"),
+    "s12_reborn_eyes_match_cut": ("extreme_close", "protagonist"),
+    "s13_young_palms_fist": ("insert", "protagonist"),
+    "s14_reborn_window": ("medium", "protagonist"),
+}
+
+_RI_ALLOWED_LOCATIONS: list[str] = [
+    "mountain_cliff",
+    "ancestral_hall",
+    "ancestral_hall_corridor",
+    "thought_inset",
+    "garret_window",
+    "fy_room",
+]
+
+
 def _load_or_infer_scene_states(
     *,
     enabled: bool,
@@ -251,8 +278,17 @@ def _load_or_infer_scene_states(
         return {k: InferredSceneState(**v) for k, v in raw_ss.items()}
     spec_yaml = yaml.safe_load(DEFAULT_SPEC.read_text(encoding="utf-8"))
     blocks = load_ri_ch1_blocks()
-    windows = [{"id": s["id"], "block_range": s["block_range"]} for s in spec_yaml["sentinels"]]
-    return infer_scene_states(blocks, windows, model=model)
+    windows = []
+    for s in spec_yaml["sentinels"]:
+        sid = s["id"]
+        st_type, focus = _RI_SHOT_DIRECTOR.get(sid, ("medium", "protagonist"))
+        windows.append({
+            "id": sid,
+            "block_range": s["block_range"],
+            "shot_type": st_type,
+            "focus_character": focus,
+        })
+    return infer_scene_states(blocks, windows, allowed_locations=_RI_ALLOWED_LOCATIONS, model=model)
 
 
 def main(argv: list[str] | None = None) -> int:
