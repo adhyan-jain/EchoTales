@@ -91,8 +91,8 @@ def build_running_roster_e4(
             prompt = (
                 f"{roster.to_compact_text(max_items=25)}\n\n"
                 f"New text from Chapter {ch.number:g}:\n{plain}\n\n"
-                "Return JSON updating ONLY new or changed entity roles/states (`entities`: name->short summary), "
-                "`relations` (`A -> relation -> B`), and `events_or_beliefs` (concise one-sentence notes including "
+                "Return concise JSON updating ONLY new or changed entity roles/states (`entities`: name->3-6 word role/location/state), "
+                "`relations` (`A -> relation -> B`, max 5), and `events_or_beliefs` (max 5 concise one-line notes including "
                 "who learned or believed what)."
             )
             upd: E4RosterUpdateOut = _complete_with_client(
@@ -102,7 +102,7 @@ def build_running_roster_e4(
                 E4RosterUpdateOut,
                 novel_id=novel_id,
                 chapter=ch.number,
-                max_tokens=900,
+                max_tokens=700,
             )
             roster.entities.update({k: v for k, v in upd.entities.items() if k and v})
             for rel in upd.relations:

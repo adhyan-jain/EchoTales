@@ -52,7 +52,7 @@ log = logging.getLogger(__name__)
 SINGLE_VALUED_CLAIM_KEYS = frozenset(
     {"role", "title", "marital_status", "location", "affiliation", "status", "occupation"}
 )
-_WINDOW_CHARS = 3600
+_WINDOW_CHARS = 4800
 _ENTITY_KEY_CLEAN = re.compile(r"[^a-z0-9 ]+")
 
 
@@ -201,6 +201,44 @@ def _truth_status(raw: str) -> TruthStatus:
     return TruthStatus.TRUE
 
 
+def _split_long_block(text: str, max_chars: int) -> list[str]:
+    """Split oversized single-block chapters along newline/sentence boundaries."""
+    if len(text) <= max_chars:
+        return [text]
+    chunks: list[str] = []
+    cur: list[str] = []
+    cur_len = 0
+    for para in text.splitlines():
+        p = para.strip()
+        if not p:
+            continue
+        if len(p) > max_chars:
+            if cur:
+                chunks.append("\n".join(cur))
+                cur, cur_len = [], 0
+            # Split extra-long single paragraph on sentence breaks.
+            sentences = re.split(r"(?<=[.!?])\s+", p)
+            s_buf: list[str] = []
+            s_len = 0
+            for sent in sentences:
+                if s_buf and s_len + len(sent) + 1 > max_chars:
+                    chunks.append(" ".join(s_buf))
+                    s_buf, s_len = [], 0
+                s_buf.append(sent)
+                s_len += len(sent) + 1
+            if s_buf:
+                chunks.append(" ".join(s_buf))
+            continue
+        if cur and cur_len + len(p) + 1 > max_chars:
+            chunks.append("\n".join(cur))
+            cur, cur_len = [], 0
+        cur.append(p)
+        cur_len += len(p) + 1
+    if cur:
+        chunks.append("\n".join(cur))
+    return chunks or [text[:max_chars]]
+
+
 def _windows_for_chapter(blocks: list[Any], *, max_chars: int = _WINDOW_CHARS) -> list[tuple[str, str, list[int]]]:
     """Group chapter story blocks into bounded windows `(tagged_text, plain_text, block_indices)`."""
     story_blocks = [b for b in blocks if b.block_type.is_story_content and b.text.strip()]
@@ -212,32 +250,36 @@ def _windows_for_chapter(blocks: list[Any], *, max_chars: int = _WINDOW_CHARS) -
     cur_idx: list[int] = []
     cur_len = 0
     for b in story_blocks:
-        line = f"#{b.index}: {b.text.strip()}"
-        if cur_tagged and cur_len + len(line) > max_chars:
-            out.append(("\n".join(cur_tagged), "\n".join(cur_plain), cur_idx))
-            cur_tagged, cur_plain, cur_idx, cur_len = [], [], [], 0
-        cur_tagged.append(line)
-        cur_plain.append(b.text.strip())
-        cur_idx.append(b.index)
-        cur_len += len(line) + 1
+        for seg in _split_long_block(b.text.strip(), max_chars):
+            line = f"#{b.index}: {seg}"
+            if cur_tagged and cur_len + len(line) > max_chars:
+                out.append(("\n".join(cur_tagged), "\n".join(cur_plain), cur_idx))
+                cur_tagged, cur_plain, cur_idx, cur_len = [], [], [], 0
+            cur_tagged.append(line)
+            cur_plain.append(seg)
+            cur_idx.append(b.index)
+            cur_len += len(line) + 1
     if cur_tagged:
         out.append(("\n".join(cur_tagged), "\n".join(cur_plain), cur_idx))
     return out
 
 
 def _prompt_window(entities: list[str], tagged_window: str) -> str:
-    cast = ", ".join(entities) if entities else "(none pre-identified; use character/object names stated in passage)"
+    cast = ", ".join(entities[:35]) if entities else "(none pre-identified; use character/object names stated in passage)"
     return (
         f"Known entities in scope: {cast}\n\n"
-        "Extract structured narrative facts from the passage as JSON matching the schema.\n"
-        "For EVERY relation and claim:\n"
-        "- quote MUST be an EXACT substring copied verbatim from the passage (at least 8 characters).\n"
-        "- observer: use 'reader' if narrator states it objectively, or the SPECIFIC character name if only that character believes/hears/perceives it.\n"
-        "- truth_status: 'TRUE' for established narrative facts, 'CLAIMED' for a character's unverified/subjective assertion/rumor/account, 'FALSE' if explicitly exposed as false.\n"
-        "- is_transition: true ONLY if this replaces a prior role, title, marital_status, affiliation, or object/person location.\n"
-        "- contradicts_earlier: true ONLY if new evidence/testimony/letter explicitly disproves an earlier claim or lie, and set retracted_claim_hint to the disproved claim phrase.\n"
-        "- witnesses_present: list all characters physically witnessing or directly told what happens in this passage.\n"
-        "Only extract facts clearly supported by the passage. Omit trivial filler.\n\n"
+        "Extract ONLY high-signal narrative facts as compact JSON matching the schema (at most 5 relations and 7 claims; leave arrays empty if nothing significant occurs).\n"
+        "Focus on: interpersonal/family/organizational relations (`sibling`, `spouse`, `engaged`, `parent`, `employer`, `subordinate`, `member`, `ally`, `enemy`, `suitor`, `deceived`), "
+        "durable state/role/title/affiliation/marital_status transitions, object/character location changes, accusations/rumors/secrets, and explicit contradictions or exposed lies.\n"
+        "DO NOT extract fleeting physical sensations, gaze/posture micro-actions, or decorative props.\n"
+        "Rules for EVERY relation and claim:\n"
+        "- value: crisp summary (1 to 7 words).\n"
+        "- quote: EXACT verbatim substring from the passage text (10 to 90 characters, without `#N:` tags).\n"
+        "- observer: 'reader' for objective narrator facts, or the SPECIFIC character name if only that character learns/believes/hears it.\n"
+        "- truth_status: 'TRUE' (established fact), 'CLAIMED' (unverified assertion/rumor/account), 'FALSE' (explicitly exposed false).\n"
+        "- is_transition: true ONLY when replacing a prior role, title, marital_status, affiliation, or location.\n"
+        "- contradicts_earlier: true ONLY when new evidence/letter/testimony explicitly disproves a prior claim or lie (set retracted_claim_hint).\n"
+        "- witnesses_present: ONLY characters who physically witnessed or directly heard the events in this passage (omit absent characters even if named).\n\n"
         f"Passage:\n{tagged_window}"
     )
 
@@ -299,19 +341,19 @@ def extract_claims_for_novel(
             continue
         report.chapters += 1
 
-        # Characters mentioned by resolver in this chapter help keep entity prompts concise and accurate.
+        # Entities mentioned in this chapter keep entity prompts grounded across all TargetKinds.
         ch_mentions = store.get_mentions(novel_id, ch_num)
         active_labels = sorted(
             {
                 by_id[m.target_id].canonical_label
                 for m in ch_mentions
-                if m.target_id and m.target_id in by_id and by_id[m.target_id].kind.is_person
+                if m.target_id and m.target_id in by_id
             }
         )
         if not active_labels:
             active_labels = [e.canonical_label for e in list(by_id.values())[:25]]
 
-        for tagged, plain, block_idx in windows:
+        for tagged, plain, _block_idx in windows:
             report.windows += 1
             # Refresh entity lookup in case earlier chapters resolved aliases
             out: ChapterClaimsOut = _complete_with_client(
@@ -321,7 +363,7 @@ def extract_claims_for_novel(
                 ChapterClaimsOut,
                 novel_id=novel_id,
                 chapter=ch_num,
-                max_tokens=1400,
+                max_tokens=900,
             )
 
             present_ids: set[str] = set()
@@ -329,15 +371,6 @@ def extract_claims_for_novel(
                 wid = _resolve_entity_id(w_name, by_id, name_map)
                 if wid:
                     present_ids.add(wid)
-            for m in ch_mentions:
-                if (
-                    m.block_index in block_idx
-                    and m.reference_mode.is_physically_present
-                    and m.target_id
-                    and m.target_id in by_id
-                    and by_id[m.target_id].kind.is_person
-                ):
-                    present_ids.add(m.target_id)
 
             pos = DiscoursePosition(chapter=int(ch_num), offset=0)
 
@@ -557,8 +590,16 @@ def format_epistemic_context(
             for k, (_ch, v) in by_key_latest.items():
                 attrs[k] = f"{v} (last observed)"
 
+        claimed_keys = {
+            a.key
+            for a in store.get_attributes(TargetKind.SELF, tid)
+            if a.retracted_at is None and a.truth_status is TruthStatus.CLAIMED and a.key in attrs and attrs[a.key] == a.value
+        }
         rel_strs = [f"{rt} -> {by_id[dst].canonical_label if dst in by_id else dst}" for rt, dst in st.relationships]
-        attr_strs = [f"{k}={v}" for k, v in sorted(attrs.items())]
+        attr_strs = [
+            f"{k}={v} [CLAIMED]" if k in claimed_keys else f"{k}={v}"
+            for k, v in sorted(attrs.items())
+        ]
 
         # Surface retractions visible up to `query_chapter` cleanly without hiding them as true.
         retracted_notes = []
@@ -569,6 +610,14 @@ def format_epistemic_context(
                 and (obs_id == OBSERVER_READER or observable_ref(a) in obs_times)
             ):
                 retracted_notes.append(f"RETRACTED@{a.retracted_at.chapter:g}({a.key}={a.value})")
+        for r in store.get_relations(tid):
+            if (
+                r.retracted_at is not None
+                and r.retracted_at <= kpos
+                and (obs_id == OBSERVER_READER or observable_ref(r) in obs_times)
+            ):
+                dst_label = by_id[r.dst_self].canonical_label if r.dst_self in by_id else r.dst_self
+                retracted_notes.append(f"RETRACTED@{r.retracted_at.chapter:g}({r.type}->{dst_label})")
 
         if st.aliases or attr_strs or rel_strs or retracted_notes:
             lines.append(f"\nEntity: {ent.canonical_label}")
