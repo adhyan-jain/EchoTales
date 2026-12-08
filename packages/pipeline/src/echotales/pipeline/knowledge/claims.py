@@ -666,16 +666,27 @@ def format_epistemic_context(
             ):
                 closed_history.append(f"{a.key}={a.value} [ch{a.interval.from_lb:g}->ch{a.interval.to_ub:g}]")
 
+        attr_learned: dict[str, float] = {}
+        for a in all_attrs:
+            if (
+                a.retracted_at is None
+                and a.learned_at_pos <= kpos
+                and a.key in st.attributes
+                and norm(st.attributes[a.key]) == norm(a.value)
+            ):
+                attr_learned[a.key] = float(a.learned_at_pos.chapter)
+
         claimed_keys = {
             a.key
             for a in all_attrs
             if a.retracted_at is None and a.truth_status is TruthStatus.CLAIMED and a.key in attrs and attrs[a.key] == a.value
         }
         rel_strs = [f"{rt} -> {by_id[dst].canonical_label if dst in by_id else dst}" for rt, dst in st.relationships]
-        attr_strs = [
-            f"{k}={v} [CLAIMED]" if k in claimed_keys else f"{k}={v}"
-            for k, v in sorted(attrs.items())
-        ]
+        attr_strs = []
+        for k, v in sorted(attrs.items()):
+            tag = " [CLAIMED]" if k in claimed_keys else ""
+            ch_tag = f" [learned @ ch{attr_learned[k]:g}]" if k in attr_learned and k in st.attributes else ""
+            attr_strs.append(f"{k}={v}{tag}{ch_tag}")
 
         # Surface retractions visible up to `query_chapter` cleanly without hiding them as true.
         retracted_notes = []
@@ -735,10 +746,12 @@ def answer_probe_e3(
         f"{kg_context}\n\n"
         f"Question: {question}\n"
         "Answer concisely and directly based STRICTLY on the facts visible to the specified observer up to the queried chapter. "
-        "Reason strictly from that observer's epistemic state: do NOT assume unseen future events happened; "
-        "if a state was observed and no subsequent change was ever observed by this observer (and no prior state was superseded), treat that observed state as still holding unchanged. "
-        "If an observer has NO observed facts about an identity or connection at all, state clearly that they do not know it. "
-        "If a belief was retracted after an earlier chapter, treat it according to what holds at the queried chapter."
+        "Reason strictly from that observer's epistemic state:\n"
+        "- Do NOT assume unseen future events happened.\n"
+        "- ONLY if a state explicitly says '(observed @ chX; no subsequent change observed by ...)' AND there is no move action or `Prior states (now superseded)` for that entity, that observer believes it remained in that state.\n"
+        "- If `Prior states (now superseded)` is listed, or an observed relocation/watch action shows it was moved to a new location `[learned @ chN]`, the entity DID change state in this observer's view.\n"
+        "- If an observer has NO observed facts about an identity or connection at all, state clearly that they do not know it.\n"
+        "- If a belief was retracted after an earlier chapter, treat it according to what holds at the queried chapter."
     )
     return _complete_with_client(
         client,
