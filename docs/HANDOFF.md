@@ -4,7 +4,16 @@
 - **Step state:** Steps 0, 1, 2a, 2b done; Step 3 blind hand-label set built (90 frames, 10 sheets, `Gate_label_form.md`, `gate_calibrate.py`), paused per Re-plan 2026-12-06. Re-plan item 1 `style_lock` (`scripts/ceiling/style_lock.py`, env `ECHOTALES_STYLE_LOCK=1`, off by default) wired in `auto_panel_engine.py` with 5 unit tests and GPU A/B render on 14 RI + 7 LotM sentinels x 3 seeds (`OFF` 24.51 s/shot vs `ON` 25.23 s/shot, peak VRAM 5.63 GiB alloc / 7.26 GiB reserved; 14 blind 3x3 sheets + `StyleLock_owner_form.md` + `StyleLock_blind_key.json` pending owner review, section 18). Re-plan item 2 `crowd_variety` (`scripts/ceiling/crowd_variety.py`, env `ECHOTALES_CROWD_VARIETY=1`, unwired), item 3 / B2 `staging_spec` (`scripts/ceiling/staging_spec.py`, env `ECHOTALES_STAGING_SPEC=1`, off by default), and item 4 `body_state` (`scripts/ceiling/body_state.py`, env `ECHOTALES_BODY_STATE=1`, unwired) built with unit tests, unmeasured on rendered frames (sections 15-16). Wan 2.2 TI2V-5B (`21c0ecdc`): fits 8 GB (6.21 GiB reserved), 319/236 s per clip, not adopted over LTX. K1 split run 5 (`ministral-3:8b`, 500 repeat-limit retry + one-shot schema repair): `30/42` parts valid (`0/7` books, section 9). Step 5 fallback ladder (`scripts/ceiling/fallback_ladder.py`, env `ECHOTALES_FALLBACK_LADDER`, off) and Step 8 bible gate (`scripts/ceiling/bible_gate.py`) built with unit tests, unmeasured (section 8). Part B6 local TTS bake-off: `chatterbox_turbo` RAN `30/30` (RTF 0.329, LUFS -26.20, peak>-1dB 1/30, clip 1/30, WER 0.0342 on 25/30, speaker consistency 0.9064, ref sim 0.8623, peak VRAM 3.63 GiB); `cosyvoice3`, `orpheus`, `indextts2` `NOT RUN` (section 9).
 - **Re-plan status (2026-12-07):** `ECHOTALES_REPLAN=1` turns on style_lock + staging_spec + body_state + crowd_variety + action_pose. Prompt-fix round merged (`d404af94`): the RI induced style lead had put "torn cloth / painted blood / dying man / sunset" into every prompt, the likely cause of the owner's "bloody after reincarnation" and "tattered for no reason" flags. REPLAN v2 render (63 frames, `scripts/diagnostic/replan_eval.py`) is running; the blind sheet then goes to the owner. Item 6 continuity: `scripts/ceiling/continuity.py` (ContinuityLedger, CCIP + outfit swatch; flag `ECHOTALES_CONTINUITY` off, unwired). **No automatic face judge works on manhua faces:** CCIP rates the owner-flagged G06/G50/G61 0.96-0.98 same (`Continuity_calibration.md`, `9ec38b31`), and OpenCV SFace (Apache-2.0) is no better (`Continuity_calibration_sface.md`, `aadf2c7d`: G06/G50/G61 SAME 3/3; FY vs Bai Ning Bing false-SAME 20%). The Dec 1 teen-FY LoRA set (`data/novels/RI/loras/datasets/fy_present`, 7 images) mixes short and long hair, so it cannot lock a face. Next: identity pool (branch `claude/identity-pool`, `scripts/diagnostic/identity_pool.py`, 12 candidate faces per lead); the owner picks one per (character, epoch); a consistent LoRA set is grown from it; the owner checks same-face on a blind sheet. REPLAN v2 result (`91063eec`): person count OFF 32/60 vs REPLAN 22/60 (RI 19/42 -> 7/42, LotM 13/18 -> 15/18). Root cause of the RI drop: every GROUP's numbered crowd roster was appended to solo and close shots (s04 planned 1 face, got 5-7). Fixed (`d3e08ce5`, merge `d1d1926e`): rosters only on crowd subjects, a close crowd shot gets one member, no named-character costume cues in member lines, no "NOT <colour>" negations. Second defect: Replan prompts were not reproducible (3 runs, 3 md5s) because `replan_eval.py` built the LotM WorldBible with a live ollama call (no seed); it now loads the frozen bible, and grounding drops figurative/must_not_show props such as the ungrounded "velvet-lined crimson veil" (merge `99c28498`, prompts `df46fbfc`, identical md5 under PYTHONHASHSEED 0 and 42). Caveat: the OFF-arm LotM frames were built from a live-LLM draw, so LotM OFF vs REPLAN carries prompt noise; RI does not. REPLAN v3 re-render of the 54 changed frames is next (old frames in `data/scratch/diagnostic/replan/raw/REPLAN_v2/`). Identity-pool prompts fixed (`1da130dd`): clan head black hair + silver sideburns (approved reference), Bai Ning Bing white hair/robes from the source text via `IdentityPool_overrides.json`, single Klein body.
 - **Narrator ex11 decision (2026-12-08, D75):** default narrator is now Chatterbox `original` (`voice.model="original"`, `voice.narrator="p360"`, `exaggeration=1.1`, `cfg_weight=0.5`) cloned from VCTK `p360` (`hf://kyutai/tts-voices/vctk/p360_023_enhanced.wav`, CC BY 4.0, 8.60s cut cached at runtime in `data/cache/voices/`, never committed), plus a per-line `openai/whisper-base.en` WER guard (`WER_RETRY_THRESHOLD=0.15`, up to 2 seed retries, keeps best take and logs). Attribution added to `THIRD_PARTY_LICENSES.md` and `NOTICE`.
-- **Running agents/jobs:** identity-pool GPU render (60 portraits, then sheets + merge of `claude/identity-pool`); REPLAN v3 re-render queued behind it.
+- **Top priority (owner 2026-12-08):** KG extraction plus inference R&D while the owner hand-annotates P&P and LotM Vol 1. Plan: `/home/adhyan/.claude/plans/synthetic-strolling-fern-*.md` (P1 gold, P2 ablations, P3 demo, P4 cost). Panels (V7) come second.
+- **Running agents/jobs (2026-12-09):** none.
+  - agy's weekly quota is exhausted (429). It resets about 2026-12-13.
+  - Both open branches are paused and pushed:
+    - `claude/kg-rnd`: worktree `../EchoTales-kg-rnd`, HEAD `9c445eeb`.
+    - `claude/panels-v7`: worktree `../EchoTales-v7`. Fixes A-G (`d96d994a`, `f0d0432e`, `c71980fd`) are committed; there are no renders yet, and `v73_setting-pose-v7` is empty.
+- **RAM lesson (2026-12-08):** an ollama model left loaded, on top of Chrome and VS Code, got an agy run OOM-killed (2.2 GB free). Before any heavy job:
+  - run `ollama stop` after each LLM phase;
+  - run one python model job at a time;
+  - check that `free -g` shows at least 3 GB.
 - **GPU handoff files (`data/scratch/diagnostic/GPU_FREE .. GPU_FREE4`):** unverified (0-byte files exist; no definition found in repo scripts/docs).
 - **Routing rule:** planning in main, regular tasks `agy:runner`, important work Claude subagents.
 - **First 3 actions after a context compact:** 1. read `docs/design/master_plan.md`, 2. read this block, 3. `git log --oneline -15`.
@@ -18,7 +27,30 @@
 - **Frozen until Part A-C ship:** `packages/ecrdt`, RunPod workers (removed in D71), `comic fetch`.
 
 ## Pick up here
-- **KG R&D (2026-12-08):** E1 f-coref evidence verified and merged (LEA F1 +27.3 LitBank, +19.0 P&P; wrong-merge rate up, see `docs/results/KG_RND_2026-12.md`, D76); E2 killed; E3/E4 live on `claude/kg-rnd`, unmeasured, agy quota resets about 2026-12-13.
+- **KG R&D (2026-12-08):** E1 f-coref evidence was verified and merged (`39c30795`, D76, `docs/results/KG_RND_2026-12.md`). All numbers are on test splits with a paired bootstrap 95% CI.
+
+  | Test set | CoNLL F1 (CI) | LEA F1 (CI) | LEA precision (CI) | Recall* |
+  | --- | --- | --- | --- | --- |
+  | LitBank | 19.9 -> 40.1 (+20.2, 17.4 to 22.7) | 4.0 -> 31.3 (+27.3) | 62.0 -> 67.9 (+5.9, 1.3 to 10.6) | about 20% |
+  | P&P ch21-61 | 16.9 -> 34.8 (+17.9, 15.5 to 21.4) | 5.3 -> 24.3 (+19.0) | 64.7 -> 55.0 (-9.8, -14.1 to -5.7) | about 16% |
+
+  \*Recall is derived from LEA F1 and precision; it was not measured directly.
+  - **Wrong-merge mentions (crude plurality count) rose:** LitBank 4.6% -> 14.9%, P&P 0.8% -> 17.8%. This is in tension with non-negotiable 9 (precision over recall).
+  - **OPEN owner decision:** E1 on by default, or opt-in until its precision is tuned. The recommendation is opt-in.
+  - **Reference point:** published state of the art on LitBank is about 78-80 CoNLL F1, not directly comparable (we score the person key through the full pipeline).
+  - **E2:** killed. Scorer hinge calibration reached only 38% link precision (16/42, CI 23.8-52.4).
+  - **Next on `claude/kg-rnd`, when agy is back:**
+    1. Phase 1 loss breakdown by mention type (proper, nominal, pronoun) and by stage (detection, linking, wrong merge).
+    2. A precision-tuned E1.
+    3. E3, the attributed-claims inference layer (`knowledge/claims.py`), vs E4, the chapter-bounded qwen3:8b baseline, on a drafted P&P probe set.
+    4. A web-novel run for genre neutrality.
+    5. A short literature scan.
+  - E3 and E4 are built and unit-tested but unmeasured.
+  - Re-verification script: `scripts/eval/e1_verify.py`. Scores: `data/eval/e1_verification.json`.
+- **V7 panels (paused, `claude/panels-v7`):**
+  - Fixes in code: A location as its own clause, B a trimmed style lead, C tech tier from an LLM-extracted artifact table, D kneeling pose, E faceless rule only for background people, F CLIP setting gate, G duplicate re-roll.
+  - Not done: the RI and LotM v73 renders, `V7_sheet.png`, the VERSIONS.md entries, the row verdicts vs v3, the merge.
+  - Unknown: whether LotM's induced tech tier now matches the gold `early_industrial_steam`. Re-extract it from `data/diagnostic/K1_split/*_v7_ws.json`.
 - **Step 1 image-model bake-off (14 RI sentinels x 3 seeds = 42 frames/arm):** D (Z-Image-Turbo Q4_K_M + NoobAI-XL 1.1 refine 0.40) is provisional (`18/42` auto-pass, `36.0` s/shot vs A `16/42` at `26.4` s/shot, C `9/42` at `19.6` s/shot, AD reference `18/42` at ~`46.7` s/shot; `data/diagnostic/Bakeoff_summary.json`, `Bakeoff_report.md`). Arm B (`Z-Image-Turbo Q8_0`) NOT RUN (7.22 GB GGUF download ~220 MB/h, ~30 h ETA, no local bf16 to derive fp8, ~8.4 GiB projected peak requires CPU offload).
 - **Steps 2a / 2b (cheap consistency, measured on same 42-frame base):**
   - 2a outfit ledger alone: no measurable effect on this set (`18/42` on vs `18/42` off, `36/42` frames byte-identical; kept on by default; `data/diagnostic/Step2a_report.md`). Needs a multi-outfit sequence to test.
