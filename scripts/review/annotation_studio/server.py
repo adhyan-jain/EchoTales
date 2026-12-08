@@ -1,0 +1,394 @@
+"""Local HTTP server for the EchoTales Human Annotation Studio (Reverend Insanity / any Store DB).
+
+Provides a blind, high-freedom annotation workspace over chapter prose stored in
+SQLite (`data/db/<novel>.db`) and persists human-authored annotations as
+EchoTales-compatible JSONL gold artifacts (`provenance="human"`,
+`review_depth="per_record"`, `confirmed=True`) with offsets and short snippets
+only (never committing full copyrighted chapter text).
+
+Usage:
+    python3 scripts/review/annotation_studio/server.py \
+        --db data/db/reverend-insanity.db --novel reverend-insanity --port 8791
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import mimetypes
+import re
+import time
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.parse import parse_qs, urlparse
+
+from echotales.core.enums import AliasType
+from echotales.core.store import Store
+from echotales.pipeline.eval.gold import (
+    GoldMention,
+    GoldSet,
+    MentionKind,
+    Provenance,
+    ReviewDepth,
+    write_gold,
+)
+
+log = logging.getLogger(__name__)
+
+STATIC_DIR = Path(__file__).resolve().parent
+DEFAULT_OUT_DIR = Path("data/gold/ri_studio")
+
+#: Recommended stratified RI Vol 1 split (dev vs held-out test) shown in the UI
+#: guide; the annotator remains completely free to annotate any chapter 1..199.
+RECOMMENDED_SPLIT = {
+    "dev": [1, 6, 9, 12, 25],
+    "test": [15, 35, 55, 78, 93, 115, 140, 162, 180, 197],
+}
+
+_KIND_MAP = {
+    "character": MentionKind.CHARACTER,
+    "location": MentionKind.LOCATION,
+    "organization": MentionKind.ORGANIZATION,
+    "item": MentionKind.ITEM,
+    "not_an_entity": MentionKind.NOT_AN_ENTITY,
+}
+
+_ALIAS_TYPE_MAP = {a.value: a for a in AliasType}
+
+
+def _snippet(story_text: str, offset: int, length: int, pad: int = 32) -> str:
+    lo = max(0, offset - pad)
+    hi = min(len(story_text), offset + length + pad)
+    return story_text[lo:hi].replace("\n", " ")
+
+
+def build_chapter_payload(store: Store, novel_id: str, chapter_num: float) -> dict[str, Any] | None:
+    """Return raw story blocks with exact `story_text` start/end offsets (blind: no system predictions)."""
+    ch = store.get_chapter(novel_id, chapter_num)
+    if ch is None:
+        return None
+    blocks_out: list[dict[str, Any]] = []
+    pos = 0
+    first = True
+    for block in ch.blocks:
+        if not block.block_type.is_story_content:
+            continue
+        if not first:
+            pos += 2  # "\n\n" separator in Chapter.story_text
+        start = pos
+        end = start + len(block.text)
+        blocks_out.append(
+            {
+                "block_index": block.index,
+                "block_type": block.block_type.value,
+                "start": start,
+                "end": end,
+                "text": block.text,
+            }
+        )
+        pos = end
+        first = False
+    return {
+        "novel_id": novel_id,
+        "chapter": ch.number,
+        "title": ch.title,
+        "story_length": pos,
+        "blocks": blocks_out,
+    }
+
+
+def _default_workspace(novel_id: str) -> dict[str, Any]:
+    return {
+        "schema_version": 1,
+        "novel_id": novel_id,
+        "annotator": "",
+        "updated_at": 0.0,
+        "characters": [],
+        "mentions": [],
+        "cannot_link": [],
+        "offices": [],
+        "events": [],
+        "claims": [],
+        "probes": [],
+    }
+
+
+def load_workspace(out_dir: Path, novel_id: str) -> dict[str, Any]:
+    ws_path = out_dir / f"{novel_id}-workspace.json"
+    if not ws_path.exists():
+        return _default_workspace(novel_id)
+    data = json.loads(ws_path.read_text(encoding="utf-8"))
+    base = _default_workspace(novel_id)
+    base.update(data)
+    return base
+
+
+def _short_quote(raw: str, max_len: int = 80) -> str:
+    clean = re.sub(r"\s+", " ", raw.strip())
+    return clean[:max_len]
+
+
+def save_workspace_and_export(
+    out_dir: Path,
+    store: Store,
+    novel_id: str,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    """Persist workspace JSON and export EchoTales-compatible human gold JSONLs."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    annotator = str(payload.get("annotator", "")).strip() or "owner"
+    ws = _default_workspace(novel_id)
+    ws.update(payload)
+    ws["novel_id"] = novel_id
+    ws["annotator"] = annotator
+    ws["updated_at"] = time.time()
+
+    ws_path = out_dir / f"{novel_id}-workspace.json"
+    tmp_path = out_dir / f".{novel_id}-workspace.json.tmp"
+    tmp_path.write_text(json.dumps(ws, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp_path.replace(ws_path)
+
+    # Export GoldMention JSONL compatible with echotales.pipeline.eval.gold.read_gold
+    chapter_cache: dict[float, str] = {}
+    gold_mentions: list[GoldMention] = []
+    for row in ws.get("mentions", []):
+        ch_num = float(row["chapter"])
+        if ch_num not in chapter_cache:
+            ch_obj = store.get_chapter(novel_id, ch_num)
+            chapter_cache[ch_num] = ch_obj.story_text if ch_obj else ""
+        story = chapter_cache[ch_num]
+        offset = int(row["offset"])
+        surface = str(row["surface"])
+        kind = _KIND_MAP.get(str(row.get("kind", "character")), MentionKind.CHARACTER)
+        alias_type = _ALIAS_TYPE_MAP.get(str(row.get("alias_type", "RIGID_NAME")), AliasType.RIGID_NAME)
+        is_unresolved = bool(row.get("is_unresolved", False))
+        identity = "" if (kind is MentionKind.NOT_AN_ENTITY or is_unresolved) else str(row.get("identity", "")).strip()
+
+        meta_parts: list[str] = []
+        if cat := str(row.get("mention_category", "")).strip():
+            meta_parts.append(f"[cat:{cat}]")
+        if is_unresolved:
+            meta_parts.append("[unresolved:true]")
+        if possessor := str(row.get("possessor", "")).strip():
+            meta_parts.append(f"[possessor:{possessor}]")
+        if speaker := str(row.get("speaker", "")).strip():
+            meta_parts.append(f"[speaker:{speaker}]")
+        if row.get("is_address"):
+            meta_parts.append("[vocative:true]")
+        if raw_note := str(row.get("note", "")).strip():
+            meta_parts.append(raw_note)
+
+        ctx = _snippet(story, offset, len(surface)) if story else _short_quote(str(row.get("context", "")), 80)
+        gold_mentions.append(
+            GoldMention(
+                novel_id=novel_id,
+                chapter=ch_num,
+                offset=offset,
+                surface=surface,
+                identity=identity,
+                kind=kind,
+                alias_type=alias_type,
+                context=ctx,
+                provenance=Provenance.HUMAN,
+                drafted_by="ri-annotation-studio",
+                confirmed=True,
+                confirmed_by=annotator,
+                review_depth=ReviewDepth.PER_RECORD,
+                note=" ".join(meta_parts),
+            )
+        )
+
+    mentions_out = out_dir / f"{novel_id}-mentions.jsonl"
+    write_gold(GoldSet(novel_id, gold_mentions), mentions_out)
+
+    # Export sidecar JSONLs with snippet-only quotes (never full chapter prose)
+    sidecars = {
+        "cannot_link": f"{novel_id}-cannot-link.jsonl",
+        "offices": f"{novel_id}-offices.jsonl",
+        "events": f"{novel_id}-events.jsonl",
+        "claims": f"{novel_id}-claims.jsonl",
+        "probes": f"{novel_id}-probes.jsonl",
+        "characters": f"{novel_id}-characters.jsonl",
+    }
+    exported: dict[str, str] = {"mentions": str(mentions_out)}
+    for key, fname in sidecars.items():
+        p = out_dir / fname
+        lines: list[str] = []
+        for item in ws.get(key, []):
+            clean_item = dict(item)
+            if "evidence_quote" in clean_item:
+                clean_item["evidence_quote"] = _short_quote(str(clean_item["evidence_quote"]), 120)
+            clean_item["novel_id"] = novel_id
+            clean_item["provenance"] = "human"
+            clean_item["confirmed_by"] = annotator
+            lines.append(json.dumps(clean_item, ensure_ascii=False))
+        p.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+        exported[key] = str(p)
+
+    return {"saved": True, "workspace": str(ws_path), "exported": exported, "counts": _counts(ws)}
+
+
+def _counts(ws: dict[str, Any]) -> dict[str, Any]:
+    by_cat: dict[str, int] = {}
+    by_ch: dict[str, int] = {}
+    unresolved = 0
+    for m in ws.get("mentions", []):
+        cat = str(m.get("mention_category") or "proper")
+        by_cat[cat] = by_cat.get(cat, 0) + 1
+        ch_k = str(m.get("chapter"))
+        by_ch[ch_k] = by_ch.get(ch_k, 0) + 1
+        if m.get("is_unresolved"):
+            unresolved += 1
+    return {
+        "characters": len(ws.get("characters", [])),
+        "mentions": len(ws.get("mentions", [])),
+        "mentions_unresolved": unresolved,
+        "cannot_link": len(ws.get("cannot_link", [])),
+        "offices": len(ws.get("offices", [])),
+        "events": len(ws.get("events", [])),
+        "claims": len(ws.get("claims", [])),
+        "probes": len(ws.get("probes", [])),
+        "by_category": by_cat,
+        "by_chapter": by_ch,
+    }
+
+
+class AnnotationStudioState:
+    def __init__(self, db_path: Path, novel_id: str, out_dir: Path) -> None:
+        self.db_path = db_path
+        self.novel_id = novel_id
+        self.out_dir = out_dir
+        self.store = Store(db_path)
+
+    def close(self) -> None:
+        self.store.close()
+
+    def chapter_list(self) -> list[dict[str, Any]]:
+        ws = load_workspace(self.out_dir, self.novel_id)
+        counts = _counts(ws)["by_chapter"]
+        dev_set = set(RECOMMENDED_SPLIT["dev"])
+        test_set = set(RECOMMENDED_SPLIT["test"])
+        out: list[dict[str, Any]] = []
+        for ch in self.store.iter_chapters(self.novel_id):
+            split = "dev" if int(ch.number) in dev_set else ("test" if int(ch.number) in test_set else "")
+            out.append(
+                {
+                    "number": ch.number,
+                    "title": ch.title,
+                    "split": split,
+                    "mention_count": counts.get(str(ch.number), 0),
+                }
+            )
+        return out
+
+
+def make_handler(state: AnnotationStudioState):
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+            log.debug(format, *args)
+
+        def _send_json(self, data: Any, status: int = HTTPStatus.OK) -> None:
+            raw = json.dumps(data, ensure_ascii=False).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _send_file(self, path: Path) -> None:
+            if not path.is_file():
+                self.send_error(HTTPStatus.NOT_FOUND)
+                return
+            ctype, _ = mimetypes.guess_type(str(path))
+            raw = path.read_bytes()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", f"{ctype or 'application/octet-stream'}; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def do_GET(self) -> None:  # noqa: N802
+            parsed = urlparse(self.path)
+            if parsed.path == "/" or parsed.path == "/index.html":
+                self._send_file(STATIC_DIR / "index.html")
+                return
+            if parsed.path in ("/style.css", "/app.js"):
+                self._send_file(STATIC_DIR / parsed.path.lstrip("/"))
+                return
+            if parsed.path == "/api/meta":
+                ws = load_workspace(state.out_dir, state.novel_id)
+                self._send_json(
+                    {
+                        "novel_id": state.novel_id,
+                        "db_path": str(state.db_path),
+                        "out_dir": str(state.out_dir),
+                        "recommended_split": RECOMMENDED_SPLIT,
+                        "chapters": state.chapter_list(),
+                        "counts": _counts(ws),
+                    }
+                )
+                return
+            if parsed.path == "/api/chapter":
+                qs = parse_qs(parsed.query)
+                try:
+                    num = float(qs["number"][0])
+                except (KeyError, ValueError):
+                    self._send_json({"error": "missing or invalid ?number="}, HTTPStatus.BAD_REQUEST)
+                    return
+                payload = build_chapter_payload(state.store, state.novel_id, num)
+                if payload is None:
+                    self._send_json({"error": f"chapter {num} not found"}, HTTPStatus.NOT_FOUND)
+                    return
+                self._send_json(payload)
+                return
+            if parsed.path == "/api/annotations":
+                self._send_json(load_workspace(state.out_dir, state.novel_id))
+                return
+            self.send_error(HTTPStatus.NOT_FOUND)
+
+        def do_POST(self) -> None:  # noqa: N802
+            parsed = urlparse(self.path)
+            if parsed.path != "/api/annotations":
+                self.send_error(HTTPStatus.NOT_FOUND)
+                return
+            length = int(self.headers.get("Content-Length", "0"))
+            raw = self.rfile.read(length)
+            try:
+                body = json.loads(raw.decode("utf-8"))
+            except json.JSONDecodeError as exc:
+                self._send_json({"error": f"invalid json: {exc}"}, HTTPStatus.BAD_REQUEST)
+                return
+            res = save_workspace_and_export(state.out_dir, state.store, state.novel_id, body)
+            self._send_json(res)
+
+    return Handler
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--db", default="data/db/reverend-insanity.db")
+    ap.add_argument("--novel", default="reverend-insanity")
+    ap.add_argument("--out-dir", default=str(DEFAULT_OUT_DIR))
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=8791)
+    args = ap.parse_args(argv)
+
+    state = AnnotationStudioState(Path(args.db), args.novel, Path(args.out_dir))
+    server = ThreadingHTTPServer((args.host, args.port), make_handler(state))
+    print(f"EchoTales Annotation Studio running at http://{args.host}:{args.port}/ (novel={args.novel})")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+        state.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -57,6 +57,7 @@ data/gold/*.jsonl
 !data/gold/reverend-insanity-hardcases.jsonl
 !data/gold/reverend-insanity-c1-c5.jsonl
 data/gold/_unusable/*.jsonl
+data/gold/ri_studio/
 
 # Lexicons: induced ones and NER caches regenerate; the seed and the
 # hand-written archive are the only authored inputs.

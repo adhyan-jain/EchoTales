@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EchoTales — RI Human Annotation Studio</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo-dot"></span>
+    <strong>EchoTales Annotation Studio</strong>
+    <span class="pill novel-pill" id="novelPill">reverend-insanity</span>
+    <span class="muted" id="splitBadge"></span>
+  </div>
+  <div class="topbar-controls">
+    <label class="inline-field">
+      <span>Annotator</span>
+      <input type="text" id="annotatorInput" placeholder="e.g. adhyan" value="adhyan">
+    </label>
+    <label class="toggle-chip" title="Hide inline highlights for pure blind reading">
+      <input type="checkbox" id="showHighlightsToggle" checked>
+      <span>Show Highlights</span>
+    </label>
+    <button class="btn ghost" id="guideModalBtn">Full Annotation Guide</button>
+    <button class="btn ghost" id="exportJsonBtn">Download Bundle</button>
+    <button class="btn primary" id="saveNowBtn">Save &amp; Export Gold</button>
+    <span class="save-status" id="saveStatus">Ready</span>
+  </div>
+</header>
+
+<div class="workspace">
+  <!-- LEFT RAIL: Chapters, Split Quick-Jumps, Character Registry, Live Counts -->
+  <aside class="rail-left">
+    <section class="panel-box">
+      <div class="panel-head">
+        <h3>Chapters</h3>
+        <span class="muted small" id="chapterCountLabel"></span>
+      </div>
+      <div class="split-filters">
+        <button class="chip-btn active" data-split="all">All</button>
+        <button class="chip-btn" data-split="dev">Dev (5)</button>
+        <button class="chip-btn" data-split="test">Test (10)</button>
+        <button class="chip-btn" data-split="annotated">Done</button>
+      </div>
+      <input type="search" id="chapterSearch" class="search-input" placeholder="Jump to chapter # or title...">
+      <div class="chapter-list" id="chapterList"></div>
+    </section>
+
+    <section class="panel-box grow">
+      <div class="panel-head">
+        <h3>Characters (<span id="charCount">0</span>)</h3>
+        <button class="btn tiny" id="quickAddCharBtn">+ New</button>
+      </div>
+      <input type="search" id="charSearch" class="search-input" placeholder="Filter characters / aliases...">
+      <div class="char-list" id="charList"></div>
+    </section>
+
+    <section class="panel-box compact">
+      <div class="panel-head"><h3>Coverage</h3></div>
+      <div class="coverage-grid" id="coverageGrid"></div>
+    </section>
+  </aside>
+
+  <!-- CENTER: Chapter Prose & Inline Selection -->
+  <main class="reader-pane">
+    <div class="reader-toolbar">
+      <div>
+        <button class="btn tiny ghost" id="prevChBtn">&larr; Prev</button>
+        <span class="chapter-heading" id="chapterHeading">Loading chapter...</span>
+        <button class="btn tiny ghost" id="nextChBtn">Next &rarr;</button>
+      </div>
+      <div class="legend">
+        <span class="tag cat-proper">Proper</span>
+        <span class="tag cat-title">Title</span>
+        <span class="tag cat-relational">Relational</span>
+        <span class="tag cat-vocative">Vocative</span>
+        <span class="tag cat-pronoun">Pronoun</span>
+        <span class="tag cat-nominal">Nominal</span>
+        <span class="tag cat-not_an_entity">Not Entity</span>
+      </div>
+    </div>
+
+    <div class="selection-banner" id="selectionBanner">
+      <span>Highlight any word or phrase in the text below to annotate with exact offsets.</span>
+    </div>
+
+    <article class="prose-scroll" id="proseContainer"></article>
+
+    <!-- Floating contextual popover when text is selected -->
+    <div class="sel-popover" id="selPopover" hidden>
+      <span class="sel-preview" id="selPreview"></span>
+      <button class="btn tiny primary" data-action="mention">+ Mention</button>
+      <button class="btn tiny" data-action="quote">Capture Quote</button>
+      <button class="btn tiny" data-action="not_entity">Not Entity</button>
+      <button class="btn tiny ghost" data-action="close">&times;</button>
+    </div>
+  </main>
+
+  <!-- RIGHT INSPECTOR: 6 High-Freedom Annotation Tabs -->
+  <aside class="inspector-right">
+    <nav class="tabs" id="inspectorTabs">
+      <button class="tab active" data-tab="guide">Guide</button>
+      <button class="tab" data-tab="mentions">Mentions</button>
+      <button class="tab" data-tab="negatives">Neg / Office</button>
+      <button class="tab" data-tab="events">Events</button>
+      <button class="tab" data-tab="claims">Claims / Look</button>
+      <button class="tab" data-tab="probes">QA Probes</button>
+    </nav>
+
+    <div class="tab-body" id="tab-guide">
+      <div class="guide-card">
+        <h4>What Human Annotations We Need for Reverend Insanity</h4>
+        <p class="muted small">Highlight ANY phrase in the chapter text freely. Every annotation saves with exact block/character offsets to <code>data/gold/ri_studio/</code> without touching system predictions.</p>
+        <ul class="guide-checklist">
+          <li><strong>1. Missing &amp; Hard Mentions (Priority 2):</strong> Annotate <em>all</em> person references, especially the 4 categories our detector misses:
+            <ul>
+              <li><b>Vocatives / Direct Address</b>: <code>"Elder"</code>, <code>"Brother Fang Yuan"</code>, <code>"Young Master"</code></li>
+              <li><b>Relational Phrases</b>: <code>"his uncle"</code>, <code>"my younger brother"</code>, <code>"our clan head"</code> (fill <b>Possessor</b> too!)</li>
+              <li><b>Titles / Offices</b>: <code>"the clan leader"</code>, <code>"the academy elder"</code>, <code>"First Supreme Elder"</code></li>
+              <li><b>Pronouns &amp; Nominals</b>: <code>"he"</code>, <code>"him"</code>, <code>"the youth"</code>, <code>"that old man"</code></li>
+              <li><b>Unresolved Characters</b>: If a recurring unnamed character's name isn't known yet, toggle <b>Unresolved / Unknown Yet</b> instead of guessing.</li>
+              <li><b>False Positives (Not Entity)</b>: Mark traps like <code>"Primeval Sea"</code>, <code>"Spring Autumn Cicada"</code> (<code>item</code>), or generic phrases.</li>
+            </ul>
+          </li>
+          <li><strong>2. Negative Identity (<code>cannot_link</code>) &amp; Office Transfers (Priority 3):</strong>
+            <ul>
+              <li>Record pairs that <b>must never merge</b> (e.g. two people in the same scene, speaker addressing listener, two characters sharing surname <code>Fang</code> / <code>Gu Yue</code>).</li>
+              <li>Record <b>Office / Title Tenures</b> (e.g., <code>Gu Yue Clan Head</code> held by <code>Gu Yue Bo</code> from ch6, or handover).</li>
+            </ul>
+          </li>
+          <li><strong>3. Self vs Body / Disguise / Reveal Events (Priority 3):</strong>
+            <ul>
+              <li><code>Fang Yuan (500yo)</code> reborn into <code>15yo Fang Yuan</code> body (Ch 1), future disguises, reveals, and <b>who knows</b> (<code>READER</code> vs in-world observers).</li>
+            </ul>
+          </li>
+          <li><strong>4. Attributed Claims, Retractions &amp; Appearance Canon (Priorities 4 &amp; 5):</strong>
+            <ul>
+              <li>Tag <b>who asserted</b> a fact (<code>NARRATOR</code> vs <code>CHARACTER</code> vs <code>RUMOUR</code>) and whether it is <code>TRUE</code>, <code>CLAIMED</code> (e.g. fake B-grade talent, accusations), or <code>FALSE</code>/retracted.</li>
+              <li>Tag explicit <b>appearance canon</b> (hair, eyes, robes, scars) only when stated; keep unstated traits unknown.</li>
+            </ul>
+          </li>
+          <li><strong>5. Temporal &amp; Epistemic QA Probes (Priority 4):</strong>
+            <ul>
+              <li>Write questions like <em>"At Ch N, what does Fang Zheng / Gu Yue Bo / READER know about X?"</em> including questions whose true answer is <b>UNKNOWN</b>.</li>
+            </ul>
+          </li>
+        </ul>
+        <div class="tip-box">
+          <strong>Suggested RI Split:</strong> Annotate <b>Dev chapters (1, 6, 9, 12, 25)</b> densely first (~100+ mentions across all 6 categories, plus events/claims/probes), then <b>Test chapters (15, 35, 55, 78, 93, 115, 140, 162, 180, 197)</b> kept strictly untouched during tuning. Or jump to any chapter 1–199 freely!
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: MENTIONS -->
+    <div class="tab-body" id="tab-mentions" hidden>
+      <form id="mentionForm" class="editor-form">
+        <div class="form-row two-col">
+          <label>Surface Span <input type="text" id="mSurface" required placeholder="Select text in chapter..."></label>
+          <label>Chapter Offset <input type="number" id="mOffset" required readonly></label>
+        </div>
+        <div class="form-row two-col">
+          <label>Mention Category
+            <select id="mCategory">
+              <option value="proper">proper (Name)</option>
+              <option value="title">title (Office / Rank)</option>
+              <option value="relational">relational (his uncle / brother)</option>
+              <option value="vocative">vocative (Direct Address)</option>
+              <option value="pronoun">pronoun (he / his / I / you)</option>
+              <option value="nominal">nominal (the old man / boy)</option>
+            </select>
+          </label>
+          <label>Entity Kind
+            <select id="mKind">
+              <option value="character">character</option>
+              <option value="organization">organization</option>
+              <option value="location">location</option>
+              <option value="item">item</option>
+              <option value="not_an_entity">not_an_entity (Trap / Non-entity)</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row two-col">
+          <label>Alias Type
+            <select id="mAliasType">
+              <option value="RIGID_NAME">RIGID_NAME</option>
+              <option value="TRANSFERABLE_TITLE">TRANSFERABLE_TITLE</option>
+              <option value="RELATIONAL_DEICTIC">RELATIONAL_DEICTIC</option>
+              <option value="EPITHET">EPITHET</option>
+              <option value="GENERIC_DESCRIPTOR">GENERIC_DESCRIPTOR</option>
+            </select>
+          </label>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="mIsAddress"> Direct Address (Vocative)
+          </label>
+        </div>
+
+        <div class="form-row">
+          <div class="label-between">
+            <span>Canonical Identity</span>
+            <label class="checkbox-inline"><input type="checkbox" id="mUnresolved"> Unresolved / Unknown Yet</label>
+          </div>
+          <div class="identity-picker-row">
+            <input type="text" id="mIdentity" list="characterNamesList" placeholder="Type or pick canonical name (e.g. Fang Yuan)">
+            <button type="button" class="btn tiny" id="mAddNewCharBtn">+ Register</button>
+          </div>
+          <datalist id="characterNamesList"></datalist>
+        </div>
+
+        <div class="form-row two-col">
+          <label>Possessor (if relational, e.g. "his")
+            <input type="text" id="mPossessor" list="characterNamesList" placeholder="e.g. Fang Yuan or unresolved">
+          </label>
+          <label>Speaker (if inside dialogue)
+            <input type="text" id="mSpeaker" list="characterNamesList" placeholder="Optional speaker">
+          </label>
+        </div>
+
+        <label>Notes <input type="text" id="mNote" placeholder="Optional nuance, ambiguity, or body/self note"></label>
+
+        <div class="form-actions">
+          <button type="submit" class="btn primary" id="mSaveBtn">Save Mention (Enter)</button>
+          <button type="button" class="btn ghost" id="mCancelBtn">Clear</button>
+        </div>
+      </form>
+
+      <div class="list-header">
+        <h4>Chapter Mentions (<span id="chMentionCount">0</span>)</h4>
+        <select id="mFilterCat" class="mini-select">
+          <option value="all">All categories</option>
+          <option value="proper">proper</option>
+          <option value="title">title</option>
+          <option value="relational">relational</option>
+          <option value="vocative">vocative</option>
+          <option value="pronoun">pronoun</option>
+          <option value="nominal">nominal</option>
+          <option value="unresolved">unresolved only</option>
+        </select>
+      </div>
+      <div class="items-list" id="chMentionsList"></div>
+    </div>
+
+    <!-- TAB 3: NEGATIVES & OFFICES -->
+    <div class="tab-body" id="tab-negatives" hidden>
+      <form id="cannotLinkForm" class="editor-form">
+        <h4>Negative Identity Constraint (<code>cannot_link</code>)</h4>
+        <div class="form-row two-col">
+          <label>Entity / Surface A <input type="text" id="clA" list="characterNamesList" required placeholder="e.g. Fang Yuan"></label>
+          <label>Entity / Surface B <input type="text" id="clB" list="characterNamesList" required placeholder="e.g. Gu Yue Fang Zheng"></label>
+        </div>
+        <div class="form-row two-col">
+          <label>Reason
+            <select id="clReason">
+              <option value="simultaneous_distinct_presence">simultaneous_distinct_presence</option>
+              <option value="speaker_addressee">speaker_addressee (A speaks to B)</option>
+              <option value="explicit_distinction">explicit_distinction</option>
+              <option value="incompatible_office">incompatible_office</option>
+              <option value="acting_against">acting_against</option>
+              <option value="unrelated_faction">unrelated_faction (soft)</option>
+            </select>
+          </label>
+          <label class="checkbox-inline"><input type="checkbox" id="clHard" checked> Hard Constraint (Impossible to merge)</label>
+        </div>
+        <label>Evidence Quote <div class="quote-row"><input type="text" id="clQuote" placeholder="Select prose and click Capture Quote"><button type="button" class="btn tiny capture-btn" data-target="clQuote">Capture</button></div></label>
+        <div class="form-actions"><button type="submit" class="btn primary">Add Cannot-Link</button></div>
+      </form>
+      <div class="items-list compact-list" id="cannotLinkList"></div>
+
+      <hr class="sep">
+
+      <form id="officeForm" class="editor-form">
+        <h4>Office / Title Occupancy</h4>
+        <div class="form-row two-col">
+          <label>Office / Title <input type="text" id="offTitle" required placeholder="e.g. Clan Head"></label>
+          <label>Organization <input type="text" id="offOrg" placeholder="e.g. Gu Yue Clan"></label>
+        </div>
+        <div class="form-row three-col">
+          <label>Holder Identity <input type="text" id="offHolder" list="characterNamesList" required placeholder="e.g. Gu Yue Bo"></label>
+          <label>From Ch <input type="number" step="0.1" id="offFrom" required></label>
+          <label>Until Ch <input type="number" step="0.1" id="offUntil" placeholder="blank = ongoing"></label>
+        </div>
+        <label>Evidence Quote <div class="quote-row"><input type="text" id="offQuote" placeholder="Select prose and click Capture"><button type="button" class="btn tiny capture-btn" data-target="offQuote">Capture</button></div></label>
+        <div class="form-actions"><button type="submit" class="btn primary">Add Office Tenure</button></div>
+      </form>
+      <div class="items-list compact-list" id="officesList"></div>
+    </div>
+
+    <!-- TAB 4: IDENTITY EVENTS -->
+    <div class="tab-body" id="tab-events" hidden>
+      <form id="eventForm" class="editor-form">
+        <h4>Identity, Body/Self, Disguise &amp; Reveal Event</h4>
+        <div class="form-row two-col">
+          <label>Event Type
+            <select id="evType">
+              <option value="REINCARNATION">REINCARNATION / REBIRTH</option>
+              <option value="IDENTITY_REVEAL">IDENTITY_REVEAL</option>
+              <option value="DISGUISE">DISGUISE / FALSE_PERSONA</option>
+              <option value="BODY_SWAP">BODY_SWAP</option>
+              <option value="TITLE_TRANSFER">TITLE_TRANSFER</option>
+              <option value="FALSE_IDENTITY_EXPOSED">FALSE_IDENTITY_EXPOSED</option>
+              <option value="NAME_CHANGE">NAME_CHANGE</option>
+            </select>
+          </label>
+          <label>Story Chapter <input type="number" step="0.1" id="evStoryCh" required></label>
+        </div>
+        <div class="form-row two-col">
+          <label>Self (Consciousness) <input type="text" id="evSelf" list="characterNamesList" required placeholder="e.g. Fang Yuan"></label>
+          <label>Persona / Body / Alias <input type="text" id="evPersona" placeholder="e.g. 15yo Fang Yuan"></label>
+        </div>
+        <div class="form-row two-col">
+          <label>Reader Learned Ch <input type="number" step="0.1" id="evLearnedCh" required></label>
+          <label>Observers Who Know (comma-sep) <input type="text" id="evObservers" value="READER" placeholder="READER, Gu Yue Bo"></label>
+        </div>
+        <label>Evidence Quote <div class="quote-row"><input type="text" id="evQuote" placeholder="Select prose and click Capture"><button type="button" class="btn tiny capture-btn" data-target="evQuote">Capture</button></div></label>
+        <label>Notes <input type="text" id="evNote" placeholder="What changed / what was revealed"></label>
+        <div class="form-actions"><button type="submit" class="btn primary">Save Event</button></div>
+      </form>
+      <div class="items-list" id="eventsList"></div>
+    </div>
+
+    <!-- TAB 5: CLAIMS, RETRACTIONS & APPEARANCE CANON -->
+    <div class="tab-body" id="tab-claims" hidden>
+      <form id="claimForm" class="editor-form">
+        <h4>Attributed Claim, Relationship, or Appearance Fact</h4>
+        <div class="form-row two-col">
+          <label>Category
+            <select id="cCategory">
+              <option value="fact">fact / status</option>
+              <option value="relationship">relationship</option>
+              <option value="appearance_canon">appearance_canon</option>
+              <option value="retraction">retraction / refutation</option>
+            </select>
+          </label>
+          <label>Truth Status
+            <select id="cTruth">
+              <option value="TRUE">TRUE (Established)</option>
+              <option value="CLAIMED">CLAIMED (Alleged / Belief / Lie)</option>
+              <option value="CONTESTED">CONTESTED</option>
+              <option value="FALSE">FALSE (Exposed Falsehood)</option>
+              <option value="UNKNOWN">UNKNOWN</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row three-col">
+          <label>Subject <input type="text" id="cSubject" list="characterNamesList" required placeholder="e.g. Fang Yuan"></label>
+          <label>Key / Predicate <input type="text" id="cKey" required placeholder="e.g. hair_color, uncle_of, talent"></label>
+          <label>Value / Object <input type="text" id="cValue" required placeholder="e.g. black, Gu Yue Dong Tu"></label>
+        </div>
+        <div class="form-row two-col">
+          <label>Asserted By
+            <select id="cAssertedBy">
+              <option value="NARRATOR">NARRATOR</option>
+              <option value="CHARACTER">CHARACTER</option>
+              <option value="RUMOUR">RUMOUR</option>
+            </select>
+          </label>
+          <label>Speaker / Source Name <input type="text" id="cAsserterName" list="characterNamesList" placeholder="If CHARACTER"></label>
+        </div>
+        <div class="form-row two-col">
+          <label>Witnesses (comma-sep) <input type="text" id="cWitnesses" placeholder="Characters present/aware"></label>
+          <label>Retracted at Ch <input type="number" step="0.1" id="cRetractedAt" placeholder="Optional"></label>
+        </div>
+        <label>Evidence Quote <div class="quote-row"><input type="text" id="cQuote" required placeholder="Select prose and click Capture"><button type="button" class="btn tiny capture-btn" data-target="cQuote">Capture</button></div></label>
+        <div class="form-actions"><button type="submit" class="btn primary">Save Claim</button></div>
+      </form>
+      <div class="items-list" id="claimsList"></div>
+    </div>
+
+    <!-- TAB 6: QA PROBES -->
+    <div class="tab-body" id="tab-probes" hidden>
+      <form id="probeForm" class="editor-form">
+        <h4>Temporal / Epistemic QA Probe (<code>state_of</code> &amp; E3/E4 Gold)</h4>
+        <div class="form-row three-col">
+          <label>Probe Type
+            <select id="pType">
+              <option value="explicit_fact">1. Explicit fact</option>
+              <option value="strong_implication">2. Strong implication</option>
+              <option value="weak_implication">3. Weak implication</option>
+              <option value="unknown_abstention">4. Unknown (Abstain)</option>
+              <option value="contradictory_claim">5. Contradictory claim</option>
+              <option value="later_revelation">6. Later revelation</option>
+              <option value="false_identity">7. False identity</option>
+              <option value="relationship">8. Relationship</option>
+              <option value="self_vs_body">9. Self vs body</option>
+              <option value="speaker_dependent">10. Speaker-dependent</option>
+            </select>
+          </label>
+          <label>Query Chapter <input type="number" step="0.1" id="pChapter" required></label>
+          <label>Observer <input type="text" id="pObserver" list="characterNamesList" value="READER"></label>
+        </div>
+        <label>Question <input type="text" id="pQuestion" required placeholder="e.g. At Ch 6, what does Fang Zheng believe about Fang Yuan's talent?"></label>
+        <div class="form-row">
+          <div class="label-between">
+            <span>Gold Answer</span>
+            <button type="button" class="btn tiny" id="pSetUnknownBtn">Set UNKNOWN</button>
+          </div>
+          <input type="text" id="pAnswer" required placeholder="Concise ground-truth answer or UNKNOWN">
+        </div>
+        <label>Evidence Quote <div class="quote-row"><input type="text" id="pQuote" placeholder="Select prose and click Capture"><button type="button" class="btn tiny capture-btn" data-target="pQuote">Capture</button></div></label>
+        <div class="form-actions"><button type="submit" class="btn primary">Save Probe</button></div>
+      </form>
+      <div class="items-list" id="probesList"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- MODAL: Add / Edit Character -->
+<dialog id="charDialog" class="modal">
+  <form method="dialog" id="charModalForm" class="modal-card">
+    <h3>Register Human Character / Entity</h3>
+    <label>Canonical Name <input type="text" id="newCharName" required placeholder="e.g. Gu Yue Bo"></label>
+    <label>Kind
+      <select id="newCharKind">
+        <option value="character">character</option>
+        <option value="organization">organization</option>
+        <option value="location">location</option>
+        <option value="item">item</option>
+      </select>
+    </label>
+    <label>Known Aliases (comma-separated) <input type="text" id="newCharAliases" placeholder="e.g. Clan Head, Gu Yue Clan Leader"></label>
+    <label>Notes <input type="text" id="newCharNote" placeholder="Role, faction, or body/self context"></label>
+    <div class="form-actions">
+      <button type="submit" class="btn primary">Save Character</button>
+      <button type="button" class="btn ghost" id="closeCharModalBtn">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- MODAL: Full Annotation Guide -->
+<dialog id="guideDialog" class="modal wide-modal">
+  <div class="modal-card">
+    <div class="panel-head">
+      <h3>EchoTales RI Human Annotation Specification</h3>
+      <button class="btn tiny ghost" id="closeGuideModalBtn">Close</button>
+    </div>
+    <div class="guide-modal-content">
+      <p><b>Why we annotate blindly on raw RI prose:</b> System predictions leak anchoring bias and inflate scores. Every span you highlight here records exact <code>(chapter, offset, surface)</code> and writes <code>provenance="human", review_depth="per_record", confirmed=True</code>.</p>
+      <h4>Priority Checklist per Chapter</h4>
+      <ol>
+        <li><b>Every character reference, not just capitalized names:</b> Highlight pronouns (<code>he/him/his</code>), vocatives (<code>"Brother Fang Yuan"</code>, <code>"Lord Elder"</code>), relational NPs (<code>"his uncle"</code>, <code>"his younger brother"</code>), transferable titles (<code>"the clan leader"</code>, <code>"First Supreme Elder"</code>), and descriptors (<code>"the youth"</code>).</li>
+        <li><b>Mark Unresolved when the story hasn't named them yet:</b> If an elder or assassin appears without a name in Ch 15 and is named in Ch 30, mark Ch 15 occurrences as <i>Unresolved / Unknown Yet</i> (or assign a provisional tag like <code>provisional_elder_ch15</code> in Notes).</li>
+        <li><b>Negative links (<code>cannot_link</code>):</b> Whenever two people appear in the same room, speak to each other, or share a surname/title (<code>Fang Yuan</code> vs another <code>Fang</code> / elder), log a <code>cannot_link</code> constraint so we verify zero false merges.</li>
+        <li><b>Offices &amp; Claims:</b> Log title holders with start/end chapters, character lies/rumours as <code>CLAIMED</code> (not <code>TRUE</code>), and visual traits as <code>appearance_canon</code> only when explicitly written.</li>
+      </ol>
+      <h4>Keyboard Shortcuts</h4>
+      <p><code>1–6</code> set category (proper, title, relational, vocative, pronoun, nominal) while Mentions tab is focused · <code>Ctrl+S</code> forces immediate disk save &amp; JSONL export · <code>Esc</code> dismisses selection popover.</p>
+    </div>
+  </div>
+</dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>
