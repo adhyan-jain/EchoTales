@@ -1,0 +1,622 @@
+"""E3 Inference Layer: attributed claims, temporal transitions, retractions, and observer belief state.
+
+Extracts quote-verified relations, role/state transitions, and attributed belief claims
+per chapter window via the local model tier (`ModelClient` / `LLMRouter`), stores them in
+EchoTales' bitemporal core graph (`relation`, `attribute`, `observation`, `resolution_event`),
+and answers character/reader queries via `StateResolver.state_of()` plus deterministic
+epistemic filtering.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+import time
+from dataclasses import dataclass
+from typing import Any, cast
+
+from echotales.core.enums import (
+    OBSERVER_READER,
+    AssertedBy,
+    EventType,
+    TargetKind,
+    TruthStatus,
+)
+from echotales.core.interval import FuzzyInterval
+from echotales.core.models import (
+    Attribute,
+    DiscoursePosition,
+    Observation,
+    Relation,
+    ResolutionEvent,
+    Self,
+    StateOfResult,
+)
+from echotales.core.readset import observable_ref
+from echotales.core.state import StateResolver
+from echotales.core.store import Store
+from echotales.pipeline.knowledge.common import (
+    artifact_id,
+    has_artifact,
+    model_id_of,
+    norm,
+    put_artifact,
+    quote_in,
+)
+from echotales.pipeline.llm.base import LLMRequest
+from echotales.pipeline.llm.tasks import Task
+from pydantic import BaseModel, Field
+
+log = logging.getLogger(__name__)
+
+SINGLE_VALUED_CLAIM_KEYS = frozenset(
+    {"role", "title", "marital_status", "location", "affiliation", "status", "occupation"}
+)
+_WINDOW_CHARS = 3600
+_ENTITY_KEY_CLEAN = re.compile(r"[^a-z0-9 ]+")
+
+
+class ExtractedRelation(BaseModel):
+    subject: str
+    relation_type: str
+    object: str
+    observer: str = "reader"
+    truth_status: str = "TRUE"
+    is_transition: bool = False
+    contradicts_earlier: bool = False
+    quote: str = ""
+    block: int | None = None
+
+
+class ExtractedClaim(BaseModel):
+    subject: str
+    key: str
+    value: str
+    observer: str = "reader"
+    truth_status: str = "TRUE"
+    is_transition: bool = False
+    contradicts_earlier: bool = False
+    retracted_claim_hint: str = ""
+    quote: str = ""
+    block: int | None = None
+
+
+class ChapterClaimsOut(BaseModel):
+    relations: list[ExtractedRelation] = Field(default_factory=list)
+    claims: list[ExtractedClaim] = Field(default_factory=list)
+    witnesses_present: list[str] = Field(default_factory=list)
+
+
+class StateProbeAnswerOut(BaseModel):
+    answer: str = ""
+    rationale: str = ""
+
+
+@dataclass(slots=True)
+class ClaimsExtractReport:
+    chapters: int = 0
+    skipped: int = 0
+    windows: int = 0
+    relations_added: int = 0
+    claims_added: int = 0
+    observations_added: int = 0
+    transitions_closed: int = 0
+    retracted: int = 0
+    rejected_quote: int = 0
+    rejected_entity: int = 0
+    seconds: float = 0.0
+
+
+def _complete_with_client[SchemaT: BaseModel](
+    client: Any,
+    task: Task,
+    prompt: str,
+    schema: type[SchemaT],
+    *,
+    novel_id: str = "",
+    chapter: float | None = None,
+    max_tokens: int = 1200,
+    system: str = "",
+) -> SchemaT:
+    """Invoke either `ModelClient` (`complete(task, prompt, schema, ...)`) or `LLMRouter`."""
+    if hasattr(client, "complete"):
+        try:
+            res = client.complete(
+                task,
+                prompt,
+                schema,
+                novel_id=novel_id,
+                chapter=chapter,
+                max_tokens=max_tokens,
+            )
+            return cast(SchemaT, res.value)
+        except TypeError:
+            req = LLMRequest(
+                stage=task.value,
+                prompt=prompt,
+                system=system,
+                max_tokens=max_tokens,
+            )
+            res = client.complete(req, schema, novel_id=novel_id, chapter=chapter)
+            return cast(SchemaT, res.value)
+    raise TypeError(f"Unsupported client object: {type(client).__name__}")
+
+
+def _build_entity_lookup(store: Store, novel_id: str) -> tuple[dict[str, Self], dict[str, str]]:
+    """Return `(self_by_id, normalized_name -> self_id)` across Selves and aliases."""
+    selves = store.all_selves(novel_id)
+    by_id = {e.id: e for e in selves}
+    name_map: dict[str, str] = {}
+    for e in selves:
+        for form in (e.canonical_label,):
+            k = norm(form)
+            if k:
+                name_map.setdefault(k, e.id)
+        for b in store.get_aliases_for(e.kind, e.id):
+            k = norm(b.alias)
+            if k:
+                name_map.setdefault(k, e.id)
+    return by_id, name_map
+
+
+def _resolve_entity_id(
+    surface: str,
+    by_id: dict[str, Self],
+    name_map: dict[str, str],
+) -> str | None:
+    s = norm(surface)
+    if not s:
+        return None
+    if s in name_map:
+        return name_map[s]
+    # Suffix / stripped token fallback over known aliases
+    cleaned = _ENTITY_KEY_CLEAN.sub(" ", s).strip()
+    if cleaned in name_map:
+        return name_map[cleaned]
+    matches = [eid for alias_k, eid in name_map.items() if len(alias_k) >= 3 and (alias_k in s or s in alias_k)]
+    unique = set(matches)
+    if len(unique) == 1:
+        return next(iter(unique))
+    return None
+
+
+def _resolve_observer_id(
+    observer: str,
+    by_id: dict[str, Self],
+    name_map: dict[str, str],
+) -> str:
+    low = norm(observer)
+    if not low or low in ("reader", "narrator", "system", "unknown"):
+        return OBSERVER_READER
+    eid = _resolve_entity_id(observer, by_id, name_map)
+    return eid if eid is not None else OBSERVER_READER
+
+
+def _truth_status(raw: str) -> TruthStatus:
+    up = raw.strip().upper()
+    if up == "FALSE":
+        return TruthStatus.FALSE
+    if up == "CLAIMED":
+        return TruthStatus.CLAIMED
+    return TruthStatus.TRUE
+
+
+def _windows_for_chapter(blocks: list[Any], *, max_chars: int = _WINDOW_CHARS) -> list[tuple[str, str, list[int]]]:
+    """Group chapter story blocks into bounded windows `(tagged_text, plain_text, block_indices)`."""
+    story_blocks = [b for b in blocks if b.block_type.is_story_content and b.text.strip()]
+    if not story_blocks:
+        return []
+    out: list[tuple[str, str, list[int]]] = []
+    cur_tagged: list[str] = []
+    cur_plain: list[str] = []
+    cur_idx: list[int] = []
+    cur_len = 0
+    for b in story_blocks:
+        line = f"#{b.index}: {b.text.strip()}"
+        if cur_tagged and cur_len + len(line) > max_chars:
+            out.append(("\n".join(cur_tagged), "\n".join(cur_plain), cur_idx))
+            cur_tagged, cur_plain, cur_idx, cur_len = [], [], [], 0
+        cur_tagged.append(line)
+        cur_plain.append(b.text.strip())
+        cur_idx.append(b.index)
+        cur_len += len(line) + 1
+    if cur_tagged:
+        out.append(("\n".join(cur_tagged), "\n".join(cur_plain), cur_idx))
+    return out
+
+
+def _prompt_window(entities: list[str], tagged_window: str) -> str:
+    cast = ", ".join(entities) if entities else "(none pre-identified; use character/object names stated in passage)"
+    return (
+        f"Known entities in scope: {cast}\n\n"
+        "Extract structured narrative facts from the passage as JSON matching the schema.\n"
+        "For EVERY relation and claim:\n"
+        "- quote MUST be an EXACT substring copied verbatim from the passage (at least 8 characters).\n"
+        "- observer: use 'reader' if narrator states it objectively, or the SPECIFIC character name if only that character believes/hears/perceives it.\n"
+        "- truth_status: 'TRUE' for established narrative facts, 'CLAIMED' for a character's unverified/subjective assertion/rumor/account, 'FALSE' if explicitly exposed as false.\n"
+        "- is_transition: true ONLY if this replaces a prior role, title, marital_status, affiliation, or object/person location.\n"
+        "- contradicts_earlier: true ONLY if new evidence/testimony/letter explicitly disproves an earlier claim or lie, and set retracted_claim_hint to the disproved claim phrase.\n"
+        "- witnesses_present: list all characters physically witnessing or directly told what happens in this passage.\n"
+        "Only extract facts clearly supported by the passage. Omit trivial filler.\n\n"
+        f"Passage:\n{tagged_window}"
+    )
+
+
+def _log_retract(store: Store, novel_id: str, chapter: float, detail: dict[str, Any]) -> None:
+    cur_seq = store.next_seq()
+    ev = ResolutionEvent(
+        id=f"{novel_id}:retract:{cur_seq}",
+        seq=cur_seq,
+        type=EventType.RETRACT,
+        payload=detail,
+        cause_pos=DiscoursePosition(chapter=int(chapter), offset=0),
+        confidence=1.0,
+    )
+    store.append_event(ev)
+
+
+def _norm_key(raw: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", raw.casefold()).strip("_") or "status"
+
+
+def _stem_overlap(a: str, b: str) -> bool:
+    wa = {w[:5] for w in re.findall(r"[a-z]+", norm(a)) if len(w) >= 4}
+    wb = {w[:5] for w in re.findall(r"[a-z]+", norm(b)) if len(w) >= 4}
+    return bool(wa & wb)
+
+
+def extract_claims_for_novel(
+    store: Store,
+    client: Any,
+    novel_id: str,
+    *,
+    chapters: list[float] | None = None,
+    force: bool = False,
+) -> ClaimsExtractReport:
+    """Extract quote-verified relations, state transitions, retractions, and observations."""
+    t0 = time.perf_counter()
+    report = ClaimsExtractReport()
+    model = model_id_of(client)
+    by_id, name_map = _build_entity_lookup(store, novel_id)
+
+    ch_nums = (
+        sorted(chapters)
+        if chapters is not None
+        else [ch.number for ch in store.iter_chapters(novel_id)]
+    )
+
+    for ch_num in ch_nums:
+        art = artifact_id("e3_claims", novel_id, model, f"{ch_num:g}")
+        if not force and has_artifact(store, art):
+            report.skipped += 1
+            continue
+        ch_obj = store.get_chapter(novel_id, ch_num)
+        if ch_obj is None:
+            continue
+
+        windows = _windows_for_chapter(ch_obj.blocks)
+        if not windows:
+            continue
+        report.chapters += 1
+
+        # Characters mentioned by resolver in this chapter help keep entity prompts concise and accurate.
+        ch_mentions = store.get_mentions(novel_id, ch_num)
+        active_labels = sorted(
+            {
+                by_id[m.target_id].canonical_label
+                for m in ch_mentions
+                if m.target_id and m.target_id in by_id and by_id[m.target_id].kind.is_person
+            }
+        )
+        if not active_labels:
+            active_labels = [e.canonical_label for e in list(by_id.values())[:25]]
+
+        for tagged, plain, block_idx in windows:
+            report.windows += 1
+            # Refresh entity lookup in case earlier chapters resolved aliases
+            out: ChapterClaimsOut = _complete_with_client(
+                client,
+                Task.READER,
+                _prompt_window(active_labels, tagged),
+                ChapterClaimsOut,
+                novel_id=novel_id,
+                chapter=ch_num,
+                max_tokens=1400,
+            )
+
+            present_ids: set[str] = set()
+            for w_name in out.witnesses_present:
+                wid = _resolve_entity_id(w_name, by_id, name_map)
+                if wid:
+                    present_ids.add(wid)
+            for m in ch_mentions:
+                if (
+                    m.block_index in block_idx
+                    and m.reference_mode.is_physically_present
+                    and m.target_id
+                    and m.target_id in by_id
+                    and by_id[m.target_id].kind.is_person
+                ):
+                    present_ids.add(m.target_id)
+
+            pos = DiscoursePosition(chapter=int(ch_num), offset=0)
+
+            for er in out.relations:
+                if not quote_in(er.quote, plain):
+                    report.rejected_quote += 1
+                    continue
+                src_id = _resolve_entity_id(er.subject, by_id, name_map)
+                dst_id = _resolve_entity_id(er.object, by_id, name_map)
+                if not src_id or not dst_id or src_id == dst_id:
+                    report.rejected_entity += 1
+                    continue
+                obs_id = _resolve_observer_id(er.observer, by_id, name_map)
+                ts = _truth_status(er.truth_status)
+                rel_type = _norm_key(er.relation_type)
+
+                if er.contradicts_earlier:
+                    for existing_rel in store.get_relations(src_id):
+                        if (
+                            existing_rel.source_row_id is not None
+                            and existing_rel.retracted_at is None
+                            and existing_rel.learned_at_pos.chapter < ch_num
+                            and (existing_rel.dst_self == dst_id or existing_rel.type == rel_type)
+                        ):
+                            store.retract_relation(existing_rel.source_row_id, pos)
+                            report.retracted += 1
+                            _log_retract(
+                                store,
+                                novel_id,
+                                ch_num,
+                                {"kind": "relation", "row_id": existing_rel.source_row_id, "type": existing_rel.type},
+                            )
+
+                if er.is_transition:
+                    for existing_rel in store.get_relations(src_id):
+                        if (
+                            existing_rel.source_row_id is not None
+                            and existing_rel.retracted_at is None
+                            and existing_rel.interval.to_ub > ch_num
+                            and existing_rel.type in ("engaged", "spouse", rel_type)
+                            and existing_rel.interval.from_lb < ch_num
+                        ):
+                            closed = FuzzyInterval(
+                                from_lb=existing_rel.interval.from_lb,
+                                from_ub=existing_rel.interval.from_ub,
+                                to_lb=ch_num,
+                                to_ub=ch_num,
+                            )
+                            store.set_relation_interval(existing_rel.source_row_id, closed)
+                            report.transitions_closed += 1
+
+                rel = Relation(
+                    src_self=src_id,
+                    dst_self=dst_id,
+                    type=rel_type,
+                    interval=FuzzyInterval.open_ended(ch_num),
+                    learned_at_pos=pos,
+                    observer_id=OBSERVER_READER,
+                    asserted_by=AssertedBy.CHARACTER if obs_id != OBSERVER_READER else AssertedBy.NARRATOR,
+                    truth_status=ts,
+                    evidence=f'"{er.quote[:160]}" [ch{ch_num:g}]',
+                    confidence=0.80,
+                )
+                store.add_relation(novel_id, rel)
+                report.relations_added += 1
+
+                ref = observable_ref(rel)
+                witness_set = ({obs_id} if obs_id != OBSERVER_READER else present_ids)
+                for wid in witness_set:
+                    if wid != OBSERVER_READER:
+                        store.add_observation(Observation(observer_id=wid, fact_ref=ref, learned_at_pos=pos))
+                        report.observations_added += 1
+
+            for ec in out.claims:
+                if not quote_in(ec.quote, plain):
+                    report.rejected_quote += 1
+                    continue
+                subj_id = _resolve_entity_id(ec.subject, by_id, name_map)
+                if not subj_id:
+                    report.rejected_entity += 1
+                    continue
+                obs_id = _resolve_observer_id(ec.observer, by_id, name_map)
+                key = _norm_key(ec.key)
+                ts = _truth_status(ec.truth_status)
+                existing_attrs = store.get_attributes(TargetKind.SELF, subj_id)
+
+                if ec.contradicts_earlier:
+                    hint = ec.retracted_claim_hint or ec.value
+                    for existing_attr in existing_attrs:
+                        if (
+                            existing_attr.source_row_id is not None
+                            and existing_attr.retracted_at is None
+                            and existing_attr.learned_at_pos.chapter < ch_num
+                            and (
+                                existing_attr.key == key
+                                or existing_attr.truth_status is TruthStatus.CLAIMED
+                                or _stem_overlap(existing_attr.value, hint)
+                            )
+                        ):
+                            store.retract_attribute(existing_attr.source_row_id, pos)
+                            report.retracted += 1
+                            _log_retract(
+                                store,
+                                novel_id,
+                                ch_num,
+                                {
+                                    "kind": "attribute",
+                                    "row_id": existing_attr.source_row_id,
+                                    "target_id": subj_id,
+                                    "key": existing_attr.key,
+                                },
+                            )
+
+                if ec.is_transition or key in SINGLE_VALUED_CLAIM_KEYS:
+                    for existing_attr in existing_attrs:
+                        if (
+                            existing_attr.source_row_id is not None
+                            and existing_attr.retracted_at is None
+                            and existing_attr.key == key
+                            and norm(existing_attr.value) != norm(ec.value)
+                            and existing_attr.interval.from_lb < ch_num
+                            and existing_attr.interval.to_ub > ch_num
+                        ):
+                            closed = FuzzyInterval(
+                                from_lb=existing_attr.interval.from_lb,
+                                from_ub=existing_attr.interval.from_ub,
+                                to_lb=ch_num,
+                                to_ub=ch_num,
+                            )
+                            store.set_attribute_interval(existing_attr.source_row_id, closed)
+                            report.transitions_closed += 1
+
+                attr = Attribute(
+                    target_kind=TargetKind.SELF,
+                    target_id=subj_id,
+                    key=key,
+                    value=ec.value.strip()[:200],
+                    interval=FuzzyInterval.open_ended(ch_num),
+                    learned_at_pos=pos,
+                    observer_id=OBSERVER_READER,
+                    asserted_by=AssertedBy.CHARACTER if obs_id != OBSERVER_READER else AssertedBy.NARRATOR,
+                    truth_status=ts,
+                    evidence=f'"{ec.quote[:160]}" [ch{ch_num:g}]',
+                    confidence=0.80,
+                )
+                store.add_attribute(novel_id, attr)
+                report.claims_added += 1
+
+                ref = observable_ref(attr)
+                witness_set = ({obs_id} if obs_id != OBSERVER_READER else present_ids)
+                for wid in witness_set:
+                    if wid != OBSERVER_READER:
+                        store.add_observation(Observation(observer_id=wid, fact_ref=ref, learned_at_pos=pos))
+                        report.observations_added += 1
+
+        put_artifact(store, art, {"chapter": ch_num, "model": model})
+        store.conn.commit()
+
+    report.seconds = round(time.perf_counter() - t0, 2)
+    return report
+
+
+def format_epistemic_context(
+    store: Store,
+    novel_id: str,
+    *,
+    query_chapter: float,
+    observer_name: str = "reader",
+    focus_entities: list[str] | None = None,
+) -> str:
+    """Compile strictly `(query_chapter, observer)`-gated facts via `StateResolver.state_of()`."""
+    by_id, name_map = _build_entity_lookup(store, novel_id)
+    obs_id = _resolve_observer_id(observer_name, by_id, name_map)
+    kpos = DiscoursePosition(chapter=int(query_chapter), offset=0)
+    resolver = StateResolver(store, novel_id)
+    obs_times = store.observations_for(obs_id) if obs_id != OBSERVER_READER else {}
+
+    target_ids: list[str] = []
+    if focus_entities:
+        for fn in focus_entities:
+            eid = _resolve_entity_id(fn, by_id, name_map)
+            if eid and eid not in target_ids:
+                target_ids.append(eid)
+    if not target_ids:
+        target_ids = [
+            e.id
+            for e in store.all_selves(novel_id)
+            if e.first_attested_pos.chapter <= query_chapter
+        ][:20]
+
+    lines: list[str] = [
+        f"Query Story Chapter: {query_chapter:g} | Observer: {observer_name} ({obs_id})"
+    ]
+    for tid in target_ids:
+        ent = by_id.get(tid)
+        if ent is None:
+            continue
+        st: StateOfResult = resolver.state_of(
+            tid, position=query_chapter, knowledge_pos=kpos, observer_id=obs_id
+        )
+        # Preserve closed-by-unseen-event beliefs when querying a character observer.
+        attrs = dict(st.attributes)
+        if obs_id != OBSERVER_READER:
+            by_key_latest: dict[str, tuple[float, str]] = {}
+            for a in store.get_attributes(TargetKind.SELF, tid):
+                if a.key in attrs:
+                    continue
+                if a.retracted_at is not None and a.retracted_at <= kpos:
+                    continue
+                if a.learned_at_pos > kpos:
+                    continue
+                seen_at = obs_times.get(observable_ref(a))
+                if seen_at is not None and seen_at <= kpos:
+                    prev = by_key_latest.get(a.key)
+                    if prev is None or seen_at.chapter >= prev[0]:
+                        by_key_latest[a.key] = (float(seen_at.chapter), a.value)
+            for k, (_ch, v) in by_key_latest.items():
+                attrs[k] = f"{v} (last observed)"
+
+        rel_strs = [f"{rt} -> {by_id[dst].canonical_label if dst in by_id else dst}" for rt, dst in st.relationships]
+        attr_strs = [f"{k}={v}" for k, v in sorted(attrs.items())]
+
+        # Surface retractions visible up to `query_chapter` cleanly without hiding them as true.
+        retracted_notes = []
+        for a in store.get_attributes(TargetKind.SELF, tid):
+            if (
+                a.retracted_at is not None
+                and a.retracted_at <= kpos
+                and (obs_id == OBSERVER_READER or observable_ref(a) in obs_times)
+            ):
+                retracted_notes.append(f"RETRACTED@{a.retracted_at.chapter:g}({a.key}={a.value})")
+
+        if st.aliases or attr_strs or rel_strs or retracted_notes:
+            lines.append(f"\nEntity: {ent.canonical_label}")
+            if st.aliases:
+                lines.append(f"  Known aliases: {', '.join(st.aliases[:8])}")
+            if attr_strs:
+                lines.append(f"  States/Roles: {'; '.join(attr_strs)}")
+            if rel_strs:
+                lines.append(f"  Relations: {'; '.join(rel_strs)}")
+            if retracted_notes:
+                lines.append(f"  Exposed falsehoods: {'; '.join(retracted_notes)}")
+        elif obs_id != OBSERVER_READER:
+            lines.append(f"\nEntity: {ent.canonical_label}\n  Observer {observer_name} has NO observed facts about this identity up to ch {query_chapter:g}.")
+
+    return "\n".join(lines)
+
+
+def answer_probe_e3(
+    store: Store,
+    client: Any,
+    novel_id: str,
+    *,
+    question: str,
+    query_chapter: float,
+    observer_name: str = "reader",
+    focus_entities: list[str] | None = None,
+) -> StateProbeAnswerOut:
+    """Answer a narrative state/ToM/retraction question solely from observer/time-scoped KG state."""
+    kg_context = format_epistemic_context(
+        store,
+        novel_id,
+        query_chapter=query_chapter,
+        observer_name=observer_name,
+        focus_entities=focus_entities,
+    )
+    prompt = (
+        f"{kg_context}\n\n"
+        f"Question: {question}\n"
+        "Answer concisely and directly based STRICTLY on the facts visible to the specified observer up to the specified chapter. "
+        "If an observer has NO observed facts about an identity or connection, state clearly that they do not know it. "
+        "If a belief was retracted after an earlier chapter, treat it according to what holds at the queried chapter."
+    )
+    return _complete_with_client(
+        client,
+        Task.READER,
+        prompt,
+        StateProbeAnswerOut,
+        novel_id=novel_id,
+        chapter=query_chapter,
+        max_tokens=300,
+    )

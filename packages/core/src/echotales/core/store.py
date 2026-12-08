@@ -1767,6 +1767,22 @@ class Store:
         )
         return int(cur.lastrowid or 0)
 
+    def set_relation_interval(self, rel_id: int, interval: FuzzyInterval) -> None:
+        """Close or refine a relation's validity interval without retracting it (NN5)."""
+        lb, ub, tlb, tub = _interval_cols(interval)
+        self.conn.execute(
+            "UPDATE relation SET story_from_lb=?, story_from_ub=?, story_to_lb=?, story_to_ub=? WHERE id=?",
+            (lb, ub, tlb, tub, rel_id),
+        )
+
+    def retract_relation(self, rel_id: int, at: DiscoursePosition) -> None:
+        """The relationship claim was never true (exposed deception or misattribution)."""
+        self.conn.execute(
+            "UPDATE relation SET retracted_chapter=?, retracted_offset=?,"
+            " truth_status=? WHERE id=?",
+            (at.chapter, at.offset, TruthStatus.FALSE.value, rel_id),
+        )
+
     def get_relations(self, self_id: str, *, as_src: bool = True) -> list[Relation]:
         col = "src_self" if as_src else "dst_self"
         cur = self.conn.execute(f"SELECT * FROM relation WHERE {col}=?", (self_id,))
@@ -1784,6 +1800,7 @@ class Store:
                 retracted_at=_opt_pos_from_row(r, "retracted"),
                 evidence=r["evidence"],
                 confidence=r["confidence"],
+                source_row_id=r["id"] if "id" in r.keys() else None,  # noqa: SIM118
             )
             for r in cur
         ]
