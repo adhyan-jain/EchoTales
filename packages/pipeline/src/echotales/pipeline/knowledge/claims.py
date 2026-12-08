@@ -57,27 +57,29 @@ _ENTITY_KEY_CLEAN = re.compile(r"[^a-z0-9 ]+")
 
 
 class ExtractedRelation(BaseModel):
+    quote: str
     subject: str
     relation_type: str
     object: str
+    witnesses: list[str] = Field(default_factory=list)
     observer: str = "reader"
     truth_status: str = "TRUE"
     is_transition: bool = False
     contradicts_earlier: bool = False
-    quote: str = ""
     block: int | None = None
 
 
 class ExtractedClaim(BaseModel):
+    quote: str
     subject: str
     key: str
     value: str
+    witnesses: list[str] = Field(default_factory=list)
     observer: str = "reader"
     truth_status: str = "TRUE"
     is_transition: bool = False
     contradicts_earlier: bool = False
     retracted_claim_hint: str = ""
-    quote: str = ""
     block: int | None = None
 
 
@@ -192,6 +194,25 @@ def _resolve_observer_id(
     return eid if eid is not None else OBSERVER_READER
 
 
+def _witness_set(
+    fact_witnesses: list[str],
+    obs_id: str,
+    present_ids: set[str],
+    by_id: dict[str, Self],
+    name_map: dict[str, str],
+) -> set[str]:
+    if fact_witnesses:
+        wids = {
+            wid
+            for w in fact_witnesses
+            if (wid := _resolve_entity_id(w, by_id, name_map)) is not None
+        }
+        return wids | ({obs_id} if obs_id != OBSERVER_READER else set())
+    if obs_id != OBSERVER_READER:
+        return {obs_id}
+    return present_ids
+
+
 def _truth_status(raw: str) -> TruthStatus:
     up = raw.strip().upper()
     if up == "FALSE":
@@ -280,17 +301,19 @@ def _prompt_window(entities: list[str], tagged_window: str) -> str:
     cast = ", ".join(entities[:35]) if entities else "(none pre-identified; use character/object names stated in passage)"
     return (
         f"Known entities in scope: {cast}\n\n"
-        "Extract ONLY high-signal narrative facts as compact JSON matching the schema (at most 5 relations and 7 claims; leave arrays empty if nothing significant occurs).\n"
-        "Focus on: interpersonal/family/organizational relations (`sibling`, `spouse`, `engaged`, `parent`, `employer`, `subordinate`, `member`, `ally`, `enemy`, `suitor`, `deceived`), "
-        "durable state/role/title/affiliation/marital_status transitions, object/character location changes, accusations/rumors/secrets, and explicit contradictions or exposed lies.\n"
-        "DO NOT extract fleeting physical sensations, gaze/posture micro-actions, or decorative props.\n"
-        "Rules:\n"
-        "- witnesses_present: REQUIRED list of EVERY character physically present, speaking, listening, or directly witnessing events in this passage (omit absent characters, even if talked about or unaware).\n"
-        "- value: crisp summary (1 to 7 words).\n"
-        "- quote: EXACT verbatim substring from the passage text (10 to 90 characters, without `#N:` tags).\n"
-        "- observer: 'reader' for objective facts witnessed by present characters, or the SPECIFIC character name if only that character learns/believes/hears it.\n"
-        "- truth_status: 'TRUE' (established fact), 'CLAIMED' (unverified assertion/rumor/account), 'FALSE' (explicitly exposed false).\n"
-        "- is_transition: true ONLY when replacing a prior role, title, marital_status, affiliation, or location.\n"
+        "Extract ONLY facts EXPLICITLY stated in the passage as compact JSON (at most 5 relations and 7 claims; empty arrays if none).\n"
+        "NEVER invent or assume roles, traits, or marital_status (such as 'single') unless literally stated in the passage.\n"
+        "Focus strictly on:\n"
+        "1. Relations: family/kinship (`parent`, `child`, `sibling`, `spouse`, `engaged`), social/organizational (`employer`, `subordinate`, `member`, `ally`, `enemy`, `suitor`, `deceived`, `colleague`, `teacher`).\n"
+        "2. Durable states & transitions: `role`, `title`, `affiliation`, `marital_status`, object/character `location` (key=`location`), `accusation`, `belief`, `secret`, and exposed contradictions/lies.\n"
+        "DO NOT extract fleeting physical sensations, gaze/posture actions, desires/intents, or decorative props.\n"
+        "Field rules:\n"
+        "- quote (FIRST): copy an EXACT verbatim substring from the passage text (10-100 chars, no `#N:` prefix) proving the fact.\n"
+        "- value: crisp 1-6 word value (e.g. for objects/containers moved or found, use the exact container/place name).\n"
+        "- witnesses: list ONLY characters who directly perceive or witness THAT specific quoted event/state (omit anyone who left earlier, is absent, or is described as unaware / 'none the wiser').\n"
+        "- observer: 'reader' for objective facts, or the SPECIFIC character name if held as a private/subjective belief.\n"
+        "- truth_status: 'TRUE' (established fact), 'CLAIMED' (unverified rumor/accusation/assertion), 'FALSE' (exposed falsehood).\n"
+        "- is_transition: true when a character role, title, affiliation, marital_status, or character/object location changes or replaces a prior state.\n"
         "- contradicts_earlier: true ONLY when new evidence/letter/testimony explicitly disproves a prior claim or lie (set retracted_claim_hint).\n\n"
         f"Passage:\n{tagged_window}"
     )
@@ -460,8 +483,7 @@ def extract_claims_for_novel(
                     report.relations_added += 1
 
                 ref = observable_ref(rel)
-                witness_set = ({obs_id} if obs_id != OBSERVER_READER else present_ids)
-                for wid in witness_set:
+                for wid in _witness_set(er.witnesses, obs_id, present_ids, by_id, name_map):
                     if wid != OBSERVER_READER:
                         store.add_observation(Observation(observer_id=wid, fact_ref=ref, learned_at_pos=pos))
                         report.observations_added += 1
@@ -552,8 +574,7 @@ def extract_claims_for_novel(
                     report.claims_added += 1
 
                 ref = observable_ref(attr)
-                witness_set = ({obs_id} if obs_id != OBSERVER_READER else present_ids)
-                for wid in witness_set:
+                for wid in _witness_set(ec.witnesses, obs_id, present_ids, by_id, name_map):
                     if wid != OBSERVER_READER:
                         store.add_observation(Observation(observer_id=wid, fact_ref=ref, learned_at_pos=pos))
                         report.observations_added += 1
