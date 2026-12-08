@@ -201,10 +201,14 @@ def _witness_set(
     by_id: dict[str, Self],
     name_map: dict[str, str],
 ) -> set[str]:
-    if fact_witnesses:
+    non_reader = [
+        w for w in fact_witnesses
+        if norm(w) not in ("", "reader", "narrator", "system", "unknown")
+    ]
+    if non_reader:
         wids = {
             wid
-            for w in fact_witnesses
+            for w in non_reader
             if (wid := _resolve_entity_id(w, by_id, name_map)) is not None
         }
         return wids | ({obs_id} if obs_id != OBSERVER_READER else set())
@@ -302,18 +306,18 @@ def _prompt_window(entities: list[str], tagged_window: str) -> str:
     return (
         f"Known entities in scope: {cast}\n\n"
         "Extract ONLY facts EXPLICITLY stated in the passage as compact JSON (at most 5 relations and 7 claims; empty arrays if none).\n"
-        "NEVER invent or assume roles, traits, or marital_status (such as 'single') unless literally stated in the passage.\n"
+        "NEVER invent or assume roles, traits, or marital_status unless literally stated in the passage.\n"
         "Focus strictly on:\n"
         "1. Relations: family/kinship (`parent`, `child`, `sibling`, `spouse`, `engaged`), social/organizational (`employer`, `subordinate`, `member`, `ally`, `enemy`, `suitor`, `deceived`, `colleague`, `teacher`).\n"
-        "2. Durable states & transitions: `role`, `title`, `affiliation`, `marital_status`, object/character `location` (key=`location`), `accusation`, `belief`, `secret`, and exposed contradictions/lies.\n"
-        "DO NOT extract fleeting physical sensations, gaze/posture actions, desires/intents, or decorative props.\n"
+        "2. Durable states & transitions: `role`, `title`, `affiliation`, `marital_status`, `location` (both for characters AND for named items/objects placed or moved into containers/places — use the item as `subject`, `key`='location', `value`=place/container), `accusation`, `belief`, `secret`, and exposed lies/contradictions.\n"
+        "DO NOT extract fleeting sensations, gaze/posture actions, desires/intents, or decorative props.\n"
         "Field rules:\n"
         "- quote (FIRST): copy an EXACT verbatim substring from the passage text (10-100 chars, no `#N:` prefix) proving the fact.\n"
-        "- value: crisp 1-6 word value (e.g. for objects/containers moved or found, use the exact container/place name).\n"
-        "- witnesses: list ONLY characters who directly perceive or witness THAT specific quoted event/state (omit anyone who left earlier, is absent, or is described as unaware / 'none the wiser').\n"
-        "- observer: 'reader' for objective facts, or the SPECIFIC character name if held as a private/subjective belief.\n"
+        "- value: crisp 1-6 word value (when an object is placed/moved, state the exact container/place name).\n"
+        "- witnesses: list ONLY SPECIFIC CHARACTER NAMES (NEVER put 'reader' or 'narrator' in witnesses!) who directly saw or heard THAT specific quoted event. Omit anyone who left before it happened, stayed elsewhere, or is described as unaware / 'none the wiser'.\n"
+        "- observer: 'reader' for objective narrative facts, or the SPECIFIC character name if held as a private/subjective belief.\n"
         "- truth_status: 'TRUE' (established fact), 'CLAIMED' (unverified rumor/accusation/assertion), 'FALSE' (exposed falsehood).\n"
-        "- is_transition: true when a character role, title, affiliation, marital_status, or character/object location changes or replaces a prior state.\n"
+        "- is_transition: true whenever a character role/title/affiliation/marital_status OR a character/object location changes or replaces an earlier state.\n"
         "- contradicts_earlier: true ONLY when new evidence/letter/testimony explicitly disproves a prior claim or lie (set retracted_claim_hint).\n\n"
         f"Passage:\n{tagged_window}"
     )
@@ -644,7 +648,7 @@ def format_epistemic_context(
                     if prev is None or seen_at.chapter >= prev[0]:
                         by_key_latest[a.key] = (float(seen_at.chapter), a.value)
             for k, (ch_seen, v) in by_key_latest.items():
-                attrs[k] = f"{v} (last observed @ ch{ch_seen:g}; no later update observed)"
+                attrs[k] = f"{v} (observed @ ch{ch_seen:g}; no subsequent change observed by {observer_name})"
 
         for a in all_attrs:
             if a.retracted_at is not None and a.retracted_at <= kpos:
@@ -654,7 +658,7 @@ def format_epistemic_context(
             if (
                 a.interval.to_ub <= query_chapter
                 and a.key in attrs
-                and norm(attrs[a.key].split(" (last observed")[0]) != norm(a.value)
+                and norm(attrs[a.key].split(" (observed @")[0]) != norm(a.value)
                 and (
                     obs_id == OBSERVER_READER
                     or (observable_ref(a) in obs_times and obs_times[observable_ref(a)] <= kpos)
@@ -730,8 +734,10 @@ def answer_probe_e3(
     prompt = (
         f"{kg_context}\n\n"
         f"Question: {question}\n"
-        "Answer concisely and directly based STRICTLY on the facts visible to the specified observer up to the specified chapter. "
-        "If an observer has NO observed facts about an identity or connection, state clearly that they do not know it. "
+        "Answer concisely and directly based STRICTLY on the facts visible to the specified observer up to the queried chapter. "
+        "Reason strictly from that observer's epistemic state: do NOT assume unseen future events happened; "
+        "if a state was observed and no subsequent change was ever observed by this observer (and no prior state was superseded), treat that observed state as still holding unchanged. "
+        "If an observer has NO observed facts about an identity or connection at all, state clearly that they do not know it. "
         "If a belief was retracted after an earlier chapter, treat it according to what holds at the queried chapter."
     )
     return _complete_with_client(
