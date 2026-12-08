@@ -38,9 +38,9 @@ from echotales.core.models import SCORED_FEATURES, Candidate, EvidenceVector
 #: `first_attested_soft_prior` stays small so a late reveal can override it
 #: (docs/design/plans.md Section 4.4).
 DEFAULT_WEIGHTS: dict[str, float] = {
-    "surface_similarity": 1.2,
-    "context_embedding_similarity": 2.0,
-    "speech_partner_compatibility": 1.5,
+    "surface_similarity": 6.0,
+    "context_embedding_similarity": 2.2,
+    "speech_partner_compatibility": 1.8,
     "temporal_validity": 1.0,
     "first_attested_soft_prior": 0.4,
 }
@@ -59,7 +59,19 @@ DEFAULT_WEIGHTS: dict[str, float] = {
 #: confirmed gold, not hand-moving one end of an uncalibrated pair until
 #: links appear. Moving it lets the scorer link on *weak* evidence, which is
 #: exactly what Section 4.1 says the pre-filters exist to avoid.
-DEFAULT_BIAS = -4.0
+DEFAULT_BIAS = -3.9
+
+
+def _effective_surface(value: float) -> float:
+    """Continuous excess surface similarity above `SURFACE_SIMILARITY_FLOOR`.
+
+    Avoids a discontinuous jump at 0.80 that otherwise pushes borderline 0.80-0.83
+    collisions over the 0.35 NEW threshold into DEFER.
+    """
+    if value < SURFACE_SIMILARITY_FLOOR:
+        return 0.0
+    span = 1.0 - SURFACE_SIMILARITY_FLOOR
+    return (value - SURFACE_SIMILARITY_FLOOR) / span if span > 0 else value
 
 #: Surface similarity below this contributes nothing. Short romanised names
 #: collide by chance far too often for the raw score to be usable at the low
@@ -225,9 +237,11 @@ class ScoringModel:
         total = self.bias
         for name in SCORED_FEATURES:
             value = getattr(evidence, name, 0.0)
-            if name == "surface_similarity" and value < SURFACE_SIMILARITY_FLOOR:
-                # Chance collision between short romanised names, not evidence.
-                continue
+            if name == "surface_similarity":
+                # Smooth excess over floor to avoid stalling borderline 0.80 collisions in DEFER.
+                value = _effective_surface(value)
+                if value <= 0.0:
+                    continue
             total += self.weights.get(name, 0.0) * value
         return total
 
@@ -244,7 +258,15 @@ class ScoringModel:
         that a bare 0.93 is not.
         """
         contributions = [
-            (name, self.weights.get(name, 0.0) * getattr(evidence, name, 0.0))
+            (
+                name,
+                self.weights.get(name, 0.0)
+                * (
+                    _effective_surface(getattr(evidence, name, 0.0))
+                    if name == "surface_similarity"
+                    else getattr(evidence, name, 0.0)
+                ),
+            )
             for name in SCORED_FEATURES
         ]
         contributions.sort(key=lambda kv: abs(kv[1]), reverse=True)
@@ -281,6 +303,7 @@ class ScoringModel:
         epochs: int = 200,
         learning_rate: float = 0.1,
         l2: float = 0.01,
+        balance_classes: bool = False,
     ) -> ScoringModel:
         """Fit by gradient descent on logistic loss.
 
@@ -291,22 +314,32 @@ class ScoringModel:
         if not examples:
             return self
 
+        pos_count = sum(1 for _, label in examples if label)
+        neg_count = len(examples) - pos_count
+        pos_weight = (neg_count / pos_count) if (balance_classes and pos_count > 0 and neg_count > 0) else 1.0
+
         for _ in range(epochs):
             grad = dict.fromkeys(SCORED_FEATURES, 0.0)
             grad_bias = 0.0
+            total_w = 0.0
             for evidence, label in examples:
                 predicted = 1.0 / (1.0 + math.exp(-max(-60.0, min(60.0, self.raw_score(evidence)))))
-                error = predicted - (1.0 if label else 0.0)
+                w = pos_weight if label else 1.0
+                total_w += w
+                error = w * (predicted - (1.0 if label else 0.0))
                 for name in SCORED_FEATURES:
-                    grad[name] += error * getattr(evidence, name, 0.0)
+                    val = getattr(evidence, name, 0.0)
+                    if name == "surface_similarity":
+                        val = _effective_surface(val)
+                    grad[name] += error * val
                 grad_bias += error
 
-            n = len(examples)
+            denom = total_w or float(len(examples))
             for name in SCORED_FEATURES:
                 self.weights[name] -= learning_rate * (
-                    grad[name] / n + l2 * self.weights[name]
+                    grad[name] / denom + l2 * self.weights[name]
                 )
-            self.bias -= learning_rate * grad_bias / n
+            self.bias -= learning_rate * grad_bias / denom
 
         return self
 

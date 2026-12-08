@@ -37,6 +37,7 @@ from echotales.core.models import Candidate, EvidenceVector, Mention
 from echotales.pipeline.ingest.normalize import (
     comparison_key,
     name_containment,
+    name_tokens,
     strip_honorifics,
 )
 from echotales.pipeline.mentions.lexicon import Lexicon
@@ -326,6 +327,81 @@ _ROLE_ALIAS_TYPES = frozenset({
 })
 
 
+_MALE_HONORIFICS = frozenset(
+    {"mr", "mister", "sir", "lord", "king", "prince", "duke", "baron", "count", "father", "uncle"}
+)
+_FEMALE_HONORIFICS = frozenset(
+    {"mrs", "miss", "ms", "lady", "madam", "madame", "dame", "queen", "princess", "duchess", "mother", "aunt"}
+)
+_MARRIED_OR_PEER_HONORIFICS = frozenset({"mrs", "lady", "madam", "madame", "dame"})
+_UNMARRIED_HONORIFICS = frozenset({"miss", "ms"})
+_ALL_HONORIFICS = (
+    _MALE_HONORIFICS
+    | _FEMALE_HONORIFICS
+    | frozenset({"dr", "doctor", "captain", "colonel", "major", "general", "professor", "master", "reverend", "rev"})
+)
+
+
+def _is_bare_honorific(surface: str) -> bool:
+    """True when `surface` contains only honorific words and no personal name token."""
+    raw = [t.strip(".,'\"()").casefold() for t in surface.split() if t.strip(".,'\"()")]
+    return not raw or all(t in _ALL_HONORIFICS for t in raw)
+
+
+def _honorific_tag(text: str) -> tuple[str | None, str | None]:
+    toks = [t.strip(".,'\"()").casefold() for t in text.split() if t.strip(".,'\"()")]
+    if not toks:
+        return None, None
+    t0 = toks[0]
+    gender = "M" if t0 in _MALE_HONORIFICS else ("F" if t0 in _FEMALE_HONORIFICS else None)
+    marital = (
+        "married"
+        if t0 in _MARRIED_OR_PEER_HONORIFICS
+        else ("unmarried" if t0 in _UNMARRIED_HONORIFICS else None)
+    )
+    return gender, marital
+
+
+def _surface_pair_compatible(surface_a: str, candidate_aliases: set[str] | tuple[str, ...] | list[str]) -> bool:
+    """Reject surface matches across incompatible honorifics, plural surnames, or disjoint initials."""
+    if _is_bare_honorific(surface_a):
+        return False
+    la = surface_a.strip().casefold()
+    for alias in candidate_aliases:
+        lb = alias.strip().casefold()
+        if (la.endswith("s") and not lb.endswith("s") and la[:-1] == lb) or (
+            lb.endswith("s") and not la.endswith("s") and lb[:-1] == la
+        ):
+            return False
+        if (la.endswith("es") and not lb.endswith("es") and la[:-2] == lb) or (
+            lb.endswith("es") and not la.endswith("es") and lb[:-2] == la
+        ):
+            return False
+
+    ga, sa = _honorific_tag(surface_a)
+    if ga is not None:
+        cand_gs = {_honorific_tag(a)[0] for a in candidate_aliases if _honorific_tag(a)[0] is not None}
+        if cand_gs and ga not in cand_gs:
+            return False
+    if sa is not None:
+        cand_ss = {_honorific_tag(a)[1] for a in candidate_aliases if _honorific_tag(a)[1] is not None}
+        if cand_ss and sa not in cand_ss:
+            return False
+
+    ta = name_tokens(strip_honorifics(surface_a))
+    if ta:
+        initials_a = {t[0] for t in ta if t}
+        initials_b = {
+            t[0]
+            for alias in candidate_aliases
+            for t in name_tokens(strip_honorifics(alias))
+            if t
+        }
+        if initials_a and initials_b and not (initials_a & initials_b):
+            return False
+    return True
+
+
 def score_evidence(
     mention: Mention,
     candidate: Candidate,
@@ -349,9 +425,11 @@ def score_evidence(
     # moves between holders, and a key two entities already share would link to whichever was
     # retrieved first. Both go to the scored gate instead, which defers a near-tie. RIGID_NAME with a
     # single owner is unchanged (the gazetteer compounds, non-negotiable #8).
+    bare_hon = _is_bare_honorific(mention.text)
     if (
         profile is not None
         and surface_key
+        and not bare_hon
         and surface_key in profile.alias_keys
         and mention.alias_type not in _ROLE_ALIAS_TYPES
         and surface_key not in (ctx.shared_alias_keys or ())
@@ -359,12 +437,15 @@ def score_evidence(
         vector.gazetteer_exact_match = 1.0
 
     # Compare honorific-stripped forms so "Elder Wang" and "Wang" score high
-    # while remaining distinguishable at the binding level.
+    # while remaining distinguishable at the binding level. Guard incompatible
+    # honorifics, pluralised family names, and bare titles against false high JW.
     bare_mention = strip_honorifics(mention.text).casefold()
     best_surface = 0.0
     best_containment = 0.0
-    if profile is not None:
+    if profile is not None and _surface_pair_compatible(mention.text, profile.aliases):
         for alias in profile.aliases:
+            if not _surface_pair_compatible(mention.text, (alias,)):
+                continue
             best_surface = max(
                 best_surface, jaro_winkler(bare_mention, strip_honorifics(alias).casefold())
             )
