@@ -458,3 +458,29 @@ def test_resolve_entity_id_rejects_pronouns_inside_word_substrings() -> None:
     assert _resolve_entity_id("underclothes", by_id, name_map) == "n:item:underclothes"
     assert _resolve_entity_id("Darcy", by_id, name_map) == "n:self:darcy"
     assert _resolve_entity_id("Elizabeth", by_id, name_map) == "n:self:elizabeth"
+
+
+def test_extract_and_e4_handle_llm_parse_error_gracefully() -> None:
+    from echotales.pipeline.llm.base import LLMParseError
+
+    class BrokenClient:
+        def complete(self, *args, **kwargs):
+            raise LLMParseError("truncated JSON")
+
+    store = _seed_novel()
+    client = BrokenClient()
+
+    rep = extract_claims_for_novel(store, client, "n", force=True)
+    assert rep.chapters == 2
+    assert rep.windows == 2
+    assert rep.relations_added == 0
+    assert rep.claims_added == 0
+
+    roster = build_running_roster_e4(store, client, "n", max_chapter=1.0, force=True)
+    assert roster.last_chapter == 1.0
+    assert roster.entities == {}
+
+    ans3 = answer_probe_e3(store, client, "n", question="Where is Alice?", query_chapter=1.0)
+    assert ans3.answer == "Unknown"
+    ans4 = answer_probe_e4(store, client, "n", question="Where is Alice?", query_chapter=1.0, roster=roster)
+    assert ans4.answer == "Unknown"

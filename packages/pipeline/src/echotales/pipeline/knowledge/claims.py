@@ -43,7 +43,7 @@ from echotales.pipeline.knowledge.common import (
     put_artifact,
     quote_in,
 )
-from echotales.pipeline.llm.base import LLMRequest
+from echotales.pipeline.llm.base import LLMParseError, LLMRequest
 from echotales.pipeline.llm.tasks import Task
 from pydantic import BaseModel, Field
 
@@ -154,27 +154,42 @@ def _complete_with_client[SchemaT: BaseModel](
     system: str = "",
 ) -> SchemaT:
     """Invoke either `ModelClient` (`complete(task, prompt, schema, ...)`) or `LLMRouter`."""
-    if hasattr(client, "complete"):
+    if not hasattr(client, "complete"):
+        raise TypeError(f"Unsupported client object: {type(client).__name__}")
+    for attempt in range(2):
+        cap = max_tokens if attempt == 0 else max(max_tokens, 1600)
         try:
-            res = client.complete(
-                task,
-                prompt,
-                schema,
-                novel_id=novel_id,
-                chapter=chapter,
-                max_tokens=max_tokens,
+            try:
+                res = client.complete(
+                    task,
+                    prompt,
+                    schema,
+                    novel_id=novel_id,
+                    chapter=chapter,
+                    max_tokens=cap,
+                )
+                return cast(SchemaT, res.value)
+            except TypeError:
+                req = LLMRequest(
+                    stage=task.value,
+                    prompt=prompt,
+                    system=system,
+                    max_tokens=cap,
+                )
+                res = client.complete(req, schema, novel_id=novel_id, chapter=chapter)
+                return cast(SchemaT, res.value)
+        except LLMParseError as exc:
+            log.warning(
+                "LLMParseError in %s (%s ch=%s, attempt=%d): %s",
+                schema.__name__,
+                novel_id,
+                chapter,
+                attempt + 1,
+                exc,
             )
-            return cast(SchemaT, res.value)
-        except TypeError:
-            req = LLMRequest(
-                stage=task.value,
-                prompt=prompt,
-                system=system,
-                max_tokens=max_tokens,
-            )
-            res = client.complete(req, schema, novel_id=novel_id, chapter=chapter)
-            return cast(SchemaT, res.value)
-    raise TypeError(f"Unsupported client object: {type(client).__name__}")
+    if schema is StateProbeAnswerOut:
+        return cast(SchemaT, StateProbeAnswerOut(rationale="LLMParseError", answer="Unknown"))
+    return schema()
 
 
 def _build_entity_lookup(store: Store, novel_id: str) -> tuple[dict[str, Self], dict[str, str]]:
