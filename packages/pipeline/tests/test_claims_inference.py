@@ -442,3 +442,19 @@ def test_store_set_relation_interval_and_retract_relation() -> None:
     rows_after = store.get_relations("n:self:alice")
     assert rows_after[0].truth_status is TruthStatus.FALSE
     assert rows_after[0].retracted_at == DiscoursePosition(chapter=3, offset=4)
+
+
+def test_resolve_entity_id_rejects_pronouns_inside_word_substrings() -> None:
+    from echotales.pipeline.knowledge.claims import _resolve_entity_id
+
+    by_id: dict[str, Self] = {}
+    name_map = {
+        "underclothes": "n:item:underclothes",
+        "mr. darcy": "n:self:darcy",
+        "elizabeth bennet": "n:self:elizabeth",
+    }
+    assert _resolve_entity_id("he", by_id, name_map) is None
+    assert _resolve_entity_id("she", by_id, name_map) is None
+    assert _resolve_entity_id("underclothes", by_id, name_map) == "n:item:underclothes"
+    assert _resolve_entity_id("Darcy", by_id, name_map) == "n:self:darcy"
+    assert _resolve_entity_id("Elizabeth", by_id, name_map) == "n:self:elizabeth"

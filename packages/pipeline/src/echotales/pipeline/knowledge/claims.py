@@ -52,8 +52,41 @@ log = logging.getLogger(__name__)
 SINGLE_VALUED_CLAIM_KEYS = frozenset(
     {"role", "title", "marital_status", "location", "affiliation", "status", "occupation"}
 )
-_WINDOW_CHARS = 4800
+_WINDOW_CHARS = 7500
 _ENTITY_KEY_CLEAN = re.compile(r"[^a-z0-9 ]+")
+_BARE_PRONOUNS = frozenset(
+    {
+        "i",
+        "me",
+        "my",
+        "mine",
+        "myself",
+        "you",
+        "your",
+        "yours",
+        "he",
+        "him",
+        "his",
+        "himself",
+        "she",
+        "her",
+        "hers",
+        "herself",
+        "it",
+        "its",
+        "itself",
+        "we",
+        "us",
+        "our",
+        "they",
+        "them",
+        "their",
+        "this",
+        "that",
+        "these",
+        "those",
+    }
+)
 
 
 class ExtractedRelation(BaseModel):
@@ -167,15 +200,25 @@ def _resolve_entity_id(
     name_map: dict[str, str],
 ) -> str | None:
     s = norm(surface)
-    if not s:
+    if not s or s in _BARE_PRONOUNS:
         return None
     if s in name_map:
         return name_map[s]
-    # Suffix / stripped token fallback over known aliases
+    # Word-boundary fallback over known aliases (never match short substrings inside unrelated words).
     cleaned = _ENTITY_KEY_CLEAN.sub(" ", s).strip()
+    if not cleaned or cleaned in _BARE_PRONOUNS:
+        return None
     if cleaned in name_map:
         return name_map[cleaned]
-    matches = [eid for alias_k, eid in name_map.items() if len(alias_k) >= 3 and (alias_k in s or s in alias_k)]
+    if len(cleaned) < 3:
+        return None
+    s_pat = re.compile(rf"\b{re.escape(cleaned)}\b")
+    matches = []
+    for alias_k, eid in name_map.items():
+        if len(alias_k) < 3 or alias_k in _BARE_PRONOUNS:
+            continue
+        if s_pat.search(alias_k) or re.search(rf"\b{re.escape(alias_k)}\b", cleaned):
+            matches.append(eid)
     unique = set(matches)
     if len(unique) == 1:
         return next(iter(unique))
@@ -306,18 +349,19 @@ def _prompt_window(entities: list[str], tagged_window: str) -> str:
     return (
         f"Known entities in scope: {cast}\n\n"
         "Extract ONLY facts EXPLICITLY stated in the passage as compact JSON (at most 5 relations and 7 claims; empty arrays if none).\n"
-        "NEVER invent or assume roles, traits, or marital_status unless literally stated in the passage.\n"
+        "NEVER invent roles, traits, or marital_status (like 'single') unless literally stated, and DO NOT extract non-events like 'did not witness' or 'unaware'.\n"
         "Focus strictly on:\n"
         "1. Relations: family/kinship (`parent`, `child`, `sibling`, `spouse`, `engaged`), social/organizational (`employer`, `subordinate`, `member`, `ally`, `enemy`, `suitor`, `deceived`, `colleague`, `teacher`).\n"
-        "2. Durable states & transitions: `role`, `title`, `affiliation`, `marital_status`, `location` (both for characters AND for named items/objects placed or moved into containers/places — use the item as `subject`, `key`='location', `value`=place/container), `accusation`, `belief`, `secret`, and exposed lies/contradictions.\n"
-        "DO NOT extract fleeting sensations, gaze/posture actions, desires/intents, or decorative props.\n"
+        "2. Durable states & transitions: `role`, `title`, `affiliation`, `marital_status`, `location` (for characters AND for named items/objects inside containers or moved between places — ALWAYS use the exact Known entity/item as `subject`, `key`='location', `value`=<place/container>), `accusation`, `belief`, `secret`, and exposed lies/contradictions.\n"
+        "DO NOT extract fleeting sensations, desires/intents, or decorative props.\n"
         "Field rules:\n"
         "- quote (FIRST): copy an EXACT verbatim substring from the passage text (10-100 chars, no `#N:` prefix) proving the fact.\n"
+        "- subject / object: ALWAYS use an exact name from 'Known entities in scope' (resolve pronouns like 'he'/'she' to the character; if an item inside a container is described/moved, use that Known item as subject).\n"
         "- value: crisp 1-6 word value (when an object is placed/moved, state the exact container/place name).\n"
-        "- witnesses: list ONLY SPECIFIC CHARACTER NAMES (NEVER put 'reader' or 'narrator' in witnesses!) who directly saw or heard THAT specific quoted event. Omit anyone who left before it happened, stayed elsewhere, or is described as unaware / 'none the wiser'.\n"
+        "- witnesses: REQUIRED list of SPECIFIC CHARACTER NAMES from 'Known entities in scope' who directly saw, heard, or performed THAT quoted event (NEVER put 'reader' or 'narrator' in witnesses; omit anyone who left earlier, stayed absent, or was unaware).\n"
         "- observer: 'reader' for objective narrative facts, or the SPECIFIC character name if held as a private/subjective belief.\n"
         "- truth_status: 'TRUE' (established fact), 'CLAIMED' (unverified rumor/accusation/assertion), 'FALSE' (exposed falsehood).\n"
-        "- is_transition: true whenever a character role/title/affiliation/marital_status OR a character/object location changes or replaces an earlier state.\n"
+        "- is_transition: true whenever a character role/title/affiliation/marital_status OR a character/item location changes or replaces an earlier state.\n"
         "- contradicts_earlier: true ONLY when new evidence/letter/testimony explicitly disproves a prior claim or lie (set retracted_claim_hint).\n\n"
         f"Passage:\n{tagged_window}"
     )
