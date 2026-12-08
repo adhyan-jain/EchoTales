@@ -175,34 +175,40 @@ def _draw_kneeling_pose_skeleton(
     cy: float,
     scale: float,
 ) -> None:
-    """Draw a rear-view kneeling OpenPose-style stick skeleton (no face keypoints, backs to camera)."""
+    """Draw a compact rear-view kneeling OpenPose-style stick skeleton (hips low, knees splayed/folded)."""
     lw = max(2, int(round(4 * scale)))
-    neck_y = cy - 22.0 * scale
-    head_y = cy - 36.0 * scale
+    neck_y = cy - 16.0 * scale
+    head_y = cy - 28.0 * scale
     hip_y = cy + 16.0 * scale
-    sh_w = 22.0 * scale
-    hip_w = 14.0 * scale
-    knee_y = cy + 32.0 * scale
+    sh_w = 21.0 * scale
+    hip_w = 13.0 * scale
+    knee_y = cy + 20.0 * scale
+    knee_w = 22.0 * scale
+    ankle_y = cy + 28.0 * scale
 
     # Back-of-head node (no eyes/nose -> naturally faceless rear view)
     draw.line([(cx, head_y), (cx, neck_y)], fill=(255, 0, 0), width=lw)
     # Shoulders
     draw.line([(cx - sh_w, neck_y), (cx + sh_w, neck_y)], fill=(255, 170, 0), width=lw)
     # Arms resting / clasped forward
-    draw.line([(cx - sh_w, neck_y), (cx - sh_w * 0.85, cy + 4.0 * scale)], fill=(0, 255, 0), width=lw)
-    draw.line([(cx + sh_w, neck_y), (cx + sh_w * 0.85, cy + 4.0 * scale)], fill=(0, 170, 255), width=lw)
+    draw.line([(cx - sh_w, neck_y), (cx - sh_w * 0.75, cy + 4.0 * scale)], fill=(0, 255, 0), width=lw)
+    draw.line([(cx + sh_w, neck_y), (cx + sh_w * 0.75, cy + 4.0 * scale)], fill=(0, 170, 255), width=lw)
     # Spine
     draw.line([(cx, neck_y), (cx, hip_y)], fill=(0, 255, 170), width=lw)
-    # Hips and kneeling knees
+    # Hips, splayed kneeling knees, and folded lower legs
     draw.line([(cx - hip_w, hip_y), (cx + hip_w, hip_y)], fill=(0, 85, 255), width=lw)
-    draw.line([(cx - hip_w, hip_y), (cx - hip_w * 1.15, knee_y)], fill=(170, 0, 255), width=lw)
-    draw.line([(cx + hip_w, hip_y), (cx + hip_w * 1.15, knee_y)], fill=(255, 0, 170), width=lw)
+    draw.line([(cx - hip_w, hip_y), (cx - knee_w, knee_y)], fill=(170, 0, 255), width=lw)
+    draw.line([(cx - knee_w, knee_y), (cx - hip_w * 0.7, ankle_y)], fill=(170, 0, 255), width=lw)
+    draw.line([(cx + hip_w, hip_y), (cx + knee_w, knee_y)], fill=(255, 0, 170), width=lw)
+    draw.line([(cx + knee_w, knee_y), (cx + hip_w * 0.7, ankle_y)], fill=(255, 0, 170), width=lw)
     for px, py, col in (
         (cx, head_y, (255, 0, 0)),
         (cx, neck_y, (255, 85, 0)),
         (cx - sh_w, neck_y, (255, 170, 0)),
         (cx + sh_w, neck_y, (85, 255, 0)),
         (cx, hip_y, (0, 255, 170)),
+        (cx - knee_w, knee_y, (170, 0, 255)),
+        (cx + knee_w, knee_y, (255, 0, 170)),
     ):
         r = max(2.0, 4.0 * scale)
         draw.ellipse([px - r, py - r, px + r, py + r], fill=col)

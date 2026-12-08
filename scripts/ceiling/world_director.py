@@ -526,12 +526,22 @@ def build_v3_sentinels(
     if not scene_states:
         return specs
 
-    from scripts.ceiling.scene_state import NovelVocab, render_slot_phrases
+    from scripts.ceiling.scene_state import NovelVocab, render_location_clause, render_slot_phrases
 
     ri_vocab = NovelVocab(
         figures="cultivators",
         focus="the ancestral memorial tablets",
         garment="robes",
+        locations={
+            "mountain_cliff": "on a blood-stained rocky mountain cliff",
+            "ancestral_hall": "inside a solemn dark-timber ancestral hall before tiered wooden memorial tablets",
+            "temple_corridor": "inside a traditional dark-wood ancestral temple corridor",
+            "ancestral_hall_corridor": "inside a traditional dark-wood ancestral temple corridor",
+            "clan_head_room": "inside a third-floor dark wooden garret room beside an open rainy wooden lattice window",
+            "garret_window": "inside a third-floor dark wooden garret room beside an open rainy wooden lattice window",
+            "fy_room": "inside a dark-wood bedroom at an open rainy wooden lattice window looking out onto village lights",
+            "thought_inset": "emerging from swirling cool white mist against a plain smoky background",
+        },
     )
 
     slot_map: dict[str, dict[str, str]] = {
@@ -698,16 +708,32 @@ def build_v3_sentinels(
             slots["lighting"] = f"{replacements['lighting']}."
         if "background_people" in replacements:
             slots["background_people"] = f"{replacements['background_people']}."
+        loc_clause = render_location_clause(st, vocab=ri_vocab)
         if getattr(st, "bg_relation", None) == "ritual_same_direction" or getattr(st, "formation", None) == "rows_facing_focus":
             # Rear view puts backs to the camera so everyone faces the focal object naturally and stays faceless.
             focus_phrase = ri_vocab.focus or "the focal object"
+            loc_suffix = f" {loc_clause}" if loc_clause else ""
             slots["setting"] = (
                 f"{WORLD_STYLE_LEAD} Rear view from behind the kneeling rows, backs to camera, "
-                f"all facing away toward {focus_phrase}."
+                f"all kneeling and facing away toward {focus_phrase}{loc_suffix}."
             )
-            slots["subject_pose"] = slots["subject_pose"].replace("with eyes shut ", "")
+            pose_txt = slots["subject_pose"]
+            for cue in (
+                "with eyes shut ",
+                "upright regal stance, ",
+                "upright regal stance",
+                f"{ch.face_shape}, ",
+                f"{ch.facial_hair}, ",
+            ):
+                pose_txt = pose_txt.replace(cue, "")
+            slots["subject_pose"] = (
+                f"Kneeling low from behind, back to camera, no visible face, facing away toward {focus_phrase}: {pose_txt}"
+            )
         elif getattr(st, "shot_framing", ""):
-            slots["setting"] = f"{WORLD_STYLE_LEAD} {st.shot_framing.capitalize()}."
+            loc_suffix = f" {loc_clause}" if loc_clause else ""
+            slots["setting"] = f"{WORLD_STYLE_LEAD} {st.shot_framing.capitalize()}{loc_suffix}."
+        elif loc_clause and loc_clause.lower() not in slots["setting"].lower():
+            slots["setting"] = f"{slots['setting'].rstrip('.')} {loc_clause}."
         if "subject_pose" in replacements:
             body_phrase = replacements["subject_pose"]
             if getattr(st, "body_state", "unharmed") != "unharmed":

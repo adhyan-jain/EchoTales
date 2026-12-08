@@ -22,6 +22,12 @@ from scripts.ceiling.run_sentinels import (
     _vlm_check,
 )
 from scripts.ceiling.scene_state import enforce_location_shot_variety
+from scripts.ceiling.setting_gate import (
+    DEFAULT_DUPLICATE_THRESHOLD,
+    evaluate_image_setting,
+    find_near_duplicates,
+    unload_setting_model,
+)
 from scripts.ceiling.staging_image_gate import evaluate_image_staging
 from scripts.ceiling.staging_layout import (
     needs_layout_controlnet,
@@ -590,6 +596,77 @@ def build_four_col_v6_sheet(
     return out_path
 
 
+def build_four_col_v7_sheet(
+    v7_report: dict[str, Any],
+    v3_detailed_dir: Path,
+    v5_detailed_dir: Path,
+    v6_detailed_dir: Path,
+    out_path: Path,
+    *,
+    col_w: int = 340,
+    col_h: int = 420,
+) -> Path:
+    """Build 4-column comparison sheet: `v3 | V5 | V6 | V7` with staging / identity / setting shown separately."""
+    rows = v7_report["sentinels"]
+    font_hdr = _load_font(15)
+    font_sub = _load_font(11)
+    pad, row_hdr_h, cap_h = 10, 40, 22
+    cols = 4
+    w = pad + cols * (col_w + pad)
+    h = pad + max(1, len(rows)) * (row_hdr_h + cap_h + col_h + pad)
+    canvas = Image.new("RGB", (w, h), (16, 18, 22))
+    draw = ImageDraw.Draw(canvas)
+
+    for r_i, s_new in enumerate(rows):
+        sid = s_new["id"]
+        y0 = pad + r_i * (row_hdr_h + cap_h + col_h + pad)
+        st = s_new["status"]
+        ic = s_new.get("image_check", {})
+        sc = s_new.get("setting_check", {})
+        rel = s_new.get("rel", {})
+        stg_lbl = "PASS" if ic.get("passed", False) else "FAIL"
+        set_lbl = "PASS" if sc.get("passed", True) else "FAIL"
+        id_lbl = rel.get("status", "SKIPPED")
+        col_bg = (22, 118, 52) if st == "PASS" else ((90, 90, 96) if st == "SKIPPED" else (148, 36, 36))
+        draw.rectangle([pad, y0, w - pad, y0 + row_hdr_h - 4], fill=(32, 36, 42))
+        draw.rectangle([pad, y0, pad + 78, y0 + row_hdr_h - 4], fill=col_bg)
+        draw.text((pad + 10, y0 + 10), st, fill=(255, 255, 255), font=font_hdr)
+        draw.text(
+            (pad + 90, y0 + 4),
+            f"{sid} | stg={stg_lbl} ({ic.get('detail', '')}) | set={set_lbl} ({sc.get('detail', '')})",
+            fill=(242, 244, 248),
+            font=font_sub,
+        )
+        draw.text(
+            (pad + 90, y0 + 21),
+            f"id={id_lbl} top={rel.get('argmax_group')} ({rel.get('argmax_score', 0):.3f}) margin={rel.get('margin', 0):+.3f}",
+            fill=(195, 210, 228),
+            font=font_sub,
+        )
+
+        entries = [
+            ("v3", v3_detailed_dir / f"{sid}.png"),
+            ("V5", v5_detailed_dir / f"{sid}.png"),
+            ("V6", v6_detailed_dir / f"{sid}.png"),
+            (f"V7 (stg={stg_lbl} id={id_lbl} set={set_lbl})", Path(s_new["path"])),
+        ]
+        for c_i, (lbl, img_p) in enumerate(entries):
+            x0 = pad + c_i * (col_w + pad)
+            cy = y0 + row_hdr_h
+            draw.rectangle([x0, cy, x0 + col_w, cy + cap_h], fill=(44, 48, 56))
+            draw.text((x0 + 6, cy + 4), lbl, fill=(235, 240, 245), font=font_sub)
+            tile = Image.new("RGB", (col_w, col_h), (28, 30, 34))
+            if img_p.exists():
+                with Image.open(img_p) as im:
+                    fit = ImageOps.contain(im.convert("RGB"), (col_w, col_h))
+                tile.paste(fit, ((col_w - fit.width) // 2, (col_h - fit.height) // 2))
+            canvas.paste(tile, (x0, cy + cap_h))
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out_path)
+    return out_path
+
+
 def load_anchor_picks(
     picks_file: Path,
 ) -> tuple[dict[str, Path], dict[str, tuple[int, int, int, int] | None]]:
@@ -728,6 +805,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--v3state-sheet", default="data/diagnostic/V3state_sheet.png", help="Output 2-col A/B sheet path when --scene-state is enabled")
     ap.add_argument("--v5-sheet", default="", help="Optional 3-col sheet path (v3 | V4staging | V5)")
     ap.add_argument("--v6-sheet", default="", help="Optional 4-col sheet path (v3 | V4 | V5 | V6)")
+    ap.add_argument("--v6-detailed-dir", default="data/novels/RI/panels/ch1/v72_world-facts-v6/detailed", help="Existing V6 detailed images for V7 sheet")
+    ap.add_argument("--v7-sheet", default="", help="Optional 4-col sheet path (v3 | V5 | V6 | V7)")
+    ap.add_argument("--dup-threshold", type=float, default=DEFAULT_DUPLICATE_THRESHOLD, help="CLIP cosine similarity threshold for near-duplicate re-roll")
     ap.add_argument("--control-scale", type=float, default=0.48, help="ControlNet conditioning scale for enum layout guides")
     args = ap.parse_args(argv)
 
@@ -763,10 +843,10 @@ def main(argv: list[str] | None = None) -> int:
     world_style_lead = ""
     world_neg_prompt = ""
     if args.world_setting_json and Path(args.world_setting_json).exists():
-        ws_data = json.loads(Path(args.world_setting_json).read_text(encoding="utf-8"))
-        if "parts" in ws_data and "world_setting" in ws_data["parts"]:
-            ws_data = ws_data["parts"]["world_setting"].get("data") or ws_data
-        world_style_lead = build_world_style_lead(ws_data)
+        raw_ws = json.loads(Path(args.world_setting_json).read_text(encoding="utf-8"))
+        vis_data = raw_ws.get("parts", {}).get("visual_style", {}).get("data") if "parts" in raw_ws else None
+        ws_data = raw_ws["parts"]["world_setting"].get("data") or raw_ws if ("parts" in raw_ws and "world_setting" in raw_ws["parts"]) else raw_ws
+        world_style_lead = build_world_style_lead(ws_data, style_anchor=WORLD_STYLE_LEAD, visual_style=vis_data)
         world_neg_prompt = build_tech_negative_prompt(ws_data)
 
     stop_ollama()
@@ -810,8 +890,10 @@ def main(argv: list[str] | None = None) -> int:
             layout_p = cn_dir / f"{sp.sentinel_id}_layout.png"
             if st_obj.bg_relation == "ritual_same_direction" or st_obj.formation == "rows_facing_focus":
                 render_staging_pose_image(st_obj, sp.width, sp.height, out_path=layout_p)
+                cn_scale = max(float(args.control_scale), 0.65)
             else:
                 render_staging_layout_depth(st_obj, sp.width, sp.height, out_path=layout_p)
+                cn_scale = float(args.control_scale)
             cn_jobs.append(ControlNetJob(
                 prompt=sp.prompt,
                 control_image_path=layout_p,
@@ -819,7 +901,7 @@ def main(argv: list[str] | None = None) -> int:
                 width=sp.width,
                 height=sp.height,
                 seed=sp.seed,
-                control_scale=args.control_scale,
+                control_scale=cn_scale,
                 lora_path=fy_lora if (sp.use_mc_lora and fy_lora and fy_lora.exists()) else None,
                 lora_scale=0.68,
             ))
@@ -865,6 +947,10 @@ def main(argv: list[str] | None = None) -> int:
         for sp in target_specs:
             raw_p = raw_dir / f"{sp.sentinel_id}.png"
             det_p = det_dir / f"{sp.sentinel_id}.png"
+            st_obj = scene_states.get(sp.sentinel_id) if scene_states else None
+            is_rear_ritual = st_obj is not None and (
+                st_obj.bg_relation == "ritual_same_direction" or st_obj.formation == "rows_facing_focus"
+            )
             job = build_face_detail_job(
                 raw_p,
                 det_p,
@@ -875,7 +961,7 @@ def main(argv: list[str] | None = None) -> int:
                 time_grade=sp.time_grade,
                 picks=picks,
                 anchor_boxes=anchor_boxes,
-                skip_face_detail=sp.skip_face_detail,
+                skip_face_detail=sp.skip_face_detail or is_rear_ritual,
                 lora_path=fy_lora if sp.use_mc_lora else None,
             )
             if job is None:
@@ -925,17 +1011,49 @@ def main(argv: list[str] | None = None) -> int:
             render_t2i_batch(fb_t2i)
             _detail_specs(fb_specs)
 
+    # 3c. Composition variety check (Rule G): re-roll any panel above dup_threshold against earlier panels
+    if len(specs) > 1:
+        for attempt in (1, 2):
+            dups = find_near_duplicates([det_dir / f"{sp.sentinel_id}.png" for sp in specs], threshold=args.dup_threshold)
+            unload_setting_model()
+            if not dups:
+                break
+            dup_map = {p.stem: (prev.stem, sim) for p, prev, sim in dups}
+            reroll_specs = [sp for sp in specs if sp.sentinel_id in dup_map]
+            rr_jobs: list[RenderJob] = []
+            for sp in reroll_specs:
+                prev_id, sim = dup_map[sp.sentinel_id]
+                print(f"[dup-reroll] {sp.sentinel_id} sim={sim:.4f} vs {prev_id} (attempt {attempt}); re-rolling", flush=True)
+                for p in (raw_dir / f"{sp.sentinel_id}.png", det_dir / f"{sp.sentinel_id}.png"):
+                    p.unlink(missing_ok=True)
+                rr_jobs.append(RenderJob(
+                    prompt=sp.prompt,
+                    out_path=raw_dir / f"{sp.sentinel_id}.png",
+                    width=sp.width,
+                    height=sp.height,
+                    seed=sp.seed + 101 * attempt,
+                    lora_path=fy_lora if (sp.use_mc_lora and fy_lora and fy_lora.exists()) else None,
+                    lora_scale=0.68,
+                    negative_prompt=world_neg_prompt,
+                ))
+            render_t2i_batch(rr_jobs)
+            _detail_specs(reroll_specs)
+
     render_elapsed = time.time() - t_render_start
     sec_per_shot = render_elapsed / max(1, len(specs))
     peak_vram_gb = (torch.cuda.max_memory_allocated() / (1024 ** 3)) if torch.cuda.is_available() else 0.0
 
-    # 4. Evaluate image-level staging + identity + VLM checks
+    # 4. Evaluate image-level staging + identity + setting + VLM checks
     results: list[dict[str, Any]] = []
     for sp in specs:
         det_p = det_dir / f"{sp.sentinel_id}.png"
         fs = detect_faces(det_p)
         embs = [embed_ccip(f.crop) for f in fs]
-        exp_list = [sp.char_key] if sp.char_key else []
+        st_obj = scene_states.get(sp.sentinel_id) if scene_states else None
+        is_rear_ritual = st_obj is not None and (
+            st_obj.bg_relation == "ritual_same_direction" or st_obj.formation == "rows_facing_focus"
+        )
+        exp_list = [sp.char_key] if (sp.char_key and not is_rear_ritual) else []
         rel = relative_identity_eval(embs, exp_list, ref_embs, margin=DEFAULT_MARGIN, identity_groups=DEFAULT_IDENTITY_GROUPS)
         vlm: dict[str, Any] = {}
         if sp.sentinel_id == "s02_accuser4_female":
@@ -945,11 +1063,11 @@ def main(argv: list[str] | None = None) -> int:
         elif sp.sentinel_id == "s05_crowd_reaction_laugh":
             vlm = _vlm_check(det_p, "", ["medieval steel plate armor or drawn katana"])
 
-        st_obj = scene_states.get(sp.sentinel_id) if scene_states else None
         img_chk = evaluate_image_staging(st_obj, det_p).to_dict() if st_obj is not None else {}
+        set_chk = evaluate_image_setting(st_obj, det_p).to_dict() if st_obj is not None else {}
 
         if st_obj is not None:
-            st = "PASS" if img_chk["passed"] else "FAIL"
+            st = "PASS" if (img_chk["passed"] and set_chk.get("passed", True)) else "FAIL"
             if exp_list and rel["status"] == "FAIL":
                 st = "FAIL"
         else:
@@ -964,16 +1082,20 @@ def main(argv: list[str] | None = None) -> int:
             "rel": rel,
             "vlm": vlm,
             "image_check": img_chk,
+            "setting_check": set_chk,
         })
+    unload_setting_model()
 
     stop_ollama()
 
     staging_passed = sum(1 for r in results if r["image_check"].get("passed"))
+    setting_passed = sum(1 for r in results if r.get("setting_check", {}).get("passed", True))
     overall_passed = sum(1 for r in results if r["status"] == "PASS")
     report = {
         "sentinels": results,
         "metrics": {
             "staging_passed": f"{staging_passed}/{len(results)}",
+            "setting_passed": f"{setting_passed}/{len(results)}",
             "overall_passed": f"{overall_passed}/{len(results)}",
             "sec_per_shot": round(sec_per_shot, 2),
             "peak_vram_gb": round(peak_vram_gb, 2),
@@ -984,7 +1106,16 @@ def main(argv: list[str] | None = None) -> int:
     prompts_payload = {sp.sentinel_id: sp.prompt for sp in specs}
     (out_dir / "prompts.json").write_text(json.dumps(prompts_payload, indent=2), encoding="utf-8")
     if args.scene_state:
-        if args.v6_sheet:
+        if args.v7_sheet:
+            v7_sheet = build_four_col_v7_sheet(
+                report,
+                Path(args.v3_detailed_dir),
+                Path(args.v5_detailed_dir),
+                Path(args.v6_detailed_dir),
+                Path(args.v7_sheet),
+            )
+            print(f"V7 4-col sheet complete -> {v7_sheet} (staging={staging_passed}/{len(results)}, setting={setting_passed}/{len(results)}, overall={overall_passed}/{len(results)}, sec/shot={sec_per_shot:.2f}s, peak_vram={peak_vram_gb:.2f}GB)", flush=True)
+        elif args.v6_sheet:
             v6_sheet = build_four_col_v6_sheet(
                 report,
                 Path(args.v3_detailed_dir),

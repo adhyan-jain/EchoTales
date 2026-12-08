@@ -523,3 +523,92 @@ def test_world_setting_assembled_in_induce_split():
     assert res.profile.world_setting is not None
     assert res.profile.world_setting.tech_level == "early_industrial_steam"
     assert calls == list(gp.ALL_PARTS)
+
+
+def test_tech_level_induced_deterministically_from_evidenced_artifacts():
+    # Prompt must not ask LLM to pick the tech_level enum directly
+    keys_str, _ = gp.PART_SPEC["world_setting"]
+    assert "tech_level" not in keys_str
+    assert "tech_artifacts" in keys_str
+
+    # Pre-industrial artifacts -> pre_industrial
+    pre_ws = gp.parse_part(
+        "world_setting",
+        {
+            "supernatural_or_magic": True,
+            "real_world_analogue": _claim("ancient mountain village", "gaslit street"),
+            "tech_artifacts": [_claim("oil lamp", "gaslit street"), _claim("iron sword", "gaslit street")],
+            "light_sources": [_claim("candle", "gaslit street")],
+            "everyday_objects": [_claim("wooden scroll", "gaslit street")],
+            "dress": [_claim("linen tunic", "gaslit street")],
+            "architecture": [_claim("timber hall", "gaslit street")],
+            "transport": [_claim("horse carriage", "gaslit street")],
+            "absent_things": [],
+        },
+    )
+    assert pre_ws.tech_level == "pre_industrial"
+
+    # Early industrial steam (even with one rare electric mention, dominant evidence wins, not max)
+    steam_ws = gp.parse_part(
+        "world_setting",
+        {
+            "supernatural_or_magic": True,
+            "real_world_analogue": _claim("1880s industrial city", "gaslit street"),
+            "tech_artifacts": [
+                _claim("gas lamp", "gaslit street"),
+                _claim("revolver", "brass revolver"),
+                _claim("steam engine", "gaslit street"),
+                _claim("pocket watch", "gaslit street"),
+                _claim("electric spark", "gaslit street"),
+            ],
+            "light_sources": [_claim("gaslight", "gaslit street")],
+            "everyday_objects": [_claim("pocket timepiece", "brass revolver")],
+            "dress": [_claim("linen shirt", "gaslit street")],
+            "architecture": [_claim("brick terrace", "gaslit street")],
+            "transport": [_claim("steam railway", "gaslit street")],
+            "absent_things": [],
+        },
+    )
+    assert steam_ws.tech_level == "early_industrial_steam"
+
+    # Late industrial electric
+    elec_ws = gp.parse_part(
+        "world_setting",
+        {
+            "supernatural_or_magic": False,
+            "real_world_analogue": _claim("1890s city", "gaslit street"),
+            "tech_artifacts": [
+                _claim("telegraph", "gaslit street"),
+                _claim("telephone", "gaslit street"),
+                _claim("electric light", "gaslit street"),
+            ],
+            "light_sources": [_claim("electric lamp", "gaslit street")],
+            "everyday_objects": [_claim("photograph", "gaslit street")],
+            "dress": [_claim("wool coat", "gaslit street")],
+            "architecture": [_claim("brick townhouse", "gaslit street")],
+            "transport": [_claim("hansom cab", "gaslit street")],
+            "absent_things": [],
+        },
+    )
+    assert elec_ws.tech_level == "late_industrial_electric"
+
+    # Modern digital
+    mod_ws = gp.parse_part(
+        "world_setting",
+        {
+            "supernatural_or_magic": True,
+            "real_world_analogue": _claim("2010s metropolis", "gaslit street"),
+            "tech_artifacts": [
+                _claim("smartphone", "gaslit street"),
+                _claim("subway train", "gaslit street"),
+                _claim("computer", "gaslit street"),
+            ],
+            "light_sources": [_claim("fluorescent light", "gaslit street")],
+            "everyday_objects": [_claim("cellphone", "gaslit street")],
+            "dress": [_claim("suit", "gaslit street")],
+            "architecture": [_claim("office tower", "gaslit street")],
+            "transport": [_claim("metro", "gaslit street")],
+            "absent_things": [],
+        },
+    )
+    assert mod_ws.tech_level == "modern_digital"

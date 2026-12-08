@@ -53,13 +53,16 @@ def test_style_lead_differs_per_tech_level_and_keeps_v3_detail():
     leads = [ws_mod.build_world_style_lead(n) for n in (n_pre, n_steam, n_mod)]
     assert len(set(leads)) == 3
     for lead in leads:
+        assert lead.startswith(ws_mod.V3_DETAIL_TAIL)
         assert "uniform crisp sepia-black ink lineart" in lead
         assert "deep chiaroscuro two-tone shadows" in lead
         assert "rich atmospheric lighting" in lead
         assert "clean edge-to-edge full-bleed illustration" in lead
-    assert "oil lamp" in leads[0]
-    assert "lantern" in leads[1]
-    assert "subway fluorescent" in leads[2]
+    assert "pre-industrial" not in leads[0].lower()
+    # Book-wide light sources must not be dumped into the style lead
+    assert "oil lamp" not in leads[0]
+    assert "lantern" not in leads[1]
+    assert "subway fluorescent" not in leads[2]
 
 
 def test_negative_prompt_follows_tech_level_ordering():

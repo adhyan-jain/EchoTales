@@ -41,3 +41,6 @@ Panel-quality round 2, `data/scratch/panel_quality/out_r2_lotm/` (blocks 0-40, 1
 
 ## v72_world-facts-v6 (2026-12-08)
 All 7 LotM Ch1 sentinels (`l01`-`l07`) rendered with induced `world_setting` style lead, period light sources, tech-level negatives, and fake gear props stripped (`data/diagnostic/LotM_V6_sheet.png`). Verdict: staging gate `6/7` (`l01`-`l06` PASS; `l07_mirror_temple_wound` failed solo `persons==1` because the mirror reflection counted as a 2nd person/face).
+
+## v73_setting-pose-v7 (2026-12-09)
+All 7 LotM Ch1 sentinels (`l01`-`l07`) rendered with V7 fixes A-G (`world_setting_lotm_v7.json` confirmed `early_industrial_steam`, CLIP setting gate + duplicate re-roll; `data/diagnostic/LotM_V7_sheet.png`, `28.1 s/shot`, peak `5.33 GB`). Verdict vs V6: staging `7/7` and setting `7/7` (`l07_mirror_temple_wound` fixed, `6/7 -> 7/7`).

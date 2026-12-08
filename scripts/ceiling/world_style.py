@@ -101,8 +101,28 @@ def _claim_values(ws: Any, field_name: str, limit: int | None = None) -> list[st
     return out
 
 
-def build_world_style_lead(ws: Any) -> str:
-    """Build a deterministic style lead from an induced WorldSetting while keeping v3's detail/quality words."""
+def _trim_phrase(text: str, max_words: int = 8, max_chars: int = 56) -> str:
+    s = text.split(";")[0].strip().rstrip(",.")
+    words = s.split()
+    if len(words) > max_words:
+        s = " ".join(words[:max_words])
+    if len(s) > max_chars:
+        s = s[:max_chars].rsplit(" ", 1)[0].strip()
+    return s
+
+
+def _palette_phrase(visual_style: Any) -> str:
+    if not visual_style:
+        return ""
+    pal = _field(visual_style, "palette")
+    val = pal.get("value", "") if isinstance(pal, dict) else (getattr(pal, "value", "") if pal is not None else "")
+    if not val and isinstance(pal, str):
+        val = pal
+    return _trim_phrase(str(val or ""), max_words=10, max_chars=72)
+
+
+def build_era_material_phrase(ws: Any) -> str:
+    """Return a concise era + architecture/dress material phrase (no book-wide lights or locations)."""
     tech = str(_field(ws, "tech_level", "pre_industrial") or "pre_industrial")
     tech_label = _TECH_LABELS.get(tech, tech.replace("_", " "))
 
@@ -112,26 +132,42 @@ def build_world_style_lead(ws: Any) -> str:
     )
     analogue = str(analogue or "").strip()
     if analogue.lower() in ("", "none", "n/a", "unknown"):
-        analogue = tech_label
+        analogue = "" if tech == "pre_industrial" else tech_label
+    else:
+        analogue = _trim_phrase(analogue, max_words=7, max_chars=52)
 
-    lights = _claim_values(ws, "light_sources", limit=3)
-    nouns: list[str] = []
-    for grp in ("architecture", "dress", "everyday_objects"):
-        for val in _claim_values(ws, grp, limit=2):
-            if val not in nouns:
-                nouns.append(val)
-            if len(nouns) >= 4:
-                break
-        if len(nouns) >= 4:
-            break
+    era = analogue
+    # Do not print the tech label into the prompt for pre_industrial (Rule C).
+    if tech != "pre_industrial" and tech_label and tech_label.lower() not in era.lower():
+        era = f"{era} ({tech_label})" if era else tech_label
 
-    parts = [f"{analogue} ({tech_label})"]
-    if lights:
-        parts.append("lit by " + ", ".join(lights))
-    if nouns:
-        parts.append("with " + ", ".join(nouns))
-    world_prefix = ", ".join(parts)
-    return f"{world_prefix} {V3_DETAIL_TAIL}"
+    materials: list[str] = []
+    for grp in ("architecture", "dress"):
+        for val in _claim_values(ws, grp, limit=1):
+            trimmed = _trim_phrase(val, max_words=4, max_chars=32)
+            if trimmed and trimmed not in materials:
+                materials.append(trimmed)
+
+    parts = [p for p in (era, ", ".join(materials)) if p]
+    return ", ".join(parts)
+
+
+def build_world_style_lead(
+    ws: Any,
+    *,
+    style_anchor: str = "",
+    visual_style: Any = None,
+) -> str:
+    """Build a style lead keeping STYLE_ANCHOR first, visual_style palette, and a short era/material phrase."""
+    anchor = (style_anchor or "").strip() or V3_DETAIL_TAIL
+    palette = _palette_phrase(visual_style)
+    era_mat = build_era_material_phrase(ws)
+    parts = [anchor]
+    if palette:
+        parts.append(f"{palette}.")
+    if era_mat:
+        parts.append(f"{era_mat}.")
+    return " ".join(parts)
 
 
 def build_tech_negative_terms(ws: Any) -> list[str]:
