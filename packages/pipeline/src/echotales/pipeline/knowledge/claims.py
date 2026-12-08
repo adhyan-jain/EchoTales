@@ -90,8 +90,8 @@ class ChapterClaimsOut(BaseModel):
 
 
 class StateProbeAnswerOut(BaseModel):
-    answer: str = ""
     rationale: str = ""
+    answer: str = ""
 
 
 @dataclass(slots=True)
