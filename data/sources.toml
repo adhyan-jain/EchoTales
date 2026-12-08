@@ -45,3 +45,13 @@ chapters = "1-188"
 # the two Chinese sources -- status screens are a primary attribute source
 # rather than an occasional one.
 lexicon = "data/lexicons/omniscient-readers-viewpoint.toml"
+
+[[novel]]
+id = "pride-and-prejudice"
+title = "Pride and Prejudice"
+path = "data/raw/gutenberg/pride-and-prejudice.epub"
+adapter = "generic"
+chapters = "1-61"
+# Project Gutenberg #1342 (public domain): 61 chapters packed across 15 XHTML
+# spine files with fragment anchors; Western given-name-first ordering.
+name_order = "given_first"

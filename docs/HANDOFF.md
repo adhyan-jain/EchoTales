@@ -18,6 +18,7 @@
 - **Frozen until Part A-C ship:** `packages/ecrdt`, RunPod workers (removed in D71), `comic fetch`.
 
 ## Pick up here
+- **KG R&D (2026-12-08):** E1 f-coref evidence verified and merged (LEA F1 +27.3 LitBank, +19.0 P&P; wrong-merge rate up, see `docs/results/KG_RND_2026-12.md`, D76); E2 killed; E3/E4 live on `claude/kg-rnd`, unmeasured, agy quota resets about 2026-12-13.
 - **Step 1 image-model bake-off (14 RI sentinels x 3 seeds = 42 frames/arm):** D (Z-Image-Turbo Q4_K_M + NoobAI-XL 1.1 refine 0.40) is provisional (`18/42` auto-pass, `36.0` s/shot vs A `16/42` at `26.4` s/shot, C `9/42` at `19.6` s/shot, AD reference `18/42` at ~`46.7` s/shot; `data/diagnostic/Bakeoff_summary.json`, `Bakeoff_report.md`). Arm B (`Z-Image-Turbo Q8_0`) NOT RUN (7.22 GB GGUF download ~220 MB/h, ~30 h ETA, no local bf16 to derive fp8, ~8.4 GiB projected peak requires CPU offload).
 - **Steps 2a / 2b (cheap consistency, measured on same 42-frame base):**
   - 2a outfit ledger alone: no measurable effect on this set (`18/42` on vs `18/42` off, `36/42` frames byte-identical; kept on by default; `data/diagnostic/Step2a_report.md`). Needs a multi-outfit sequence to test.

@@ -466,6 +466,12 @@ class TestSourcesConfig:
         assert "reverend-insanity" in sources
         assert sources["reverend-insanity"].chapters == ChapterRange(1.0, 199.0)
         assert sources["lord-of-the-mysteries"].chapters == ChapterRange(1.0, 213.0)
+        assert "pride-and-prejudice" in sources
+        pnp = sources["pride-and-prejudice"]
+        assert pnp.adapter == "generic"
+        assert pnp.name_order == "given_first"
+        assert pnp.chapters == ChapterRange(1.0, 61.0)
+        assert pnp.path == Path("data/raw/gutenberg/pride-and-prejudice.epub")
 
     def test_unknown_novel_lists_the_known_ones(self) -> None:
         from echotales.pipeline.ingest.sources import get_source

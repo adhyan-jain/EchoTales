@@ -36,7 +36,7 @@ from pathlib import Path
 from echotales.core.enums import BlockType
 from echotales.core.models import Block, Chapter
 from echotales.core.store import Store
-from echotales.pipeline.eval.coref_score import MetricScore, b_cubed, ceafe, conll_f1, muc
+from echotales.pipeline.eval.coref_score import MetricScore, b_cubed, ceafe, conll_f1, lea, muc
 
 Span = tuple[str, int, int]  # (doc, start, end)
 
@@ -166,10 +166,11 @@ def score(docs: dict[str, tuple[list[KeyMention], list[tuple[int, int, str]]]], 
         p_den += n_sys
         r_den += n_gold
     pooled_ceafe = MetricScore("CEAFe", num / p_den if p_den else 0.0, num / r_den if r_den else 0.0)
-    scores: list[MetricScore] = [muc(gold, system), b_cubed(gold, system), pooled_ceafe]
+    conll_scores: list[MetricScore] = [muc(gold, system), b_cubed(gold, system), pooled_ceafe]
+    scores: list[MetricScore] = [*conll_scores, lea(gold, system)]
     out: dict[str, float] = {f"{s.name}_{k}": round(v * 100, 2) for s in scores
                              for k, v in (("P", s.precision), ("R", s.recall), ("F1", s.f1))}
-    out["CoNLL_F1"] = round(conll_f1(*scores) * 100, 2)
+    out["CoNLL_F1"] = round(conll_f1(*conll_scores) * 100, 2)
     out["gold_mentions"] = len(gold)
     out["system_mentions"] = len(system)
     out["exact_span_matches"] = len(set(gold) & set(system))

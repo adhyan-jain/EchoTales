@@ -66,6 +66,7 @@ def test_gold_against_itself_scores_100(tmp_path: Path) -> None:
     docs = {"d": (mentions, [(m.start, m.end, m.cluster) for m in mentions if m.cluster in people])}
     result = score(docs, prop_only=False, key_restricted=False)
     assert result["CoNLL_F1"] == 100.0
+    assert result["LEA_F1"] == 100.0
     assert result["gold_mentions"] == 3
 
 

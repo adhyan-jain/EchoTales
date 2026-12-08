@@ -364,10 +364,33 @@ def ceafe(gold: dict[Key, str], system: dict[Key, str]) -> MetricScore:
     sys_clusters = _grouped(system)
     if not gold_clusters or not sys_clusters:
         return MetricScore("CEAFe", 0.0, 0.0)
-    weights = [
-        [_ratio(2 * len(g & s), len(g) + len(s)) for s in sys_clusters]
-        for g in gold_clusters
-    ]
+    # Only system clusters that overlap at least one gold cluster can contribute
+    # positive weight to the optimal matching; filtering out zero-overlap columns
+    # keeps book-scale evaluation (thousands of system clusters) instant while
+    # preserving `len(sys_clusters)` in the precision denominator.
+    sys_by_key: dict[Key, int] = {}
+    for j, s in enumerate(sys_clusters):
+        for k in s:
+            sys_by_key[k] = j
+    active_cols_set: set[int] = set()
+    overlaps: list[dict[int, int]] = []
+    for g in gold_clusters:
+        counts: dict[int, int] = defaultdict(int)
+        for k in g:
+            j = sys_by_key.get(k)
+            if j is not None:
+                counts[j] += 1
+                active_cols_set.add(j)
+        overlaps.append(counts)
+    if not active_cols_set:
+        return MetricScore("CEAFe", 0.0, 0.0)
+    active_cols = sorted(active_cols_set)
+    col_map = {j: idx for idx, j in enumerate(active_cols)}
+    weights = [[0.0] * len(active_cols) for _ in range(len(gold_clusters))]
+    for i, (g, counts) in enumerate(zip(gold_clusters, overlaps, strict=True)):
+        glen = len(g)
+        for j, ov in counts.items():
+            weights[i][col_map[j]] = _ratio(2 * ov, glen + len(sys_clusters[j]))
     total = _max_weight_matching(weights)
     return MetricScore("CEAFe", _ratio(total, len(sys_clusters)), _ratio(total, len(gold_clusters)))
 
@@ -377,38 +400,96 @@ def conll_f1(*scores: MetricScore) -> float:
     return sum(s.f1 for s in scores) / len(scores) if scores else 0.0
 
 
+def lea(gold: dict[Key, str], system: dict[Key, str]) -> MetricScore:
+    """Moosavi & Strube (2016) link-based entity-aware coreference F1.
+
+    Weights each entity by its size (`|e|`) and measures the fraction of its
+    internal links recovered on the other side (`C(|e & c|, 2) / C(|e|, 2)`).
+    Singletons receive a virtual self-link of weight 1 and resolve iff the
+    mention is also a singleton on the other side, avoiding MUC's singleton
+    blindness and B-cubed's singleton inflation.
+    """
+
+    def _side(
+        a_clusters: list[set[Key]],
+        b_of: dict[Key, str],
+        b_sizes: dict[str, int],
+    ) -> tuple[float, float]:
+        num = den = 0.0
+        for cluster in a_clusters:
+            size = len(cluster)
+            if size == 1:
+                only = next(iter(cluster))
+                b_cid = b_of.get(only)
+                res = 1.0 if (b_cid is not None and b_sizes[b_cid] == 1) else 0.0
+            else:
+                all_links = size * (size - 1) / 2.0
+                counts: dict[str, int] = defaultdict(int)
+                for key in cluster:
+                    b_cid = b_of.get(key)
+                    if b_cid is not None:
+                        counts[b_cid] += 1
+                common_links = sum(cnt * (cnt - 1) / 2.0 for cnt in counts.values())
+                res = common_links / all_links
+            num += size * res
+            den += size
+        return num, den
+
+    gold_sizes: dict[str, int] = defaultdict(int)
+    for cid in gold.values():
+        gold_sizes[cid] += 1
+    sys_sizes: dict[str, int] = defaultdict(int)
+    for cid in system.values():
+        sys_sizes[cid] += 1
+
+    r_num, r_den = _side(_grouped(gold), system, sys_sizes)
+    p_num, p_den = _side(_grouped(system), gold, gold_sizes)
+    return MetricScore("LEA", _ratio(p_num, p_den), _ratio(r_num, r_den))
+
+
 def _max_weight_matching(weights: list[list[float]]) -> float:
-    """Maximum-weight one-to-one assignment (Jonker-Volgenant, O(n^3)).
+    """Maximum-weight one-to-one assignment (Jonker-Volgenant).
 
     Written out rather than taken from `scipy.optimize.linear_sum_assignment`
     because scipy is not a declared dependency of this package -- it arrives
     transitively via the optional `ml`/`render` extras. A metric whose value
     depends on which optional extras happen to be installed is not a metric.
+
+    Runs in O(min(R, C)^2 * max(R, C)) on non-negative matrices (all CEAF-e
+    inputs) instead of padding to O(max(R, C)^3).
     """
     rows, cols = len(weights), len(weights[0]) if weights else 0
     if not rows or not cols:
         return 0.0
-    size = max(rows, cols)
-    inf = float("inf")
-    # Minimise negated weight; pad to square with zero-cost dummy cells.
-    cost = [[0.0] * size for _ in range(size)]
-    for i in range(rows):
-        for j in range(cols):
-            cost[i][j] = -weights[i][j]
+    non_negative = all(w >= 0.0 for row in weights for w in row)
+    if non_negative:
+        if rows > cols:
+            weights = [[weights[r][c] for r in range(rows)] for c in range(cols)]
+            rows, cols = cols, rows
+        cost = [[-weights[i][j] for j in range(cols)] for i in range(rows)]
+        n_rows, n_cols = rows, cols
+    else:
+        size = max(rows, cols)
+        cost = [[0.0] * size for _ in range(size)]
+        for i in range(rows):
+            for j in range(cols):
+                cost[i][j] = -weights[i][j]
+        n_rows = n_cols = size
 
-    u = [0.0] * (size + 1)
-    v = [0.0] * (size + 1)
-    match = [0] * (size + 1)  # column -> row
-    way = [0] * (size + 1)
-    for i in range(1, size + 1):
+    inf = float("inf")
+    u = [0.0] * (n_rows + 1)
+    v = [0.0] * (n_cols + 1)
+    match = [0] * (n_cols + 1)  # column -> row
+    way = [0] * (n_cols + 1)
+    for i in range(1, n_rows + 1):
         match[0] = i
         j0 = 0
-        minv = [inf] * (size + 1)
-        used = [False] * (size + 1)
+        minv = [inf] * (n_cols + 1)
+        used = [False] * (n_cols + 1)
         while True:
             used[j0] = True
             i0, delta, j1 = match[j0], inf, 0
-            for j in range(1, size + 1):
+            for j in range(1, n_cols + 1):
                 if used[j]:
                     continue
                 cur = cost[i0 - 1][j - 1] - u[i0] - v[j]
@@ -416,7 +497,7 @@ def _max_weight_matching(weights: list[list[float]]) -> float:
                     minv[j], way[j] = cur, j0
                 if minv[j] < delta:
                     delta, j1 = minv[j], j
-            for j in range(size + 1):
+            for j in range(n_cols + 1):
                 if used[j]:
                     u[match[j]] += delta
                     v[j] -= delta
@@ -431,7 +512,7 @@ def _max_weight_matching(weights: list[list[float]]) -> float:
             j0 = j1
 
     total = 0.0
-    for j in range(1, size + 1):
+    for j in range(1, n_cols + 1):
         i = match[j]
         if 1 <= i <= rows and 1 <= j <= cols:
             total += weights[i - 1][j - 1]
@@ -439,9 +520,9 @@ def _max_weight_matching(weights: list[list[float]]) -> float:
 
 
 def score_all(store: Store, novel_id: str, gold: GoldSet) -> list[MetricScore]:
-    """MUC, B-cubed and CEAF-e over one gold set, plus the CoNLL average.
+    """MUC, B-cubed, CEAF-e and LEA over one gold set, plus the CoNLL average.
 
-    Uses the same offset-translated mention matching as `score_b3`, so the two
+    Uses the same offset-translated mention matching as `score_b3`, so the metrics
     disagree only where their definitions disagree, never because they looked at
     different mentions.
     """
@@ -452,10 +533,11 @@ def score_all(store: Store, novel_id: str, gold: GoldSet) -> list[MetricScore]:
         for key, target_id in system_of.items()
         if target_id and key in gold_partition
     }
-    scores = [
+    conll_scores = [
         muc(gold_partition, system_partition),
         b_cubed(gold_partition, system_partition),
         ceafe(gold_partition, system_partition),
     ]
-    average = conll_f1(*scores)
-    return [*scores, MetricScore("CoNLL", average, average, f1_only=True)]
+    lea_score = lea(gold_partition, system_partition)
+    average = conll_f1(*conll_scores)
+    return [*conll_scores, lea_score, MetricScore("CoNLL", average, average, f1_only=True)]

@@ -665,3 +665,10 @@ Whenever a decision is made or reversed, or a phase step lands, add or update an
 - **Per-line misread guard**: because `ex11` had WER 0.061 on the 8 trial lines (10-15 words each), `voice/levels.py::synthesize_checked` runs a per-line local ASR check (`openai/whisper-base.en` via `whisper_line_transcriber`, threshold `WER_RETRY_THRESHOLD = 0.15`), regenerating with a new seed up to 2 retries and keeping and logging the best take.
 - **Privacy and attribution**: owner voice samples are never committed or used as defaults; VCTK `p360` CC BY 4.0 attribution is recorded in `THIRD_PARTY_LICENSES.md` and `NOTICE`.
 - **Status**: implemented and unit-tested with stubs in `test_narrator_ex11.py`.
+
+### D76. E1 f-coref evidence adapter kept; E2 killed (2026-12-08)
+- **Decided**: keep the chapter-local `biu-nlp/f-coref` (MIT, ~90M, local) pronoun/nominal evidence adapter feeding the incremental resolver; kill E2 (calibrated scorer weights, 38% link precision).
+- **Why**: re-run on held-out splits gives LEA F1 3.99 to 31.33 (LitBank) and 5.25 to 24.27 (P&P), CoNLL +20.2 and +17.9, all paired 95% CIs excluding 0. LEA precision holds (LitBank 62.0 to 67.9, P&P 64.7 to 55.0).
+- **Cost**: wrong-merge mentions rise (LitBank 4.6% to 14.9%, P&P 0.8% to 17.8% of linked matched mentions); `conflict_policy="decline"` stays and the review queue carries it.
+- **Status**: merged; numbers in `docs/results/KG_RND_2026-12.md`. E3/E4 unmeasured.
+
