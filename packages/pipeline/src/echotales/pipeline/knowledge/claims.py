@@ -82,9 +82,9 @@ class ExtractedClaim(BaseModel):
 
 
 class ChapterClaimsOut(BaseModel):
+    witnesses_present: list[str] = Field(default_factory=list)
     relations: list[ExtractedRelation] = Field(default_factory=list)
     claims: list[ExtractedClaim] = Field(default_factory=list)
-    witnesses_present: list[str] = Field(default_factory=list)
 
 
 class StateProbeAnswerOut(BaseModel):
@@ -264,6 +264,18 @@ def _windows_for_chapter(blocks: list[Any], *, max_chars: int = _WINDOW_CHARS) -
     return out
 
 
+def _norm_punct(text: str) -> str:
+    return re.sub(r"\s+([,.;:!?\'\"])", r"\1", norm(text))
+
+
+def _quote_matches(quote: str, text: str) -> bool:
+    """Match verbatim quote even when source text has spaced punctuation (e.g. `Name ,`)."""
+    if quote_in(quote, text):
+        return True
+    q = _norm_punct(quote).strip(" .,;:\"'…")
+    return len(q) >= 8 and q in _norm_punct(text)
+
+
 def _prompt_window(entities: list[str], tagged_window: str) -> str:
     cast = ", ".join(entities[:35]) if entities else "(none pre-identified; use character/object names stated in passage)"
     return (
@@ -272,14 +284,14 @@ def _prompt_window(entities: list[str], tagged_window: str) -> str:
         "Focus on: interpersonal/family/organizational relations (`sibling`, `spouse`, `engaged`, `parent`, `employer`, `subordinate`, `member`, `ally`, `enemy`, `suitor`, `deceived`), "
         "durable state/role/title/affiliation/marital_status transitions, object/character location changes, accusations/rumors/secrets, and explicit contradictions or exposed lies.\n"
         "DO NOT extract fleeting physical sensations, gaze/posture micro-actions, or decorative props.\n"
-        "Rules for EVERY relation and claim:\n"
+        "Rules:\n"
+        "- witnesses_present: REQUIRED list of EVERY character physically present, speaking, listening, or directly witnessing events in this passage (omit absent characters, even if talked about or unaware).\n"
         "- value: crisp summary (1 to 7 words).\n"
         "- quote: EXACT verbatim substring from the passage text (10 to 90 characters, without `#N:` tags).\n"
-        "- observer: 'reader' for objective narrator facts, or the SPECIFIC character name if only that character learns/believes/hears it.\n"
+        "- observer: 'reader' for objective facts witnessed by present characters, or the SPECIFIC character name if only that character learns/believes/hears it.\n"
         "- truth_status: 'TRUE' (established fact), 'CLAIMED' (unverified assertion/rumor/account), 'FALSE' (explicitly exposed false).\n"
         "- is_transition: true ONLY when replacing a prior role, title, marital_status, affiliation, or location.\n"
-        "- contradicts_earlier: true ONLY when new evidence/letter/testimony explicitly disproves a prior claim or lie (set retracted_claim_hint).\n"
-        "- witnesses_present: ONLY characters who physically witnessed or directly heard the events in this passage (omit absent characters even if named).\n\n"
+        "- contradicts_earlier: true ONLY when new evidence/letter/testimony explicitly disproves a prior claim or lie (set retracted_claim_hint).\n\n"
         f"Passage:\n{tagged_window}"
     )
 
@@ -375,7 +387,7 @@ def extract_claims_for_novel(
             pos = DiscoursePosition(chapter=int(ch_num), offset=0)
 
             for er in out.relations:
-                if not quote_in(er.quote, plain):
+                if not _quote_matches(er.quote, plain):
                     report.rejected_quote += 1
                     continue
                 src_id = _resolve_entity_id(er.subject, by_id, name_map)
@@ -387,8 +399,9 @@ def extract_claims_for_novel(
                 ts = _truth_status(er.truth_status)
                 rel_type = _norm_key(er.relation_type)
 
+                existing_rels = store.get_relations(src_id)
                 if er.contradicts_earlier:
-                    for existing_rel in store.get_relations(src_id):
+                    for existing_rel in existing_rels:
                         if (
                             existing_rel.source_row_id is not None
                             and existing_rel.retracted_at is None
@@ -405,7 +418,7 @@ def extract_claims_for_novel(
                             )
 
                 if er.is_transition:
-                    for existing_rel in store.get_relations(src_id):
+                    for existing_rel in existing_rels:
                         if (
                             existing_rel.source_row_id is not None
                             and existing_rel.retracted_at is None
@@ -422,6 +435,14 @@ def extract_claims_for_novel(
                             store.set_relation_interval(existing_rel.source_row_id, closed)
                             report.transitions_closed += 1
 
+                already_active_rel = any(
+                    r.dst_self == dst_id
+                    and r.type == rel_type
+                    and r.retracted_at is None
+                    and r.interval.to_ub > ch_num
+                    and r.truth_status is ts
+                    for r in existing_rels
+                )
                 rel = Relation(
                     src_self=src_id,
                     dst_self=dst_id,
@@ -434,8 +455,9 @@ def extract_claims_for_novel(
                     evidence=f'"{er.quote[:160]}" [ch{ch_num:g}]',
                     confidence=0.80,
                 )
-                store.add_relation(novel_id, rel)
-                report.relations_added += 1
+                if not already_active_rel:
+                    store.add_relation(novel_id, rel)
+                    report.relations_added += 1
 
                 ref = observable_ref(rel)
                 witness_set = ({obs_id} if obs_id != OBSERVER_READER else present_ids)
@@ -445,7 +467,7 @@ def extract_claims_for_novel(
                         report.observations_added += 1
 
             for ec in out.claims:
-                if not quote_in(ec.quote, plain):
+                if not _quote_matches(ec.quote, plain):
                     report.rejected_quote += 1
                     continue
                 subj_id = _resolve_entity_id(ec.subject, by_id, name_map)
@@ -503,11 +525,20 @@ def extract_claims_for_novel(
                             store.set_attribute_interval(existing_attr.source_row_id, closed)
                             report.transitions_closed += 1
 
+                val_clean = ec.value.strip()[:200]
+                already_active_attr = any(
+                    a.key == key
+                    and norm(a.value) == norm(val_clean)
+                    and a.retracted_at is None
+                    and a.interval.to_ub > ch_num
+                    and a.truth_status is ts
+                    for a in existing_attrs
+                )
                 attr = Attribute(
                     target_kind=TargetKind.SELF,
                     target_id=subj_id,
                     key=key,
-                    value=ec.value.strip()[:200],
+                    value=val_clean,
                     interval=FuzzyInterval.open_ended(ch_num),
                     learned_at_pos=pos,
                     observer_id=OBSERVER_READER,
@@ -516,8 +547,9 @@ def extract_claims_for_novel(
                     evidence=f'"{ec.quote[:160]}" [ch{ch_num:g}]',
                     confidence=0.80,
                 )
-                store.add_attribute(novel_id, attr)
-                report.claims_added += 1
+                if not already_active_attr:
+                    store.add_attribute(novel_id, attr)
+                    report.claims_added += 1
 
                 ref = observable_ref(attr)
                 witness_set = ({obs_id} if obs_id != OBSERVER_READER else present_ids)
@@ -571,11 +603,14 @@ def format_epistemic_context(
         st: StateOfResult = resolver.state_of(
             tid, position=query_chapter, knowledge_pos=kpos, observer_id=obs_id
         )
-        # Preserve closed-by-unseen-event beliefs when querying a character observer.
+        # Preserve closed-by-unseen-event beliefs when querying a character observer,
+        # and surface earlier witnessed/known closed states so temporal comparisons are clear.
         attrs = dict(st.attributes)
+        all_attrs = store.get_attributes(TargetKind.SELF, tid)
+        closed_history: list[str] = []
         if obs_id != OBSERVER_READER:
             by_key_latest: dict[str, tuple[float, str]] = {}
-            for a in store.get_attributes(TargetKind.SELF, tid):
+            for a in all_attrs:
                 if a.key in attrs:
                     continue
                 if a.retracted_at is not None and a.retracted_at <= kpos:
@@ -587,12 +622,28 @@ def format_epistemic_context(
                     prev = by_key_latest.get(a.key)
                     if prev is None or seen_at.chapter >= prev[0]:
                         by_key_latest[a.key] = (float(seen_at.chapter), a.value)
-            for k, (_ch, v) in by_key_latest.items():
-                attrs[k] = f"{v} (last observed)"
+            for k, (ch_seen, v) in by_key_latest.items():
+                attrs[k] = f"{v} (last observed @ ch{ch_seen:g}; no later update observed)"
+
+        for a in all_attrs:
+            if a.retracted_at is not None and a.retracted_at <= kpos:
+                continue
+            if a.learned_at_pos > kpos:
+                continue
+            if (
+                a.interval.to_ub <= query_chapter
+                and a.key in attrs
+                and norm(attrs[a.key].split(" (last observed")[0]) != norm(a.value)
+                and (
+                    obs_id == OBSERVER_READER
+                    or (observable_ref(a) in obs_times and obs_times[observable_ref(a)] <= kpos)
+                )
+            ):
+                closed_history.append(f"{a.key}={a.value} [ch{a.interval.from_lb:g}->ch{a.interval.to_ub:g}]")
 
         claimed_keys = {
             a.key
-            for a in store.get_attributes(TargetKind.SELF, tid)
+            for a in all_attrs
             if a.retracted_at is None and a.truth_status is TruthStatus.CLAIMED and a.key in attrs and attrs[a.key] == a.value
         }
         rel_strs = [f"{rt} -> {by_id[dst].canonical_label if dst in by_id else dst}" for rt, dst in st.relationships]
@@ -603,7 +654,7 @@ def format_epistemic_context(
 
         # Surface retractions visible up to `query_chapter` cleanly without hiding them as true.
         retracted_notes = []
-        for a in store.get_attributes(TargetKind.SELF, tid):
+        for a in all_attrs:
             if (
                 a.retracted_at is not None
                 and a.retracted_at <= kpos
@@ -619,12 +670,14 @@ def format_epistemic_context(
                 dst_label = by_id[r.dst_self].canonical_label if r.dst_self in by_id else r.dst_self
                 retracted_notes.append(f"RETRACTED@{r.retracted_at.chapter:g}({r.type}->{dst_label})")
 
-        if st.aliases or attr_strs or rel_strs or retracted_notes:
+        if st.aliases or attr_strs or rel_strs or closed_history or retracted_notes:
             lines.append(f"\nEntity: {ent.canonical_label}")
             if st.aliases:
                 lines.append(f"  Known aliases: {', '.join(st.aliases[:8])}")
             if attr_strs:
                 lines.append(f"  States/Roles: {'; '.join(attr_strs)}")
+            if closed_history:
+                lines.append(f"  Prior states (now superseded): {'; '.join(closed_history[-5:])}")
             if rel_strs:
                 lines.append(f"  Relations: {'; '.join(rel_strs)}")
             if retracted_notes:
