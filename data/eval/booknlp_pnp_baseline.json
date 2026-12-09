@@ -1,0 +1,58 @@
+{
+  "doc": "pride_and_prejudice_1342",
+  "split": "chapters >= 21",
+  "n_test_chapters": 41,
+  "scorer": "bookcoref.score_bookcoref (same as egis_verify.py)",
+  "results": {
+    "booknlp_characters_persons": {
+      "MUC_P": 80.8,
+      "MUC_R": 91.15,
+      "MUC_F1": 85.66,
+      "B3_P": 56.22,
+      "B3_R": 46.63,
+      "B3_F1": 50.98,
+      "CEAFe_P": 1.38,
+      "CEAFe_R": 62.44,
+      "CEAFe_F1": 2.7,
+      "LEA_P": 45.59,
+      "LEA_R": 31.08,
+      "LEA_F1": 36.96,
+      "CoNLL_F1": 46.45,
+      "gold_mentions": 11568,
+      "system_mentions": 14635,
+      "exact_span_matches": 11304,
+      "wrong_merges": {
+        "linked": 11114,
+        "wrong": 2856,
+        "rate_pct": 25.7,
+        "multi_clusters": 281,
+        "corrupted_clusters": 142
+      }
+    },
+    "booknlp_all_clusters": {
+      "MUC_P": 80.8,
+      "MUC_R": 91.15,
+      "MUC_F1": 85.66,
+      "B3_P": 56.22,
+      "B3_R": 46.63,
+      "B3_F1": 50.98,
+      "CEAFe_P": 1.38,
+      "CEAFe_R": 62.44,
+      "CEAFe_F1": 2.7,
+      "LEA_P": 45.59,
+      "LEA_R": 31.08,
+      "LEA_F1": 36.96,
+      "CoNLL_F1": 46.45,
+      "gold_mentions": 11568,
+      "system_mentions": 14635,
+      "exact_span_matches": 11304,
+      "wrong_merges": {
+        "linked": 11114,
+        "wrong": 2856,
+        "rate_pct": 25.7,
+        "multi_clusters": 281,
+        "corrupted_clusters": 142
+      }
+    }
+  }
+}
