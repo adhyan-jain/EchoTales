@@ -16,10 +16,17 @@ from __future__ import annotations
 import re
 import time
 from collections import defaultdict
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Literal
 
-from echotales.core.enums import OBSERVER_SYSTEM, AssertedBy, TargetKind, TruthStatus
+from echotales.core.enums import (
+    OBSERVER_SYSTEM,
+    AssertedBy,
+    AttributeCertainty,
+    TargetKind,
+    TruthStatus,
+)
 from echotales.core.interval import Certainty, FuzzyInterval
 from echotales.core.models import Attribute, Chapter, DiscoursePosition, Mention
 from echotales.core.state import StateResolver
@@ -115,6 +122,46 @@ class DossierFact:
     model: str
     #: True when no fact holds at the asked time and this is the nearest later one (a look known only from later chapters).
     extrapolated: bool = False
+    certainty: AttributeCertainty = AttributeCertainty.ESTABLISHED
+    provenance: Literal["text", "later_canon", "designed"] = "text"
+
+
+@dataclass(slots=True)
+class CanonicalTrait:
+    """Single attribute entry annotated with epistemic certainty and provenance."""
+
+    key: str
+    value: str
+    certainty: AttributeCertainty
+    provenance: Literal["text", "later_canon", "designed"] = "text"
+    source_chapter: float | None = None
+    quote: str = ""
+
+
+@dataclass(slots=True)
+class CharacterCanon:
+    """Strict canonical record separating established/later-canon facts from UNKNOWN slots."""
+
+    entity_id: str
+    label: str
+    chapter: float
+    traits: dict[str, CanonicalTrait] = field(default_factory=dict)
+
+    @property
+    def unknown_keys(self) -> tuple[str, ...]:
+        return tuple(k for k, t in self.traits.items() if t.certainty is AttributeCertainty.UNKNOWN)
+
+
+@dataclass(slots=True)
+class TemporaryVisualDesign:
+    """Ephemeral visual-render overlay that fills UNKNOWN canon traits without mutating canon."""
+
+    entity_id: str
+    label: str
+    chapter: float
+    design_status: Literal["temporary", "canonical"] = "temporary"
+    resolved_traits: dict[str, CanonicalTrait] = field(default_factory=dict)
+    overridden_by_canon: tuple[str, ...] = ()
 
 
 @dataclass(slots=True)
@@ -129,6 +176,61 @@ class Dossier:
 
     def facts(self) -> list[DossierFact]:
         return [f for fs in self.appearance.values() for f in fs] + self.roles + self.affiliations
+
+    def to_canon(self, keys: tuple[str, ...] = APPEARANCE_KEYS) -> CharacterCanon:
+        """Build an explicit UNKNOWN-aware `CharacterCanon` over `keys`."""
+        traits: dict[str, CanonicalTrait] = {}
+        for k in keys:
+            facts = self.appearance.get(k, [])
+            if not facts:
+                traits[k] = CanonicalTrait(
+                    key=k, value="", certainty=AttributeCertainty.UNKNOWN, provenance="text"
+                )
+            else:
+                f = facts[-1]
+                traits[k] = CanonicalTrait(
+                    key=k,
+                    value=f.value,
+                    certainty=f.certainty,
+                    provenance=f.provenance,
+                    source_chapter=f.source_chapter,
+                    quote=f.quote,
+                )
+        return CharacterCanon(entity_id=self.entity_id, label=self.label, chapter=self.chapter, traits=traits)
+
+
+def build_temporary_design(
+    canon: CharacterCanon,
+    defaults: Mapping[str, str] | None = None,
+) -> TemporaryVisualDesign:
+    """Create a `TemporaryVisualDesign` yielding automatically to any canonical trait."""
+    resolved: dict[str, CanonicalTrait] = {}
+    overridden: list[str] = []
+    used_design = False
+    default_map = defaults or {}
+    for key, trait in canon.traits.items():
+        if trait.certainty is not AttributeCertainty.UNKNOWN:
+            resolved[key] = trait
+            if key in default_map:
+                overridden.append(key)
+        elif default_map.get(key):
+            used_design = True
+            resolved[key] = CanonicalTrait(
+                key=key,
+                value=default_map[key],
+                certainty=AttributeCertainty.DESIGNED,
+                provenance="designed",
+            )
+        else:
+            resolved[key] = trait
+    return TemporaryVisualDesign(
+        entity_id=canon.entity_id,
+        label=canon.label,
+        chapter=canon.chapter,
+        design_status="temporary" if used_design else "canonical",
+        resolved_traits=resolved,
+        overridden_by_canon=tuple(overridden),
+    )
 
 
 def parse_evidence(evidence: str) -> tuple[str, float, int, str] | None:
@@ -442,6 +544,7 @@ def _write_fact(
         learned_at_pos=DiscoursePosition(chapter=int(number), offset=block), observer_id=OBSERVER,
         asserted_by=AssertedBy.INFERENCE, truth_status=TruthStatus.TRUE,
         evidence=f'"{quote}" [ch{number:g} #{block} {model}]', confidence=CONFIDENCE,
+        attribute_certainty=AttributeCertainty.ESTABLISHED, provenance_tag="text",
     ))
     if key in SINGLE_VALUED:
         _rechain(store, sid, kind, target, key)
@@ -473,7 +576,25 @@ def _rechain(store: Store, sid: str, kind: TargetKind, target: str, key: str) ->
 
 def _fact(a: Attribute, *, extrapolated: bool = False) -> DossierFact | None:
     p = parse_evidence(a.evidence)
-    return DossierFact(a.key, a.value, p[0], p[1], p[2], p[3], extrapolated) if p else None
+    if not p:
+        return None
+    cert = AttributeCertainty.INFERRED if extrapolated else a.attribute_certainty
+    prov: Literal["text", "later_canon", "designed"] = (
+        "later_canon"
+        if extrapolated
+        else ("designed" if a.provenance_tag == "designed" else "text")
+    )
+    return DossierFact(
+        a.key,
+        a.value,
+        p[0],
+        p[1],
+        p[2],
+        p[3],
+        extrapolated=extrapolated,
+        certainty=cert,
+        provenance=prov,
+    )
 
 
 def first_in_person_chapter(store: Store, novel_id: str, entity_id: str) -> float | None:
@@ -543,3 +664,127 @@ def _file(d: Dossier, f: DossierFact) -> None:
         d.affiliations.append(f)
     else:
         d.appearance.setdefault(f.key, []).append(f)
+
+
+@dataclass(frozen=True, slots=True)
+class SceneSpatialConstraint:
+    """One narrative constraint or uncertain placeholder for Narrative-to-Geometry contracts."""
+
+    subject_id: str
+    relation: str
+    value: str
+    certainty: AttributeCertainty
+    source_type: Literal["canonical_text", "creative_staging", "unknown"]
+
+
+@dataclass(slots=True)
+class UncertaintyRepairBudget:
+    """Graph-derived uncertainty signal guiding visual repair and reroll allocation (UBVR)."""
+
+    chapter: float
+    participant_count: int
+    provisional_entities: int
+    unknown_trait_fraction: float
+    repair_priority: float
+    recommended_rerolls: int
+    needs_human_review: bool
+
+
+@dataclass(slots=True)
+class SceneGraphContract:
+    """Downstream graph-side scene contract built solely from `state_of()` + dossiers."""
+
+    novel_id: str
+    chapter: float
+    participants: list[str] = field(default_factory=list)
+    provisional_participants: list[str] = field(default_factory=list)
+    dossiers: dict[str, Dossier] = field(default_factory=dict)
+    canonical_constraints: list[SceneSpatialConstraint] = field(default_factory=list)
+    uncertain_placeholders: list[SceneSpatialConstraint] = field(default_factory=list)
+
+
+def build_uncertainty_repair_budget(
+    contract: SceneGraphContract,
+    *,
+    required_traits: tuple[str, ...] = ("hair_color", "eye_color", "clothing", "age"),
+    base_rerolls: int = 1,
+    max_rerolls: int = 4,
+) -> UncertaintyRepairBudget:
+    """Compute Uncertainty-Budgeted Visual Repair (UBVR) signals without touching image models."""
+    total_slots = max(1, len(contract.participants) * max(1, len(required_traits)))
+    unknown_slots = 0
+    for pid in contract.participants:
+        dos = contract.dossiers.get(pid)
+        if dos is None:
+            unknown_slots += len(required_traits)
+            continue
+        canon = dos.to_canon(required_traits)
+        unknown_slots += sum(
+            1 for k in required_traits if canon.traits[k].certainty is AttributeCertainty.UNKNOWN
+        )
+    unk_frac = unknown_slots / total_slots
+    prov_count = len(contract.provisional_participants)
+    prov_ratio = prov_count / max(1, len(contract.participants))
+    priority = round(min(1.0, 0.5 * prov_ratio + 0.5 * unk_frac), 4)
+    extra = 1 if priority >= 0.4 else 0
+    if priority >= 0.75:
+        extra = 2
+    rerolls = min(max_rerolls, base_rerolls + extra)
+    return UncertaintyRepairBudget(
+        chapter=contract.chapter,
+        participant_count=len(contract.participants),
+        provisional_entities=prov_count,
+        unknown_trait_fraction=round(unk_frac, 4),
+        repair_priority=priority,
+        recommended_rerolls=rerolls,
+        needs_human_review=prov_count > 0 or unk_frac > 0.75,
+    )
+
+
+def build_scene_graph_contract(
+    store: Store,
+    novel_id: str,
+    chapter: float,
+    participant_ids: list[str],
+    *,
+    whole_novel: bool = False,
+) -> SceneGraphContract:
+    """Compile a spoiler-safe, unknown-aware scene graph contract via `state_of()` + `dossier_at()`."""
+    from echotales.core.enums import EntityStatus
+
+    resolver = StateResolver(store, novel_id)
+    kn = None if whole_novel else DiscoursePosition(chapter=int(chapter), offset=10**6)
+    obs = OBSERVER_SYSTEM if whole_novel else "reader"
+    contract = SceneGraphContract(novel_id=novel_id, chapter=chapter, participants=list(participant_ids))
+
+    for pid in participant_ids:
+        self_ent = store.get_self(pid)
+        if self_ent is not None and self_ent.status is EntityStatus.PROVISIONAL:
+            contract.provisional_participants.append(pid)
+        dos = dossier_at(store, novel_id, pid, chapter, whole_novel=whole_novel, extrapolate=False)
+        contract.dossiers[pid] = dos
+        st = resolver.state_of(pid, position=chapter, observer_id=obs, knowledge_pos=kn)
+        for key in ("location", "pose", "action", "clothing", "weapon", "injury"):
+            val = st.attributes.get(key)
+            if val:
+                cert = st.attribute_certainty.get(key, AttributeCertainty.ESTABLISHED)
+                contract.canonical_constraints.append(
+                    SceneSpatialConstraint(
+                        subject_id=pid,
+                        relation=key,
+                        value=val,
+                        certainty=cert,
+                        source_type="canonical_text",
+                    )
+                )
+        if "location" not in st.attributes:
+            contract.uncertain_placeholders.append(
+                SceneSpatialConstraint(
+                    subject_id=pid,
+                    relation="relative_position",
+                    value="unspecified_in_text",
+                    certainty=AttributeCertainty.UNKNOWN,
+                    source_type="unknown",
+                )
+            )
+    return contract

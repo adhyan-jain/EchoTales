@@ -11,16 +11,27 @@ from echotales.pipeline.knowledge.affiliation_extract import (
     expand_group_cast,
     extract_volume_affiliations,
 )
+from echotales.pipeline.knowledge.claims import (
+    ClaimsExtractReport,
+    answer_probe_e3,
+    extract_claims_for_novel,
+    format_epistemic_context,
+)
 from echotales.pipeline.knowledge.dossier import Dossier, DossierFact, build_dossiers, dossier_at
 from echotales.pipeline.knowledge.future_brief import build_brief, build_briefs
 from echotales.pipeline.knowledge.glossary import build_glossary, load_glossary
-from echotales.pipeline.knowledge.location_extract import LocationExtractReport, extract_volume_locations
+from echotales.pipeline.knowledge.location_extract import (
+    LocationExtractReport,
+    extract_volume_locations,
+)
 
 __all__ = [
+    "ClaimsExtractReport",
     "Dossier",
     "DossierFact",
     "LocationExtractReport",
     "LookCheckpoint",
+    "answer_probe_e3",
     "build_brief",
     "build_briefs",
     "build_dossiers",
@@ -28,7 +39,9 @@ __all__ = [
     "character_checkpoints",
     "dossier_at",
     "expand_group_cast",
+    "extract_claims_for_novel",
     "extract_volume_affiliations",
     "extract_volume_locations",
+    "format_epistemic_context",
     "load_glossary",
 ]
