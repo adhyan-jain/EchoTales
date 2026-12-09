@@ -211,6 +211,11 @@ class Settings(BaseSettings):
     #: "fast", local-high and cloud "hybrid"; a stub run, or one without the `ml` extra, stays on the legacy path
     #: (`mentions/runner.py::resolve_detector_mode`). Hybrid and fast need the `ml` extra and are ignored in stub mode.
     mentions_detector: str = ""
+    #: Attach still-unresolved pronouns to an existing Self from dialogue speaker/addressee and discourse salience
+    #: (`anaphora/discourse.py`). Off by default: on P&P dev it lifts LEA F1 15.8 -> 34.3 but individual links are only
+    #: ~55-75% accurate (`data/eval/pronoun_discourse_ablation_dev.json`), so non-negotiable 9 keeps it opt-in until the
+    #: gold-calibrated threshold exists. Evidence-only and reversible (`retract_discourse_links`).
+    discourse_pronouns: bool = False
     #: A HF repo id or a local directory (GLiNER.from_pretrained takes either), so an offline box can pin a revision.
     mentions_gliner_model: str = "urchade/gliner_medium-v2.1"
     #: Ollama model for the hybrid context classifier (`Task.NER_CLASSIFY`); qwen3:8b won the D69 bake-off. It only

@@ -585,9 +585,17 @@ def _run_pipeline(store: Store, job_id: str, novel_id: str, params: dict[str, An
         stage(s_mentions, lambda: detect_mentions(novel_id, store, lexicon=lexicon, client=client))
         stage(s_speakers, lambda: attribute_novel(novel_id, store, client=client, llm_chapter_cutoff=0.0))
         stage(s_anaphora, lambda: anaphora_resolve(novel_id, store, recover_pronoun_speakers=False))
-        stage(s_resolve, lambda: global_resolve(
-            novel_id, store, lexicon=lexicon, corrections_log=corrections_log, force_rewipe=False
-        ))
+        def _resolve_and_link() -> Any:
+            out = global_resolve(
+                novel_id, store, lexicon=lexicon, corrections_log=corrections_log, force_rewipe=False
+            )
+            if get_settings().discourse_pronouns:
+                from echotales.pipeline.anaphora.discourse import link_pronouns_discourse
+
+                link_pronouns_discourse(store, novel_id)
+            return out
+
+        stage(s_resolve, _resolve_and_link)
         if client is not None and not params.get("skip_reader"):
             from echotales.pipeline.reader.runner import read_novel
 
