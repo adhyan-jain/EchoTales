@@ -13,6 +13,7 @@ share of mentions resolve by exact match at zero cost.
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -53,6 +54,12 @@ from echotales.pipeline.mentions.ner_classify import ClassifyCache, LlmNameClass
 from echotales.pipeline.mentions.parenthetical import (
     find_parentheticals,
 )
+from echotales.pipeline.mentions.proposers import (
+    ProposalChannel,
+    is_first_person_narration_text,
+    propose_all_channels,
+)
+from echotales.pipeline.mentions.referentiality import merge_and_filter_proposals
 from echotales.pipeline.mentions.seed import seed_from_volume
 from echotales.pipeline.spans import classify_chapter
 
@@ -153,6 +160,7 @@ def detect_mentions_in_chapter(
     credits: set[str] | None = None,
     detector_label: str | None = None,
     model_id: str | None = None,
+    multichannel: bool = False,
 ) -> tuple[list[Mention], dict[str, int]]:
     """Run layers 1 and 2 over one chapter and merge them.
 
@@ -201,7 +209,18 @@ def detect_mentions_in_chapter(
             return "credit"
         return None
 
-    for span in classify_chapter(chapter):
+    chapter_spans = list(classify_chapter(chapter))
+    include_1sg_nar = False
+    lowercase_words: frozenset[str] = frozenset()
+    if multichannel:
+        nar_text = "\n".join(
+            sp.text for sp in chapter_spans
+            if sp.span_type in (SpanType.NARRATION_ACTION, SpanType.NARRATION_EXPOSITION)
+        )
+        include_1sg_nar = is_first_person_narration_text(nar_text)
+        lowercase_words = frozenset(w for w in re.findall(r"\b[a-z]+\b", chapter.story_text))
+
+    for span in chapter_spans:
         if span.span_type in (SpanType.NON_DIEGETIC, SpanType.SYSTEM_WINDOW):
             continue
 
@@ -239,57 +258,138 @@ def detect_mentions_in_chapter(
             )
 
         # Layer 1: statistical spans, minus anything the gazetteer already has.
-        for ner_span in detector.detect(text):
-            if _blocked_by_gazetteer(ner_span, taken):
-                continue
-            alias_type, confidence = classify_alias_type(ner_span.text, lexicon=lexicon)
-            if not alias_type.enters_graph:
-                stats["generic"] += 1
-                continue
-            reason = rejected(ner_span.text, label=ner_span.label)
-            if reason:
-                stats[reason] += 1
-                continue
-            stats["ner"] += 1
-            # The longer name replaces any accepted gazetteer mention inside it ("Miss" in "Miss Bingley"), or the
-            # same words would be two overlapping mentions.
-            lo, hi = span.start + ner_span.start, span.start + ner_span.end
-            # Offsets are block-relative, so the block has to match: comparing ranges alone deleted any earlier
-            # gazetteer mention in the chapter that shared these offsets (313 lost on LotM, 156 of them "Klein").
-            inside = [
-                m for m in mentions
-                if m.block_index == span.block_index
-                and m.method is ResolutionMethod.GAZETTEER_EXACT and lo <= m.offset and m.offset + len(m.text) <= hi
-                and len(m.text) < hi - lo
-            ]
-            for m in inside:
-                mentions.remove(m)
-                stats["gazetteer"] -= 1
-                superseded += 1  # keeps `index` unique: mention ids are `m{index}`, so a reused index would overwrite
-            taken.append((ner_span.start, ner_span.end))
-            mentions.append(
-                _make_mention(
-                    chapter,
-                    span,
-                    surface=ner_span.text,
-                    offset=span.start + ner_span.start,
-                    alias_type=alias_type,
-                    reference_mode=reference_mode,
-                    method=ResolutionMethod.SCORED,
-                    target_id=None,
-                    confidence=min(confidence, ner_span.score),
-                    segment_id=segment_id,
-                    index=len(mentions) + superseded,
-                    entity_label=ner_span.label.strip().lower() or None,
-                    **_provenance(ner_span, detector_label, model_id),
-                )
+        raw_ner = [s for s in detector.detect(text) if not _blocked_by_gazetteer(s, taken)]
+        if multichannel:
+            merged_props = merge_and_filter_proposals(
+                propose_all_channels(
+                    text,
+                    span_type=span.span_type,
+                    ner_spans=raw_ner,
+                    lexicon=lexicon,
+                    include_1sg_in_narration=include_1sg_nar,
+                    lowercase_words=lowercase_words,
+                ),
+                text=text,
+                lexicon=lexicon,
             )
+            for mp in merged_props:
+                if _blocked_by_gazetteer_coords(mp.start, mp.end, taken):
+                    continue
+                alias_type, confidence = classify_alias_type(
+                    mp.surface, lexicon=lexicon, is_address=mp.is_address
+                )
+                # Suppress common nouns/credits for rigid proper-name candidates, while allowing
+                # referential non-rigid nominals/titles/relationals/pronouns into Mention persistence.
+                if alias_type.enters_graph:
+                    reason = rejected(mp.surface, label=mp.entity_label)
+                    if reason:
+                        stats[reason] += 1
+                        continue
+                stats["ner"] += 1
+                lo, hi = span.start + mp.start, span.start + mp.end
+                is_pron_only = mp.channels == (ProposalChannel.PRONOUN.value,)
+                if not is_pron_only:
+                    inside = [
+                        m for m in mentions
+                        if m.block_index == span.block_index
+                        and m.method is ResolutionMethod.GAZETTEER_EXACT
+                        and lo <= m.offset and m.offset + len(m.text) <= hi
+                        and len(m.text) < hi - lo
+                    ]
+                    for m in inside:
+                        mentions.remove(m)
+                        stats["gazetteer"] -= 1
+                        superseded += 1
+                taken.append((mp.start, mp.end))
+                prov = (
+                    _provenance(mp.ner_span, detector_label, model_id)  # type: ignore[arg-type]
+                    if mp.ner_span is not None
+                    else {
+                        "detector": "+".join(mp.channels) or "multichannel",
+                        "model_id": model_id,
+                        "ner_score": mp.score,
+                    }
+                )
+                prov["evidence_json"] = mp.to_evidence_json(
+                    prov.get("evidence_json") if isinstance(prov.get("evidence_json"), str) else None
+                )
+                mentions.append(
+                    _make_mention(
+                        chapter,
+                        span,
+                        surface=mp.surface,
+                        offset=lo,
+                        alias_type=alias_type,
+                        reference_mode=reference_mode,
+                        method=ResolutionMethod.SCORED,
+                        target_id=None,
+                        confidence=min(confidence, mp.score),
+                        segment_id=segment_id,
+                        index=len(mentions) + superseded,
+                        entity_label=mp.entity_label or None,
+                        **prov,
+                    )
+                )
+        else:
+            for ner_span in raw_ner:
+                alias_type, confidence = classify_alias_type(ner_span.text, lexicon=lexicon)
+                if not alias_type.enters_graph:
+                    stats["generic"] += 1
+                    continue
+                reason = rejected(ner_span.text, label=ner_span.label)
+                if reason:
+                    stats[reason] += 1
+                    continue
+                stats["ner"] += 1
+                # The longer name replaces any accepted gazetteer mention inside it ("Miss" in "Miss Bingley"), or the
+                # same words would be two overlapping mentions.
+                lo, hi = span.start + ner_span.start, span.start + ner_span.end
+                # Offsets are block-relative, so the block has to match: comparing ranges alone deleted any earlier
+                # gazetteer mention in the chapter that shared these offsets (313 lost on LotM, 156 of them "Klein").
+                inside = [
+                    m for m in mentions
+                    if m.block_index == span.block_index
+                    and m.method is ResolutionMethod.GAZETTEER_EXACT and lo <= m.offset and m.offset + len(m.text) <= hi
+                    and len(m.text) < hi - lo
+                ]
+                for m in inside:
+                    mentions.remove(m)
+                    stats["gazetteer"] -= 1
+                    superseded += 1  # keeps `index` unique: mention ids are `m{index}`, so a reused index would overwrite
+                taken.append((ner_span.start, ner_span.end))
+                mentions.append(
+                    _make_mention(
+                        chapter,
+                        span,
+                        surface=ner_span.text,
+                        offset=span.start + ner_span.start,
+                        alias_type=alias_type,
+                        reference_mode=reference_mode,
+                        method=ResolutionMethod.SCORED,
+                        target_id=None,
+                        confidence=min(confidence, ner_span.score),
+                        segment_id=segment_id,
+                        index=len(mentions) + superseded,
+                        entity_label=ner_span.label.strip().lower() or None,
+                        **_provenance(ner_span, detector_label, model_id),
+                    )
+                )
 
         for paren in find_parentheticals(text, known_entities=known_entities):
             stats["parenthetical"] += 1
             stats[f"paren_{paren.kind.value}"] = stats.get(f"paren_{paren.kind.value}", 0) + 1
 
     return mentions, stats
+
+
+def _blocked_by_gazetteer_coords(p_start: int, p_end: int, taken: list[tuple[int, int]]) -> bool:
+    for start, end in taken:
+        if end <= p_start or start >= p_end:
+            continue
+        if p_start <= start and end <= p_end and (end - start) < (p_end - p_start):
+            continue
+        return True
+    return False
 
 
 def _blocked_by_gazetteer(span: NerSpan, taken: list[tuple[int, int]]) -> bool:
@@ -300,13 +400,7 @@ def _blocked_by_gazetteer(span: NerSpan, taken: list[tuple[int, int]]) -> bool:
     skipped as overlapping. The bare hit is itself dropped as a common noun, so the whole name vanished: in Pride and
     Prejudice ch2 the model returned Mr. Bennet, Mrs. Bennet and Mr. Bingley and none became a mention (25 candidate
     spans, 20 dropped as the bare honorific). The longer span supersedes the shorter hit."""
-    for start, end in taken:
-        if end <= span.start or start >= span.end:
-            continue
-        if span.start <= start and end <= span.end and (end - start) < (span.end - span.start):
-            continue
-        return True
-    return False
+    return _blocked_by_gazetteer_coords(span.start, span.end, taken)
 
 
 def _provenance(span: NerSpan, detector_label: str, model_id: str | None) -> dict[str, object]:
@@ -373,7 +467,7 @@ def _make_mention(
     )
 
 
-DETECTOR_MODES = ("llm", "hybrid", "fast", "heuristic")
+DETECTOR_MODES = ("llm", "hybrid", "fast", "heuristic", "multichannel")
 
 
 def resolve_detector_mode(cfg: Settings, client: object | None) -> str:
@@ -468,26 +562,30 @@ def detect_mentions(
     hybrid: HybridDetector | None = None
     classify_cache: ClassifyCache | None = None
     classifier: LlmNameClassifier | None = None
-    if mode in ("hybrid", "fast") and detector is None:
-        # Fast never asks a model about a candidate, so no classifier and no ollama call at all.
-        if client is not None and mode == "hybrid":
-            classify_cache = ClassifyCache(
-                Path(cfg.lexicon_path) / f"{novel_id}-ner-classify-cache.json",
-                model=getattr(client, "model_for", lambda _t: "")(Task.NER_CLASSIFY),
+    if mode in ("hybrid", "fast", "multichannel") and detector is None:
+        from echotales.pipeline.config import LLMMode, ModelBackend
+
+        if mode != "multichannel" or (
+            client is not None and cfg.llm_mode is not LLMMode.STUB and getattr(client, "backend", None) is not ModelBackend.STUB
+        ):
+            if client is not None and mode == "hybrid":
+                classify_cache = ClassifyCache(
+                    Path(cfg.lexicon_path) / f"{novel_id}-ner-classify-cache.json",
+                    model=getattr(client, "model_for", lambda _t: "")(Task.NER_CLASSIFY),
+                )
+                classifier = LlmNameClassifier(client, novel_id=novel_id, cache=classify_cache)
+            hybrid = build_hybrid_detector(
+                cfg,
+                client=client,
+                classifier=classifier,
+                seed_names=seed_names,
+                is_wordlike=profile.only_capitalised_at_sentence_start if profile is not None else None,
+                fast=mode in ("fast", "multichannel"),
             )
-            classifier = LlmNameClassifier(client, novel_id=novel_id, cache=classify_cache)
-        hybrid = build_hybrid_detector(
-            cfg,
-            client=client,
-            classifier=classifier,
-            seed_names=seed_names,
-            is_wordlike=profile.only_capitalised_at_sentence_start if profile is not None else None,
-            fast=mode == "fast",
-        )
-        if hybrid is not None:
-            chapter_ner, name_cache, detector_label = hybrid, None, None
-            report.detector_name = hybrid.name
-            hybrid.precompute([t for c in store.iter_chapters(novel_id) for t in chunk_text(c.story_text)])
+            if hybrid is not None:
+                chapter_ner, name_cache, detector_label = hybrid, None, None
+                report.detector_name = "multichannel" if mode == "multichannel" else hybrid.name
+                hybrid.precompute([t for c in store.iter_chapters(novel_id) for t in chunk_text(c.story_text)])
         else:
             classify_cache = classifier = None
 
@@ -541,6 +639,7 @@ def detect_mentions(
             credits=report.credit_surfaces,
             detector_label=detector_label,
             model_id=llm_model or None,
+            multichannel=mode == "multichannel",
         )
 
         # Full re-derivation, not an incremental update -- clear this

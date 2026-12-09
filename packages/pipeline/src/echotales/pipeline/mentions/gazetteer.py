@@ -23,7 +23,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 import ahocorasick
-from echotales.core.enums import AliasType
+from echotales.core.enums import AliasStatus, AliasType
 from echotales.pipeline.ingest.normalize import FOOTNOTE_MARK_AT
 
 #: Surface forms that are common words in some contexts and names in others.
@@ -107,15 +107,21 @@ class Gazetteer:
         alias: str,
         alias_type: AliasType,
         target_id: str | None = None,
+        *,
+        alias_status: AliasStatus = AliasStatus.CONFIRMED,
     ) -> None:
         """Register an alias.
 
-        Generic descriptors are refused outright. They are scene-local and must
-        never enter the graph (non-negotiable #4); admitting them here would
-        reintroduce the largest class of false matches through the cheapest,
-        highest-trust path in the pipeline.
+        Generic descriptors are refused outright (NN4), and under the EGIS
+        Identity Firewall unconfirmed alias hypotheses (`OBSERVED`,
+        `PROVISIONAL`, `REJECTED`, `RETRACTED`) are excluded from the FORCE_LINK
+        automaton.
         """
-        if not alias_type.enters_graph:
+        if (
+            not alias_type.enters_graph
+            or (target_id is not None and alias_type.is_speaker_relative)
+            or not alias_status.is_gazetteer_eligible
+        ):
             return
         cleaned = alias.strip()
         # Single characters and very short forms match inside unrelated words

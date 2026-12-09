@@ -54,8 +54,36 @@ _TRANSFERABLE_TITLE_NOUNS = frozenset(
         "sect head", "patriarch", "matriarch", "city lord", "guild master",
         "guild leader", "guild head", "village head", "village chief",
         "headmaster", "dean", "chancellor", "king", "queen", "emperor",
-        "empress", "chief elder", "grand elder",
+        "empress", "chief elder", "grand elder", "supreme elder",
+        "first supreme elder", "second supreme elder", "third supreme elder",
     ]
+)
+
+_THIRD_PERSON_POSSESSIVE = ("his ", "her ", "their ")
+_RELATIONAL_HEAD_HINTS = frozenset(
+    {
+        "father", "mother", "brother", "sister", "son", "daughter", "uncle", "aunt",
+        "cousin", "nephew", "niece", "grandfather", "grandmother", "grandson",
+        "granddaughter", "husband", "wife", "spouse", "parent", "child", "sibling",
+        "master", "teacher", "disciple", "apprentice", "mentor", "lord", "lady",
+        "patron", "benefactor", "steward", "servant", "maid", "attendant", "friend",
+        "companion", "partner", "rival", "enemy", "captain", "commander", "leader",
+        "chief", "elder", "head",
+    }
+)
+_PRONOUNS_GENERIC = frozenset(
+    {
+        "i", "me", "my", "mine", "myself",
+        "you", "your", "yours", "yourself",
+        "he", "him", "his", "himself",
+        "she", "her", "hers", "herself",
+        "we", "us", "our", "ours", "ourselves",
+        "they", "them", "their", "theirs", "themselves",
+        "it", "its", "itself",
+    }
+)
+_ADDRESS_RELATIONAL_TOKENS = _RELATIONAL_HEAD_HINTS | frozenset(
+    {"sir", "madam", "ma'am", "junior", "senior", "dear", "majesty", "highness", "grace", "lordship", "ladyship"}
 )
 
 # Descriptive epithets: article-led but naming a specific, distinctive holder.
@@ -87,6 +115,8 @@ def classify_alias_type(
     text = surface.strip()
     if not text:
         return AliasType.GENERIC_DESCRIPTOR, 1.0
+    if text.casefold() in _PRONOUNS_GENERIC:
+        return AliasType.GENERIC_DESCRIPTOR, 0.90
 
     # The lexicon is authoritative where it has an opinion: it encodes
     # knowledge that cannot be recovered from the text.
@@ -114,11 +144,19 @@ def classify_alias_type(
     if lowered.startswith(("this ", "my ", "your ", "our ")):
         return AliasType.RELATIONAL_DEICTIC, 0.75
 
-    # A form used as direct address is relational even when the head noun is an
-    # ordinary role word -- "Master, I have returned" names a specific person
-    # relative to the speaker.
-    if is_address and len(text.split()) <= 2:
-        return AliasType.RELATIONAL_DEICTIC, 0.6
+    # Third-person possessive relational expressions ("his uncle", "her father")
+    # must carry a kinship or social relation head so non-person NPs stay generic.
+    if lowered.startswith(_THIRD_PERSON_POSSESSIVE):
+        words = lowered.split()
+        if words and words[-1].rstrip(".,'s") in _RELATIONAL_HEAD_HINTS:
+            return AliasType.RELATIONAL_DEICTIC, 0.75
+
+    # A form used as direct address is relational when the head noun is a role/kinship
+    # address word ("Master", "Junior Brother", "Sir") while preserving full proper names.
+    if is_address and len(text.split()) <= 3:
+        tokens = [t.strip(".,!?").casefold() for t in text.split()]
+        if not _TITLE_CASE.match(text) or any(tok in _ADDRESS_RELATIONAL_TOKENS for tok in tokens):
+            return AliasType.RELATIONAL_DEICTIC, 0.65
 
     if _ARTICLE_LED.match(text):
         remainder = _ARTICLE_LED.sub("", text)
