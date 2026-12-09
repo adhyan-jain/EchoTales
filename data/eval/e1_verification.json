@@ -1,22 +1,22 @@
 {
   "litbank_test": {
     "new": {
-      "MUC_P": 91.8,
-      "MUC_R": 35.2,
-      "MUC_F1": 50.88,
-      "B3_P": 91.52,
-      "B3_R": 40.62,
-      "B3_F1": 56.27,
-      "CEAFe_P": 38.07,
-      "CEAFe_R": 7.86,
-      "CEAFe_F1": 13.02,
-      "LEA_P": 67.94,
-      "LEA_R": 20.36,
-      "LEA_F1": 31.33,
-      "CoNLL_F1": 40.06,
+      "MUC_P": 91.42,
+      "MUC_R": 23.56,
+      "MUC_F1": 37.47,
+      "B3_P": 95.97,
+      "B3_R": 33.21,
+      "B3_F1": 49.34,
+      "CEAFe_P": 35.42,
+      "CEAFe_R": 7.31,
+      "CEAFe_F1": 12.12,
+      "LEA_P": 73.46,
+      "LEA_R": 12.83,
+      "LEA_F1": 21.84,
+      "CoNLL_F1": 32.98,
       "gold_mentions": 19287,
-      "system_mentions": 6701,
-      "exact_span_matches": 6308
+      "system_mentions": 4770,
+      "exact_span_matches": 4438
     },
     "base": {
       "MUC_P": 84.04,
@@ -37,62 +37,62 @@
       "exact_span_matches": 1800
     },
     "ci_new_LEA_F1": {
-      "point": 31.33,
-      "low": 27.29,
-      "high": 35.18
+      "point": 21.84,
+      "low": 18.26,
+      "high": 25.32
     },
     "ci_new_CoNLL_F1": {
-      "point": 40.06,
-      "low": 37.17,
-      "high": 42.71
+      "point": 32.98,
+      "low": 30.41,
+      "high": 35.57
     },
     "paired_delta_LEA_F1": {
-      "point": 27.34,
-      "low": 23.44,
-      "high": 31.04
+      "point": 17.85,
+      "low": 14.49,
+      "high": 21.16
     },
     "paired_delta_CoNLL_F1": {
-      "point": 20.17,
-      "low": 17.42,
-      "high": 22.73
+      "point": 13.09,
+      "low": 11.0,
+      "high": 15.22
     },
     "paired_delta_LEA_P": {
-      "point": 5.9,
-      "low": 1.34,
-      "high": 10.59
+      "point": 11.42,
+      "low": 8.13,
+      "high": 14.93
     },
     "paired_delta_LEA_R": {
-      "point": 18.3,
-      "low": 15.31,
-      "high": 21.5
+      "point": 10.77,
+      "low": 8.56,
+      "high": 13.08
     },
     "wrong_merges_base": {
       "linked_matched_mentions": 1358,
       "wrong_merge_mentions": 63
     },
     "wrong_merges_e1": {
-      "linked_matched_mentions": 5913,
-      "wrong_merge_mentions": 882
+      "linked_matched_mentions": 4035,
+      "wrong_merge_mentions": 322
     }
   },
   "pnp_test": {
     "new": {
-      "MUC_P": 85.95,
-      "MUC_R": 44.41,
-      "MUC_F1": 58.56,
-      "B3_P": 79.55,
-      "B3_R": 21.95,
-      "B3_F1": 34.41,
-      "CEAFe_P": 6.39,
-      "CEAFe_R": 50.6,
-      "CEAFe_F1": 11.35,
-      "LEA_P": 54.98,
-      "LEA_R": 15.57,
-      "LEA_F1": 24.27,
-      "CoNLL_F1": 34.77,
+      "MUC_P": 85.25,
+      "MUC_R": 34.69,
+      "MUC_F1": 49.31,
+      "B3_P": 87.05,
+      "B3_R": 16.97,
+      "B3_F1": 28.4,
+      "CEAFe_P": 6.3,
+      "CEAFe_R": 49.91,
+      "CEAFe_F1": 11.19,
+      "LEA_P": 62.68,
+      "LEA_R": 11.02,
+      "LEA_F1": 18.74,
+      "CoNLL_F1": 29.63,
       "gold_mentions": 11568,
-      "system_mentions": 6243,
-      "exact_span_matches": 5332
+      "system_mentions": 4977,
+      "exact_span_matches": 4181
     },
     "base": {
       "MUC_P": 77.34,
@@ -113,42 +113,42 @@
       "exact_span_matches": 1923
     },
     "ci_new_LEA_F1": {
-      "point": 24.27,
-      "low": 20.8,
-      "high": 29.88
+      "point": 18.74,
+      "low": 16.26,
+      "high": 23.07
     },
     "ci_new_CoNLL_F1": {
-      "point": 34.77,
-      "low": 33.08,
-      "high": 39.92
+      "point": 29.63,
+      "low": 28.5,
+      "high": 33.74
     },
     "paired_delta_LEA_F1": {
-      "point": 19.02,
-      "low": 15.51,
-      "high": 24.05
+      "point": 13.49,
+      "low": 10.96,
+      "high": 17.18
     },
     "paired_delta_CoNLL_F1": {
-      "point": 17.91,
-      "low": 15.5,
-      "high": 21.38
+      "point": 12.77,
+      "low": 11.06,
+      "high": 15.41
     },
     "paired_delta_LEA_P": {
-      "point": -9.76,
-      "low": -14.09,
-      "high": -5.74
+      "point": -2.06,
+      "low": -5.47,
+      "high": 0.91
     },
     "paired_delta_LEA_R": {
-      "point": 12.83,
-      "low": 9.99,
-      "high": 17.2
+      "point": 8.28,
+      "low": 6.62,
+      "high": 11.0
     },
     "wrong_merges_base": {
       "linked_matched_mentions": 1857,
       "wrong_merge_mentions": 15
     },
     "wrong_merges_e1": {
-      "linked_matched_mentions": 5267,
-      "wrong_merge_mentions": 936
+      "linked_matched_mentions": 4116,
+      "wrong_merge_mentions": 460
     }
   }
 }

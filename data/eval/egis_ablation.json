@@ -1,0 +1,546 @@
+{
+  "benchmark_channel_ablation": {
+    "ner_only": {
+      "gold_entities": 55,
+      "system_person_mentions": 52,
+      "exact_matches": 35,
+      "partial_matches": 40,
+      "exact_precision": 0.6731,
+      "exact_recall": 0.6364,
+      "exact_f1": 0.6542,
+      "partial_precision": 0.7692,
+      "partial_recall": 0.7273,
+      "partial_f1": 0.7477,
+      "false_person_on_not_entity": 0,
+      "false_person_rate": 0.0,
+      "unmatched_system_mentions": 12,
+      "by_category": {
+        "nominal": {
+          "category": "nominal",
+          "gold": 10,
+          "exact_matched": 0,
+          "partial_matched": 0,
+          "exact_recall": 0.0,
+          "partial_recall": 0.0
+        },
+        "pronoun": {
+          "category": "pronoun",
+          "gold": 1,
+          "exact_matched": 0,
+          "partial_matched": 0,
+          "exact_recall": 0.0,
+          "partial_recall": 0.0
+        },
+        "proper": {
+          "category": "proper",
+          "gold": 28,
+          "exact_matched": 24,
+          "partial_matched": 26,
+          "exact_recall": 0.8571,
+          "partial_recall": 0.9286
+        },
+        "relational": {
+          "category": "relational",
+          "gold": 2,
+          "exact_matched": 0,
+          "partial_matched": 0,
+          "exact_recall": 0.0,
+          "partial_recall": 0.0
+        },
+        "title": {
+          "category": "title",
+          "gold": 12,
+          "exact_matched": 9,
+          "partial_matched": 12,
+          "exact_recall": 0.75,
+          "partial_recall": 1.0
+        },
+        "vocative": {
+          "category": "vocative",
+          "gold": 2,
+          "exact_matched": 2,
+          "partial_matched": 2,
+          "exact_recall": 1.0,
+          "partial_recall": 1.0
+        }
+      },
+      "seconds": 0.003
+    },
+    "ner+vocative": {
+      "gold_entities": 55,
+      "system_person_mentions": 52,
+      "exact_matches": 35,
+      "partial_matches": 40,
+      "exact_precision": 0.6731,
+      "exact_recall": 0.6364,
+      "exact_f1": 0.6542,
+      "partial_precision": 0.7692,
+      "partial_recall": 0.7273,
+      "partial_f1": 0.7477,
+      "false_person_on_not_entity": 0,
+      "false_person_rate": 0.0,
+      "unmatched_system_mentions": 12,
+      "by_category": {
+        "nominal": {
+          "category": "nominal",
+          "gold": 10,
+          "exact_matched": 0,
+          "partial_matched": 0,
+          "exact_recall": 0.0,
+          "partial_recall": 0.0
+        },
+        "pronoun": {
+          "category": "pronoun",
+          "gold": 1,
+          "exact_matched": 0,
+          "partial_matched": 0,
+          "exact_recall": 0.0,
+          "partial_recall": 0.0
+        },
+        "proper": {
+          "category": "proper",
+          "gold": 28,
+          "exact_matched": 24,
+          "partial_matched": 26,
+          "exact_recall": 0.8571,
+          "partial_recall": 0.9286
+        },
+        "relational": {
+          "category": "relational",
+          "gold": 2,
+          "exact_matched": 0,
+          "partial_matched": 0,
+          "exact_recall": 0.0,
+          "partial_recall": 0.0
+        },
+        "title": {
+          "category": "title",
+          "gold": 12,
+          "exact_matched": 9,
+          "partial_matched": 12,
+          "exact_recall": 0.75,
+          "partial_recall": 1.0
+        },
+        "vocative": {
+          "category": "vocative",
+          "gold": 2,
+          "exact_matched": 2,
+          "partial_matched": 2,
+          "exact_recall": 1.0,
+          "partial_recall": 1.0
+        }
+      },
+      "seconds": 0.003
+    },
+    "ner+relational": {
+      "gold_entities": 55,
+      "system_person_mentions": 55,
+      "exact_matches": 37,
+      "partial_matches": 42,
+      "exact_precision": 0.6727,
+      "exact_recall": 0.6727,
+      "exact_f1": 0.6727,
+      "partial_precision": 0.7636,
+      "partial_recall": 0.7636,
+      "partial_f1": 0.7636,
+      "false_person_on_not_entity": 0,
+      "false_person_rate": 0.0,
+      "unmatched_system_mentions": 13,
+      "by_category": {
+        "nominal": {
+          "category": "nominal",
+          "gold": 10,
+          "exact_matched": 0,
+          "partial_matched": 0,
+          "exact_recall": 0.0,
+          "partial_recall": 0.0
+        },
+        "pronoun": {
+          "category": "pronoun",
+          "gold": 1,
+          "exact_matched": 0,
+          "partial_matched": 0,
+          "exact_recall": 0.0,
+          "partial_recall": 0.0
+        },
+        "proper": {
+          "category": "proper",
+          "gold": 28,
+          "exact_matched": 24,
+          "partial_matched": 26,
+          "exact_recall": 0.8571,
+          "partial_recall": 0.9286
+        },
+        "relational": {
+          "category": "relational",
+          "gold": 2,
+          "exact_matched": 2,
+          "partial_matched": 2,
+          "exact_recall": 1.0,
+          "partial_recall": 1.0
+        },
+        "title": {
+          "category": "title",
+          "gold": 12,
+          "exact_matched": 9,
+          "partial_matched": 12,
+          "exact_recall": 0.75,
+          "partial_recall": 1.0
+        },
+        "vocative": {
+          "category": "vocative",
+          "gold": 2,
+          "exact_matched": 2,
+          "partial_matched": 2,
+          "exact_recall": 1.0,
+          "partial_recall": 1.0
+        }
+      },
+      "seconds": 0.003
+    },
+    "ner+title_office": {
+      "gold_entities": 55,
+      "system_person_mentions": 54,
+      "exact_matches": 34,
+      "partial_matches": 40,
+      "exact_precision": 0.6296,
+      "exact_recall": 0.6182,
+      "exact_f1": 0.6239,
+      "partial_precision": 0.7407,
+      "partial_recall": 0.7273,
+      "partial_f1": 0.7339,
+      "false_person_on_not_entity": 0,
+      "false_person_rate": 0.0,
+      "unmatched_system_mentions": 14,
+      "by_category": {
+        "nominal": {
+          "category": "nominal",
+          "gold": 10,
+          "exact_matched": 0,
+          "partial_matched": 0,
+          "exact_recall": 0.0,
+          "partial_recall": 0.0
+        },
+        "pronoun": {
+          "category": "pronoun",
+          "gold": 1,
+          "exact_matched": 0,
+          "partial_matched": 0,
+          "exact_recall": 0.0,
+          "partial_recall": 0.0
+        },
+        "proper": {
+          "category": "proper",
+          "gold": 28,
+          "exact_matched": 24,
+          "partial_matched": 26,
+          "exact_recall": 0.8571,
+          "partial_recall": 0.9286
+        },
+        "relational": {
+          "category": "relational",
+          "gold": 2,
+          "exact_matched": 0,
+          "partial_matched": 0,
+          "exact_recall": 0.0,
+          "partial_recall": 0.0
+        },
+        "title": {
+          "category": "title",
+          "gold": 12,
+          "exact_matched": 8,
+          "partial_matched": 12,
+          "exact_recall": 0.6667,
+          "partial_recall": 1.0
+        },
+        "vocative": {
+          "category": "vocative",
+          "gold": 2,
+          "exact_matched": 2,
+          "partial_matched": 2,
+          "exact_recall": 1.0,
+          "partial_recall": 1.0
+        }
+      },
+      "seconds": 0.003
+    },
+    "ner+nominal+pronoun": {
+      "gold_entities": 55,
+      "system_person_mentions": 73,
+      "exact_matches": 45,
+      "partial_matches": 52,
+      "exact_precision": 0.6164,
+      "exact_recall": 0.8182,
+      "exact_f1": 0.7031,
+      "partial_precision": 0.7123,
+      "partial_recall": 0.9455,
+      "partial_f1": 0.8125,
+      "false_person_on_not_entity": 0,
+      "false_person_rate": 0.0,
+      "unmatched_system_mentions": 21,
+      "by_category": {
+        "nominal": {
+          "category": "nominal",
+          "gold": 10,
+          "exact_matched": 9,
+          "partial_matched": 9,
+          "exact_recall": 0.9,
+          "partial_recall": 0.9
+        },
+        "pronoun": {
+          "category": "pronoun",
+          "gold": 1,
+          "exact_matched": 1,
+          "partial_matched": 1,
+          "exact_recall": 1.0,
+          "partial_recall": 1.0
+        },
+        "proper": {
+          "category": "proper",
+          "gold": 28,
+          "exact_matched": 24,
+          "partial_matched": 26,
+          "exact_recall": 0.8571,
+          "partial_recall": 0.9286
+        },
+        "relational": {
+          "category": "relational",
+          "gold": 2,
+          "exact_matched": 0,
+          "partial_matched": 2,
+          "exact_recall": 0.0,
+          "partial_recall": 1.0
+        },
+        "title": {
+          "category": "title",
+          "gold": 12,
+          "exact_matched": 9,
+          "partial_matched": 12,
+          "exact_recall": 0.75,
+          "partial_recall": 1.0
+        },
+        "vocative": {
+          "category": "vocative",
+          "gold": 2,
+          "exact_matched": 2,
+          "partial_matched": 2,
+          "exact_recall": 1.0,
+          "partial_recall": 1.0
+        }
+      },
+      "seconds": 0.003
+    },
+    "full_multichannel": {
+      "gold_entities": 55,
+      "system_person_mentions": 78,
+      "exact_matches": 46,
+      "partial_matches": 52,
+      "exact_precision": 0.5897,
+      "exact_recall": 0.8364,
+      "exact_f1": 0.6917,
+      "partial_precision": 0.6667,
+      "partial_recall": 0.9455,
+      "partial_f1": 0.782,
+      "false_person_on_not_entity": 0,
+      "false_person_rate": 0.0,
+      "unmatched_system_mentions": 26,
+      "by_category": {
+        "nominal": {
+          "category": "nominal",
+          "gold": 10,
+          "exact_matched": 9,
+          "partial_matched": 9,
+          "exact_recall": 0.9,
+          "partial_recall": 0.9
+        },
+        "pronoun": {
+          "category": "pronoun",
+          "gold": 1,
+          "exact_matched": 1,
+          "partial_matched": 1,
+          "exact_recall": 1.0,
+          "partial_recall": 1.0
+        },
+        "proper": {
+          "category": "proper",
+          "gold": 28,
+          "exact_matched": 24,
+          "partial_matched": 26,
+          "exact_recall": 0.8571,
+          "partial_recall": 0.9286
+        },
+        "relational": {
+          "category": "relational",
+          "gold": 2,
+          "exact_matched": 2,
+          "partial_matched": 2,
+          "exact_recall": 1.0,
+          "partial_recall": 1.0
+        },
+        "title": {
+          "category": "title",
+          "gold": 12,
+          "exact_matched": 8,
+          "partial_matched": 12,
+          "exact_recall": 0.6667,
+          "partial_recall": 1.0
+        },
+        "vocative": {
+          "category": "vocative",
+          "gold": 2,
+          "exact_matched": 2,
+          "partial_matched": 2,
+          "exact_recall": 1.0,
+          "partial_recall": 1.0
+        }
+      },
+      "seconds": 0.004
+    }
+  },
+  "litbank_prefilter_ablation": {
+    "n_docs": 80,
+    "seconds": 9.08,
+    "wrong_merge_mentions_pre_fcoref": 55,
+    "linked_mentions_pre_fcoref": 1416,
+    "calibration": {
+      "n_pairs": 13207,
+      "brier_score": 0.0409,
+      "ece_10bins": 0.0833
+    },
+    "prefilter_ablations": {
+      "full": {
+        "pairs": 13207,
+        "force_links": 1178,
+        "force_link_share": 0.0892,
+        "blocks": 2084,
+        "scored": 9945,
+        "links_above_threshold": 0,
+        "by_method": {
+          "GAZETTEER_EXACT": 1149,
+          "NAME_CONTAINMENT": 28,
+          "RELATIONAL_COPRESENCE": 1
+        }
+      },
+      "no-gazetteer-compounding": {
+        "pairs": 13207,
+        "force_links": 162,
+        "force_link_share": 0.0123,
+        "blocks": 2084,
+        "scored": 10961,
+        "links_above_threshold": 0,
+        "by_method": {
+          "NAME_CONTAINMENT": 161,
+          "RELATIONAL_COPRESENCE": 1
+        }
+      },
+      "no-declaration": {
+        "pairs": 13207,
+        "force_links": 1178,
+        "force_link_share": 0.0892,
+        "blocks": 2084,
+        "scored": 9945,
+        "links_above_threshold": 0,
+        "by_method": {
+          "GAZETTEER_EXACT": 1149,
+          "NAME_CONTAINMENT": 28,
+          "RELATIONAL_COPRESENCE": 1
+        }
+      },
+      "no-name-containment": {
+        "pairs": 13207,
+        "force_links": 1150,
+        "force_link_share": 0.0871,
+        "blocks": 2084,
+        "scored": 9973,
+        "links_above_threshold": 0,
+        "by_method": {
+          "GAZETTEER_EXACT": 1149,
+          "RELATIONAL_COPRESENCE": 1
+        }
+      },
+      "no-relational-copresence": {
+        "pairs": 13207,
+        "force_links": 1177,
+        "force_link_share": 0.0891,
+        "blocks": 2084,
+        "scored": 9946,
+        "links_above_threshold": 0,
+        "by_method": {
+          "GAZETTEER_EXACT": 1149,
+          "NAME_CONTAINMENT": 28
+        }
+      },
+      "no-temporal-scoping": {
+        "pairs": 13207,
+        "force_links": 1178,
+        "force_link_share": 0.0892,
+        "blocks": 2084,
+        "scored": 9945,
+        "links_above_threshold": 0,
+        "by_method": {
+          "GAZETTEER_EXACT": 1149,
+          "NAME_CONTAINMENT": 28,
+          "RELATIONAL_COPRESENCE": 1
+        }
+      },
+      "no-copresence-blocking": {
+        "pairs": 13207,
+        "force_links": 1178,
+        "force_link_share": 0.0892,
+        "blocks": 0,
+        "scored": 12029,
+        "links_above_threshold": 0,
+        "by_method": {
+          "GAZETTEER_EXACT": 1149,
+          "NAME_CONTAINMENT": 28,
+          "RELATIONAL_COPRESENCE": 1
+        }
+      },
+      "no-prefilters-at-all": {
+        "pairs": 13207,
+        "force_links": 0,
+        "force_link_share": 0.0,
+        "blocks": 0,
+        "scored": 13207,
+        "links_above_threshold": 0,
+        "by_method": {}
+      }
+    }
+  },
+  "pdnc_pnp_speaker_attribution": {
+    "fast": {
+      "seconds": 17.55,
+      "report_attributed": 767,
+      "report_dialogue_spans": 1776,
+      "report_coverage": 0.4319,
+      "report_office_attributed": 0,
+      "report_provisional_speakers": 0,
+      "pdnc_gold_quotes": 1270,
+      "pdnc_aligned_spans": 976,
+      "pdnc_attributed": 343,
+      "pdnc_correct": 94,
+      "pdnc_wrong": 249,
+      "pdnc_anonymous_slots": 633,
+      "pdnc_unresolved": 0,
+      "pdnc_precision_among_attributed": 0.2741,
+      "pdnc_wrong_rate_among_aligned": 0.2551
+    },
+    "multichannel": {
+      "seconds": 274.8,
+      "report_attributed": 767,
+      "report_dialogue_spans": 1776,
+      "report_coverage": 0.4319,
+      "report_office_attributed": 0,
+      "report_provisional_speakers": 0,
+      "pdnc_gold_quotes": 1270,
+      "pdnc_aligned_spans": 976,
+      "pdnc_attributed": 343,
+      "pdnc_correct": 94,
+      "pdnc_wrong": 249,
+      "pdnc_anonymous_slots": 633,
+      "pdnc_unresolved": 0,
+      "pdnc_precision_among_attributed": 0.2741,
+      "pdnc_wrong_rate_among_aligned": 0.2551
+    }
+  }
+}

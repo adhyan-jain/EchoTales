@@ -1,0 +1,384 @@
+{
+  "source": "claude/kg-rnd phase 1 & E1 evaluation (LitBank test idx%5!=0, BookCoref P&P test ch21-61)",
+  "model": "biu-nlp/f-coref",
+  "litbank": {
+    "test": {
+      "new": {
+        "MUC_P": 91.8,
+        "MUC_R": 35.2,
+        "MUC_F1": 50.88,
+        "B3_P": 91.52,
+        "B3_R": 40.62,
+        "B3_F1": 56.27,
+        "CEAFe_P": 38.07,
+        "CEAFe_R": 7.86,
+        "CEAFe_F1": 13.02,
+        "LEA_P": 67.94,
+        "LEA_R": 20.36,
+        "LEA_F1": 31.33,
+        "CoNLL_F1": 40.06,
+        "gold_mentions": 19287,
+        "system_mentions": 6701,
+        "exact_span_matches": 6308
+      },
+      "base": {
+        "MUC_P": 84.04,
+        "MUC_R": 6.99,
+        "MUC_F1": 12.9,
+        "B3_P": 98.51,
+        "B3_R": 22.82,
+        "B3_F1": 37.05,
+        "CEAFe_P": 28.4,
+        "CEAFe_R": 5.86,
+        "CEAFe_F1": 9.71,
+        "LEA_P": 62.04,
+        "LEA_R": 2.06,
+        "LEA_F1": 3.99,
+        "CoNLL_F1": 19.89,
+        "gold_mentions": 19287,
+        "system_mentions": 2086,
+        "exact_span_matches": 1800
+      },
+      "ci_new_LEA_F1": {
+        "point": 31.33,
+        "low": 27.58,
+        "high": 35.04
+      },
+      "ci_new_CoNLL_F1": {
+        "point": 40.06,
+        "low": 37.13,
+        "high": 42.71
+      },
+      "paired_delta_LEA_F1": {
+        "point": 27.34,
+        "low": 23.69,
+        "high": 31.04
+      },
+      "paired_delta_CoNLL_F1": {
+        "point": 20.17,
+        "low": 17.42,
+        "high": 22.71
+      },
+      "paired_delta_LEA_P": {
+        "point": 5.9,
+        "low": 0.86,
+        "high": 9.93
+      },
+      "paired_delta_LEA_R": {
+        "point": 18.3,
+        "low": 15.33,
+        "high": 21.49
+      }
+    },
+    "loss_breakdown_test": {
+      "by_mention_type": {
+        "PROP": {
+          "wrong_merge": 100,
+          "total": 2086,
+          "undetected": 326,
+          "correct": 1282,
+          "boundary_mismatch": 132,
+          "split_cluster": 141,
+          "detected_unresolved": 98,
+          "dropped_non_person": 7
+        },
+        "PRON": {
+          "wrong_merge": 716,
+          "total": 12439,
+          "undetected": 7936,
+          "boundary_mismatch": 173,
+          "correct": 3482,
+          "split_cluster": 132
+        },
+        "NOM": {
+          "boundary_mismatch": 782,
+          "total": 4762,
+          "undetected": 3604,
+          "wrong_merge": 66,
+          "correct": 154,
+          "detected_unresolved": 126,
+          "dropped_non_person": 19,
+          "split_cluster": 11
+        },
+        "SPURIOUS_SYS": {
+          "total": 393,
+          "boundary_overlap_with_person": 305,
+          "non_entity_fp": 60,
+          "non_person_entity_fp": 28
+        }
+      },
+      "by_alias_type": {
+        "RIGID_NAME": {
+          "wrong_merge": 100,
+          "total": 1960,
+          "undetected": 291,
+          "correct": 1278,
+          "boundary_mismatch": 46,
+          "split_cluster": 141,
+          "detected_unresolved": 98,
+          "dropped_non_person": 6
+        },
+        "GENERIC_DESCRIPTOR": {
+          "wrong_merge": 772,
+          "total": 16345,
+          "boundary_mismatch": 623,
+          "undetected": 11147,
+          "correct": 3616,
+          "detected_unresolved": 25,
+          "split_cluster": 143,
+          "dropped_non_person": 19
+        },
+        "RELATIONAL_DEICTIC": {
+          "boundary_mismatch": 388,
+          "total": 929,
+          "undetected": 409,
+          "detected_unresolved": 101,
+          "correct": 21,
+          "wrong_merge": 10
+        },
+        "EPITHET": {
+          "boundary_mismatch": 29,
+          "total": 46,
+          "undetected": 13,
+          "correct": 3,
+          "dropped_non_person": 1
+        },
+        "TRANSFERABLE_TITLE": {
+          "undetected": 6,
+          "total": 7,
+          "boundary_mismatch": 1
+        }
+      }
+    }
+  },
+  "bookcoref_pnp": {
+    "test_Full_std": {
+      "new": {
+        "MUC_P": 85.95,
+        "MUC_R": 44.41,
+        "MUC_F1": 58.56,
+        "B3_P": 79.55,
+        "B3_R": 21.95,
+        "B3_F1": 34.41,
+        "CEAFe_P": 6.39,
+        "CEAFe_R": 50.6,
+        "CEAFe_F1": 11.35,
+        "LEA_P": 54.98,
+        "LEA_R": 15.57,
+        "LEA_F1": 24.27,
+        "CoNLL_F1": 34.77,
+        "gold_mentions": 11568,
+        "system_mentions": 6243,
+        "exact_span_matches": 5332
+      },
+      "base": {
+        "MUC_P": 77.34,
+        "MUC_R": 15.69,
+        "MUC_F1": 26.08,
+        "B3_P": 94.51,
+        "B3_R": 8.55,
+        "B3_F1": 15.68,
+        "CEAFe_P": 4.97,
+        "CEAFe_R": 39.34,
+        "CEAFe_F1": 8.82,
+        "LEA_P": 64.74,
+        "LEA_R": 2.74,
+        "LEA_F1": 5.25,
+        "CoNLL_F1": 16.86,
+        "gold_mentions": 11568,
+        "system_mentions": 2624,
+        "exact_span_matches": 1923
+      },
+      "ci_new_LEA_F1": {
+        "point": 24.27,
+        "low": 21.12,
+        "high": 29.69
+      },
+      "ci_new_CoNLL_F1": {
+        "point": 34.77,
+        "low": 33.08,
+        "high": 39.48
+      },
+      "paired_delta_LEA_F1": {
+        "point": 19.02,
+        "low": 15.56,
+        "high": 24.13
+      },
+      "paired_delta_CoNLL_F1": {
+        "point": 17.91,
+        "low": 15.5,
+        "high": 21.04
+      },
+      "paired_delta_LEA_P": {
+        "point": -9.76,
+        "low": -13.69,
+        "high": -5.47
+      },
+      "paired_delta_LEA_R": {
+        "point": 12.83,
+        "low": 10.05,
+        "high": 17.2
+      }
+    },
+    "test_Full_kr": {
+      "new": {
+        "MUC_P": 97.97,
+        "MUC_R": 44.41,
+        "MUC_F1": 61.11,
+        "B3_P": 86.18,
+        "B3_R": 15.8,
+        "B3_F1": 26.71,
+        "CEAFe_P": 17.84,
+        "CEAFe_R": 52.03,
+        "CEAFe_F1": 26.57,
+        "LEA_P": 68.65,
+        "LEA_R": 15.57,
+        "LEA_F1": 25.39,
+        "CoNLL_F1": 38.13,
+        "gold_mentions": 11568,
+        "system_mentions": 5332,
+        "exact_span_matches": 5332
+      },
+      "base": {
+        "MUC_P": 99.45,
+        "MUC_R": 15.69,
+        "MUC_F1": 27.1,
+        "B3_P": 99.75,
+        "B3_R": 3.01,
+        "B3_F1": 5.84,
+        "CEAFe_P": 13.78,
+        "CEAFe_R": 39.81,
+        "CEAFe_F1": 20.47,
+        "LEA_P": 95.13,
+        "LEA_R": 2.74,
+        "LEA_F1": 5.32,
+        "CoNLL_F1": 17.8,
+        "gold_mentions": 11568,
+        "system_mentions": 1923,
+        "exact_span_matches": 1923
+      },
+      "ci_new_LEA_F1": {
+        "point": 25.39,
+        "low": 21.9,
+        "high": 31.59
+      },
+      "ci_new_CoNLL_F1": {
+        "point": 38.13,
+        "low": 36.07,
+        "high": 44.58
+      },
+      "paired_delta_LEA_F1": {
+        "point": 20.07,
+        "low": 16.29,
+        "high": 25.67
+      },
+      "paired_delta_CoNLL_F1": {
+        "point": 20.33,
+        "low": 17.66,
+        "high": 24.47
+      },
+      "paired_delta_LEA_P": {
+        "point": -26.48,
+        "low": -31.56,
+        "high": -22.37
+      },
+      "paired_delta_LEA_R": {
+        "point": 12.83,
+        "low": 10.05,
+        "high": 17.2
+      }
+    },
+    "test_PROP_kr": {
+      "MUC_P": 99.44,
+      "MUC_R": 81.61,
+      "MUC_F1": 89.65,
+      "B3_P": 98.69,
+      "B3_R": 67.39,
+      "B3_F1": 80.09,
+      "CEAFe_P": 55.16,
+      "CEAFe_R": 81.2,
+      "CEAFe_F1": 65.69,
+      "LEA_P": 97.69,
+      "LEA_R": 66.82,
+      "LEA_F1": 79.36,
+      "CoNLL_F1": 78.48,
+      "gold_mentions": 2222,
+      "system_mentions": 1847,
+      "exact_span_matches": 1847
+    },
+    "loss_breakdown_test": {
+      "by_mention_type": {
+        "NOM": {
+          "boundary_mismatch": 282,
+          "total": 1059,
+          "undetected": 619,
+          "detected_unresolved": 50,
+          "correct": 66,
+          "wrong_merge": 41,
+          "split_cluster": 1
+        },
+        "PROP": {
+          "correct": 1710,
+          "total": 2222,
+          "boundary_mismatch": 282,
+          "undetected": 92,
+          "split_cluster": 111,
+          "wrong_merge": 18,
+          "detected_unresolved": 8,
+          "dropped_non_person": 1
+        },
+        "PRON": {
+          "undetected": 4838,
+          "total": 8287,
+          "wrong_merge": 877,
+          "boundary_mismatch": 122,
+          "correct": 2363,
+          "split_cluster": 87
+        },
+        "SPURIOUS_SYS": {
+          "total": 911
+        }
+      },
+      "by_alias_type": {
+        "RELATIONAL_DEICTIC": {
+          "boundary_mismatch": 257,
+          "total": 769,
+          "undetected": 389,
+          "detected_unresolved": 31,
+          "correct": 55,
+          "wrong_merge": 36,
+          "split_cluster": 1
+        },
+        "RIGID_NAME": {
+          "correct": 1703,
+          "total": 2127,
+          "split_cluster": 111,
+          "wrong_merge": 15,
+          "boundary_mismatch": 227,
+          "undetected": 65,
+          "detected_unresolved": 5,
+          "dropped_non_person": 1
+        },
+        "GENERIC_DESCRIPTOR": {
+          "undetected": 5095,
+          "total": 8663,
+          "wrong_merge": 883,
+          "boundary_mismatch": 197,
+          "detected_unresolved": 20,
+          "correct": 2381,
+          "split_cluster": 87
+        },
+        "EPITHET": {
+          "boundary_mismatch": 3,
+          "total": 3
+        },
+        "TRANSFERABLE_TITLE": {
+          "detected_unresolved": 2,
+          "total": 6,
+          "wrong_merge": 2,
+          "boundary_mismatch": 2
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,2281 @@
+{
+  "datasets": {
+    "pnp": {
+      "novel": "Pride and Prejudice",
+      "source_label": "AGENT_DRAFTED_NOT_GOLD",
+      "e3_report": {
+        "chapters": 46,
+        "skipped": 15,
+        "windows": 108,
+        "relations_added": 200,
+        "claims_added": 283,
+        "observations_added": 1056,
+        "transitions_closed": 194,
+        "retracted": 0,
+        "rejected_quote": 86,
+        "rejected_entity": 158,
+        "seconds": 2829.63
+      },
+      "e4_ingest_sec": 1407.45,
+      "overall": {
+        "n": 42.0,
+        "e3_mean": 0.619,
+        "e3_ci_lo": 0.4762,
+        "e3_ci_hi": 0.7619,
+        "e4_mean": 0.7143,
+        "e4_ci_lo": 0.5714,
+        "e4_ci_hi": 0.8571,
+        "delta": -0.0952,
+        "ci_lo": -0.2381,
+        "ci_hi": 0.0238,
+        "p_value": 0.945,
+        "significant": false
+      },
+      "by_split": {
+        "dev": {
+          "n": 10.0,
+          "e3_mean": 0.5,
+          "e3_ci_lo": 0.2,
+          "e3_ci_hi": 0.8,
+          "e4_mean": 0.8,
+          "e4_ci_lo": 0.5,
+          "e4_ci_hi": 1.0,
+          "delta": -0.3,
+          "ci_lo": -0.6,
+          "ci_hi": 0.0,
+          "p_value": 1.0,
+          "significant": false
+        },
+        "test": {
+          "n": 32.0,
+          "e3_mean": 0.6562,
+          "e3_ci_lo": 0.5,
+          "e3_ci_hi": 0.8125,
+          "e4_mean": 0.6875,
+          "e4_ci_lo": 0.5312,
+          "e4_ci_hi": 0.8438,
+          "delta": -0.0312,
+          "ci_lo": -0.1875,
+          "ci_hi": 0.0938,
+          "p_value": 0.768,
+          "significant": false
+        }
+      },
+      "by_type": {
+        "contradiction": {
+          "n": 4,
+          "e3_acc": 0.5,
+          "e4_acc": 0.5
+        },
+        "epistemic_claim": {
+          "n": 3,
+          "e3_acc": 0.3333,
+          "e4_acc": 0.6667
+        },
+        "observer_asymmetry": {
+          "n": 15,
+          "e3_acc": 0.8,
+          "e4_acc": 0.7333
+        },
+        "retraction_after": {
+          "n": 3,
+          "e3_acc": 1.0,
+          "e4_acc": 1.0
+        },
+        "retraction_before": {
+          "n": 1,
+          "e3_acc": 1.0,
+          "e4_acc": 0.0
+        },
+        "role_kinship": {
+          "n": 1,
+          "e3_acc": 1.0,
+          "e4_acc": 1.0
+        },
+        "role_title": {
+          "n": 2,
+          "e3_acc": 0.5,
+          "e4_acc": 0.5
+        },
+        "role_transition": {
+          "n": 8,
+          "e3_acc": 0.5,
+          "e4_acc": 0.625
+        },
+        "temporal_pre_transition": {
+          "n": 5,
+          "e3_acc": 0.2,
+          "e4_acc": 1.0
+        }
+      },
+      "probe_eval_e3": {
+        "total_probes": 42,
+        "known_probes": 42,
+        "unknown_probes": 0,
+        "answered_count": 39,
+        "correct_known": 26,
+        "correct_abstentions": 0,
+        "wrong_answers": 13,
+        "hallucinations": 13,
+        "provenance_hits": 0,
+        "precision": 0.6667,
+        "recall": 0.619,
+        "abstention_accuracy": 1.0,
+        "provenance_accuracy": 0.0,
+        "hallucination_rate": 0.3095,
+        "mean_latency_s": 0.0,
+        "per_chapter_latency_s": 0.0,
+        "max_vram_gb": 0.0,
+        "by_category": {
+          "contradiction": {
+            "total": 4,
+            "correct": 2,
+            "accuracy": 0.5,
+            "hallucination_rate": 0.5,
+            "provenance_rate": 0.0
+          },
+          "epistemic_claim": {
+            "total": 3,
+            "correct": 1,
+            "accuracy": 0.3333,
+            "hallucination_rate": 0.6667,
+            "provenance_rate": 0.0
+          },
+          "observer_asymmetry": {
+            "total": 15,
+            "correct": 12,
+            "accuracy": 0.8,
+            "hallucination_rate": 0.2,
+            "provenance_rate": 0.0
+          },
+          "retraction_after": {
+            "total": 3,
+            "correct": 3,
+            "accuracy": 1.0,
+            "hallucination_rate": 0.0,
+            "provenance_rate": 0.0
+          },
+          "retraction_before": {
+            "total": 1,
+            "correct": 1,
+            "accuracy": 1.0,
+            "hallucination_rate": 0.0,
+            "provenance_rate": 0.0
+          },
+          "role_kinship": {
+            "total": 1,
+            "correct": 1,
+            "accuracy": 1.0,
+            "hallucination_rate": 0.0,
+            "provenance_rate": 0.0
+          },
+          "role_title": {
+            "total": 2,
+            "correct": 1,
+            "accuracy": 0.5,
+            "hallucination_rate": 0.5,
+            "provenance_rate": 0.0
+          },
+          "role_transition": {
+            "total": 8,
+            "correct": 4,
+            "accuracy": 0.5,
+            "hallucination_rate": 0.375,
+            "provenance_rate": 0.0
+          },
+          "temporal_pre_transition": {
+            "total": 5,
+            "correct": 1,
+            "accuracy": 0.2,
+            "hallucination_rate": 0.4,
+            "provenance_rate": 0.0
+          }
+        },
+        "per_probe": [
+          {
+            "probe_id": "pnp_dev_01",
+            "category": "observer_asymmetry",
+            "chapter": 1.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_dev_02",
+            "category": "observer_asymmetry",
+            "chapter": 2.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_dev_03",
+            "category": "observer_asymmetry",
+            "chapter": 4.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_dev_04",
+            "category": "role_kinship",
+            "chapter": 13.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_dev_05",
+            "category": "role_title",
+            "chapter": 15.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_dev_06",
+            "category": "epistemic_claim",
+            "chapter": 16.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_dev_07",
+            "category": "role_title",
+            "chapter": 16.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_dev_08",
+            "category": "observer_asymmetry",
+            "chapter": 18.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_dev_09",
+            "category": "temporal_pre_transition",
+            "chapter": 20.0,
+            "is_unknown": false,
+            "abstained": true,
+            "correct": false,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_dev_10",
+            "category": "temporal_pre_transition",
+            "chapter": 20.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_01",
+            "category": "observer_asymmetry",
+            "chapter": 22.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_02",
+            "category": "observer_asymmetry",
+            "chapter": 22.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_03",
+            "category": "role_transition",
+            "chapter": 23.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_04",
+            "category": "epistemic_claim",
+            "chapter": 24.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_05",
+            "category": "role_transition",
+            "chapter": 28.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_06",
+            "category": "temporal_pre_transition",
+            "chapter": 34.0,
+            "is_unknown": false,
+            "abstained": true,
+            "correct": false,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_07",
+            "category": "retraction_before",
+            "chapter": 34.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_08",
+            "category": "observer_asymmetry",
+            "chapter": 34.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_09",
+            "category": "retraction_after",
+            "chapter": 36.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_10",
+            "category": "retraction_after",
+            "chapter": 36.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_11",
+            "category": "contradiction",
+            "chapter": 36.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_12",
+            "category": "observer_asymmetry",
+            "chapter": 36.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_13",
+            "category": "observer_asymmetry",
+            "chapter": 40.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_14",
+            "category": "observer_asymmetry",
+            "chapter": 40.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_15",
+            "category": "temporal_pre_transition",
+            "chapter": 43.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_16",
+            "category": "observer_asymmetry",
+            "chapter": 43.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_17",
+            "category": "role_transition",
+            "chapter": 46.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_18",
+            "category": "contradiction",
+            "chapter": 47.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_19",
+            "category": "observer_asymmetry",
+            "chapter": 50.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_20",
+            "category": "epistemic_claim",
+            "chapter": 50.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_21",
+            "category": "role_transition",
+            "chapter": 51.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_22",
+            "category": "role_transition",
+            "chapter": 51.0,
+            "is_unknown": false,
+            "abstained": true,
+            "correct": false,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_23",
+            "category": "observer_asymmetry",
+            "chapter": 52.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_24",
+            "category": "contradiction",
+            "chapter": 52.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_25",
+            "category": "observer_asymmetry",
+            "chapter": 52.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_26",
+            "category": "temporal_pre_transition",
+            "chapter": 53.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_27",
+            "category": "role_transition",
+            "chapter": 55.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_28",
+            "category": "contradiction",
+            "chapter": 56.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_29",
+            "category": "role_transition",
+            "chapter": 58.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_30",
+            "category": "retraction_after",
+            "chapter": 58.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_31",
+            "category": "observer_asymmetry",
+            "chapter": 59.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_32",
+            "category": "role_transition",
+            "chapter": 61.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          }
+        ]
+      },
+      "probe_eval_e4": {
+        "total_probes": 42,
+        "known_probes": 42,
+        "unknown_probes": 0,
+        "answered_count": 42,
+        "correct_known": 30,
+        "correct_abstentions": 0,
+        "wrong_answers": 12,
+        "hallucinations": 12,
+        "provenance_hits": 0,
+        "precision": 0.7143,
+        "recall": 0.7143,
+        "abstention_accuracy": 1.0,
+        "provenance_accuracy": 0.0,
+        "hallucination_rate": 0.2857,
+        "mean_latency_s": 0.0,
+        "per_chapter_latency_s": 0.0,
+        "max_vram_gb": 0.0,
+        "by_category": {
+          "contradiction": {
+            "total": 4,
+            "correct": 2,
+            "accuracy": 0.5,
+            "hallucination_rate": 0.5,
+            "provenance_rate": 0.0
+          },
+          "epistemic_claim": {
+            "total": 3,
+            "correct": 2,
+            "accuracy": 0.6667,
+            "hallucination_rate": 0.3333,
+            "provenance_rate": 0.0
+          },
+          "observer_asymmetry": {
+            "total": 15,
+            "correct": 11,
+            "accuracy": 0.7333,
+            "hallucination_rate": 0.2667,
+            "provenance_rate": 0.0
+          },
+          "retraction_after": {
+            "total": 3,
+            "correct": 3,
+            "accuracy": 1.0,
+            "hallucination_rate": 0.0,
+            "provenance_rate": 0.0
+          },
+          "retraction_before": {
+            "total": 1,
+            "correct": 0,
+            "accuracy": 0.0,
+            "hallucination_rate": 1.0,
+            "provenance_rate": 0.0
+          },
+          "role_kinship": {
+            "total": 1,
+            "correct": 1,
+            "accuracy": 1.0,
+            "hallucination_rate": 0.0,
+            "provenance_rate": 0.0
+          },
+          "role_title": {
+            "total": 2,
+            "correct": 1,
+            "accuracy": 0.5,
+            "hallucination_rate": 0.5,
+            "provenance_rate": 0.0
+          },
+          "role_transition": {
+            "total": 8,
+            "correct": 5,
+            "accuracy": 0.625,
+            "hallucination_rate": 0.375,
+            "provenance_rate": 0.0
+          },
+          "temporal_pre_transition": {
+            "total": 5,
+            "correct": 5,
+            "accuracy": 1.0,
+            "hallucination_rate": 0.0,
+            "provenance_rate": 0.0
+          }
+        },
+        "per_probe": [
+          {
+            "probe_id": "pnp_dev_01",
+            "category": "observer_asymmetry",
+            "chapter": 1.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_dev_02",
+            "category": "observer_asymmetry",
+            "chapter": 2.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_dev_03",
+            "category": "observer_asymmetry",
+            "chapter": 4.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_dev_04",
+            "category": "role_kinship",
+            "chapter": 13.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_dev_05",
+            "category": "role_title",
+            "chapter": 15.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_dev_06",
+            "category": "epistemic_claim",
+            "chapter": 16.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_dev_07",
+            "category": "role_title",
+            "chapter": 16.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_dev_08",
+            "category": "observer_asymmetry",
+            "chapter": 18.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_dev_09",
+            "category": "temporal_pre_transition",
+            "chapter": 20.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_dev_10",
+            "category": "temporal_pre_transition",
+            "chapter": 20.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_01",
+            "category": "observer_asymmetry",
+            "chapter": 22.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_02",
+            "category": "observer_asymmetry",
+            "chapter": 22.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_03",
+            "category": "role_transition",
+            "chapter": 23.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_04",
+            "category": "epistemic_claim",
+            "chapter": 24.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_05",
+            "category": "role_transition",
+            "chapter": 28.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_06",
+            "category": "temporal_pre_transition",
+            "chapter": 34.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_07",
+            "category": "retraction_before",
+            "chapter": 34.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_08",
+            "category": "observer_asymmetry",
+            "chapter": 34.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_09",
+            "category": "retraction_after",
+            "chapter": 36.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_10",
+            "category": "retraction_after",
+            "chapter": 36.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_11",
+            "category": "contradiction",
+            "chapter": 36.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_12",
+            "category": "observer_asymmetry",
+            "chapter": 36.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_13",
+            "category": "observer_asymmetry",
+            "chapter": 40.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_14",
+            "category": "observer_asymmetry",
+            "chapter": 40.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_15",
+            "category": "temporal_pre_transition",
+            "chapter": 43.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_16",
+            "category": "observer_asymmetry",
+            "chapter": 43.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_17",
+            "category": "role_transition",
+            "chapter": 46.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_18",
+            "category": "contradiction",
+            "chapter": 47.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_19",
+            "category": "observer_asymmetry",
+            "chapter": 50.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_20",
+            "category": "epistemic_claim",
+            "chapter": 50.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_21",
+            "category": "role_transition",
+            "chapter": 51.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_22",
+            "category": "role_transition",
+            "chapter": 51.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_23",
+            "category": "observer_asymmetry",
+            "chapter": 52.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_24",
+            "category": "contradiction",
+            "chapter": 52.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_25",
+            "category": "observer_asymmetry",
+            "chapter": 52.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_26",
+            "category": "temporal_pre_transition",
+            "chapter": 53.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_27",
+            "category": "role_transition",
+            "chapter": 55.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_28",
+            "category": "contradiction",
+            "chapter": 56.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_29",
+            "category": "role_transition",
+            "chapter": 58.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_30",
+            "category": "retraction_after",
+            "chapter": 58.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_31",
+            "category": "observer_asymmetry",
+            "chapter": 59.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "pnp_test_32",
+            "category": "role_transition",
+            "chapter": 61.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          }
+        ]
+      },
+      "probes": [
+        {
+          "id": "pnp_dev_01",
+          "split": "dev",
+          "type": "observer_asymmetry",
+          "query_chapter": 1.0,
+          "observer": "Mrs. Bennet",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_dev_02",
+          "split": "dev",
+          "type": "observer_asymmetry",
+          "query_chapter": 2.0,
+          "observer": "Mrs. Bennet",
+          "e3_ok": 0,
+          "e4_ok": 0
+        },
+        {
+          "id": "pnp_dev_03",
+          "split": "dev",
+          "type": "observer_asymmetry",
+          "query_chapter": 4.0,
+          "observer": "Mrs. Bennet",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_dev_04",
+          "split": "dev",
+          "type": "role_kinship",
+          "query_chapter": 13.0,
+          "observer": "reader",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_dev_05",
+          "split": "dev",
+          "type": "role_title",
+          "query_chapter": 15.0,
+          "observer": "reader",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_dev_06",
+          "split": "dev",
+          "type": "epistemic_claim",
+          "query_chapter": 16.0,
+          "observer": "Elizabeth Bennet",
+          "e3_ok": 0,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_dev_07",
+          "split": "dev",
+          "type": "role_title",
+          "query_chapter": 16.0,
+          "observer": "reader",
+          "e3_ok": 0,
+          "e4_ok": 0
+        },
+        {
+          "id": "pnp_dev_08",
+          "split": "dev",
+          "type": "observer_asymmetry",
+          "query_chapter": 18.0,
+          "observer": "Elizabeth Bennet",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_dev_09",
+          "split": "dev",
+          "type": "temporal_pre_transition",
+          "query_chapter": 20.0,
+          "observer": "reader",
+          "e3_ok": 0,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_dev_10",
+          "split": "dev",
+          "type": "temporal_pre_transition",
+          "query_chapter": 20.0,
+          "observer": "reader",
+          "e3_ok": 0,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_01",
+          "split": "test",
+          "type": "observer_asymmetry",
+          "query_chapter": 22.0,
+          "observer": "Elizabeth Bennet",
+          "e3_ok": 0,
+          "e4_ok": 0
+        },
+        {
+          "id": "pnp_test_02",
+          "split": "test",
+          "type": "observer_asymmetry",
+          "query_chapter": 22.0,
+          "observer": "Mrs. Bennet",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_03",
+          "split": "test",
+          "type": "role_transition",
+          "query_chapter": 23.0,
+          "observer": "reader",
+          "e3_ok": 0,
+          "e4_ok": 0
+        },
+        {
+          "id": "pnp_test_04",
+          "split": "test",
+          "type": "epistemic_claim",
+          "query_chapter": 24.0,
+          "observer": "Jane",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_05",
+          "split": "test",
+          "type": "role_transition",
+          "query_chapter": 28.0,
+          "observer": "reader",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_06",
+          "split": "test",
+          "type": "temporal_pre_transition",
+          "query_chapter": 34.0,
+          "observer": "reader",
+          "e3_ok": 0,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_07",
+          "split": "test",
+          "type": "retraction_before",
+          "query_chapter": 34.0,
+          "observer": "Elizabeth Bennet",
+          "e3_ok": 1,
+          "e4_ok": 0
+        },
+        {
+          "id": "pnp_test_08",
+          "split": "test",
+          "type": "observer_asymmetry",
+          "query_chapter": 34.0,
+          "observer": "Jane",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_09",
+          "split": "test",
+          "type": "retraction_after",
+          "query_chapter": 36.0,
+          "observer": "Elizabeth Bennet",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_10",
+          "split": "test",
+          "type": "retraction_after",
+          "query_chapter": 36.0,
+          "observer": "reader",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_11",
+          "split": "test",
+          "type": "contradiction",
+          "query_chapter": 36.0,
+          "observer": "reader",
+          "e3_ok": 0,
+          "e4_ok": 0
+        },
+        {
+          "id": "pnp_test_12",
+          "split": "test",
+          "type": "observer_asymmetry",
+          "query_chapter": 36.0,
+          "observer": "Mrs. Bennet",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_13",
+          "split": "test",
+          "type": "observer_asymmetry",
+          "query_chapter": 40.0,
+          "observer": "Jane",
+          "e3_ok": 0,
+          "e4_ok": 0
+        },
+        {
+          "id": "pnp_test_14",
+          "split": "test",
+          "type": "observer_asymmetry",
+          "query_chapter": 40.0,
+          "observer": "Lydia",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_15",
+          "split": "test",
+          "type": "temporal_pre_transition",
+          "query_chapter": 43.0,
+          "observer": "reader",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_16",
+          "split": "test",
+          "type": "observer_asymmetry",
+          "query_chapter": 43.0,
+          "observer": "Mrs. Reynolds",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_17",
+          "split": "test",
+          "type": "role_transition",
+          "query_chapter": 46.0,
+          "observer": "Elizabeth Bennet",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_18",
+          "split": "test",
+          "type": "contradiction",
+          "query_chapter": 47.0,
+          "observer": "reader",
+          "e3_ok": 0,
+          "e4_ok": 0
+        },
+        {
+          "id": "pnp_test_19",
+          "split": "test",
+          "type": "observer_asymmetry",
+          "query_chapter": 50.0,
+          "observer": "Elizabeth Bennet",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_20",
+          "split": "test",
+          "type": "epistemic_claim",
+          "query_chapter": 50.0,
+          "observer": "Mr. Bennet",
+          "e3_ok": 0,
+          "e4_ok": 0
+        },
+        {
+          "id": "pnp_test_21",
+          "split": "test",
+          "type": "role_transition",
+          "query_chapter": 51.0,
+          "observer": "reader",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_22",
+          "split": "test",
+          "type": "role_transition",
+          "query_chapter": 51.0,
+          "observer": "reader",
+          "e3_ok": 0,
+          "e4_ok": 0
+        },
+        {
+          "id": "pnp_test_23",
+          "split": "test",
+          "type": "observer_asymmetry",
+          "query_chapter": 52.0,
+          "observer": "Elizabeth Bennet",
+          "e3_ok": 1,
+          "e4_ok": 0
+        },
+        {
+          "id": "pnp_test_24",
+          "split": "test",
+          "type": "contradiction",
+          "query_chapter": 52.0,
+          "observer": "Elizabeth Bennet",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_25",
+          "split": "test",
+          "type": "observer_asymmetry",
+          "query_chapter": 52.0,
+          "observer": "Mrs. Bennet",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_26",
+          "split": "test",
+          "type": "temporal_pre_transition",
+          "query_chapter": 53.0,
+          "observer": "reader",
+          "e3_ok": 0,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_27",
+          "split": "test",
+          "type": "role_transition",
+          "query_chapter": 55.0,
+          "observer": "reader",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_28",
+          "split": "test",
+          "type": "contradiction",
+          "query_chapter": 56.0,
+          "observer": "Elizabeth Bennet",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_29",
+          "split": "test",
+          "type": "role_transition",
+          "query_chapter": 58.0,
+          "observer": "reader",
+          "e3_ok": 0,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_30",
+          "split": "test",
+          "type": "retraction_after",
+          "query_chapter": 58.0,
+          "observer": "Mr. Darcy",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_31",
+          "split": "test",
+          "type": "observer_asymmetry",
+          "query_chapter": 59.0,
+          "observer": "Mr. Bennet",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "pnp_test_32",
+          "split": "test",
+          "type": "role_transition",
+          "query_chapter": 61.0,
+          "observer": "reader",
+          "e3_ok": 0,
+          "e4_ok": 0
+        }
+      ]
+    },
+    "lotm": {
+      "novel": "Lord of the Mysteries ch1-20",
+      "source_label": "AGENT_DRAFTED_NOT_GOLD",
+      "e3_report": {
+        "chapters": 20,
+        "skipped": 0,
+        "windows": 44,
+        "relations_added": 62,
+        "claims_added": 144,
+        "observations_added": 190,
+        "transitions_closed": 40,
+        "retracted": 0,
+        "rejected_quote": 28,
+        "rejected_entity": 130,
+        "seconds": 1339.45
+      },
+      "e4_ingest_sec": 344.56,
+      "overall": {
+        "n": 12.0,
+        "e3_mean": 0.6667,
+        "e3_ci_lo": 0.4167,
+        "e3_ci_hi": 0.9167,
+        "e4_mean": 0.75,
+        "e4_ci_lo": 0.5,
+        "e4_ci_hi": 1.0,
+        "delta": -0.0833,
+        "ci_lo": -0.25,
+        "ci_hi": 0.0,
+        "p_value": 1.0,
+        "significant": false
+      },
+      "by_split": {
+        "lotm": {
+          "n": 12.0,
+          "e3_mean": 0.6667,
+          "e3_ci_lo": 0.4167,
+          "e3_ci_hi": 0.9167,
+          "e4_mean": 0.75,
+          "e4_ci_lo": 0.5,
+          "e4_ci_hi": 1.0,
+          "delta": -0.0833,
+          "ci_lo": -0.25,
+          "ci_hi": 0.0,
+          "p_value": 1.0,
+          "significant": false
+        }
+      },
+      "by_type": {
+        "contradiction_belief": {
+          "n": 1,
+          "e3_acc": 1.0,
+          "e4_acc": 1.0
+        },
+        "identity_alias": {
+          "n": 1,
+          "e3_acc": 0.0,
+          "e4_acc": 0.0
+        },
+        "observer_asymmetry": {
+          "n": 4,
+          "e3_acc": 1.0,
+          "e4_acc": 1.0
+        },
+        "role_relation": {
+          "n": 1,
+          "e3_acc": 0.0,
+          "e4_acc": 0.0
+        },
+        "role_transition": {
+          "n": 4,
+          "e3_acc": 0.5,
+          "e4_acc": 0.75
+        },
+        "temporal_pre_transition": {
+          "n": 1,
+          "e3_acc": 1.0,
+          "e4_acc": 1.0
+        }
+      },
+      "probe_eval_e3": {
+        "total_probes": 12,
+        "known_probes": 12,
+        "unknown_probes": 0,
+        "answered_count": 10,
+        "correct_known": 7,
+        "correct_abstentions": 0,
+        "wrong_answers": 3,
+        "hallucinations": 3,
+        "provenance_hits": 0,
+        "precision": 0.7,
+        "recall": 0.5833,
+        "abstention_accuracy": 1.0,
+        "provenance_accuracy": 0.0,
+        "hallucination_rate": 0.25,
+        "mean_latency_s": 0.0,
+        "per_chapter_latency_s": 0.0,
+        "max_vram_gb": 0.0,
+        "by_category": {
+          "contradiction_belief": {
+            "total": 1,
+            "correct": 0,
+            "accuracy": 0.0,
+            "hallucination_rate": 0.0,
+            "provenance_rate": 0.0
+          },
+          "identity_alias": {
+            "total": 1,
+            "correct": 0,
+            "accuracy": 0.0,
+            "hallucination_rate": 1.0,
+            "provenance_rate": 0.0
+          },
+          "observer_asymmetry": {
+            "total": 4,
+            "correct": 4,
+            "accuracy": 1.0,
+            "hallucination_rate": 0.0,
+            "provenance_rate": 0.0
+          },
+          "role_relation": {
+            "total": 1,
+            "correct": 0,
+            "accuracy": 0.0,
+            "hallucination_rate": 1.0,
+            "provenance_rate": 0.0
+          },
+          "role_transition": {
+            "total": 4,
+            "correct": 2,
+            "accuracy": 0.5,
+            "hallucination_rate": 0.25,
+            "provenance_rate": 0.0
+          },
+          "temporal_pre_transition": {
+            "total": 1,
+            "correct": 1,
+            "accuracy": 1.0,
+            "hallucination_rate": 0.0,
+            "provenance_rate": 0.0
+          }
+        },
+        "per_probe": [
+          {
+            "probe_id": "lotm_01",
+            "category": "identity_alias",
+            "chapter": 4.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_02",
+            "category": "role_transition",
+            "chapter": 4.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_03",
+            "category": "role_transition",
+            "chapter": 7.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_04",
+            "category": "observer_asymmetry",
+            "chapter": 8.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_05",
+            "category": "observer_asymmetry",
+            "chapter": 8.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_06",
+            "category": "temporal_pre_transition",
+            "chapter": 8.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_07",
+            "category": "contradiction_belief",
+            "chapter": 14.0,
+            "is_unknown": false,
+            "abstained": true,
+            "correct": false,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_08",
+            "category": "observer_asymmetry",
+            "chapter": 15.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_09",
+            "category": "role_transition",
+            "chapter": 17.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_10",
+            "category": "observer_asymmetry",
+            "chapter": 19.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_11",
+            "category": "role_relation",
+            "chapter": 20.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_12",
+            "category": "role_transition",
+            "chapter": 20.0,
+            "is_unknown": false,
+            "abstained": true,
+            "correct": false,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          }
+        ]
+      },
+      "probe_eval_e4": {
+        "total_probes": 12,
+        "known_probes": 12,
+        "unknown_probes": 0,
+        "answered_count": 11,
+        "correct_known": 9,
+        "correct_abstentions": 0,
+        "wrong_answers": 2,
+        "hallucinations": 2,
+        "provenance_hits": 0,
+        "precision": 0.8182,
+        "recall": 0.75,
+        "abstention_accuracy": 1.0,
+        "provenance_accuracy": 0.0,
+        "hallucination_rate": 0.1667,
+        "mean_latency_s": 0.0,
+        "per_chapter_latency_s": 0.0,
+        "max_vram_gb": 0.0,
+        "by_category": {
+          "contradiction_belief": {
+            "total": 1,
+            "correct": 1,
+            "accuracy": 1.0,
+            "hallucination_rate": 0.0,
+            "provenance_rate": 0.0
+          },
+          "identity_alias": {
+            "total": 1,
+            "correct": 0,
+            "accuracy": 0.0,
+            "hallucination_rate": 1.0,
+            "provenance_rate": 0.0
+          },
+          "observer_asymmetry": {
+            "total": 4,
+            "correct": 4,
+            "accuracy": 1.0,
+            "hallucination_rate": 0.0,
+            "provenance_rate": 0.0
+          },
+          "role_relation": {
+            "total": 1,
+            "correct": 0,
+            "accuracy": 0.0,
+            "hallucination_rate": 1.0,
+            "provenance_rate": 0.0
+          },
+          "role_transition": {
+            "total": 4,
+            "correct": 3,
+            "accuracy": 0.75,
+            "hallucination_rate": 0.0,
+            "provenance_rate": 0.0
+          },
+          "temporal_pre_transition": {
+            "total": 1,
+            "correct": 1,
+            "accuracy": 1.0,
+            "hallucination_rate": 0.0,
+            "provenance_rate": 0.0
+          }
+        },
+        "per_probe": [
+          {
+            "probe_id": "lotm_01",
+            "category": "identity_alias",
+            "chapter": 4.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_02",
+            "category": "role_transition",
+            "chapter": 4.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_03",
+            "category": "role_transition",
+            "chapter": 7.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_04",
+            "category": "observer_asymmetry",
+            "chapter": 8.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_05",
+            "category": "observer_asymmetry",
+            "chapter": 8.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_06",
+            "category": "temporal_pre_transition",
+            "chapter": 8.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_07",
+            "category": "contradiction_belief",
+            "chapter": 14.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_08",
+            "category": "observer_asymmetry",
+            "chapter": 15.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_09",
+            "category": "role_transition",
+            "chapter": 17.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_10",
+            "category": "observer_asymmetry",
+            "chapter": 19.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": true,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_11",
+            "category": "role_relation",
+            "chapter": 20.0,
+            "is_unknown": false,
+            "abstained": false,
+            "correct": false,
+            "hallucinated": true,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          },
+          {
+            "probe_id": "lotm_12",
+            "category": "role_transition",
+            "chapter": 20.0,
+            "is_unknown": false,
+            "abstained": true,
+            "correct": false,
+            "hallucinated": false,
+            "provenance_ok": false,
+            "latency_s": 0.0,
+            "peak_vram_gb": 0.0
+          }
+        ]
+      },
+      "probes": [
+        {
+          "id": "lotm_01",
+          "split": "lotm",
+          "type": "identity_alias",
+          "query_chapter": 4.0,
+          "observer": "reader",
+          "e3_ok": 0,
+          "e4_ok": 0
+        },
+        {
+          "id": "lotm_02",
+          "split": "lotm",
+          "type": "role_transition",
+          "query_chapter": 4.0,
+          "observer": "reader",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "lotm_03",
+          "split": "lotm",
+          "type": "role_transition",
+          "query_chapter": 7.0,
+          "observer": "reader",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "lotm_04",
+          "split": "lotm",
+          "type": "observer_asymmetry",
+          "query_chapter": 8.0,
+          "observer": "Audrey Hall",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "lotm_05",
+          "split": "lotm",
+          "type": "observer_asymmetry",
+          "query_chapter": 8.0,
+          "observer": "Melissa",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "lotm_06",
+          "split": "lotm",
+          "type": "temporal_pre_transition",
+          "query_chapter": 8.0,
+          "observer": "reader",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "lotm_07",
+          "split": "lotm",
+          "type": "contradiction_belief",
+          "query_chapter": 14.0,
+          "observer": "Dunn Smith",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "lotm_08",
+          "split": "lotm",
+          "type": "observer_asymmetry",
+          "query_chapter": 15.0,
+          "observer": "Dunn Smith",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "lotm_09",
+          "split": "lotm",
+          "type": "role_transition",
+          "query_chapter": 17.0,
+          "observer": "reader",
+          "e3_ok": 0,
+          "e4_ok": 1
+        },
+        {
+          "id": "lotm_10",
+          "split": "lotm",
+          "type": "observer_asymmetry",
+          "query_chapter": 19.0,
+          "observer": "Dunn Smith",
+          "e3_ok": 1,
+          "e4_ok": 1
+        },
+        {
+          "id": "lotm_11",
+          "split": "lotm",
+          "type": "role_relation",
+          "query_chapter": 20.0,
+          "observer": "reader",
+          "e3_ok": 0,
+          "e4_ok": 0
+        },
+        {
+          "id": "lotm_12",
+          "split": "lotm",
+          "type": "role_transition",
+          "query_chapter": 20.0,
+          "observer": "reader",
+          "e3_ok": 0,
+          "e4_ok": 0
+        }
+      ]
+    }
+  }
+}
