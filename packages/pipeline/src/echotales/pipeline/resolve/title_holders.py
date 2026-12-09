@@ -53,7 +53,14 @@ from echotales.core.enums import (
     TargetKind,
 )
 from echotales.core.interval import FuzzyInterval
-from echotales.core.models import AliasBinding, DiscoursePosition, ResolutionEvent, Self
+from echotales.core.models import (
+    AliasBinding,
+    DiscoursePosition,
+    Office,
+    OfficeOccupancy,
+    ResolutionEvent,
+    Self,
+)
 from echotales.core.store import Store
 from echotales.pipeline.ingest.normalize import comparison_key
 
@@ -518,9 +525,69 @@ def link_title_holders(
                 if b.alias_type is AliasType.TRANSFERABLE_TITLE}
     ordered = sorted(decls, key=lambda x: (x.chapter, x.block_index))
     for org, runs in held.items():
+        office_name = f"{org.title()} clan head" if org else "clan head"
+        office_id = f"{novel_id}:office:{org or 'main'}"
+        store.add_office(
+            Office(
+                id=office_id,
+                novel_id=novel_id,
+                name=office_name,
+                name_norm=office_name.casefold(),
+                single_holder=True,
+                faction_id=org,
+            )
+        )
         for run_index, run in enumerate(runs):
             first = next(d for d in ordered if d.self_id == run.self_id)
             next_start = runs[run_index + 1].start if run_index + 1 < len(runs) else None
+            occ_id = f"{office_id}:occ:{run_index}:{run.self_id}"
+            occ_until = (
+                None
+                if run.end == float("inf")
+                else (next_start if next_start is not None and next_start > run.end else run.end + 0.001)
+            )
+            store.add_office_occupancy(
+                OfficeOccupancy(
+                    id=occ_id,
+                    novel_id=novel_id,
+                    office_id=office_id,
+                    office_name=office_name,
+                    holder_self_id=run.self_id,
+                    valid_from=run.start,
+                    valid_until=occ_until,
+                    evidence=first.evidence[:200],
+                    confidence=0.85,
+                )
+            )
+            seq_assign = store.next_seq()
+            store.append_event(
+                ResolutionEvent(
+                    id=f"{occ_id}:assign:{seq_assign}",
+                    novel_id=novel_id,
+                    seq=seq_assign,
+                    type=EventType.OFFICE_ASSIGN,
+                    cause_pos=DiscoursePosition(chapter=int(first.chapter)),
+                    target_kind=TargetKind.SELF,
+                    target_id=run.self_id,
+                    reason=f"office_assign:{office_name}",
+                    payload={"office_id": office_id, "office_name": office_name},
+                )
+            )
+            if run.end != float("inf"):
+                seq_vac = store.next_seq()
+                store.append_event(
+                    ResolutionEvent(
+                        id=f"{occ_id}:vacate:{seq_vac}",
+                        novel_id=novel_id,
+                        seq=seq_vac,
+                        type=EventType.OFFICE_VACATE,
+                        cause_pos=DiscoursePosition(chapter=int(run.end)),
+                        target_kind=TargetKind.SELF,
+                        target_id=run.self_id,
+                        reason=f"office_vacate:{office_name}",
+                        payload={"office_id": office_id, "valid_until": run.end},
+                    )
+                )
             alias = f"the {org.title()} clan head" if org else "the clan head"
             if (run.self_id, comparison_key(alias)) in existing:
                 continue

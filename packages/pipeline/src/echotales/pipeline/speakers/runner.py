@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from echotales.core.enums import AliasType, AttributionMethod, SpanType
+from echotales.core.enums import AliasType, AttributionMethod, EntityStatus, SpanType
 from echotales.core.models import Chapter, Mention, Span
 from echotales.core.store import Store
 from echotales.pipeline.ingest.normalize import comparison_key, non_name_reason
@@ -149,6 +149,8 @@ class AttributionReport:
     #: Dialogue given a voice-differentiation slot but no real identity --
     #: never counted in `attributed`/`coverage`. See `_assign_anonymous_slots`.
     anonymous_slots: int = 0
+    office_attributed: int = 0
+    provisional_speakers: int = 0
 
     @property
     def coverage(self) -> float:
@@ -572,10 +574,15 @@ def attribute_novel(
     #: self-naming tier. Volume-wide on purpose (non-negotiable 6): a
     #: character is often named for the first time by their own introduction
     #: (LOTM ch29 "You can call me Scarter"; her first mention is ch30).
-    person_ids = {e.id for e in store.all_selves(novel_id) if e.kind.is_person}
+    selves = store.all_selves(novel_id)
+    person_ids = {e.id for e in selves if e.kind.is_person}
+    provisional_ids = {e.id for e in selves if e.status is EntityStatus.PROVISIONAL}
+    active_offices = store.list_offices(novel_id)
     person_names = frozenset(
         m.text for m in store.get_mentions(novel_id)
-        if m.target_id in person_ids and m.alias_type is AliasType.RIGID_NAME
+        if m.target_id in person_ids
+        and m.target_id not in provisional_ids
+        and m.alias_type is AliasType.RIGID_NAME
     )
 
     for i, chapter in enumerate(store.iter_chapters(novel_id), start=1):
@@ -630,28 +637,37 @@ def attribute_novel(
                 continue
             speaker = attribution.speaker
             if speaker and attribution.method is AttributionMethod.EPITHET_SLOT:
-                # Keyed by the *role noun itself* ("clan head"), not the
-                # whole matched phrase -- "the clan head" and "the Gu Yue
-                # clan head" are the same title stated two ways, and must
-                # collapse to the same stable id or the whole point (one
-                # consistent voice per title) is lost. Never a graph `Self`:
-                # a title is not a permanent identity.
-                role = next(
-                    (r for r in _ROLE_EPITHETS if r in speaker.casefold()), speaker.casefold()
-                )
-                # ...but an ordinal or historical qualifier names a different
-                # person: "the fourth generation clan head" in RI ch15 is a
-                # long-dead ancestor in a vision, and collapsing him to
-                # "clan-head" gave his lines the living clan head's slot.
-                qualifier = _HISTORICAL_QUALIFIER.findall(speaker.casefold().split(role)[0])
-                if qualifier:
-                    role = " ".join(qualifier) + " " + role
-                speaker = f"{novel_id}:epithet:{chapter.number:g}:{role.replace(' ', '-')}"
+                # Consult EGIS OfficeOccupancy before falling back to chapter-scoped synthetic
+                # epithet voice slots: an unambiguous active office holder gets a persistent Self id.
+                resolved_holder: str | None = None
+                sp_low = speaker.casefold()
+                for off in active_offices:
+                    if off.name_norm in sp_low or sp_low in off.name_norm:
+                        holders = store.get_office_holders(novel_id, off.id, position=chapter.number)
+                        uniq_holders = {h.holder_self_id for h in holders if h.retracted_at is None}
+                        if len(uniq_holders) == 1:
+                            resolved_holder = next(iter(uniq_holders))
+                        break
+                if resolved_holder is not None:
+                    speaker = resolved_holder
+                    report.office_attributed += 1
+                else:
+                    role = next(
+                        (r for r in _ROLE_EPITHETS if r in sp_low), sp_low
+                    )
+                    qualifier = _HISTORICAL_QUALIFIER.findall(sp_low.split(role)[0])
+                    if qualifier:
+                        role = " ".join(qualifier) + " " + role
+                    speaker = f"{novel_id}:epithet:{chapter.number:g}:{role.replace(' ', '-')}"
             span.speaker_self_id = speaker
             span.attribution_method = attribution.method
             span.co_speaker_self_ids = attribution.co_speakers
             if attribution.speaker:
-                span.confidence = attribution.confidence
+                if speaker in provisional_ids:
+                    span.confidence = min(attribution.confidence, 0.45)
+                    report.provisional_speakers += 1
+                else:
+                    span.confidence = attribution.confidence
 
         # Built for every chapter, not only the ones the LLM tier runs on:
         # anonymous slot ids are scene-scoped now, and a chapter that skipped

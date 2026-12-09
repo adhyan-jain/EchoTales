@@ -15,12 +15,15 @@ event log instead.
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import ClassVar
 
 from echotales.core.enums import (
     OBSERVER_READER,
+    AliasStatus,
     AliasType,
     AssertedBy,
     Decision,
@@ -45,13 +48,21 @@ from echotales.core.readset import ReadSetRecorder, entity_ref
 from echotales.core.store import Store, normalize_alias
 from echotales.pipeline.config import Settings, get_settings
 from echotales.pipeline.corrections import Correction, CorrectionLog, CorrectionType
-from echotales.pipeline.ingest.normalize import display_label
+from echotales.pipeline.ingest.normalize import comparison_key, display_label, strip_honorifics
 from echotales.pipeline.llm import LLMRouter
 from echotales.pipeline.mentions.lexicon import Lexicon
 from echotales.pipeline.resolve.adjudicate import AdjudicationRequest, adjudicate
 from echotales.pipeline.resolve.detectors import run_detectors
-from echotales.pipeline.resolve.evidence import EvidenceContext, score_evidence
+from echotales.pipeline.resolve.evidence import (
+    EvidenceContext,
+    is_alias_firewall_confirmed,
+    resolve_relational_target,
+    score_evidence,
+)
 from echotales.pipeline.resolve.gate import ConformalGate, DeferredCase, DeferredQueue
+from echotales.pipeline.resolve.negatives import (
+    extract_chapter_negatives,
+)
 from echotales.pipeline.resolve.retrieve import CandidateRetriever
 from echotales.pipeline.resolve.score import ScoringModel
 
@@ -282,7 +293,7 @@ class GlobalResolver:
         self.gate = gate or ConformalGate(alpha=self.settings.conformal_alpha)
         self.router = router
         self.retriever = CandidateRetriever()
-        self.queue = DeferredQueue()
+        self.queue = DeferredQueue(store=store, novel_id=novel_id)
         self.report = ResolveReport(novel_id=novel_id)
         self.given_name_first = _given_name_first(novel_id)
         #: Guards against the one collision case stable ids can't rule out
@@ -315,7 +326,7 @@ class GlobalResolver:
     #: NER's own label vocabulary -> the entity kind it implies. "character"
     #: is absent on purpose: it maps to the `TargetKind.SELF` default, and
     #: listing it would invite a caller to treat this dict as exhaustive.
-    _KIND_BY_LABEL = {
+    _KIND_BY_LABEL: ClassVar[dict[str, TargetKind]] = {
         "location": TargetKind.LOCATION,
         "organization": TargetKind.ORGANIZATION,
         "item": TargetKind.ITEM,
@@ -416,8 +427,25 @@ class GlobalResolver:
         Generic descriptors are rejected by `AliasBinding` itself, so nothing
         here needs to remember the rule.
         """
-        if not mention.alias_type.enters_graph:
+        # Speaker/possessor-relative deictics ("his wife", "my dear", "Master") must
+        # resolve relationally per utterance, never enter global alias_binding tables.
+        if not mention.alias_type.enters_graph or mention.alias_type.is_speaker_relative:
             return
+        profile = self.retriever.profiles.get(target_id)
+        key = comparison_key(mention.text)
+        ctx_count = len(profile.confirmation_contexts.get(key, set())) if (profile and key) else 1
+        confirmed = is_alias_firewall_confirmed(
+            ctx_count,
+            explicit_declaration=(truth_status is TruthStatus.TRUE and asserted_by is AssertedBy.NARRATOR and mention.method is ResolutionMethod.DECLARATION),
+        )
+        # Rigid proper names seen unambiguously at entity founding stay confirmed;
+        # transferable/non-declaration/shared hypotheses enter PROVISIONAL until
+        # confirmed across >=2 independent contexts or promoted.
+        if (mention.alias_type is AliasType.RIGID_NAME and truth_status is TruthStatus.TRUE and ctx_count >= 1) or (confirmed and truth_status is TruthStatus.TRUE):
+            alias_status = AliasStatus.CONFIRMED
+        else:
+            alias_status = AliasStatus.PROVISIONAL
+
         self.store.add_alias_binding(
             self.novel_id,
             AliasBinding(
@@ -425,9 +453,6 @@ class GlobalResolver:
                 alias_type=mention.alias_type,
                 target_kind=TargetKind.SELF,
                 target_id=target_id,
-                # Open-ended from this position, with evidence up to here. The
-                # interval decays to PLAUSIBLE beyond the last sighting rather
-                # than asserting the binding holds forever.
                 interval=FuzzyInterval.open_ended(
                     mention.chapter, last_evidence=mention.chapter
                 ),
@@ -437,6 +462,8 @@ class GlobalResolver:
                 truth_status=truth_status,
                 evidence=evidence[:200],
                 confidence=confidence,
+                status=alias_status,
+                independent_confirmations=max(1, ctx_count),
             ),
         )
 
@@ -485,7 +512,101 @@ class GlobalResolver:
         label = display_label(m.text for m in mentions)
         context = _context_for(head, chapter_text)
 
-        candidates = self.retriever.retrieve(head.text, context)
+        # Standalone generic descriptors / pronouns ("he", "she", "his", "a man") have
+        # no global name identity and cannot found entities; leave them unresolved for
+        # chapter-local coreference (E1) rather than scoring against global alias lists.
+        if all(m.alias_type is AliasType.GENERIC_DESCRIPTOR for m in mentions):
+            self.report.deictic_only += 1
+            return ResolutionOutcome(
+                group_id=head.local_group_id or head.id,
+                decision=Decision.DEFER,
+                candidates=[],
+                rationale="generic descriptor/pronoun left for local coreference resolution",
+            )
+
+        # Two-step relational resolution + office/cannot-link context extraction
+        relation_target_id: str | None = None
+        if head.alias_type is AliasType.RELATIONAL_DEICTIC and head.evidence_json:
+            try:
+                ev_meta = json.loads(head.evidence_json)
+            except ValueError:
+                ev_meta = {}
+            rel_head = str(ev_meta.get("relation_head") or "").strip()
+            poss_surf = str(ev_meta.get("possessor") or "").strip()
+            if rel_head:
+                poss_id: str | None = None
+                if poss_surf.casefold() in ("my", "myself") and speaker:
+                    poss_id = speaker
+                elif poss_surf:
+                    # Find nearest prior resolved entity in this chapter whose surface or gender fits possessor
+                    ch_mentions = self.store.get_mentions(self.novel_id, head.chapter)
+                    preceding = [
+                        m for m in ch_mentions
+                        if m.target_id and (m.block_index, m.offset) < (head.block_index, head.offset)
+                    ]
+                    if poss_surf.casefold().endswith(("'s", "’s")):
+                        poss_name = poss_surf[:-2].casefold()
+                        for pm in reversed(preceding):
+                            if poss_name in pm.text.casefold():
+                                poss_id = pm.target_id
+                                break
+                    if poss_id is None and preceding:
+                        poss_id = preceding[-1].target_id
+                if poss_id:
+                    relation_target_id = resolve_relational_target(
+                        self.store, poss_id, rel_head, position=head.chapter
+                    )
+
+        office_holder_ids: set[str] = set()
+        if head.alias_type is AliasType.TRANSFERABLE_TITLE:
+            for off in self.store.list_offices(self.novel_id):
+                if off.name_norm in head.text.casefold() or head.text.casefold() in off.name_norm:
+                    for occ in self.store.get_office_holders(self.novel_id, off.id, position=head.chapter):
+                        office_holder_ids.add(occ.holder_self_id)
+
+        # Hard cannot-link exclusion:
+        # 1) Never link this group to `cid` if any mention already in `mentions` targets `other` with cannot_link(cid, other).
+        # 2) Never merge across an explicit cannot_link when two entities appear in the same group/alias cluster.
+        in_group_ids = {m.target_id for m in mentions if m.target_id}
+        blocked_ids: set[str] = set()
+        for gid in in_group_ids:
+            for cl in self.store.get_cannot_links_for_self(self.novel_id, gid, hard_only=True):
+                other = cl.self_b if cl.self_a == gid else cl.self_a
+                if other != gid:
+                    blocked_ids.add(other)
+
+        candidates = [
+            c
+            for c in self.retriever.retrieve(head.text, context)
+            if c.target_id not in blocked_ids
+        ]
+        seen_cids = {c.target_id for c in candidates}
+        for oid in office_holder_ids:
+            if oid not in blocked_ids and oid not in seen_cids:
+                prof = self.retriever.profiles.get(oid)
+                if prof is not None:
+                    candidates.insert(
+                        0,
+                        Candidate(
+                            target_kind=prof.target_kind,
+                            target_id=oid,
+                            label=prof.label,
+                            retrieval_score=0.90,
+                        ),
+                    )
+                    seen_cids.add(oid)
+        if relation_target_id and relation_target_id not in blocked_ids and relation_target_id not in seen_cids:
+            prof = self.retriever.profiles.get(relation_target_id)
+            if prof is not None:
+                candidates.insert(
+                    0,
+                    Candidate(
+                        target_kind=prof.target_kind,
+                        target_id=relation_target_id,
+                        label=prof.label,
+                        retrieval_score=0.95,
+                    ),
+                )
 
         # Section 5.1: a title/relational mention never resolves through
         # surface similarity -- "the clan head" and "Fang Yuan" share no
@@ -497,13 +618,25 @@ class GlobalResolver:
         # physically present -- relationship context, not surface text, is
         # the query for these alias types.
         sole_copresent_target_id: str | None = None
-        if any(
+        if head.reference_mode.is_physically_present and any(
             m.alias_type in (AliasType.RELATIONAL_DEICTIC, AliasType.TRANSFERABLE_TITLE)
             for m in mentions
         ):
+            ch_present_ms = [
+                m for m in self.store.get_mentions(self.novel_id, head.chapter)
+                if m.reference_mode.is_physically_present
+                and m.target_id is not None
+                and abs(m.block_index - head.block_index) <= 1
+                and (m.block_index != head.block_index or abs(m.offset - head.offset) <= 800)
+            ]
+            local_present_ids = {m.target_id for m in ch_present_ms if m.target_id is not None}
             seen_ids = {c.target_id for c in candidates}
             for profile in self.retriever.profiles.values():
-                if profile.label in co_present and profile.target_id not in seen_ids:
+                if (
+                    (profile.target_id in local_present_ids or profile.label in co_present)
+                    and profile.target_id in local_present_ids
+                    and profile.target_id not in seen_ids
+                ):
                     candidates.append(
                         Candidate(
                             target_kind=profile.target_kind,
@@ -513,10 +646,9 @@ class GlobalResolver:
                         )
                     )
                     seen_ids.add(profile.target_id)
-            copresent = [c for c in candidates if c.label in co_present]
-            # Exactly one, never a tie -- two rival co-present candidates is
-            # precisely the six-Wang case Section 5.3 guards against, and
-            # must defer rather than guess between them.
+            copresent = [c for c in candidates if c.target_id in local_present_ids]
+            # Exactly one local co-present candidate, never a tie and never from an unrelated
+            # distant scene or dialogue-only reference.
             if len(copresent) == 1:
                 sole_copresent_target_id = copresent[0].target_id
 
@@ -531,14 +663,47 @@ class GlobalResolver:
                 shared_alias_keys=self.retriever.shared_alias_keys(),
         )
         for candidate in candidates:
-            candidate.evidence = score_evidence(
-                head, candidate, self.retriever.profiles.get(candidate.target_id), ctx
+            prof = self.retriever.profiles.get(candidate.target_id)
+            hard_cl = candidate.target_id in blocked_ids
+            # Check firewall: an alias key owned solely by provisional/single-context hypothesis cannot FORCE_LINK
+            head_key = comparison_key(head.text)
+            alias_ok = True
+            if prof is not None and head_key and head_key in prof.alias_keys:
+                alias_ok = bool(head_key in prof.confirmed_alias_keys or not prof.provisional_aliases)
+            cand_ctx = EvidenceContext(
+                context=ctx.context,
+                co_present=ctx.co_present,
+                speaker=ctx.speaker,
+                sole_copresent_target_id=ctx.sole_copresent_target_id,
+                lexicon=ctx.lexicon,
+                ambiguous_tokens=ctx.ambiguous_tokens,
+                given_name_first=ctx.given_name_first,
+                shared_alias_keys=ctx.shared_alias_keys,
+                alias_confirmed=alias_ok,
+                hard_cannot_link=hard_cl,
+                relation_target_self_id=relation_target_id,
             )
+            candidate.evidence = score_evidence(head, candidate, prof, cand_ctx)
         candidates = self.model.score_candidates(candidates)
 
         gated = self.gate.decide(candidates)
         decision, best, rationale = gated.decision, gated.candidate, gated.rationale
         group_id = head.local_group_id or head.id
+
+        # Ambiguous title/honorific-led shared surname ("Lord Vane" when >= 2 distinct
+        # Vanes already exist) must defer into the candidate queue rather than minting
+        # a spurious third entity.
+        head_key_shared = comparison_key(head.text)
+        has_title_prefix = strip_honorifics(head.text).strip() != head.text.strip()
+        if (
+            decision is Decision.NEW
+            and has_title_prefix
+            and head_key_shared
+            and head_key_shared in self.retriever.shared_alias_keys()
+            and len(candidates) >= 2
+        ):
+            decision = Decision.DEFER
+            rationale = "ambiguous title+surname shared across multiple existing entities"
 
         if decision is Decision.DEFER:
             self.queue.add(
@@ -549,6 +714,9 @@ class GlobalResolver:
                     context=context,
                     candidates=candidates,
                     reason=rationale,
+                    block_index=head.block_index,
+                    offset=head.offset,
+                    mention_type=head.alias_type.value,
                 )
             )
             self.report.deferred += 1
@@ -627,16 +795,27 @@ class GlobalResolver:
         head = mentions[0]
         label = display_label(m.text for m in mentions)
 
+        ambiguous = self._ambiguous_tokens()
         for mention in mentions:
             mention.target_kind = TargetKind.SELF
             mention.target_id = target_id
             mention.method = method
+            is_single_ambig = (
+                len(mention.text.split()) == 1
+                and comparison_key(mention.text) in ambiguous
+            )
+            confirmed_here = bool(
+                new
+                or method in (ResolutionMethod.DECLARATION, ResolutionMethod.GAZETTEER_EXACT)
+                or (mention.alias_type is AliasType.RIGID_NAME and not is_single_ambig)
+            )
             self.retriever.observe(
                 target_id,
                 mention.text,
                 context,
                 mention.chapter,
                 label=label,
+                confirmed=confirmed_here,
             )
             self._bind_alias(mention, target_id, evidence=context[:120])
 
@@ -1035,6 +1214,7 @@ def resolve_novel(
                 resolver.report.groups += 1
 
             if mentions:
+                extract_chapter_negatives(store, novel_id, chapter.number, mentions=mentions)
                 resolver.run_detectors_on(chapter_text, mentions[0])
 
             # Window boundary: re-check committed links, then retry deferrals.

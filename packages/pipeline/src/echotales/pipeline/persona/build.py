@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 
 from echotales.core.enums import (
     OBSERVER_READER,
+    AttributeCertainty,
     Prominence,
     SpanType,
     TargetKind,
@@ -467,6 +468,19 @@ def build_personas(
             for epoch in epochs:
                 for stamp, values, row_profile in trait_rows:
                     for key, value in values.items():
+                        val_low = str(value).lower()
+                        if val_low == "unknown":
+                            attr_cert = AttributeCertainty.UNKNOWN
+                            prov_tag = "text"
+                        elif key == "gender" and anchored_gender is not None and val_low in ("male", "female"):
+                            attr_cert = AttributeCertainty.ESTABLISHED
+                            prov_tag = "text"
+                        elif row_profile.provenance == "llm" and row_profile.evidence.strip():
+                            attr_cert = AttributeCertainty.INFERRED
+                            prov_tag = "text"
+                        else:
+                            attr_cert = AttributeCertainty.DESIGNED
+                            prov_tag = "designed"
                         store.add_attribute(
                             novel_id,
                             Attribute(
@@ -481,6 +495,8 @@ def build_personas(
                                 learned_at_pos=stamp,
                                 observer_id=OBSERVER_READER,
                                 evidence=row_profile.evidence[:200],
+                                attribute_certainty=attr_cert,
+                                provenance_tag=prov_tag,
                             ),
                         )
 

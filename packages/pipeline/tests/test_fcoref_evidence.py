@@ -94,12 +94,12 @@ def _setup_store() -> Store:
 
 
 def test_classify_coref_span_never_allows_pronoun_or_nominal_into_graph() -> None:
-    for surf in ("He", "he", "She", "she", "I", "me", "my", "the gentleman", "a young lady", "his father"):
+    for surf in ("He", "he", "She", "she", "I", "me", "my", "the gentleman", "a young lady", "the artist"):
         res = classify_coref_span(surf)
         assert res is not None, f"expected span kind for {surf!r}"
         _kind, alias_type = res
         assert not alias_type.enters_graph, f"NN4 violation: {surf!r} classified as {alias_type}"
-    for reject in ("they", "them", "it", "itself", "both sisters", "five soldiers"):
+    for reject in ("they", "them", "it", "itself", "both sisters", "five soldiers", "his father", "her brother", "the two"):
         assert classify_coref_span(reject) is None
 
 
@@ -372,3 +372,226 @@ def test_long_chapter_chunking_preserves_block_offsets() -> None:
     added = next(m for m in store.get_mentions("n", 1.0) if m.detector == "fcoref")
     assert added.block_index == 1
     assert added.offset == she_i
+
+
+def test_precision_guards_reject_possessive_anchors_1sg_mixed_gender_and_far_spans() -> None:
+    store = _setup_store()
+    # 1. Possessive modifier "Alice's brother" must NOT match anchor "Alice Vance"
+    # 2. Mixed-gender cluster ("Mrs. Vance", "she", "he") must be declined
+    # 3. 1sg pronouns ("I", "my") are excluded by default allow_modes
+    # 4. Far spans beyond max_anchor_distance must be skipped
+    b0 = "Alice Vance's brother paused. Mrs. Alice Vance said I think he and she met."
+    b1 = ("Words drifted softly. " * 90) + "She nodded."
+    store.add_chapter(
+        Chapter(
+            novel_id="n",
+            number=1.0,
+            title="Ch1",
+            source_href="c1.html",
+            blocks=[
+                Block(index=0, block_type=BlockType.PROSE, text=b0),
+                Block(index=1, block_type=BlockType.PROSE, text=b1),
+            ],
+        )
+    )
+    store.add_segments(
+        [
+            NarrativeSegment(
+                id="seg0",
+                novel_id="n",
+                chapter_from=1.0,
+                offset_from=0,
+                chapter_to=1.0,
+                offset_to=1,
+                timeline_id=MAIN_TIMELINE,
+                story_seq_from=1.0,
+                story_seq_to=2.0,
+                segment_type=SegmentType.MAIN,
+                canonicity=Canonicity.CANONICAL,
+            )
+        ]
+    )
+    alice_off = b0.index("Mrs. Alice Vance")
+    store.add_mentions(
+        [
+            Mention(
+                id="m0",
+                novel_id="n",
+                segment_id="seg0",
+                chapter=1.0,
+                offset=0,
+                block_index=0,
+                text="Alice Vance",
+                alias_type=AliasType.RIGID_NAME,
+                span_type=SpanType.NARRATION_ACTION,
+                reference_mode=ReferenceMode.PRESENT,
+                target_kind=TargetKind.SELF,
+                target_id="n:self:alice",
+                local_group_id="g0",
+                method=ResolutionMethod.GAZETTEER_EXACT,
+            ),
+            Mention(
+                id="m1",
+                novel_id="n",
+                segment_id="seg0",
+                chapter=1.0,
+                offset=alice_off,
+                block_index=0,
+                text="Mrs. Alice Vance",
+                alias_type=AliasType.RIGID_NAME,
+                span_type=SpanType.NARRATION_ACTION,
+                reference_mode=ReferenceMode.PRESENT,
+                target_kind=TargetKind.SELF,
+                target_id="n:self:alice",
+                local_group_id="g0",
+                method=ResolutionMethod.GAZETTEER_EXACT,
+            ),
+        ]
+    )
+    store.conn.commit()
+    full = f"{b0}\n\n{b1}"
+    poss_hi = b0.index("'s brother") + len("'s brother")
+    i_off = b0.index(" I ") + 1
+    he_off = b0.index(" he ") + 1
+    she_off = b0.index(" she ") + 1
+    far_she = len(b0) + 2 + b1.index("She")
+    pred = _StubPredictor(
+        {
+            full: [
+                # Cluster 1: possessive NP anchored only via modifier + pronoun
+                [(0, poss_hi), (he_off, he_off + 2)],
+                # Cluster 2: mixed-gender / honorific mismatch + 1sg + far span
+                [
+                    (alice_off, alice_off + len("Mrs. Alice Vance")),
+                    (i_off, i_off + 1),
+                    (he_off, he_off + 2),
+                    (she_off, she_off + 3),
+                ],
+                # Cluster 3: valid anchor + 1sg (excluded by default) + far "She" (>1500 chars)
+                [
+                    (alice_off, alice_off + len("Mrs. Alice Vance")),
+                    (i_off, i_off + 1),
+                    (far_she, far_she + 3),
+                ],
+            ]
+        }
+    )
+    rep = apply_coref_evidence(store, "n", predictor=pred, max_anchor_distance=100)
+    assert rep.added == 0
+    assert rep.declined_unanchored == 1
+    assert rep.declined_conflicts == 1
+
+
+def test_apply_coref_resolves_existing_unresolved_mentions_inplace() -> None:
+    """Multichannel unresolved pronouns/nominals must be linked in place by E1 rather than skipped as occupied."""
+    store = _setup_store()
+    text = "Alice Vance opened the door. She smiled warmly."
+    store.add_chapter(
+        Chapter(
+            novel_id="n",
+            number=1.0,
+            title="Ch 1",
+            source_href="ch1.xhtml",
+            blocks=[Block(index=0, block_type=BlockType.PROSE, text=text)],
+        )
+    )
+    store.add_segments(
+        [
+            NarrativeSegment(
+                id="seg1",
+                novel_id="n",
+                chapter_from=1.0,
+                offset_from=0,
+                chapter_to=1.0,
+                offset_to=1,
+                timeline_id=MAIN_TIMELINE,
+                story_seq_from=1.0,
+                story_seq_to=2.0,
+                segment_type=SegmentType.MAIN,
+                canonicity=Canonicity.CANONICAL,
+            )
+        ]
+    )
+    alice_off = text.index("Alice Vance")
+    she_off = text.index("She")
+    store.add_mentions(
+        [
+            Mention(
+                id="n:1:m0",
+                novel_id="n",
+                segment_id="seg1",
+                chapter=1.0,
+                offset=alice_off,
+                text="Alice Vance",
+                alias_type=AliasType.RIGID_NAME,
+                span_type=SpanType.NARRATION_ACTION,
+                reference_mode=ReferenceMode.PRESENT,
+                target_kind=TargetKind.SELF,
+                target_id="n:self:alice",
+                local_group_id="g0",
+                method=ResolutionMethod.GAZETTEER_EXACT,
+            ),
+            Mention(
+                id="n:1:m_unres",
+                novel_id="n",
+                segment_id="seg1",
+                chapter=1.0,
+                offset=she_off,
+                text="She",
+                alias_type=AliasType.GENERIC_DESCRIPTOR,
+                span_type=SpanType.NARRATION_ACTION,
+                reference_mode=ReferenceMode.PRESENT,
+                target_id=None,
+                detector="pronoun",
+            ),
+        ]
+    )
+    store.conn.commit()
+    pred = _StubPredictor({text: [[(alice_off, alice_off + len("Alice Vance")), (she_off, she_off + 3)]]})
+    rep = apply_coref_evidence(store, "n", predictor=pred)
+    assert rep.added == 1
+    ms = store.get_mentions("n", 1.0)
+    assert len(ms) == 2
+    by_id = {m.id: m for m in ms}
+    assert by_id["n:1:m_unres"].target_id == "n:self:alice"
+    assert not by_id["n:1:m_unres"].alias_type.enters_graph
+
+
+def test_fcoref_skips_relational_deictic_as_sole_anchor() -> None:
+    store = Store(":memory:")
+    text = "His wife smiled softly. She paused."
+    store.add_novel("n", "N", "n.epub", "generic")
+    store.add_chapter(
+        Chapter(
+            novel_id="n",
+            number=1.0,
+            title="Ch1",
+            source_href="c1.xhtml",
+            blocks=[Block(index=0, block_type=BlockType.PROSE, text=text)],
+        )
+    )
+    rel_off = text.index("His wife")
+    she_off = text.index("She")
+    store.add_mentions(
+        [
+            Mention(
+                id="n:1:m0",
+                novel_id="n",
+                segment_id="seg1",
+                chapter=1.0,
+                offset=rel_off,
+                text="His wife",
+                alias_type=AliasType.RELATIONAL_DEICTIC,
+                span_type=SpanType.NARRATION_ACTION,
+                reference_mode=ReferenceMode.PRESENT,
+                target_kind=TargetKind.SELF,
+                target_id="n:self:someone",
+                method=ResolutionMethod.RELATIONAL_COPRESENCE,
+            ),
+        ]
+    )
+    store.conn.commit()
+    pred = _StubPredictor({text: [[(rel_off, rel_off + len("His wife")), (she_off, she_off + 3)]]})
+    rep = apply_coref_evidence(store, "n", predictor=pred)
+    assert rep.added == 0
+    assert rep.declined_unanchored == 1

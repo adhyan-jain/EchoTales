@@ -39,13 +39,24 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from itertools import pairwise
 
-from echotales.core.enums import EventType, ResolutionMethod, TargetKind
+from echotales.core.enums import AliasStatus, EventType, ResolutionMethod, TargetKind
 from echotales.core.models import DiscoursePosition, Mention, ResolutionEvent
-from echotales.core.store import Store
+from echotales.core.store import Store, normalize_alias
 from echotales.pipeline.ingest.normalize import comparison_key
 from echotales.pipeline.resolve.retrieve import EntityProfile
 
 log = logging.getLogger(__name__)
+
+
+@dataclass(slots=True)
+class TruthMaintenanceReport:
+    """Summary of dependency-aware invalidations triggered by a retracted identity/alias."""
+
+    aliases_retracted: int = 0
+    mentions_cleared: int = 0
+    attributes_retracted: int = 0
+    relations_retracted: int = 0
+    cannot_links_added: int = 0
 
 #: Two PRESENT mentions closer than this in one chapter count as simultaneous.
 _COPRESENCE_WINDOW = 200
@@ -292,13 +303,151 @@ def retract_alias_bindings(
         for binding in store.find_alias_bindings(novel_id, surface):
             if binding.target_id != contradiction.target_id:
                 continue
+            norms = tuple({normalize_alias(surface), comparison_key(surface) or surface.casefold()})
+            placeholders = ",".join("?" for _ in norms)
             rows = store.conn.execute(
-                "SELECT id FROM alias_binding WHERE novel_id=? AND alias_norm=?"
+                f"SELECT id FROM alias_binding WHERE novel_id=? AND alias_norm IN ({placeholders})"
                 " AND target_id=? AND retracted_chapter IS NULL",
-                (novel_id, comparison_key(surface) or surface.casefold(), binding.target_id),
+                (novel_id, *norms, binding.target_id),
             ).fetchall()
             for row in rows:
                 store.retract_alias(int(row["id"]), at)
+                store.update_alias_status(int(row["id"]), AliasStatus.RETRACTED)
                 retracted += 1
     store.conn.commit()
     return retracted
+
+
+def resolve_alias_change(
+    store: Store,
+    novel_id: str,
+    target_id: str,
+    surface: str,
+    at: DiscoursePosition,
+    *,
+    is_transfer: bool = False,
+    other_target_id: str | None = None,
+    reason: str = "alias_change",
+) -> int:
+    """Apply either interval closing (transfer) or full retraction (+ optional cannot_link).
+
+    Non-negotiable #5: a true role transfer closes `story_to` while retaining prior
+    truth; a false alias/impostor identity retracts the binding cleanly without
+    wiping pre-retraction `state_of()` history.
+    """
+    norms = tuple({normalize_alias(surface), comparison_key(surface) or surface.casefold()})
+    placeholders = ",".join("?" for _ in norms)
+    rows = store.conn.execute(
+        f"SELECT id FROM alias_binding WHERE novel_id=? AND alias_norm IN ({placeholders}) AND target_id=?"
+        " AND retracted_chapter IS NULL",
+        (novel_id, *norms, target_id),
+    ).fetchall()
+    updated = 0
+    for row in rows:
+        rid = int(row["id"])
+        if is_transfer:
+            store.close_alias_interval(rid, float(at.chapter), float(at.chapter))
+        else:
+            store.retract_alias(rid, at)
+            store.update_alias_status(rid, AliasStatus.RETRACTED)
+        updated += 1
+
+    ev_type = EventType.CLOSE_INTERVAL if is_transfer else EventType.RETRACT
+    seq = store.next_seq()
+    store.append_event(
+        ResolutionEvent(
+            id=f"{novel_id}:{target_id}:{ev_type.value}:{seq}",
+            seq=seq,
+            type=ev_type,
+            payload={
+                "novel_id": novel_id,
+                "target_kind": TargetKind.SELF.value,
+                "target_id": target_id,
+                "surface": surface,
+                "is_transfer": is_transfer,
+                "reason": reason,
+            },
+            cause_pos=at,
+        )
+    )
+    if not is_transfer and other_target_id and other_target_id != target_id:
+        from echotales.pipeline.resolve.negatives import record_cannot_link
+
+        record_cannot_link(
+            store,
+            novel_id,
+            target_id,
+            other_target_id,
+            reason=f"retracted_alias_conflict:{reason}",
+            chapter=float(at.chapter),
+            evidence=f"{surface} retracted from {target_id}",
+        )
+    store.conn.commit()
+    return updated
+
+
+def retract_with_truth_maintenance(
+    store: Store,
+    novel_id: str,
+    target_id: str,
+    surface: str,
+    at: DiscoursePosition,
+    *,
+    other_target_id: str | None = None,
+    reason: str = "truth_maintenance_retraction",
+) -> TruthMaintenanceReport:
+    """Retract a false alias and cascade-invalidate only dependent mentions/attributes/relations.
+
+    Preserves pre-retraction `state_of()` history and never deletes unrelated valid knowledge.
+    """
+    report = TruthMaintenanceReport()
+    report.aliases_retracted = resolve_alias_change(
+        store,
+        novel_id,
+        target_id,
+        surface,
+        at,
+        is_transfer=False,
+        other_target_id=other_target_id,
+        reason=reason,
+    )
+    if not reason or (other_target_id and other_target_id != target_id):
+        report.cannot_links_added = 1 if (other_target_id and other_target_id != target_id) else 0
+
+    surf_norm = comparison_key(surface) or surface.casefold()
+    mentions_to_clear = [
+        m.id
+        for m in store.get_mentions(novel_id)
+        if m.target_id == target_id
+        and (comparison_key(m.text) == surf_norm or m.text.casefold() == surface.casefold())
+    ]
+    if mentions_to_clear:
+        store.conn.executemany(
+            "UPDATE mention SET target_kind=NULL, target_id=NULL, method=NULL WHERE id=?",
+            [(mid,) for mid in mentions_to_clear],
+        )
+        report.mentions_cleared = len(mentions_to_clear)
+
+    surface_low = surface.strip().casefold()
+    if surface_low:
+        attr_rows = store.conn.execute(
+            "SELECT id, evidence FROM attribute WHERE novel_id=? AND target_id=? AND retracted_chapter IS NULL",
+            (novel_id, target_id),
+        ).fetchall()
+        for row in attr_rows:
+            if surface_low in str(row["evidence"] or "").casefold():
+                store.retract_attribute(int(row["id"]), at)
+                report.attributes_retracted += 1
+
+        rel_rows = store.conn.execute(
+            "SELECT id, evidence FROM relation WHERE novel_id=? AND (src_self=? OR dst_self=?) "
+            "AND retracted_chapter IS NULL",
+            (novel_id, target_id, target_id),
+        ).fetchall()
+        for row in rel_rows:
+            if surface_low in str(row["evidence"] or "").casefold():
+                store.retract_relation(int(row["id"]), at)
+                report.relations_retracted += 1
+
+    store.conn.commit()
+    return report

@@ -138,6 +138,15 @@ class EvidenceContext:
     #: The novel's name order (`sources.toml`'s `name_order`); see
     #: `normalize.name_containment`.
     given_name_first: bool = False
+    #: Identity Firewall: True only when an exact-key alias has been promoted to
+    #: AliasStatus.CONFIRMED (>= 2 independent contexts or explicit declaration).
+    alias_confirmed: bool = True
+    #: Hard cannot-link constraint extracted by `negatives.py` / `store.is_cannot_link`.
+    hard_cannot_link: bool = False
+    #: Two-step relational resolution target ("his uncle" -> possessor -> kinship edge).
+    relation_target_self_id: str | None = None
+    #: Soft negative evidence penalty [0, 0.8] (gender/faction incompatibility).
+    soft_negative_penalty: float = 0.0
 
 
 def detect_declaration(context: str, lexicon: Lexicon | None) -> tuple[float, str]:
@@ -326,6 +335,105 @@ _ROLE_ALIAS_TYPES = frozenset({
 })
 
 
+_QUALIFIER_OPPOSITES: tuple[frozenset[str], frozenset[str]] = (
+    frozenset({"senior", "elder", "old", "first"}),
+    frozenset({"junior", "younger", "young", "second"}),
+)
+_GENDER_TITLE_M = frozenset({"mr", "sir", "lord", "master", "brother", "father", "uncle", "king", "prince"})
+_GENDER_TITLE_F = frozenset({"mrs", "miss", "ms", "lady", "madam", "madame", "sister", "mother", "aunt", "queen", "princess"})
+
+
+def _qualifier_tokens(surface: str) -> set[str]:
+    bare_toks = {t.strip(".,").casefold() for t in strip_honorifics(surface).split()}
+    raw_toks = {t.strip(".,").casefold() for t in surface.split()}
+    return {t for t in (raw_toks - bare_toks) if t}
+
+
+def _conflicting_qualifiers(a: str, b: str) -> bool:
+    """True when two surfaces carry mutually incompatible honorific or rank qualifiers."""
+    qa = _qualifier_tokens(a)
+    qb = _qualifier_tokens(b)
+    if not qa or not qb:
+        return False
+    if (qa & _GENDER_TITLE_M and qb & _GENDER_TITLE_F) or (qa & _GENDER_TITLE_F and qb & _GENDER_TITLE_M):
+        return True
+    if (qa & _QUALIFIER_OPPOSITES[0] and qb & _QUALIFIER_OPPOSITES[1]) or (
+        qa & _QUALIFIER_OPPOSITES[1] and qb & _QUALIFIER_OPPOSITES[0]
+    ):
+        return True
+    # Different explicit ordinals/prefixes when sharing bare surname only (e.g. "First Vane" vs "Third Vane")
+    bare = strip_honorifics(a).strip()
+    return bool(len(bare.split()) == 1 and qa != qb)
+
+
+def _single_titled_token_mismatch(a: str, b: str) -> bool:
+    """True when one form is `<honorific> <single_token>` and the other is untitled `<tok1> <tok2>`.
+
+    Prevents `"Sir William"` from force-linking to `"William Collins"` or `"Lord Fang"`
+    from force-linking to `"Fang Yuan"` via bare 1-token containment.
+    """
+    ba = strip_honorifics(a, strip_articles=True).strip()
+    bb = strip_honorifics(b, strip_articles=True).strip()
+    ta = ba.casefold().split()
+    tb = bb.casefold().split()
+    if len(ta) > len(tb):
+        short_raw, long_raw, short_toks, long_toks = b, a, tb, ta
+    else:
+        short_raw, long_raw, short_toks, long_toks = a, b, ta, tb
+    if len(short_toks) != 1 or len(long_toks) < 2:
+        return False
+    short_norm = re.sub(r"[.\s]+", " ", short_raw.casefold()).strip()
+    short_bare_str = short_toks[0]
+    if short_norm == short_bare_str:
+        return False
+    short_mods = {tok for tok in re.findall(r"[a-z]+", short_norm) if tok != short_bare_str}
+    long_words = set(re.findall(r"[a-z]+", long_raw.casefold()))
+    return bool(short_mods and not (short_mods & long_words))
+
+
+_POSSESSED_RELATIONAL_RE = re.compile(
+    r"^(?:my|your|our|his|her|their|[A-Z][a-zA-Z'’\-]+(?:'s|’s))\s+",
+    re.I,
+)
+_EXPLICIT_MALE_ROLE_RE = re.compile(
+    r"\b(?:king|emperor|prince|duke|marquis|earl|viscount|baron|lord|master|patriarch)\b",
+    re.I,
+)
+_EXPLICIT_FEMALE_ROLE_RE = re.compile(
+    r"\b(?:queen|empress|princess|duchess|baroness|lady|matriarch|madam|madame)\b",
+    re.I,
+)
+
+
+def _is_possessed_relational(mention: Mention) -> bool:
+    if mention.alias_type is not AliasType.RELATIONAL_DEICTIC:
+        return False
+    return bool(_POSSESSED_RELATIONAL_RE.match(mention.text.strip()))
+
+
+def _role_gender_conflict(mention_text: str, candidate_label: str) -> bool:
+    if _EXPLICIT_MALE_ROLE_RE.search(mention_text) and _EXPLICIT_FEMALE_ROLE_RE.search(candidate_label):
+        return True
+    if _EXPLICIT_FEMALE_ROLE_RE.search(mention_text) and _EXPLICIT_MALE_ROLE_RE.search(candidate_label):
+        return True
+    return _conflicting_qualifiers(mention_text, candidate_label)
+
+
+def _is_possessed_relational_edge_match(mention: Mention, candidate: Candidate, ctx: EvidenceContext) -> bool:
+    if ctx.relation_target_self_id is not None and candidate.target_id == ctx.relation_target_self_id:
+        return True
+    if _is_possessed_relational(mention):
+        # Possessed relational NPs ("his wife", "her sister", "your father") denote a distinct
+        # referent via the possessor's kinship graph; never blindly force-link them to the sole
+        # co-present person in the chapter.
+        return False
+    return bool(
+        ctx.sole_copresent_target_id is not None
+        and candidate.target_id == ctx.sole_copresent_target_id
+        and not _role_gender_conflict(mention.text, candidate.label)
+    )
+
+
 def score_evidence(
     mention: Mention,
     candidate: Candidate,
@@ -345,15 +453,27 @@ def score_evidence(
 
     surface_key = comparison_key(mention.text)
     # The exact-match pre-filter force-links past the scorer, so it must not fire where key equality is
-    # not identity: a title/epithet/deictic surface ("the clan head" of two clans) names a role that
-    # moves between holders, and a key two entities already share would link to whichever was
-    # retrieved first. Both go to the scored gate instead, which defers a near-tie. RIGID_NAME with a
-    # single owner is unchanged (the gazetteer compounds, non-negotiable #8).
-    if (
+    # not identity or before the alias passes the Identity Firewall.
+    is_confirmed_alias = ctx.alias_confirmed
+    if is_confirmed_alias and profile is not None and surface_key:
+        confirmed_keys = getattr(profile, "confirmed_alias_keys", None)
+        if confirmed_keys:
+            is_confirmed_alias = surface_key in confirmed_keys
+    has_conflicting_alias = (
         profile is not None
+        and any(
+            comparison_key(alias) == surface_key and _conflicting_qualifiers(mention.text, alias)
+            for alias in profile.aliases
+        )
+    )
+    if (
+        is_confirmed_alias
+        and not has_conflicting_alias
+        and profile is not None
         and surface_key
         and surface_key in profile.alias_keys
         and mention.alias_type not in _ROLE_ALIAS_TYPES
+        and mention.alias_type is not AliasType.GENERIC_DESCRIPTOR
         and surface_key not in (ctx.shared_alias_keys or ())
     ):
         vector.gazetteer_exact_match = 1.0
@@ -363,6 +483,10 @@ def score_evidence(
     bare_mention = strip_honorifics(mention.text).casefold()
     best_surface = 0.0
     best_containment = 0.0
+    allow_containment = mention.alias_type not in (
+        AliasType.GENERIC_DESCRIPTOR,
+        AliasType.RELATIONAL_DEICTIC,
+    )
     if profile is not None:
         for alias in profile.aliases:
             best_surface = max(
@@ -373,11 +497,16 @@ def score_evidence(
             # floor, so the pair splits into two entities. Kept in its own
             # feature so it can be pre-filtered without a merely-similar pair
             # of distinct names riding along on a high Jaro-Winkler score.
-            best_containment = max(
-                best_containment,
-                name_containment(mention.text, alias, ambiguous_tokens=ctx.ambiguous_tokens,
-                                 given_name_first=ctx.given_name_first),
-            )
+            if allow_containment and not _single_titled_token_mismatch(mention.text, alias):
+                best_containment = max(
+                    best_containment,
+                    name_containment(
+                        mention.text,
+                        alias,
+                        ambiguous_tokens=ctx.ambiguous_tokens,
+                        given_name_first=ctx.given_name_first,
+                    ),
+                )
     vector.surface_similarity = best_surface
     vector.name_containment = best_containment
 
@@ -446,12 +575,18 @@ def score_evidence(
     # FORCE_LINK is ever reached -- confirmed the hard way, this exclusion
     # exists because the mechanism silently failed without it.
     if (
-        candidate.label in ctx.co_present
-        and comparison_key(mention.text) != comparison_key(candidate.label)
-        and candidate.label not in ctx.concurrent_personas
-        and vector.name_containment < NAME_CONTAINMENT_FLOOR
-        and continuity < 1.0
-        and mention.alias_type not in (AliasType.RELATIONAL_DEICTIC, AliasType.TRANSFERABLE_TITLE)
+        ctx.hard_cannot_link
+        or (
+            candidate.label in ctx.co_present
+            and (
+                comparison_key(mention.text) != comparison_key(candidate.label)
+                or _conflicting_qualifiers(mention.text, candidate.label)
+            )
+            and candidate.label not in ctx.concurrent_personas
+            and vector.name_containment < NAME_CONTAINMENT_FLOOR
+            and continuity < 1.0
+            and mention.alias_type not in (AliasType.RELATIONAL_DEICTIC, AliasType.TRANSFERABLE_TITLE)
+        )
     ):
         vector.co_presence_violation = 1.0
 
@@ -488,13 +623,51 @@ def score_evidence(
     # candidate specifically, never for two rival candidates at once.
     if (
         mention.alias_type in (AliasType.RELATIONAL_DEICTIC, AliasType.TRANSFERABLE_TITLE)
-        and ctx.sole_copresent_target_id is not None
-        and candidate.target_id == ctx.sole_copresent_target_id
+        and _is_possessed_relational_edge_match(mention, candidate, ctx)
     ):
         vector.relationship_deictic_resolution = 1.0
 
     # Soft and overridable: a hard constraint would forbid the reveal case.
     if profile is not None and profile.first_chapter > mention.chapter:
         vector.first_attested_soft_prior = -1.0
+    if ctx.soft_negative_penalty > 0.0:
+        vector.first_attested_soft_prior = max(
+            -1.0, vector.first_attested_soft_prior - ctx.soft_negative_penalty
+        )
 
     return vector
+
+
+def is_alias_firewall_confirmed(
+    independent_confirmations: int,
+    *,
+    explicit_declaration: bool = False,
+    min_confirmations: int = 2,
+) -> bool:
+    """Identity Firewall predicate: true only for declarations or multi-context confirmations."""
+    return explicit_declaration or independent_confirmations >= min_confirmations
+
+
+def resolve_relational_target(
+    store: object,
+    possessor_self_id: str | None,
+    relation_head: str,
+    *,
+    position: float | None = None,
+) -> str | None:
+    """Two-step relational resolution: find `possessor_self_id`, then walk matching kinship edge."""
+    if not possessor_self_id or not relation_head:
+        return None
+    head = relation_head.strip().casefold()
+    get_relations = getattr(store, "get_relations", None)
+    if get_relations is None:
+        return None
+    for rel in get_relations(possessor_self_id, as_src=True):
+        if rel.retracted_at is not None:
+            continue
+        if position is not None and rel.interval.contains(position).name == "EXCLUDED":
+            continue
+        rtype = rel.type.strip().casefold().replace("_", " ")
+        if head == rtype or head in rtype.split() or rtype.startswith(head):
+            return rel.dst_self
+    return None

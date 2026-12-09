@@ -127,6 +127,7 @@ def prefilter(
     evidence: EvidenceVector,
     *,
     disabled_prefilters: frozenset[str] = frozenset(),
+    hard_cannot_link: bool = False,
 ) -> PrefilterResult:
     """Decide the cases that do not need a model, before scoring.
 
@@ -163,6 +164,12 @@ def prefilter(
     because a co-present pair that also matches a declaration is far more
     likely to be a detector error than a genuine identity.
     """
+    # Hard cannot-link constraints can never be outvoted or disabled by surface similarity.
+    if hard_cannot_link:
+        return PrefilterResult(
+            PrefilterVerdict.BLOCK,
+            "hard cannot-link constraint between entity pairs",
+        )
     if "co_presence_violation" not in disabled_prefilters and evidence.co_presence_violation >= 1.0:
         return PrefilterResult(
             PrefilterVerdict.BLOCK,

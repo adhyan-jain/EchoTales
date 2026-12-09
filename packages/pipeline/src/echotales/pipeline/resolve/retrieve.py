@@ -57,6 +57,11 @@ class EntityProfile:
     target_kind: TargetKind
     label: str
     aliases: set[str] = field(default_factory=set)
+    confirmed_aliases: set[str] = field(default_factory=set)
+    provisional_aliases: set[str] = field(default_factory=set)
+    confirmation_contexts: dict[str, set[str]] = field(default_factory=dict)
+    active_offices: set[str] = field(default_factory=set)
+    faction: str = ""
     #: Bag of context terms drawn from the entity's mention neighbourhoods.
     context_terms: Counter[str] = field(default_factory=Counter)
     first_chapter: float = 0.0
@@ -68,14 +73,37 @@ class EntityProfile:
     #: candidate per group it was 8.6 s of a 57 s ORV ch1-40 run and grows with the profile.
     _context_norm: float | None = field(default=None, init=False, repr=False, compare=False)
 
-    def observe(self, surface: str, context: str, chapter: float) -> None:
+    def observe(
+        self,
+        surface: str,
+        context: str,
+        chapter: float,
+        *,
+        confirmed: bool = False,
+        context_id: str | None = None,
+    ) -> None:
         self.aliases.add(surface)
+        key = comparison_key(surface)
+        if key:
+            ctx_tag = context_id or f"ch:{chapter:g}"
+            ctxs = self.confirmation_contexts.setdefault(key, set())
+            ctxs.add(ctx_tag)
+            if confirmed or len(ctxs) >= 2:
+                self.confirmed_aliases.add(surface)
+                self.provisional_aliases.discard(surface)
+            elif surface not in self.confirmed_aliases:
+                self.provisional_aliases.add(surface)
         self.context_terms.update(_terms(context))
         self._context_norm = None
         self.mention_count += 1
         if self.first_chapter == 0.0:
             self.first_chapter = chapter
         self.last_chapter = max(self.last_chapter, chapter)
+
+    def confirm_alias(self, surface: str) -> None:
+        self.aliases.add(surface)
+        self.confirmed_aliases.add(surface)
+        self.provisional_aliases.discard(surface)
 
     def context_norm(self) -> float:
         if self._context_norm is None:
@@ -85,6 +113,10 @@ class EntityProfile:
     @property
     def alias_keys(self) -> set[str]:
         return {comparison_key(a) for a in self.aliases if comparison_key(a)}
+
+    @property
+    def confirmed_alias_keys(self) -> set[str]:
+        return {comparison_key(a) for a in self.confirmed_aliases if comparison_key(a)}
 
 
 _STOP = frozenset(
@@ -291,6 +323,8 @@ class CandidateRetriever:
         *,
         target_kind: TargetKind = TargetKind.SELF,
         label: str | None = None,
+        confirmed: bool = False,
+        context_id: str | None = None,
     ) -> EntityProfile:
         """Record a confirmed mention against an entity, creating it if new."""
         profile = self.profiles.get(target_id)
@@ -303,7 +337,7 @@ class CandidateRetriever:
             )
             self.profiles[target_id] = profile
         is_new_alias = surface not in profile.aliases
-        profile.observe(surface, context, chapter)
+        profile.observe(surface, context, chapter, confirmed=confirmed, context_id=context_id)
         if is_new_alias:
             self._own_tokens(surface, target_id)
         self._reindex(profile)
@@ -360,6 +394,10 @@ class CandidateRetriever:
         context: str,
         *,
         k: int | None = None,
+        blocked_ids: frozenset[str] = frozenset(),
+        office_holder_ids: frozenset[str] = frozenset(),
+        relation_target_ids: frozenset[str] = frozenset(),
+        speaker_id: str | None = None,
     ) -> list[Candidate]:
         """Top-k candidates for a mention, blending lexical and contextual scores."""
         limit = k or self.k
@@ -409,9 +447,14 @@ class CandidateRetriever:
         self.last_variant_features = {t: frozenset(f) for t, f in variant.items()}
         for tid in variant:
             considered.setdefault(tid, self.profiles[tid])
+        for tid in office_holder_ids | relation_target_ids:
+            if tid in self.profiles:
+                considered.setdefault(tid, self.profiles[tid])
 
         scored: list[Candidate] = []
         for target_id, profile in considered.items():
+            if target_id in blocked_ids:
+                continue
             lex = lexical.get(target_id, 0.0) / max_lexical if max_lexical else 0.0
             ctx = _cosine(
                 context_terms, profile.context_terms,
@@ -421,6 +464,12 @@ class CandidateRetriever:
             # identities entirely, contextual alone confuses everyone who
             # shares a setting.
             blended = 0.65 * lex + 0.35 * ctx
+            if target_id in office_holder_ids:
+                blended += 0.25
+            if target_id in relation_target_ids:
+                blended += 0.35
+            if speaker_id and profile.speech_partners.get(speaker_id, 0) > 0:
+                blended += 0.15
             if target_id in variant:
                 # Floor only so a variant-only candidate is not dropped as zero; ranking among
                 # variants is by context. Value is a recall knob, not a measured weight.

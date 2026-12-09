@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from echotales.core.enums import Decision, ResolutionMethod
-from echotales.core.models import Candidate
+from echotales.core.models import Candidate, MentionCandidateRecord
 
 #: Uncalibrated fallbacks. Wide DEFER band on purpose.
 FALLBACK_LINK_THRESHOLD = 0.80
@@ -136,7 +136,12 @@ class ConformalGate:
         self.calibration_size = len(examples)
         return self
 
-    def decide(self, candidates: list[Candidate]) -> GateDecision:
+    def decide(
+        self,
+        candidates: list[Candidate],
+        *,
+        blocked_target_ids: frozenset[str] = frozenset(),
+    ) -> GateDecision:
         """Choose between linking to the best candidate, creating, or deferring.
 
         Hard pre-filters run first. A blocked candidate is removed from
@@ -156,7 +161,9 @@ class ConformalGate:
         allowed: list[Candidate] = []
         for candidate in candidates:
             result = prefilter(
-                candidate.evidence, disabled_prefilters=self.disabled_prefilters
+                candidate.evidence,
+                disabled_prefilters=self.disabled_prefilters,
+                hard_cannot_link=candidate.target_id in blocked_target_ids,
             )
             if result.verdict is PrefilterVerdict.FORCE_LINK:
                 candidate.probability = max(candidate.probability, result.confidence)
@@ -244,6 +251,9 @@ class DeferredCase:
     attempts: int = 0
     #: What the LLM adjudicator said when it also could not decide; shown to the reviewer.
     adjudication: str = ""
+    block_index: int = 0
+    offset: int = 0
+    mention_type: str = "unknown"
 
 
 class DeferredQueue:
@@ -251,17 +261,55 @@ class DeferredQueue:
 
     The queue is what turns a hard decision at chapter 40 into an easy one at
     chapter 90: by then the gazetteer has grown, the entity profiles carry more
-    context, and a reveal may have happened.
+    context, and a reveal may have happened. When backed by `store`, persists
+    `MentionCandidateRecord` probabilities in `deferred_mention_candidate`.
     """
 
-    def __init__(self, max_attempts: int = 3) -> None:
+    def __init__(
+        self,
+        max_attempts: int = 3,
+        *,
+        store: object | None = None,
+        novel_id: str = "",
+    ) -> None:
         self._cases: dict[tuple[float, str], DeferredCase] = {}
         self.max_attempts = max_attempts
+        self._store = store
+        self._novel_id = novel_id
+
+    def _mention_key(self, case: DeferredCase) -> str:
+        return f"{self._novel_id}:{case.chapter:g}:{case.group_id}"
 
     def add(self, case: DeferredCase) -> None:
         # Keyed by chapter too: local group ids ("g19") restart in every chapter, and keying on the id alone let
         # a later chapter silently overwrite an earlier deferred case (3 of 13 on Lord of the Mysteries).
         self._cases[(case.chapter, case.group_id)] = case
+        upsert = getattr(self._store, "upsert_deferred_candidate", None)
+        if upsert is not None and self._novel_id:
+            cand_payload = [
+                {
+                    "entity_id": c.target_id,
+                    "label": c.label,
+                    "probability": round(float(c.probability), 4),
+                }
+                for c in case.candidates
+            ]
+            max_prob = max((float(c.probability) for c in case.candidates), default=0.0)
+            upsert(
+                MentionCandidateRecord(
+                    mention_id=self._mention_key(case),
+                    novel_id=self._novel_id,
+                    chapter=case.chapter,
+                    block_index=case.block_index,
+                    offset=case.offset,
+                    surface=case.surface,
+                    mention_type=case.mention_type,
+                    candidates=cand_payload,
+                    unresolved_probability=round(max(0.0, 1.0 - max_prob), 4),
+                    context={"snippet": case.context[:160], "reason": case.reason},
+                    status="provisional",
+                )
+            )
 
     def pop_ready(self) -> list[DeferredCase]:
         """Take every case still worth retrying."""
@@ -277,8 +325,17 @@ class DeferredQueue:
     def cases(self) -> list[DeferredCase]:
         return list(self._cases.values())
 
-    def remove(self, case: DeferredCase) -> None:
+    def remove(
+        self,
+        case: DeferredCase,
+        *,
+        resolved_target_id: str | None = None,
+        status: str = "resolved",
+    ) -> None:
         self._cases.pop((case.chapter, case.group_id), None)
+        resolve_fn = getattr(self._store, "resolve_deferred_candidate", None)
+        if resolve_fn is not None and self._novel_id:
+            resolve_fn(self._mention_key(case), resolved_target_id, status=status)
 
     def __len__(self) -> int:
         return len(self._cases)
