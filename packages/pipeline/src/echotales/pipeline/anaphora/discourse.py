@@ -62,6 +62,12 @@ class DiscourseConfig:
     third_person: bool = True
     continuation: bool = True
     alternation: bool = True  # unattributed turn = the other participant of the previous turns
+    use_resolved_pronouns: bool = (
+        True  # E1-linked he/she are salience anchors and may be the subject of 'said'
+    )
+    two_party: bool = (
+        True  # unattributed turn in a two-person exchange = the participant who did not just speak
+    )
     exclude_participants_in_quote: bool = (
         True  # "he/she" inside a quote rarely names speaker/addressee
     )
@@ -198,7 +204,13 @@ def _link_block(
                 sent_of(m.offset),
             )
             for m in mentions
-            if _is_person(m) and m.text.casefold() not in _FIRST | _SECOND | _MALE | _FEMALE
+            if (_is_person(m) and m.text.casefold() not in _FIRST | _SECOND | _MALE | _FEMALE)
+            or (
+                cfg.use_resolved_pronouns
+                and m.target_id is not None
+                and m.target_kind == TargetKind.SELF
+                and m.text.casefold() in _MALE | _FEMALE
+            )
         ),
         key=lambda p: p.lo,
     )
@@ -408,7 +420,16 @@ def _link_block(
             if qi not in speaker and consecutive:
                 prev_sp = speaker.get(qi - 1)
                 prev_ad = addressee.get(qi - 1)
-                if prev_ad is not None and prev_ad != prev_sp:
+                recent = {
+                    x
+                    for j in range(max(0, qi - 4), qi)
+                    for x in (speaker.get(j), addressee.get(j))
+                    if x
+                }
+                if cfg.two_party and prev_sp is not None and len(recent) == 2 and prev_sp in recent:
+                    speaker[qi] = next(x for x in recent if x != prev_sp)
+                    src[("s", qi)] = "two_party"
+                elif prev_ad is not None and prev_ad != prev_sp:
                     speaker[qi] = prev_ad
                     src[("s", qi)] = "alt_addressee"
                 elif qi > 1 and speaker.get(qi - 2) not in (None, prev_sp) and prev_sp is not None:

@@ -32,6 +32,8 @@ CONFIGS: dict[str, dict] = {
     "-second_person": {"second_person": False},
     "-third_person": {"third_person": False},
     "-alternation": {"alternation": False},
+    "-use_resolved_pronouns": {"use_resolved_pronouns": False},
+    "-two_party": {"two_party": False},
     "-continuation": {"continuation": False},
     "-exclude_participants_in_quote": {"exclude_participants_in_quote": False},
     "+subject_bonus": {"subject_bonus": True},

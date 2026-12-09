@@ -18,228 +18,260 @@
       "pronouns_linked": 0
     },
     "full": {
-      "LEA_P": 39.27,
-      "LEA_R": 25.95,
-      "LEA_F1": 31.25,
-      "CoNLL_F1": 41.58,
-      "wrong_per_100_gold": 12.76,
-      "wrong_per_100_linked": 18.59,
-      "linked_coverage_pct": 68.63,
+      "LEA_P": 40.56,
+      "LEA_R": 29.72,
+      "LEA_F1": 34.3,
+      "CoNLL_F1": 43.38,
+      "wrong_per_100_gold": 15.05,
+      "wrong_per_100_linked": 20.41,
+      "linked_coverage_pct": 73.72,
       "pronoun_buckets": {
-        "correct": 1691,
-        "unlinked": 1088,
-        "wrong_cluster": 584,
-        "undetected": 30
-      },
-      "pronouns_linked": 1758
-    },
-    "-first_person": {
-      "LEA_P": 35.4,
-      "LEA_R": 19.77,
-      "LEA_F1": 25.37,
-      "CoNLL_F1": 37.34,
-      "wrong_per_100_gold": 8.06,
-      "wrong_per_100_linked": 14.26,
-      "linked_coverage_pct": 56.52,
-      "pronoun_buckets": {
-        "correct": 1332,
-        "unlinked": 1675,
-        "wrong_cluster": 356,
-        "undetected": 30
-      },
-      "pronouns_linked": 1107
-    },
-    "-second_person": {
-      "LEA_P": 38.64,
-      "LEA_R": 24.7,
-      "LEA_F1": 30.13,
-      "CoNLL_F1": 40.8,
-      "wrong_per_100_gold": 11.46,
-      "wrong_per_100_linked": 17.55,
-      "linked_coverage_pct": 65.31,
-      "pronoun_buckets": {
-        "correct": 1593,
-        "unlinked": 1248,
-        "wrong_cluster": 522,
-        "undetected": 30
-      },
-      "pronouns_linked": 1549
-    },
-    "-third_person": {
-      "LEA_P": 30.56,
-      "LEA_R": 15.69,
-      "LEA_F1": 20.73,
-      "CoNLL_F1": 34.46,
-      "wrong_per_100_gold": 8.1,
-      "wrong_per_100_linked": 16.14,
-      "linked_coverage_pct": 50.2,
-      "pronoun_buckets": {
-        "correct": 1021,
-        "unlinked": 1984,
-        "wrong_cluster": 358,
-        "undetected": 30
-      },
-      "pronouns_linked": 759
-    },
-    "-alternation": {
-      "LEA_P": 38.44,
-      "LEA_R": 23.26,
-      "LEA_F1": 28.98,
-      "CoNLL_F1": 39.92,
-      "wrong_per_100_gold": 9.63,
-      "wrong_per_100_linked": 15.43,
-      "linked_coverage_pct": 62.4,
-      "pronoun_buckets": {
-        "correct": 1541,
-        "unlinked": 1390,
-        "undetected": 30,
-        "wrong_cluster": 432
-      },
-      "pronouns_linked": 1390
-    },
-    "-continuation": {
-      "LEA_P": 33.67,
-      "LEA_R": 22.64,
-      "LEA_F1": 27.08,
-      "CoNLL_F1": 40.35,
-      "wrong_per_100_gold": 18.22,
-      "wrong_per_100_linked": 26.0,
-      "linked_coverage_pct": 70.09,
-      "pronoun_buckets": {
-        "correct": 1496,
-        "unlinked": 1018,
-        "wrong_cluster": 849,
-        "undetected": 30
-      },
-      "pronouns_linked": 1850
-    },
-    "-exclude_participants_in_quote": {
-      "LEA_P": 38.1,
-      "LEA_R": 25.11,
-      "LEA_F1": 30.27,
-      "CoNLL_F1": 41.29,
-      "wrong_per_100_gold": 13.75,
-      "wrong_per_100_linked": 20.04,
-      "linked_coverage_pct": 68.63,
-      "pronoun_buckets": {
-        "correct": 1643,
-        "unlinked": 1088,
-        "wrong_cluster": 632,
-        "undetected": 30
-      },
-      "pronouns_linked": 1752
-    },
-    "+subject_bonus": {
-      "LEA_P": 37.62,
-      "LEA_R": 24.89,
-      "LEA_F1": 29.96,
-      "CoNLL_F1": 41.24,
-      "wrong_per_100_gold": 15.42,
-      "wrong_per_100_linked": 22.03,
-      "linked_coverage_pct": 70.01,
-      "pronoun_buckets": {
-        "correct": 1646,
-        "unlinked": 1022,
+        "correct": 1828,
+        "unlinked": 840,
         "wrong_cluster": 695,
         "undetected": 30
       },
-      "pronouns_linked": 1855
+      "pronouns_linked": 2034
+    },
+    "-first_person": {
+      "LEA_P": 34.31,
+      "LEA_R": 19.64,
+      "LEA_F1": 24.98,
+      "CoNLL_F1": 37.45,
+      "wrong_per_100_gold": 9.69,
+      "wrong_per_100_linked": 16.81,
+      "linked_coverage_pct": 57.64,
+      "pronoun_buckets": {
+        "correct": 1308,
+        "unlinked": 1620,
+        "wrong_cluster": 435,
+        "undetected": 30
+      },
+      "pronouns_linked": 1169
+    },
+    "-second_person": {
+      "LEA_P": 40.08,
+      "LEA_R": 28.06,
+      "LEA_F1": 33.01,
+      "CoNLL_F1": 42.47,
+      "wrong_per_100_gold": 13.09,
+      "wrong_per_100_linked": 18.83,
+      "linked_coverage_pct": 69.51,
+      "pronoun_buckets": {
+        "correct": 1718,
+        "unlinked": 1044,
+        "wrong_cluster": 601,
+        "undetected": 30
+      },
+      "pronouns_linked": 1777
+    },
+    "-third_person": {
+      "LEA_P": 32.41,
+      "LEA_R": 18.99,
+      "LEA_F1": 23.95,
+      "CoNLL_F1": 36.66,
+      "wrong_per_100_gold": 9.42,
+      "wrong_per_100_linked": 17.17,
+      "linked_coverage_pct": 54.85,
+      "pronoun_buckets": {
+        "correct": 1184,
+        "unlinked": 1757,
+        "wrong_cluster": 422,
+        "undetected": 30
+      },
+      "pronouns_linked": 1009
+    },
+    "-alternation": {
+      "LEA_P": 39.47,
+      "LEA_R": 25.24,
+      "LEA_F1": 30.79,
+      "CoNLL_F1": 40.91,
+      "wrong_per_100_gold": 10.35,
+      "wrong_per_100_linked": 16.02,
+      "linked_coverage_pct": 64.61,
+      "pronoun_buckets": {
+        "correct": 1613,
+        "unlinked": 1283,
+        "wrong_cluster": 467,
+        "undetected": 30
+      },
+      "pronouns_linked": 1509
+    },
+    "-use_resolved_pronouns": {
+      "LEA_P": 39.67,
+      "LEA_R": 27.23,
+      "LEA_F1": 32.29,
+      "CoNLL_F1": 42.34,
+      "wrong_per_100_gold": 14.12,
+      "wrong_per_100_linked": 19.83,
+      "linked_coverage_pct": 71.2,
+      "pronoun_buckets": {
+        "correct": 1750,
+        "unlinked": 963,
+        "wrong_cluster": 650,
+        "undetected": 30
+      },
+      "pronouns_linked": 1894
+    },
+    "-two_party": {
+      "LEA_P": 40.11,
+      "LEA_R": 27.93,
+      "LEA_F1": 32.93,
+      "CoNLL_F1": 42.45,
+      "wrong_per_100_gold": 13.3,
+      "wrong_per_100_linked": 18.85,
+      "linked_coverage_pct": 70.52,
+      "pronoun_buckets": {
+        "correct": 1757,
+        "unlinked": 996,
+        "wrong_cluster": 610,
+        "undetected": 30
+      },
+      "pronouns_linked": 1864
+    },
+    "-continuation": {
+      "LEA_P": 32.82,
+      "LEA_R": 23.66,
+      "LEA_F1": 27.49,
+      "CoNLL_F1": 41.45,
+      "wrong_per_100_gold": 22.98,
+      "wrong_per_100_linked": 30.39,
+      "linked_coverage_pct": 75.63,
+      "pronoun_buckets": {
+        "correct": 1543,
+        "unlinked": 749,
+        "wrong_cluster": 1071,
+        "undetected": 30
+      },
+      "pronouns_linked": 2131
+    },
+    "-exclude_participants_in_quote": {
+      "LEA_P": 39.48,
+      "LEA_R": 28.98,
+      "LEA_F1": 33.42,
+      "CoNLL_F1": 43.1,
+      "wrong_per_100_gold": 15.87,
+      "wrong_per_100_linked": 21.56,
+      "linked_coverage_pct": 73.61,
+      "pronoun_buckets": {
+        "correct": 1783,
+        "unlinked": 845,
+        "wrong_cluster": 735,
+        "undetected": 30
+      },
+      "pronouns_linked": 2025
+    },
+    "+subject_bonus": {
+      "LEA_P": 39.42,
+      "LEA_R": 28.83,
+      "LEA_F1": 33.31,
+      "CoNLL_F1": 42.97,
+      "wrong_per_100_gold": 16.72,
+      "wrong_per_100_linked": 22.39,
+      "linked_coverage_pct": 74.67,
+      "pronoun_buckets": {
+        "correct": 1808,
+        "unlinked": 797,
+        "wrong_cluster": 758,
+        "undetected": 30
+      },
+      "pronouns_linked": 2110
     },
     "-continuity_bonus": {
-      "LEA_P": 37.75,
-      "LEA_R": 23.63,
-      "LEA_F1": 29.07,
-      "CoNLL_F1": 40.22,
-      "wrong_per_100_gold": 11.89,
-      "wrong_per_100_linked": 18.27,
-      "linked_coverage_pct": 65.12,
+      "LEA_P": 38.98,
+      "LEA_R": 27.09,
+      "LEA_F1": 31.97,
+      "CoNLL_F1": 42.0,
+      "wrong_per_100_gold": 13.98,
+      "wrong_per_100_linked": 19.96,
+      "linked_coverage_pct": 70.01,
       "pronoun_buckets": {
-        "correct": 1564,
-        "unlinked": 1257,
-        "wrong_cluster": 542,
+        "correct": 1709,
+        "unlinked": 1020,
+        "wrong_cluster": 634,
         "undetected": 30
       },
-      "pronouns_linked": 1569
+      "pronouns_linked": 1837
     },
     "-binding_penalty": {
-      "LEA_P": 39.11,
-      "LEA_R": 25.83,
-      "LEA_F1": 31.11,
-      "CoNLL_F1": 41.53,
-      "wrong_per_100_gold": 12.78,
-      "wrong_per_100_linked": 18.65,
-      "linked_coverage_pct": 68.52,
+      "LEA_P": 40.36,
+      "LEA_R": 29.54,
+      "LEA_F1": 34.11,
+      "CoNLL_F1": 43.31,
+      "wrong_per_100_gold": 15.07,
+      "wrong_per_100_linked": 20.48,
+      "linked_coverage_pct": 73.59,
       "pronoun_buckets": {
-        "correct": 1685,
-        "unlinked": 1093,
-        "wrong_cluster": 585,
+        "correct": 1821,
+        "unlinked": 846,
+        "wrong_cluster": 696,
         "undetected": 30
       },
-      "pronouns_linked": 1752
+      "pronouns_linked": 2027
     },
     "min_margin=0.10": {
-      "LEA_P": 38.43,
-      "LEA_R": 25.86,
-      "LEA_F1": 30.92,
-      "CoNLL_F1": 41.85,
-      "wrong_per_100_gold": 15.42,
-      "wrong_per_100_linked": 21.59,
-      "linked_coverage_pct": 71.41,
+      "LEA_P": 39.7,
+      "LEA_R": 29.47,
+      "LEA_F1": 33.83,
+      "CoNLL_F1": 43.55,
+      "wrong_per_100_gold": 17.58,
+      "wrong_per_100_linked": 23.0,
+      "linked_coverage_pct": 76.44,
       "pronoun_buckets": {
-        "correct": 1696,
-        "unlinked": 954,
-        "wrong_cluster": 713,
+        "correct": 1835,
+        "unlinked": 710,
+        "wrong_cluster": 818,
         "undetected": 30
       },
-      "pronouns_linked": 1914
+      "pronouns_linked": 2184
     },
     "min_margin=0.40": {
-      "LEA_P": 38.36,
-      "LEA_R": 24.3,
-      "LEA_F1": 29.75,
-      "CoNLL_F1": 40.64,
-      "wrong_per_100_gold": 11.77,
-      "wrong_per_100_linked": 17.88,
-      "linked_coverage_pct": 65.84,
+      "LEA_P": 39.78,
+      "LEA_R": 27.84,
+      "LEA_F1": 32.75,
+      "CoNLL_F1": 42.51,
+      "wrong_per_100_gold": 14.02,
+      "wrong_per_100_linked": 19.74,
+      "linked_coverage_pct": 71.0,
       "pronoun_buckets": {
-        "correct": 1605,
-        "unlinked": 1222,
-        "wrong_cluster": 536,
+        "correct": 1747,
+        "unlinked": 971,
+        "wrong_cluster": 645,
         "undetected": 30
       },
-      "pronouns_linked": 1600
+      "pronouns_linked": 1874
     },
     "window_sentences=1": {
-      "LEA_P": 36.36,
-      "LEA_R": 22.94,
-      "LEA_F1": 28.13,
-      "CoNLL_F1": 40.12,
-      "wrong_per_100_gold": 13.58,
-      "wrong_per_100_linked": 20.59,
-      "linked_coverage_pct": 65.97,
+      "LEA_P": 37.87,
+      "LEA_R": 26.81,
+      "LEA_F1": 31.4,
+      "CoNLL_F1": 42.05,
+      "wrong_per_100_gold": 15.73,
+      "wrong_per_100_linked": 22.08,
+      "linked_coverage_pct": 71.24,
       "pronoun_buckets": {
-        "correct": 1531,
-        "unlinked": 1217,
-        "wrong_cluster": 615,
+        "correct": 1683,
+        "unlinked": 961,
+        "wrong_cluster": 719,
         "undetected": 30
       },
-      "pronouns_linked": 1608
+      "pronouns_linked": 1902
     },
     "window_sentences=3": {
-      "LEA_P": 39.23,
-      "LEA_R": 25.89,
-      "LEA_F1": 31.19,
-      "CoNLL_F1": 41.68,
-      "wrong_per_100_gold": 13.28,
-      "wrong_per_100_linked": 19.22,
-      "linked_coverage_pct": 69.06,
+      "LEA_P": 40.42,
+      "LEA_R": 29.55,
+      "LEA_F1": 34.14,
+      "CoNLL_F1": 43.34,
+      "wrong_per_100_gold": 15.15,
+      "wrong_per_100_linked": 20.58,
+      "linked_coverage_pct": 73.63,
       "pronoun_buckets": {
-        "correct": 1687,
-        "unlinked": 1067,
-        "wrong_cluster": 609,
+        "correct": 1827,
+        "unlinked": 845,
+        "wrong_cluster": 691,
         "undetected": 30
       },
-      "pronouns_linked": 1780
+      "pronouns_linked": 2030
     }
   }
 }
