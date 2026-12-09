@@ -294,3 +294,65 @@ def calibrate_from_gold(
     report.link_threshold = gate.link_threshold
     report.new_threshold = gate.new_threshold
     return gate, report
+
+
+def brier_score(samples: list[CalibrationSample]) -> float:
+    """Mean squared probability error across scored `(probability, is_correct)` pairs."""
+    if not samples:
+        return 0.0
+    return sum((s.probability - (1.0 if s.is_correct else 0.0)) ** 2 for s in samples) / len(samples)
+
+
+def expected_calibration_error(samples: list[CalibrationSample], *, n_bins: int = 10) -> float:
+    """Standard equal-width reliability ECE across `[0, 1]`."""
+    if not samples or n_bins <= 0:
+        return 0.0
+    n = len(samples)
+    ece = 0.0
+    for b in range(n_bins):
+        lo = b / n_bins
+        hi = (b + 1) / n_bins
+        bucket = [
+            s
+            for s in samples
+            if (lo <= s.probability < hi) or (b == n_bins - 1 and s.probability == hi)
+        ]
+        if not bucket:
+            continue
+        acc = sum(1 for s in bucket if s.is_correct) / len(bucket)
+        conf = sum(s.probability for s in bucket) / len(bucket)
+        ece += (len(bucket) / n) * abs(acc - conf)
+    return ece
+
+
+def risk_coverage_curve(
+    samples: list[CalibrationSample],
+    thresholds: tuple[float, ...] = (0.5, 0.7, 0.8, 0.9, 0.95),
+) -> list[dict[str, float]]:
+    """Return `(threshold, coverage, selective_accuracy, selective_risk)` points."""
+    if not samples:
+        return [
+            {"threshold": t, "coverage": 0.0, "accuracy": 0.0, "risk": 0.0, "accepted": 0.0}
+            for t in thresholds
+        ]
+    n = len(samples)
+    points: list[dict[str, float]] = []
+    for t in thresholds:
+        acc_samples = [s for s in samples if s.probability >= t]
+        cov = len(acc_samples) / n
+        if acc_samples:
+            accuracy = sum(1 for s in acc_samples if s.is_correct) / len(acc_samples)
+            risk = 1.0 - accuracy
+        else:
+            accuracy = 1.0
+            risk = 0.0
+        points.append(
+            {
+                "threshold": t,
+                "coverage": round(cov, 4),
+                "accuracy": round(accuracy, 4),
+                "risk": round(risk, 4),
+                "accepted": float(len(acc_samples)),
+            }
+        )
+    return points

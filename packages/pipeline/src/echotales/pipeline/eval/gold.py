@@ -122,6 +122,18 @@ class MentionKind(StrEnum):
 #: but they are scored separately from the character partition.
 PERSON_KINDS = frozenset({MentionKind.CHARACTER})
 
+
+class MentionCategory(StrEnum):
+    """Mention surface category for standalone mention-detection evaluation."""
+
+    PROPER = "proper"
+    TITLE = "title"
+    RELATIONAL = "relational"
+    VOCATIVE = "vocative"
+    PRONOUN = "pronoun"
+    NOMINAL = "nominal"
+    OTHER = "other"
+
 #: `(novel_id, chapter, offset, normalised_surface)` -- see `GoldMention.key`
 #: for why the surface is part of the identity of a mention and not merely
 #: payload. Defined here rather than in `coref_score` so the scorer, the
@@ -173,6 +185,10 @@ class GoldMention:
     confirmed_by: str = ""
     review_depth: ReviewDepth = ReviewDepth.NONE
     note: str = ""
+    #: Mention surface category (proper/title/relational/vocative/pronoun/nominal).
+    mention_category: str = ""
+    #: True when the mention's true identity is not yet established at this position.
+    is_unresolved_gold: bool = False
 
     def __post_init__(self) -> None:
         if not self.confirmed:
@@ -223,7 +239,7 @@ class GoldMention:
         return (self.novel_id, self.chapter, self.offset, self.surface.strip().casefold())
 
     def to_json(self) -> dict[str, object]:
-        return {
+        out: dict[str, object] = {
             "novel_id": self.novel_id,
             "chapter": self.chapter,
             "offset": self.offset,
@@ -239,6 +255,11 @@ class GoldMention:
             "review_depth": self.review_depth.value,
             "note": self.note,
         }
+        if self.mention_category:
+            out["mention_category"] = self.mention_category
+        if self.is_unresolved_gold:
+            out["is_unresolved_gold"] = True
+        return out
 
     @classmethod
     def from_json(cls, row: dict[str, object]) -> GoldMention:
@@ -257,6 +278,8 @@ class GoldMention:
             confirmed_by=str(row.get("confirmed_by", "")),
             review_depth=ReviewDepth(str(row.get("review_depth", ReviewDepth.NONE.value))),
             note=str(row.get("note", "")),
+            mention_category=str(row.get("mention_category", "")),
+            is_unresolved_gold=bool(row.get("is_unresolved_gold", False)),
         )
 
 
@@ -399,4 +422,154 @@ def read_gold(path: Path | str, novel_id: str = "") -> GoldSet:
         if line.strip()
     ]
     return GoldSet(novel_id or (mentions[0].novel_id if mentions else ""), mentions)
+
+
+@dataclass(slots=True)
+class NegativeIdentityPair:
+    """Gold `cannot_link` constraint between two distinct canonical identities."""
+
+    novel_id: str
+    identity_a: str
+    identity_b: str
+    reason: str
+    chapter: float | None = None
+    evidence: str = ""
+    hard: bool = True
+    confirmed_by: str = ""
+
+    def to_json(self) -> dict[str, object]:
+        return {
+            "novel_id": self.novel_id,
+            "identity_a": self.identity_a,
+            "identity_b": self.identity_b,
+            "reason": self.reason,
+            "chapter": self.chapter,
+            "evidence": self.evidence,
+            "hard": self.hard,
+            "confirmed_by": self.confirmed_by,
+        }
+
+    @classmethod
+    def from_json(cls, row: dict[str, object]) -> NegativeIdentityPair:
+        return cls(
+            novel_id=str(row["novel_id"]),
+            identity_a=str(row["identity_a"]),
+            identity_b=str(row["identity_b"]),
+            reason=str(row.get("reason", "")),
+            chapter=float(row["chapter"]) if row.get("chapter") is not None else None,  # type: ignore[arg-type]
+            evidence=str(row.get("evidence", "")),
+            hard=bool(row.get("hard", True)),
+            confirmed_by=str(row.get("confirmed_by", "")),
+        )
+
+
+@dataclass(slots=True)
+class AttributedClaimGold:
+    """Gold knowledge probe covering narrator facts, character claims, unknowns, and retractions."""
+
+    novel_id: str
+    probe_id: str
+    chapter: float
+    subject: str
+    predicate: str
+    object_value: str
+    truth_status: str = "true"
+    observer: str = "reader"
+    speaker: str = ""
+    category: str = "explicit_fact"
+    question: str = ""
+    expected_answer: str = ""
+    required_any: tuple[str, ...] = ()
+    forbidden_any: tuple[str, ...] = ()
+    is_unknown: bool = False
+    retracted_at_chapter: float | None = None
+    provenance_quote: str = ""
+
+    def to_json(self) -> dict[str, object]:
+        return {
+            "novel_id": self.novel_id,
+            "probe_id": self.probe_id,
+            "chapter": self.chapter,
+            "subject": self.subject,
+            "predicate": self.predicate,
+            "object_value": self.object_value,
+            "truth_status": self.truth_status,
+            "observer": self.observer,
+            "speaker": self.speaker,
+            "category": self.category,
+            "question": self.question,
+            "expected_answer": self.expected_answer,
+            "required_any": list(self.required_any),
+            "forbidden_any": list(self.forbidden_any),
+            "is_unknown": self.is_unknown,
+            "retracted_at_chapter": self.retracted_at_chapter,
+            "provenance_quote": self.provenance_quote,
+        }
+
+    @classmethod
+    def from_json(cls, row: dict[str, object]) -> AttributedClaimGold:
+        req = row.get("required_any") or ()
+        forb = row.get("forbidden_any") or ()
+        ret = row.get("retracted_at_chapter")
+        return cls(
+            novel_id=str(row["novel_id"]),
+            probe_id=str(row["probe_id"]),
+            chapter=float(row["chapter"]),  # type: ignore[arg-type]
+            subject=str(row.get("subject", "")),
+            predicate=str(row.get("predicate", "")),
+            object_value=str(row.get("object_value", "")),
+            truth_status=str(row.get("truth_status", "true")),
+            observer=str(row.get("observer", "reader")),
+            speaker=str(row.get("speaker", "")),
+            category=str(row.get("category", "explicit_fact")),
+            question=str(row.get("question", "")),
+            expected_answer=str(row.get("expected_answer", "")),
+            required_any=tuple(str(x) for x in req),  # type: ignore[union-attr]
+            forbidden_any=tuple(str(x) for x in forb),  # type: ignore[union-attr]
+            is_unknown=bool(row.get("is_unknown", False)),
+            retracted_at_chapter=float(ret) if ret is not None else None,  # type: ignore[arg-type]
+            provenance_quote=str(row.get("provenance_quote", "")),
+        )
+
+
+def write_negative_pairs(pairs: list[NegativeIdentityPair], path: Path | str) -> Path:
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        "\n".join(json.dumps(p.to_json(), ensure_ascii=False) for p in pairs) + "\n",
+        encoding="utf-8",
+    )
+    return out
+
+
+def read_negative_pairs(path: Path | str) -> list[NegativeIdentityPair]:
+    src = Path(path)
+    if not src.exists():
+        return []
+    return [
+        NegativeIdentityPair.from_json(json.loads(line))
+        for line in src.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+
+
+def write_claim_probes(probes: list[AttributedClaimGold], path: Path | str) -> Path:
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        "\n".join(json.dumps(p.to_json(), ensure_ascii=False) for p in probes) + "\n",
+        encoding="utf-8",
+    )
+    return out
+
+
+def read_claim_probes(path: Path | str) -> list[AttributedClaimGold]:
+    src = Path(path)
+    if not src.exists():
+        return []
+    return [
+        AttributedClaimGold.from_json(json.loads(line))
+        for line in src.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
 
