@@ -1,0 +1,245 @@
+{
+  "split": "dev chapters 1-20 (prefix-only run)",
+  "rows": {
+    "none (no discourse layer)": {
+      "LEA_P": 27.37,
+      "LEA_R": 11.14,
+      "LEA_F1": 15.83,
+      "CoNLL_F1": 29.45,
+      "wrong_per_100_gold": 2.62,
+      "wrong_per_100_linked": 7.12,
+      "linked_coverage_pct": 36.76,
+      "pronoun_buckets": {
+        "correct": 635,
+        "unlinked": 2635,
+        "undetected": 30,
+        "wrong_cluster": 93
+      },
+      "pronouns_linked": 0
+    },
+    "full": {
+      "LEA_P": 39.27,
+      "LEA_R": 25.95,
+      "LEA_F1": 31.25,
+      "CoNLL_F1": 41.58,
+      "wrong_per_100_gold": 12.76,
+      "wrong_per_100_linked": 18.59,
+      "linked_coverage_pct": 68.63,
+      "pronoun_buckets": {
+        "correct": 1691,
+        "unlinked": 1088,
+        "wrong_cluster": 584,
+        "undetected": 30
+      },
+      "pronouns_linked": 1758
+    },
+    "-first_person": {
+      "LEA_P": 35.4,
+      "LEA_R": 19.77,
+      "LEA_F1": 25.37,
+      "CoNLL_F1": 37.34,
+      "wrong_per_100_gold": 8.06,
+      "wrong_per_100_linked": 14.26,
+      "linked_coverage_pct": 56.52,
+      "pronoun_buckets": {
+        "correct": 1332,
+        "unlinked": 1675,
+        "wrong_cluster": 356,
+        "undetected": 30
+      },
+      "pronouns_linked": 1107
+    },
+    "-second_person": {
+      "LEA_P": 38.64,
+      "LEA_R": 24.7,
+      "LEA_F1": 30.13,
+      "CoNLL_F1": 40.8,
+      "wrong_per_100_gold": 11.46,
+      "wrong_per_100_linked": 17.55,
+      "linked_coverage_pct": 65.31,
+      "pronoun_buckets": {
+        "correct": 1593,
+        "unlinked": 1248,
+        "wrong_cluster": 522,
+        "undetected": 30
+      },
+      "pronouns_linked": 1549
+    },
+    "-third_person": {
+      "LEA_P": 30.56,
+      "LEA_R": 15.69,
+      "LEA_F1": 20.73,
+      "CoNLL_F1": 34.46,
+      "wrong_per_100_gold": 8.1,
+      "wrong_per_100_linked": 16.14,
+      "linked_coverage_pct": 50.2,
+      "pronoun_buckets": {
+        "correct": 1021,
+        "unlinked": 1984,
+        "wrong_cluster": 358,
+        "undetected": 30
+      },
+      "pronouns_linked": 759
+    },
+    "-alternation": {
+      "LEA_P": 38.44,
+      "LEA_R": 23.26,
+      "LEA_F1": 28.98,
+      "CoNLL_F1": 39.92,
+      "wrong_per_100_gold": 9.63,
+      "wrong_per_100_linked": 15.43,
+      "linked_coverage_pct": 62.4,
+      "pronoun_buckets": {
+        "correct": 1541,
+        "unlinked": 1390,
+        "undetected": 30,
+        "wrong_cluster": 432
+      },
+      "pronouns_linked": 1390
+    },
+    "-continuation": {
+      "LEA_P": 33.67,
+      "LEA_R": 22.64,
+      "LEA_F1": 27.08,
+      "CoNLL_F1": 40.35,
+      "wrong_per_100_gold": 18.22,
+      "wrong_per_100_linked": 26.0,
+      "linked_coverage_pct": 70.09,
+      "pronoun_buckets": {
+        "correct": 1496,
+        "unlinked": 1018,
+        "wrong_cluster": 849,
+        "undetected": 30
+      },
+      "pronouns_linked": 1850
+    },
+    "-exclude_participants_in_quote": {
+      "LEA_P": 38.1,
+      "LEA_R": 25.11,
+      "LEA_F1": 30.27,
+      "CoNLL_F1": 41.29,
+      "wrong_per_100_gold": 13.75,
+      "wrong_per_100_linked": 20.04,
+      "linked_coverage_pct": 68.63,
+      "pronoun_buckets": {
+        "correct": 1643,
+        "unlinked": 1088,
+        "wrong_cluster": 632,
+        "undetected": 30
+      },
+      "pronouns_linked": 1752
+    },
+    "+subject_bonus": {
+      "LEA_P": 37.62,
+      "LEA_R": 24.89,
+      "LEA_F1": 29.96,
+      "CoNLL_F1": 41.24,
+      "wrong_per_100_gold": 15.42,
+      "wrong_per_100_linked": 22.03,
+      "linked_coverage_pct": 70.01,
+      "pronoun_buckets": {
+        "correct": 1646,
+        "unlinked": 1022,
+        "wrong_cluster": 695,
+        "undetected": 30
+      },
+      "pronouns_linked": 1855
+    },
+    "-continuity_bonus": {
+      "LEA_P": 37.75,
+      "LEA_R": 23.63,
+      "LEA_F1": 29.07,
+      "CoNLL_F1": 40.22,
+      "wrong_per_100_gold": 11.89,
+      "wrong_per_100_linked": 18.27,
+      "linked_coverage_pct": 65.12,
+      "pronoun_buckets": {
+        "correct": 1564,
+        "unlinked": 1257,
+        "wrong_cluster": 542,
+        "undetected": 30
+      },
+      "pronouns_linked": 1569
+    },
+    "-binding_penalty": {
+      "LEA_P": 39.11,
+      "LEA_R": 25.83,
+      "LEA_F1": 31.11,
+      "CoNLL_F1": 41.53,
+      "wrong_per_100_gold": 12.78,
+      "wrong_per_100_linked": 18.65,
+      "linked_coverage_pct": 68.52,
+      "pronoun_buckets": {
+        "correct": 1685,
+        "unlinked": 1093,
+        "wrong_cluster": 585,
+        "undetected": 30
+      },
+      "pronouns_linked": 1752
+    },
+    "min_margin=0.10": {
+      "LEA_P": 38.43,
+      "LEA_R": 25.86,
+      "LEA_F1": 30.92,
+      "CoNLL_F1": 41.85,
+      "wrong_per_100_gold": 15.42,
+      "wrong_per_100_linked": 21.59,
+      "linked_coverage_pct": 71.41,
+      "pronoun_buckets": {
+        "correct": 1696,
+        "unlinked": 954,
+        "wrong_cluster": 713,
+        "undetected": 30
+      },
+      "pronouns_linked": 1914
+    },
+    "min_margin=0.40": {
+      "LEA_P": 38.36,
+      "LEA_R": 24.3,
+      "LEA_F1": 29.75,
+      "CoNLL_F1": 40.64,
+      "wrong_per_100_gold": 11.77,
+      "wrong_per_100_linked": 17.88,
+      "linked_coverage_pct": 65.84,
+      "pronoun_buckets": {
+        "correct": 1605,
+        "unlinked": 1222,
+        "wrong_cluster": 536,
+        "undetected": 30
+      },
+      "pronouns_linked": 1600
+    },
+    "window_sentences=1": {
+      "LEA_P": 36.36,
+      "LEA_R": 22.94,
+      "LEA_F1": 28.13,
+      "CoNLL_F1": 40.12,
+      "wrong_per_100_gold": 13.58,
+      "wrong_per_100_linked": 20.59,
+      "linked_coverage_pct": 65.97,
+      "pronoun_buckets": {
+        "correct": 1531,
+        "unlinked": 1217,
+        "wrong_cluster": 615,
+        "undetected": 30
+      },
+      "pronouns_linked": 1608
+    },
+    "window_sentences=3": {
+      "LEA_P": 39.23,
+      "LEA_R": 25.89,
+      "LEA_F1": 31.19,
+      "CoNLL_F1": 41.68,
+      "wrong_per_100_gold": 13.28,
+      "wrong_per_100_linked": 19.22,
+      "linked_coverage_pct": 69.06,
+      "pronoun_buckets": {
+        "correct": 1687,
+        "unlinked": 1067,
+        "wrong_cluster": 609,
+        "undetected": 30
+      },
+      "pronouns_linked": 1780
+    }
+  }
+}

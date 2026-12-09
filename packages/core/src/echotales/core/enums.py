@@ -371,6 +371,9 @@ class ResolutionMethod(StrEnum):
     #: elsewhere in the volume ("the clan head" in ch1, "clan leader Gu Yue Bo"
     #: from ch25 on) -- `resolve/title_holders.py`.
     TITLE_HOLDER = "TITLE_HOLDER"
+    #: Pronoun attached to an existing Self from dialogue speaker/addressee or discourse salience
+    #: (`anaphora/discourse.py`). Reversible by clearing the mention target; never writes alias_binding.
+    PRONOUN_DISCOURSE = "PRONOUN_DISCOURSE"
     LLM_ADJUDICATED = "LLM_ADJUDICATED"
     DEFERRED_RERESOLVED = "DEFERRED_RERESOLVED"
     MANUAL = "MANUAL"

@@ -1,0 +1,118 @@
+"""Discourse pronoun linker: speaker/addressee attribution, abstention, reversibility, NN4."""
+
+from __future__ import annotations
+
+from echotales.core.enums import (
+    AliasType,
+    BlockType,
+    ReferenceMode,
+    ResolutionMethod,
+    SpanType,
+    TargetKind,
+)
+from echotales.core.models import Block, Chapter, DiscoursePosition, Mention, Self
+from echotales.core.store import Store
+from echotales.pipeline.anaphora.discourse import (
+    DiscourseConfig,
+    link_pronouns_discourse,
+    retract_discourse_links,
+)
+
+TEXT = (
+    "Mr. Bennet looked at Mrs. Bennet . “ I am tired , Mrs. Bennet , ” said Mr. Bennet . \n"
+    "“ You are always tired , ” said Mrs. Bennet . He frowned . "
+)
+
+
+def _mention(i: int, text: str, off: int, target: str | None, alias: AliasType) -> Mention:
+    return Mention(
+        id=f"n:1:m{i}",
+        novel_id="n",
+        segment_id="s",
+        chapter=1.0,
+        offset=off,
+        text=text,
+        alias_type=alias,
+        span_type=SpanType.NARRATION_ACTION,
+        reference_mode=ReferenceMode.PRESENT,
+        target_kind=TargetKind.SELF if target else None,
+        target_id=target,
+        local_group_id=f"g{i}" if target else None,
+        block_index=0,
+        entity_label="character",
+        end_offset=off + len(text),
+    )
+
+
+def _store() -> tuple[Store, list[Mention]]:
+    st = Store(":memory:")
+    st.add_novel("n", "N", "n.epub", "generic")
+    for sid, name in (("n:self:bennet", "Mr. Bennet"), ("n:self:mrs", "Mrs. Bennet")):
+        st.add_self(
+            Self(id=sid, novel_id="n", kind=TargetKind.SELF, canonical_label=name, first_attested_pos=DiscoursePosition(chapter=1))
+        )
+    st.add_chapter(Chapter(novel_id="n", number=1.0, title="c", source_href="c", blocks=[Block(index=0, block_type=BlockType.PROSE, text=TEXT)]))
+    ms: list[Mention] = []
+
+    def add(text: str, nth: int, target: str | None, alias: AliasType) -> None:
+        pos = -1
+        for _ in range(nth):
+            pos = TEXT.index(text, pos + 1)
+        ms.append(_mention(len(ms), text, pos, target, alias))
+
+    add("Mr. Bennet", 1, "n:self:bennet", AliasType.RIGID_NAME)
+    add("Mrs. Bennet", 1, "n:self:mrs", AliasType.RIGID_NAME)
+    add("Mrs. Bennet", 2, "n:self:mrs", AliasType.RIGID_NAME)  # vocative inside the quote
+    add("Mr. Bennet", 2, "n:self:bennet", AliasType.RIGID_NAME)  # trailing attribution
+    add("Mrs. Bennet", 3, "n:self:mrs", AliasType.RIGID_NAME)
+    add("I", 1, None, AliasType.GENERIC_DESCRIPTOR)
+    add("You", 1, None, AliasType.GENERIC_DESCRIPTOR)
+    add("He", 1, None, AliasType.GENERIC_DESCRIPTOR)
+    st.add_mentions(ms)
+    st.conn.commit()
+    return st, ms
+
+
+def _targets(st: Store) -> dict[str, str | None]:
+    return {m.text: m.target_id for m in st.get_mentions("n", 1.0) if m.alias_type == AliasType.GENERIC_DESCRIPTOR}
+
+
+def test_first_and_second_person_follow_speaker_and_addressee() -> None:
+    st, _ = _store()
+    rep = link_pronouns_discourse(st, "n")
+    t = _targets(st)
+    assert t["I"] == "n:self:bennet"  # speaker of the first quote
+    assert t["You"] == "n:self:bennet"  # Mrs. Bennet speaks; addressee = previous speaker
+    assert rep.linked_first == 1 and rep.linked_second == 1
+
+
+def test_pronouns_never_touch_alias_binding_and_stay_non_graph() -> None:
+    st, _ = _store()
+    before = st.conn.execute("SELECT count(*) FROM alias_binding").fetchone()[0]
+    link_pronouns_discourse(st, "n")
+    assert st.conn.execute("SELECT count(*) FROM alias_binding").fetchone()[0] == before
+    for m in st.get_mentions("n", 1.0):
+        if m.method == ResolutionMethod.PRONOUN_DISCOURSE:
+            assert m.alias_type == AliasType.GENERIC_DESCRIPTOR
+            assert not m.alias_type.enters_graph
+
+
+def test_flags_disable_each_rule_for_ablation() -> None:
+    st, _ = _store()
+    link_pronouns_discourse(st, "n", config=DiscourseConfig(first_person=False, second_person=False, third_person=False))
+    assert all(v is None for v in _targets(st).values())
+
+
+def test_abstains_when_gender_checked_candidates_tie() -> None:
+    st, _ = _store()
+    # Unknown gender everywhere would tie two sentence-recent entities: "He" must not be forced.
+    link_pronouns_discourse(st, "n", config=DiscourseConfig(min_margin=5.0))
+    assert _targets(st)["He"] is None
+
+
+def test_retract_restores_unresolved_pronouns() -> None:
+    st, _ = _store()
+    link_pronouns_discourse(st, "n")
+    assert any(v is not None for v in _targets(st).values())
+    assert retract_discourse_links(st, "n") > 0
+    assert all(v is None for v in _targets(st).values())

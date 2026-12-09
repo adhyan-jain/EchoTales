@@ -18,28 +18,43 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import egis_verify as ev  # noqa: E402  (sets ECHOTALES_LLM_MODE=stub on import)
-from echotales.core.store import Store  # noqa: E402
-from echotales.pipeline.anaphora.fcoref_evidence import FCorefPredictor, apply_coref_evidence  # noqa: E402
-from echotales.pipeline.config import Settings  # noqa: E402
-from echotales.pipeline.eval.bookcoref import (  # noqa: E402
+import egis_verify as ev
+from echotales.core.store import Store
+from echotales.pipeline.anaphora.fcoref_evidence import (
+    FCorefPredictor,
+    apply_coref_evidence,
+)
+from echotales.pipeline.config import Settings
+from echotales.pipeline.eval.bookcoref import (
     ingest_bookcoref_chapters,
     load_bookcoref_record,
     split_into_chapters,
     system_mentions_from_store,
 )
-from echotales.pipeline.mentions.lexicon import Lexicon  # noqa: E402
-from echotales.pipeline.mentions.runner import detect_mentions  # noqa: E402
-from echotales.pipeline.resolve.runner import resolve_novel  # noqa: E402
+from echotales.pipeline.mentions.lexicon import Lexicon
+from echotales.pipeline.mentions.runner import detect_mentions
+from echotales.pipeline.resolve.runner import resolve_novel
 
 MODES = {"baseline_fast": ("fast", False), "tuned_e1": ("fast", True), "egis_full": ("multichannel", True)}
 
 
+def _fcoref_compat() -> None:
+    # fastcoref 2.1.6 predates transformers 5 (`all_tied_weights_keys` missing); it is installed
+    # outside the venv (`uv pip install --no-deps --target data/scratch/fc_site fastcoref`, run
+    # with PYTHONPATH=data/scratch/fc_site) so the shared env keeps transformers 5 for GLiNER.
+    import fastcoref.modeling as fm
+
+    if not hasattr(fm.FCorefModel, "all_tied_weights_keys"):
+        fm.FCorefModel.all_tied_weights_keys = {}
+
+
 def main() -> int:
+    _fcoref_compat()
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=list(MODES), required=True)
     ap.add_argument("--max-chapter", type=int, required=True)
     ap.add_argument("--detectors", default="fast", help="comma list of cached detectors to replay")
+    ap.add_argument("--discourse", default="", help="comma list of DiscourseConfig flags to turn OFF, or 'all' for none; empty = skip layer")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     det_mode, use_e1 = MODES[a.mode]
@@ -58,6 +73,12 @@ def main() -> int:
     if use_e1:
         predictor = FCorefPredictor(device="cpu")
         apply_coref_evidence(store, "pride-and-prejudice", predictor=predictor, conflict_policy="decline")
+    if a.discourse:
+        from echotales.pipeline.anaphora.discourse import DiscourseConfig, link_pronouns_discourse
+
+        off = {} if a.discourse == "on" else {k: False for k in a.discourse.split(",")}
+        rep = link_pronouns_discourse(store, "pride-and-prejudice", config=DiscourseConfig(**off))
+        print("discourse:", rep)
     store.conn.commit()
     spans = system_mentions_from_store(store, "pride-and-prejudice", persons_only=True)
     store.close()
