@@ -243,6 +243,43 @@ class EventType(StrEnum):
     TIME_SKIP = "time_skip"
     DEATH = "death"
     RESURRECTION = "resurrection"
+    PROMOTE_ALIAS = "promote_alias"
+    CANNOT_LINK = "cannot_link"
+    OFFICE_ASSIGN = "office_assign"
+    OFFICE_VACATE = "office_vacate"
+    CLAIM_ASSERT = "claim_assert"
+    CLAIM_REFUTE = "claim_refute"
+
+
+class AliasStatus(StrEnum):
+    """Firewall promotion state for an alias claim (EGIS Priority 3)."""
+
+    OBSERVED = "observed"
+    PROVISIONAL = "provisional"
+    CONFIRMED = "confirmed"
+    REJECTED = "rejected"
+    RETRACTED = "retracted"
+
+    @property
+    def is_gazetteer_eligible(self) -> bool:
+        return self is AliasStatus.CONFIRMED
+
+
+class EntityStatus(StrEnum):
+    """Identity readiness state for a Self node."""
+
+    CONFIRMED = "confirmed"
+    PROVISIONAL = "provisional"
+    MERGED = "merged"
+
+
+class AttributeCertainty(StrEnum):
+    """Epistemic status for entity attributes and visual dossier traits."""
+
+    ESTABLISHED = "established"
+    INFERRED = "inferred"
+    UNKNOWN = "unknown"
+    DESIGNED = "designed"
 
 
 class Decision(StrEnum):

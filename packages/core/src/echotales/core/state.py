@@ -39,6 +39,8 @@ from dataclasses import dataclass
 from echotales.core.enums import (
     OBSERVER_READER,
     OBSERVER_SYSTEM,
+    AliasStatus,
+    AttributeCertainty,
     TargetKind,
     TruthStatus,
 )
@@ -47,7 +49,9 @@ from echotales.core.models import (
     MAIN_TIMELINE,
     AliasBinding,
     Attribute,
+    ClaimSummary,
     DiscoursePosition,
+    OfficeOccupancy,
     SelfPersonaBinding,
     StateOfResult,
     TemporalFact,
@@ -280,6 +284,8 @@ class StateResolver:
         aliases: list[str] = []
         seen_alias: set[str] = set()
         for binding in self._alias_candidates(target_kind, target_id):
+            if binding.status in (AliasStatus.OBSERVED, AliasStatus.REJECTED):
+                continue
             cert = keep(binding)
             if cert is None:
                 continue
@@ -290,25 +296,61 @@ class StateResolver:
                 aliases.append(binding.alias)
             accepted.append(cert)
 
-        # ---- attributes -----------------------------------------------
-        # The fact whose story interval began latest wins on key collision, learned time only breaking a tie: a
-        # character described as "black-haired" in ch 3 and "white-haired" in ch 150 should render white-haired when
-        # queried at 150. Story time first because the two clocks can disagree: a default trait stated late ("blue
-        # eyes" in ch 12, true from ch 1) must not beat a change that happened earlier in the story and was learned
-        # earlier (owner, 2026-10-31). Every fact so far began in the chapter it was learned, so the order was the same.
+        # ---- attributes & claims --------------------------------------
+        # Proven facts (TRUE) populate `attributes` and `attribute_certainty`.
+        # Uncorroborated character assertions (CLAIMED) are kept in `claims` so
+        # false dialogue claims ("I am Lord Vane") never impersonate facts.
         attributes: dict[str, str] = {}
+        attribute_certainty: dict[str, AttributeCertainty] = {}
+        claims: list[ClaimSummary] = []
         attr_rank: dict[str, tuple[float, DiscoursePosition]] = {}
         for attr in self._attribute_candidates(target_kind, target_id):
             cert = keep(attr)
             if cert is None:
                 continue
             rec.record(observable_ref(attr))
+            if attr.truth_status is TruthStatus.CLAIMED:
+                claims.append(
+                    ClaimSummary(
+                        key=attr.key,
+                        value=attr.value,
+                        truth_status=attr.truth_status,
+                        asserted_by=attr.asserted_by,
+                        observer_id=attr.observer_id,
+                        retracted_at=attr.retracted_at,
+                        evidence=attr.evidence,
+                    )
+                )
+                continue
             rank = (attr.interval.from_lb, attr.learned_at_pos)
             prev = attr_rank.get(attr.key)
             if prev is None or rank >= prev:
                 attributes[attr.key] = attr.value
+                attribute_certainty[attr.key] = attr.attribute_certainty
                 attr_rank[attr.key] = rank
             accepted.append(cert)
+
+        # ---- offices & roles ------------------------------------------
+        roles: list[str] = []
+        office_occupancy: list[OfficeOccupancy] = []
+        unresolved_references: list[str] = []
+        if target_kind is TargetKind.SELF:
+            for occ in self.store.get_office_occupancies_for_holder(
+                target_id,
+                timeline_id=timeline_id,
+                position=position if position != float("inf") else None,
+            ):
+                office_occupancy.append(occ)
+                label = occ.office_name or occ.office_id
+                if label and label not in roles:
+                    roles.append(label)
+            for rk in ("role", "title", "office"):
+                val = attributes.get(rk)
+                if val and val not in roles:
+                    roles.append(val)
+            for drec in self.store.list_deferred_candidates(self.novel_id, status="provisional"):
+                if any(c.get("entity_id") == target_id for c in drec.candidates):
+                    unresolved_references.append(drec.mention_id)
 
         # ---- relationships ---------------------------------------------
         relationships: list[tuple[str, str]] = []
@@ -359,6 +401,11 @@ class StateResolver:
             attributes=attributes,
             relationships=relationships,
             persona_ids=persona_ids,
+            roles=roles,
+            office_occupancy=office_occupancy,
+            claims=claims,
+            attribute_certainty=attribute_certainty,
+            unresolved_references=unresolved_references,
             certainty=overall.value,
             read_set=rec.refs,
         )
@@ -457,6 +504,8 @@ class StateResolver:
             knowledge_pos = DiscoursePosition(chapter=int(position))
         out: list[tuple[TargetKind, str, Certainty]] = []
         for binding in self.store.find_alias_bindings(self.novel_id, alias, timeline_id):
+            if binding.status in (AliasStatus.OBSERVED, AliasStatus.REJECTED):
+                continue
             if binding.timeline_id in self._voided_timelines:
                 continue
             if not _visible_to_observer(binding, observer_id, knowledge_pos):

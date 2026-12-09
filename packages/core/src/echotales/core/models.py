@@ -22,12 +22,15 @@ from typing import Annotated, Any, Literal
 from typing import Self as SelfType
 
 from echotales.core.enums import (
+    AliasStatus,
     AliasType,
     AssertedBy,
+    AttributeCertainty,
     AttributionMethod,
     BlockType,
     Canonicity,
     Decision,
+    EntityStatus,
     EventType,
     NarrativeLayer,
     Prominence,
@@ -242,6 +245,8 @@ class Self(BaseModel):
     prominence: Prominence = Prominence.INCIDENTAL
     notes: str = ""
     kind: TargetKind = TargetKind.SELF
+    status: EntityStatus = EntityStatus.CONFIRMED
+    merged_into: str | None = None
 
 
 class Persona(BaseModel):
@@ -320,6 +325,9 @@ class AliasBinding(TemporalFact):
     alias_type: AliasType
     target_kind: TargetKind
     target_id: str
+    status: AliasStatus = AliasStatus.CONFIRMED
+    independent_confirmations: int = 1
+    source_row_id: int | None = None
 
     @model_validator(mode="after")
     def _reject_generic_descriptors(self) -> SelfType:
@@ -349,6 +357,9 @@ class Attribute(TemporalFact):
     target_id: str
     key: str
     value: str
+    attribute_certainty: AttributeCertainty = AttributeCertainty.ESTABLISHED
+    provenance_tag: str = "text"
+    source_row_id: int | None = None
 
 
 class Relation(TemporalFact):
@@ -357,6 +368,77 @@ class Relation(TemporalFact):
     src_self: str
     dst_self: str
     type: str
+    source_row_id: int | None = None
+
+
+class Office(BaseModel):
+    """An institutional post or transferable title (`First Supreme Elder`)."""
+
+    id: str
+    novel_id: str
+    name: str
+    name_norm: str
+    single_holder: bool = True
+    faction_id: str | None = None
+    notes: str = ""
+
+
+class OfficeOccupancy(BaseModel):
+    """Time-bounded occupancy linking an `Office` to a `Self` entity."""
+
+    id: str
+    novel_id: str
+    office_id: str
+    office_name: str = ""
+    holder_self_id: str
+    timeline_id: str = MAIN_TIMELINE
+    valid_from: float = 0.0
+    valid_until: float | None = None
+    evidence: str = ""
+    confidence: float = 0.9
+
+
+class CannotLinkConstraint(BaseModel):
+    """Explicit negative evidence forbidding merging two `Self` entities."""
+
+    id: str
+    novel_id: str
+    self_a: str
+    self_b: str
+    reason: str
+    hard: bool = True
+    chapter: float | None = None
+    confidence: float = 1.0
+    evidence: str = ""
+
+
+class MentionCandidateRecord(BaseModel):
+    """Deferred or ambiguous candidate distribution retained across chapters."""
+
+    mention_id: str
+    novel_id: str
+    chapter: float
+    block_index: int = 0
+    offset: int = 0
+    surface: str
+    mention_type: str = "unknown"
+    candidates: list[dict[str, object]] = Field(default_factory=list)
+    unresolved_probability: float = 1.0
+    context: dict[str, object] = Field(default_factory=dict)
+    status: Literal["provisional", "resolved", "abstained"] = "provisional"
+    resolved_target_id: str | None = None
+
+
+class ClaimSummary(BaseModel):
+    """Attributed claim surfaced on `StateOfResult` with speaker and truth status."""
+
+    key: str
+    value: str
+    truth_status: TruthStatus
+    asserted_by: AssertedBy
+    observer_id: str
+    retracted_at: DiscoursePosition | None = None
+    evidence: str = ""
 
 
 class Mention(BaseModel):
@@ -727,6 +809,11 @@ class StateOfResult(BaseModel):
     attributes: dict[str, str] = Field(default_factory=dict)
     relationships: list[tuple[str, str]] = Field(default_factory=list)
     persona_ids: list[str] = Field(default_factory=list)
+    roles: list[str] = Field(default_factory=list)
+    office_occupancy: list[OfficeOccupancy] = Field(default_factory=list)
+    claims: list[ClaimSummary] = Field(default_factory=list)
+    attribute_certainty: dict[str, AttributeCertainty] = Field(default_factory=dict)
+    unresolved_references: list[str] = Field(default_factory=list)
     truth_status: TruthStatus = TruthStatus.TRUE
     certainty: Literal["CERTAIN", "PLAUSIBLE", "EXCLUDED"] = "CERTAIN"
     read_set: list[str] = Field(default_factory=list)

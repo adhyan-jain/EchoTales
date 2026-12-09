@@ -27,9 +27,12 @@ from pathlib import Path
 from typing import Any
 
 from echotales.core.enums import (
+    AliasStatus,
     AliasType,
     AssertedBy,
+    AttributeCertainty,
     Canonicity,
+    EntityStatus,
     EventType,
     NarrativeLayer,
     Prominence,
@@ -50,6 +53,7 @@ from echotales.core.lifecycle import (
 from echotales.core.models import (
     AliasBinding,
     Attribute,
+    CannotLinkConstraint,
     Chapter,
     CharacterBibleEntry,
     DiscoursePosition,
@@ -57,8 +61,11 @@ from echotales.core.models import (
     LocationBibleEntry,
     LocationPlate,
     Mention,
+    MentionCandidateRecord,
     NarrativeSegment,
     Observation,
+    Office,
+    OfficeOccupancy,
     Persona,
     PersonaVersion,
     PipelineRun,
@@ -78,7 +85,7 @@ from echotales.core.models import (
     VoiceProfile,
 )
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 #: Added to `mention` after the table first shipped; `_migrate` adds whichever an older database lacks.
 _MENTION_PROVENANCE_COLUMNS: tuple[tuple[str, str], ...] = (
@@ -602,6 +609,61 @@ CREATE TABLE IF NOT EXISTS voice_profile (
     accent TEXT
 );
 CREATE INDEX IF NOT EXISTS ix_voice_profile_self ON voice_profile(novel_id, self_id);
+
+CREATE TABLE IF NOT EXISTS office (
+    id TEXT PRIMARY KEY,
+    novel_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    name_norm TEXT NOT NULL,
+    single_holder INTEGER NOT NULL DEFAULT 1,
+    faction_id TEXT,
+    notes TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS ix_office_novel ON office(novel_id, name_norm);
+
+CREATE TABLE IF NOT EXISTS office_occupancy (
+    id TEXT PRIMARY KEY,
+    novel_id TEXT NOT NULL,
+    office_id TEXT NOT NULL,
+    office_name TEXT NOT NULL DEFAULT '',
+    holder_self_id TEXT NOT NULL,
+    timeline_id TEXT NOT NULL DEFAULT 'MAIN_TIMELINE',
+    valid_from REAL NOT NULL DEFAULT 0.0,
+    valid_until REAL,
+    evidence TEXT NOT NULL DEFAULT '',
+    confidence REAL NOT NULL DEFAULT 0.9
+);
+CREATE INDEX IF NOT EXISTS ix_office_occ_office ON office_occupancy(novel_id, office_id, valid_from);
+CREATE INDEX IF NOT EXISTS ix_office_occ_holder ON office_occupancy(novel_id, holder_self_id);
+
+CREATE TABLE IF NOT EXISTS cannot_link (
+    id TEXT PRIMARY KEY,
+    novel_id TEXT NOT NULL,
+    self_a TEXT NOT NULL,
+    self_b TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    hard INTEGER NOT NULL DEFAULT 1,
+    chapter REAL,
+    confidence REAL NOT NULL DEFAULT 1.0,
+    evidence TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS ix_cannot_link_pair ON cannot_link(novel_id, self_a, self_b);
+
+CREATE TABLE IF NOT EXISTS deferred_mention_candidate (
+    mention_id TEXT PRIMARY KEY,
+    novel_id TEXT NOT NULL,
+    chapter REAL NOT NULL,
+    block_index INTEGER NOT NULL DEFAULT 0,
+    offset INTEGER NOT NULL DEFAULT 0,
+    surface TEXT NOT NULL,
+    mention_type TEXT NOT NULL DEFAULT 'unknown',
+    candidates_json TEXT NOT NULL DEFAULT '[]',
+    unresolved_probability REAL NOT NULL DEFAULT 1.0,
+    context_json TEXT NOT NULL DEFAULT '{}',
+    status TEXT NOT NULL DEFAULT 'provisional',
+    resolved_target_id TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_deferred_cand_novel ON deferred_mention_candidate(novel_id, status, chapter);
 """
 
 
@@ -710,6 +772,28 @@ class Store:
         existing = {row["name"] for row in self.conn.execute("PRAGMA table_info(self_entity)")}
         if "kind" not in existing:
             self.conn.execute("ALTER TABLE self_entity ADD COLUMN kind TEXT")
+        if "status" not in existing:
+            self.conn.execute("ALTER TABLE self_entity ADD COLUMN status TEXT NOT NULL DEFAULT 'confirmed'")
+        if "merged_into" not in existing:
+            self.conn.execute("ALTER TABLE self_entity ADD COLUMN merged_into TEXT")
+
+        existing = {row["name"] for row in self.conn.execute("PRAGMA table_info(alias_binding)")}
+        if "status" not in existing:
+            self.conn.execute("ALTER TABLE alias_binding ADD COLUMN status TEXT NOT NULL DEFAULT 'confirmed'")
+        if "independent_confirmations" not in existing:
+            self.conn.execute(
+                "ALTER TABLE alias_binding ADD COLUMN independent_confirmations INTEGER NOT NULL DEFAULT 1"
+            )
+
+        existing = {row["name"] for row in self.conn.execute("PRAGMA table_info(attribute)")}
+        if "attribute_certainty" not in existing:
+            self.conn.execute(
+                "ALTER TABLE attribute ADD COLUMN attribute_certainty TEXT NOT NULL DEFAULT 'established'"
+            )
+        if "provenance_tag" not in existing:
+            self.conn.execute(
+                "ALTER TABLE attribute ADD COLUMN provenance_tag TEXT NOT NULL DEFAULT 'text'"
+            )
 
         # Section 7.2: project creation needs a content-type distinct from
         # `adapter` (which names the *ingest format* -- epub/generic -- not
@@ -1118,7 +1202,7 @@ class Store:
         ch, off = _pos_cols(entity.first_attested_pos)
         self.conn.execute(
             "INSERT OR REPLACE INTO self_entity(id, novel_id, canonical_label, first_chapter,"
-            " first_offset, prominence, notes, kind) VALUES (?,?,?,?,?,?,?,?)",
+            " first_offset, prominence, notes, kind, status, merged_into) VALUES (?,?,?,?,?,?,?,?,?,?)",
             (
                 entity.id,
                 entity.novel_id,
@@ -1128,6 +1212,8 @@ class Store:
                 entity.prominence.value,
                 entity.notes,
                 entity.kind.value,
+                entity.status.value,
+                entity.merged_into,
             ),
         )
 
@@ -1135,6 +1221,7 @@ class Store:
         r = self.conn.execute("SELECT * FROM self_entity WHERE id=?", (self_id,)).fetchone()
         if r is None:
             return None
+        keys = set(r.keys())
         return Self(
             id=r["id"],
             novel_id=r["novel_id"],
@@ -1149,6 +1236,17 @@ class Store:
             # typing existed was minted as a person by a resolver that could
             # not express anything else.
             kind=TargetKind(r["kind"]) if r["kind"] else TargetKind.SELF,
+            status=EntityStatus(r["status"]) if "status" in keys and r["status"] else EntityStatus.CONFIRMED,
+            merged_into=r["merged_into"] if "merged_into" in keys else None,
+        )
+
+    def update_self_status(
+        self, self_id: str, status: EntityStatus, *, merged_into: str | None = None
+    ) -> None:
+        """Update a Self entity's status (e.g. PROVISIONAL -> CONFIRMED or MERGED)."""
+        self.conn.execute(
+            "UPDATE self_entity SET status=?, merged_into=? WHERE id=?",
+            (status.value, merged_into, self_id),
         )
 
     def all_selves(self, novel_id: str) -> list[Self]:
@@ -1437,7 +1535,7 @@ class Store:
                 actor=r["actor"],
                 note=r["note"],
                 at=r["at"],
-                persona_id=r["persona_id"] if "persona_id" in r.keys() else None,
+                persona_id=r["persona_id"] if "persona_id" in r.keys() else None,  # noqa: SIM118
             )
             for r in cur
         ]
@@ -1459,7 +1557,7 @@ class Store:
         ).fetchone()
         if row is None:
             raise KeyError(f"no ref image candidate {candidate_id!r} for self {self_id!r}")
-        cand_persona_id = row["persona_id"] if "persona_id" in row.keys() else None
+        cand_persona_id = row["persona_id"] if "persona_id" in row.keys() else None  # noqa: SIM118
         with self.transaction():
             if cand_persona_id:
                 # Scoped to this body so multi-body characters keep other bodies selected
@@ -1540,8 +1638,8 @@ class Store:
             "INSERT INTO alias_binding(novel_id, alias, alias_norm, alias_type, target_kind,"
             " target_id, timeline_id, story_from_lb, story_from_ub, story_to_lb, story_to_ub,"
             " learned_chapter, learned_offset, observer_id, asserted_by, truth_status,"
-            " retracted_chapter, retracted_offset, evidence, confidence)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " retracted_chapter, retracted_offset, evidence, confidence, status, independent_confirmations)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 novel_id,
                 binding.alias,
@@ -1560,11 +1658,14 @@ class Store:
                 roff,
                 binding.evidence,
                 binding.confidence,
+                binding.status.value,
+                binding.independent_confirmations,
             ),
         )
         return int(cur.lastrowid or 0)
 
     def _alias_from_row(self, r: sqlite3.Row) -> AliasBinding:
+        keys = set(r.keys())
         return AliasBinding(
             alias=r["alias"],
             alias_type=AliasType(r["alias_type"]),
@@ -1579,7 +1680,29 @@ class Store:
             retracted_at=_opt_pos_from_row(r, "retracted"),
             evidence=r["evidence"],
             confidence=r["confidence"],
+            status=AliasStatus(r["status"]) if "status" in keys and r["status"] else AliasStatus.CONFIRMED,
+            independent_confirmations=int(r["independent_confirmations"]) if "independent_confirmations" in keys and r["independent_confirmations"] is not None else 1,
+            source_row_id=int(r["id"]) if "id" in keys else None,
         )
+
+    def update_alias_status(
+        self,
+        binding_id: int,
+        status: AliasStatus,
+        *,
+        independent_confirmations: int | None = None,
+    ) -> None:
+        """Promote, reject, or confirm an alias claim without creating duplicates."""
+        if independent_confirmations is not None:
+            self.conn.execute(
+                "UPDATE alias_binding SET status=?, independent_confirmations=? WHERE id=?",
+                (status.value, independent_confirmations, binding_id),
+            )
+        else:
+            self.conn.execute(
+                "UPDATE alias_binding SET status=? WHERE id=?",
+                (status.value, binding_id),
+            )
 
     def find_alias_bindings(
         self, novel_id: str, alias: str, timeline_id: str | None = None
@@ -1670,8 +1793,8 @@ class Store:
             "INSERT INTO attribute(novel_id, target_kind, target_id, key, value, timeline_id,"
             " story_from_lb, story_from_ub, story_to_lb, story_to_ub, learned_chapter,"
             " learned_offset, observer_id, asserted_by, truth_status, retracted_chapter,"
-            " retracted_offset, evidence, confidence)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " retracted_offset, evidence, confidence, attribute_certainty, provenance_tag)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 novel_id,
                 attr.target_kind.value,
@@ -1689,6 +1812,8 @@ class Store:
                 roff,
                 attr.evidence,
                 attr.confidence,
+                attr.attribute_certainty.value,
+                attr.provenance_tag,
             ),
         )
         return int(cur.lastrowid or 0)
@@ -1698,25 +1823,34 @@ class Store:
             "SELECT * FROM attribute WHERE target_kind=? AND target_id=?",
             (target_kind.value, target_id),
         )
-        return [
-            Attribute(
-                target_kind=TargetKind(r["target_kind"]),
-                target_id=r["target_id"],
-                key=r["key"],
-                value=r["value"],
-                timeline_id=r["timeline_id"],
-                interval=_interval_from_row(r),
-                learned_at_pos=_pos_from_row(r, "learned"),
-                observer_id=r["observer_id"],
-                asserted_by=AssertedBy(r["asserted_by"]),
-                truth_status=TruthStatus(r["truth_status"]),
-                retracted_at=_opt_pos_from_row(r, "retracted"),
-                evidence=r["evidence"],
-                confidence=r["confidence"],
-                source_row_id=r["id"] if "id" in r.keys() else None,
+        rows = []
+        for r in cur:
+            keys = set(r.keys())
+            rows.append(
+                Attribute(
+                    target_kind=TargetKind(r["target_kind"]),
+                    target_id=r["target_id"],
+                    key=r["key"],
+                    value=r["value"],
+                    timeline_id=r["timeline_id"],
+                    interval=_interval_from_row(r),
+                    learned_at_pos=_pos_from_row(r, "learned"),
+                    observer_id=r["observer_id"],
+                    asserted_by=AssertedBy(r["asserted_by"]),
+                    truth_status=TruthStatus(r["truth_status"]),
+                    retracted_at=_opt_pos_from_row(r, "retracted"),
+                    evidence=r["evidence"],
+                    confidence=r["confidence"],
+                    attribute_certainty=(
+                        AttributeCertainty(r["attribute_certainty"])
+                        if "attribute_certainty" in keys and r["attribute_certainty"]
+                        else AttributeCertainty.ESTABLISHED
+                    ),
+                    provenance_tag=r["provenance_tag"] if "provenance_tag" in keys and r["provenance_tag"] else "text",
+                    source_row_id=r["id"] if "id" in keys else None,
+                )
             )
-            for r in cur
-        ]
+        return rows
 
     def set_attribute_interval(self, attr_id: int, interval: FuzzyInterval) -> None:
         """Replace one attribute row's story interval (a later, different value closes it; a re-sighting extends it).
@@ -1767,6 +1901,22 @@ class Store:
         )
         return int(cur.lastrowid or 0)
 
+    def set_relation_interval(self, rel_id: int, interval: FuzzyInterval) -> None:
+        """Close or refine a relation's validity interval without retracting it (NN5)."""
+        lb, ub, tlb, tub = _interval_cols(interval)
+        self.conn.execute(
+            "UPDATE relation SET story_from_lb=?, story_from_ub=?, story_to_lb=?, story_to_ub=? WHERE id=?",
+            (lb, ub, tlb, tub, rel_id),
+        )
+
+    def retract_relation(self, rel_id: int, at: DiscoursePosition) -> None:
+        """The relationship claim was never true (exposed deception or misattribution)."""
+        self.conn.execute(
+            "UPDATE relation SET retracted_chapter=?, retracted_offset=?,"
+            " truth_status=? WHERE id=?",
+            (at.chapter, at.offset, TruthStatus.FALSE.value, rel_id),
+        )
+
     def get_relations(self, self_id: str, *, as_src: bool = True) -> list[Relation]:
         col = "src_self" if as_src else "dst_self"
         cur = self.conn.execute(f"SELECT * FROM relation WHERE {col}=?", (self_id,))
@@ -1784,6 +1934,7 @@ class Store:
                 retracted_at=_opt_pos_from_row(r, "retracted"),
                 evidence=r["evidence"],
                 confidence=r["confidence"],
+                source_row_id=r["id"] if "id" in r.keys() else None,  # noqa: SIM118
             )
             for r in cur
         ]
@@ -2161,10 +2312,7 @@ class Store:
         except (OSError, json.JSONDecodeError):
             return False
         this_path = Path(self.path).resolve()
-        for entry in registry.get("paths", []):
-            if Path(entry).resolve() == this_path:
-                return True
-        return False
+        return any(Path(entry).resolve() == this_path for entry in registry.get("paths", []))
 
     def add_pipeline_run(self, run: PipelineRun) -> None:
         self.conn.execute(
@@ -3019,5 +3167,311 @@ class Store:
             pitch=row["pitch"],
             speed=row["speed"],
             accent=row["accent"],
+        )
+
+    # ---- EGIS: offices, negative constraints, and deferred queue ----------
+
+    def _has_table(self, table_name: str) -> bool:
+        return (
+            self.conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name=? LIMIT 1",
+                (table_name,),
+            ).fetchone()
+            is not None
+        )
+
+    def add_office(self, office: Office) -> None:
+        self.conn.execute(
+            "INSERT OR REPLACE INTO office(id, novel_id, name, name_norm, single_holder, faction_id, notes)"
+            " VALUES (?,?,?,?,?,?,?)",
+            (
+                office.id,
+                office.novel_id,
+                office.name,
+                office.name_norm or normalize_alias(office.name),
+                1 if office.single_holder else 0,
+                office.faction_id,
+                office.notes,
+            ),
+        )
+
+    def get_office(self, office_id: str) -> Office | None:
+        if not self._has_table("office"):
+            return None
+        r = self.conn.execute("SELECT * FROM office WHERE id=?", (office_id,)).fetchone()
+        if r is None:
+            return None
+        return Office(
+            id=r["id"],
+            novel_id=r["novel_id"],
+            name=r["name"],
+            name_norm=r["name_norm"],
+            single_holder=bool(r["single_holder"]),
+            faction_id=r["faction_id"],
+            notes=r["notes"],
+        )
+
+    def get_office_by_name(self, novel_id: str, name: str) -> Office | None:
+        if not self._has_table("office"):
+            return None
+        norm = normalize_alias(name)
+        r = self.conn.execute(
+            "SELECT * FROM office WHERE novel_id=? AND name_norm=? LIMIT 1",
+            (novel_id, norm),
+        ).fetchone()
+        if r is None:
+            return None
+        return Office(
+            id=r["id"],
+            novel_id=r["novel_id"],
+            name=r["name"],
+            name_norm=r["name_norm"],
+            single_holder=bool(r["single_holder"]),
+            faction_id=r["faction_id"],
+            notes=r["notes"],
+        )
+
+    def list_offices(self, novel_id: str) -> list[Office]:
+        if not self._has_table("office"):
+            return []
+        rows = self.conn.execute("SELECT * FROM office WHERE novel_id=?", (novel_id,)).fetchall()
+        return [
+            Office(
+                id=r["id"],
+                novel_id=r["novel_id"],
+                name=r["name"],
+                name_norm=r["name_norm"],
+                single_holder=bool(r["single_holder"]),
+                faction_id=r["faction_id"],
+                notes=r["notes"],
+            )
+            for r in rows
+        ]
+
+    def add_office_occupancy(self, occ: OfficeOccupancy) -> None:
+        self.conn.execute(
+            "INSERT OR REPLACE INTO office_occupancy"
+            "(id, novel_id, office_id, office_name, holder_self_id, timeline_id, valid_from, valid_until, evidence, confidence)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (
+                occ.id,
+                occ.novel_id,
+                occ.office_id,
+                occ.office_name,
+                occ.holder_self_id,
+                occ.timeline_id,
+                occ.valid_from,
+                occ.valid_until,
+                occ.evidence,
+                occ.confidence,
+            ),
+        )
+
+    def close_office_occupancy(
+        self, occ_id: str, valid_until: float
+    ) -> None:
+        self.conn.execute(
+            "UPDATE office_occupancy SET valid_until=? WHERE id=?",
+            (valid_until, occ_id),
+        )
+
+    @staticmethod
+    def _occ_from_row(r: sqlite3.Row) -> OfficeOccupancy:
+        return OfficeOccupancy(
+            id=r["id"],
+            novel_id=r["novel_id"],
+            office_id=r["office_id"],
+            office_name=r["office_name"],
+            holder_self_id=r["holder_self_id"],
+            timeline_id=r["timeline_id"],
+            valid_from=float(r["valid_from"]),
+            valid_until=float(r["valid_until"]) if r["valid_until"] is not None else None,
+            evidence=r["evidence"],
+            confidence=float(r["confidence"]),
+        )
+
+    def get_office_holders(
+        self,
+        novel_id: str,
+        office_id: str,
+        *,
+        timeline_id: str = "MAIN_TIMELINE",
+        position: float | None = None,
+    ) -> list[OfficeOccupancy]:
+        if not self._has_table("office_occupancy"):
+            return []
+        rows = self.conn.execute(
+            "SELECT * FROM office_occupancy WHERE novel_id=? AND office_id=? AND timeline_id=?"
+            " ORDER BY valid_from ASC",
+            (novel_id, office_id, timeline_id),
+        ).fetchall()
+        occs = [self._occ_from_row(r) for r in rows]
+        if position is None:
+            return occs
+        return [
+            o
+            for o in occs
+            if o.valid_from <= position and (o.valid_until is None or position < o.valid_until)
+        ]
+
+    def get_office_occupancies_for_holder(
+        self,
+        holder_self_id: str,
+        *,
+        timeline_id: str = "MAIN_TIMELINE",
+        position: float | None = None,
+    ) -> list[OfficeOccupancy]:
+        if not self._has_table("office_occupancy"):
+            return []
+        rows = self.conn.execute(
+            "SELECT * FROM office_occupancy WHERE holder_self_id=? AND timeline_id=?"
+            " ORDER BY valid_from ASC",
+            (holder_self_id, timeline_id),
+        ).fetchall()
+        occs = [self._occ_from_row(r) for r in rows]
+        if position is None or position == float("inf"):
+            return occs
+        return [
+            o
+            for o in occs
+            if o.valid_from <= position and (o.valid_until is None or position < o.valid_until)
+        ]
+
+    def add_cannot_link(self, constraint: CannotLinkConstraint) -> None:
+        a, b = sorted((constraint.self_a, constraint.self_b))
+        self.conn.execute(
+            "INSERT OR REPLACE INTO cannot_link"
+            "(id, novel_id, self_a, self_b, reason, hard, chapter, confidence, evidence)"
+            " VALUES (?,?,?,?,?,?,?,?,?)",
+            (
+                constraint.id,
+                constraint.novel_id,
+                a,
+                b,
+                constraint.reason,
+                1 if constraint.hard else 0,
+                constraint.chapter,
+                constraint.confidence,
+                constraint.evidence,
+            ),
+        )
+
+    def is_cannot_link(
+        self, novel_id: str, self_a: str, self_b: str, *, hard_only: bool = True
+    ) -> bool:
+        a, b = sorted((self_a, self_b))
+        if a == b or not self._has_table("cannot_link"):
+            return False
+        sql = "SELECT 1 FROM cannot_link WHERE novel_id=? AND self_a=? AND self_b=?"
+        if hard_only:
+            sql += " AND hard=1"
+        return self.conn.execute(sql + " LIMIT 1", (novel_id, a, b)).fetchone() is not None
+
+    def get_cannot_links_for_self(
+        self, novel_id: str, self_id: str, *, hard_only: bool = False
+    ) -> list[CannotLinkConstraint]:
+        if not self._has_table("cannot_link"):
+            return []
+        sql = "SELECT * FROM cannot_link WHERE novel_id=? AND (self_a=? OR self_b=?)"
+        if hard_only:
+            sql += " AND hard=1"
+        rows = self.conn.execute(sql, (novel_id, self_id, self_id)).fetchall()
+        return [
+            CannotLinkConstraint(
+                id=r["id"],
+                novel_id=r["novel_id"],
+                self_a=r["self_a"],
+                self_b=r["self_b"],
+                reason=r["reason"],
+                hard=bool(r["hard"]),
+                chapter=float(r["chapter"]) if r["chapter"] is not None else None,
+                confidence=float(r["confidence"]),
+                evidence=r["evidence"],
+            )
+            for r in rows
+        ]
+
+    def list_cannot_links(self, novel_id: str) -> list[CannotLinkConstraint]:
+        if not self._has_table("cannot_link"):
+            return []
+        rows = self.conn.execute(
+            "SELECT * FROM cannot_link WHERE novel_id=?", (novel_id,)
+        ).fetchall()
+        return [
+            CannotLinkConstraint(
+                id=r["id"],
+                novel_id=r["novel_id"],
+                self_a=r["self_a"],
+                self_b=r["self_b"],
+                reason=r["reason"],
+                hard=bool(r["hard"]),
+                chapter=float(r["chapter"]) if r["chapter"] is not None else None,
+                confidence=float(r["confidence"]),
+                evidence=r["evidence"],
+            )
+            for r in rows
+        ]
+
+    def upsert_deferred_candidate(self, rec: MentionCandidateRecord) -> None:
+        self.conn.execute(
+            "INSERT OR REPLACE INTO deferred_mention_candidate"
+            "(mention_id, novel_id, chapter, block_index, offset, surface, mention_type,"
+            " candidates_json, unresolved_probability, context_json, status, resolved_target_id)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                rec.mention_id,
+                rec.novel_id,
+                rec.chapter,
+                rec.block_index,
+                rec.offset,
+                rec.surface,
+                rec.mention_type,
+                json.dumps(rec.candidates),
+                rec.unresolved_probability,
+                json.dumps(rec.context),
+                rec.status,
+                rec.resolved_target_id,
+            ),
+        )
+
+    def list_deferred_candidates(
+        self, novel_id: str, *, status: str | None = "provisional"
+    ) -> list[MentionCandidateRecord]:
+        if not self._has_table("deferred_mention_candidate"):
+            return []
+        if status is None:
+            rows = self.conn.execute(
+                "SELECT * FROM deferred_mention_candidate WHERE novel_id=? ORDER BY chapter, block_index, offset",
+                (novel_id,),
+            ).fetchall()
+        else:
+            rows = self.conn.execute(
+                "SELECT * FROM deferred_mention_candidate WHERE novel_id=? AND status=? ORDER BY chapter, block_index, offset",
+                (novel_id, status),
+            ).fetchall()
+        return [
+            MentionCandidateRecord(
+                mention_id=r["mention_id"],
+                novel_id=r["novel_id"],
+                chapter=float(r["chapter"]),
+                block_index=int(r["block_index"]),
+                offset=int(r["offset"]),
+                surface=r["surface"],
+                mention_type=r["mention_type"],
+                candidates=json.loads(r["candidates_json"]),
+                unresolved_probability=float(r["unresolved_probability"]),
+                context=json.loads(r["context_json"]),
+                status=r["status"],
+                resolved_target_id=r["resolved_target_id"],
+            )
+            for r in rows
+        ]
+
+    def resolve_deferred_candidate(
+        self, mention_id: str, resolved_target_id: str | None, *, status: str = "resolved"
+    ) -> None:
+        self.conn.execute(
+            "UPDATE deferred_mention_candidate SET status=?, resolved_target_id=? WHERE mention_id=?",
+            (status, resolved_target_id, mention_id),
         )
 
