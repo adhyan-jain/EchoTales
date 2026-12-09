@@ -1,0 +1,70 @@
+"""Run EGIS on a P&P chapter *prefix* and dump spans for `scoreboard.py` / `error_decomposition.py`.
+
+Why a prefix: `egis_verify.py` ingests the whole book, so chapter 5's links could
+be shaped by chapter 50. For a development run we ingest only chapters
+1..max_chapter, so a dev result can never use later narrative or any gold label.
+The cached NER replay is restricted to the `fast` detector by default because
+cached `gazetteer` spans were built over the whole book (future-name leak).
+
+Pure CPU (FCoref on cpu), stub LLM mode. One run ~2 min for 20 chapters.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import egis_verify as ev  # noqa: E402  (sets ECHOTALES_LLM_MODE=stub on import)
+from echotales.core.store import Store  # noqa: E402
+from echotales.pipeline.anaphora.fcoref_evidence import FCorefPredictor, apply_coref_evidence  # noqa: E402
+from echotales.pipeline.config import Settings  # noqa: E402
+from echotales.pipeline.eval.bookcoref import (  # noqa: E402
+    ingest_bookcoref_chapters,
+    load_bookcoref_record,
+    split_into_chapters,
+    system_mentions_from_store,
+)
+from echotales.pipeline.mentions.lexicon import Lexicon  # noqa: E402
+from echotales.pipeline.mentions.runner import detect_mentions  # noqa: E402
+from echotales.pipeline.resolve.runner import resolve_novel  # noqa: E402
+
+MODES = {"baseline_fast": ("fast", False), "tuned_e1": ("fast", True), "egis_full": ("multichannel", True)}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mode", choices=list(MODES), required=True)
+    ap.add_argument("--max-chapter", type=int, required=True)
+    ap.add_argument("--detectors", default="fast", help="comma list of cached detectors to replay")
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    det_mode, use_e1 = MODES[a.mode]
+
+    doc = load_bookcoref_record(ev.BOOKCOREF_TEST, doc_key="pride_and_prejudice_1342", sentences_jsonl=ev.BOOKCOREF_SENTS)
+    chapters = [c for c in split_into_chapters(doc.tokens) if c[0] <= a.max_chapter]
+    cached = ev._load_cached_spans(ev.SRC_E1_DIR / "pnp_e1.db", detectors=tuple(a.detectors.split(",")))
+    replay = ev.StoredReplayDetector(cached)
+    t0 = time.perf_counter()
+    store = Store(Path(a.out).with_suffix(".db"))
+    lex = Lexicon()
+    cfg = Settings(mentions_detector=det_mode, lexicon_path=ev.ROOT / "data" / "lexicon.yaml")
+    ingest_bookcoref_chapters(store, "pride-and-prejudice", chapters)
+    detect_mentions("pride-and-prejudice", store, detector=replay, lexicon=lex, settings=cfg, use_commonness_filter=False)
+    resolve_novel("pride-and-prejudice", store, lexicon=lex, settings=cfg)
+    if use_e1:
+        predictor = FCorefPredictor(device="cpu")
+        apply_coref_evidence(store, "pride-and-prejudice", predictor=predictor, conflict_policy="decline")
+    store.conn.commit()
+    spans = system_mentions_from_store(store, "pride-and-prejudice", persons_only=True)
+    store.close()
+    Path(a.out).write_text(json.dumps([list(s) for s in spans]))
+    print(f"{a.mode}: {len(spans)} spans, chapters<= {a.max_chapter}, {time.perf_counter() - t0:.0f}s -> {a.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

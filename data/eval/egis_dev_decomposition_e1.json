@@ -1,0 +1,49 @@
+{
+  "n_gold": 4851,
+  "overall": {
+    "undetected": 2994,
+    "wrong_cluster": 141,
+    "unlinked": 29,
+    "correct": 1687
+  },
+  "by_mention_type": {
+    "NOM": {
+      "undetected": 313,
+      "wrong_cluster": 6,
+      "unlinked": 26,
+      "correct": 14
+    },
+    "PROP": {
+      "correct": 909,
+      "undetected": 172,
+      "wrong_cluster": 15,
+      "unlinked": 3
+    },
+    "PRON": {
+      "correct": 764,
+      "undetected": 2509,
+      "wrong_cluster": 120
+    }
+  },
+  "bucket_by_antecedent_distance": {
+    "undetected": {
+      "first": 16,
+      "same_chapter": 2909,
+      "earlier_chapter": 69
+    },
+    "correct": {
+      "same_chapter": 1554,
+      "first": 11,
+      "earlier_chapter": 122
+    },
+    "wrong_cluster": {
+      "same_chapter": 136,
+      "earlier_chapter": 4,
+      "first": 1
+    },
+    "unlinked": {
+      "same_chapter": 28,
+      "earlier_chapter": 1
+    }
+  }
+}

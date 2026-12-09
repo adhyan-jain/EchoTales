@@ -1,0 +1,309 @@
+{
+  "split": "dev",
+  "chapters": [
+    1,
+    20
+  ],
+  "n_chapters": 20,
+  "bootstrap": 200,
+  "systems": {
+    "tuned_e1": {
+      "point": {
+        "MUC_P": 84.1,
+        "MUC_R": 36.2,
+        "MUC_F1": 50.62,
+        "B3_P": 87.33,
+        "B3_R": 20.07,
+        "B3_F1": 32.64,
+        "CEAFe_P": 8.12,
+        "CEAFe_R": 53.63,
+        "CEAFe_F1": 14.1,
+        "LEA_P": 63.38,
+        "LEA_R": 12.99,
+        "LEA_F1": 21.57,
+        "CoNLL_F1": 32.45,
+        "gold_mentions": 4851,
+        "system_mentions": 2261,
+        "exact_span_matches": 1857,
+        "mention_P": 82.13,
+        "mention_R": 38.28,
+        "wrong_per_100_gold": 2.91,
+        "wrong_per_100_linked": 7.72,
+        "linked_coverage_pct": 37.66,
+        "wrong_merges": {
+          "linked": 1827,
+          "wrong": 141,
+          "rate_pct": 7.72,
+          "multi_clusters": 34,
+          "corrupted_clusters": 23
+        }
+      },
+      "ci95": {
+        "LEA_P": [
+          59.93,
+          70.27
+        ],
+        "LEA_R": [
+          10.05,
+          19.59
+        ],
+        "LEA_F1": [
+          17.28,
+          30.16
+        ],
+        "CoNLL_F1": [
+          29.95,
+          40.49
+        ],
+        "MUC_F1": [
+          45.78,
+          57.9
+        ],
+        "B3_F1": [
+          27.78,
+          41.24
+        ],
+        "CEAFe_F1": [
+          15.01,
+          23.74
+        ],
+        "mention_R": [
+          32.93,
+          45.8
+        ],
+        "wrong_per_100_gold": [
+          1.94,
+          4.06
+        ],
+        "wrong_per_100_linked": [
+          5.49,
+          9.98
+        ],
+        "linked_coverage_pct": [
+          32.64,
+          45.43
+        ]
+      }
+    },
+    "booknlp": {
+      "point": {
+        "MUC_P": 75.62,
+        "MUC_R": 89.51,
+        "MUC_F1": 81.98,
+        "B3_P": 53.45,
+        "B3_R": 52.7,
+        "B3_F1": 53.07,
+        "CEAFe_P": 1.95,
+        "CEAFe_R": 62.8,
+        "CEAFe_F1": 3.78,
+        "LEA_P": 40.37,
+        "LEA_R": 34.23,
+        "LEA_F1": 37.05,
+        "CoNLL_F1": 46.28,
+        "gold_mentions": 4851,
+        "system_mentions": 6611,
+        "exact_span_matches": 4752,
+        "mention_P": 71.88,
+        "mention_R": 97.96,
+        "wrong_per_100_gold": 23.29,
+        "wrong_per_100_linked": 24.25,
+        "linked_coverage_pct": 96.06,
+        "wrong_merges": {
+          "linked": 4660,
+          "wrong": 1130,
+          "rate_pct": 24.25,
+          "multi_clusters": 145,
+          "corrupted_clusters": 82
+        }
+      },
+      "ci95": {
+        "LEA_P": [
+          39.27,
+          44.99
+        ],
+        "LEA_R": [
+          30.36,
+          40.67
+        ],
+        "LEA_F1": [
+          34.84,
+          42.3
+        ],
+        "CoNLL_F1": [
+          45.51,
+          47.58
+        ],
+        "MUC_F1": [
+          78.9,
+          84.18
+        ],
+        "B3_F1": [
+          49.75,
+          55.25
+        ],
+        "CEAFe_F1": [
+          4.34,
+          6.79
+        ],
+        "mention_R": [
+          97.36,
+          98.36
+        ],
+        "wrong_per_100_gold": [
+          18.91,
+          24.49
+        ],
+        "wrong_per_100_linked": [
+          19.51,
+          25.22
+        ],
+        "linked_coverage_pct": [
+          96.42,
+          97.74
+        ]
+      }
+    },
+    "maverick_xl": {
+      "point": {
+        "MUC_P": 70.99,
+        "MUC_R": 96.64,
+        "MUC_F1": 81.85,
+        "B3_P": 21.01,
+        "B3_R": 73.63,
+        "B3_F1": 32.7,
+        "CEAFe_P": 4.49,
+        "CEAFe_R": 18.59,
+        "CEAFe_F1": 7.23,
+        "LEA_P": 18.48,
+        "LEA_R": 62.96,
+        "LEA_F1": 28.57,
+        "CoNLL_F1": 40.59,
+        "gold_mentions": 4851,
+        "system_mentions": 6682,
+        "exact_span_matches": 4773,
+        "mention_P": 71.43,
+        "mention_R": 98.39,
+        "wrong_per_100_gold": 51.74,
+        "wrong_per_100_linked": 52.65,
+        "linked_coverage_pct": 98.27,
+        "wrong_merges": {
+          "linked": 4767,
+          "wrong": 2510,
+          "rate_pct": 52.65,
+          "multi_clusters": 18,
+          "corrupted_clusters": 12
+        }
+      },
+      "ci95": {
+        "LEA_P": [
+          15.68,
+          22.8
+        ],
+        "LEA_R": [
+          59.36,
+          69.7
+        ],
+        "LEA_F1": [
+          25.21,
+          34.11
+        ],
+        "CoNLL_F1": [
+          39.32,
+          43.35
+        ],
+        "MUC_F1": [
+          78.64,
+          84.49
+        ],
+        "B3_F1": [
+          29.47,
+          37.58
+        ],
+        "CEAFe_F1": [
+          7.2,
+          11.9
+        ],
+        "mention_R": [
+          97.77,
+          98.89
+        ],
+        "wrong_per_100_gold": [
+          44.25,
+          57.78
+        ],
+        "wrong_per_100_linked": [
+          44.97,
+          58.84
+        ],
+        "linked_coverage_pct": [
+          97.75,
+          98.86
+        ]
+      }
+    }
+  },
+  "paired_diff_vs_first": {
+    "tuned_e1-booknlp": {
+      "LEA_F1": {
+        "mean": -15.57,
+        "ci95": [
+          -21.96,
+          -10.16
+        ]
+      },
+      "CoNLL_F1": {
+        "mean": -11.78,
+        "ci95": [
+          -16.56,
+          -6.6
+        ]
+      },
+      "wrong_per_100_gold": {
+        "mean": -19.46,
+        "ci95": [
+          -22.32,
+          -15.43
+        ]
+      },
+      "linked_coverage_pct": {
+        "mean": -58.42,
+        "ci95": [
+          -64.97,
+          -51.36
+        ]
+      }
+    },
+    "tuned_e1-maverick_xl": {
+      "LEA_F1": {
+        "mean": -6.52,
+        "ci95": [
+          -15.75,
+          3.94
+        ]
+      },
+      "CoNLL_F1": {
+        "mean": -6.55,
+        "ci95": [
+          -12.49,
+          1.02
+        ]
+      },
+      "wrong_per_100_gold": {
+        "mean": -48.33,
+        "ci95": [
+          -54.14,
+          -42.01
+        ]
+      },
+      "linked_coverage_pct": {
+        "mean": -59.65,
+        "ci95": [
+          -66.22,
+          -52.49
+        ]
+      }
+    }
+  },
+  "note": "booknlp=person clusters, maverick_xl=all clusters (no entity typing shipped); no confidences exposed by either",
+  "wallclock_s": 62.4
+}
