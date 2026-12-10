@@ -237,6 +237,14 @@ class Settings(BaseSettings):
     #: (`anaphora/chain_attach.py`, WP11; `ResolutionMethod.PROPOSAL_CHAIN`). Off by default; gate in
     #: data/eval/replan/NARRATIVE_RND_PROGRESS.md (WP11 rows).
     chain_nominal_attach: bool = False
+    #: Phase G (WP13): replace the fixed logistic pronoun scorer with a calibrated logistic or GBDT over the structured
+    #: packet (`anaphora/learned_scorer.py`): "off" | "logistic" | "gbdt". Off by default; gate in
+    #: data/eval/replan/scorer_comparison.json and NARRATIVE_RND_PROGRESS.md (WP13 rows). Not wired into any job.
+    learned_pronoun_scorer: str = "off"
+    #: Phase H (WP13): joint decoding of interacting pronoun proposals in components of <= 20 nodes
+    #: (`anaphora/collective.py`): "off" | "greedy" | "beam". Off by default; measured in
+    #: data/eval/replan/collective_inference_ablation.json. Not wired into any job.
+    collective_inference: str = "off"
     #: A HF repo id or a local directory (GLiNER.from_pretrained takes either), so an offline box can pin a revision.
     mentions_gliner_model: str = "urchade/gliner_medium-v2.1"
     #: Ollama model for the hybrid context classifier (`Task.NER_CLASSIFY`); qwen3:8b won the D69 bake-off. It only

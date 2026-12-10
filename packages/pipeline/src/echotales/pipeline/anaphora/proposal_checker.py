@@ -362,13 +362,20 @@ def apply_proposals(
     scorer: SpeakerModel,
     *,
     min_p: float,
+    chooser: Any = None,
 ) -> HybridReport:
-    """Record every candidate as a hypothesis; promote the best checked one per pronoun when p >= min_p."""
+    """Record every candidate as a hypothesis; promote the best checked one per pronoun when p >= min_p.
+
+    `chooser` (WP13, `collective.make_chooser`) replaces that per-pronoun argmax with a joint decision over small
+    components of interacting pronouns; it sees every pronoun's scored candidates and returns the pick or None. Default
+    None keeps the independent rule byte for byte.
+    """
     rep = HybridReport()
     by_m: dict[str, list[Proposal]] = collections.defaultdict(list)
     for p in proposals:
         by_m[p.mention.id].append(p)
     rep.pronouns = len(by_m)
+    all_scored: dict[str, list[tuple[float, Proposal]]] = {}
     for mid, ps in by_m.items():
         m = ps[0].mention
         at = DiscoursePosition(chapter=m.chapter, offset=m.offset)
@@ -390,9 +397,20 @@ def apply_proposals(
         if not scored:
             continue
         rep.with_candidate += 1
-        pr, best = max(scored, key=lambda x: (x[0], x[1].self_id))
-        if pr < min_p:
+        all_scored[mid] = scored
+    if chooser is None:
+        picks = {}
+        for mid, scored in all_scored.items():
+            pr, best = max(scored, key=lambda x: (x[0], x[1].self_id))
+            picks[mid] = (pr, best) if pr >= min_p else None
+    else:
+        picks = chooser(all_scored, min_p)
+    for mid, pick in picks.items():
+        if pick is None:
             continue
+        pr, best = pick
+        m = best.mention
+        at = DiscoursePosition(chapter=m.chapter, offset=m.offset)
 
         def writer(h: Hypothesis, m=m, pr=pr, best=best) -> str:
             store.conn.execute(
@@ -404,8 +422,8 @@ def apply_proposals(
 
         store.promote_hypothesis(f"hyp:{mid}:{best.self_id}", writer, at)
         rep.promoted += 1
-        for s in best.sources:
-            k = s.split(":")[0]
+        for src in best.sources:
+            k = src.split(":")[0]
             rep.by_source[k] = rep.by_source.get(k, 0) + 1
     store.conn.commit()
     return rep
