@@ -1,0 +1,50 @@
+{
+  "documents": 100,
+  "gold_events": 7849,
+  "predicted_triggers": 5214,
+  "precision": 0.4108170310701956,
+  "recall": 0.27290100649764304,
+  "lemma_coverage_ceiling": 0.31328831698305515,
+  "recall_within_covered_lemmas": 0.8670191134607564,
+  "unfiltered_lexicon_precision": 0.3461764705882353,
+  "unfiltered_lexicon_recall": 0.2999108166645433,
+  "precision_by_class": {
+    "combat_contact": {
+      "predicted": 174,
+      "precision": 0.41379310344827586
+    },
+    "communication": {
+      "predicted": 1467,
+      "precision": 0.6557600545330606
+    },
+    "death_life_state": {
+      "predicted": 89,
+      "precision": 0.48314606741573035
+    },
+    "information_acquisition": {
+      "predicted": 541,
+      "precision": 0.43068391866913125
+    },
+    "movement": {
+      "predicted": 1258,
+      "precision": 0.417329093799682
+    },
+    "possession_ownership": {
+      "predicted": 730,
+      "precision": 0.08767123287671233
+    },
+    "role_office_change": {
+      "predicted": 63,
+      "precision": 0.19047619047619047
+    },
+    "transfer": {
+      "predicted": 732,
+      "precision": 0.2937158469945355
+    },
+    "transformation": {
+      "predicted": 184,
+      "precision": 0.14130434782608695
+    }
+  },
+  "caveat": "triggers only; participant accuracy is not measured (no participant gold)"
+}

@@ -1,0 +1,47 @@
+{
+  "events_written": 469,
+  "by_class": {
+    "communication": 239,
+    "movement": 63,
+    "possession_ownership": 50,
+    "information_acquisition": 53,
+    "combat_contact": 8,
+    "transfer": 49,
+    "transformation": 2,
+    "role_office_change": 4,
+    "death_life_state": 1
+  },
+  "pronouns_with_gold_self": 1894,
+  "windows": {
+    "300": {
+      "recency_recall": 0.5158394931362197,
+      "event_channel_recall": 0.03167898627243928,
+      "union_recall": 0.5237592397043295,
+      "recall_added_by_event_channel": 0.00791974656810982,
+      "pronouns_gained": 15,
+      "mean_candidates_recency": 1.717001055966209,
+      "mean_candidates_event": 0.10982048574445617,
+      "mean_new_candidates": 0.01689545934530095
+    },
+    "800": {
+      "recency_recall": 0.7449841605068638,
+      "event_channel_recall": 0.06230200633579725,
+      "union_recall": 0.7518479408658922,
+      "recall_added_by_event_channel": 0.006863780359028511,
+      "pronouns_gained": 13,
+      "mean_candidates_recency": 3.5591341077085534,
+      "mean_candidates_event": 0.2703273495248152,
+      "mean_new_candidates": 0.011615628299894404
+    },
+    "2000": {
+      "recency_recall": 0.8917634635691658,
+      "event_channel_recall": 0.11246040126715945,
+      "union_recall": 0.8933474128827877,
+      "recall_added_by_event_channel": 0.0015839493136219642,
+      "pronouns_gained": 3,
+      "mean_candidates_recency": 6.1805702217529035,
+      "mean_candidates_event": 0.6346356916578669,
+      "mean_new_candidates": 0.01003167898627244
+    }
+  }
+}
