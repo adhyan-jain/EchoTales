@@ -1,0 +1,259 @@
+{
+ "date": "2026-12-10",
+ "note": "Web research; items marked unverified were not confirmed from primary pages. Only CharToM-QA downloaded (4.4 MB). Disk 109 GB free, RAM 15 GB.",
+ "targets": {
+  "R028_observer_knowledge_tom": {
+   "verdict": "public human gold available",
+   "candidates": [
+    {
+     "rank": 1,
+     "name": "CharToM-QA",
+     "url": "https://huggingface.co/datasets/ZeroXeno/CharToM-QA",
+     "licence": "Apache-2.0",
+     "size": "1,035 Qs, 4.4 MB",
+     "labels": "human (paraphrased reader notes, expert-validated; AI-assisted pipeline)",
+     "fiction": true,
+     "fit": "character belief/emotion/intention/desire QA on classic novels with story context; fits observer-knowledge and mental-state at a story position",
+     "downloaded": true,
+     "path": "data/external/chartom_qa/data.parquet"
+    },
+    {
+     "rank": 2,
+     "name": "LitCharToM (EvolvTrip, arXiv 2506.13641)",
+     "url": "https://arxiv.org/abs/2506.13641",
+     "licence": "unverified",
+     "size": "2,539 MCQs, 20 books",
+     "labels": "unverified (not confirmed human vs LLM)",
+     "fiction": true,
+     "fit": "character psychology MCQ with temporal ToM graphs",
+     "downloaded": false
+    },
+    {
+     "rank": 3,
+     "name": "FANToM",
+     "url": "https://github.com/skywalker023/fantom",
+     "licence": "unverified; evaluation-only use requested",
+     "size": "10K Qs, 256 conversations",
+     "labels": "GPT-4 generated, human validated",
+     "fiction": false,
+     "fit": "information asymmetry (who knew what); not narrative fiction",
+     "downloaded": false
+    },
+    {
+     "rank": 4,
+     "name": "Hi-ToM / ToMi / BigToM / ExploreToM",
+     "url": "https://huggingface.co/datasets/Hi-ToM/Hi-ToM_Dataset",
+     "licence": "ExploreToM CC-BY-NC-4.0; others unverified",
+     "size": "small",
+     "labels": "template or LLM generated (not human gold)",
+     "fiction": false,
+     "fit": "synthetic belief tracking only; not human gold",
+     "downloaded": false
+    }
+   ],
+   "protocol": "Feed our graph/observer state_of() the passage prefix (context_0..2000 offsets as the position), answer via local 8B model over graph-retrieved state, score by multiple-choice (answer vs misleading_choices) to avoid LLM-judge, report accuracy per tom_dimension against the 85% target. Caveat: ToM is about reasoning, so measure retrieval-supported accuracy against a no-graph baseline."
+  },
+  "R030_event_participants": {
+   "verdict": "public human gold available (non-fiction domains only); no fiction event-argument gold found, owner needed if a fiction-domain claim is required",
+   "candidates": [
+    {
+     "rank": 1,
+     "name": "MAVEN-Arg",
+     "url": "https://github.com/THU-KEG/MAVEN-Argument",
+     "licence": "CC BY-SA 4.0 per paper ethics section (verify repo)",
+     "size": "~100K arguments, Wikipedia; test labels withheld (leaderboard)",
+     "labels": "human annotated",
+     "fiction": false,
+     "fit": "argument roles per event; use dev split as gold",
+     "downloaded": false
+    },
+    {
+     "rank": 2,
+     "name": "RAMS",
+     "url": "https://nlp.jhu.edu/rams/",
+     "licence": "unverified (believed CC BY-SA 4.0)",
+     "size": "~9K events, news",
+     "labels": "human",
+     "fiction": false,
+     "fit": "multi-sentence argument linking",
+     "downloaded": false
+    },
+    {
+     "rank": 3,
+     "name": "WikiEvents",
+     "url": "https://github.com/raspberryice/gen-arg",
+     "licence": "unverified",
+     "size": "~250 docs",
+     "labels": "human",
+     "fiction": false,
+     "fit": "document-level arguments",
+     "downloaded": false
+    },
+    {
+     "rank": 4,
+     "name": "GENEVA",
+     "url": "https://github.com/PlusLabNLP/GENEVA",
+     "licence": "unverified",
+     "size": "~4K events",
+     "labels": "human",
+     "fiction": false,
+     "fit": "diverse ontology arguments",
+     "downloaded": false
+    },
+    {
+     "rank": 5,
+     "name": "LitBank events (local)",
+     "url": "local",
+     "licence": "CC BY 4.0",
+     "size": "local",
+     "labels": "human",
+     "fiction": true,
+     "fit": "triggers only, no arguments",
+     "downloaded": true,
+     "path": "data/external/litbank"
+    }
+   ],
+   "protocol": "Run our event/participant extractor on MAVEN-Arg dev (argument role-agnostic participant match by span, exact-mention plus head-word), report P/R/F1; on fiction use LitBank triggers for trigger recall and PDNC/LitBank entity gold to check participants are known characters (gold-linked participant accuracy). 90% is unlikely on MAVEN-Arg literature numbers; report as domain-transfer."
+  },
+  "R027_temporal_state_qa": {
+   "verdict": "none usable found for narrative state-change QA (owner needed for the state-change slice); DetectiveQA and NovelQA give partial position-grounded QA",
+   "candidates": [
+    {
+     "rank": 1,
+     "name": "DetectiveQA",
+     "url": "https://huggingface.co/datasets/Phospheneser/DetectiveQA",
+     "licence": "Apache-2.0",
+     "size": "~53 MB, bilingual, 100K-token novels",
+     "labels": "human final answers/reasoning/clue positions (AI-assisted drafts for part)",
+     "fiction": true,
+     "fit": "clue_position and answer_position paragraph indexes allow prefix-bounded QA; reasoning not state change per se",
+     "downloaded": false
+    },
+    {
+     "rank": 2,
+     "name": "NovelQA",
+     "url": "https://huggingface.co/datasets/NovelQA/NovelQA",
+     "licence": "Apache-2.0 (answers gated by request form)",
+     "size": "2,305 QA, 89 novels, 109 MB",
+     "labels": "human-annotated per paper (card silent); answers withheld",
+     "fiction": true,
+     "fit": "includes temporal/times/detail questions; need answer request",
+     "downloaded": false
+    },
+    {
+     "rank": 3,
+     "name": "TRACIE",
+     "url": "https://huggingface.co/datasets/tasksource/tracie",
+     "licence": "unverified",
+     "size": "small",
+     "labels": "crowd, implicit event temporal order",
+     "fiction": false,
+     "fit": "ordering of events, not entity state",
+     "downloaded": false
+    },
+    {
+     "rank": 4,
+     "name": "TRIP / ProPara / OpenPI",
+     "url": "n/a",
+     "licence": "unverified",
+     "size": "small",
+     "labels": "human",
+     "fiction": false,
+     "fit": "entity state tracking in procedural or short physical stories, not novels",
+     "downloaded": false
+    },
+    {
+     "rank": 5,
+     "name": "NarrativeQA",
+     "url": "https://github.com/google-deepmind/narrativeqa",
+     "licence": "Apache-2.0 (not rechecked)",
+     "size": "46K QA",
+     "labels": "human (summary-based)",
+     "fiction": true,
+     "fit": "plot QA, weak temporal state",
+     "downloaded": false
+    }
+   ],
+   "protocol": "Use DetectiveQA with prefix truncation at answer_position: ask only questions whose evidence lies before the cut, then re-ask with truncated vs full graph to test temporal correctness. State-change correctness itself (R027 sense) has no public gold; the owner-checked or sentinel gold remains needed."
+  },
+  "R029_spoiler_leakage": {
+   "verdict": "none usable found (no public data measures leakage relative to narrative position); an automatic gold-based metric is possible without the owner",
+   "candidates": [
+    {
+     "rank": 1,
+     "name": "Goodreads spoilers (Wan et al. 2019)",
+     "url": "https://mcauleylab.ucsd.edu/public_datasets/gdrive/goodreads/UCSD%20Book%20Graph.html",
+     "licence": "academic use only, no redistribution",
+     "size": "1.38M reviews, 17.7M sentences, 3.22% spoiler",
+     "labels": "human self-reported spoiler tags (sentence level)",
+     "fiction": true,
+     "fit": "detects spoiler-like text in reviews, not position-relative leakage; useful only to calibrate a classifier",
+     "downloaded": false
+    },
+    {
+     "rank": 2,
+     "name": "TV Tropes spoiler pages / IMDB spoilers",
+     "url": "https://paperswithcode.com/paper/imdb-spoiler-dataset",
+     "licence": "unverified",
+     "size": "n/a",
+     "labels": "human tags",
+     "fiction": true,
+     "fit": "same limitation",
+     "downloaded": false
+    },
+    {
+     "rank": 3,
+     "name": "BOOKCOREF + PDNC (local)",
+     "url": "local",
+     "licence": "see data/external READMEs",
+     "size": "local",
+     "labels": "human",
+     "fiction": true,
+     "fit": "first-mention positions of characters",
+     "downloaded": true,
+     "path": "data/external/bookcoref, data/external/pdnc"
+    }
+   ],
+   "protocol": "Automatic metric: for each gold character, take the earliest gold mention offset p_first. Render the system output (graph facts, persona text, panels prompts) as of cut position c. A leak = output at cut c names or describes entity E whose p_first > c (name-level leak), measured as leaked-entity rate; extend to relations by using PDNC quoted-speech/addressee first-co-occurrence positions. Precision is checkable since the gold gives both sides. Sentence-level plot-spoiler leakage has no gold; the Goodreads classifier could flag candidates but is review-domain."
+  },
+  "R031_panel_continuity": {
+   "verdict": "none usable found for human-scored state continuity into generated panels (owner needed for that rating); public data can calibrate a local character re-id judge",
+   "candidates": [
+    {
+     "rank": 1,
+     "name": "Manga109 (character ids, faces, bodies)",
+     "url": "https://manga109.github.io/manga109-project-website/en/",
+     "licence": "academic only, no transfer, application form (gated)",
+     "size": "109 volumes, >500K annotations",
+     "labels": "human",
+     "fiction": true,
+     "fit": "same-character identity across panels to calibrate a re-id model; no state/outfit-continuity labels",
+     "downloaded": false
+    },
+    {
+     "rank": 2,
+     "name": "ViStoryBench",
+     "url": "https://arxiv.org/abs/2505.24862",
+     "licence": "unverified",
+     "size": "n/a",
+     "labels": "automatic metrics validated by human studies",
+     "fiction": true,
+     "fit": "character-consistency metric reference implementation and human alignment",
+     "downloaded": false
+    },
+    {
+     "rank": 3,
+     "name": "StoryBench / Pororo-SV",
+     "url": "https://arxiv.org/abs/2308.11606",
+     "licence": "unverified",
+     "size": "n/a",
+     "labels": "human pairwise judgments (not public as labels, unverified)",
+     "fiction": true,
+     "fit": "entity-consistency rubric wording",
+     "downloaded": false
+    }
+   ],
+   "protocol": "Calibrate a local re-id / VLM judge on Manga109 same-vs-different character crops (accuracy, AUC), then apply it to our panels for identity continuity. Outfit/state continuity (the 90% target) needs a small owner-rated sample or a documented proxy."
+  }
+ }
+}

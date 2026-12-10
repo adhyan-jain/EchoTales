@@ -163,6 +163,45 @@
    },
    "use_for_replan": "Retrieval baseline for the temporal-state question comparison against RAG: queries are about characters, relations, plot, setting and meaning of long novels. It has no answers and no book boundaries (blank titles), so it measures passage retrieval only; it cannot score state_of correctness",
    "limits": "no per-book split (title blank), no gold answers, Span/Times configs absent, licence unknown"
+  },
+  "chartom_qa": {
+   "local_path": "data/external/chartom_qa",
+   "licence": "Apache-2.0",
+   "labels": "human, AI-assisted",
+   "targets": [
+    "R028"
+   ],
+   "added": "2026-12-10"
+  },
+  "detectiveqa_candidate": {
+   "local_path": null,
+   "licence": "Apache-2.0",
+   "labels": "human, AI-assisted",
+   "targets": [
+    "R027"
+   ],
+   "added": "2026-12-10",
+   "status": "not downloaded"
+  },
+  "maven_arg_candidate": {
+   "local_path": null,
+   "licence": "CC BY-SA 4.0 (verify)",
+   "labels": "human",
+   "targets": [
+    "R030"
+   ],
+   "added": "2026-12-10",
+   "status": "not downloaded"
+  },
+  "manga109_candidate": {
+   "local_path": null,
+   "licence": "academic gated",
+   "labels": "human",
+   "targets": [
+    "R031"
+   ],
+   "added": "2026-12-10",
+   "status": "needs application"
   }
  }
 }
