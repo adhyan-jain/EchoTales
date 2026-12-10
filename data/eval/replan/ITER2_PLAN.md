@@ -81,3 +81,34 @@
 1. Does WP5 close the LitBank gap? If not, is the remaining loss in chain mapping, checker rejections, or provisional-entity threshold?
 2. Does the black-box repair benchmark still show ≥ 0.9 repair recall?
 3. Does the end-to-end state path beat RAG and flat-KG on OpenToM?
+
+## Opus review of WP5 and WP6 (2026-12-10)
+
+**WP5, provisional chain entities.**
+- The gate fails on both splits: P&P wrong merges are +0.04 over the hybrid, and the LitBank gap to raw f-coref is 13.1 against a limit of 5.
+- It is still a real gain over the hybrid on LitBank (+6.1 LEA, CI [3.8, 8.4]). It is kept, off by default.
+- The diagnostic locates the remaining loss in dev gold person mentions:
+  - 3,194 sit in chains already mapped to a Self but are never attached (nominals and descriptions);
+  - 3,914 are in no f-coref chain at all.
+- Next step: attach nominal and description mentions of Self-mapped chains through the checker.
+
+**WP6.**
+- **`apply_revelation` defect (black-box, 16/16 failures).** Clues from DREAM, MEMORY, low-reliability or refuted sources rewrite world truth. This violates the replan ("a diary is a document claim", "a memory/prediction/document statement must not automatically project into current-world truth"). It must be fixed. Such clues may update only epistemic state (beliefs) and open hypotheses, never canonical world rows.
+- **R025 candidate recall** is met (99.2%) only by excluding first appearances (108 of 4,851), and mostly because the candidate set is bigger.
+  - First appearances need NEW_ENTITY, which is not a retrieval failure.
+  - Report both numbers.
+- **R032 wrong promotion** fails badly: 7-20% wrong against a < 2% target. The majority-gold proxy inflates name errors in huge clusters, but even so this is far off.
+  - Iteration 3 adds a dedicated high-confidence promotion tier: only links with agreement across ≥ 2 independent sources plus a checker pass. Measure whether it reaches < 2% at any useful coverage.
+
+## Iteration 3 work packages
+- **WP9: fix revelation.** Make repair frame-, reliability- and claim-truth-aware. Clues in non-PRIMARY frames, from unreliable sources, or refuted produce belief updates and hypotheses only. Re-run the committed black-box cases (expected outcomes unchanged) and the original synthetic benchmark.
+- **WP10: BookNLP runnable source** (owner request, 2026-12-10).
+  - Isolated install, with a Rust toolchain for tokenizers if needed, following the known upstream install workaround.
+  - Run on P&P and LitBank-80; add it as a second runnable proposal source.
+  - The BookNLP baseline on the final 20-doc holdout is computed only at the final scoring.
+- **WP11: chain-nominal attachment plus a multi-source promotion tier.**
+  - Nominal and description mentions of Self-mapped chains attach through the checker.
+  - A high-confidence tier requires ≥ 2 sources (EGIS discourse, f-coref, BookNLP) to agree.
+  - Freeze on dev, then score P&P test and LitBank-80 once each.
+- **WP7:** state QA vs RAG on the GPU.
+- **WP8:** annotation layers and public-domain holdouts.
