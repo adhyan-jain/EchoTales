@@ -1,0 +1,74 @@
+{
+ "frozen_at_git_sha": "16328bd24e7a3a88fad6aff929bd0523f15b31f1",
+ "frozen_on": "2026-12-10",
+ "rule": "WP13 freeze: apply the pre-declared selection rules to the dev results and write wp13_frozen_configs.json.\n\nRules (declared here, in code, before any P&P test / LitBank-80 frozen scoring):\n  G   the learned scorer with the higher pooled cross-fit AUC (ties: lower ECE) among logistic_packet / gbdt_packet,\n      run at the threshold that matches the shipped scorer's pooled coverage (scorer_comparison.json), on the names-only\n      state + pronoun tier + WP5 chains 0.05. It is frozen and scored whatever the dev verdict (B12); the dev verdict\n      is recorded next to it.\n  H   the best greedy config and the best beam config by the sum of dev LEA F1 over P&P dev and LitBank-80 among the\n      non-independent grid points, local scorer = the shipped logistic at 0.15. Both frozen and scored whatever the verdict.\n  primary  unchanged (WP11's declared primary); nothing in WP13 replaces it unless the verdict below says accepted.\nNothing is read from P&P test or the LitBank holdout.",
+ "primary": "wp5_max_coverage",
+ "dev_verdict_G": {
+  "scorer": "gbdt_packet",
+  "d_pooled_auc_vs_current": 0.0228,
+  "d_LEA_F1_vs_G_current": {
+   "pp_dev": -1.88,
+   "lb": -0.07
+  },
+  "note": "current is in-sample on P&P dev (fixed weights fitted on all of ch1-20), which favours it there"
+ },
+ "dev_verdict_H": {
+  "greedy_all": {
+   "d_LEA_F1": {
+    "pp_dev": -1.95,
+    "lb": 0.3
+   },
+   "d_catastrophic_merges": {
+    "pp_dev": -6,
+    "lb": -28
+   },
+   "accepted": false
+  },
+  "beam_agree": {
+   "d_LEA_F1": {
+    "pp_dev": -2.31,
+    "lb": 0.28
+   },
+   "d_catastrophic_merges": {
+    "pp_dev": -10,
+    "lb": -35
+   },
+   "accepted": false
+  }
+ },
+ "configs": {
+  "wp13_g_gbdt": {
+   "config": {
+    "scorer": "gbdt_packet",
+    "thr": 0.3253,
+    "chains": 0.05
+   }
+  },
+  "wp13_h_greedy": {
+   "config": {
+    "scorer": "current",
+    "thr": 0.15,
+    "chains": 0.05,
+    "mode": "greedy",
+    "weights": {
+     "w_agree": 1.0,
+     "w_exclude": 1.0,
+     "w_support": 0.5
+    }
+   },
+   "grid_point": "greedy_all"
+  },
+  "wp13_h_beam": {
+   "config": {
+    "scorer": "current",
+    "thr": 0.15,
+    "chains": 0.05,
+    "mode": "beam",
+    "weights": {
+     "w_agree": 1.0
+    }
+   },
+   "grid_point": "beam_agree"
+  }
+ }
+}
