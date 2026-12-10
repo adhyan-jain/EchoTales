@@ -362,9 +362,10 @@
     "data/eval/replan/repair_blackbox.json"
    ],
    "tests": [
+    "packages/pipeline/tests/test_revelation_weak_clue.py",
     "scripts/eval/repair_blackbox.py"
    ],
-   "notes": "Literal target met: black-box repair recall 1.0 over 60 new cases. But 44/60 pass, precision 0.746: all 16 frame/unreliable-clue cases fail (apply_revelation repairs world truth from a DREAM/MEMORY/low-reliability/refuted clue, 32 unnecessary rows changed). Reviewer to decide."
+   "notes": "WP9: apply_revelation defers clues from non-PRIMARY frames, low reliability, refuted or unresolved-non-asserted claims (records belief and hypothesis support only). Black-box 60/60, precision 1.0, recall 1.0, 0 unnecessary rows (before 44/60, precision 0.746, 32 unnecessary). repair_benchmark unchanged 180/180."
   },
   {
    "id": "R027",
@@ -557,14 +558,16 @@
    "status": "verified",
    "evidence": [
     "data/eval/replan/repair_benchmark.json",
+    "data/eval/replan/repair_blackbox.json",
     "packages/core/src/echotales/core/dependency.py",
     "packages/pipeline/src/echotales/pipeline/resolve/revelation.py"
    ],
    "tests": [
     "packages/core/tests/test_dependency.py",
-    "packages/pipeline/tests/test_revelation.py"
+    "packages/pipeline/tests/test_revelation.py",
+    "packages/pipeline/tests/test_revelation_weak_clue.py"
    ],
-   "notes": "synthetic worlds only; 6 repair cases covered by repair_benchmark.py (180 worlds), 20% weak-evidence worlds defer; not yet run on real-novel hypotheses"
+   "notes": "WP9: apply_revelation defers clues from non-PRIMARY frames, low reliability, refuted or unresolved-non-asserted claims (records belief and hypothesis support only). Black-box 60/60, precision 1.0, recall 1.0, 0 unnecessary rows (before 44/60, precision 0.746, 32 unnecessary). repair_benchmark unchanged 180/180."
   },
   {
    "id": "R043",
@@ -574,14 +577,16 @@
    "status": "verified",
    "evidence": [
     "data/eval/replan/repair_benchmark.json",
+    "data/eval/replan/repair_blackbox.json",
     "packages/core/src/echotales/core/dependency.py",
     "packages/pipeline/src/echotales/pipeline/resolve/revelation.py"
    ],
    "tests": [
     "packages/core/tests/test_dependency.py",
-    "packages/pipeline/tests/test_revelation.py"
+    "packages/pipeline/tests/test_revelation.py",
+    "packages/pipeline/tests/test_revelation_weak_clue.py"
    ],
-   "notes": "synthetic worlds only; 6 repair cases covered by repair_benchmark.py (180 worlds), 20% weak-evidence worlds defer; not yet run on real-novel hypotheses"
+   "notes": "WP9: apply_revelation defers clues from non-PRIMARY frames, low reliability, refuted or unresolved-non-asserted claims (records belief and hypothesis support only). Black-box 60/60, precision 1.0, recall 1.0, 0 unnecessary rows (before 44/60, precision 0.746, 32 unnecessary). repair_benchmark unchanged 180/180."
   },
   {
    "id": "R044",
@@ -1362,9 +1367,10 @@
     "data/eval/replan/repair_blackbox.json"
    ],
    "tests": [
+    "packages/pipeline/tests/test_revelation_weak_clue.py",
     "scripts/eval/repair_blackbox_cases.py"
    ],
-   "notes": "60 adversarial cases with outcomes committed before the first run (e371ff13); revelation.py not read"
+   "notes": "WP9: apply_revelation defers clues from non-PRIMARY frames, low reliability, refuted or unresolved-non-asserted claims (records belief and hypothesis support only). Black-box 60/60, precision 1.0, recall 1.0, 0 unnecessary rows (before 44/60, precision 0.746, 32 unnecessary). repair_benchmark unchanged 180/180."
   },
   {
    "id": "R111",

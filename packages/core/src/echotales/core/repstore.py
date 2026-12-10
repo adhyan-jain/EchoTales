@@ -461,6 +461,16 @@ class RepresentationMixin:
         r = self.conn.execute("SELECT frame_type FROM narrative_segment WHERE id=?", (frame_id,)).fetchone()
         return FrameType(r["frame_type"]) if r and r["frame_type"] else FrameType.PRIMARY
 
+    def frame_reliability(self, frame_id: str | None) -> float | None:
+        """Narrator/source reliability recorded on the frame; None when unrated or the column is absent (old database)."""
+        if not frame_id:
+            return None
+        try:
+            r = self.conn.execute("SELECT frame_reliability FROM narrative_segment WHERE id=?", (frame_id,)).fetchone()
+        except sqlite3.OperationalError:
+            return None
+        return r["frame_reliability"] if r else None
+
     def frame_chain(self, frame_id: str) -> list[str]:
         """The frame and its ancestors, innermost first; cycle-safe because a bad parent pointer must not hang a query."""
         chain: list[str] = []

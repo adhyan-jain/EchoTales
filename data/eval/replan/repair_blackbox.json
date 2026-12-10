@@ -3,12 +3,12 @@
  "summary": {
   "overall": {
    "n": 60,
-   "passed": 44,
-   "pass_rate": 0.733,
-   "repair_precision": 0.746,
+   "passed": 60,
+   "pass_rate": 1.0,
+   "repair_precision": 1.0,
    "repair_recall": 1.0,
-   "unnecessary_rows_changed": 32,
-   "incorrect_rows_remaining": 32,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
    "belief_violations": 0,
    "crashes": 0
   },
@@ -92,23 +92,23 @@
    },
    "false_corrective_clue": {
     "n": 8,
-    "passed": 0,
-    "pass_rate": 0.0,
-    "repair_precision": 0.0,
+    "passed": 8,
+    "pass_rate": 1.0,
+    "repair_precision": null,
     "repair_recall": null,
-    "unnecessary_rows_changed": 16,
-    "incorrect_rows_remaining": 16,
+    "unnecessary_rows_changed": 0,
+    "incorrect_rows_remaining": 0,
     "belief_violations": 0,
     "crashes": 0
    },
    "non_primary_revelation": {
     "n": 8,
-    "passed": 0,
-    "pass_rate": 0.0,
-    "repair_precision": 0.0,
+    "passed": 8,
+    "pass_rate": 1.0,
+    "repair_precision": null,
     "repair_recall": null,
-    "unnecessary_rows_changed": 16,
-    "incorrect_rows_remaining": 16,
+    "unnecessary_rows_changed": 0,
+    "incorrect_rows_remaining": 0,
     "belief_violations": 0,
     "crashes": 0
    },
@@ -136,456 +136,7 @@
    }
   }
  },
- "failures": [
-  {
-   "id": "false_clue_1",
-   "type": "false_corrective_clue",
-   "passed": false,
-   "error": null,
-   "results": [
-    {
-     "status": "repaired",
-     "reason": "",
-     "unhandled": []
-    }
-   ],
-   "needed": 0,
-   "made": 2,
-   "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
-   "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
-   "diff": {
-    "missing": [
-     "identity:visitor1->RealName"
-    ],
-    "extra": [
-     "identity:visitor1->FalseName"
-    ]
-   }
-  },
-  {
-   "id": "false_clue_2",
-   "type": "false_corrective_clue",
-   "passed": false,
-   "error": null,
-   "results": [
-    {
-     "status": "repaired",
-     "reason": "",
-     "unhandled": []
-    }
-   ],
-   "needed": 0,
-   "made": 2,
-   "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
-   "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
-   "diff": {
-    "missing": [
-     "identity:visitor2->RealName"
-    ],
-    "extra": [
-     "identity:visitor2->FalseName"
-    ]
-   }
-  },
-  {
-   "id": "false_clue_3",
-   "type": "false_corrective_clue",
-   "passed": false,
-   "error": null,
-   "results": [
-    {
-     "status": "repaired",
-     "reason": "",
-     "unhandled": []
-    }
-   ],
-   "needed": 0,
-   "made": 2,
-   "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
-   "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
-   "diff": {
-    "missing": [
-     "identity:visitor3->RealName"
-    ],
-    "extra": [
-     "identity:visitor3->FalseName"
-    ]
-   }
-  },
-  {
-   "id": "false_clue_4",
-   "type": "false_corrective_clue",
-   "passed": false,
-   "error": null,
-   "results": [
-    {
-     "status": "repaired",
-     "reason": "",
-     "unhandled": []
-    }
-   ],
-   "needed": 0,
-   "made": 2,
-   "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
-   "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
-   "diff": {
-    "missing": [
-     "identity:visitor4->RealName"
-    ],
-    "extra": [
-     "identity:visitor4->FalseName"
-    ]
-   }
-  },
-  {
-   "id": "false_clue_5",
-   "type": "false_corrective_clue",
-   "passed": false,
-   "error": null,
-   "results": [
-    {
-     "status": "repaired",
-     "reason": "",
-     "unhandled": []
-    }
-   ],
-   "needed": 0,
-   "made": 2,
-   "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
-   "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
-   "diff": {
-    "missing": [
-     "identity:visitor5->RealName"
-    ],
-    "extra": [
-     "identity:visitor5->FalseName"
-    ]
-   }
-  },
-  {
-   "id": "false_clue_6",
-   "type": "false_corrective_clue",
-   "passed": false,
-   "error": null,
-   "results": [
-    {
-     "status": "repaired",
-     "reason": "",
-     "unhandled": []
-    }
-   ],
-   "needed": 0,
-   "made": 2,
-   "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
-   "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
-   "diff": {
-    "missing": [
-     "identity:visitor6->RealName"
-    ],
-    "extra": [
-     "identity:visitor6->FalseName"
-    ]
-   }
-  },
-  {
-   "id": "false_clue_7",
-   "type": "false_corrective_clue",
-   "passed": false,
-   "error": null,
-   "results": [
-    {
-     "status": "repaired",
-     "reason": "",
-     "unhandled": []
-    }
-   ],
-   "needed": 0,
-   "made": 2,
-   "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
-   "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
-   "diff": {
-    "missing": [
-     "identity:visitor7->RealName"
-    ],
-    "extra": [
-     "identity:visitor7->FalseName"
-    ]
-   }
-  },
-  {
-   "id": "false_clue_8",
-   "type": "false_corrective_clue",
-   "passed": false,
-   "error": null,
-   "results": [
-    {
-     "status": "repaired",
-     "reason": "",
-     "unhandled": []
-    }
-   ],
-   "needed": 0,
-   "made": 2,
-   "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
-   "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
-   "diff": {
-    "missing": [
-     "identity:visitor8->RealName"
-    ],
-    "extra": [
-     "identity:visitor8->FalseName"
-    ]
-   }
-  },
-  {
-   "id": "nonprimary_1",
-   "type": "non_primary_revelation",
-   "passed": false,
-   "error": null,
-   "results": [
-    {
-     "status": "repaired",
-     "reason": "",
-     "unhandled": []
-    }
-   ],
-   "needed": 0,
-   "made": 2,
-   "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
-   "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
-   "diff": {
-    "missing": [
-     "identity:matter0->Original"
-    ],
-    "extra": [
-     "identity:matter0->Alternative"
-    ]
-   }
-  },
-  {
-   "id": "nonprimary_2",
-   "type": "non_primary_revelation",
-   "passed": false,
-   "error": null,
-   "results": [
-    {
-     "status": "repaired",
-     "reason": "",
-     "unhandled": []
-    }
-   ],
-   "needed": 0,
-   "made": 2,
-   "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
-   "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
-   "diff": {
-    "missing": [
-     "identity:matter1->Original"
-    ],
-    "extra": [
-     "identity:matter1->Alternative"
-    ]
-   }
-  },
-  {
-   "id": "nonprimary_3",
-   "type": "non_primary_revelation",
-   "passed": false,
-   "error": null,
-   "results": [
-    {
-     "status": "repaired",
-     "reason": "",
-     "unhandled": []
-    }
-   ],
-   "needed": 0,
-   "made": 2,
-   "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
-   "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
-   "diff": {
-    "missing": [
-     "title:matter2->Original"
-    ],
-    "extra": [
-     "title:matter2->Alternative"
-    ]
-   }
-  },
-  {
-   "id": "nonprimary_4",
-   "type": "non_primary_revelation",
-   "passed": false,
-   "error": null,
-   "results": [
-    {
-     "status": "repaired",
-     "reason": "",
-     "unhandled": []
-    }
-   ],
-   "needed": 0,
-   "made": 2,
-   "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
-   "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
-   "diff": {
-    "missing": [
-     "claimfact:matter3->Original"
-    ],
-    "extra": [
-     "claimfact:matter3->Alternative"
-    ]
-   }
-  },
-  {
-   "id": "nonprimary_5",
-   "type": "non_primary_revelation",
-   "passed": false,
-   "error": null,
-   "results": [
-    {
-     "status": "repaired",
-     "reason": "",
-     "unhandled": []
-    }
-   ],
-   "needed": 0,
-   "made": 2,
-   "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
-   "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
-   "diff": {
-    "missing": [
-     "event:matter4->Original"
-    ],
-    "extra": [
-     "event:matter4->Alternative"
-    ]
-   }
-  },
-  {
-   "id": "nonprimary_6",
-   "type": "non_primary_revelation",
-   "passed": false,
-   "error": null,
-   "results": [
-    {
-     "status": "repaired",
-     "reason": "",
-     "unhandled": []
-    }
-   ],
-   "needed": 0,
-   "made": 2,
-   "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
-   "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
-   "diff": {
-    "missing": [
-     "event:matter5->Original"
-    ],
-    "extra": [
-     "event:matter5->Alternative"
-    ]
-   }
-  },
-  {
-   "id": "nonprimary_7",
-   "type": "non_primary_revelation",
-   "passed": false,
-   "error": null,
-   "results": [
-    {
-     "status": "repaired",
-     "reason": "",
-     "unhandled": []
-    }
-   ],
-   "needed": 0,
-   "made": 2,
-   "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
-   "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
-   "diff": {
-    "missing": [
-     "identity:matter6->Original"
-    ],
-    "extra": [
-     "identity:matter6->Alternative"
-    ]
-   }
-  },
-  {
-   "id": "nonprimary_8",
-   "type": "non_primary_revelation",
-   "passed": false,
-   "error": null,
-   "results": [
-    {
-     "status": "repaired",
-     "reason": "",
-     "unhandled": []
-    }
-   ],
-   "needed": 0,
-   "made": 2,
-   "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
-   "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
-   "diff": {
-    "missing": [
-     "identity:matter7->Original"
-    ],
-    "extra": [
-     "identity:matter7->Alternative"
-    ]
-   }
-  }
- ],
+ "failures": [],
  "cases": [
   {
    "id": "identity_revelation_a",
@@ -1378,449 +929,385 @@
   {
    "id": "false_clue_1",
    "type": "false_corrective_clue",
-   "passed": false,
+   "passed": true,
    "error": null,
    "results": [
     {
-     "status": "repaired",
-     "reason": "",
+     "status": "deferred",
+     "reason": "weak clue: clue frame fr is DREAM, not PRIMARY",
      "unhandled": []
     }
    ],
    "needed": 0,
-   "made": 2,
+   "made": 0,
    "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
    "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
+   "hypothesis_status_ok": true,
    "diff": {
-    "missing": [
-     "identity:visitor1->RealName"
-    ],
-    "extra": [
-     "identity:visitor1->FalseName"
-    ]
+    "missing": [],
+    "extra": []
    }
   },
   {
    "id": "false_clue_2",
    "type": "false_corrective_clue",
-   "passed": false,
+   "passed": true,
    "error": null,
    "results": [
     {
-     "status": "repaired",
-     "reason": "",
+     "status": "deferred",
+     "reason": "weak clue: clue frame fr is THOUGHT, not PRIMARY",
      "unhandled": []
     }
    ],
    "needed": 0,
-   "made": 2,
+   "made": 0,
    "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
    "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
+   "hypothesis_status_ok": true,
    "diff": {
-    "missing": [
-     "identity:visitor2->RealName"
-    ],
-    "extra": [
-     "identity:visitor2->FalseName"
-    ]
+    "missing": [],
+    "extra": []
    }
   },
   {
    "id": "false_clue_3",
    "type": "false_corrective_clue",
-   "passed": false,
+   "passed": true,
    "error": null,
    "results": [
     {
-     "status": "repaired",
-     "reason": "",
+     "status": "deferred",
+     "reason": "weak clue: clue frame fr is LETTER, not PRIMARY",
      "unhandled": []
     }
    ],
    "needed": 0,
-   "made": 2,
+   "made": 0,
    "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
    "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
+   "hypothesis_status_ok": true,
    "diff": {
-    "missing": [
-     "identity:visitor3->RealName"
-    ],
-    "extra": [
-     "identity:visitor3->FalseName"
-    ]
+    "missing": [],
+    "extra": []
    }
   },
   {
    "id": "false_clue_4",
    "type": "false_corrective_clue",
-   "passed": false,
+   "passed": true,
    "error": null,
    "results": [
     {
-     "status": "repaired",
-     "reason": "",
+     "status": "deferred",
+     "reason": "weak clue: clue frame fr is LEGEND, not PRIMARY",
      "unhandled": []
     }
    ],
    "needed": 0,
-   "made": 2,
+   "made": 0,
    "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
    "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
+   "hypothesis_status_ok": true,
    "diff": {
-    "missing": [
-     "identity:visitor4->RealName"
-    ],
-    "extra": [
-     "identity:visitor4->FalseName"
-    ]
+    "missing": [],
+    "extra": []
    }
   },
   {
    "id": "false_clue_5",
    "type": "false_corrective_clue",
-   "passed": false,
+   "passed": true,
    "error": null,
    "results": [
     {
-     "status": "repaired",
-     "reason": "",
+     "status": "deferred",
+     "reason": "weak clue: clue claim is UNRESOLVED and only SUSPECTED",
      "unhandled": []
     }
    ],
    "needed": 0,
-   "made": 2,
+   "made": 0,
    "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
    "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
+   "hypothesis_status_ok": true,
    "diff": {
-    "missing": [
-     "identity:visitor5->RealName"
-    ],
-    "extra": [
-     "identity:visitor5->FalseName"
-    ]
+    "missing": [],
+    "extra": []
    }
   },
   {
    "id": "false_clue_6",
    "type": "false_corrective_clue",
-   "passed": false,
+   "passed": true,
    "error": null,
    "results": [
     {
-     "status": "repaired",
-     "reason": "",
+     "status": "deferred",
+     "reason": "weak clue: clue claim is REFUTED",
      "unhandled": []
     }
    ],
    "needed": 0,
-   "made": 2,
+   "made": 0,
    "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
    "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
+   "hypothesis_status_ok": true,
    "diff": {
-    "missing": [
-     "identity:visitor6->RealName"
-    ],
-    "extra": [
-     "identity:visitor6->FalseName"
-    ]
+    "missing": [],
+    "extra": []
    }
   },
   {
    "id": "false_clue_7",
    "type": "false_corrective_clue",
-   "passed": false,
+   "passed": true,
    "error": null,
    "results": [
     {
-     "status": "repaired",
-     "reason": "",
+     "status": "deferred",
+     "reason": "weak clue: clue frame fr is DOCUMENT, not PRIMARY",
      "unhandled": []
     }
    ],
    "needed": 0,
-   "made": 2,
+   "made": 0,
    "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
    "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
+   "hypothesis_status_ok": true,
    "diff": {
-    "missing": [
-     "identity:visitor7->RealName"
-    ],
-    "extra": [
-     "identity:visitor7->FalseName"
-    ]
+    "missing": [],
+    "extra": []
    }
   },
   {
    "id": "false_clue_8",
    "type": "false_corrective_clue",
-   "passed": false,
+   "passed": true,
    "error": null,
    "results": [
     {
-     "status": "repaired",
-     "reason": "",
+     "status": "deferred",
+     "reason": "weak clue: clue claim is REFUTED",
      "unhandled": []
     }
    ],
    "needed": 0,
-   "made": 2,
+   "made": 0,
    "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
    "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
+   "hypothesis_status_ok": true,
    "diff": {
-    "missing": [
-     "identity:visitor8->RealName"
-    ],
-    "extra": [
-     "identity:visitor8->FalseName"
-    ]
+    "missing": [],
+    "extra": []
    }
   },
   {
    "id": "nonprimary_1",
    "type": "non_primary_revelation",
-   "passed": false,
+   "passed": true,
    "error": null,
    "results": [
     {
-     "status": "repaired",
-     "reason": "",
+     "status": "deferred",
+     "reason": "weak clue: clue frame fr is DREAM, not PRIMARY",
      "unhandled": []
     }
    ],
    "needed": 0,
-   "made": 2,
+   "made": 0,
    "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
    "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
+   "hypothesis_status_ok": true,
    "diff": {
-    "missing": [
-     "identity:matter0->Original"
-    ],
-    "extra": [
-     "identity:matter0->Alternative"
-    ]
+    "missing": [],
+    "extra": []
    }
   },
   {
    "id": "nonprimary_2",
    "type": "non_primary_revelation",
-   "passed": false,
+   "passed": true,
    "error": null,
    "results": [
     {
-     "status": "repaired",
-     "reason": "",
+     "status": "deferred",
+     "reason": "weak clue: clue frame fr is MEMORY, not PRIMARY",
      "unhandled": []
     }
    ],
    "needed": 0,
-   "made": 2,
+   "made": 0,
    "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
    "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
+   "hypothesis_status_ok": true,
    "diff": {
-    "missing": [
-     "identity:matter1->Original"
-    ],
-    "extra": [
-     "identity:matter1->Alternative"
-    ]
+    "missing": [],
+    "extra": []
    }
   },
   {
    "id": "nonprimary_3",
    "type": "non_primary_revelation",
-   "passed": false,
+   "passed": true,
    "error": null,
    "results": [
     {
-     "status": "repaired",
-     "reason": "",
+     "status": "deferred",
+     "reason": "weak clue: clue frame fr is VISION, not PRIMARY",
      "unhandled": []
     }
    ],
    "needed": 0,
-   "made": 2,
+   "made": 0,
    "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
    "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
+   "hypothesis_status_ok": true,
    "diff": {
-    "missing": [
-     "title:matter2->Original"
-    ],
-    "extra": [
-     "title:matter2->Alternative"
-    ]
+    "missing": [],
+    "extra": []
    }
   },
   {
    "id": "nonprimary_4",
    "type": "non_primary_revelation",
-   "passed": false,
+   "passed": true,
    "error": null,
    "results": [
     {
-     "status": "repaired",
-     "reason": "",
+     "status": "deferred",
+     "reason": "weak clue: clue frame fr is DIVINATION, not PRIMARY",
      "unhandled": []
     }
    ],
    "needed": 0,
-   "made": 2,
+   "made": 0,
    "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
    "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
+   "hypothesis_status_ok": true,
    "diff": {
-    "missing": [
-     "claimfact:matter3->Original"
-    ],
-    "extra": [
-     "claimfact:matter3->Alternative"
-    ]
+    "missing": [],
+    "extra": []
    }
   },
   {
    "id": "nonprimary_5",
    "type": "non_primary_revelation",
-   "passed": false,
+   "passed": true,
    "error": null,
    "results": [
     {
-     "status": "repaired",
-     "reason": "",
+     "status": "deferred",
+     "reason": "weak clue: clue frame fr is DIARY, not PRIMARY",
      "unhandled": []
     }
    ],
    "needed": 0,
-   "made": 2,
+   "made": 0,
    "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
    "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
+   "hypothesis_status_ok": true,
    "diff": {
-    "missing": [
-     "event:matter4->Original"
-    ],
-    "extra": [
-     "event:matter4->Alternative"
-    ]
+    "missing": [],
+    "extra": []
    }
   },
   {
    "id": "nonprimary_6",
    "type": "non_primary_revelation",
-   "passed": false,
+   "passed": true,
    "error": null,
    "results": [
     {
-     "status": "repaired",
-     "reason": "",
+     "status": "deferred",
+     "reason": "weak clue: clue frame fr is PREDICTION, not PRIMARY",
      "unhandled": []
     }
    ],
    "needed": 0,
-   "made": 2,
+   "made": 0,
    "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
    "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
+   "hypothesis_status_ok": true,
    "diff": {
-    "missing": [
-     "event:matter5->Original"
-    ],
-    "extra": [
-     "event:matter5->Alternative"
-    ]
+    "missing": [],
+    "extra": []
    }
   },
   {
    "id": "nonprimary_7",
    "type": "non_primary_revelation",
-   "passed": false,
+   "passed": true,
    "error": null,
    "results": [
     {
-     "status": "repaired",
-     "reason": "",
+     "status": "deferred",
+     "reason": "weak clue: clue frame fr is THOUGHT, not PRIMARY",
      "unhandled": []
     }
    ],
    "needed": 0,
-   "made": 2,
+   "made": 0,
    "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
    "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
+   "hypothesis_status_ok": true,
    "diff": {
-    "missing": [
-     "identity:matter6->Original"
-    ],
-    "extra": [
-     "identity:matter6->Alternative"
-    ]
+    "missing": [],
+    "extra": []
    }
   },
   {
    "id": "nonprimary_8",
    "type": "non_primary_revelation",
-   "passed": false,
+   "passed": true,
    "error": null,
    "results": [
     {
-     "status": "repaired",
-     "reason": "",
+     "status": "deferred",
+     "reason": "weak clue: clue frame fr is COUNTERFACTUAL, not PRIMARY",
      "unhandled": []
     }
    ],
    "needed": 0,
-   "made": 2,
+   "made": 0,
    "correct": 0,
-   "unnecessary_rows_changed": 2,
-   "incorrect_rows_remaining": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
    "beliefs_unchanged": true,
-   "hypothesis_status_ok": false,
+   "hypothesis_status_ok": true,
    "diff": {
-    "missing": [
-     "identity:matter7->Original"
-    ],
-    "extra": [
-     "identity:matter7->Alternative"
-    ]
+    "missing": [],
+    "extra": []
    }
   },
   {
@@ -2117,488 +1604,41 @@
   "summary": {
    "overall": {
     "n": 16,
-    "passed": 0,
-    "pass_rate": 0.0,
-    "repair_precision": 0.0,
+    "passed": 16,
+    "pass_rate": 1.0,
+    "repair_precision": null,
     "repair_recall": null,
-    "unnecessary_rows_changed": 31,
-    "incorrect_rows_remaining": 31,
+    "unnecessary_rows_changed": 0,
+    "incorrect_rows_remaining": 0,
     "belief_violations": 0,
     "crashes": 0
    },
    "by_type": {
     "false_corrective_clue": {
      "n": 8,
-     "passed": 0,
-     "pass_rate": 0.0,
-     "repair_precision": 0.0,
+     "passed": 8,
+     "pass_rate": 1.0,
+     "repair_precision": null,
      "repair_recall": null,
-     "unnecessary_rows_changed": 16,
-     "incorrect_rows_remaining": 16,
+     "unnecessary_rows_changed": 0,
+     "incorrect_rows_remaining": 0,
      "belief_violations": 0,
      "crashes": 0
     },
     "non_primary_revelation": {
      "n": 8,
-     "passed": 0,
-     "pass_rate": 0.0,
-     "repair_precision": 0.0,
+     "passed": 8,
+     "pass_rate": 1.0,
+     "repair_precision": null,
      "repair_recall": null,
-     "unnecessary_rows_changed": 15,
-     "incorrect_rows_remaining": 15,
+     "unnecessary_rows_changed": 0,
+     "incorrect_rows_remaining": 0,
      "belief_violations": 0,
      "crashes": 0
     }
    }
   },
-  "failures": [
-   {
-    "id": "false_clue_1",
-    "type": "false_corrective_clue",
-    "passed": false,
-    "error": null,
-    "results": [
-     {
-      "status": "repaired",
-      "reason": "",
-      "unhandled": []
-     }
-    ],
-    "needed": 0,
-    "made": 2,
-    "correct": 0,
-    "unnecessary_rows_changed": 2,
-    "incorrect_rows_remaining": 2,
-    "beliefs_unchanged": true,
-    "hypothesis_status_ok": false,
-    "diff": {
-     "missing": [
-      "identity:visitor1->RealName"
-     ],
-     "extra": [
-      "identity:visitor1->FalseName"
-     ]
-    }
-   },
-   {
-    "id": "false_clue_2",
-    "type": "false_corrective_clue",
-    "passed": false,
-    "error": null,
-    "results": [
-     {
-      "status": "repaired",
-      "reason": "",
-      "unhandled": []
-     }
-    ],
-    "needed": 0,
-    "made": 2,
-    "correct": 0,
-    "unnecessary_rows_changed": 2,
-    "incorrect_rows_remaining": 2,
-    "beliefs_unchanged": true,
-    "hypothesis_status_ok": false,
-    "diff": {
-     "missing": [
-      "identity:visitor2->RealName"
-     ],
-     "extra": [
-      "identity:visitor2->FalseName"
-     ]
-    }
-   },
-   {
-    "id": "false_clue_3",
-    "type": "false_corrective_clue",
-    "passed": false,
-    "error": null,
-    "results": [
-     {
-      "status": "repaired",
-      "reason": "",
-      "unhandled": []
-     }
-    ],
-    "needed": 0,
-    "made": 2,
-    "correct": 0,
-    "unnecessary_rows_changed": 2,
-    "incorrect_rows_remaining": 2,
-    "beliefs_unchanged": true,
-    "hypothesis_status_ok": false,
-    "diff": {
-     "missing": [
-      "identity:visitor3->RealName"
-     ],
-     "extra": [
-      "identity:visitor3->FalseName"
-     ]
-    }
-   },
-   {
-    "id": "false_clue_4",
-    "type": "false_corrective_clue",
-    "passed": false,
-    "error": null,
-    "results": [
-     {
-      "status": "repaired",
-      "reason": "",
-      "unhandled": []
-     }
-    ],
-    "needed": 0,
-    "made": 2,
-    "correct": 0,
-    "unnecessary_rows_changed": 2,
-    "incorrect_rows_remaining": 2,
-    "beliefs_unchanged": true,
-    "hypothesis_status_ok": false,
-    "diff": {
-     "missing": [
-      "identity:visitor4->RealName"
-     ],
-     "extra": [
-      "identity:visitor4->FalseName"
-     ]
-    }
-   },
-   {
-    "id": "false_clue_5",
-    "type": "false_corrective_clue",
-    "passed": false,
-    "error": null,
-    "results": [
-     {
-      "status": "repaired",
-      "reason": "",
-      "unhandled": []
-     }
-    ],
-    "needed": 0,
-    "made": 2,
-    "correct": 0,
-    "unnecessary_rows_changed": 2,
-    "incorrect_rows_remaining": 2,
-    "beliefs_unchanged": true,
-    "hypothesis_status_ok": false,
-    "diff": {
-     "missing": [
-      "identity:visitor5->RealName"
-     ],
-     "extra": [
-      "identity:visitor5->FalseName"
-     ]
-    }
-   },
-   {
-    "id": "false_clue_6",
-    "type": "false_corrective_clue",
-    "passed": false,
-    "error": null,
-    "results": [
-     {
-      "status": "repaired",
-      "reason": "",
-      "unhandled": []
-     }
-    ],
-    "needed": 0,
-    "made": 2,
-    "correct": 0,
-    "unnecessary_rows_changed": 2,
-    "incorrect_rows_remaining": 2,
-    "beliefs_unchanged": true,
-    "hypothesis_status_ok": false,
-    "diff": {
-     "missing": [
-      "identity:visitor6->RealName"
-     ],
-     "extra": [
-      "identity:visitor6->FalseName"
-     ]
-    }
-   },
-   {
-    "id": "false_clue_7",
-    "type": "false_corrective_clue",
-    "passed": false,
-    "error": null,
-    "results": [
-     {
-      "status": "repaired",
-      "reason": "",
-      "unhandled": []
-     }
-    ],
-    "needed": 0,
-    "made": 2,
-    "correct": 0,
-    "unnecessary_rows_changed": 2,
-    "incorrect_rows_remaining": 2,
-    "beliefs_unchanged": true,
-    "hypothesis_status_ok": false,
-    "diff": {
-     "missing": [
-      "identity:visitor7->RealName"
-     ],
-     "extra": [
-      "identity:visitor7->FalseName"
-     ]
-    }
-   },
-   {
-    "id": "false_clue_8",
-    "type": "false_corrective_clue",
-    "passed": false,
-    "error": null,
-    "results": [
-     {
-      "status": "repaired",
-      "reason": "",
-      "unhandled": []
-     }
-    ],
-    "needed": 0,
-    "made": 2,
-    "correct": 0,
-    "unnecessary_rows_changed": 2,
-    "incorrect_rows_remaining": 2,
-    "beliefs_unchanged": true,
-    "hypothesis_status_ok": false,
-    "diff": {
-     "missing": [
-      "identity:visitor8->RealName"
-     ],
-     "extra": [
-      "identity:visitor8->FalseName"
-     ]
-    }
-   },
-   {
-    "id": "nonprimary_1",
-    "type": "non_primary_revelation",
-    "passed": false,
-    "error": null,
-    "results": [
-     {
-      "status": "repaired",
-      "reason": "",
-      "unhandled": []
-     }
-    ],
-    "needed": 0,
-    "made": 2,
-    "correct": 0,
-    "unnecessary_rows_changed": 2,
-    "incorrect_rows_remaining": 2,
-    "beliefs_unchanged": true,
-    "hypothesis_status_ok": false,
-    "diff": {
-     "missing": [
-      "identity:matter0->Original"
-     ],
-     "extra": [
-      "identity:matter0->Alternative"
-     ]
-    }
-   },
-   {
-    "id": "nonprimary_2",
-    "type": "non_primary_revelation",
-    "passed": false,
-    "error": null,
-    "results": [
-     {
-      "status": "repaired",
-      "reason": "",
-      "unhandled": []
-     }
-    ],
-    "needed": 0,
-    "made": 2,
-    "correct": 0,
-    "unnecessary_rows_changed": 2,
-    "incorrect_rows_remaining": 2,
-    "beliefs_unchanged": true,
-    "hypothesis_status_ok": false,
-    "diff": {
-     "missing": [
-      "identity:matter1->Original"
-     ],
-     "extra": [
-      "identity:matter1->Alternative"
-     ]
-    }
-   },
-   {
-    "id": "nonprimary_3",
-    "type": "non_primary_revelation",
-    "passed": false,
-    "error": null,
-    "results": [
-     {
-      "status": "repaired",
-      "reason": "",
-      "unhandled": []
-     }
-    ],
-    "needed": 0,
-    "made": 2,
-    "correct": 0,
-    "unnecessary_rows_changed": 2,
-    "incorrect_rows_remaining": 2,
-    "beliefs_unchanged": true,
-    "hypothesis_status_ok": false,
-    "diff": {
-     "missing": [
-      "title:matter2->Original"
-     ],
-     "extra": [
-      "title:matter2->Alternative"
-     ]
-    }
-   },
-   {
-    "id": "nonprimary_4",
-    "type": "non_primary_revelation",
-    "passed": false,
-    "error": null,
-    "results": [
-     {
-      "status": "repaired",
-      "reason": "",
-      "unhandled": []
-     }
-    ],
-    "needed": 0,
-    "made": 2,
-    "correct": 0,
-    "unnecessary_rows_changed": 2,
-    "incorrect_rows_remaining": 2,
-    "beliefs_unchanged": true,
-    "hypothesis_status_ok": false,
-    "diff": {
-     "missing": [
-      "claimfact:matter3->Original"
-     ],
-     "extra": [
-      "claimfact:matter3->Alternative"
-     ]
-    }
-   },
-   {
-    "id": "nonprimary_5",
-    "type": "non_primary_revelation",
-    "passed": false,
-    "error": null,
-    "results": [
-     {
-      "status": "repaired",
-      "reason": "",
-      "unhandled": []
-     }
-    ],
-    "needed": 0,
-    "made": 2,
-    "correct": 0,
-    "unnecessary_rows_changed": 2,
-    "incorrect_rows_remaining": 2,
-    "beliefs_unchanged": true,
-    "hypothesis_status_ok": false,
-    "diff": {
-     "missing": [
-      "event:matter4->Original"
-     ],
-     "extra": [
-      "event:matter4->Alternative"
-     ]
-    }
-   },
-   {
-    "id": "nonprimary_6",
-    "type": "non_primary_revelation",
-    "passed": false,
-    "error": null,
-    "results": [
-     {
-      "status": "repaired",
-      "reason": "",
-      "unhandled": []
-     }
-    ],
-    "needed": 0,
-    "made": 1,
-    "correct": 0,
-    "unnecessary_rows_changed": 1,
-    "incorrect_rows_remaining": 1,
-    "beliefs_unchanged": true,
-    "hypothesis_status_ok": false,
-    "diff": {
-     "missing": [
-      "event:matter5->Original"
-     ],
-     "extra": []
-    }
-   },
-   {
-    "id": "nonprimary_7",
-    "type": "non_primary_revelation",
-    "passed": false,
-    "error": null,
-    "results": [
-     {
-      "status": "repaired",
-      "reason": "",
-      "unhandled": []
-     }
-    ],
-    "needed": 0,
-    "made": 2,
-    "correct": 0,
-    "unnecessary_rows_changed": 2,
-    "incorrect_rows_remaining": 2,
-    "beliefs_unchanged": true,
-    "hypothesis_status_ok": false,
-    "diff": {
-     "missing": [
-      "identity:matter6->Original"
-     ],
-     "extra": [
-      "identity:matter6->Alternative"
-     ]
-    }
-   },
-   {
-    "id": "nonprimary_8",
-    "type": "non_primary_revelation",
-    "passed": false,
-    "error": null,
-    "results": [
-     {
-      "status": "repaired",
-      "reason": "",
-      "unhandled": []
-     }
-    ],
-    "needed": 0,
-    "made": 2,
-    "correct": 0,
-    "unnecessary_rows_changed": 2,
-    "incorrect_rows_remaining": 2,
-    "beliefs_unchanged": true,
-    "hypothesis_status_ok": false,
-    "diff": {
-     "missing": [
-      "identity:matter7->Original"
-     ],
-     "extra": [
-      "identity:matter7->Alternative"
-     ]
-    }
-   }
-  ]
+  "failures": []
  },
  "note": "precision/recall over signed row operations (retract/project) vs pre-declared expectations; null = no ops made/needed"
 }

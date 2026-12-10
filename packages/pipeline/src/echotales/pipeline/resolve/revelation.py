@@ -29,9 +29,9 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 from echotales.core.dependency import DependencyIndex
-from echotales.core.enums import EventType, HypothesisStatus
+from echotales.core.enums import Attitude, ClaimTruth, EventType, FrameType, HypothesisStatus, Modality
 from echotales.core.models import DiscoursePosition, ResolutionEvent
-from echotales.core.representation import Hypothesis, claim_projectable_to_world
+from echotales.core.representation import EpistemicState, Hypothesis, claim_projectable_to_world
 from echotales.core.store import Store
 
 #: Largest uncertainty component repaired automatically. Larger means the revelation touches so much that
@@ -39,6 +39,9 @@ from echotales.core.store import Store
 MAX_COMPONENT = 20
 PROMOTE_MIN = 0.6
 PROMOTE_MARGIN = 0.15
+#: A clue from a frame (or any ancestor frame) rated below this cannot rewrite world truth. Black-box finding
+#: (repair_blackbox false_corrective_clue): a 0.05-0.1 reliability letter/document overturned a promoted identity.
+CLUE_RELIABILITY_MIN = 0.5
 #: Promotion of the wrong guess superseded its siblings (store.promote_hypothesis), so the true alternative is
 #: usually SUPERSEDED, not ACTIVE, when the revelation arrives; REJECTED ones were refuted and stay out.
 _REVIVABLE = (HypothesisStatus.ACTIVE, HypothesisStatus.SUPERSEDED)
@@ -65,6 +68,8 @@ class Revelation:
     claim_id: str | None = None
     #: For FRAME_REASSIGNED: the frame type the event actually belongs to.
     target_frame_type: str | None = None
+    #: Agents who hold the (possibly unreliable) clue as a belief; used only when the clue cannot repair world truth.
+    holders: list[str] = field(default_factory=list)
 
 
 @dataclass(slots=True)
@@ -76,6 +81,7 @@ class RepairResult:
     retracted_refs: list[str] = field(default_factory=list)
     projected_refs: list[str] = field(default_factory=list)
     deferred_hypotheses: list[str] = field(default_factory=list)
+    recorded_beliefs: int = 0
     unhandled_refs: list[str] = field(default_factory=list)
     invalidated_artifacts: int = 0
 
@@ -118,6 +124,10 @@ def apply_revelation(
     seeds = [h for h in event.contradicts if h in live]
     if not seeds and not event.claim_id:
         return RepairResult("noop", "no known hypothesis is contradicted")
+
+    weak = _weak_clue_reason(store, event)
+    if weak:
+        return _defer_weak_clue(store, novel_id, event, live, weak)
 
     desc = idx.descendants(seeds)
     rejected = set(desc.hypotheses) | set(seeds)
@@ -208,6 +218,62 @@ def apply_revelation(
         if event.claim_id:
             changed.append(event.claim_id)
         res.invalidated_artifacts = store.invalidate_by_facts(changed)
+    return res
+
+
+def _weak_clue_reason(store: Store, event: Revelation) -> str:
+    """Why the corrective clue may not rewrite canonical world rows ("" when it may).
+
+    Replan "Truth must be a layered object" / "Narrative frame is as important as timeline": what a dream, memory,
+    prediction or unreliable document says is a belief or a hypothesis, not world truth. The black-box benchmark
+    found 16/16 such clues repairing the world. The clue is the ledger observation named by `evidence_ref`; an
+    evidence_ref that is not a ledger row (every pre-existing caller) is ungated, so today's behaviour is kept
+    for a PRIMARY, reliable, supported revelation.
+    """
+    obs = store.get_ledger_observation(event.evidence_ref)
+    if obs is None:
+        return ""
+    chain = store.frame_chain(obs.frame_id) if obs.frame_id else []
+    # A nested frame inherits the outermost non-primary: any non-PRIMARY frame in the chain taints the clue.
+    for fid in chain:
+        if store.frame_type_of(fid) is not FrameType.PRIMARY:
+            return f"clue frame {fid} is {store.frame_type_of(fid).value}, not PRIMARY"
+    for fid in chain:
+        rel = store.frame_reliability(fid)
+        if rel is not None and rel < CLUE_RELIABILITY_MIN:
+            return f"clue frame {fid} reliability {rel} < {CLUE_RELIABILITY_MIN}"
+    truth = store.claim_truth(obs.id, event.at)
+    if truth is ClaimTruth.REFUTED:
+        return "clue claim is REFUTED"
+    if truth is ClaimTruth.UNRESOLVED and obs.modality is not Modality.ASSERTED:
+        return f"clue claim is UNRESOLVED and only {obs.modality.value}"
+    return ""
+
+
+def _defer_weak_clue(store: Store, novel_id: str, event: Revelation, live: dict[str, Hypothesis], reason: str) -> RepairResult:
+    """Record belief and hypothesis support only; canonical rows and hypothesis statuses stay as they are.
+
+    Earlier observer beliefs stay historical: we only ADD a belief for holders, never end or edit one. The repair
+    itself goes to the review queue (status "deferred"), per replan "Repair by dependency".
+    """
+    res = RepairResult("deferred", f"weak clue: {reason}", deferred_hypotheses=sorted(h for h in event.contradicts if h in live))
+    with store.transaction():
+        for hid in event.supports:
+            h = live.get(hid)
+            if h is None:
+                continue
+            sup = h.support if event.evidence_ref in h.support else [*h.support, event.evidence_ref]
+            store.revise_hypothesis(hid, score=_laplace(h.model_copy(update={"support": sup})), at=event.at, support=sup)
+            if h.status is HypothesisStatus.SUPERSEDED:
+                store.set_hypothesis_status(hid, HypothesisStatus.ACTIVE, event.at)  # ACTIVE, never promoted
+            res.deferred_hypotheses.append(hid)
+            prop = f"{h.kind}:{h.subject_id}->{h.candidate_id}"
+            held = {(s.agent_id, s.proposition_ref) for s in store.list_epistemic_states(novel_id)}
+            for agent in event.holders:
+                if (agent, prop) not in held:
+                    store.add_epistemic_state(novel_id, EpistemicState(agent_id=agent, attitude=Attitude.BELIEVES,
+                                                                      proposition_ref=prop, learned_at=event.at, evidence=event.evidence_ref))
+                    res.recorded_beliefs += 1
     return res
 
 

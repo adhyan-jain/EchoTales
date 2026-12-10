@@ -20,7 +20,7 @@
    "missing_rows": 0,
    "unnecessary_rows_changed": 0,
    "epistemic_rows_changed": 0,
-   "time_to_repair_ms_mean": 0.714
+   "time_to_repair_ms_mean": 0.72
   },
   "full_rebuild": {
    "worlds": 180,
@@ -32,7 +32,7 @@
    "missing_rows": 0,
    "unnecessary_rows_changed": 0,
    "epistemic_rows_changed": 540,
-   "time_to_repair_ms_mean": 0.563
+   "time_to_repair_ms_mean": 0.517
   }
  },
  "per_corruption": {
@@ -47,7 +47,7 @@
     "missing_rows": 0,
     "unnecessary_rows_changed": 0,
     "epistemic_rows_changed": 0,
-    "time_to_repair_ms_mean": 1.137
+    "time_to_repair_ms_mean": 1.128
    },
    "full_rebuild": {
     "worlds": 30,
@@ -59,7 +59,7 @@
     "missing_rows": 0,
     "unnecessary_rows_changed": 0,
     "epistemic_rows_changed": 90,
-    "time_to_repair_ms_mean": 0.537
+    "time_to_repair_ms_mean": 0.523
    },
    "revelation_kind": "false_identity",
    "deferred_worlds_dependency_repair": 0
@@ -75,7 +75,7 @@
     "missing_rows": 0,
     "unnecessary_rows_changed": 0,
     "epistemic_rows_changed": 0,
-    "time_to_repair_ms_mean": 1.139
+    "time_to_repair_ms_mean": 1.177
    },
    "full_rebuild": {
     "worlds": 30,
@@ -87,7 +87,7 @@
     "missing_rows": 0,
     "unnecessary_rows_changed": 0,
     "epistemic_rows_changed": 90,
-    "time_to_repair_ms_mean": 0.82
+    "time_to_repair_ms_mean": 0.736
    },
    "revelation_kind": "title_holder_changed",
    "deferred_worlds_dependency_repair": 0
@@ -103,7 +103,7 @@
     "missing_rows": 0,
     "unnecessary_rows_changed": 0,
     "epistemic_rows_changed": 0,
-    "time_to_repair_ms_mean": 0.457
+    "time_to_repair_ms_mean": 0.495
    },
    "full_rebuild": {
     "worlds": 30,
@@ -115,7 +115,7 @@
     "missing_rows": 0,
     "unnecessary_rows_changed": 0,
     "epistemic_rows_changed": 90,
-    "time_to_repair_ms_mean": 0.406
+    "time_to_repair_ms_mean": 0.399
    },
    "revelation_kind": "event_reinterpreted",
    "deferred_worlds_dependency_repair": 0
@@ -131,7 +131,7 @@
     "missing_rows": 0,
     "unnecessary_rows_changed": 0,
     "epistemic_rows_changed": 0,
-    "time_to_repair_ms_mean": 0.564
+    "time_to_repair_ms_mean": 0.58
    },
    "full_rebuild": {
     "worlds": 30,
@@ -143,7 +143,7 @@
     "missing_rows": 0,
     "unnecessary_rows_changed": 0,
     "epistemic_rows_changed": 90,
-    "time_to_repair_ms_mean": 0.583
+    "time_to_repair_ms_mean": 0.542
    },
    "revelation_kind": "claim_contradicted",
    "deferred_worlds_dependency_repair": 0
@@ -159,7 +159,7 @@
     "missing_rows": 0,
     "unnecessary_rows_changed": 0,
     "epistemic_rows_changed": 0,
-    "time_to_repair_ms_mean": 0.525
+    "time_to_repair_ms_mean": 0.515
    },
    "full_rebuild": {
     "worlds": 30,
@@ -171,7 +171,7 @@
     "missing_rows": 0,
     "unnecessary_rows_changed": 0,
     "epistemic_rows_changed": 90,
-    "time_to_repair_ms_mean": 0.544
+    "time_to_repair_ms_mean": 0.462
    },
    "revelation_kind": "frame_reassigned",
    "deferred_worlds_dependency_repair": 0
@@ -187,7 +187,7 @@
     "missing_rows": 0,
     "unnecessary_rows_changed": 0,
     "epistemic_rows_changed": 0,
-    "time_to_repair_ms_mean": 0.461
+    "time_to_repair_ms_mean": 0.427
    },
    "full_rebuild": {
     "worlds": 30,
@@ -199,7 +199,7 @@
     "missing_rows": 0,
     "unnecessary_rows_changed": 0,
     "epistemic_rows_changed": 90,
-    "time_to_repair_ms_mean": 0.487
+    "time_to_repair_ms_mean": 0.438
    },
    "revelation_kind": "event_reinterpreted",
    "deferred_worlds_dependency_repair": 0
