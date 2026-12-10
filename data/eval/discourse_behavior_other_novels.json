@@ -1,0 +1,129 @@
+{
+ "note": "behaviour only, not accuracy; gold for these novels is silver or in progress",
+ "novels": {
+  "lotm": {
+   "novel_id": "lord-of-the-mysteries",
+   "chapters": 25,
+   "points": {
+    "high_precision": {
+     "pronouns_seen": 0,
+     "linked": 0,
+     "link_rate_pct": 0.0,
+     "by_rule": {},
+     "abstained_low_confidence": 0,
+     "abstained_no_speaker": 0,
+     "abstained_ambiguous": 0
+    },
+    "balanced": {
+     "pronouns_seen": 0,
+     "linked": 0,
+     "link_rate_pct": 0.0,
+     "by_rule": {},
+     "abstained_low_confidence": 0,
+     "abstained_no_speaker": 0,
+     "abstained_ambiguous": 0
+    },
+    "experimental": {
+     "pronouns_seen": 0,
+     "linked": 0,
+     "link_rate_pct": 0.0,
+     "by_rule": {},
+     "abstained_low_confidence": 0,
+     "abstained_no_speaker": 0,
+     "abstained_ambiguous": 0
+    }
+   },
+   "alias_bindings_unchanged": true,
+   "method_counts": {
+    "SCORED": 284,
+    "DECLARATION": 23,
+    "GAZETTEER_EXACT": 1983,
+    "NAME_CONTAINMENT": 43,
+    "RELATIONAL_COPRESENCE": 1
+   },
+   "spot_check_sample": []
+  },
+  "orv": {
+   "novel_id": "omniscient-readers-viewpoint",
+   "chapters": 25,
+   "points": {
+    "high_precision": {
+     "pronouns_seen": 0,
+     "linked": 0,
+     "link_rate_pct": 0.0,
+     "by_rule": {},
+     "abstained_low_confidence": 0,
+     "abstained_no_speaker": 0,
+     "abstained_ambiguous": 0
+    },
+    "balanced": {
+     "pronouns_seen": 0,
+     "linked": 0,
+     "link_rate_pct": 0.0,
+     "by_rule": {},
+     "abstained_low_confidence": 0,
+     "abstained_no_speaker": 0,
+     "abstained_ambiguous": 0
+    },
+    "experimental": {
+     "pronouns_seen": 0,
+     "linked": 0,
+     "link_rate_pct": 0.0,
+     "by_rule": {},
+     "abstained_low_confidence": 0,
+     "abstained_no_speaker": 0,
+     "abstained_ambiguous": 0
+    }
+   },
+   "alias_bindings_unchanged": true,
+   "method_counts": {
+    "SCORED": 2262,
+    "GAZETTEER_EXACT": 5
+   },
+   "spot_check_sample": []
+  },
+  "ri": {
+   "novel_id": "reverend-insanity",
+   "chapters": 25,
+   "points": {
+    "high_precision": {
+     "pronouns_seen": 0,
+     "linked": 0,
+     "link_rate_pct": 0.0,
+     "by_rule": {},
+     "abstained_low_confidence": 0,
+     "abstained_no_speaker": 0,
+     "abstained_ambiguous": 0
+    },
+    "balanced": {
+     "pronouns_seen": 0,
+     "linked": 0,
+     "link_rate_pct": 0.0,
+     "by_rule": {},
+     "abstained_low_confidence": 0,
+     "abstained_no_speaker": 0,
+     "abstained_ambiguous": 0
+    },
+    "experimental": {
+     "pronouns_seen": 0,
+     "linked": 0,
+     "link_rate_pct": 0.0,
+     "by_rule": {},
+     "abstained_low_confidence": 0,
+     "abstained_no_speaker": 0,
+     "abstained_ambiguous": 0
+    }
+   },
+   "alias_bindings_unchanged": true,
+   "method_counts": {
+    "SCORED": 977,
+    "NAME_CONTAINMENT": 98,
+    "TITLE_HOLDER": 30,
+    "GAZETTEER_EXACT": 9975,
+    "DECLARATION": 39,
+    "RELATIONAL_COPRESENCE": 3
+   },
+   "spot_check_sample": []
+  }
+ }
+}

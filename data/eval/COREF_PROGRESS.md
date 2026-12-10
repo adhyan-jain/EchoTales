@@ -18,7 +18,7 @@ Updated 2026-12-10. Split discipline: P&P dev = ch 1-20, test = ch 21-61 (frozen
 | 12 | Bootstrap dependency analysis | done | data/eval/bootstrap_check_dev.json: with-replacement chapter bootstrap is biased on cross-chapter clusters (LEA F1 +1.9 BookNLP, +5.2 EGIS, paired sign flips). Scoreboard now reports half-sampling paired intervals as primary; earlier paired CIs in pnp_dev/test.json are superseded for sign claims |
 | 13 | Freeze configs, one test run | todo (leakage audit done: data/eval/leakage_audit.md) | |
 | 14 | LitBank / LotM / ORV / RI evaluations | LitBank done; LotM/ORV/RI todo | LitBank 80 untuned docs: LEA F1 17.6 (no linker) -> 21.4 / 26.2 / 26.8 (high_precision / balanced / experimental), wrong per 100 gold 1.1 -> 3.7 / 6.4 / 6.9; data/eval/litbank_discourse.json |
-| 15 | Requirement audit, V7 prep, handoff docs | audit done; V7 prep, handoff todo | data/eval/requirement_audit.json (10 verified, 4 unverified, 5 partial, 1 annotation-dependent) |
+| 15 | Requirement audit, V7 prep, handoff docs | audit and V7 prep done; handoff todo | knowledge/contract_check.py (validator + versioned wire form, 2 tests); | data/eval/requirement_audit.json (10 verified, 4 unverified, 5 partial, 1 annotation-dependent) |
 
 ## When the owner's RI gold is ready (all read-only on data/gold/ri_studio/, no label is created or changed)
 
