@@ -89,7 +89,7 @@ record, kept in that project only, and is not a bank. EchoTales does not clone r
 |---|---|---|---|
 | BOOKCOREF (data and the BookNLP/Maverick-XL/longdoc/dualcache predictions in `data/external/bookcoref/`) | P&P book-scale coref gold and external coref proposals (`scripts/eval/scoreboard.py`, `proposal_overlap.py`) | CC BY-NC-SA 4.0 (README "License" section; the badge says CC BY-NC 4.0) | Research and evaluation only; never shipped, never a production dependency |
 | Maverick / Maverick-XL coreference (SapienzaNLP) | external proposal source, read from shipped predictions only | CC BY-NC-SA 4.0 (code and released data) | Research only; not a production dependency (NARRATIVE_INTELLIGENCE_REPLAN, "Strong-proposal integration") |
-| BookNLP | external proposal source and baseline | MIT | **verify** against the upstream repository before a release |
+| BookNLP (booknlp 1.0.8; weights downloaded to `~/booknlp_models`, never committed) | external proposal source and baseline, run in an isolated env (`scripts/eval/booknlp_env/`) | MIT (verified 2026-12-10: upstream LICENSE, `Copyright (c) 2021 David Bamman`) | Research/baseline only. Its coref layer is trained on LitBank and PreCo, so LitBank scores of BookNLP are contaminated; not a production dependency |
 | f-coref (`biu-nlp/f-coref`, fastcoref) | E1 evidence adapter, isolated install `scripts/eval/fastcoref_env/` | MIT (fastcoref) | **verify** the model card before a release |
 | LitBank | untuned coref holdout | CC BY 4.0 | Bamman et al., LitBank |
 | PDNC (Project Dialogism Novel Corpus) | gold quote speakers and addressees for the P&P oracle | no licence file in the local copy | **verify** upstream terms before publishing anything derived from it; evaluation only |

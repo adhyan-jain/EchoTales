@@ -1,0 +1,256 @@
+{
+ "model": "small",
+ "note": "baseline, nothing tuned; `person` filter = BookNLP PER mentions (like-for-like with persons-only gold), `all` = every cluster",
+ "pnp": {
+  "runtime_s": 265.7,
+  "peak_rss_mb": 3951,
+  "n_tokens_booknlp": 141465,
+  "n_gold_tokens": 142742,
+  "all": {
+   "alignment": {
+    "booknlp_mentions": 22713,
+    "exact_token_aligned": 22713,
+    "snapped_to_covering_tokens": 0,
+    "lost_no_token": 0,
+    "aligned_frac": 1.0,
+    "exact_frac": 1.0,
+    "lost_frac": 0.0
+   },
+   "dev": {
+    "LEA_P": 34.48,
+    "LEA_R": 27.45,
+    "LEA_F1": 30.57,
+    "CoNLL_F1": 44.09,
+    "MUC_F1": 79.67,
+    "B3_F1": 49.48,
+    "CEAFe_F1": 3.12,
+    "mention_P": 68.43,
+    "mention_R": 98.56,
+    "system_mentions": 6987,
+    "gold_mentions": 4851,
+    "wrong_per_100_gold": 28.55,
+    "wrong_per_100_linked": 29.53,
+    "linked_coverage_pct": 96.68,
+    "dropped_crossing_chapter_boundary": 0
+   },
+   "test": {
+    "LEA_P": 37.89,
+    "LEA_R": 22.28,
+    "LEA_F1": 28.06,
+    "CoNLL_F1": 43.45,
+    "MUC_F1": 81.79,
+    "B3_F1": 46.47,
+    "CEAFe_F1": 2.1,
+    "mention_P": 72.19,
+    "mention_R": 98.13,
+    "system_mentions": 15726,
+    "gold_mentions": 11568,
+    "wrong_per_100_gold": 30.48,
+    "wrong_per_100_linked": 31.63,
+    "linked_coverage_pct": 96.35,
+    "dropped_crossing_chapter_boundary": 0
+   }
+  },
+  "person": {
+   "alignment": {
+    "booknlp_mentions": 21332,
+    "exact_token_aligned": 21332,
+    "snapped_to_covering_tokens": 0,
+    "lost_no_token": 0,
+    "aligned_frac": 1.0,
+    "exact_frac": 1.0,
+    "lost_frac": 0.0
+   },
+   "dev": {
+    "LEA_P": 36.34,
+    "LEA_R": 27.45,
+    "LEA_F1": 31.27,
+    "CoNLL_F1": 44.35,
+    "MUC_F1": 81.11,
+    "B3_F1": 48.25,
+    "CEAFe_F1": 3.68,
+    "mention_P": 72.07,
+    "mention_R": 98.54,
+    "system_mentions": 6632,
+    "gold_mentions": 4851,
+    "wrong_per_100_gold": 28.53,
+    "wrong_per_100_linked": 29.52,
+    "linked_coverage_pct": 96.64,
+    "dropped_crossing_chapter_boundary": 0
+   },
+   "test": {
+    "LEA_P": 40.52,
+    "LEA_R": 22.26,
+    "LEA_F1": 28.73,
+    "CoNLL_F1": 43.8,
+    "MUC_F1": 84.16,
+    "B3_F1": 44.76,
+    "CEAFe_F1": 2.48,
+    "mention_P": 77.17,
+    "mention_R": 98.06,
+    "system_mentions": 14700,
+    "gold_mentions": 11568,
+    "wrong_per_100_gold": 30.48,
+    "wrong_per_100_linked": 31.65,
+    "linked_coverage_pct": 96.29,
+    "dropped_crossing_chapter_boundary": 0
+   }
+  },
+  "characters": {
+   "alignment": {
+    "booknlp_mentions": 20283,
+    "exact_token_aligned": 20283,
+    "snapped_to_covering_tokens": 0,
+    "lost_no_token": 0,
+    "aligned_frac": 1.0,
+    "exact_frac": 1.0,
+    "lost_frac": 0.0
+   },
+   "dev": {
+    "LEA_P": 38.63,
+    "LEA_R": 27.45,
+    "LEA_F1": 32.09,
+    "CoNLL_F1": 44.32,
+    "MUC_F1": 80.74,
+    "B3_F1": 45.04,
+    "CEAFe_F1": 7.18,
+    "mention_P": 75.87,
+    "mention_R": 97.55,
+    "system_mentions": 6237,
+    "gold_mentions": 4851,
+    "wrong_per_100_gold": 28.55,
+    "wrong_per_100_linked": 29.53,
+    "linked_coverage_pct": 96.68,
+    "dropped_crossing_chapter_boundary": 0
+   },
+   "test": {
+    "LEA_P": 42.42,
+    "LEA_R": 22.27,
+    "LEA_F1": 29.21,
+    "CoNLL_F1": 43.49,
+    "MUC_F1": 83.72,
+    "B3_F1": 42.42,
+    "CEAFe_F1": 4.32,
+    "mention_P": 79.7,
+    "mention_R": 96.78,
+    "system_mentions": 14046,
+    "gold_mentions": 11568,
+    "wrong_per_100_gold": 30.48,
+    "wrong_per_100_linked": 31.64,
+    "linked_coverage_pct": 96.33,
+    "dropped_crossing_chapter_boundary": 0
+   }
+  },
+  "precomputed_bookcoref_booknlp_characters": {
+   "dev": {
+    "LEA_P": 40.37,
+    "LEA_R": 34.23,
+    "LEA_F1": 37.05,
+    "CoNLL_F1": 46.28,
+    "MUC_F1": 81.98,
+    "B3_F1": 53.07,
+    "CEAFe_F1": 3.78,
+    "mention_P": 71.88,
+    "mention_R": 97.96,
+    "system_mentions": 6611,
+    "gold_mentions": 4851,
+    "wrong_per_100_gold": 23.29,
+    "wrong_per_100_linked": 24.25,
+    "linked_coverage_pct": 96.06
+   },
+   "test": {
+    "LEA_P": 45.59,
+    "LEA_R": 31.08,
+    "LEA_F1": 36.96,
+    "CoNLL_F1": 46.45,
+    "MUC_F1": 85.66,
+    "B3_F1": 50.98,
+    "CEAFe_F1": 2.7,
+    "mention_P": 77.24,
+    "mention_R": 97.72,
+    "system_mentions": 14635,
+    "gold_mentions": 11568,
+    "wrong_per_100_gold": 24.69,
+    "wrong_per_100_linked": 25.7,
+    "linked_coverage_pct": 96.08
+   }
+  }
+ },
+ "litbank80": {
+  "label": "BookNLP trained on LitBank (README: coref layer trained on LitBank and PreCo) - not a fair comparison on LitBank",
+  "n_docs": 80,
+  "runtime_s": 556.9,
+  "peak_rss_mb": 931,
+  "docs_seen_in_booknlp_training": "undetermined: README says coref trained on LitBank without listing docs; LitBank-80 is a subset of LitBank, assume all seen",
+  "all": {
+   "LEA_P": 57.17,
+   "LEA_R": 46.79,
+   "LEA_F1": 51.46,
+   "CoNLL_F1": 65.68,
+   "MUC_F1": 82.95,
+   "B3_F1": 72.05,
+   "CEAFe_F1": 42.03,
+   "wrong_per_100_gold": 11.61,
+   "wrong_per_100_linked": 14.59,
+   "linked_coverage_pct": 79.62,
+   "n_gold": 19287,
+   "alignment": {
+    "booknlp_mentions": 22797,
+    "same_text_char_offsets": true,
+    "exact_span_in_any_gold_mention": 20534,
+    "exact_frac": 0.9007
+   }
+  },
+  "person": {
+   "LEA_P": 66.58,
+   "LEA_R": 46.64,
+   "LEA_F1": 54.86,
+   "CoNLL_F1": 68.98,
+   "MUC_F1": 84.89,
+   "B3_F1": 68.87,
+   "CEAFe_F1": 53.19,
+   "wrong_per_100_gold": 11.6,
+   "wrong_per_100_linked": 14.59,
+   "linked_coverage_pct": 79.53,
+   "n_gold": 19287,
+   "alignment": {
+    "booknlp_mentions": 19547,
+    "same_text_char_offsets": true,
+    "exact_span_in_any_gold_mention": 17962,
+    "exact_frac": 0.9189
+   }
+  },
+  "characters": {
+   "LEA_P": 70.35,
+   "LEA_R": 38.76,
+   "LEA_F1": 49.98,
+   "CoNLL_F1": 59.77,
+   "MUC_F1": 84.74,
+   "B3_F1": 67.28,
+   "CEAFe_F1": 27.28,
+   "wrong_per_100_gold": 11.61,
+   "wrong_per_100_linked": 14.59,
+   "linked_coverage_pct": 79.59,
+   "n_gold": 19287,
+   "alignment": {
+    "booknlp_mentions": 16321,
+    "same_text_char_offsets": true,
+    "exact_span_in_any_gold_mention": 15594,
+    "exact_frac": 0.9555
+   }
+  }
+ },
+ "install": {
+  "env": "data/scratch/booknlp_venv (uv CPython 3.10.20), recreated by scripts/eval/booknlp_env/setup.sh",
+  "versions": "booknlp 1.0.8 (--no-deps), torch 1.13.1+cpu, transformers 4.30.2, tokenizers 0.13.3 (cp310 wheel, no Rust build needed), spacy 3.7.5 + en_core_web_sm 3.7.1, numpy 1.26.4, setuptools 69.5.1",
+  "what_failed": "transformers 4.11.3 (BookNLP's lower bound) pins tokenizers 0.10.3: no cp310 wheel, cargo build failed; not pursued because 4.30.2 loads and runs the models",
+  "model": "small only. big skipped: small peaked at ~3.9 GB RSS on whole-book P&P and other jobs left <=4 GB available, big (BERT-base x3) would not fit safely",
+  "pipeline": "entity,quote,coref (BookNLP refuses coref without quote attribution), CPU only"
+ },
+ "leakage": {
+  "litbank80": "BookNLP trained on LitBank (README: coref layer trained on LitBank and PreCo) - not a fair comparison on LitBank",
+  "pnp": "not trained on P&P/BOOKCOREF per README (coref: LitBank + PreCo); BOOKCOREF is BookNLP's published baseline, rows are fair"
+ },
+ "offset_note": "BookNLP .tokens columns named byte_onset/byte_offset are character offsets (verified on curly quotes); P&P alignment to BOOKCOREF tokens is 100% exact because BOOKCOREF tokens are BookNLP's own",
+ "vs_precomputed": "Local small vs precomputed BOOKCOREF BookNLP (test LEA 36.96): local `characters` filter 29.21, `person` 28.73. Same scorer, same mention set size (14046 vs 14635 spans). Likely causes, not isolated: the precomputed file is presumably the big model (README coref F1 79.0 vs 76.4) and was run on the raw Gutenberg text, ours on the space-joined BOOKCOREF token text with spaCy re-tokenising. Linked coverage and wrong-per-100-gold are both higher locally, so the gap is lower LEA precision/recall on merges, not missing mentions."
+}

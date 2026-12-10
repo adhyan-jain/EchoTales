@@ -641,10 +641,11 @@
    "step": "B",
    "status": "failed_gate",
    "evidence": [
+    "data/eval/replan/booknlp_local.json",
     "data/eval/replan/hybrid_test_frozen.json"
    ],
    "tests": [],
-   "notes": "checker gate needs >=25% fewer wrong merges than BookNLP with LEA loss <=3: high_coverage 23.8% fewer (-5.87 [-8.71,-3.03] per 100 gold), LEA -0.19; fails by 1.2 pts of the reduction criterion. Passes vs Maverick-XL and vs raw f-coref"
+   "notes": "checker gate needs >=25% fewer wrong merges than BookNLP with LEA loss <=3: high_coverage 23.8% fewer (-5.87 [-8.71,-3.03] per 100 gold), LEA -0.19; fails by 1.2 pts of the reduction criterion. Passes vs Maverick-XL and vs raw f-coref. BookNLP now runnable locally (small, CPU, isolated py3.10 env): P&P test LEA 29.21 / wrong 30.48 per 100 gold (precomputed BOOKCOREF row, model size unconfirmed 36.96 / 24.69); LitBank-80 contaminated (BookNLP trained on LitBank), LEA 54.86"
   },
   {
    "id": "R048",
