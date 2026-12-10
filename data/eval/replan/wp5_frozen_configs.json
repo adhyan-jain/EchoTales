@@ -1,0 +1,32 @@
+{
+ "frozen_at_git_sha": "1014b61366172155d25494dd75a1364a08c80432",
+ "frozen_on": "2026-12-10",
+ "rule": "Nothing below changes after this file is committed. P&P test (ch 21-61) scored once, LitBank-80 (i%5!=0) scored once; the i%5==0 LitBank holdout is never opened. Dev = P&P ch 1-20 plus the same 80 exposed LitBank docs, chain scorer cross-fitted by chapter/doc parity.",
+ "hybrid_high_coverage_threshold": 0.15,
+ "base_state": "WP2 hybrid_high_coverage pronoun links (final scorer, 0.15) applied first; WP5 adds provisional chain entities and the designation-only merge on top",
+ "configs": {
+  "wp5_gate": {
+   "threshold": 0.85,
+   "rule": "pre-registered gate config: among dev thresholds with P&P dev LEA >= hhc-1 and wrong_per_100_gold <= hhc and LitBank wrong_per_100_linked <= raw f-coref (fallback: first non-empty of P&P-feasible, all), the one with the highest LitBank cross-fit LEA F1. No threshold met the LitBank wrong-rate condition, so this is the P&P-feasible pool (pool=pp_only)."
+  },
+  "wp5_max_coverage": {
+   "threshold": 0.05,
+   "rule": "descriptive second point: highest LitBank cross-fit LEA F1 among thresholds with P&P dev LEA >= hhc-1, ignoring the wrong-rate conditions. Not the gate config."
+  }
+ },
+ "scorer": {
+  "features": "provisional_chains.FEATURES",
+  "weights": "data/eval/replan/wp5_chain_scorers.json (pp_test = P&P dev + all LitBank-80 rows; lb_fold[q] = fitted without LitBank doc parity q, plus P&P dev)",
+  "label": "chain is positive when >=50% of its spans are gold person mentions and one gold identity holds >=80% of them"
+ },
+ "checker": [
+  "mixed_gender",
+  "mixed_number",
+  "impersonal_pronoun",
+  "speaker_addressee_in_one_quote",
+  "non_person_mention",
+  "no_person_evidence"
+ ],
+ "merge": "merge_provisional_by_designation (alias firewall, >=2 independent contexts, different chapters, gender/number/cannot_link compatible)",
+ "dev_result": "data/eval/replan/wp5_dev.json"
+}
