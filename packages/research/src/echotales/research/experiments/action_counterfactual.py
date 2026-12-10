@@ -51,8 +51,8 @@ def _generic(bank_ids, genders, gender, exclude, rng):
     """`voice/runner.py:334-347`: a voice of the predicted speaker's gender,
     never that speaker's own voice nor the narrator nor a voice already in
     use around this line; falls back to the same-gender bank."""
-    pool = [v for v, g in zip(bank_ids, genders) if g == gender and v not in exclude["all"]]
-    pool = pool or [v for v, g in zip(bank_ids, genders) if g == gender and v not in exclude["min"]]
+    pool = [v for v, g in zip(bank_ids, genders, strict=False) if g == gender and v not in exclude["all"]]
+    pool = pool or [v for v, g in zip(bank_ids, genders, strict=False) if g == gender and v not in exclude["min"]]
     return rng.choice(sorted(pool))
 
 
@@ -377,7 +377,7 @@ def run(cfg: ExperimentConfig, *, stub: bool):
     if data["units"] != units:
         raise RuntimeError("manifest units differ from the frozen design")
     renders = data["renders"]
-    genders_by_voice = dict(zip(geom.ids, geom.genders))
+    genders_by_voice = dict(zip(geom.ids, geom.genders, strict=False))
     if stub:
         rng = np.random.default_rng(cfg.base_seed)
         ref_emb = {v: geom.emb[i] for i, v in enumerate(geom.ids)}

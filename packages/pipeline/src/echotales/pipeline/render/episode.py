@@ -208,7 +208,7 @@ def plan_episode_shots(
     else:
         edges[-1] = total
     starts = [lines[0].start_gapless for _, lines in runs]
-    for a, b in zip(edges, edges[1:]):
+    for a, b in zip(edges, edges[1:], strict=False):
         panel, lines = runs[max(bisect.bisect_right(starts, (a + b) / 2) - 1, 0)]
         shots.append(_make_shot(panel, _lines_in(timing, a, b), a, b, emotions, hold_camera_move(lines, lines[0].block_index)))
     return _vary_long_holds(shots, long_hold)
@@ -221,7 +221,7 @@ def timing_stats(shots: Sequence[EpShot], timing: Sequence[LineTiming]) -> dict:
     edges = [t.end_gapless for t in timing]
     cuts = [s.end for s in shots[:-1]]
     mid = sum(1 for c in cuts if min((abs(c - e) for e in edges), default=1.0) > EDGE_TOLERANCE)
-    changes = sum(1 for a, b in zip(shots, shots[1:]) if a.panel_id != b.panel_id)
+    changes = sum(1 for a, b in zip(shots, shots[1:], strict=False) if a.panel_id != b.panel_id)
     return {
         "shots": len(shots), "cuts": len(cuts), "cuts_per_minute": round(len(cuts) / (total / 60), 2) if total else 0.0,
         "asl_mean": round(statistics.fmean(durations), 2) if durations else 0.0,

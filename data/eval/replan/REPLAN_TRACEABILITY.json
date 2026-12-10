@@ -1,0 +1,1198 @@
+{
+ "source": "docs/research/NARRATIVE_INTELLIGENCE_REPLAN.md",
+ "statuses": [
+  "todo",
+  "in_progress",
+  "verified",
+  "implemented_unverified",
+  "failed_gate",
+  "rejected",
+  "owner_dependent",
+  "blocked"
+ ],
+ "requirements": [
+  {
+   "id": "R001",
+   "section": "Identity is a graph of continuities",
+   "requirement": "Typed continuity edges (13 kinds) instead of same_entity; only CONTINUITY_OF_SELF near identity, timeline-scoped",
+   "step": "E",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R002",
+   "section": "Identity is a graph of continuities",
+   "requirement": "Recognise a transmigration continuity event (consciousness changes body) instead of creating unrelated selves",
+   "step": "E",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R003",
+   "section": "Identity is a graph of continuities",
+   "requirement": "No unrestricted clustering as canonical representation; coref models only as proposal generators",
+   "step": "B",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R004",
+   "section": "An alias is not one thing",
+   "requirement": "DesignationBinding with designation_type, story/discourse intervals, audience_scope, asserted_by, evidence_ids, status; alias becomes a subtype",
+   "step": "E",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R005",
+   "section": "An alias is not one thing",
+   "requirement": "Designation vocabulary covers the 15 alias meanings and the prompt list",
+   "step": "E",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R006",
+   "section": "Events must exist before identity is settled",
+   "requirement": "Event participants refer to mentions; identity is a hypothesis; events survive identity changes",
+   "step": "C",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R007",
+   "section": "Truth must be a layered object",
+   "requirement": "Claim with proposition, source, asserted_at, applies_to, observer_scope, modality (7), evidence_ids, truth_status (SUPPORTED/REFUTED/UNRESOLVED)",
+   "step": "C",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R008",
+   "section": "Truth must be a layered object",
+   "requirement": "Refuting a claim never deletes the fact that someone believed it",
+   "step": "K",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R009",
+   "section": "Truth must be a layered object",
+   "requirement": "Uncertainty represented throughout construction, not only a final confidence field",
+   "step": "I",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R010",
+   "section": "Narrative frame is as important as timeline",
+   "requirement": "Frame classes (union of both lists, 19+) as first-class interpretive structure, hierarchical",
+   "step": "D",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R011",
+   "section": "Narrative frame is as important as timeline",
+   "requirement": "Document/diary statements are document claims; divination is an information event with reliability; dreams may be memory intrusion",
+   "step": "D",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R012",
+   "section": "Narrative frame is as important as timeline",
+   "requirement": "Memory/prediction/document statements never project automatically into current-world truth",
+   "step": "D",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R013",
+   "section": "Knowledge must be access-controlled",
+   "requirement": "known_by, believed_by, suspected_by, intended_by, communicated_to, withheld_from, learned_at, forgotten_at",
+   "step": "K",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R014",
+   "section": "Knowledge must be access-controlled",
+   "requirement": "Spoiler prevention: generation must not reveal what the reader does not yet know",
+   "step": "K",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R015",
+   "section": "Knowledge must be access-controlled",
+   "requirement": "Mental-state knowledge measurable, not decorative",
+   "step": "K",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R016",
+   "section": "World rules",
+   "requirement": "Rule(antecedent, consequent, scope, validity, source_claim, exceptions, confidence), evidence-backed and defeasible; no symbolic engine assuming universality",
+   "step": "M",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R017",
+   "section": "Type versus instance",
+   "requirement": "EntityType/EntityInstance plus INSTANCE_OF, DERIVED_FROM, OWNED_BY, POSSESSED_BY, CONTROLLED_BY, LOCATED_AT, USED_IN, CREATED_BY, DESTROYED_AT",
+   "step": "L",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R018",
+   "section": "Type versus instance",
+   "requirement": "Never infer same-instance from same surface form",
+   "step": "L",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R019",
+   "section": "Type versus instance",
+   "requirement": "Distinguish type, instance, office, role, organisation, object, ability/rule/formula; no genre-specific classes",
+   "step": "L",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R020",
+   "section": "Research landscape",
+   "requirement": "Literature/prior-art matrix of cited work (BookNLP, Maverick, BOOKCOREF, GOLEMcoref, ImCoref-CeS, explicit-semantic eval, Pujara collective ER, FactTrack, EventRAG, E2RAG, EventSocraticKG, CharToM-QA, NarraBench, uncertainty-in-KG)",
+   "step": "deliverable",
+   "status": "implemented_unverified",
+   "evidence": [
+    "docs/research/PRIOR_ART_MATRIX.md"
+   ],
+   "tests": [],
+   "notes": "built from the report's citations; references not independently checked (marked 'as reported')"
+  },
+  {
+   "id": "R021",
+   "section": "Research landscape",
+   "requirement": "Record licences: BookNLP MIT, Maverick CC BY-NC-SA, BOOKCOREF, LitBank, PDNC",
+   "step": "eng",
+   "status": "verified",
+   "evidence": [
+    "THIRD_PARTY_LICENSES.md"
+   ],
+   "tests": [],
+   "notes": "BOOKCOREF/Maverick CC BY-NC-SA research only; PDNC and BookNLP/f-coref marked verify"
+  },
+  {
+   "id": "R022",
+   "section": "Research landscape",
+   "requirement": "Checker/splitter repairing external proposal clusters (ImCoref-CeS style)",
+   "step": "B",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R023",
+   "section": "Capability targets",
+   "requirement": "TARGET: Conventional literary coref within 3 LEA/CoNLL points of strongest local baseline",
+   "step": "targets",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R024",
+   "section": "Capability targets",
+   "requirement": "TARGET: False-merge risk >=25% reduction at matched internal coverage",
+   "step": "targets",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R025",
+   "section": "Capability targets",
+   "requirement": "TARGET: Candidate recall >=97% named, >=93% overall",
+   "step": "targets",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R026",
+   "section": "Capability targets",
+   "requirement": "TARGET: Identity revelation repair >=90% affected dependent facts repaired",
+   "step": "targets",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R027",
+   "section": "Capability targets",
+   "requirement": "TARGET: Temporal-state QA beats unstructured RAG and flat-KG significantly",
+   "step": "targets",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R028",
+   "section": "Capability targets",
+   "requirement": "TARGET: Observer-specific knowledge QA >=85% on human gold",
+   "step": "targets",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R029",
+   "section": "Capability targets",
+   "requirement": "TARGET: Spoiler leakage <1% high-severity on human-reviewed cases",
+   "step": "targets",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R030",
+   "section": "Capability targets",
+   "requirement": "TARGET: Event participant accuracy >=90% on gold events",
+   "step": "targets",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R031",
+   "section": "Capability targets",
+   "requirement": "TARGET: State continuity into panels >=90% human-scored",
+   "step": "targets",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R032",
+   "section": "Capability targets",
+   "requirement": "TARGET: Wrong canonical fact promotion <2% on high-confidence promoted facts",
+   "step": "targets",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R033",
+   "section": "Capability targets",
+   "requirement": "TARGET: Human-review queue bounded and reported",
+   "step": "targets",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R034",
+   "section": "Capability targets",
+   "requirement": "TARGET: Runtime fits 8 GB VRAM / 16 GB RAM, no CPU offload",
+   "step": "targets",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R035",
+   "section": "Architecture",
+   "requirement": "Observation ledger: immutable except extractor-version supersession; id, span, frame, predicate, args by mention, modality, extractor, confidence, evidence_hash",
+   "step": "C",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R036",
+   "section": "Architecture",
+   "requirement": "Hypothesis table: kind, subject, candidate, score, status, support, contradict, dependency ids; top-k (k=3)",
+   "step": "I",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R037",
+   "section": "Architecture",
+   "requirement": "Canonical projection only via promotion gates; projection records hypotheses and evidence",
+   "step": "I",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R038",
+   "section": "Architecture",
+   "requirement": "Inference objective L+E+R+T+D-C over bounded components; fit calibrated logistic/pairwise first, no hand-tuned weights; factor graph only if relational factors add value",
+   "step": "H",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R039",
+   "section": "Architecture",
+   "requirement": "Learned scorer input packet (mention, candidate incl. last 3 events/persona/relations/location, frame, independent proposals, constraints) -> same/different/unresolved + calibrated confidence + evidence refs",
+   "step": "G",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R040",
+   "section": "Architecture",
+   "requirement": "Three scorers: logistic/GBDT, 100-300M cross-encoder, <=8B LLM adjudicator only on ambiguous high-impact residue; cross-encoder must beat hand-tuned score before LLM path",
+   "step": "G",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R041",
+   "section": "Architecture",
+   "requirement": "Eight candidate channels; Recall@1/3/5/10 measured separately from ranking",
+   "step": "F",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R042",
+   "section": "Architecture",
+   "requirement": "apply_revelation by dependency: descendants, component, repairs, score, promote or defer, invalidate and reproject only affected, else review queue",
+   "step": "J",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R043",
+   "section": "Architecture",
+   "requirement": "Repair handles identity revelation, false identity, changed title holder, contradicted historical claim, changed event interpretation, frame reassignment; never rewrites earlier observer beliefs",
+   "step": "J",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R044",
+   "section": "Architecture",
+   "requirement": "Pipeline ordering: frame segmentation before mentions/observations and before fact projection",
+   "step": "order",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R045",
+   "section": "Gates",
+   "requirement": "Gate 1: oracle substitutions (gold mentions, speaker, addressee, candidate set, mention->entity, events, frames) with effect measured separately, before scorer engineering",
+   "step": "A",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R046",
+   "section": "Gates",
+   "requirement": "Gate 1: does perfect coref improve scene-state accuracy? (is coref the adaptation bottleneck)",
+   "step": "A",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R047",
+   "section": "Gates",
+   "requirement": "Gate 2: benchmark EGIS, BookNLP, Maverick, BOOKCOREF-compatible, BookNLP->checker, Maverick->checker, proposal union->scorer; accept only if candidate recall up, false merges not up, survives 2 OOD sets, no novel-specific rules",
+   "step": "B",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R048",
+   "section": "Gates",
+   "requirement": "Gate 3: mention-bound events for 9 classes; works without canonical identity; identity corrections need no re-extraction; event features improve candidate ranking",
+   "step": "C",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R049",
+   "section": "Gates",
+   "requirement": "Gate 4: collective inference on components <=20; independent vs greedy vs beam vs PSL; reject if <1 F1 and no catastrophic-merge/repair gain",
+   "step": "H",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R050",
+   "section": "Gates",
+   "requirement": "Gate 5: synthetic corruption/repair benchmark (6 corruptions; repair_precision, repair_recall, rows touched, incorrect remaining, unnecessary changed, time)",
+   "step": "J",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R051",
+   "section": "Gates",
+   "requirement": "Gate 6: chapter-indexed challenge catalogue from the three novels as development material, not unseen test",
+   "step": "catalogue",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R052",
+   "section": "Gates",
+   "requirement": "Independent holdouts: Regency/social, detective, contemporary first-person, SF with clones, unreliable narration, translated JP/KR/CN work, GOLEMcoref where licensing permits; no genre claim from RI+ORV+LotM",
+   "step": "O",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R053",
+   "section": "Gates",
+   "requirement": "LitBank useful but not sole proof of book-scale performance",
+   "step": "O",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R054",
+   "section": "Statistical discipline",
+   "requirement": "Paired resampling only over independent units; per-book results; permutation tests for paired comparisons",
+   "step": "stats",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R055",
+   "section": "Statistical discipline",
+   "requirement": "Expose coverage; merge precision and split errors separately; risk-coverage curves; distinguish tuning / exposed test / untouched holdout",
+   "step": "stats",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R056",
+   "section": "RI annotations",
+   "requirement": "Keep coref annotations; add small challenge layer (frame/timeline, identity revelation, claim source, observer knowledge, event participants, designation type), capped 250-400 hard decisions plus easy/negative",
+   "step": "N",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R057",
+   "section": "RI annotations",
+   "requirement": "Adapter stays read-only",
+   "step": "N",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R058",
+   "section": "Hardware budget",
+   "requirement": "Cross-encoder <=300M fp16; LLM Q4 <=8B one at a time; graph/solver CPU; cached small embeddings; SQLite FTS/vector index retrieval; bounded component; no full-novel prompt; no CPU offload",
+   "step": "resources",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R059",
+   "section": "Downstream",
+   "requirement": "Per-experiment downstream intervention: baseline context vs flat dossier vs current state_of vs evidence-aware state_of",
+   "step": "P",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R060",
+   "section": "Downstream",
+   "requirement": "Text-side scores: cast, body/persona, attire, injury, location, time/lighting, knowledge/spoiler, relationships, props, forbidden additions",
+   "step": "P",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R061",
+   "section": "Downstream",
+   "requirement": "Image-side scores: person count, identity, pose, spatial relation, costume, prop, location continuity, spoiler leakage",
+   "step": "P",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R062",
+   "section": "Downstream",
+   "requirement": "Claim form: reducing canonical-state errors by X% reduces adaptation errors by Y%",
+   "step": "P",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R063",
+   "section": "Agent prompt invariants",
+   "requirement": "INVARIANT: core never imports pipeline",
+   "step": "invariants",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R064",
+   "section": "Agent prompt invariants",
+   "requirement": "INVARIANT: state_of(target, timeline, position, observer=READER) stays the authoritative downstream interface",
+   "step": "invariants",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R065",
+   "section": "Agent prompt invariants",
+   "requirement": "INVARIANT: local-only default runtime and evaluation",
+   "step": "invariants",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R066",
+   "section": "Agent prompt invariants",
+   "requirement": "INVARIANT: max 8B LLM",
+   "step": "invariants",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R067",
+   "section": "Agent prompt invariants",
+   "requirement": "INVARIANT: no destructive identity merging",
+   "step": "invariants",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R068",
+   "section": "Agent prompt invariants",
+   "requirement": "INVARIANT: no unsupported canonical facts",
+   "step": "invariants",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R069",
+   "section": "Agent prompt invariants",
+   "requirement": "INVARIANT: no future-information leakage",
+   "step": "invariants",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R070",
+   "section": "Agent prompt invariants",
+   "requirement": "INVARIANT: no novel-specific production rules",
+   "step": "invariants",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R071",
+   "section": "Agent prompt invariants",
+   "requirement": "INVARIANT: human gold read-only",
+   "step": "invariants",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R072",
+   "section": "Agent prompt invariants",
+   "requirement": "INVARIANT: preserve existing annotations and DB migrations",
+   "step": "invariants",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R073",
+   "section": "Prompt: research corpus",
+   "requirement": "Machine-readable chapter-indexed challenge catalogue for the 17 categories across RI 1-500, ORV 1-551, LotM 1-213; no chapter facts hardcoded",
+   "step": "catalogue",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R074",
+   "section": "Prompt: research corpus",
+   "requirement": "Distinguish every identified narrative risk from a measured EchoTales failure",
+   "step": "catalogue",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R075",
+   "section": "Prompt: Phase A",
+   "requirement": "Freeze production config; reproduce P&P dev/test EGIS, BookNLP, Maverick, LitBank, LotM/ORV/RI behaviour checks",
+   "step": "A",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R076",
+   "section": "Prompt: Phase A",
+   "requirement": "Oracle effects on LEA, CoNLL, merge precision, split error, coverage, candidate recall, scene-state accuracy, storyboard correctness; report before building next major component",
+   "step": "A",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R077",
+   "section": "Prompt: Phase B",
+   "requirement": "Store proposals (source, span, proposed cluster, source confidence, model/version); never canonical",
+   "step": "B",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R078",
+   "section": "Prompt: Phase B",
+   "requirement": "Measure agreement, disagreement, error overlap, oracle union recall, candidate recall, precision on agreement and on disagreement; no ensemble before complementary error shown",
+   "step": "B",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R079",
+   "section": "Prompt: Phase C",
+   "requirement": "Versioned Observation, EventObservation, ClaimObservation, ArgumentRef; each with source span, discourse position, frame id, extractor/version, confidence, evidence hash; never rewritten on identity change",
+   "step": "C",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R080",
+   "section": "Prompt: Phase D",
+   "requirement": "Frame classes support hierarchy; discourse, story and observer-knowledge time kept separate",
+   "step": "D",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R081",
+   "section": "Prompt: Phase E",
+   "requirement": "Generalise alias handling into typed designation bindings without breaking AliasBinding consumers",
+   "step": "E",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R082",
+   "section": "Prompt: Phase F",
+   "requirement": "Channels: lexical, designation, recent discourse, event neighbourhood, relation neighbourhood, timeline/persona, semantic description, external proposal; do not blame scorer for missing candidates",
+   "step": "F",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R083",
+   "section": "Prompt: Phase G",
+   "requirement": "Baselines existing EGIS / logistic-GBDT / compact cross-encoder; local context plus structured event/frame/candidate evidence; no direct canonical mutation",
+   "step": "G",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R084",
+   "section": "Prompt: Phase H",
+   "requirement": "Factors local, event role, relation, timeline/frame, co-presence, office, cannot-link, independent evidence, proposal agreement; keep NEW_ENTITY and UNRESOLVED; no double counting via dependency lineage; reject if no measurable error reduction",
+   "step": "H",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R085",
+   "section": "Prompt: Phase I",
+   "requirement": "Hypothesis records subject, candidate, support, contradiction, dependencies, confidence, status, creation/revision positions; every canonical binding/fact points to justifying evidence/hypotheses",
+   "step": "I",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R086",
+   "section": "Prompt: Phase J",
+   "requirement": "Dependency index; 8-step repair; tested with injected corruption first",
+   "step": "J",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R087",
+   "section": "Prompt: Phase K",
+   "requirement": "knows, believes, suspects, intends, claims, communicates, withholds, learns, forgets; no reader->character copy; no belief->world truth; spoiler-leak tests at observer=READER",
+   "step": "K",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R088",
+   "section": "Prompt: Phase L",
+   "requirement": "Ownership, possession, control, transfer and destruction events",
+   "step": "L",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R089",
+   "section": "Prompt: Phase M",
+   "requirement": "Rules: IF/THEN possible consequence, scope, source, validity, exceptions, certainty; exposition not authoritative; inference support only",
+   "step": "M",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R090",
+   "section": "Prompt: Phase N",
+   "requirement": "Human challenge set annotating frame, selected event participants, designation/revelation, claim source, observer knowledge, temporal state; RI coref gold unchanged",
+   "step": "N",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R091",
+   "section": "Prompt: Phase O",
+   "requirement": "Evaluate untouched realistic, detective, unreliable first person, SF copies, translated fiction, GOLEMcoref where permitted",
+   "step": "O",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R092",
+   "section": "Prompt: Phase P",
+   "requirement": "Human-score cast, persona/body, costume, injury, location, time, relationship, props, hidden/revealed info, spoiler leakage; measure whether graph improvements reduce adaptation errors",
+   "step": "P",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R093",
+   "section": "Prompt: acceptance policy",
+   "requirement": "Before implementation define hypothesis, baseline, metric, minimum effect, resource ceiling, stop condition per component",
+   "step": "prereg",
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/NARRATIVE_RND_PROGRESS.md"
+   ],
+   "tests": [],
+   "notes": "gates pre-registered before any phase was built"
+  },
+  {
+   "id": "R094",
+   "section": "Prompt: acceptance policy",
+   "requirement": "Reject failed ideas and retain the result; never tune on exposed P&P test; report per-book and uncertainty; no cherry-picked headline cases",
+   "step": "prereg",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R095",
+   "section": "Prompt: engineering",
+   "requirement": "ENG: Fix the ruff ratchet",
+   "step": "eng",
+   "status": "verified",
+   "evidence": [
+    "packages/pipeline/tests/test_lint_ratchet.py",
+    "ruff check packages (159 <= baseline 202)"
+   ],
+   "tests": [],
+   "notes": "232 -> 159; fixed a real NameError (engine_registry) in commands.py"
+  },
+  {
+   "id": "R096",
+   "section": "Prompt: engineering",
+   "requirement": "ENG: Preserve adapter compatibility",
+   "step": "eng",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R097",
+   "section": "Prompt: engineering",
+   "requirement": "ENG: Keep fastcoref/Maverick environments isolated",
+   "step": "eng",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R098",
+   "section": "Prompt: engineering",
+   "requirement": "ENG: Pin all experimental dependencies",
+   "step": "eng",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R099",
+   "section": "Prompt: engineering",
+   "requirement": "ENG: Record model licence and commercial constraints",
+   "step": "eng",
+   "status": "verified",
+   "evidence": [
+    "THIRD_PARTY_LICENSES.md"
+   ],
+   "tests": [],
+   "notes": "BOOKCOREF/Maverick CC BY-NC-SA research only; PDNC and BookNLP/f-coref marked verify"
+  },
+  {
+   "id": "R100",
+   "section": "Prompt: engineering",
+   "requirement": "ENG: One GPU model loaded at a time",
+   "step": "eng",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R101",
+   "section": "Prompt: engineering",
+   "requirement": "ENG: Migration tests for every schema revision",
+   "step": "eng",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R102",
+   "section": "Prompt: engineering",
+   "requirement": "ENG: Synthetic tests with no RI/ORV/LotM names",
+   "step": "eng",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R103",
+   "section": "Prompt: deliverables",
+   "requirement": "DELIVERABLE: chapter-level challenge catalogue",
+   "step": "deliverable",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R104",
+   "section": "Prompt: deliverables",
+   "requirement": "DELIVERABLE: literature/prior-art matrix",
+   "step": "deliverable",
+   "status": "implemented_unverified",
+   "evidence": [
+    "docs/research/PRIOR_ART_MATRIX.md"
+   ],
+   "tests": [],
+   "notes": "built from the report's citations; references not independently checked (marked 'as reported')"
+  },
+  {
+   "id": "R105",
+   "section": "Prompt: deliverables",
+   "requirement": "DELIVERABLE: baseline runs",
+   "step": "deliverable",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R106",
+   "section": "Prompt: deliverables",
+   "requirement": "DELIVERABLE: oracle decomposition",
+   "step": "deliverable",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R107",
+   "section": "Prompt: deliverables",
+   "requirement": "DELIVERABLE: candidate-recall report",
+   "step": "deliverable",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R108",
+   "section": "Prompt: deliverables",
+   "requirement": "DELIVERABLE: scorer comparison",
+   "step": "deliverable",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R109",
+   "section": "Prompt: deliverables",
+   "requirement": "DELIVERABLE: collective-inference ablations",
+   "step": "deliverable",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R110",
+   "section": "Prompt: deliverables",
+   "requirement": "DELIVERABLE: corruption/repair benchmark",
+   "step": "deliverable",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R111",
+   "section": "Prompt: deliverables",
+   "requirement": "DELIVERABLE: epistemic challenge results",
+   "step": "deliverable",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R112",
+   "section": "Prompt: deliverables",
+   "requirement": "DELIVERABLE: resource measurements",
+   "step": "deliverable",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R113",
+   "section": "Prompt: deliverables",
+   "requirement": "DELIVERABLE: independent holdout results",
+   "step": "deliverable",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R114",
+   "section": "Prompt: deliverables",
+   "requirement": "DELIVERABLE: downstream adaptation impact",
+   "step": "deliverable",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R115",
+   "section": "Prompt: deliverables",
+   "requirement": "DELIVERABLE: rejected approaches",
+   "step": "deliverable",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R116",
+   "section": "Prompt: deliverables",
+   "requirement": "DELIVERABLE: final architecture decision",
+   "step": "deliverable",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  },
+  {
+   "id": "R117",
+   "section": "Prompt: deliverables",
+   "requirement": "Do not claim novelty or superiority until benchmark evidence exists",
+   "step": "prereg",
+   "status": "todo",
+   "evidence": [],
+   "tests": [],
+   "notes": ""
+  }
+ ]
+}

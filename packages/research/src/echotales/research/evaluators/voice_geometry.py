@@ -119,4 +119,4 @@ def identify(wav_path: Path, geom: BankGeometry, ve=None) -> tuple[str, dict[str
     e = np.asarray(ve.embeds_from_wavs([wav], sample_rate=ve.hp.sample_rate, as_spk=True), dtype=float)
     e /= np.linalg.norm(e)
     sims = geom.emb @ e
-    return geom.ids[int(sims.argmax())], {v: float(x) for v, x in zip(geom.ids, sims)}
+    return geom.ids[int(sims.argmax())], {v: float(x) for v, x in zip(geom.ids, sims, strict=False)}

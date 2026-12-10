@@ -6,7 +6,6 @@ import wave
 from pathlib import Path
 
 import numpy as np
-
 from echotales.pipeline.voice.export import normalise_chapter_track
 
 from eval.evaluation_gate import (

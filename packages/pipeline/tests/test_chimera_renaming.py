@@ -63,7 +63,7 @@ def test_capitalisation_and_token_count_are_preserved(pi):
     s = "Fang Yuan walked to Gu Yue Village."
     out = pi.rename(s)
     assert len(out.split()) == len(s.split())
-    assert all(t[0].isupper() for t, o in zip(out.split(), s.split()) if o[0].isupper())
+    assert all(t[0].isupper() for t, o in zip(out.split(), s.split(), strict=False) if o[0].isupper())
 
 
 def test_independent_whole_string_renaming_would_break_containment(pi):

@@ -299,7 +299,7 @@ def run(cfg: ExperimentConfig, *, stub: bool):
     summary["collapse"] = bool(not summary["primary_rates_passed"] or a2 is None or a1 is None or a2 - a1 < 0.05)
     if summary["collapse"]:
         summary["status"] = "KILL (collapse)"
-    for t, x, e in zip(gtrials, rows, extra):
+    for t, x, e in zip(gtrials, rows, extra, strict=False):
         t.outputs.update({"cands": e["cands"], "llm": x["llm"], "raw": e["raw"],
                           "gold_in_shortlist": x["gold_in_shortlist"], "gold": x["gold"],
                           "pred": x["pred"], "gender_gold": x["gender_gold"],

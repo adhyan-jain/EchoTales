@@ -58,7 +58,7 @@ def cubic_bezier(
     p2: tuple[float, float] = (0.58, 1.0),
 ) -> float:
     """Evaluate cubic Bézier easing curve at normalized progress t in [0.0, 1.0].
-    
+
     Default curve is standard ease-in-out.
     """
     t_clamped = max(0.0, min(1.0, t))
@@ -155,7 +155,7 @@ def apply_parallax_transform(
     keyframe: CameraKeyframe,
 ) -> tuple[float, float, float]:
     """Calculate effective (zoom, pan_x, pan_y) for a layer given its z_depth.
-    
+
     Depth scaling:
     - Foreground (z < 1.0) moves faster than subject.
     - Subject (z = 1.0) moves at base camera speed.

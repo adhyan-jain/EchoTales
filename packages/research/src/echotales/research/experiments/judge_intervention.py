@@ -106,7 +106,7 @@ def run(cfg: ExperimentConfig, *, stub: bool):
                                 outputs={"survived": survived, "rendered": row["rendered"],
                                          "base_compliant": base_ok, "wrong_prompt": w.prompt},
                                 metrics={f"{j}_{k}": round(float(v), 4) for j in JUDGES
-                                         for k, v in zip(("base", "wrong"), row[f"{j}_pair"])}))
+                                         for k, v in zip(("base", "wrong"), row[f"{j}_pair"], strict=False)}))
 
     by_type = {}
     for e in ERRORS:

@@ -103,7 +103,7 @@ def _fit_poisson(train) -> np.ndarray:
 def _search(d, geom: BankGeometry, w: dict, lam: float, seed: int) -> dict[str, str]:
     """Deterministic coordinate ascent starting from the diverse cast."""
     assign = cast([(c.name, c.gender) for c in d["chars"]], geom, mode="diverse", seed=seed)
-    pool = {g: [v for v, gg in zip(geom.ids, geom.genders) if gg == g] for g in ("M", "F")}
+    pool = {g: [v for v, gg in zip(geom.ids, geom.genders, strict=False) if gg == g] for g in ("M", "F")}
     nbr: dict[str, list[tuple[str, float]]] = {c.name: [] for c in d["chars"]}
     for p in d["pairs"]:
         coef = d["need"][p] - lam * w[p]
@@ -171,7 +171,7 @@ def run(cfg: ExperimentConfig, *, stub: bool):
     if stub:
         # The synthetic ladder is nearly error-free; plant addressee captures
         # (the dominant real error class) so the stub exercises every path.
-        for d, nv in zip(data, novels):
+        for d, nv in zip(data, novels, strict=False):
             for q in nv.quotes[::5]:
                 if q.addressees and q.addressees[0] != q.speaker:
                     d["errors"].append((q.speaker, q.addressees[0]))

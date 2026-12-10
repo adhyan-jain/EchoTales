@@ -66,8 +66,8 @@ def run(cfg: ExperimentConfig, *, stub: bool):
                 want = [getattr(spec[r["unit_id"]], attr) for r in rs]
                 clip = [max(labels, key=lambda lb: r["metrics"].get(f"clip_{attr}_{lb}", 0.0)) for r in rs]
                 lv = [r["outputs"]["llava"].get(attr) for r in rs]
-                k_clip = sum(c == w for c, w in zip(clip, want))
-                k_llava = sum(x == w for x, w in zip(lv, want))
+                k_clip = sum(c == w for c, w in zip(clip, want, strict=False))
+                k_llava = sum(x == w for x, w in zip(lv, want, strict=False))
                 # Decisive = the probe committed to *some* value at >= 0.8:
                 # what the "free" variant's default commitment is measured by.
                 dec = sum(max(r["metrics"].get(f"clip_{attr}_{lb}", 0.0) for lb in labels) >= 0.8 for r in rs)

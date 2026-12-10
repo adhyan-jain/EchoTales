@@ -53,7 +53,7 @@ def test_pocket_engine_is_registered_on_cpu() -> None:
 def test_get_engine_returns_pocket_engine() -> None:
     engine = get_engine("pocket", voice="alba")
     assert engine.name == "pocket"
-    assert getattr(engine, "device") == "cpu"
+    assert engine.device == "cpu"
 
 
 def test_pocket_preset_voice_synthesizes_pcm16_wav_without_network(tmp_path: Path, monkeypatch) -> None:

@@ -22,10 +22,9 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
-
 from echotales.pipeline.paths import DATA_ROOT
 from echotales.pipeline.workers_zimage import available_ram_gb, model_dir
+from PIL import Image, ImageDraw, ImageFilter
 
 log = logging.getLogger(__name__)
 
@@ -216,7 +215,11 @@ def train_zimage_lora(
     """Train a Z-Image Turbo LoRA safely on 8 GB VRAM + 16 GiB RAM using cached TE + VAE latents."""
     import bitsandbytes as bnb
     import torch
-    from diffusers import FlowMatchEulerDiscreteScheduler, GGUFQuantizationConfig, ZImageTransformer2DModel
+    from diffusers import (
+        FlowMatchEulerDiscreteScheduler,
+        GGUFQuantizationConfig,
+        ZImageTransformer2DModel,
+    )
     from peft import LoraConfig, get_peft_model, get_peft_model_state_dict
     from safetensors.torch import save_file
 

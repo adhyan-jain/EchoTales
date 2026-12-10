@@ -30,6 +30,7 @@ from echotales.core.pipeline_run import (
 from echotales.core.state import StateResolver
 from echotales.core.store import Store
 from echotales.pipeline.config import get_settings
+from echotales.pipeline.engines import registry as engine_registry
 from echotales.pipeline.version import PIPELINE_VERSION
 
 log = logging.getLogger(__name__)
@@ -1489,7 +1490,9 @@ def _pages_from_storyboard(args: argparse.Namespace) -> int:
                 if args.draw == "zimage":
                     from echotales.core.store import Store as _Store
                     from echotales.pipeline import paths as _paths
-                    from echotales.pipeline.assets.character_ref import ensure_storyboard_character_refs
+                    from echotales.pipeline.assets.character_ref import (
+                        ensure_storyboard_character_refs,
+                    )
 
                     _db = getattr(args, "db", None)
                     _db_file = Path(_db) if _db else (_paths.db_path(_nid) if _nid else None)

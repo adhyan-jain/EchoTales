@@ -11,14 +11,14 @@ from __future__ import annotations
 import csv
 import json
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import numpy as np
-from PIL import Image
-
 from echotales.pipeline.keyframes import qa
+from PIL import Image
 
 log = logging.getLogger(__name__)
 

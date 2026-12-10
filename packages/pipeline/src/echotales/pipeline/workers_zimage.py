@@ -41,6 +41,7 @@ import os
 import time
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 from echotales.pipeline.workers_contract import ImageWorkerRequest, ImageWorkerResponse
 from echotales.pipeline.workers_local import fit_size, plan_chunks
@@ -364,7 +365,11 @@ class LocalZImageWorker:
                         num_inference_steps=n_steps, guidance_scale=GUIDANCE, generator=gen,
                     ).images[0]
                 if greyscale:
-                    from echotales.pipeline.render.palette import Palette, PaletteSpec, apply_palette
+                    from echotales.pipeline.render.palette import (
+                        Palette,
+                        PaletteSpec,
+                        apply_palette,
+                    )
 
                     image = apply_palette(image, PaletteSpec(palette=Palette.INK))
                 duration = time.time() - started

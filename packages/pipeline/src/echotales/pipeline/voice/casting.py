@@ -303,7 +303,7 @@ def verify_no_co_occurring_voice_collisions(
     embedding_map: dict[str, list[float]] | None = None,
 ) -> list[tuple[str, str, str]]:
     """Verify that no two characters in the same scene share the same speaker voice or near-identical timbre.
-    
+
     Returns list of collision tuples (char_a, char_b, shared_or_colliding_speaker_id).
     """
     collisions: list[tuple[str, str, str]] = []

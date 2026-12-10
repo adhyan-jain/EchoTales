@@ -17,7 +17,15 @@ from typing import Any
 from echotales.core.store import Store
 from echotales.pipeline.llm.tasks import Task
 from echotales.pipeline.storyboard.inputs import ChapterInput
-from echotales.pipeline.storyboard.schema import CastMember, Letter, LetterKind, Purpose, Segment, Shape, Shot
+from echotales.pipeline.storyboard.schema import (
+    CastMember,
+    Letter,
+    LetterKind,
+    Purpose,
+    Segment,
+    Shape,
+    Shot,
+)
 from echotales.pipeline.storyboard.validators import Report, WPanel
 from pydantic import BaseModel, Field
 

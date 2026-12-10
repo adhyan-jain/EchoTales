@@ -37,7 +37,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
 
-
 DEFAULT_NARRATOR_REF = "p360"
 DEFAULT_EXAGGERATION = 1.1
 DEFAULT_CFG_WEIGHT = 0.5

@@ -1205,7 +1205,10 @@ def character_brief(
     twin_partner = ""
     if hasattr(store, "conn"):
         try:
-            from echotales.pipeline.assets.character_ref import get_twin_partner, link_twin_identities
+            from echotales.pipeline.assets.character_ref import (
+                get_twin_partner,
+                link_twin_identities,
+            )
 
             link_twin_identities(store, novel_id)
             twin_partner = get_twin_partner(store, novel_id, self_id) or ""

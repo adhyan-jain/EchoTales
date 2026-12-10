@@ -8,10 +8,10 @@ line fell back to every voice in the bank.
 
 from __future__ import annotations
 
+from echotales.pipeline.persona.traits import TraitProfile
 from echotales.pipeline.voice.bank import BankVoice, VoiceBank
 from echotales.pipeline.voice.casting import cast_voices
 from echotales.pipeline.voice.runner import _crowd_voice, _unconfirmed_voice
-from echotales.pipeline.persona.traits import TraitProfile
 
 
 def _bank(males: int = 6, females: int = 6, age: int = 35) -> VoiceBank:

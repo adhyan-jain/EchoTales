@@ -116,7 +116,7 @@ def simulate(lines: list[Line], cast: list[str], dist, params: ListenerParams) -
         v = ln.voice
         gold = idx[ln.speaker]
         vp = voice_post(v)
-        post = _normalise([a * b for a, b in zip(vp, prior())])
+        post = _normalise([a * b for a, b in zip(vp, prior(), strict=False)])
         surprise = 0.0
         if ln.tag in ("explicit", "anaphoric"):
             rel = 1.0 if ln.tag == "explicit" else p.rho

@@ -256,7 +256,7 @@ def render_shot_with_video_or_fallback(
     fps: int = 24,
 ) -> tuple[str, str, VideoQAReport | None]:
     """Attempt Path 2 video render; automatically fall back to Path 1 on QA failure.
-    
+
     Returns (rendered_video_path, tier_used, qa_report).
     tier_used is either 'video' or '2.5d_fallback'.
     """

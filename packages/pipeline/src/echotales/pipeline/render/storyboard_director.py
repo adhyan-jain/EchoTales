@@ -80,7 +80,7 @@ def plan_storyboard_for_beat(
         p_idx += 1
 
     # Plan panels for dialogue and action
-    for span, dec in zip(spans, decisions):
+    for span, dec in zip(spans, decisions, strict=False):
         if dec.disposition == ProseDisposition.CUT:
             continue
 

@@ -30,7 +30,7 @@ DEFAULT_PARAMS = {"pairs": [["earsp004", "earsp024"], ["earsp010", "earsp012"]],
 def _identity_curve(sims_a: list[float], sims_b: list[float]) -> list[float]:
     """Relative identity in [0,1]: 0 = sounds like A, 1 = sounds like B."""
     out = []
-    for a, b in zip(sims_a, sims_b):
+    for a, b in zip(sims_a, sims_b, strict=False):
         out.append(float((1 - a) / ((1 - a) + (1 - b))) if (2 - a - b) > 0 else 0.5)
     return out
 

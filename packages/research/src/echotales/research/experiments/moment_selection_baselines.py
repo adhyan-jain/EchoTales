@@ -66,7 +66,7 @@ def run(cfg: ExperimentConfig, *, stub: bool):
             per_pair.setdefault(key, []).append(len(tops[a] & tops[b]) / len(tops[a] | tops[b]))
             tau = kendalltau(sc[a], sc[b]).statistic
             per_tau.setdefault(key, []).append(0.0 if tau != tau else float(tau))
-        for b, i in zip(ch, range(len(ch))):
+        for b, i in zip(ch, range(len(ch)), strict=False):
             trials.append(Trial(unit_id=b.id, condition="scores", seed=0,
                                 metrics={n: round(float(sc[n][i]), 5) for n in names}))
     summary = {"chapters": len(chs), "beats": len(trials), "budget": p["budget"], "pairs": {}}

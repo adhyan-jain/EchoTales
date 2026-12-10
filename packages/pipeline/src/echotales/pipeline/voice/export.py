@@ -40,7 +40,7 @@ class _Line(Protocol):
 def gaps_for(lines: Sequence[_Line]) -> list[float]:
     """The pause before each line after the first (`len(lines) - 1` values)."""
     out: list[float] = []
-    for prev, line in zip(lines, lines[1:]):
+    for prev, line in zip(lines, lines[1:], strict=False):
         if line.block_index - prev.block_index > 1:
             out.append(SCENE_GAP_S)
         elif line.voice != prev.voice:
@@ -68,7 +68,7 @@ def chapter_metadata(titles: Sequence[str], durations: Sequence[float], *, title
     """ffmetadata text with one chapter per track, in milliseconds."""
     lines = [";FFMETADATA1", f"title={_meta_escape(title)}", f"artist={_meta_escape(author)}", "genre=Audiobook"]
     start = 0
-    for name, seconds in zip(titles, durations):
+    for name, seconds in zip(titles, durations, strict=False):
         end = start + round(seconds * 1000)
         lines += ["[CHAPTER]", "TIMEBASE=1/1000", f"START={start}", f"END={end}", f"title={_meta_escape(name)}"]
         start = end

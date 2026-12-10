@@ -371,7 +371,7 @@ def cast_check(
     """
     bank_meta = bank_meta or {}
     speakers: dict[str, dict[str, Any]] = {}
-    for t, m in zip(timings, metrics):
+    for t, m in zip(timings, metrics, strict=False):
         s = speakers.setdefault(t.speaker_id or t.speaker_label or "narrator", {
             "label": t.speaker_label or "narrator", "voices": set(), "lines": 0, "f0": []})
         s["voices"].add(t.voice)
@@ -392,7 +392,7 @@ def cast_check(
                                    "line_ids": [t.span_id, u.span_id]})
     # Different bank voices that sound alike: same gender, median F0 within a semitone.
     by_voice: dict[str, list[float]] = defaultdict(list)
-    for t, m in zip(timings, metrics):
+    for t, m in zip(timings, metrics, strict=False):
         if m.f0:
             by_voice[t.voice].append(m.f0)
     med = {v: float(np.median(f)) for v, f in by_voice.items()}
@@ -523,7 +523,7 @@ def audit_chapter(
         heard = transcribe([Path(t.audio_path) for t in timings])
         wers, ref_total, err_total = [], 0, 0
         bad: list[LineMetrics] = []
-        for m, h in zip(metrics, heard):
+        for m, h in zip(metrics, heard, strict=False):
             m.asr = compare_text(m.text, h)
             wers.append(m.asr["wer"])
             ref_total += m.asr["ref_words"]

@@ -37,7 +37,7 @@ def test_voice_timing_cuts_only_on_line_boundaries(tmp_path: Path) -> None:
     shots = episode.plan_episode_shots(panels, timing, mode="voice")
     assert shots[0].start == 0.0 and shots[-1].end == pytest.approx(timing[-1].end_gapless)
     assert episode.timing_stats(shots, timing)["mid_line_cuts"] == 0
-    for a, b in zip(shots, shots[1:]):
+    for a, b in zip(shots, shots[1:], strict=False):
         assert a.end == b.start  # gapless: the picture tiles the audio
 
 
@@ -74,7 +74,7 @@ def test_a_panel_held_past_the_cap_warns_and_keeps_the_camera_moving(tmp_path: P
     shots = episode.plan_episode_shots(panels, timing, mode="voice", long_hold=20.0)
     assert len(shots) == 1 and len(shots[0].moves) >= 3
     assert shots[0].moves[0] is shots[0].move and shots[0].moves[1] is not shots[0].moves[0]
-    assert all(a is not b for a, b in zip(shots[0].moves, shots[0].moves[1:]))  # successive moves differ
+    assert all(a is not b for a, b in zip(shots[0].moves, shots[0].moves[1:], strict=False))  # successive moves differ
     warn = episode.long_hold_warnings(shots, 20.0)
     assert len(warn) == 1 and warn[0]["seconds"] == pytest.approx(30.0) and warn[0]["panel_id"] == shots[0].panel_id
     n = 90

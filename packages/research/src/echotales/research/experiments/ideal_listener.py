@@ -87,7 +87,7 @@ def render_lines(win, assign, rendered_speaker: list[str], policy: str, late_k: 
     attributor's (possibly wrong) speaker for each line."""
     out = []
     tagged_seen: dict[str, int] = {}
-    for q, rs in zip(win, rendered_speaker):
+    for q, rs in zip(win, rendered_speaker, strict=False):
         t = tag_of(q)
         if policy == "narrator":
             v = NARRATOR
@@ -219,7 +219,7 @@ def _crossover(rows, cmode, policy="full"):
         pts.append((rate, np.mean([r["comp"] for r in mine
                                    if r["cond"].startswith(f"rate|{policy}|")
                                    and float(r["cond"].split("|")[3]) == rate])))
-    for (r0, c0), (r1, c1) in zip(pts, pts[1:]):
+    for (r0, c0), (r1, c1) in zip(pts, pts[1:], strict=False):
         if c0 > narr >= c1:
             return float(r0 + (c0 - narr) * (r1 - r0) / (c0 - c1))
     return None

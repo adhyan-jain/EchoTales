@@ -330,7 +330,7 @@ _ROMAN_VALUES = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000
 
 def _roman_to_int(text: str) -> int:
     total = 0
-    for ch, nxt in zip(text, text[1:] + " "):
+    for ch, nxt in zip(text, text[1:] + " ", strict=False):
         value = _ROMAN_VALUES[ch]
         total += -value if _ROMAN_VALUES.get(nxt, 0) > value else value
     return total

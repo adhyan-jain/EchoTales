@@ -14,15 +14,22 @@ import os
 import re
 from dataclasses import dataclass, field
 
-from pydantic import BaseModel, Field
-
-from echotales.core.enums import AliasType, AssertedBy, AttributionMethod, Prominence, SpanType, TargetKind, TruthStatus
+from echotales.core.enums import (
+    AliasType,
+    AssertedBy,
+    AttributionMethod,
+    Prominence,
+    SpanType,
+    TargetKind,
+    TruthStatus,
+)
 from echotales.core.interval import FuzzyInterval
 from echotales.core.models import AliasBinding, Chapter, DiscoursePosition, Self, Span
 from echotales.core.store import Store
 from echotales.pipeline.llm.client import ModelClient
 from echotales.pipeline.llm.tasks import Task
 from echotales.pipeline.reader.quotes import QUOTE, quote_starts, tag_block
+from pydantic import BaseModel, Field
 
 #: Characters of tagged text per call. ~2,600 fit the local-low 4,096-token context with the cast list and the
 #: answer; larger windows made the 7B model drop tags (measured on ch7).
@@ -845,7 +852,7 @@ def _reconcile_roles(
         )
         try:
             answer = client.complete(Task.READER, prompt, RoleAnswer, novel_id=chapter.novel_id, chapter=chapter.number).value.character
-        except Exception:  # noqa: BLE001 - one failed role must not stop the chapter
+        except Exception:
             continue
         entry = index.resolve(answer)
         if entry is None:
@@ -1002,7 +1009,7 @@ def _mint_new_speakers(
             report.minted += 1
         entry = CastEntry(self_id if key not in existing else _id_of(store, novel_id, key), raw)
         cast.append(entry)
-        index._full.setdefault(key, entry)  # noqa: SLF001 - same module family; avoids rebuilding the index
+        index._full.setdefault(key, entry)
 
 
 def _id_of(store: Store, novel_id: str, key: str) -> str:

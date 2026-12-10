@@ -29,7 +29,7 @@ REPO = Path(__file__).resolve().parents[3]
 
 def _item(item_id: str = "XX-pre001", true_letter: str = "C") -> dict:
     names = {"A": ["Ann", "Bo", "Cy"], "B": ["Qk", "Zr", "Vm"], "B3": ["Dora", "Eli", "Finn"]}
-    cands = {arm: [{"letter": L, "name": n} for L, n in zip("ABC", ns)] for arm, ns in names.items()}
+    cands = {arm: [{"letter": L, "name": n} for L, n in zip("ABC", ns, strict=False)] for arm, ns in names.items()}
     return dict(
         id=item_id, event="XX", dataset="pd_v3", gutenberg=1, book="A Test Book", surface={"A": "the stranger", "B": "the stranger", "B3": "the stranger"},
         window="a [[stranger]] arrived", windows={a: "a [[stranger]] arrived" for a in R.ARMS},

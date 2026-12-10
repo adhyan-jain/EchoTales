@@ -2724,7 +2724,12 @@ def make_handler(
                     handle = registry.handles.get(parts[2])
                     if handle is None:
                         return self._json(404, {"error": f"unknown project {parts[2]!r}"})
-                    from echotales.pipeline.share import ShareConfig, ShareError, build_export_zip, share_bundle
+                    from echotales.pipeline.share import (
+                        ShareConfig,
+                        ShareError,
+                        build_export_zip,
+                        share_bundle,
+                    )
 
                     body = self._read_json()
                     try:

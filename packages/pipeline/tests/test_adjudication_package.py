@@ -98,7 +98,7 @@ def test_adversarial_reproduction_of_11082_denominator_and_precision() -> None:
     ann_rows = list(csv.DictReader(ann_path.open(encoding="utf-8")))
 
     stratum_obs: dict[str, list[tuple[int, int]]] = defaultdict(list)
-    for s, a in zip(src_rows, ann_rows):
+    for s, a in zip(src_rows, ann_rows, strict=False):
         is_linked = 1 if s["predicted_entity"] != "UNRESOLVED" else 0
         is_corr = 1 if (is_linked and a["reviewer_label"].lower() == "correct") else 0
         stratum_obs[s["category"]].append((is_linked, is_corr))
@@ -128,7 +128,7 @@ def test_adversarial_conflated_denominator_rejection() -> None:
     ann_rows = list(csv.DictReader(ann_path.open(encoding="utf-8")))
 
     stratum_obs_conflated: dict[str, list[tuple[int, int]]] = defaultdict(list)
-    for s, a in zip(src_rows, ann_rows):
+    for s, a in zip(src_rows, ann_rows, strict=False):
         is_conflated_link = 1 if a["reviewer_label"].lower() in {"correct", "incorrect"} else 0
         is_corr = 1 if a["reviewer_label"].lower() == "correct" else 0
         stratum_obs_conflated[s["category"]].append((is_conflated_link, is_corr))
@@ -434,7 +434,7 @@ def test_horvitz_thompson_hajek_estimator_and_missing_domain() -> None:
 
     Y_HT = 0.0
     X_HT = 0.0
-    for (assigned_cat, r), s_csv, a_csv in zip(sorted_chosen, src_rows, ann_rows):
+    for (assigned_cat, r), s_csv, a_csv in zip(sorted_chosen, src_rows, ann_rows, strict=False):
         true_cat = stratum_pred(r)
         pi_i = pi_dict[true_cat]
         w_i = 1.0 / pi_i

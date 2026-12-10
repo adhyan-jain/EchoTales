@@ -146,7 +146,7 @@ def verify_shot_approved_references(
     novel_id: str,
 ) -> list[str]:
     """Verify that all characters and location in shot have approved references.
-    
+
     Returns a list of unapproved violation descriptors. Empty list means fully cleared.
     """
     violations: list[str] = []

@@ -247,7 +247,7 @@ def _iol_predictions(stimuli, probes, segs_by_passage, geom) -> dict:
         cast = sorted({q["speaker"] for q in quotes})
         lines = [Line(speaker=q["speaker"], voice=x["voice"],
                       tag=q["type"].lower() if q["type"].lower() in ("explicit", "anaphoric") else "implicit")
-                 for q, x in zip(quotes, qscript)]
+                 for q, x in zip(quotes, qscript, strict=False)]
         out = simulate(lines, cast, dist, ListenerParams())
         acc = [out[i].comprehension for i in sorted(probe_at.get(st["passage"], ()))]
         key = f"{st['cast']}|{st['policy']}|{st['error_type']}|{st['rate_requested']}|{st.get('placement', 'any')}"

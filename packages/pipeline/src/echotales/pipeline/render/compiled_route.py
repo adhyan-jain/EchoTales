@@ -73,6 +73,7 @@ def generate_compiled_batch(
     if not requests:
         return []
     from pathlib import Path
+
     from echotales.pipeline.workers_contract import ImageWorkerRequest
 
     def _one(r: Any) -> ImageWorkerRequest:

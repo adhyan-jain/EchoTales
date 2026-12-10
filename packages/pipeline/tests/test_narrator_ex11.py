@@ -12,7 +12,11 @@ import soundfile as sf
 from echotales.pipeline.config import get_settings
 from echotales.pipeline.voice import levels
 from echotales.pipeline.voice.bank import BankVoice, VoiceBank
-from echotales.pipeline.voice.engine import ChatterboxEngine, SynthesisRequest, resolve_p360_reference
+from echotales.pipeline.voice.engine import (
+    ChatterboxEngine,
+    SynthesisRequest,
+    resolve_p360_reference,
+)
 from echotales.pipeline.voice.runner import _narrator_voice
 
 
@@ -131,7 +135,7 @@ class _SeededStubEngine:
 
 
 def test_wer_guard_retries_with_new_seed_and_passes(tmp_path: Path) -> None:
-    assert levels.WER_RETRY_THRESHOLD == pytest.approx(0.15)
+    assert pytest.approx(0.15) == levels.WER_RETRY_THRESHOLD
     eng = _SeededStubEngine([0.1, 0.5])
     transcripts = ["completely wrong words here", "The rain had stopped"]
     calls = 0

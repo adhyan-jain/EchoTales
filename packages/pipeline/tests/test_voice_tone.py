@@ -148,9 +148,9 @@ def test_a_tone_laugh_adds_the_nonverbal_tag_for_turbo_only(tmp_path: Path) -> N
 
 
 def test_the_readers_own_emotion_wins_over_the_breakdown_tone(tmp_path: Path) -> None:
+    import test_voice_render_novel as base
     from echotales.pipeline.voice.engine import get_engine
     from echotales.pipeline.voice.runner import render_novel
-    import test_voice_render_novel as base
 
     store, bank, tone_dir = _novel_with_tone(tmp_path, "furious")
     store.set_span_emotions("t", 1.0, {"sp0": ("fear", 2)})

@@ -92,8 +92,8 @@ def clip_attributes(image: Path, settings: tuple[str, ...]) -> dict[str, dict[st
     out = {}
     for attr, opts in CLIP_PROMPTS.items():
         keys = sorted(opts)
-        out[attr] = dict(zip(keys, clip_probs(image, [opts[k] for k in keys])))
-    out["setting"] = dict(zip(settings, clip_probs(image, [f"an anime illustration {s}" for s in settings])))
+        out[attr] = dict(zip(keys, clip_probs(image, [opts[k] for k in keys]), strict=False))
+    out["setting"] = dict(zip(settings, clip_probs(image, [f"an anime illustration {s}" for s in settings]), strict=False))
     return out
 
 

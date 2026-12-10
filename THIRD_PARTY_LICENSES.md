@@ -87,6 +87,12 @@ record, kept in that project only, and is not a bank. EchoTales does not clone r
 
 | Material | Used for | Licence | Credit |
 |---|---|---|---|
+| BOOKCOREF (data and the BookNLP/Maverick-XL/longdoc/dualcache predictions in `data/external/bookcoref/`) | P&P book-scale coref gold and external coref proposals (`scripts/eval/scoreboard.py`, `proposal_overlap.py`) | CC BY-NC-SA 4.0 (README "License" section; the badge says CC BY-NC 4.0) | Research and evaluation only; never shipped, never a production dependency |
+| Maverick / Maverick-XL coreference (SapienzaNLP) | external proposal source, read from shipped predictions only | CC BY-NC-SA 4.0 (code and released data) | Research only; not a production dependency (NARRATIVE_INTELLIGENCE_REPLAN, "Strong-proposal integration") |
+| BookNLP | external proposal source and baseline | MIT | **verify** against the upstream repository before a release |
+| f-coref (`biu-nlp/f-coref`, fastcoref) | E1 evidence adapter, isolated install `scripts/eval/fastcoref_env/` | MIT (fastcoref) | **verify** the model card before a release |
+| LitBank | untuned coref holdout | CC BY 4.0 | Bamman et al., LitBank |
+| PDNC (Project Dialogism Novel Corpus) | gold quote speakers and addressees for the P&P oracle | no licence file in the local copy | **verify** upstream terms before publishing anything derived from it; evaluation only |
 | Pepper&Carrot, episodes by David Revoy (peppercarrot.com) | public benchmark: cross-panel identity and scene fidelity (`eval/public/`); read from a local copy, never committed | CC BY 4.0 | The artist's guidance (peppercarrot.com, "License best practices") is `"Artwork title" by David Revoy, licensed under Creative Commons Attribution 4.0`, naming the author, the licence and a link, and saying what was changed. For this use: `"Pepper&Carrot, Episode N" by David Revoy, licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/)`. The benchmark files hold descriptions of the panels (written by a model, unchecked by a human), not the artwork, and say so |
 
 ## Source books

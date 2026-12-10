@@ -7,7 +7,6 @@ original model loaded whatever the config said (J_root_causes_and_plan.md sectio
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import numpy as np

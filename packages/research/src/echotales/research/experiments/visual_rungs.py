@@ -82,9 +82,9 @@ def run(cfg: ExperimentConfig, *, stub: bool):
                 cl = [max(probes[s.key]["clip"][attr], key=probes[s.key]["clip"][attr].get) for s in sel]
                 conf = [max(probes[s.key]["clip"][attr].values()) for s in sel]
                 lv = [probes[s.key].get("llava", {}).get(attr) for s in sel]
-                rec = {"clip_recovery": float(np.mean([a == t for a, t in zip(cl, truth)]))}
+                rec = {"clip_recovery": float(np.mean([a == t for a, t in zip(cl, truth, strict=False)]))}
                 if use_llava:
-                    rec["llava_recovery"] = float(np.mean([a == t for a, t in zip(lv, truth)]))
+                    rec["llava_recovery"] = float(np.mean([a == t for a, t in zip(lv, truth, strict=False)]))
                     rec["llava_unknown_rate"] = float(np.mean([a is None for a in lv]))
                 rec["mean_recovery"] = float(np.mean([rec["clip_recovery"]]
                                                      + ([rec["llava_recovery"]] if use_llava else [])))

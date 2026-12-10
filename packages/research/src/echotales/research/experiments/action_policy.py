@@ -71,11 +71,11 @@ def run(cfg: ExperimentConfig, *, stub: bool):
     n = len(rows)
     err = np.array([r["err"] for r in rows])
     rel = ["cross" if r["cross"] else "same" for r in rows]
-    d_spec = np.array([table[c]["spec"] if e else 0.0 for c, e in zip(rel, err)])
+    d_spec = np.array([table[c]["spec"] if e else 0.0 for c, e in zip(rel, err, strict=False)])
     base_mass = float(d_spec.sum())
     out = {}
     for action in ("gen", "narr"):
-        d_act = np.array([table[c][action] if e else 0.0 for c, e in zip(rel, err)])
+        d_act = np.array([table[c][action] if e else 0.0 for c, e in zip(rel, err, strict=False)])
         price = np.where(err, 0.0, table["price"][action])
         res = {}
         for sig in [*p["signals"], "random"]:

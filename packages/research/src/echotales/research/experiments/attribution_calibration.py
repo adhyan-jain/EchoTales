@@ -24,8 +24,8 @@ DEFAULT_PARAMS = {"novels": "all", "max_quotes_per_novel": 0}
 
 
 def _auroc(scores: list[float], labels: list[bool]) -> float:
-    pos = [s for s, y in zip(scores, labels) if y]
-    neg = [s for s, y in zip(scores, labels) if not y]
+    pos = [s for s, y in zip(scores, labels, strict=False) if y]
+    neg = [s for s, y in zip(scores, labels, strict=False) if not y]
     if not pos or not neg:
         return float("nan")
     wins = sum((p > n) + 0.5 * (p == n) for p in pos for n in neg)
@@ -89,7 +89,7 @@ def run(cfg: ExperimentConfig, *, stub: bool):
     auroc = _auroc([x.confidence for x in resolved], [x.correct for x in resolved])
     ordered = [tiers[m]["accuracy"] for m in sorted(tiers, key=lambda m: -tiers[m]["confidence"])
                if tiers[m]["n"] >= 30]
-    monotone = all(a >= b - 1e-9 for a, b in zip(ordered, ordered[1:]))
+    monotone = all(a >= b - 1e-9 for a, b in zip(ordered, ordered[1:], strict=False))
 
     summary = {
         "novels": len(novels), "quotes": len(allr),
