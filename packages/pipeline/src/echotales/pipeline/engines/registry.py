@@ -306,14 +306,17 @@ def check_model_policy(spec: EngineSpec) -> None:
             f"ceiling, and is not an approved exception ({', '.join(sorted(OWNER_APPROVED_EXCEPTIONS))}); see D70")
 
 
-def check_llm_model(name: str, *, provider: str) -> None:
+def check_llm_model(name: str, *, provider: str, track: str = "A") -> None:
     """Fail-closed policy check for the model a local (`ollama`) provider is about to load.
 
     A registered name uses its advertised size class (see `effective_size_b`). An unregistered name falls back to the size written in the tag
     (`llama3:70b`, `qwen72b`); a name with no size in it passes, because refusing every unknown tag would also refuse
     the small models people legitimately pull, and the registry is where such a model gets its size recorded.
-    The stub provider is exempt.
+    The stub provider is exempt, and so is a Track B provider (the research-only frontier track, `track == "B"`):
+    the 8B ceiling is the local-hardware rule set and Track A stays unchanged.
     """
+    if track == "B":
+        return
     if provider != "ollama" or not name:
         return
     for e in ENGINES:

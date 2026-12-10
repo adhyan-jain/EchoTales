@@ -23,6 +23,9 @@ from echotales.pipeline.llm.base import (
     LLMResult,
     LLMUnavailable,
     SchemaT,
+    clear_provider_override,
+    register_provider_override,
+    registered_provider_override,
 )
 from echotales.pipeline.llm.stub import StubProvider
 from echotales.pipeline.llm.tasks import (
@@ -34,6 +37,8 @@ from echotales.pipeline.llm.tasks import (
 )
 
 log = logging.getLogger(__name__)
+
+__all__ = ["ModelClient", "register_provider_override", "clear_provider_override"]
 
 
 def detect_vram_bytes() -> int | None:
@@ -125,7 +130,9 @@ class ModelClient:
         self.settings = settings or get_settings()
         self.store = store
         #: Set in tests, or when running fully offline.
-        self._override = provider_override
+        # A provider registered in code (research Track B) wins over the configured backend; resolved here so a
+        # client built after registration, even under a stub/None-backend run, routes to it.
+        self._override = provider_override if provider_override is not None else registered_provider_override()
         self._providers: dict[str, LLMProvider] = {}
         self.calls = 0
 
@@ -161,7 +168,7 @@ class ModelClient:
             director = task is Task.PANEL_DIRECTION
             model = self._ollama_model(task, profile)
             num_ctx = self.policy.director_num_ctx(self.settings.llm_local_num_ctx) if director else self.settings.llm_local_num_ctx
-            check_llm_model(model, provider="ollama")
+            check_llm_model(model, provider="ollama", track="A")
             key = f"{model}@{num_ctx}"
             existing = self._providers.get(key)
             if existing is None:
@@ -191,6 +198,8 @@ class ModelClient:
     def model_for(self, task: Task) -> str:
         """Which model this task resolves to under the current backend."""
         profile = profile_for(task)
+        if self._override is not None:
+            return self._override.model
         if self.backend is ModelBackend.STUB:
             return "stub"
         if self.backend is ModelBackend.OLLAMA:

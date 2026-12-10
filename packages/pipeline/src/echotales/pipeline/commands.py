@@ -81,9 +81,13 @@ def _build_client(store: Store, *, no_llm: bool = False, tasks=None):  # type: i
     if no_llm:
         return None
     client = ModelClient(store=store)
-    if client.backend is ModelBackend.STUB:
+    # A registered provider (research Track B) must not be swallowed by the stub -> None shortcut below.
+    if client.backend is ModelBackend.STUB and client._override is None:
         print("note: ECHOTALES_MODEL_BACKEND=stub — running deterministic, no model calls.")
         return None
+    if client._override is not None:
+        print(f"model backend: provider override ({client._override.model}, track {client._override.track})")
+        return client
     client.require_ready(tasks)
     print(f"model backend: {client.backend.value}")
     return client

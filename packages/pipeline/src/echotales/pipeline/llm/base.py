@@ -283,11 +283,34 @@ def schema_instructions(schema: type[BaseModel]) -> str:
     )
 
 
+@dataclass(frozen=True, slots=True)
+class ModelCapabilities:
+    """What a model can hold, for the caps that exist only because of 8 GB of VRAM.
+
+    Today's constants (claims window 7500 chars, speaker MAX_CAST 14 ...) were tuned for a 4,096-token local model
+    (plan "Model x architecture", Step 0.3); a larger model should not be clipped by them. Correctness caps are not
+    read from here.
+    """
+
+    context_tokens: int
+    max_output_tokens: int
+
+
+#: The context the existing hardware-motivated constants were tuned for (local-low, 4,096 tokens).
+BASELINE_CONTEXT_TOKENS = 4096
+#: Upper bound on the scale factor so a 200k-context model does not build a 50x prompt by accident.
+MAX_CAPABILITY_SCALE = 8.0
+
+
 class LLMProvider(ABC):
     """One backend at one tier."""
 
     #: "stub" | "local" | "api" -- used for accounting and routing.
     tier: str = "unknown"
+    #: "A" = the local <=8B rule set; "B" = the research-only frontier track. Only "B" may skip the 8B ceiling.
+    track: str = "A"
+    #: None means "use today's constants" (every Track A provider).
+    capabilities: ModelCapabilities | None = None
 
     @property
     @abstractmethod
@@ -305,3 +328,38 @@ class LLMProvider(ABC):
     def available(self) -> bool:
         """Cheap reachability probe. Providers should not raise here."""
         return True
+
+
+# ---- provider override + capability scale ---------------------------------------------------------------------
+# Python-only on purpose (no env var): a frontier backend must be injected by the research runner in code, so a
+# stray environment variable can never route a copyrighted volume to a hosted model.
+_PROVIDER_OVERRIDE: LLMProvider | None = None
+
+
+def register_provider_override(provider: LLMProvider) -> None:
+    global _PROVIDER_OVERRIDE
+    _PROVIDER_OVERRIDE = provider
+
+
+def clear_provider_override() -> None:
+    global _PROVIDER_OVERRIDE
+    _PROVIDER_OVERRIDE = None
+
+
+def registered_provider_override() -> LLMProvider | None:
+    return _PROVIDER_OVERRIDE
+
+
+def capability_scale(client_or_provider: object | None = None) -> float:
+    """Multiplier (>= 1.0) for hardware-motivated caps; exactly 1.0 for every provider without `capabilities`.
+
+    Floor of 1.0: a small-context model never shrinks a cap below today's value, so Track A prompts stay
+    byte-identical (golden-prompt test).
+    """
+    provider = getattr(client_or_provider, "_override", client_or_provider)
+    if provider is None or not isinstance(provider, LLMProvider):
+        provider = _PROVIDER_OVERRIDE
+    caps = getattr(provider, "capabilities", None)
+    if caps is None:
+        return 1.0
+    return min(MAX_CAPABILITY_SCALE, max(1.0, caps.context_tokens / BASELINE_CONTEXT_TOKENS))
