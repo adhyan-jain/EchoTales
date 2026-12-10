@@ -7,6 +7,7 @@ import json
 import pytest
 from echotales.pipeline.llm.base import LLMRequest
 from echotales.research.backends import bedrock as b
+from echotales.research.backends import ledger
 from pydantic import BaseModel
 
 MODEL = "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
@@ -27,8 +28,12 @@ def _sandbox(tmp_path, monkeypatch):
     allow = tmp_path / "allow.json"
     allow.write_text(json.dumps({"allowed": ["litbank", "opentom", "ri_ch1_excerpt", "ri"]}))
     monkeypatch.setattr(b, "ALLOWLIST_PATH", allow)
-    monkeypatch.setattr(b, "SPEND_PATH", tmp_path / "spend.json")
+    monkeypatch.setattr(ledger, "LEDGER_PATH", tmp_path / "ledger.jsonl")
     monkeypatch.setattr(b, "CACHE_DIR", tmp_path / "cache")
+    # Placeholder prices are only usable with the manual opt-in; verified rows are covered in test_pricing.
+    monkeypatch.setenv("ECHOTALES_PRICE_MANUAL_OK", "1")
+    monkeypatch.setattr("echotales.research.backends.pricing.VERIFIED_PRICING_PATH", tmp_path / "none.json")
+    monkeypatch.setenv(ledger.PAID_ENV, "1")
     monkeypatch.setenv(b.BUDGET_ENV, "1.00")
 
 
@@ -56,10 +61,10 @@ def test_deny_beats_allowlist() -> None:
         _chat(_Fake(), "ri_ch1_excerpt")  # allowlisted in the sandbox file, still denied
 
 
-def test_budget_env_required(monkeypatch) -> None:
-    monkeypatch.delenv(b.BUDGET_ENV)
+def test_paid_ok_env_required(monkeypatch) -> None:
+    monkeypatch.delenv(ledger.PAID_ENV)
     fake = _Fake()
-    with pytest.raises(b.FrontierRefused, match=b.BUDGET_ENV):
+    with pytest.raises(b.FrontierRefused, match=ledger.PAID_ENV):
         _chat(fake)
     assert fake.calls == []
 
@@ -75,8 +80,9 @@ def test_call_is_logged_then_cached_for_free() -> None:
     assert first.text == "hello" and not first.cached and first.cost_usd == pytest.approx((1000 * 3 + 100 * 15) / 1e6)
     again = _chat(fake)
     assert again.cached and again.cost_usd == 0 and len(fake.calls) == 1
-    spend = b.load_spend()
-    assert len(spend["calls"]) == 1 and spend["total_usd"] == pytest.approx(first.cost_usd)
+    jobs = ledger.state()["jobs"]
+    assert len(jobs) == 1 and next(iter(jobs.values()))["event"] == "settled"
+    assert next(iter(jobs.values()))["usd_pre_tax"] == pytest.approx(first.cost_usd)
     assert fake.calls[0]["inferenceConfig"]["temperature"] == 0
 
 
@@ -86,6 +92,16 @@ def test_cumulative_spend_cap(monkeypatch) -> None:
     with pytest.raises(b.FrontierRefused, match="exceed"):
         _chat(fake, prompt="x" * 4000, max_tokens=1000)
     assert fake.calls == []
+
+
+def test_failed_call_releases_reservation() -> None:
+    class Boom(_Fake):
+        def converse(self, **kw):  # type: ignore[no-untyped-def]
+            raise RuntimeError("throttled")
+
+    with pytest.raises(RuntimeError):
+        _chat(Boom())
+    assert ledger.summary()["reserved"] == 0
 
 
 def test_estimate_skips_cached_prompts() -> None:

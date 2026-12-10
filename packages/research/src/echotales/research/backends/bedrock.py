@@ -9,8 +9,8 @@ Three guards sit between a prompt and the network, all enforced here rather than
 1. **Source allowlist.** Every request names a `source_id`. Ids not in `data/eval/arch_factorial/frontier_allowlist.json`
    are refused, and RI / LotM / ORV style ids are hard-denied even if someone adds them to the list: copyrighted
    volumes never leave the laptop without a separate owner approval.
-2. **Budget.** Refuses to run unless `ECHOTALES_FRONTIER_BUDGET_USD` is set; estimates a call's cost before sending
-   and refuses if the cumulative spend in `spend.json` would exceed the cap.
+2. **Budget.** Needs `ECHOTALES_FRONTIER_PAID_OK=1` and a passing reservation in the append-only spend ledger
+   (`ledger.py`, default cap $15). The worst case is reserved before the call and settled with the usage Bedrock reports.
 3. **Response cache.** Keyed by (model, prompt, system, params) at temperature 0, so re-scoring is free and a rerun
    reproduces the same answers.
 
@@ -38,27 +38,25 @@ from echotales.pipeline.llm.base import (
     parse_into,
     schema_instructions,
 )
+from echotales.research.backends import ledger
+from echotales.research.backends.ledger import FrontierRefused
+from echotales.research.backends.pricing import MANUAL_ENV, PriceUnverified, require_verified
 
 ROOT = Path(__file__).resolve().parents[6]
 ARCH_DIR = ROOT / "data" / "eval" / "arch_factorial"
 ALLOWLIST_PATH = ARCH_DIR / "frontier_allowlist.json"
-SPEND_PATH = ARCH_DIR / "spend.json"
 CACHE_DIR = ROOT / "data" / "scratch" / "arch_factorial" / "cache"
 
-BUDGET_ENV = "ECHOTALES_FRONTIER_BUDGET_USD"
+BUDGET_ENV = ledger.BUDGET_ENV
 
 #: Denied even when allowlisted. `^ri` is followed by a negative lookahead rather than `\b` because `_` is a word
 #: character, so `\b` would let `ri_ch1` through.
 DENY = re.compile(r"reverend|insanity|lotm|lord.of.the.mysteries|orv|omniscient|^ri(?![a-z0-9])", re.I)
 
 
-class FrontierRefused(RuntimeError):
-    """A guard refused the call before any network traffic."""
-
-
-# PLACEHOLDER PRICES, USD per million tokens (input, output). The owner must confirm these against the Bedrock price
-# list for their region before a run: the budget guard is only as accurate as this table. Unknown model ids are refused
-# rather than priced at zero.
+# PLACEHOLDER PRICES, USD per million tokens (input, output). Used only when the owner opts in with
+# ECHOTALES_PRICE_MANUAL_OK=1; otherwise `price_for` needs a pricing_api row in verified_pricing.json. Unknown model ids
+# are refused rather than priced at zero.
 PRICES_USD_PER_MTOK: dict[str, tuple[float, float]] = {
     "us.anthropic.claude-sonnet-4-5-20250929-v1:0": (3.00, 15.00),
     "anthropic.claude-sonnet-4-5-20250929-v1:0": (3.00, 15.00),
@@ -91,22 +89,17 @@ def check_source(source_id: str) -> None:
 
 
 def budget_cap() -> float:
-    raw = os.environ.get(BUDGET_ENV, "").strip()
-    if not raw:
-        raise FrontierRefused(f"{BUDGET_ENV} must be set before any frontier call")
-    try:
-        cap = float(raw)
-    except ValueError as exc:
-        raise FrontierRefused(f"{BUDGET_ENV}={raw!r} is not a number") from exc
-    if cap <= 0:
-        raise FrontierRefused(f"{BUDGET_ENV} must be positive")
-    return cap
+    return ledger.budget_usd()
 
 
 def price_for(model: str) -> tuple[float, float]:
-    if model not in PRICES_USD_PER_MTOK:
-        raise FrontierRefused(f"no price known for model {model!r}; add it to PRICES_USD_PER_MTOK")
-    return PRICES_USD_PER_MTOK[model]
+    try:
+        row = require_verified(model, "on_demand")
+        return row.usd_per_mtok_in, row.usd_per_mtok_out
+    except PriceUnverified as exc:
+        if os.environ.get(MANUAL_ENV) == "1" and model in PRICES_USD_PER_MTOK:
+            return PRICES_USD_PER_MTOK[model]
+        raise FrontierRefused(f"no price known for model {model!r}: {exc}") from exc
 
 
 def count_tokens(text: str) -> int:
@@ -117,20 +110,6 @@ def count_tokens(text: str) -> int:
 def estimate_cost(model: str, prompt_tokens: int, max_output_tokens: int) -> float:
     pin, pout = price_for(model)
     return (prompt_tokens * pin + max_output_tokens * pout) / 1e6
-
-
-def load_spend() -> dict[str, Any]:
-    if SPEND_PATH.exists():
-        return json.loads(SPEND_PATH.read_text())
-    return {"total_usd": 0.0, "calls": []}
-
-
-def _record_spend(entry: dict[str, Any]) -> None:
-    spend = load_spend()
-    spend["calls"].append(entry)
-    spend["total_usd"] = round(spend["total_usd"] + entry["cost_usd"], 6)
-    SPEND_PATH.parent.mkdir(parents=True, exist_ok=True)
-    SPEND_PATH.write_text(json.dumps(spend, indent=1))
 
 
 def estimate(prompts: list[str], model: str, *, system: str = "", max_tokens: int = 512) -> dict[str, Any]:
@@ -145,10 +124,11 @@ def estimate(prompts: list[str], model: str, *, system: str = "", max_tokens: in
         tokens = count_tokens(p + system)
         total_in += tokens
         total_cost += estimate_cost(model, tokens, max_tokens)
-    spent = load_spend()["total_usd"]
+    spent = ledger.summary()
     return {
         "calls_uncached": uncached, "input_tokens": total_in, "worst_case_usd": round(total_cost, 4),
-        "spent_usd": spent, "cap_usd": cap, "fits": spent + total_cost <= cap,
+        "spent_usd": spent["settled"] + spent["reserved"], "cap_usd": cap,
+        "fits": spent["settled"] + spent["reserved"] + total_cost <= cap,
     }
 
 
@@ -201,8 +181,8 @@ def chat(
 ) -> BedrockReply:
     """One guarded Converse call. `messages` are `{"role", "content"}` with string content."""
     check_source(source_id)
-    cap = budget_cap()
-    price_for(model)
+    ledger.require_paid_ok()
+    pin, pout = price_for(model)
     prompt = _render(messages)
 
     hit = _cache_file(model, prompt, system, max_tokens)
@@ -210,10 +190,11 @@ def chat(
         d = json.loads(hit.read_text())
         return BedrockReply(d["text"], d["prompt_tokens"], d["completion_tokens"], 0.0, True)
 
-    worst = estimate_cost(model, count_tokens(prompt + system), max_tokens)
-    spent = load_spend()["total_usd"]
-    if spent + worst > cap:
-        raise FrontierRefused(f"spend {spent:.4f} + estimate {worst:.4f} would exceed {BUDGET_ENV}={cap}")
+    in_tokens = count_tokens(prompt + system)
+    job_id = f"od-{hit.stem[:16]}"
+    # Reserved before the call so a crash mid-request leaves an outstanding hold, not an unrecorded charge.
+    ledger.reserve(job_id, f"chat:{source_id}", model, "on_demand", price_in=pin, price_out=pout,
+                   input_tokens=in_tokens, max_tokens=max_tokens, records=1)
 
     kwargs: dict[str, Any] = {
         "modelId": model,
@@ -223,16 +204,17 @@ def chat(
     if system:
         kwargs["system"] = [{"text": system}]
     t0 = time.perf_counter()
-    resp = (client or _bedrock_client()).converse(**kwargs)
+    try:
+        resp = (client or _bedrock_client()).converse(**kwargs)
+    except Exception:
+        ledger.release(job_id)
+        raise
     latency = int((time.perf_counter() - t0) * 1000)
     text = "".join(b.get("text", "") for b in resp["output"]["message"]["content"])
     usage = resp.get("usage", {})
     tin, tout = int(usage.get("inputTokens", 0)), int(usage.get("outputTokens", 0))
-    pin, pout = price_for(model)
     cost = (tin * pin + tout * pout) / 1e6
-
-    _record_spend({"model": model, "source_id": source_id, "input_tokens": tin, "output_tokens": tout,
-                   "cost_usd": round(cost, 6), "ts": time.strftime("%Y-%m-%dT%H:%M:%S")})
+    ledger.settle(job_id, price_in=pin, price_out=pout, tokens_in=tin, tokens_out=tout)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     hit.write_text(json.dumps({"text": text, "prompt_tokens": tin, "completion_tokens": tout}))
     return BedrockReply(text, tin, tout, cost, False, latency)
