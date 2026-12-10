@@ -532,30 +532,40 @@
    "section": "Architecture",
    "requirement": "Inference objective L+E+R+T+D-C over bounded components; fit calibrated logistic/pairwise first, no hand-tuned weights; factor graph only if relational factors add value",
    "step": "H",
-   "status": "todo",
-   "evidence": [],
+   "status": "rejected",
+   "evidence": [
+    "data/eval/replan/collective_inference_ablation.json",
+    "packages/pipeline/src/echotales/pipeline/anaphora/collective.py"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "WP13: objective implemented with local score, cannot-link, co-presence/independent support (count_independent_contexts), chain agreement (once per chain, lineage-guarded), first/second-person exclusion, NEW_ENTITY and UNRESOLVED options; weights chosen on a small dev grid, not fitted; event-role, relation, timeline/frame and office factors not implemented; no measurable error reduction, so rejected"
   },
   {
    "id": "R039",
    "section": "Architecture",
    "requirement": "Learned scorer input packet (mention, candidate incl. last 3 events/persona/relations/location, frame, independent proposals, constraints) -> same/different/unresolved + calibrated confidence + evidence refs",
    "step": "G",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/scorer_comparison.json",
+    "packages/pipeline/src/echotales/pipeline/anaphora/learned_scorer.py"
+   ],
+   "tests": [
+    "packages/pipeline/tests/test_wp13_learned_collective.py"
+   ],
+   "notes": "WP13: baselines (1) shipped logistic and (2) calibrated logistic/GBDT over structured packet measured (pooled cross-fit AUC 0.728 vs 0.751, ECE 0.079 vs 0.038); packet has only candidate competition, source flags, cannot-link between competitors and surface cues (no last events, persona, relations, location or frame text); SAME/DIFFERENT/UNRESOLVED bands computed, no separable DIFFERENT band; baseline (3) cross-encoder not run"
   },
   {
    "id": "R040",
    "section": "Architecture",
    "requirement": "Three scorers: logistic/GBDT, 100-300M cross-encoder, <=8B LLM adjudicator only on ambiguous high-impact residue; cross-encoder must beat hand-tuned score before LLM path",
    "step": "G",
-   "status": "todo",
-   "evidence": [],
+   "status": "blocked",
+   "evidence": [
+    "data/eval/replan/scorer_comparison.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "WP13: logistic/GBDT done; cross-encoder blocked (microsoft/deberta-v3-base weights are not in the local HF cache, only config and tokenizer; GPU 2.4 GB free < 5 GB gate); qwen3:8b adjudicator not attempted: no bounded ambiguous band and the cross-encoder gate is unmet"
   },
   {
    "id": "R041",
@@ -683,10 +693,15 @@
    "section": "Gates",
    "requirement": "Gate 4: collective inference on components <=20; independent vs greedy vs beam vs PSL; reject if <1 F1 and no catastrophic-merge/repair gain",
    "step": "H",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "rejected",
+   "evidence": [
+    "data/eval/replan/collective_inference_ablation.json",
+    "data/eval/replan/fair_comparison.json"
+   ],
+   "tests": [
+    "packages/pipeline/tests/test_wp13_learned_collective.py"
+   ],
+   "notes": "WP13 Gate 4: components <=20 nodes (<=14 free + <=6 fixed confident neighbours); independent vs greedy vs beam on dev: best LEA -1.95 (P&P) / +0.30 (LitBank), catastrophic merges -6 / -28 but LEA lost on P&P; frozen test greedy 38.31, beam 38.59 vs 39.45 primary; rejected. PSL not attempted: greedy and beam differ by <0.4 LEA"
   },
   {
    "id": "R050",
@@ -1111,20 +1126,28 @@
    "section": "Prompt: Phase G",
    "requirement": "Baselines existing EGIS / logistic-GBDT / compact cross-encoder; local context plus structured event/frame/candidate evidence; no direct canonical mutation",
    "step": "G",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/scorer_comparison.json",
+    "packages/pipeline/src/echotales/pipeline/anaphora/learned_scorer.py"
+   ],
+   "tests": [
+    "packages/pipeline/tests/test_wp13_learned_collective.py"
+   ],
+   "notes": "WP13: baselines (1) shipped logistic and (2) calibrated logistic/GBDT over structured packet measured (pooled cross-fit AUC 0.728 vs 0.751, ECE 0.079 vs 0.038); packet has only candidate competition, source flags, cannot-link between competitors and surface cues (no last events, persona, relations, location or frame text); SAME/DIFFERENT/UNRESOLVED bands computed, no separable DIFFERENT band; baseline (3) cross-encoder not run"
   },
   {
    "id": "R084",
    "section": "Prompt: Phase H",
    "requirement": "Factors local, event role, relation, timeline/frame, co-presence, office, cannot-link, independent evidence, proposal agreement; keep NEW_ENTITY and UNRESOLVED; no double counting via dependency lineage; reject if no measurable error reduction",
    "step": "H",
-   "status": "todo",
-   "evidence": [],
+   "status": "rejected",
+   "evidence": [
+    "data/eval/replan/collective_inference_ablation.json",
+    "packages/pipeline/src/echotales/pipeline/anaphora/collective.py"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "WP13: objective implemented with local score, cannot-link, co-presence/independent support (count_independent_contexts), chain agreement (once per chain, lineage-guarded), first/second-person exclusion, NEW_ENTITY and UNRESOLVED options; weights chosen on a small dev grid, not fitted; event-role, relation, timeline/frame and office factors not implemented; no measurable error reduction, so rejected"
   },
   {
    "id": "R085",
@@ -1426,20 +1449,25 @@
    "section": "Prompt: deliverables",
    "requirement": "DELIVERABLE: scorer comparison",
    "step": "deliverable",
-   "status": "todo",
-   "evidence": [],
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/scorer_comparison.json",
+    "data/eval/replan/wp13_frozen_configs.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "WP13: scorer_comparison.json written (dev cross-fit AUC, ECE, precision at matched coverage, exact pairwise false pairs, bands); two of three scorer arms measured, cross-encoder status recorded as not attempted with reasons"
   },
   {
    "id": "R109",
    "section": "Prompt: deliverables",
    "requirement": "DELIVERABLE: collective-inference ablations",
    "step": "deliverable",
-   "status": "todo",
-   "evidence": [],
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/collective_inference_ablation.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "WP13: ablation written for independent, greedy and beam over 8 grid points on both dev sets with link-level catastrophic-merge audit; PSL not attempted"
   },
   {
    "id": "R110",

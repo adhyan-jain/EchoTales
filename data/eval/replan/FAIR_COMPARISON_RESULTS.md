@@ -76,6 +76,9 @@ Paired comparisons (x - baseline): permutation p on per-unit LEA F1 / false-merg
 | wp11_attach_both | 39.5 | 51.9 | 85.5 | 39.6 | 30.6 | 33.2 | 67.2 | 22.9 | 40.9 | 82.3 | 85.5/0.6/14.0 | 4.2 |
 | wp11_tier_precision | 18.7 | 35.0 | 51.6 | 18.8 | 34.7 | 12.2 | 92.2 | 8.7 | 18.8 | 36.6 | 91.8/0.6/7.6 | 4.3 |
 | wp11_tier_coverage | 30.9 | 45.8 | 69.0 | 31.1 | 37.2 | 18.0 | 80.7 | 13.0 | 31.4 | 56.0 | 91.8/0.6/7.6 | 4.3 |
+| wp13_g_gbdt | 39.5 | 51.8 | 84.5 | 39.6 | 31.3 | 29.8 | 69.1 | 21.5 | 40.7 | 79.7 | 85.5/0.6/14.0 | 4.2 |
+| wp13_h_greedy | 38.3 | 50.9 | 83.7 | 38.5 | 30.4 | 32.3 | 69.1 | 22.4 | 39.6 | 79.1 | 85.5/0.6/14.0 | 4.2 |
+| wp13_h_beam | 38.6 | 50.8 | 83.3 | 38.8 | 30.4 | 31.3 | 68.6 | 21.8 | 39.9 | 78.5 | 85.5/0.6/14.0 | 4.2 |
 | booknlp_precomputed | 40.9 | 48.9 | 90.6 | 41.1 | 14.8 | 37.5 | 61.9 | 25.8 | 42.3 | 92.6 | 77.2/0.8/22.0 | 1.3 |
 | maverick_xl | 34.3 | 45.9 | 89.5 | 34.4 | 13.8 | 66.4 | 24.8 | 51.8 | 41.1 | 97.7 | 75.0/0.2/24.8 | 2.0 |
 | longdoc | 58.1 | 60.0 | 91.4 | 58.2 | 30.5 | 19.5 | 36.9 | 15.3 | 61.2 | 94.4 | 75.7/0.1/24.2 | 2.1 |
@@ -102,6 +105,9 @@ Scope views (headline = shared_person; gold_anchored is lenient/optimistic, uses
 | wp11_attach_both | 38.3 / 33.2 / 67.2 | 39.5 / 33.2 / 67.2 | 39.3 / 33.2 / 67.2 |
 | wp11_tier_precision | 18.6 / 12.2 / 92.2 | 18.7 / 12.2 / 92.2 | 18.7 / 12.2 / 92.2 |
 | wp11_tier_coverage | 30.8 / 18.0 / 80.7 | 30.9 / 18.0 / 80.7 | 31.0 / 18.0 / 80.7 |
+| wp13_g_gbdt | 38.2 / 29.8 / 69.1 | 39.5 / 29.8 / 69.1 | 39.3 / 29.8 / 69.1 |
+| wp13_h_greedy | 37.1 / 32.3 / 69.1 | 38.3 / 32.3 / 69.1 | 38.2 / 32.3 / 69.1 |
+| wp13_h_beam | 37.4 / 31.3 / 68.6 | 38.6 / 31.3 / 68.6 | 38.5 / 31.3 / 68.6 |
 | booknlp_precomputed | 38.8 / 37.5 / 61.9 | 40.9 / 37.5 / 61.9 | 40.9 / 37.5 / 61.9 |
 | maverick_xl | 31.6 / 66.4 / 24.8 | 34.3 / 66.4 / 24.8 | 33.7 / 66.4 / 24.8 |
 | longdoc | 52.4 / 19.8 / 36.8 | 58.1 / 19.5 / 36.9 | 56.8 / 19.8 / 36.8 |
@@ -118,34 +124,43 @@ Paired comparisons (x - baseline): permutation p on per-unit LEA F1 / false-merg
 | pair | dLEA F1 | perm p | Holm p | halfsample CI LEA | dFalse-merge | perm p | Holm p | CI false-merge |
 |---|---|---|---|---|---|---|---|---|
 | wp5_max_coverage-booknlp_local | +8.95 | 0.0005 | - | [6.525, 10.716] | -14.35 | 0.0145 | - | [-22.116, -5.754] |
-| egis_none-booknlp_local | -15.21 | 0.0005 | 0.0045 | - | -36.52 | 0.0005 | 0.0045 | - |
+| egis_none-booknlp_local | -15.21 | 0.0005 | 0.006 | - | -36.52 | 0.0005 | 0.006 | - |
 | egis_experimental-booknlp_local | +0.17 | 0.9165 | 0.9846 | - | -8.31 | 0.2579 | 0.2579 | - |
-| hybrid_high_coverage-booknlp_local | +8.93 | 0.0005 | 0.0045 | - | -14.37 | 0.0145 | 0.087 | - |
-| wp5_gate-booknlp_local | +8.96 | 0.0005 | 0.0045 | - | -14.36 | 0.0145 | 0.087 | - |
-| wp11_attach_fc-booknlp_local | +8.98 | 0.0005 | 0.0045 | - | -14.26 | 0.0155 | 0.087 | - |
-| wp11_attach_bn-booknlp_local | +9.03 | 0.0005 | 0.0045 | - | -14.41 | 0.0145 | 0.087 | - |
-| wp11_attach_both-booknlp_local | +8.98 | 0.0005 | 0.0045 | - | -14.36 | 0.0145 | 0.087 | - |
-| wp11_tier_precision-booknlp_local | -11.28 | 0.0005 | 0.0045 | - | -35.82 | 0.0005 | 0.0045 | - |
-| wp11_tier_coverage-booknlp_local | +0.91 | 0.4923 | 0.9846 | - | -29.99 | 0.0005 | 0.0045 | - |
+| hybrid_high_coverage-booknlp_local | +8.93 | 0.0005 | 0.006 | - | -14.37 | 0.0145 | 0.087 | - |
+| wp5_gate-booknlp_local | +8.96 | 0.0005 | 0.006 | - | -14.36 | 0.0145 | 0.087 | - |
+| wp11_attach_fc-booknlp_local | +8.98 | 0.0005 | 0.006 | - | -14.26 | 0.0155 | 0.087 | - |
+| wp11_attach_bn-booknlp_local | +9.03 | 0.0005 | 0.006 | - | -14.41 | 0.0145 | 0.087 | - |
+| wp11_attach_both-booknlp_local | +8.98 | 0.0005 | 0.006 | - | -14.36 | 0.0145 | 0.087 | - |
+| wp11_tier_precision-booknlp_local | -11.28 | 0.0005 | 0.006 | - | -35.82 | 0.0005 | 0.006 | - |
+| wp11_tier_coverage-booknlp_local | +0.91 | 0.4923 | 0.9846 | - | -29.99 | 0.0005 | 0.006 | - |
+| wp13_g_gbdt-booknlp_local | +9.04 | 0.0005 | 0.006 | - | -17.94 | 0.0015 | 0.0135 | - |
+| wp13_h_greedy-booknlp_local | +7.82 | 0.0005 | 0.006 | - | -15.24 | 0.0115 | 0.0805 | - |
+| wp13_h_beam-booknlp_local | +8.13 | 0.0005 | 0.006 | - | -16.40 | 0.0055 | 0.044 | - |
 | wp5_max_coverage-fcoref_raw | +37.17 | 0.0005 | - | [29.144, 34.146] | -4.42 | 0.3783 | - | [-11.219, 1.757] |
-| egis_none-fcoref_raw | +13.01 | 0.0005 | 0.0045 | - | -26.59 | 0.0005 | 0.0045 | - |
-| egis_experimental-fcoref_raw | +28.39 | 0.0005 | 0.0045 | - | +1.62 | 0.7786 | 1.0 | - |
-| hybrid_high_coverage-fcoref_raw | +37.15 | 0.0005 | 0.0045 | - | -4.43 | 0.3768 | 1.0 | - |
-| wp5_gate-fcoref_raw | +37.18 | 0.0005 | 0.0045 | - | -4.43 | 0.3768 | 1.0 | - |
-| wp11_attach_fc-fcoref_raw | +37.20 | 0.0005 | 0.0045 | - | -4.32 | 0.3838 | 1.0 | - |
-| wp11_attach_bn-fcoref_raw | +37.26 | 0.0005 | 0.0045 | - | -4.48 | 0.3713 | 1.0 | - |
-| wp11_attach_both-fcoref_raw | +37.20 | 0.0005 | 0.0045 | - | -4.43 | 0.3773 | 1.0 | - |
-| wp11_tier_precision-fcoref_raw | +16.95 | 0.0005 | 0.0045 | - | -25.89 | 0.0005 | 0.0045 | - |
-| wp11_tier_coverage-fcoref_raw | +29.13 | 0.0005 | 0.0045 | - | -20.06 | 0.0005 | 0.0045 | - |
+| egis_none-fcoref_raw | +13.01 | 0.0005 | 0.006 | - | -26.59 | 0.0005 | 0.006 | - |
+| egis_experimental-fcoref_raw | +28.39 | 0.0005 | 0.006 | - | +1.62 | 0.7786 | 1.0 | - |
+| hybrid_high_coverage-fcoref_raw | +37.15 | 0.0005 | 0.006 | - | -4.43 | 0.3768 | 1.0 | - |
+| wp5_gate-fcoref_raw | +37.18 | 0.0005 | 0.006 | - | -4.43 | 0.3768 | 1.0 | - |
+| wp11_attach_fc-fcoref_raw | +37.20 | 0.0005 | 0.006 | - | -4.32 | 0.3838 | 1.0 | - |
+| wp11_attach_bn-fcoref_raw | +37.26 | 0.0005 | 0.006 | - | -4.48 | 0.3713 | 1.0 | - |
+| wp11_attach_both-fcoref_raw | +37.20 | 0.0005 | 0.006 | - | -4.43 | 0.3773 | 1.0 | - |
+| wp11_tier_precision-fcoref_raw | +16.95 | 0.0005 | 0.006 | - | -25.89 | 0.0005 | 0.006 | - |
+| wp11_tier_coverage-fcoref_raw | +29.13 | 0.0005 | 0.006 | - | -20.06 | 0.0005 | 0.006 | - |
+| wp13_g_gbdt-fcoref_raw | +37.26 | 0.0005 | 0.006 | - | -8.01 | 0.067 | 0.603 | - |
+| wp13_h_greedy-fcoref_raw | +36.04 | 0.0005 | 0.006 | - | -5.31 | 0.3063 | 1.0 | - |
+| wp13_h_beam-fcoref_raw | +36.36 | 0.0005 | 0.006 | - | -6.46 | 0.1814 | 1.0 | - |
 | wp5_max_coverage-egis_experimental | +8.78 | 0.0005 | - | [7.587, 10.351] | -6.04 | 0.0095 | - | [-8.923, -2.791] |
-| egis_none-egis_experimental | -15.38 | 0.0005 | 0.004 | - | -28.21 | 0.0005 | 0.004 | - |
-| hybrid_high_coverage-egis_experimental | +8.76 | 0.0005 | 0.004 | - | -6.05 | 0.0095 | 0.045 | - |
-| wp5_gate-egis_experimental | +8.80 | 0.0005 | 0.004 | - | -6.05 | 0.0095 | 0.045 | - |
-| wp11_attach_fc-egis_experimental | +8.81 | 0.0005 | 0.004 | - | -5.94 | 0.0105 | 0.045 | - |
-| wp11_attach_bn-egis_experimental | +8.87 | 0.0005 | 0.004 | - | -6.10 | 0.009 | 0.045 | - |
-| wp11_attach_both-egis_experimental | +8.81 | 0.0005 | 0.004 | - | -6.05 | 0.0095 | 0.045 | - |
-| wp11_tier_precision-egis_experimental | -11.44 | 0.0005 | 0.004 | - | -27.51 | 0.0005 | 0.004 | - |
-| wp11_tier_coverage-egis_experimental | +0.74 | 0.4913 | 0.4913 | - | -21.68 | 0.0005 | 0.004 | - |
+| egis_none-egis_experimental | -15.38 | 0.0005 | 0.0055 | - | -28.21 | 0.0005 | 0.0055 | - |
+| hybrid_high_coverage-egis_experimental | +8.76 | 0.0005 | 0.0055 | - | -6.05 | 0.0095 | 0.045 | - |
+| wp5_gate-egis_experimental | +8.80 | 0.0005 | 0.0055 | - | -6.05 | 0.0095 | 0.045 | - |
+| wp11_attach_fc-egis_experimental | +8.81 | 0.0005 | 0.0055 | - | -5.94 | 0.0105 | 0.045 | - |
+| wp11_attach_bn-egis_experimental | +8.87 | 0.0005 | 0.0055 | - | -6.10 | 0.009 | 0.045 | - |
+| wp11_attach_both-egis_experimental | +8.81 | 0.0005 | 0.0055 | - | -6.05 | 0.0095 | 0.045 | - |
+| wp11_tier_precision-egis_experimental | -11.44 | 0.0005 | 0.0055 | - | -27.51 | 0.0005 | 0.0055 | - |
+| wp11_tier_coverage-egis_experimental | +0.74 | 0.4913 | 0.4913 | - | -21.68 | 0.0005 | 0.0055 | - |
+| wp13_g_gbdt-egis_experimental | +8.87 | 0.0005 | 0.0055 | - | -9.63 | 0.0035 | 0.0245 | - |
+| wp13_h_greedy-egis_experimental | +7.65 | 0.0005 | 0.0055 | - | -6.93 | 0.004 | 0.0245 | - |
+| wp13_h_beam-egis_experimental | +7.97 | 0.0005 | 0.0055 | - | -8.08 | 0.001 | 0.008 | - |
 
 ## litbank80_person: LitBank-80 exposed: EGIS-tuned (E1, WP5 scorer fit/threshold), biased in EGIS's favour; view=person
 
@@ -162,6 +177,9 @@ Paired comparisons (x - baseline): permutation p on per-unit LEA F1 / false-merg
 | wp11_attach_both | 44.1 | 49.8 | 66.8 | 45.2 | 37.4 | 29.0 | 64.3 | 18.2 | 44.8 | 46.7 | 91.4/1.3/7.3 | 22.2 |
 | wp11_tier_precision | 24.0 | 28.2 | 37.9 | 24.6 | 22.0 | 11.2 | 84.6 | 6.5 | 24.1 | 21.0 | 94.5/1.2/4.4 | 30.1 |
 | wp11_tier_coverage | 31.1 | 34.7 | 47.3 | 31.7 | 25.0 | 17.2 | 78.2 | 9.7 | 31.3 | 27.7 | 94.5/1.2/4.4 | 30.1 |
+| wp13_g_gbdt | 44.0 | 49.5 | 66.3 | 45.0 | 37.1 | 27.0 | 64.4 | 17.2 | 44.6 | 45.8 | 91.3/1.3/7.4 | 22.5 |
+| wp13_h_greedy | 43.9 | 49.5 | 66.2 | 45.0 | 37.2 | 29.1 | 64.4 | 18.3 | 44.6 | 45.9 | 91.3/1.3/7.4 | 22.5 |
+| wp13_h_beam | 43.9 | 49.5 | 66.5 | 45.0 | 37.2 | 29.5 | 64.5 | 18.4 | 44.5 | 46.2 | 91.3/1.3/7.4 | 22.5 |
 | booknlp_local | 41.5 | 49.4 | 72.0 | 43.1 | 33.1 | 22.9 | 70.4 | 14.9 | 42.1 | 55.1 | 78.5/1.4/20.1 | 5.6 |
 | booknlp_local_small | 41.5 | 49.4 | 72.0 | 43.1 | 33.1 | 22.9 | 70.4 | 14.9 | 42.1 | 55.1 | 78.5/1.4/20.1 | 5.6 |
 
@@ -180,6 +198,9 @@ Scope views (headline = shared_person; gold_anchored is lenient/optimistic, uses
 | wp11_attach_both | 53.2 / 25.6 / 53.3 | 44.1 / 29.0 / 64.3 | 54.0 / 25.6 / 53.3 |
 | wp11_tier_precision | 24.8 / 11.1 / 84.3 | 24.0 / 11.2 / 84.6 | 24.8 / 11.1 / 84.3 |
 | wp11_tier_coverage | 31.8 / 17.1 / 78.0 | 31.1 / 17.2 / 78.2 | 31.8 / 17.1 / 78.0 |
+| wp13_g_gbdt | 53.1 / 23.9 / 53.6 | 44.0 / 27.0 / 64.4 | 53.8 / 23.9 / 53.6 |
+| wp13_h_greedy | 53.0 / 25.6 / 53.4 | 43.9 / 29.1 / 64.4 | 53.8 / 25.6 / 53.4 |
+| wp13_h_beam | 53.0 / 25.8 / 53.5 | 43.9 / 29.5 / 64.5 | 53.8 / 25.8 / 53.5 |
 | booknlp_local | 54.3 / 17.7 / 52.8 | 41.5 / 22.9 / 70.4 | 55.9 / 17.7 / 52.8 |
 | booknlp_local_small | 54.3 / 17.7 / 52.8 | 41.5 / 22.9 / 70.4 | 55.9 / 17.7 / 52.8 |
 
@@ -188,38 +209,45 @@ Paired comparisons (x - baseline): permutation p on per-unit LEA F1 / false-merg
 | pair | dLEA F1 | perm p | Holm p | halfsample CI LEA | dFalse-merge | perm p | Holm p | CI false-merge |
 |---|---|---|---|---|---|---|---|---|
 | wp5_max_coverage-booknlp_local | +2.04 | 0.3173 | - | [-0.587, 4.651] | +6.34 | 0.016 | - | [2.474, 10.106] |
-| egis_none-booknlp_local | -19.55 | 0.0005 | 0.0045 | - | -13.49 | 0.0005 | 0.0045 | - |
-| egis_experimental-booknlp_local | -8.26 | 0.0005 | 0.0045 | - | +7.86 | 0.0045 | 0.0315 | - |
-| hybrid_high_coverage-booknlp_local | -1.20 | 0.5577 | 1.0 | - | +6.63 | 0.0135 | 0.0675 | - |
-| wp5_gate-booknlp_local | +0.48 | 0.8116 | 1.0 | - | +6.36 | 0.0165 | 0.0675 | - |
-| wp11_attach_fc-booknlp_local | +3.48 | 0.092 | 0.46 | - | +7.15 | 0.009 | 0.054 | - |
-| wp11_attach_bn-booknlp_local | +3.00 | 0.1354 | 0.5416 | - | +6.03 | 0.024 | 0.0675 | - |
-| wp11_attach_both-booknlp_local | +2.61 | 0.2039 | 0.6117 | - | +6.16 | 0.0205 | 0.0675 | - |
-| wp11_tier_precision-booknlp_local | -17.51 | 0.0005 | 0.0045 | - | -11.62 | 0.0005 | 0.0045 | - |
-| wp11_tier_coverage-booknlp_local | -10.46 | 0.0005 | 0.0045 | - | -5.65 | 0.0515 | 0.0675 | - |
+| egis_none-booknlp_local | -19.55 | 0.0005 | 0.006 | - | -13.49 | 0.0005 | 0.006 | - |
+| egis_experimental-booknlp_local | -8.26 | 0.0005 | 0.006 | - | +7.86 | 0.0045 | 0.045 | - |
+| hybrid_high_coverage-booknlp_local | -1.20 | 0.5577 | 1.0 | - | +6.63 | 0.0135 | 0.108 | - |
+| wp5_gate-booknlp_local | +0.48 | 0.8116 | 1.0 | - | +6.36 | 0.0165 | 0.1155 | - |
+| wp11_attach_fc-booknlp_local | +3.48 | 0.092 | 0.736 | - | +7.15 | 0.009 | 0.081 | - |
+| wp11_attach_bn-booknlp_local | +3.00 | 0.1354 | 0.9478 | - | +6.03 | 0.024 | 0.1155 | - |
+| wp11_attach_both-booknlp_local | +2.61 | 0.2039 | 1.0 | - | +6.16 | 0.0205 | 0.1155 | - |
+| wp11_tier_precision-booknlp_local | -17.51 | 0.0005 | 0.006 | - | -11.62 | 0.0005 | 0.006 | - |
+| wp11_tier_coverage-booknlp_local | -10.46 | 0.0005 | 0.006 | - | -5.65 | 0.0515 | 0.1155 | - |
+| wp13_g_gbdt-booknlp_local | +2.44 | 0.2329 | 1.0 | - | +4.11 | 0.1234 | 0.1234 | - |
+| wp13_h_greedy-booknlp_local | +2.38 | 0.2494 | 1.0 | - | +6.23 | 0.0265 | 0.1155 | - |
+| wp13_h_beam-booknlp_local | +2.36 | 0.2539 | 1.0 | - | +6.54 | 0.018 | 0.1155 | - |
 | wp5_max_coverage-fcoref_raw | -15.02 | 0.0005 | - | [-17.026, -12.994] | +2.76 | 0.3363 | - | [-0.948, 6.572] |
-| egis_none-fcoref_raw | -36.61 | 0.0005 | 0.0045 | - | -17.07 | 0.0005 | 0.0045 | - |
-| egis_experimental-fcoref_raw | -25.31 | 0.0005 | 0.0045 | - | +4.27 | 0.2099 | 1.0 | - |
-| hybrid_high_coverage-fcoref_raw | -18.26 | 0.0005 | 0.0045 | - | +3.04 | 0.2984 | 1.0 | - |
-| wp5_gate-fcoref_raw | -16.57 | 0.0005 | 0.0045 | - | +2.77 | 0.3358 | 1.0 | - |
-| wp11_attach_fc-fcoref_raw | -13.57 | 0.0005 | 0.0045 | - | +3.56 | 0.2299 | 1.0 | - |
-| wp11_attach_bn-fcoref_raw | -14.06 | 0.0005 | 0.0045 | - | +2.45 | 0.3958 | 1.0 | - |
-| wp11_attach_both-fcoref_raw | -14.45 | 0.0005 | 0.0045 | - | +2.58 | 0.3698 | 1.0 | - |
-| wp11_tier_precision-fcoref_raw | -34.57 | 0.0005 | 0.0045 | - | -15.20 | 0.0005 | 0.0045 | - |
-| wp11_tier_coverage-fcoref_raw | -27.52 | 0.0005 | 0.0045 | - | -9.24 | 0.0065 | 0.0455 | - |
+| egis_none-fcoref_raw | -36.61 | 0.0005 | 0.006 | - | -17.07 | 0.0005 | 0.006 | - |
+| egis_experimental-fcoref_raw | -25.31 | 0.0005 | 0.006 | - | +4.27 | 0.2099 | 1.0 | - |
+| hybrid_high_coverage-fcoref_raw | -18.26 | 0.0005 | 0.006 | - | +3.04 | 0.2984 | 1.0 | - |
+| wp5_gate-fcoref_raw | -16.57 | 0.0005 | 0.006 | - | +2.77 | 0.3358 | 1.0 | - |
+| wp11_attach_fc-fcoref_raw | -13.57 | 0.0005 | 0.006 | - | +3.56 | 0.2299 | 1.0 | - |
+| wp11_attach_bn-fcoref_raw | -14.06 | 0.0005 | 0.006 | - | +2.45 | 0.3958 | 1.0 | - |
+| wp11_attach_both-fcoref_raw | -14.45 | 0.0005 | 0.006 | - | +2.58 | 0.3698 | 1.0 | - |
+| wp11_tier_precision-fcoref_raw | -34.57 | 0.0005 | 0.006 | - | -15.20 | 0.0005 | 0.006 | - |
+| wp11_tier_coverage-fcoref_raw | -27.52 | 0.0005 | 0.006 | - | -9.24 | 0.0065 | 0.065 | - |
+| wp13_g_gbdt-fcoref_raw | -14.62 | 0.0005 | 0.006 | - | +0.52 | 0.8486 | 1.0 | - |
+| wp13_h_greedy-fcoref_raw | -14.67 | 0.0005 | 0.006 | - | +2.65 | 0.3713 | 1.0 | - |
+| wp13_h_beam-fcoref_raw | -14.69 | 0.0005 | 0.006 | - | +2.96 | 0.3123 | 1.0 | - |
 | wp5_max_coverage-egis_experimental | +10.30 | 0.0005 | - | [8.899, 11.717] | -1.51 | 0.3773 | - | [-3.886, 0.72] |
-| egis_none-egis_experimental | -11.30 | 0.0005 | 0.004 | - | -21.35 | 0.0005 | 0.004 | - |
-| hybrid_high_coverage-egis_experimental | +7.05 | 0.0005 | 0.004 | - | -1.23 | 0.4518 | 1.0 | - |
-| wp5_gate-egis_experimental | +8.74 | 0.0005 | 0.004 | - | -1.50 | 0.3838 | 1.0 | - |
-| wp11_attach_fc-egis_experimental | +11.74 | 0.0005 | 0.004 | - | -0.71 | 0.6777 | 1.0 | - |
-| wp11_attach_bn-egis_experimental | +11.25 | 0.0005 | 0.004 | - | -1.82 | 0.2809 | 1.0 | - |
-| wp11_attach_both-egis_experimental | +10.86 | 0.0005 | 0.004 | - | -1.70 | 0.3138 | 1.0 | - |
-| wp11_tier_precision-egis_experimental | -9.26 | 0.0005 | 0.004 | - | -19.48 | 0.0005 | 0.004 | - |
-| wp11_tier_coverage-egis_experimental | -2.21 | 0.0005 | 0.004 | - | -13.51 | 0.0005 | 0.004 | - |
+| egis_none-egis_experimental | -11.30 | 0.0005 | 0.0055 | - | -21.35 | 0.0005 | 0.0055 | - |
+| hybrid_high_coverage-egis_experimental | +7.05 | 0.0005 | 0.0055 | - | -1.23 | 0.4518 | 1.0 | - |
+| wp5_gate-egis_experimental | +8.74 | 0.0005 | 0.0055 | - | -1.50 | 0.3838 | 1.0 | - |
+| wp11_attach_fc-egis_experimental | +11.74 | 0.0005 | 0.0055 | - | -0.71 | 0.6777 | 1.0 | - |
+| wp11_attach_bn-egis_experimental | +11.25 | 0.0005 | 0.0055 | - | -1.82 | 0.2809 | 1.0 | - |
+| wp11_attach_both-egis_experimental | +10.86 | 0.0005 | 0.0055 | - | -1.70 | 0.3138 | 1.0 | - |
+| wp11_tier_precision-egis_experimental | -9.26 | 0.0005 | 0.0055 | - | -19.48 | 0.0005 | 0.0055 | - |
+| wp11_tier_coverage-egis_experimental | -2.21 | 0.0005 | 0.0055 | - | -13.51 | 0.0005 | 0.0055 | - |
+| wp13_g_gbdt-egis_experimental | +10.69 | 0.0005 | 0.0055 | - | -3.75 | 0.0515 | 0.412 | - |
+| wp13_h_greedy-egis_experimental | +10.64 | 0.0005 | 0.0055 | - | -1.63 | 0.3608 | 1.0 | - |
+| wp13_h_beam-egis_experimental | +10.62 | 0.0005 | 0.0055 | - | -1.31 | 0.4568 | 1.0 | - |
 
 ## litbank80_all: LitBank-80 exposed: EGIS-tuned (E1, WP5 scorer fit/threshold), biased in EGIS's favour; view=all
-
-Pending: booknlp_local (no complete litbank80_{big,small}.json under data/scratch/replan/booknlp_runs/)
 
 | system | LEA F1 | CoNLL F1 | MUC | B3 | CEAFe | false-merge /100 pred links | split /100 gold links | proxy wrong /100 linked | cond. LEA | link cov % | pred exact/partial/lost % | gold missed % |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -229,6 +257,16 @@ Pending: booknlp_local (no complete litbank80_{big,small}.json under data/scratc
 | hybrid_high_coverage | 38.3 | 40.5 | 61.4 | 39.2 | 20.8 | 29.7 | 65.0 | 19.4 | 38.8 | 37.0 | 94.6/1.2/4.2 | 41.6 |
 | wp5_gate | 44.2 | 45.5 | 67.2 | 45.0 | 24.1 | 25.5 | 55.6 | 17.7 | 44.7 | 42.3 | 94.6/1.2/4.2 | 41.2 |
 | wp5_max_coverage | 49.4 | 54.5 | 72.2 | 50.8 | 40.4 | 25.8 | 54.3 | 17.2 | 50.9 | 51.2 | 91.9/1.4/6.7 | 34.9 |
+| wp11_attach_fc | 50.3 | 55.2 | 73.2 | 51.8 | 40.7 | 26.5 | 52.8 | 17.5 | 52.0 | 52.5 | 91.8/1.4/6.7 | 34.3 |
+| wp11_attach_bn | 50.1 | 55.1 | 73.1 | 51.6 | 40.7 | 25.6 | 53.2 | 17.0 | 51.8 | 52.2 | 91.9/1.4/6.7 | 34.3 |
+| wp11_attach_both | 49.8 | 54.9 | 72.7 | 51.2 | 40.6 | 25.7 | 53.7 | 17.1 | 51.4 | 51.6 | 92.0/1.4/6.7 | 34.6 |
+| wp11_tier_precision | 22.4 | 25.4 | 36.4 | 23.0 | 16.9 | 11.1 | 84.5 | 6.5 | 22.6 | 18.4 | 94.6/1.2/4.2 | 41.6 |
+| wp11_tier_coverage | 28.9 | 31.2 | 45.1 | 29.6 | 19.0 | 17.1 | 78.2 | 9.6 | 29.2 | 24.0 | 94.6/1.2/4.2 | 41.6 |
+| wp13_g_gbdt | 49.6 | 54.4 | 71.9 | 51.0 | 40.4 | 24.0 | 54.1 | 16.3 | 51.2 | 50.7 | 91.9/1.4/6.7 | 34.9 |
+| wp13_h_greedy | 49.6 | 54.5 | 72.1 | 51.0 | 40.4 | 25.6 | 53.8 | 17.1 | 51.2 | 50.9 | 91.9/1.4/6.7 | 34.9 |
+| wp13_h_beam | 49.6 | 54.6 | 72.2 | 51.0 | 40.5 | 25.8 | 53.9 | 17.1 | 51.2 | 51.1 | 91.9/1.4/6.7 | 34.9 |
+| booknlp_local | 54.0 | 61.5 | 82.8 | 56.4 | 45.4 | 17.9 | 53.1 | 14.6 | 55.4 | 71.4 | 90.1/2.0/7.9 | 9.2 |
+| booknlp_local_small | 54.0 | 61.5 | 82.8 | 56.4 | 45.4 | 17.9 | 53.1 | 14.6 | 55.4 | 71.4 | 90.1/2.0/7.9 | 9.2 |
 
 Scope views (headline = strict; gold_anchored is lenient/optimistic, uses gold): LEA F1 / false-merge per 100 pred links / split per 100 gold links
 
@@ -240,20 +278,59 @@ Scope views (headline = strict; gold_anchored is lenient/optimistic, uses gold):
 | hybrid_high_coverage | 38.3 / 29.7 / 65.0 | 38.3 / 29.7 / 65.0 | 38.4 / 29.7 / 65.0 |
 | wp5_gate | 44.2 / 25.5 / 55.6 | 44.2 / 25.5 / 55.6 | 44.2 / 25.5 / 55.6 |
 | wp5_max_coverage | 49.4 / 25.8 / 54.3 | 49.4 / 25.8 / 54.3 | 49.9 / 25.8 / 54.3 |
+| wp11_attach_fc | 50.3 / 26.5 / 52.8 | 50.3 / 26.5 / 52.8 | 50.8 / 26.5 / 52.8 |
+| wp11_attach_bn | 50.1 / 25.6 / 53.2 | 50.1 / 25.6 / 53.2 | 50.6 / 25.6 / 53.2 |
+| wp11_attach_both | 49.8 / 25.7 / 53.7 | 49.8 / 25.7 / 53.7 | 50.3 / 25.7 / 53.7 |
+| wp11_tier_precision | 22.4 / 11.1 / 84.5 | 22.4 / 11.1 / 84.5 | 22.5 / 11.1 / 84.5 |
+| wp11_tier_coverage | 28.9 / 17.1 / 78.2 | 28.9 / 17.1 / 78.2 | 29.0 / 17.1 / 78.2 |
+| wp13_g_gbdt | 49.6 / 24.0 / 54.1 | 49.6 / 24.0 / 54.1 | 50.1 / 24.0 / 54.1 |
+| wp13_h_greedy | 49.6 / 25.6 / 53.8 | 49.6 / 25.6 / 53.8 | 50.1 / 25.6 / 53.8 |
+| wp13_h_beam | 49.6 / 25.8 / 53.9 | 49.6 / 25.8 / 53.9 | 50.1 / 25.8 / 53.9 |
+| booknlp_local | 54.0 / 17.9 / 53.1 | 54.0 / 17.9 / 53.1 | 54.2 / 17.9 / 53.1 |
+| booknlp_local_small | 54.0 / 17.9 / 53.1 | 54.0 / 17.9 / 53.1 | 54.2 / 17.9 / 53.1 |
 
 Paired comparisons (x - baseline): permutation p on per-unit LEA F1 / false-merge rate; Holm over the secondary family; primary half-sample 95% CI (point diff).
 
 | pair | dLEA F1 | perm p | Holm p | halfsample CI LEA | dFalse-merge | perm p | Holm p | CI false-merge |
 |---|---|---|---|---|---|---|---|---|
+| wp5_max_coverage-booknlp_local | -4.59 | 0.0055 | - | [-6.635, -2.551] | +8.01 | 0.0005 | - | [5.322, 10.506] |
+| egis_none-booknlp_local | -33.47 | 0.0005 | 0.006 | - | -8.36 | 0.003 | 0.009 | - |
+| egis_experimental-booknlp_local | -22.94 | 0.0005 | 0.006 | - | +13.36 | 0.0005 | 0.006 | - |
+| hybrid_high_coverage-booknlp_local | -15.59 | 0.0005 | 0.006 | - | +11.95 | 0.0005 | 0.006 | - |
+| wp5_gate-booknlp_local | -9.78 | 0.0005 | 0.006 | - | +7.75 | 0.0005 | 0.006 | - |
+| wp11_attach_fc-booknlp_local | -3.63 | 0.018 | 0.045 | - | +8.78 | 0.0005 | 0.006 | - |
+| wp11_attach_bn-booknlp_local | -3.81 | 0.014 | 0.045 | - | +7.84 | 0.0005 | 0.006 | - |
+| wp11_attach_both-booknlp_local | -4.12 | 0.01 | 0.045 | - | +7.87 | 0.0005 | 0.006 | - |
+| wp11_tier_precision-booknlp_local | -31.49 | 0.0005 | 0.006 | - | -6.63 | 0.022 | 0.044 | - |
+| wp11_tier_coverage-booknlp_local | -24.99 | 0.0005 | 0.006 | - | -0.55 | 0.8566 | 0.8566 | - |
+| wp13_g_gbdt-booknlp_local | -4.32 | 0.0075 | 0.045 | - | +6.15 | 0.0015 | 0.006 | - |
+| wp13_h_greedy-booknlp_local | -4.33 | 0.0085 | 0.045 | - | +7.80 | 0.0005 | 0.006 | - |
+| wp13_h_beam-booknlp_local | -4.34 | 0.0075 | 0.045 | - | +8.08 | 0.0005 | 0.006 | - |
 | wp5_max_coverage-fcoref_raw | -12.59 | 0.0005 | - | [-14.278, -10.906] | +2.61 | 0.2669 | - | [-0.459, 5.703] |
-| egis_none-fcoref_raw | -41.48 | 0.0005 | 0.002 | - | -13.76 | 0.001 | 0.004 | - |
-| egis_experimental-fcoref_raw | -30.94 | 0.0005 | 0.002 | - | +7.96 | 0.02 | 0.045 | - |
-| hybrid_high_coverage-fcoref_raw | -23.59 | 0.0005 | 0.002 | - | +6.55 | 0.015 | 0.045 | - |
-| wp5_gate-fcoref_raw | -17.78 | 0.0005 | 0.002 | - | +2.35 | 0.3323 | 0.3323 | - |
+| egis_none-fcoref_raw | -41.48 | 0.0005 | 0.006 | - | -13.76 | 0.001 | 0.012 | - |
+| egis_experimental-fcoref_raw | -30.94 | 0.0005 | 0.006 | - | +7.96 | 0.02 | 0.18 | - |
+| hybrid_high_coverage-fcoref_raw | -23.59 | 0.0005 | 0.006 | - | +6.55 | 0.015 | 0.15 | - |
+| wp5_gate-fcoref_raw | -17.78 | 0.0005 | 0.006 | - | +2.35 | 0.3323 | 1.0 | - |
+| wp11_attach_fc-fcoref_raw | -11.63 | 0.0005 | 0.006 | - | +3.38 | 0.1654 | 1.0 | - |
+| wp11_attach_bn-fcoref_raw | -11.81 | 0.0005 | 0.006 | - | +2.44 | 0.3028 | 1.0 | - |
+| wp11_attach_both-fcoref_raw | -12.12 | 0.0005 | 0.006 | - | +2.47 | 0.2994 | 1.0 | - |
+| wp11_tier_precision-fcoref_raw | -39.49 | 0.0005 | 0.006 | - | -12.03 | 0.001 | 0.012 | - |
+| wp11_tier_coverage-fcoref_raw | -32.99 | 0.0005 | 0.006 | - | -5.95 | 0.0985 | 0.788 | - |
+| wp13_g_gbdt-fcoref_raw | -12.32 | 0.0005 | 0.006 | - | +0.75 | 0.7216 | 1.0 | - |
+| wp13_h_greedy-fcoref_raw | -12.33 | 0.0005 | 0.006 | - | +2.40 | 0.3428 | 1.0 | - |
+| wp13_h_beam-fcoref_raw | -12.34 | 0.0005 | 0.006 | - | +2.68 | 0.2839 | 1.0 | - |
 | wp5_max_coverage-egis_experimental | +18.35 | 0.0005 | - | [16.176, 20.563] | -5.35 | 0.0205 | - | [-8.203, -2.473] |
-| egis_none-egis_experimental | -10.54 | 0.0005 | 0.0015 | - | -21.72 | 0.0005 | 0.0015 | - |
-| hybrid_high_coverage-egis_experimental | +7.35 | 0.0005 | 0.0015 | - | -1.40 | 0.4113 | 0.4113 | - |
-| wp5_gate-egis_experimental | +13.16 | 0.0005 | 0.0015 | - | -5.61 | 0.019 | 0.038 | - |
+| egis_none-egis_experimental | -10.54 | 0.0005 | 0.0055 | - | -21.72 | 0.0005 | 0.0055 | - |
+| hybrid_high_coverage-egis_experimental | +7.35 | 0.0005 | 0.0055 | - | -1.40 | 0.4113 | 0.4113 | - |
+| wp5_gate-egis_experimental | +13.16 | 0.0005 | 0.0055 | - | -5.61 | 0.019 | 0.1015 | - |
+| wp11_attach_fc-egis_experimental | +19.31 | 0.0005 | 0.0055 | - | -4.58 | 0.048 | 0.1015 | - |
+| wp11_attach_bn-egis_experimental | +19.13 | 0.0005 | 0.0055 | - | -5.52 | 0.0155 | 0.1015 | - |
+| wp11_attach_both-egis_experimental | +18.82 | 0.0005 | 0.0055 | - | -5.49 | 0.0175 | 0.1015 | - |
+| wp11_tier_precision-egis_experimental | -8.55 | 0.0005 | 0.0055 | - | -19.98 | 0.0005 | 0.0055 | - |
+| wp11_tier_coverage-egis_experimental | -2.05 | 0.0005 | 0.0055 | - | -13.91 | 0.0005 | 0.0055 | - |
+| wp13_g_gbdt-egis_experimental | +18.62 | 0.0005 | 0.0055 | - | -7.21 | 0.001 | 0.008 | - |
+| wp13_h_greedy-egis_experimental | +18.60 | 0.0005 | 0.0055 | - | -5.56 | 0.0145 | 0.1015 | - |
+| wp13_h_beam-egis_experimental | +18.60 | 0.0005 | 0.0055 | - | -5.27 | 0.0215 | 0.1015 | - |
 
 ## Timing and resources (B9)
 
@@ -363,6 +440,9 @@ Paired comparisons (x - baseline): permutation p on per-unit LEA F1 / false-merg
 | wp11_attach_both | no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer) | False | P&P dev ch1-20; LitBank-80 (WP11 operating point on dev, frozen before scoring) |
 | wp11_tier_precision | no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer) | False | P&P dev ch1-20; LitBank-80 (WP11 operating point on dev, frozen before scoring) |
 | wp11_tier_coverage | no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer) | False | P&P dev ch1-20; LitBank-80 (WP11 operating point on dev, frozen before scoring) |
+| wp13_g_gbdt | no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer) | False | P&P dev ch1-20; LitBank-80 (WP13 scorer cross-fit / decoder weights / threshold on dev, frozen before scoring) |
+| wp13_h_greedy | no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer) | False | P&P dev ch1-20; LitBank-80 (WP13 scorer cross-fit / decoder weights / threshold on dev, frozen before scoring) |
+| wp13_h_beam | no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer) | False | P&P dev ch1-20; LitBank-80 (WP13 scorer cross-fit / decoder weights / threshold on dev, frozen before scoring) |
 
 ## Bias checklist B1-B12
 
