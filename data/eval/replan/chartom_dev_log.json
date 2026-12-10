@@ -1,0 +1,5 @@
+{"split": "dev (40 questions, 5 held-out books)", "attempts": [
+ {"system": "c", "attempt": 1, "config": "extraction prompt 1, num_predict 700", "result": "aborted after 23 of 38 passages: 14 of 23 extractions were truncated JSON (output hit 700 tokens), so c would have fallen back to RAG; no accuracy recorded"},
+ {"system": "c", "attempt": 2, "config": "compact prompt (at most 6 events, 8 mental states, phrases under 10 words), num_predict 900", "result": "38/38 extractions valid"}],
+ "dev_accuracy_frozen_config": {"a_direct": 0.60, "b_rag": 0.60, "c_echotales": 0.55, "n": 40, "chance": 0.25},
+ "frozen": "b=1 (sentence chunks 3/2), c=2; a has no tunable prompt. No further attempts used; EVAL halved to 100 questions by amendment before any EVAL run."}
