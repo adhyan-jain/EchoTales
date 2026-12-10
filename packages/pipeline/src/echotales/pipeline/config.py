@@ -254,6 +254,28 @@ class Settings(BaseSettings):
     #: below `tau_low` is rejected; everything between goes to the classifier.
     mentions_tau_high: float = 0.7
     mentions_tau_low: float = 0.3
+    #: NOT IMPLEMENTED (plan "Model x architecture", Step 0.4): would let the hybrid classifier add names it finds in
+    #: the sentence that no detector proposed (`mentions/hybrid.py` `_route`/`detect_candidates` only ever judge
+    #: candidates, so the NER list is closed). It needs a new classifier prompt and schema, which would change the
+    #: Track A prompt; the flag is reserved and has no effect while False or True.
+    mentions_llm_may_propose: bool = False
+
+    #: Gate-ablation knobs (plan "Model x architecture", Step 0.4). Every default equals the constant it replaced, so
+    #: Track A behaviour is unchanged; a stronger model can run with the gates relaxed to test whether the fixed
+    #: gates clip it (`resolve/gate.py` FALLBACK_*, `resolve/score.py` floors, `speakers/contextual.py`).
+    resolve_link_threshold: float = 0.80
+    resolve_new_threshold: float = 0.35
+    resolve_surface_similarity_floor: float = 0.80
+    resolve_name_containment_floor: float = 0.86
+    #: Contextual speaker answers are capped at 0.65 and dropped below 0.5; with `use_model_confidence` the model's own
+    #: confidence is used uncapped (the floor still applies).
+    speaker_contextual_cap: float = 0.65
+    speaker_contextual_floor: float = 0.5
+    speaker_use_model_confidence: bool = False
+    #: Confidence stamped on a reader-pass fact (`reader/facts_pass.py`). `facts_use_model_confidence` is NOT
+    #: IMPLEMENTED: the facts schemas carry no confidence field and adding one changes the Track A prompt.
+    facts_confidence: float = 0.8
+    facts_use_model_confidence: bool = False
 
     #: Below this confidence a local answer is escalated in hybrid mode.
     escalation_confidence_threshold: float = 0.75

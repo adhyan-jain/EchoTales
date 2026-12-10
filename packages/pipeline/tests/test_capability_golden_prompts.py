@@ -7,6 +7,7 @@ storyboard windows. A provider with no `capabilities` (every Track A provider) m
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import importlib
 import json
@@ -59,10 +60,8 @@ def _prompts() -> dict[str, object]:
             raise RuntimeError("stop after the prompt is built")
 
     req = adj.AdjudicationRequest(group_id="g", surface="Bob", context="c" * 3000, chapter=3.0, candidates=[])
-    try:
+    with contextlib.suppress(RuntimeError):
         adj.adjudicate(req, _Router(), {}, None, novel_id="n")  # type: ignore[arg-type]
-    except RuntimeError:
-        pass
     out["adjudicate_prompt"] = captured[0]
 
     inp = SimpleNamespace(block_ids=list(range(60)), blocks={i: "w " * 30 for i in range(60)})

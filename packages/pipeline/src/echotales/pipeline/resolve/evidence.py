@@ -34,6 +34,7 @@ from dataclasses import dataclass
 from echotales.core.enums import AliasType
 from echotales.core.interval import Certainty
 from echotales.core.models import Candidate, EvidenceVector, Mention
+from echotales.pipeline.config import get_settings
 from echotales.pipeline.ingest.normalize import (
     comparison_key,
     name_containment,
@@ -41,7 +42,6 @@ from echotales.pipeline.ingest.normalize import (
 )
 from echotales.pipeline.mentions.lexicon import Lexicon
 from echotales.pipeline.resolve.retrieve import EntityProfile, _terms
-from echotales.pipeline.resolve.score import NAME_CONTAINMENT_FLOOR
 
 
 def jaro_winkler(a: str, b: str) -> float:
@@ -583,7 +583,7 @@ def score_evidence(
                 or _conflicting_qualifiers(mention.text, candidate.label)
             )
             and candidate.label not in ctx.concurrent_personas
-            and vector.name_containment < NAME_CONTAINMENT_FLOOR
+            and vector.name_containment < get_settings().resolve_name_containment_floor
             and continuity < 1.0
             and mention.alias_type not in (AliasType.RELATIONAL_DEICTIC, AliasType.TRANSFERABLE_TITLE)
         )

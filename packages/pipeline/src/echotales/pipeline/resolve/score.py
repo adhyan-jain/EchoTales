@@ -26,6 +26,7 @@ from pathlib import Path
 
 from echotales.core.enums import ResolutionMethod
 from echotales.core.models import SCORED_FEATURES, Candidate, EvidenceVector
+from echotales.pipeline.config import get_settings
 
 #: Hand-initialised weights over the five *scored* features.
 #:
@@ -194,7 +195,7 @@ def prefilter(
             confidence=0.95,
             method=ResolutionMethod.GAZETTEER_EXACT,
         )
-    if "name_containment" not in disabled_prefilters and evidence.name_containment >= NAME_CONTAINMENT_FLOOR:
+    if "name_containment" not in disabled_prefilters and evidence.name_containment >= get_settings().resolve_name_containment_floor:
         return PrefilterResult(
             PrefilterVerdict.FORCE_LINK,
             "name contained as a suffix: same personal name, house prefix dropped",
@@ -232,7 +233,7 @@ class ScoringModel:
         total = self.bias
         for name in SCORED_FEATURES:
             value = getattr(evidence, name, 0.0)
-            if name == "surface_similarity" and value < SURFACE_SIMILARITY_FLOOR:
+            if name == "surface_similarity" and value < get_settings().resolve_surface_similarity_floor:
                 # Chance collision between short romanised names, not evidence.
                 continue
             total += self.weights.get(name, 0.0) * value

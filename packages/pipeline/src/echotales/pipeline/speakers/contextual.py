@@ -84,13 +84,19 @@ def attribute_contextual(
         chapter=chapter,
     )
     name = result.value.speaker.strip()
-    if not name or result.value.confidence < 0.5 or not _known(name, known_names):
+    from echotales.pipeline.config import get_settings
+
+    cfg = get_settings()
+    if not name or result.value.confidence < cfg.speaker_contextual_floor or not _known(name, known_names):
         return None
+    # The 0.65 cap exists because an 8B model's self-reported confidence is uncalibrated; the ablation lets a stronger
+    # model's own number through (plan Step 0.4).
+    confidence = result.value.confidence if cfg.speaker_use_model_confidence else min(result.value.confidence, cfg.speaker_contextual_cap)
 
     return Attribution(
         span_id=span.id,
         speaker=name,
         method=AttributionMethod.CONTEXTUAL_LLM,
-        confidence=min(result.value.confidence, 0.65),
+        confidence=confidence,
         evidence="llm: cold-start roster match",
     )

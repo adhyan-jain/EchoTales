@@ -27,10 +27,20 @@ from pathlib import Path
 
 from echotales.core.enums import Decision, ResolutionMethod
 from echotales.core.models import Candidate, MentionCandidateRecord
+from echotales.pipeline.config import get_settings
 
 #: Uncalibrated fallbacks. Wide DEFER band on purpose.
 FALLBACK_LINK_THRESHOLD = 0.80
 FALLBACK_NEW_THRESHOLD = 0.35
+
+
+def _link_fallback() -> float:
+    """`Settings.resolve_link_threshold` (default = FALLBACK_LINK_THRESHOLD), read at call time for the gate ablation."""
+    return get_settings().resolve_link_threshold
+
+
+def _new_fallback() -> float:
+    return get_settings().resolve_new_threshold
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,8 +77,8 @@ class ConformalGate:
     """
 
     alpha: float = 0.05
-    link_threshold: float = FALLBACK_LINK_THRESHOLD
-    new_threshold: float = FALLBACK_NEW_THRESHOLD
+    link_threshold: float = field(default_factory=_link_fallback)
+    new_threshold: float = field(default_factory=_new_fallback)
     calibrated: bool = False
     #: Nonconformity scores from calibration, retained for auditing.
     calibration_size: int = 0
@@ -126,8 +136,8 @@ class ConformalGate:
         # A degenerate calibration set can invert the band; fall back rather
         # than emit a gate that links everything.
         if self.new_threshold >= self.link_threshold:
-            self.link_threshold = FALLBACK_LINK_THRESHOLD
-            self.new_threshold = FALLBACK_NEW_THRESHOLD
+            self.link_threshold = _link_fallback()
+            self.new_threshold = _new_fallback()
             self.calibrated = False
             return self
 
@@ -226,8 +236,8 @@ class ConformalGate:
         data = json.loads(p.read_text(encoding="utf-8"))
         return cls(
             alpha=data.get("alpha", 0.05),
-            link_threshold=data.get("link_threshold", FALLBACK_LINK_THRESHOLD),
-            new_threshold=data.get("new_threshold", FALLBACK_NEW_THRESHOLD),
+            link_threshold=data.get("link_threshold", _link_fallback()),
+            new_threshold=data.get("new_threshold", _new_fallback()),
             calibrated=data.get("calibrated", False),
             calibration_size=data.get("calibration_size", 0),
         )

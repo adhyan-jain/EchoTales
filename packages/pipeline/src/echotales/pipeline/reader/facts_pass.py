@@ -31,6 +31,13 @@ OBSERVER_READER = "reader"
 FACT_CONFIDENCE = 0.8
 
 
+def _fact_confidence() -> float:
+    """`Settings.facts_confidence` (default = FACT_CONFIDENCE), read at call time for the gate ablation."""
+    from echotales.pipeline.config import get_settings
+
+    return get_settings().facts_confidence
+
+
 class AppearanceClaim(BaseModel):
     character: str
     attribute: str
@@ -589,7 +596,7 @@ def _attribute(
         asserted_by=AssertedBy.INFERENCE,
         truth_status=TruthStatus.TRUE,
         evidence=quote,
-        confidence=FACT_CONFIDENCE,
+        confidence=_fact_confidence(),
     )
 
 
@@ -894,7 +901,7 @@ def _store_identity(
             asserted_by=AssertedBy.INFERENCE,
             truth_status=TruthStatus.TRUE,
             evidence=quote,
-            confidence=FACT_CONFIDENCE,
+            confidence=_fact_confidence(),
         ),
     )
     report.identities += 1
