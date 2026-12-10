@@ -381,6 +381,10 @@ class ResolutionMethod(StrEnum):
     #: Pronoun attached to an existing Self from a checked external-coreference proposal promoted through
     #: `Store.promote_hypothesis` (`anaphora/proposal_checker.py`). Reversible (`retract_proposal_links`); never alias_binding.
     PRONOUN_PROPOSAL = "PRONOUN_PROPOSAL"
+    #: Mention (pronoun, nominal or description) of a *provisional* chapter-scoped Self created from a checked
+    #: external-coreference chain that mapped to no existing Self (`anaphora/provisional_chains.py`). Reversible
+    #: (`retract_provisional_chains`); never alias_binding.
+    PROPOSAL_CHAIN = "PROPOSAL_CHAIN"
     LLM_ADJUDICATED = "LLM_ADJUDICATED"
     DEFERRED_RERESOLVED = "DEFERRED_RERESOLVED"
     MANUAL = "MANUAL"
