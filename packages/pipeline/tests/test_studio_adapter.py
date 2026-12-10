@@ -105,3 +105,56 @@ def test_to_goldset_keeps_structure_and_never_invents_identity(tmp_path: Path) -
     clustered = {m.surface: m for m in to_goldset(ws, unknown_policy="cluster").mentions}
     assert clustered["the elder"].identity == unknown_id("n", "provisional_elder_ch15")
     assert [m.surface for m in to_goldset(ws, split="dev").mentions] == ["Fang Yuan", "he"]
+
+
+# ---- Phase N challenge layers (R056, R057, R090) ----------------------------------------------------------------
+
+
+def _layered(tmp: Path, extra: dict) -> Path:
+    _ws(tmp, [])
+    p = tmp / "n-workspace.json"
+    d = json.loads(p.read_text())
+    d.update(extra)
+    p.write_text(json.dumps(d))
+    return tmp
+
+
+def test_old_workspace_has_no_challenge_layers_and_validates(tmp_path: Path) -> None:
+    from echotales.pipeline.eval.studio_adapter import layer_counts
+
+    ws = load_workspace(_ws(tmp_path, []), "n")
+    assert ws.challenge == {} and set(layer_counts(ws).values()) == {0}
+    assert not [i for i in validate(ws) if i.severity == "error"]
+
+
+def test_challenge_layers_validate_vocab_and_required(tmp_path: Path) -> None:
+    rows = {
+        "challenge_frames": [{"id": "f1", "chapter": 1, "offset": 3, "frame_type": "DREAM"},
+                             {"id": "f2", "chapter": 1, "offset": 9, "frame_type": "NOT_A_FRAME"}],
+        "challenge_designations": [{"id": "d1", "chapter": 1, "offset": 3, "surface": "x"}],
+        "challenge_observer_knowledge": [{"id": "o1", "chapter": 2, "observer": "A", "proposition": "p", "attitude": "KNOWS"}],
+    }
+    ws = load_workspace(_layered(tmp_path, rows), "n")
+    errs = [i for i in validate(ws) if i.severity == "error"]
+    assert {i.check for i in errs} == {"challenge_frames", "challenge_designations"}
+    assert not any("o1" in i.detail for i in errs)
+
+
+def test_require_gold_refuses_below_minimum(tmp_path: Path) -> None:
+    import pytest
+    from echotales.pipeline.eval.studio_adapter import InsufficientGold, require_gold
+
+    ws = load_workspace(_layered(tmp_path, {"challenge_frames": [
+        {"id": f"f{i}", "chapter": 1, "offset": i, "frame_type": "PRIMARY"} for i in range(5)]}), "n")
+    with pytest.raises(InsufficientGold):
+        require_gold(ws, ["challenge_frames"], minimum=6)
+    assert require_gold(ws, ["challenge_frames"], minimum=5) == {"challenge_frames": 5}
+
+
+def test_challenge_eval_never_writes_workspace_dir(tmp_path: Path) -> None:
+    from echotales.pipeline.eval.studio_adapter import main
+
+    d = _layered(tmp_path, {})
+    before = sorted(p.name for p in d.iterdir())
+    assert main(["challenge-eval", "--dir", str(d), "--novel", "n"]) == 2
+    assert sorted(p.name for p in d.iterdir()) == before

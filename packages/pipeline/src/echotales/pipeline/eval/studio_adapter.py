@@ -36,7 +36,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from echotales.core.enums import AliasType
+from echotales.core.enums import AliasType, Attitude, DesignationType, FrameType
 
 SUPPORTED_SCHEMA = {1}
 CATEGORIES = {"proper", "title", "relational", "vocative", "pronoun", "nominal", ""}
@@ -48,6 +48,37 @@ PROBE_TYPES_REQUIRED = ("probe_type", "query_chapter", "observer", "question", "
 RI_SPLIT = {
     "dev": [1, 6, 9, 12, 25],
     "test": [15, 35, 55, 78, 93, 115, 140, 162, 180, 197],
+}
+
+#: Phase N (R056): six OPTIONAL challenge layers. Each key is absent in every workspace written before
+#: they existed, which reads as zero gold for that layer, never an error and never an inferred label. The
+#: schema_version stays 1 because the change is purely additive. `required` fields must be non-empty on every row;
+#: `enums` constrain a field to the repo's own vocabularies so annotations map onto stored rows without translation.
+CHALLENGE_LAYERS: dict[str, dict[str, Any]] = {
+    "challenge_frames": {
+        "required": ("id", "chapter", "offset", "frame_type"),
+        "enums": {"frame_type": {f.value for f in FrameType}},
+    },
+    "challenge_participants": {
+        "required": ("id", "chapter", "event_id", "participants"),
+        "enums": {},
+    },
+    "challenge_designations": {
+        "required": ("id", "chapter", "offset", "surface", "designation_type"),
+        "enums": {"designation_type": {d.value for d in DesignationType}},
+    },
+    "challenge_claim_sources": {
+        "required": ("id", "chapter", "claim_id", "source", "frame_type"),
+        "enums": {"frame_type": {f.value for f in FrameType}},
+    },
+    "challenge_observer_knowledge": {
+        "required": ("id", "chapter", "observer", "proposition", "attitude"),
+        "enums": {"attitude": {a.value for a in Attitude}},
+    },
+    "challenge_temporal_state": {
+        "required": ("id", "subject", "key", "value", "valid_from_chapter"),
+        "enums": {},
+    },
 }
 _TAG = re.compile(r"\[(cat|unresolved|possessor|speaker|vocative):([^\]]*)\]")
 _PROVISIONAL = re.compile(r"\b(provisional_[a-z0-9_]+)\b", re.I)
@@ -105,6 +136,8 @@ class Workspace:
     probes: list[dict[str, Any]]
     source: str = "workspace"
     warnings: list[str] = field(default_factory=list)
+    #: layer name -> rows; empty for any workspace that predates Phase N (backward compatible default).
+    challenge: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
 
 
 def parse_note_tags(note: str) -> dict[str, str]:
@@ -160,6 +193,7 @@ def load_workspace(directory: Path | str, novel_id: str) -> Workspace:
             claims=list(data.get("claims", [])),
             probes=list(data.get("probes", [])),
             warnings=warnings,
+            challenge={k: list(data.get(k) or []) for k in CHALLENGE_LAYERS if data.get(k)},
         )
     # Legacy layout: only the exported JSONLs exist.
     def jl(name: str) -> list[dict[str, Any]]:
@@ -337,12 +371,56 @@ def validate(ws: Workspace, story_text: dict[float, str] | None = None) -> list[
     for c in ws.claims:
         if not c.get("subject") or not c.get("key"):
             add("error", "claim", f"{c.get('id')}: missing subject/key")
+    for layer, spec in CHALLENGE_LAYERS.items():
+        seen: Counter[str] = Counter()
+        for r in ws.challenge.get(layer, []):
+            rid = str(r.get("id", ""))
+            seen[rid] += 1
+            miss = [k for k in spec["required"] if r.get(k) in (None, "", [])]
+            if miss:
+                add("error", layer, f"{rid or '?'}: missing {miss}")
+            for fld, allowed in spec["enums"].items():
+                if r.get(fld) not in (None, "") and r.get(fld) not in allowed:
+                    add("error", layer, f"{rid}: {fld}={r.get(fld)!r} not in the repo vocabulary")
+            if "participants" in spec["required"] and not isinstance(r.get("participants", []), list):
+                add("error", layer, f"{rid}: participants must be a list")
+        for rid, n in seen.items():
+            if n > 1:
+                add("error", layer, f"duplicate id {rid!r} x{n}")
     reveals = reveal_map(ws)
     used = {mention_unknown_id(ws, m) for m in ws.mentions} - {None}
     for uid_ in reveals:
         if uid_ not in used:
             add("warning", "reveal_target", f"reveal names {uid_} but no mention uses it")
     return out
+
+
+def layer_counts(ws: Workspace) -> dict[str, int]:
+    """Gold rows per challenge layer (0 for an absent layer), the number the eval entrypoint gates on."""
+    return {k: len(ws.challenge.get(k, [])) for k in CHALLENGE_LAYERS}
+
+
+#: Below this a per-layer score is noise, so the eval entrypoint refuses rather than reports a number
+#: (R056 caps the sheet at 250-400 items across six layers; ~25 per layer is the floor for a rate with a usable CI).
+MIN_GOLD_PER_LAYER = 25
+
+
+class InsufficientGold(RuntimeError):
+    """Raised by `require_gold`; carries the layers that fell short."""
+
+
+def require_gold(
+    ws: Workspace, layers: list[str] | None = None, minimum: int = MIN_GOLD_PER_LAYER
+) -> dict[str, int]:
+    counts = layer_counts(ws)
+    want = layers or list(CHALLENGE_LAYERS)
+    unknown = [k for k in want if k not in CHALLENGE_LAYERS]
+    if unknown:
+        raise ValueError(f"unknown challenge layers {unknown}")
+    short = {k: counts[k] for k in want if counts[k] < minimum}
+    if short:
+        raise InsufficientGold(f"refusing to score: gold below {minimum} per layer: {short}")
+    return {k: counts[k] for k in want}
 
 
 def version_of(ws: Workspace) -> dict[str, Any]:
@@ -436,10 +514,11 @@ def derive(ws: Workspace, out_dir: Path) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("command", choices=["validate", "derive"])
+    ap.add_argument("command", choices=["validate", "derive", "challenge-eval"])
     ap.add_argument("--dir", default="data/gold/ri_studio")
     ap.add_argument("--novel", default="reverend-insanity")
     ap.add_argument("--out", default="data/scratch/ri_gold_derived")
+    ap.add_argument("--min-gold", type=int, default=MIN_GOLD_PER_LAYER)
     ap.add_argument("--db", help="optional store, enables offset/surface checks against chapter text")
     a = ap.parse_args(argv)
     ws = load_workspace(a.dir, a.novel)
@@ -453,6 +532,15 @@ def main(argv: list[str] | None = None) -> int:
             c = st.get_chapter(a.novel, ch)
             if c:
                 text[ch] = c.story_text
+    if a.command == "challenge-eval":
+        # Entrypoint for scoring the challenge layers; scoring itself is added per layer once gold exists. It
+        # only ever reads the workspace and refuses (exit 2) rather than reporting a rate on too little gold.
+        try:
+            print(json.dumps({"gold_per_layer": require_gold(ws, minimum=a.min_gold)}, indent=2))
+        except InsufficientGold as e:
+            print(str(e), file=sys.stderr)
+            return 2
+        return 0
     issues = validate(ws, text)
     for i in issues:
         print(f"[{i.severity}] {i.check}: {i.detail}")

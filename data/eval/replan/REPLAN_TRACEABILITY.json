@@ -744,20 +744,30 @@
    "section": "RI annotations",
    "requirement": "Keep coref annotations; add small challenge layer (frame/timeline, identity revelation, claim source, observer knowledge, event participants, designation type), capped 250-400 hard decisions plus easy/negative",
    "step": "N",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/challenge_annotation_sheet.csv"
+   ],
+   "tests": [
+    "packages/pipeline/tests/test_challenge_sample.py",
+    "packages/pipeline/tests/test_studio_adapter.py"
+   ],
+   "notes": "six optional layers in studio_adapter (schema+validate+layer_counts+require_gold, exit 2 below min gold); sheet 315 items (251 hard/38 easy/26 negative, 17 categories, chapter refs only); data/gold/ri_studio untouched; no gold collected (owner annotates only if needed)"
   },
   {
    "id": "R057",
    "section": "RI annotations",
    "requirement": "Adapter stays read-only",
    "step": "N",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/challenge_annotation_sheet.csv"
+   ],
+   "tests": [
+    "packages/pipeline/tests/test_challenge_sample.py",
+    "packages/pipeline/tests/test_studio_adapter.py"
+   ],
+   "notes": "six optional layers in studio_adapter (schema+validate+layer_counts+require_gold, exit 2 below min gold); sheet 315 items (251 hard/38 easy/26 negative, 17 categories, chapter refs only); data/gold/ri_studio untouched; no gold collected (owner annotates only if needed)"
   },
   {
    "id": "R058",
@@ -1173,10 +1183,15 @@
    "section": "Prompt: Phase N",
    "requirement": "Human challenge set annotating frame, selected event participants, designation/revelation, claim source, observer knowledge, temporal state; RI coref gold unchanged",
    "step": "N",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/challenge_annotation_sheet.csv"
+   ],
+   "tests": [
+    "packages/pipeline/tests/test_challenge_sample.py",
+    "packages/pipeline/tests/test_studio_adapter.py"
+   ],
+   "notes": "six optional layers in studio_adapter (schema+validate+layer_counts+require_gold, exit 2 below min gold); sheet 315 items (251 hard/38 easy/26 negative, 17 categories, chapter refs only); data/gold/ri_studio untouched; no gold collected (owner annotates only if needed)"
   },
   {
    "id": "R091",
