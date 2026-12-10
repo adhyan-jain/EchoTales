@@ -112,3 +112,15 @@
   - Freeze on dev, then score P&P test and LitBank-80 once each.
 - **WP7:** state QA vs RAG on the GPU.
 - **WP8:** annotation layers and public-domain holdouts.
+
+## Opus review after the independent fair harness (2026-12-10)
+
+Headline view: shared gold-free person rule, exact pairwise false merges per 100 predicted links (`FAIR_COMPARISON_RESULTS.md`):
+- **P&P test (exposed):** EGIS primary 39.5 LEA / 33.2 false merges; BookNLP 40.9 / 37.5; longdoc off-the-shelf 58.1 / 19.5; dual-cache 45.2 / 19.0.
+  - EGIS vs BookNLP is parity on both metrics (n.s.). **The earlier "significantly fewer wrong merges" claim came from the biased proxy metric and is withdrawn.**
+- **LitBank-80 (EGIS-tuned):** EGIS 43.6 / 29.2 against f-coref 58.6 / 26.4.
+
+**Direction change for coref.**
+- The strongest system on both splits, longdoc (Toshniwal et al., Longformer-large, about 435M parameters), is a *model*. Only its BOOKCOREF prediction files are CC BY-NC. If its code and checkpoint licences allow local research use and it fits in 8 GB VRAM, it is a runnable proposal source that dominates f-coref.
+- WP11 therefore starts by checking the licence and running longdoc locally on P&P and LitBank-80, reproducing the BOOKCOREF off-the-shelf numbers. Only then does WP11 build chain-nominal attachment and the multi-source tier on the strongest runnable sources.
+- Contamination: longdoc's joint training likely includes LitBank. If so, its LitBank scores are contaminated and LitBank claims must exclude it (B2).
