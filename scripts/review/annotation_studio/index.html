@@ -23,6 +23,10 @@
       <input type="checkbox" id="showHighlightsToggle" checked>
       <span>Show Highlights</span>
     </label>
+    <label class="toggle-chip" title="Hide AI candidates so everything you annotate stays human_independent">
+      <input type="checkbox" id="blindModeToggle" checked>
+      <span>Blind mode</span>
+    </label>
     <button class="btn ghost" id="guideModalBtn">Full Annotation Guide</button>
     <button class="btn ghost" id="exportJsonBtn">Download Bundle</button>
     <button class="btn primary" id="saveNowBtn">Save &amp; Export Gold</button>
@@ -107,6 +111,7 @@
       <button class="tab" data-tab="events">Events</button>
       <button class="tab" data-tab="claims">Claims / Look</button>
       <button class="tab" data-tab="probes">QA Probes</button>
+      <button class="tab" data-tab="aireview">AI Review <span class="ai-badge" id="aiPendingBadge">0</span></button>
     </nav>
 
     <div class="tab-body" id="tab-guide">
@@ -365,6 +370,14 @@
         <div class="form-actions"><button type="submit" class="btn primary">Save Claim</button></div>
       </form>
       <div class="items-list" id="claimsList"></div>
+    </div>
+
+    <!-- TAB 7: AI REVIEW (machine candidates; never gold until approved or corrected) -->
+    <div class="tab-body" id="tab-aireview" hidden>
+      <h4>AI candidates <span class="muted" id="aiSummary"></span></h4>
+      <p class="muted">Machine drafts are not annotations. Approve or correct to record them as
+        <code>human_verified</code>; reject keeps them only for accuracy stats.</p>
+      <div id="aiList"></div>
     </div>
 
     <!-- TAB 6: QA PROBES -->

@@ -31,8 +31,14 @@ from echotales.pipeline.eval.annotation_records import (
     LAYERS,
     SCHEMA_VERSION,
     STATUS_INDEPENDENT,
+    STATUS_MACHINE,
+    STATUS_REJECTED,
+    STATUS_VERIFIED,
+    edit_diff,
     load_workspace_data,
+    read_candidates,
     review_provenance,
+    write_candidates,
     split_human,
     workspace_v2_path,
 )
@@ -283,6 +289,59 @@ def _counts(ws: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+#: Candidate-only bookkeeping that must not leak into a human workspace row as if the reviewer typed it.
+_CANDIDATE_ONLY = ("cand_id", "evidence_ok", "layer")
+
+
+class ReviewError(ValueError):
+    """Bad review request (unknown candidate, already reviewed, unknown action)."""
+
+
+def apply_review(out_dir: Path, store: Store, novel_id: str, body: dict[str, Any]) -> dict[str, Any]:
+    """Approve / reject / correct one machine candidate.
+
+    Approve and correct copy the record into the human workspace as `human_verified` with reviewer,
+    timestamp, edit diff and time-on-item; reject keeps the record in the candidates file as
+    `rejected_machine` so accuracy stats can count it. The candidates file is rewritten in place
+    (it is machine-side, ours to update); the human workspace v1 file is never touched.
+    """
+    action = str(body.get("action", ""))
+    if action not in ("approve", "reject", "correct"):
+        raise ReviewError(f"unknown action {action!r}")
+    reviewer = str(body.get("reviewer", "")).strip() or "owner"
+    cands = read_candidates(out_dir, novel_id)
+    cand = next((c for c in cands if c.get("cand_id") == body.get("cand_id")), None)
+    if cand is None:
+        raise ReviewError("unknown cand_id")
+    if cand.get("status") != STATUS_MACHINE:
+        raise ReviewError(f"candidate already {cand.get('status')}")
+    seconds = float(body.get("seconds_on_item", 0) or 0)
+
+    if action == "reject":
+        cand["status"] = STATUS_REJECTED
+        cand["review"] = review_provenance(reviewer, {}, seconds)
+        write_candidates(out_dir, novel_id, cands)
+        return {"candidate": cand, "workspace": load_workspace(out_dir, novel_id)}
+
+    merged = {**cand, **(body.get("edited") or {})} if action == "correct" else dict(cand)
+    diff = edit_diff(cand, merged)
+    layer = str(cand["layer"])
+    rec = {k: v for k, v in merged.items() if k not in _CANDIDATE_ONLY}
+    rec["id"] = f"v_{cand['cand_id']}"
+    rec["from_candidate"] = cand["cand_id"]
+    rec["status"] = STATUS_VERIFIED
+    rec["review"] = review_provenance(reviewer, diff, seconds)
+    ws = load_workspace(out_dir, novel_id)
+    ws["annotator"] = ws.get("annotator") or reviewer
+    ws[layer] = [*ws.get(layer, []), rec]
+    cand["status"] = STATUS_VERIFIED
+    cand["review"] = rec["review"]
+    cand["verified_id"] = rec["id"]
+    save_workspace_and_export(out_dir, store, novel_id, ws)
+    write_candidates(out_dir, novel_id, cands)
+    return {"candidate": cand, "workspace": load_workspace(out_dir, novel_id)}
+
+
 class AnnotationStudioState:
     def __init__(self, db_path: Path, novel_id: str, out_dir: Path) -> None:
         self.db_path = db_path
@@ -356,6 +415,10 @@ def make_handler(state: AnnotationStudioState):
                         "recommended_split": RECOMMENDED_SPLIT,
                         "chapters": state.chapter_list(),
                         "counts": _counts(ws),
+                        "pending_candidates": sum(
+                            1 for r in read_candidates(state.out_dir, state.novel_id)
+                            if r.get("status") == STATUS_MACHINE
+                        ),
                     }
                 )
                 return
@@ -375,11 +438,17 @@ def make_handler(state: AnnotationStudioState):
             if parsed.path == "/api/annotations":
                 self._send_json(load_workspace(state.out_dir, state.novel_id))
                 return
+            if parsed.path == "/api/candidates":
+                recs = read_candidates(state.out_dir, state.novel_id)
+                if "all" not in parse_qs(parsed.query):
+                    recs = [r for r in recs if r.get("status") == STATUS_MACHINE]
+                self._send_json({"candidates": recs})
+                return
             self.send_error(HTTPStatus.NOT_FOUND)
 
         def do_POST(self) -> None:  # noqa: N802
             parsed = urlparse(self.path)
-            if parsed.path != "/api/annotations":
+            if parsed.path not in ("/api/annotations", "/api/review"):
                 self.send_error(HTTPStatus.NOT_FOUND)
                 return
             length = int(self.headers.get("Content-Length", "0"))
@@ -388,6 +457,12 @@ def make_handler(state: AnnotationStudioState):
                 body = json.loads(raw.decode("utf-8"))
             except json.JSONDecodeError as exc:
                 self._send_json({"error": f"invalid json: {exc}"}, HTTPStatus.BAD_REQUEST)
+                return
+            if parsed.path == "/api/review":
+                try:
+                    self._send_json(apply_review(state.out_dir, state.store, state.novel_id, body))
+                except ReviewError as exc:
+                    self._send_json({"error": str(exc)}, HTTPStatus.CONFLICT)
                 return
             res = save_workspace_and_export(state.out_dir, state.store, state.novel_id, body)
             self._send_json(res)

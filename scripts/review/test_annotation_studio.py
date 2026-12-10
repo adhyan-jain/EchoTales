@@ -251,3 +251,50 @@ def test_save_stamps_status_writes_v2_and_leaves_v1_untouched(tmp_path: Path) ->
         assert saved["probes"] == [] and res["excluded_machine"] == 1
     finally:
         store.close()
+
+
+def _seed_candidate(out_dir: Path, **over) -> dict:
+    from echotales.pipeline.eval.annotation_records import write_candidates
+
+    rec = {
+        "cand_id": "cand-1", "id": "cand-1", "layer": "mentions", "status": "machine_candidate",
+        "chapter": 1.0, "offset": 0, "surface": "Fang Yuan", "kind": "character", "alias_type": "RIGID_NAME",
+        "identity": "Fang Yuan", "mention_category": "proper", "evidence_quote": "Fang Yuan",
+        "evidence_start": 0, "evidence_end": 9, "evidence_ok": True,
+        "machine_provenance": {"model_id": "m", "prompt_hash": "h", "run_id": "r"},
+    } | over
+    write_candidates(out_dir, "reverend-insanity", [rec])
+    return rec
+
+
+def test_review_approve_correct_reject_stamp_and_route(tmp_path: Path) -> None:
+    from scripts.review.annotation_studio.server import ReviewError, apply_review
+
+    store = _make_store(tmp_path)
+    out_dir = tmp_path / "rev"
+    try:
+        _seed_candidate(out_dir)
+        res = apply_review(out_dir, store, "reverend-insanity", {
+            "cand_id": "cand-1", "action": "correct", "edited": {"identity": "Gu Yue Fang Yuan"},
+            "seconds_on_item": 4.5, "reviewer": "adhyan",
+        })
+        rec = res["workspace"]["mentions"][0]
+        assert rec["status"] == "human_verified" and rec["from_candidate"] == "cand-1"
+        assert rec["review"]["edit_diff"] == {"identity": ["Fang Yuan", "Gu Yue Fang Yuan"]}
+        assert rec["review"]["seconds_on_item"] == 4.5 and rec["review"]["reviewer"] == "adhyan"
+        assert "cand_id" not in rec and "evidence_ok" not in rec
+        # exported as per-record human gold, labelled human_verified
+        exported = [json.loads(x) for x in (out_dir / "reverend-insanity-mentions.jsonl").read_text().splitlines()]
+        assert exported[0]["identity"] == "Gu Yue Fang Yuan"
+        try:
+            apply_review(out_dir, store, "reverend-insanity", {"cand_id": "cand-1", "action": "approve"})
+            raise AssertionError("second review must fail")
+        except ReviewError:
+            pass
+
+        _seed_candidate(out_dir)
+        res = apply_review(out_dir, store, "reverend-insanity", {"cand_id": "cand-1", "action": "reject", "reviewer": "adhyan"})
+        assert res["candidate"]["status"] == "rejected_machine"
+        assert len(res["workspace"]["mentions"]) == 1  # rejection adds nothing to the human workspace
+    finally:
+        store.close()

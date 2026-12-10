@@ -5,7 +5,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from echotales.pipeline.eval.annotation_records import STATUS_MACHINE, read_candidates, workspace_v2_path
+from echotales.pipeline.eval.annotation_records import (
+    STATUS_MACHINE,
+    read_candidates,
+    workspace_v2_path,
+)
 
 from scripts.review.annotation_studio.import_candidates import import_rows
 

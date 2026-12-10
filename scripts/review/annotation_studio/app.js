@@ -13,6 +13,9 @@
       claims: [],
       probes: [],
     },
+    candidates: [],
+    activeCand: null,
+    focus: { id: null, t0: 0, acc: {} }, // per-item focus seconds (paused while the tab is hidden)
     splitFilter: 'all',
     editingMentionId: null,
     lastSelection: null, // { surface, offset, blockIndex, blockOffset }
@@ -189,7 +192,7 @@
     container.classList.toggle('hide-highlights', !$('showHighlightsToggle').checked);
 
     container.innerHTML = state.chapter.blocks.map((blk) => {
-      const localMentions = chMentions
+      const localMentions = [...chMentions, ...candidateMentions(chNum)]
         .filter((m) => m.offset >= blk.start && m.offset + m.surface.length <= blk.end)
         .sort((a, b) => a.offset - b.offset || b.surface.length - a.surface.length);
 
@@ -204,14 +207,23 @@
         const cls = m.kind === 'not_an_entity' ? 'cat-not_an_entity' : `cat-${m.mention_category || 'proper'}`;
         const unresCls = m.is_unresolved ? ' hl-unresolved' : '';
         const title = m.is_unresolved ? 'Unresolved' : (m.identity || m.kind);
-        html += `<span class="hl ${cls}${unresCls}" data-mid="${escapeHtml(m.id)}" title="${escapeHtml(title)}">${escapeHtml(text.slice(relStart, relEnd))}</span>`;
+        const machine = m.status === 'machine_candidate';
+        const attr = machine ? `data-cid="${escapeHtml(m.cand_id)}"` : `data-mid="${escapeHtml(m.id)}"`;
+        html += `<span class="hl ${cls}${unresCls}${machine ? ' hl-machine' : ''}" ${attr} title="${escapeHtml(machine ? 'AI candidate: ' + title : title)}">${escapeHtml(text.slice(relStart, relEnd))}</span>`;
         cursor = relEnd;
       }
       html += escapeHtml(text.slice(cursor));
       return `<p class="prose-block" data-block-index="${blk.block_index}" data-block-start="${blk.start}"><span class="block-num">#${blk.block_index}</span><span class="block-body">${html}</span></p>`;
     }).join('');
 
-    container.querySelectorAll('.hl').forEach((el) => {
+    container.querySelectorAll('.hl-machine').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        switchTab('aireview');
+        focusCandidate(el.dataset.cid);
+      });
+    });
+    container.querySelectorAll('.hl:not(.hl-machine)').forEach((el) => {
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         const m = state.workspace.mentions.find((x) => x.id === el.dataset.mid);
@@ -389,6 +401,7 @@
     renderChapters();
     renderProse();
     renderChapterLists();
+    renderAiReview();
   }
 
   function wireEvents() {
@@ -643,6 +656,117 @@
     });
   }
 
+  // ---- AI review (machine candidates) ----------------------------------------------------------
+
+  const CAND_HIDDEN = ['cand_id', 'evidence_ok', 'layer', 'status', 'machine_provenance', 'review', 'id'];
+
+  function isBlind() { return $('blindModeToggle').checked; }
+
+  function candChapter(c) {
+    const v = c.chapter ?? c.story_chapter ?? c.query_chapter;
+    return v === undefined || v === null ? null : Number(v);
+  }
+
+  function candidateMentions(chNum) {
+    if (isBlind()) return [];
+    return state.candidates.filter((c) => c.layer === 'mentions' && c.status === 'machine_candidate' && Number(c.chapter) === Number(chNum));
+  }
+
+  // Focus time per item: a card counts only while it is the active one and the page is visible.
+  function focusTick() {
+    const f = state.focus;
+    if (f.id && f.t0) f.acc[f.id] = (f.acc[f.id] || 0) + (performance.now() - f.t0) / 1000;
+    f.t0 = f.id && !document.hidden ? performance.now() : 0;
+  }
+
+  function focusCandidate(cid) {
+    focusTick();
+    state.focus.id = cid;
+    state.focus.t0 = performance.now();
+    state.activeCand = cid;
+    renderAiReview();
+    document.querySelector(`.ai-card[data-cid="${CSS.escape(cid)}"]`)?.scrollIntoView({ block: 'nearest' });
+  }
+
+  function candSummary(c) {
+    if (c.layer === 'mentions') return `${c.surface}${c.identity ? ' -> ' + c.identity : ''}`;
+    return Object.entries(c).filter(([k]) => !CAND_HIDDEN.includes(k) && !k.startsWith('evidence_'))
+      .slice(0, 4).map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`).join(' | ');
+  }
+
+  function renderAiReview() {
+    const pending = state.candidates.filter((c) => c.status === 'machine_candidate');
+    $('aiPendingBadge').textContent = String(pending.length);
+    if (isBlind()) {
+      $('aiSummary').textContent = `(${pending.length} hidden: blind mode)`;
+      $('aiList').innerHTML = '<p class="muted">Blind mode is on. Turn it off in the top bar to see AI drafts.</p>';
+      return;
+    }
+    const chNum = state.chapter ? Number(state.chapter.chapter) : null;
+    const here = pending.filter((c) => candChapter(c) === chNum);
+    $('aiSummary').textContent = `(${here.length} in this chapter, ${pending.length} total)`;
+    $('aiList').innerHTML = here.slice(0, 200).map((c) => {
+      const ev = c.evidence_ok === true ? '<span class="ev-ok">evidence matches</span>'
+        : c.evidence_ok === false ? '<span class="ev-bad">evidence does NOT match source</span>' : '<span class="muted">evidence unchecked</span>';
+      const mp = c.machine_provenance || {};
+      return `<div class="ai-card${state.activeCand === c.cand_id ? ' active' : ''}" data-cid="${escapeHtml(c.cand_id)}">
+        <span class="ai-badge">AI</span> <strong>${escapeHtml(c.layer)}</strong> ${escapeHtml(candSummary(c))}
+        <div class="muted">${ev} - ${escapeHtml(mp.model_id || '')}</div>
+        <div class="muted">"${escapeHtml(String(c.evidence_quote || '').slice(0, 120))}"</div>
+        <div class="ai-actions">
+          <button class="btn primary" data-act="approve">Approve</button>
+          <button class="btn ghost" data-act="correct">Correct</button>
+          <button class="btn ghost" data-act="reject">Reject</button>
+        </div></div>`;
+    }).join('') || '<p class="muted">No pending AI candidates in this chapter.</p>';
+    $('aiList').querySelectorAll('.ai-card').forEach((card) => {
+      const cid = card.dataset.cid;
+      card.addEventListener('mouseenter', () => { if (state.focus.id !== cid) focusCandidate(cid); });
+      card.querySelectorAll('button[data-act]').forEach((b) => b.addEventListener('click', () => onCandidateAction(cid, b.dataset.act, card)));
+    });
+  }
+
+  async function postReview(cid, action, edited) {
+    focusTick();
+    const seconds = state.focus.acc[cid] || 0;
+    await apiSave(); // flush unsaved human edits first: the server returns the authoritative workspace
+    const res = await fetch('/api/review', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cand_id: cid, action, edited, seconds_on_item: seconds, reviewer: $('annotatorInput').value.trim() || 'owner' }),
+    });
+    if (!res.ok) throw new Error((await res.json()).error || `HTTP ${res.status}`);
+    const data = await res.json();
+    state.workspace = Object.assign(state.workspace, data.workspace);
+    state.candidates = state.candidates.map((c) => (c.cand_id === cid ? data.candidate : c));
+    delete state.focus.acc[cid];
+    renderCharacters(); renderCoverage(); renderProse(); renderChapterLists(); renderAiReview();
+    await refreshMetaChapters();
+  }
+
+  async function onCandidateAction(cid, action, card) {
+    if (action === 'correct') {
+      if (card.querySelector('textarea')) return;
+      const c = state.candidates.find((x) => x.cand_id === cid);
+      const editable = Object.fromEntries(Object.entries(c).filter(([k]) => !CAND_HIDDEN.includes(k)));
+      const ta = document.createElement('textarea');
+      ta.value = JSON.stringify(editable, null, 2);
+      const apply = document.createElement('button');
+      apply.className = 'btn primary'; apply.textContent = 'Apply correction';
+      apply.addEventListener('click', async () => {
+        try { await postReview(cid, 'correct', JSON.parse(ta.value)); } catch (e) { alert(e.message); }
+      });
+      card.append(ta, apply);
+      return;
+    }
+    try { await postReview(cid, action); } catch (e) { alert(e.message); }
+  }
+
+  async function loadCandidates() {
+    state.candidates = (await apiGet('/api/candidates?all=1')).candidates;
+    renderAiReview();
+  }
+
   async function init() {
     wireEvents();
     const [meta, ws] = await Promise.all([apiGet('/api/meta'), apiGet('/api/annotations')]);
@@ -652,6 +776,13 @@
     renderCharacters();
     renderCoverage();
     renderChapters();
+    $('blindModeToggle').checked = localStorage.getItem('studioBlind') !== '0';
+    $('blindModeToggle').addEventListener('change', () => {
+      localStorage.setItem('studioBlind', isBlind() ? '1' : '0');
+      renderProse(); renderAiReview();
+    });
+    document.addEventListener('visibilitychange', focusTick);
+    await loadCandidates();
     const firstCh = meta.chapters.find((c) => c.split === 'dev')?.number ?? meta.chapters[0]?.number;
     if (firstCh !== undefined) await loadChapter(firstCh);
   }
