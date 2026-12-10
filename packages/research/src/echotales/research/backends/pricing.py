@@ -20,7 +20,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[6]
 VERIFIED_PRICING_PATH = ROOT / "data" / "eval" / "arch_factorial" / "verified_pricing.json"
 
-MODES = ("on_demand", "batch", "cache_write", "cache_write_5m", "cache_write_1h", "cache_read", "flex")
+MODES = ("on_demand", "on_demand_long", "batch", "cache_write", "cache_write_5m", "cache_write_1h", "cache_read", "flex")
 #: pricing_api is pricing:GetProducts; aws_price_list_bulk_api is the public offer-file download of the same price list
 #: (used because GetProducts was denied for the study's IAM user). Both are AWS-published; anything else is manual.
 VERIFIED_SOURCES = ("pricing_api", "aws_price_list_bulk_api")
