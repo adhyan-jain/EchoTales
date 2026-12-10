@@ -1,0 +1,299 @@
+{
+ "packs": {
+  "e1_chartom__D": {
+   "records": 200,
+   "sha256": "951c055c28ebfd189d1ab168532e1a032a57b45b507a165ef89e7fa89b5121a1",
+   "evidence": [
+    "exposed_test"
+   ],
+   "source_ids": [
+    "chartom_qa"
+   ],
+   "optional": false,
+   "max_tokens": 6,
+   "estimated_rows": 0
+  },
+  "e1_chartom__R": {
+   "records": 200,
+   "sha256": "97ad88362cec3ca88ff00d2987baaa9bc51bf67cf97da872274559098358a6e3",
+   "evidence": [
+    "exposed_test"
+   ],
+   "source_ids": [
+    "chartom_qa"
+   ],
+   "optional": false,
+   "max_tokens": 6,
+   "estimated_rows": 0
+  },
+  "e1_chartom__E": {
+   "records": 200,
+   "sha256": "d1d3e5a27c839a5d7d9599823f3e990fcfba76bf84d7a6fc22c7df9e792ffc4c",
+   "evidence": [
+    "exposed_test"
+   ],
+   "source_ids": [
+    "chartom_qa"
+   ],
+   "optional": false,
+   "max_tokens": 6,
+   "estimated_rows": 87
+  },
+  "e1_chartom__N": {
+   "records": 200,
+   "sha256": "d08b0e6d337be1cc5d035d48cd763649a40ff0c218d4692768abadcfacbcd442",
+   "evidence": [
+    "exposed_test"
+   ],
+   "source_ids": [
+    "chartom_qa"
+   ],
+   "optional": false,
+   "max_tokens": 6,
+   "estimated_rows": 0
+  },
+  "e1_chartom__X": {
+   "records": 180,
+   "sha256": "8fe8b4e497e51bfc216e711ff23c4b366ff3eb9c8f1c4fee94dc844a0396c46f",
+   "evidence": [
+    "exposed_test"
+   ],
+   "source_ids": [
+    "chartom_qa"
+   ],
+   "optional": false,
+   "max_tokens": 900,
+   "estimated_rows": 0
+  },
+  "e1_opentom__D": {
+   "records": 600,
+   "sha256": "6f0b0096309e5405a4bb18966692c8770bcfbe574634a77c39f85bd872672d34",
+   "evidence": [
+    "exposed_test"
+   ],
+   "source_ids": [
+    "opentom"
+   ],
+   "optional": false,
+   "max_tokens": 24,
+   "estimated_rows": 0
+  },
+  "e1_opentom__R": {
+   "records": 600,
+   "sha256": "fb219f7fee68f40aaed78e2d1fac26bff3d81b9fe8ba8e1b11c65a93130d3a1f",
+   "evidence": [
+    "exposed_test"
+   ],
+   "source_ids": [
+    "opentom"
+   ],
+   "optional": false,
+   "max_tokens": 24,
+   "estimated_rows": 0
+  },
+  "e1_opentom__E": {
+   "records": 139,
+   "sha256": "c296cf75d18b1976233882a66b0c4231e9bbba1fc6acd07d9d40ba559f94b013",
+   "evidence": [
+    "exposed_test"
+   ],
+   "source_ids": [
+    "opentom"
+   ],
+   "optional": false,
+   "max_tokens": 24,
+   "estimated_rows": 0
+  },
+  "e1_opentom__N": {
+   "records": 600,
+   "sha256": "e88ecede012a1a9d600ebbadfed818ad948e05b54d3c950db76f73e16cb06006",
+   "evidence": [
+    "exposed_test"
+   ],
+   "source_ids": [
+    "opentom"
+   ],
+   "optional": false,
+   "max_tokens": 24,
+   "estimated_rows": 0
+  },
+  "e1_opentom__X": {
+   "records": 92,
+   "sha256": "be072728a526bfbd4a0b9ca9afcdecab6f13b61f78fad8bb6ace8735ef1382a0",
+   "evidence": [
+    "exposed_test"
+   ],
+   "source_ids": [
+    "opentom"
+   ],
+   "optional": false,
+   "max_tokens": 900,
+   "estimated_rows": 0
+  },
+  "e2__D": {
+   "records": 16,
+   "sha256": "0dd83291dfe0ae0654194e0a0030fe5b23229eb43c63ffd8264e9dd7c7841b8a",
+   "evidence": [
+    "exposed_test"
+   ],
+   "source_ids": [
+    "oliver_twist",
+    "three_musketeers"
+   ],
+   "optional": false,
+   "max_tokens": 8,
+   "estimated_rows": 0
+  },
+  "e2__R": {
+   "records": 16,
+   "sha256": "3adff2f2622665ef1cf3f02a0b87b4edc03edcbe4e93c0461dafe313ec335f1c",
+   "evidence": [
+    "exposed_test"
+   ],
+   "source_ids": [
+    "oliver_twist",
+    "three_musketeers"
+   ],
+   "optional": false,
+   "max_tokens": 8,
+   "estimated_rows": 0
+  },
+  "e2__E": {
+   "records": 16,
+   "sha256": "d655d7942306f26f3a1e05202df1a4521eeeed692a32197110fc78124580cc1c",
+   "evidence": [
+    "exposed_test"
+   ],
+   "source_ids": [
+    "oliver_twist",
+    "three_musketeers"
+   ],
+   "optional": false,
+   "max_tokens": 8,
+   "estimated_rows": 0
+  },
+  "e2__N": {
+   "records": 16,
+   "sha256": "f39dcdb852f72d3551df2986a249c884451cf03e9e157262ce694201cbdc831b",
+   "evidence": [
+    "exposed_test"
+   ],
+   "source_ids": [
+    "oliver_twist",
+    "three_musketeers"
+   ],
+   "optional": false,
+   "max_tokens": 8,
+   "estimated_rows": 0
+  },
+  "e3__D": {
+   "records": 87,
+   "sha256": "8cb4213e5807e807a57dd5173eef15f6eea326b1ccd00aa9d977d9991932dc9f",
+   "evidence": [
+    "development",
+    "exposed_test"
+   ],
+   "source_ids": [
+    "litbank",
+    "pride_and_prejudice"
+   ],
+   "optional": false,
+   "max_tokens": 29388,
+   "estimated_rows": 0
+  },
+  "longctx__D-native": {
+   "records": 12,
+   "sha256": "928ad8c8478bf12e9e5059fce78d690cba29083740678f066a7d48977addfa98",
+   "evidence": [
+    "exposed_test"
+   ],
+   "source_ids": [
+    "oliver_twist",
+    "three_musketeers"
+   ],
+   "optional": true,
+   "max_tokens": 8,
+   "estimated_rows": 0
+  },
+  "ceiling_e2__D-native": {
+   "records": 12,
+   "sha256": "f8e599d51dae4fd4a212838d58ddadb84411ab6442f685a119ea5273a6572e8e",
+   "evidence": [
+    "exposed_test"
+   ],
+   "source_ids": [
+    "oliver_twist",
+    "three_musketeers"
+   ],
+   "optional": true,
+   "max_tokens": 6000,
+   "estimated_rows": 0
+  },
+  "ceiling_chartom__D-native": {
+   "records": 50,
+   "sha256": "f57f4f4b367d6c53458f90efb885b1cdac531ade979b6ace0913e01eae258dd7",
+   "evidence": [
+    "exposed_test"
+   ],
+   "source_ids": [
+    "chartom_qa"
+   ],
+   "optional": true,
+   "max_tokens": 6000,
+   "estimated_rows": 0
+  },
+  "e4__D": {
+   "records": 291,
+   "sha256": "fbd77cc177dcce9237edf83990c962891f5115dfd2e553c46c521d2888b11669",
+   "evidence": [
+    "exposed_test"
+   ],
+   "source_ids": [
+    "maven_arg"
+   ],
+   "optional": false,
+   "max_tokens": 2100,
+   "estimated_rows": 0
+  }
+ },
+ "candidate_recall": {
+  "pp_test": {
+   "gold_mentions": 11568,
+   "gold_overlapped_by_candidate": 11456,
+   "candidate_recall": 0.9903,
+   "dropped_overlap": 2236
+  },
+  "pp_dev": {
+   "gold_mentions": 4851,
+   "gold_overlapped_by_candidate": 4820,
+   "candidate_recall": 0.9936,
+   "dropped_overlap": 919
+  },
+  "litbank80": {
+   "gold_person_mentions": 19287,
+   "gold_overlapped_by_candidate": 17228,
+   "candidate_recall": 0.8932,
+   "dropped_overlap": 2651
+  }
+ },
+ "pilot_docs_litbank": [
+  "8867_the_magnificent_ambersons",
+  "11231_bartleby_the_scrivener_a_story_of_wallstreet",
+  "32_herland",
+  "73_the_red_badge_of_courage_an_episode_of_the_american_civil_war",
+  "44_the_song_of_the_lark"
+ ],
+ "annotation_pilot": "No separate pack: E3 LitBank outputs convert to Studio machine candidates via scripts/review/annotation_studio/import_candidates.py; evidence span = candidate offset (row.meta.offsets), stable per-doc entity ids from En, provenance {model_id, prompt_hash, run_id, ledger job_id}. Mention recall is bounded by the candidate set (candidate_recall.litbank80); this measures annotation quality, not EGIS generalisation.",
+ "assumptions": [
+  "Packs: E1 CharToM uses all 200 pre-registered rows (rows_full_200); the local L tier ran only the 100-row amended subset, so L-vs-F comparison is on those 100 (meta.in_local_L_subset).",
+  "E1 E-arm round 2 is built from the LOCAL L-tier extraction (proxy, flagged); the real round 2 is rebuilt from frontier extraction outputs. OpenToM rows answered deterministically by the state path locally make no LLM call and have no record.",
+  "E2: 36 of the 52 adjudicated cases are Reverend Insanity / Lord of the Mysteries / Omniscient Reader (copyrighted, hard-denied by the allowlist) and are NOT sent; only the 16 public-domain cases (Oliver Twist, Three Musketeers) run. E2 is therefore n=16, not 48.",
+  "E2 E arm shows only the local system's served value and mention count (compromise: no frontier extraction over whole novels).",
+  "E3 candidates are system detections only; candidate recall vs gold is reported separately (candidate_recall in pack_manifest.json). P&P ch21-61 = exposed_test (primary); P&P ch1-20 and LitBank-80 = development.",
+  "E3 round 2 (cross-block linking) and E1 frontier-extraction-based E rounds are estimated until round 1 outputs exist.",
+  "Ladder F rung: prompts were NOT captured (the reader/facts/claims passes need a populated P&P store and a recording provider); cost uses the plan's 0.25M in / 0.07M out, flagged.",
+  "Long-context probe puts the book text first and the character last (E2 puts the character first) so cases cut at the same chapter share a cacheable prefix; question and schema are otherwise identical.",
+  "Token counts are LocalEstimate (x1.15 safety, flagged estimated) until `estimate --count-tokens` is run with a configured profile; expected output is from L-tier answer lengths, worst case is max_tokens x records.",
+  "Qwen3 M tier reuses the same packs; Qwen3 may emit thinking text by default, so its max_tokens may truncate answers (optional tier, price-verified only)."
+ ]
+}

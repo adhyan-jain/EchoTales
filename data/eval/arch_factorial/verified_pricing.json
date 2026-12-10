@@ -88,6 +88,84 @@
    "sku": "USE1-Qwen3-32B-input/output-tokens-flex",
    "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json (publication 2026-12-04)",
    "fetched_at": "2026-12-11"
+  },
+  {
+   "model_id": "global.anthropic.claude-sonnet-5-5",
+   "mode": "on_demand",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 2.0,
+   "usd_per_mtok_out": 10.0,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1_InputTokenCount_Global / USE1_OutputTokenCount_Global",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
+   "fetched_at": "2026-12-11"
+  },
+  {
+   "model_id": "global.anthropic.claude-sonnet-5-5",
+   "mode": "cache_write_5m",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 2.5,
+   "usd_per_mtok_out": null,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1_CacheWriteInputTokenCount_Global",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
+   "fetched_at": "2026-12-11"
+  },
+  {
+   "model_id": "global.anthropic.claude-sonnet-5-5",
+   "mode": "cache_read",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 0.1,
+   "usd_per_mtok_out": null,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1_CacheReadInputTokenCount_Global",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
+   "fetched_at": "2026-12-11"
+  },
+  {
+   "model_id": "global.anthropic.claude-haiku-5-5",
+   "mode": "on_demand",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 0.1,
+   "usd_per_mtok_out": 0.5,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1_InputTokenCount_Global / USE1_OutputTokenCount_Global",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
+   "fetched_at": "2026-12-11"
+  },
+  {
+   "model_id": "global.anthropic.claude-haiku-5-5",
+   "mode": "cache_write_5m",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 0.125,
+   "usd_per_mtok_out": null,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1_CacheWriteInputTokenCount_Global",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
+   "fetched_at": "2026-12-11"
+  },
+  {
+   "model_id": "global.anthropic.claude-haiku-5-5",
+   "mode": "cache_read",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 0.01,
+   "usd_per_mtok_out": null,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1_CacheReadInputTokenCount_Global",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
+   "fetched_at": "2026-12-11"
+  },
+  {
+   "model_id": "global.anthropic.claude-haiku-5-5",
+   "mode": "on_demand_long",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 0.5,
+   "usd_per_mtok_out": 2.5,
+   "source": "aws_price_list_bulk_api",
+   "sku": "long-context tier",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
+   "fetched_at": "2026-12-11",
+   "note": "applies above the long-context threshold; threshold not recorded, estimator uses standard prices and flags it"
   }
  ]
 }
