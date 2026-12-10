@@ -255,12 +255,27 @@ RAG_CFG = {1: {"size": 3, "stride": 2, "doc_prefix": "search_document: ", "q_pre
 EXTRACT_SYSTEM = "You extract structured data from a short story. Output JSON only."
 B_PROMPTS = {
     1: 'Extract knowledge triples from the story as JSON {"triples": [["subject", "relation", "object"], ...]}. Use short relation phrases. Cover who, what, where and attitudes.\n\nStory:\n',
+    2: ('Extract knowledge triples from the story as JSON {"triples": [["subject", "relation", "object"], ...]}. Use short relation phrases. '
+        'Cover who, what, where and attitudes. Include: where each object starts, who moves which object where, who is in or leaves which place, '
+        'and who sees or does not see each action.\n\nStory:\n'),
+    3: ('Extract knowledge triples from the story as JSON {"triples": [["subject", "relation", "object"], ...]}. Use short relation phrases. '
+        'Cover: initial location of each object; each move (person, object, from, to); which people stayed in the room and watched; which people '
+        'left or were unaware; feelings and preferences.\n\nStory:\n'),
 }
+_C_SCHEMA = ('Output JSON {"people": [names], "initial": [{"object": str, "place": str}], '
+             '"moves": [{"actor": str, "object": str, "from": str, "to": str, "witnesses": [names]}]}. '
+             '"initial" gives where each moved object starts. "moves" lists, in story order, each time a person moved an object to a different place. ')
 C_PROMPTS = {
-    1: ('Read the story. Output JSON {"people": [names], "initial": [{"object": str, "place": str}], '
-        '"moves": [{"actor": str, "object": str, "from": str, "to": str, "witnesses": [names]}]}. '
-        '"initial" gives where each moved object starts. "moves" lists, in story order, each time a person moved an object to a different place. '
+    1: ('Read the story. ' + _C_SCHEMA +
         '"witnesses" lists the OTHER people who saw that move happen; leave it empty if nobody else saw it. '
+        'Use short nouns for objects and places, as in the story.\n\nStory:\n'),
+    2: ('Read the story. ' + _C_SCHEMA +
+        '"witnesses" lists only the OTHER people who were still in the same place at the moment of the move and noticed it. '
+        'A person who had already left, was in another room, or is described as unaware, distracted or not noticing is NOT a witness. '
+        'Being present earlier in the story is not enough. Use short nouns for objects and places, as in the story.\n\nStory:\n'),
+    3: ('Read the story carefully. ' + _C_SCHEMA +
+        '"witnesses": decide for each other person whether, at the moment of the move, they were in the same place AND saw it (watched, noticed, observed). '
+        'If the story says they left, stepped out, were away, were busy, or never learned of it, they are not witnesses. When unsure, leave them out. '
         'Use short nouns for objects and places, as in the story.\n\nStory:\n'),
 }
 
@@ -506,7 +521,7 @@ def state_summary(store: Store, nid: str, people: list[str], question: str, budg
             r.setdefault(a.role, []).append(a.literal if a.literal is not None else (a.mention_id or "").rsplit(":m:", 1)[-1])
         if o.predicate == "initial_location":
             lines.append(f"Initially the {r['object'][0]} is in the {r['place'][0]}.")
-        else:
+        elif o.predicate == "move":
             seen = ", ".join(r.get("witness", [])) or "nobody else"
             lines.append(f"{r['actor'][0]} moved the {r['object'][0]} to the {r['to'][0]}; seen by {seen}.")
     for p in sorted(qw or set(people)):

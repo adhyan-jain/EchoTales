@@ -1,0 +1,73 @@
+{
+ "label": "OpenToM, LLM-drafted stories, research only; not human gold",
+ "rule": "max 3 attempts per system on the 60-question DEV set (15 stories); frozen config = best DEV belief-question accuracy per system, ties to the lowest attempt; EVAL never inspected before freezing",
+ "attempt_defs": {
+  "a": {
+   "1": "3-sentence chunks stride 2, nomic search_document/search_query prefixes",
+   "2": "2-sentence chunks stride 1, prefixes",
+   "3": "2-sentence chunks stride 1, no prefixes"
+  },
+  "b": {
+   "1": "generic triples prompt",
+   "2": "triples prompt also asking who is in/leaves a place and who sees actions",
+   "3": "triples prompt listing initial location, moves, who watched, who left/unaware, preferences"
+  },
+  "c": {
+   "1": "events JSON, witnesses = others who saw the move",
+   "2": "witnesses restricted to people still present at the moment of the move; left/unaware are not witnesses",
+   "3": "per-person decide present-and-saw; when unsure leave out"
+  }
+ },
+ "dev_runs": [
+  {
+   "tag": "a1b1c1",
+   "a": {
+    "belief_correct_of_40": 18,
+    "overall_correct_of_60": 25
+   },
+   "b": {
+    "belief_correct_of_40": 16,
+    "overall_correct_of_60": 21
+   },
+   "c": {
+    "belief_correct_of_40": 20,
+    "overall_correct_of_60": 27
+   }
+  },
+  {
+   "tag": "a2b2c2",
+   "a": {
+    "belief_correct_of_40": 18,
+    "overall_correct_of_60": 25
+   },
+   "b": {
+    "belief_correct_of_40": 15,
+    "overall_correct_of_60": 19
+   },
+   "c": {
+    "belief_correct_of_40": 24,
+    "overall_correct_of_60": 31
+   }
+  },
+  {
+   "tag": "a3b3c3",
+   "a": {
+    "belief_correct_of_40": 18,
+    "overall_correct_of_60": 25
+   },
+   "b": {
+    "belief_correct_of_40": 18,
+    "overall_correct_of_60": 24
+   },
+   "c": {
+    "belief_correct_of_40": 24,
+    "overall_correct_of_60": 31
+   }
+  }
+ ],
+ "frozen": {
+  "a": 1,
+  "b": 3,
+  "c": 2
+ }
+}
