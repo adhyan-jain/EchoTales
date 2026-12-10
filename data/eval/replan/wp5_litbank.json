@@ -1,0 +1,558 @@
+{
+ "docs": 80,
+ "label": "exposed LitBank-80 (i%5!=0); frozen before scoring; holdout i%5==0 untouched",
+ "frozen": {
+  "frozen_at_git_sha": "1014b61366172155d25494dd75a1364a08c80432",
+  "frozen_on": "2026-12-10",
+  "rule": "Nothing below changes after this file is committed. P&P test (ch 21-61) scored once, LitBank-80 (i%5!=0) scored once; the i%5==0 LitBank holdout is never opened. Dev = P&P ch 1-20 plus the same 80 exposed LitBank docs, chain scorer cross-fitted by chapter/doc parity.",
+  "hybrid_high_coverage_threshold": 0.15,
+  "base_state": "WP2 hybrid_high_coverage pronoun links (final scorer, 0.15) applied first; WP5 adds provisional chain entities and the designation-only merge on top",
+  "configs": {
+   "wp5_gate": {
+    "threshold": 0.85,
+    "rule": "pre-registered gate config: among dev thresholds with P&P dev LEA >= hhc-1 and wrong_per_100_gold <= hhc and LitBank wrong_per_100_linked <= raw f-coref (fallback: first non-empty of P&P-feasible, all), the one with the highest LitBank cross-fit LEA F1. No threshold met the LitBank wrong-rate condition, so this is the P&P-feasible pool (pool=pp_only)."
+   },
+   "wp5_max_coverage": {
+    "threshold": 0.05,
+    "rule": "descriptive second point: highest LitBank cross-fit LEA F1 among thresholds with P&P dev LEA >= hhc-1, ignoring the wrong-rate conditions. Not the gate config."
+   }
+  },
+  "scorer": {
+   "features": "provisional_chains.FEATURES",
+   "weights": "data/eval/replan/wp5_chain_scorers.json (pp_test = P&P dev + all LitBank-80 rows; lb_fold[q] = fitted without LitBank doc parity q, plus P&P dev)",
+   "label": "chain is positive when >=50% of its spans are gold person mentions and one gold identity holds >=80% of them"
+  },
+  "checker": [
+   "mixed_gender",
+   "mixed_number",
+   "impersonal_pronoun",
+   "speaker_addressee_in_one_quote",
+   "non_person_mention",
+   "no_person_evidence"
+  ],
+  "merge": "merge_provisional_by_designation (alias firewall, >=2 independent contexts, different chapters, gender/number/cannot_link compatible)",
+  "dev_result": "data/eval/replan/wp5_dev.json"
+ },
+ "chain_candidates": {
+  "candidates": 2038,
+  "mapped_to_self": 0,
+  "rejected": 1288
+ },
+ "systems": {
+  "egis_none": {
+   "LEA_P": 26.18,
+   "LEA_R": 13.3,
+   "LEA_F1": 17.64,
+   "CoNLL_F1": 31.68,
+   "MUC_F1": 34.79,
+   "B3_F1": 49.77,
+   "CEAFe_F1": 10.47,
+   "wrong_per_100_gold": 1.08,
+   "wrong_per_100_linked": 5.64,
+   "linked_coverage_pct": 19.11,
+   "merge_precision_pct": 94.36,
+   "wrong_merged_mentions": 208,
+   "linked_mentions": 3686,
+   "split": {
+    "gold_entities_linked": 1133,
+    "split_entities": 492,
+    "split_excess_clusters": 8888,
+    "mentions_outside_entity_main_cluster": 9012,
+    "multi_mention_clusters": 340
+   },
+   "n_gold": 19287
+  },
+  "egis_experimental": {
+   "LEA_P": 35.88,
+   "LEA_R": 21.41,
+   "LEA_F1": 26.82,
+   "CoNLL_F1": 41.36,
+   "MUC_F1": 54.96,
+   "B3_F1": 56.13,
+   "CEAFe_F1": 12.99,
+   "wrong_per_100_gold": 6.91,
+   "wrong_per_100_linked": 19.65,
+   "linked_coverage_pct": 35.15,
+   "merge_precision_pct": 80.35,
+   "wrong_merged_mentions": 1332,
+   "linked_mentions": 6779,
+   "split": {
+    "gold_entities_linked": 1133,
+    "split_entities": 452,
+    "split_excess_clusters": 6126,
+    "mentions_outside_entity_main_cluster": 6990,
+    "multi_mention_clusters": 406
+   },
+   "n_gold": 19287
+  },
+  "fcoref_raw": {
+   "LEA_P": 54.42,
+   "LEA_R": 52.18,
+   "LEA_F1": 53.27,
+   "CoNLL_F1": 58.3,
+   "MUC_F1": 78.92,
+   "B3_F1": 73.61,
+   "CEAFe_F1": 22.38,
+   "wrong_per_100_gold": 10.35,
+   "wrong_per_100_linked": 13.6,
+   "linked_coverage_pct": 76.09,
+   "merge_precision_pct": 86.4,
+   "wrong_merged_mentions": 1996,
+   "linked_mentions": 14675,
+   "split": {
+    "gold_entities_linked": 1276,
+    "split_entities": 336,
+    "split_excess_clusters": 632,
+    "mentions_outside_entity_main_cluster": 2323,
+    "multi_mention_clusters": 2975
+   },
+   "n_gold": 19287
+  },
+  "hybrid_high_coverage": {
+   "LEA_P": 44.93,
+   "LEA_R": 27.49,
+   "LEA_F1": 34.11,
+   "CoNLL_F1": 47.03,
+   "MUC_F1": 64.75,
+   "B3_F1": 60.83,
+   "CEAFe_F1": 15.5,
+   "wrong_per_100_gold": 8.47,
+   "wrong_per_100_linked": 19.33,
+   "linked_coverage_pct": 43.8,
+   "merge_precision_pct": 80.67,
+   "wrong_merged_mentions": 1633,
+   "linked_mentions": 8448,
+   "split": {
+    "gold_entities_linked": 1133,
+    "split_entities": 436,
+    "split_excess_clusters": 4515,
+    "mentions_outside_entity_main_cluster": 5722,
+    "multi_mention_clusters": 430
+   },
+   "n_gold": 19287
+  },
+  "wp5_gate": {
+   "LEA_P": 52.45,
+   "LEA_R": 32.62,
+   "LEA_F1": 40.22,
+   "CoNLL_F1": 51.14,
+   "MUC_F1": 70.7,
+   "B3_F1": 64.56,
+   "CEAFe_F1": 18.15,
+   "wrong_per_100_gold": 8.79,
+   "wrong_per_100_linked": 17.54,
+   "linked_coverage_pct": 50.13,
+   "merge_precision_pct": 82.46,
+   "wrong_merged_mentions": 1696,
+   "linked_mentions": 9669,
+   "split": {
+    "gold_entities_linked": 1144,
+    "split_entities": 405,
+    "split_excess_clusters": 3446,
+    "mentions_outside_entity_main_cluster": 4734,
+    "multi_mention_clusters": 504
+   },
+   "n_gold": 19287
+  },
+  "wp5_max_coverage": {
+   "LEA_P": 54.47,
+   "LEA_R": 38.47,
+   "LEA_F1": 45.1,
+   "CoNLL_F1": 55.48,
+   "MUC_F1": 75.25,
+   "B3_F1": 67.67,
+   "CEAFe_F1": 23.53,
+   "wrong_per_100_gold": 10.26,
+   "wrong_per_100_linked": 17.04,
+   "linked_coverage_pct": 60.18,
+   "merge_precision_pct": 82.96,
+   "wrong_merged_mentions": 1978,
+   "linked_mentions": 11607,
+   "split": {
+    "gold_entities_linked": 1519,
+    "split_entities": 420,
+    "split_excess_clusters": 3116,
+    "mentions_outside_entity_main_cluster": 4576,
+    "multi_mention_clusters": 1169
+   },
+   "n_gold": 19287
+  }
+ },
+ "paired_halfsample": {
+  "draws": 100,
+  "note": "doc-level half samples; spread x sqrt(0.5)",
+  "diffs": {
+   "wp5_gate-hybrid_high_coverage": {
+    "LEA_F1": {
+     "point": 6.11,
+     "sd": 1.17,
+     "ci95": [
+      3.82,
+      8.4
+     ]
+    },
+    "CoNLL_F1": {
+     "point": 4.11,
+     "sd": 0.76,
+     "ci95": [
+      2.62,
+      5.6
+     ]
+    },
+    "wrong_per_100_gold": {
+     "point": 0.32,
+     "sd": 0.11,
+     "ci95": [
+      0.11,
+      0.53
+     ]
+    },
+    "wrong_per_100_linked": {
+     "point": -1.79,
+     "sd": 0.35,
+     "ci95": [
+      -2.48,
+      -1.1
+     ]
+    },
+    "linked_coverage_pct": {
+     "point": 6.33,
+     "sd": 1.13,
+     "ci95": [
+      4.12,
+      8.54
+     ]
+    }
+   },
+   "wp5_gate-fcoref_raw": {
+    "LEA_F1": {
+     "point": -13.05,
+     "sd": 0.99,
+     "ci95": [
+      -14.99,
+      -11.11
+     ]
+    },
+    "CoNLL_F1": {
+     "point": -7.16,
+     "sd": 0.67,
+     "ci95": [
+      -8.48,
+      -5.84
+     ]
+    },
+    "wrong_per_100_gold": {
+     "point": -1.56,
+     "sd": 0.48,
+     "ci95": [
+      -2.51,
+      -0.61
+     ]
+    },
+    "wrong_per_100_linked": {
+     "point": 3.94,
+     "sd": 0.75,
+     "ci95": [
+      2.47,
+      5.41
+     ]
+    },
+    "linked_coverage_pct": {
+     "point": -25.96,
+     "sd": 0.96,
+     "ci95": [
+      -27.84,
+      -24.08
+     ]
+    }
+   },
+   "wp5_gate-egis_experimental": {
+    "LEA_F1": {
+     "point": 13.4,
+     "sd": 1.25,
+     "ci95": [
+      10.94,
+      15.86
+     ]
+    },
+    "CoNLL_F1": {
+     "point": 9.78,
+     "sd": 0.86,
+     "ci95": [
+      8.09,
+      11.47
+     ]
+    },
+    "wrong_per_100_gold": {
+     "point": 1.88,
+     "sd": 0.3,
+     "ci95": [
+      1.28,
+      2.48
+     ]
+    },
+    "wrong_per_100_linked": {
+     "point": -2.11,
+     "sd": 0.7,
+     "ci95": [
+      -3.47,
+      -0.75
+     ]
+    },
+    "linked_coverage_pct": {
+     "point": 14.98,
+     "sd": 1.28,
+     "ci95": [
+      12.47,
+      17.49
+     ]
+    }
+   },
+   "wp5_max_coverage-hybrid_high_coverage": {
+    "LEA_F1": {
+     "point": 10.99,
+     "sd": 1.15,
+     "ci95": [
+      8.74,
+      13.24
+     ]
+    },
+    "CoNLL_F1": {
+     "point": 8.45,
+     "sd": 0.81,
+     "ci95": [
+      6.87,
+      10.03
+     ]
+    },
+    "wrong_per_100_gold": {
+     "point": 1.79,
+     "sd": 0.22,
+     "ci95": [
+      1.36,
+      2.22
+     ]
+    },
+    "wrong_per_100_linked": {
+     "point": -2.29,
+     "sd": 0.42,
+     "ci95": [
+      -3.11,
+      -1.47
+     ]
+    },
+    "linked_coverage_pct": {
+     "point": 16.38,
+     "sd": 1.35,
+     "ci95": [
+      13.74,
+      19.02
+     ]
+    }
+   },
+   "wp5_max_coverage-fcoref_raw": {
+    "LEA_F1": {
+     "point": -8.17,
+     "sd": 1.0,
+     "ci95": [
+      -10.13,
+      -6.21
+     ]
+    },
+    "CoNLL_F1": {
+     "point": -2.82,
+     "sd": 0.67,
+     "ci95": [
+      -4.13,
+      -1.51
+     ]
+    },
+    "wrong_per_100_gold": {
+     "point": -0.09,
+     "sd": 0.51,
+     "ci95": [
+      -1.09,
+      0.91
+     ]
+    },
+    "wrong_per_100_linked": {
+     "point": 3.44,
+     "sd": 0.68,
+     "ci95": [
+      2.1,
+      4.78
+     ]
+    },
+    "linked_coverage_pct": {
+     "point": -15.91,
+     "sd": 0.91,
+     "ci95": [
+      -17.7,
+      -14.12
+     ]
+    }
+   },
+   "wp5_max_coverage-egis_experimental": {
+    "LEA_F1": {
+     "point": 18.28,
+     "sd": 1.17,
+     "ci95": [
+      16.0,
+      20.56
+     ]
+    },
+    "CoNLL_F1": {
+     "point": 14.12,
+     "sd": 0.86,
+     "ci95": [
+      12.44,
+      15.8
+     ]
+    },
+    "wrong_per_100_gold": {
+     "point": 3.35,
+     "sd": 0.32,
+     "ci95": [
+      2.71,
+      3.99
+     ]
+    },
+    "wrong_per_100_linked": {
+     "point": -2.61,
+     "sd": 0.63,
+     "ci95": [
+      -3.84,
+      -1.38
+     ]
+    },
+    "linked_coverage_pct": {
+     "point": 25.03,
+     "sd": 1.32,
+     "ci95": [
+      22.45,
+      27.61
+     ]
+    }
+   }
+  }
+ },
+ "paired_permutation_doc_sign_flip": {
+  "wp5_gate-hybrid_high_coverage": {
+   "LEA_F1": {
+    "mean_doc_diff": 6.612,
+    "n_docs": 80,
+    "p_two_sided": 0.0005,
+    "draws": 2000
+   },
+   "wrong_per_100_gold": {
+    "mean_doc_diff": 0.32,
+    "n_docs": 80,
+    "p_two_sided": 0.0005,
+    "draws": 2000
+   }
+  },
+  "wp5_gate-fcoref_raw": {
+   "LEA_F1": {
+    "mean_doc_diff": -12.78,
+    "n_docs": 80,
+    "p_two_sided": 0.0005,
+    "draws": 2000
+   },
+   "wrong_per_100_gold": {
+    "mean_doc_diff": -1.378,
+    "n_docs": 80,
+    "p_two_sided": 0.054,
+    "draws": 2000
+   }
+  },
+  "wp5_gate-egis_experimental": {
+   "LEA_F1": {
+    "mean_doc_diff": 13.414,
+    "n_docs": 80,
+    "p_two_sided": 0.0005,
+    "draws": 2000
+   },
+   "wrong_per_100_gold": {
+    "mean_doc_diff": 1.78,
+    "n_docs": 80,
+    "p_two_sided": 0.0005,
+    "draws": 2000
+   }
+  },
+  "wp5_max_coverage-hybrid_high_coverage": {
+   "LEA_F1": {
+    "mean_doc_diff": 12.141,
+    "n_docs": 80,
+    "p_two_sided": 0.0005,
+    "draws": 2000
+   },
+   "wrong_per_100_gold": {
+    "mean_doc_diff": 1.792,
+    "n_docs": 80,
+    "p_two_sided": 0.0005,
+    "draws": 2000
+   }
+  },
+  "wp5_max_coverage-fcoref_raw": {
+   "LEA_F1": {
+    "mean_doc_diff": -7.251,
+    "n_docs": 80,
+    "p_two_sided": 0.0005,
+    "draws": 2000
+   },
+   "wrong_per_100_gold": {
+    "mean_doc_diff": 0.095,
+    "n_docs": 80,
+    "p_two_sided": 0.8926,
+    "draws": 2000
+   }
+  },
+  "wp5_max_coverage-egis_experimental": {
+   "LEA_F1": {
+    "mean_doc_diff": 18.942,
+    "n_docs": 80,
+    "p_two_sided": 0.0005,
+    "draws": 2000
+   },
+   "wrong_per_100_gold": {
+    "mean_doc_diff": 3.253,
+    "n_docs": 80,
+    "p_two_sided": 0.0005,
+    "draws": 2000
+   }
+  }
+ },
+ "gate_litbank": {
+  "wp5_gate": {
+   "lea": 40.22,
+   "raw_fcoref_lea": 53.27,
+   "lea_gap_to_raw": 13.05,
+   "wrong_per_100_linked": 17.54,
+   "raw_wrong_per_100_linked": 13.6,
+   "pass_lea_within_5": false,
+   "pass_wrong_linked_le_raw": false
+  },
+  "wp5_max_coverage": {
+   "lea": 45.1,
+   "raw_fcoref_lea": 53.27,
+   "lea_gap_to_raw": 8.17,
+   "wrong_per_100_linked": 17.04,
+   "raw_wrong_per_100_linked": 13.6,
+   "pass_lea_within_5": false,
+   "pass_wrong_linked_le_raw": false
+  }
+ },
+ "R023_best_runnable_local_baseline": {
+  "name": "fcoref_raw",
+  "LEA_F1": 53.27,
+  "lea_gap_by_config": {
+   "wp5_gate": -13.05,
+   "wp5_max_coverage": -8.17
+  },
+  "conll_gap_vs_fcoref_raw": {
+   "wp5_gate": -7.16,
+   "wp5_max_coverage": -2.82
+  }
+ },
+ "wallclock_s": 105.2
+}

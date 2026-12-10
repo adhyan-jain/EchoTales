@@ -302,10 +302,14 @@
    "section": "Research landscape",
    "requirement": "Checker/splitter repairing external proposal clusters (ImCoref-CeS style)",
    "step": "B",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/wp5_dev.json,data/eval/replan/wp5_litbank.json"
+   ],
+   "tests": [
+    "packages/pipeline/tests/test_provisional_chains.py"
+   ],
+   "notes": "Checker for no-Self chains (mixed gender/number, impersonal, speaker-addressee clash, non-person, no person evidence) rejects 63% of LitBank chains (1288/2038) while losing 75 of ~550 gold-positive chains (dev); wrong merges from added chains stay near the base rate (LitBank hhc 8.47 -> 8.79 wrong/100 gold at gate point). Reversible: retract restores spans exactly (P&P test)."
   },
   {
    "id": "R023",
@@ -315,10 +319,11 @@
    "status": "failed_gate",
    "evidence": [
     "data/eval/replan/hybrid_litbank.json",
-    "data/eval/replan/hybrid_test_frozen.json"
+    "data/eval/replan/hybrid_test_frozen.json",
+    "data/eval/replan/wp5_test_frozen.json,data/eval/replan/wp5_litbank.json"
    ],
    "tests": [],
-   "notes": "met on exposed P&P test (hybrid_high_coverage LEA -0.19 / CoNLL -1.99 vs BookNLP) but FAILS on untuned LitBank: raw f-coref LEA 53.27 / CoNLL 58.30 vs best EGIS config hybrid_high_coverage 34.11 / 47.03. Cause: the hybrid only attaches pronouns to existing EGIS name Selves (coverage 43.8% vs f-coref 76.1%)"
+   "notes": "WP5 frozen scores. P&P test: wp5_gate LEA 36.95 vs best runnable baseline hybrid_high_coverage 36.77 and BookNLP 36.96 (within 3, CoNLL -1.9 vs BookNLP). LitBank-80: best WP5 LEA 45.10 (max_coverage) vs raw f-coref 53.27, gap 8.2 (gate config 40.22, gap 13.1), CoNLL gap -2.8 at max_coverage. Not within 3 on LitBank; pre-registered WP5 gate fails. Remaining loss: 3,194 gold mentions are unlinked nominals in chains already mapped to a Self."
   },
   {
    "id": "R024",
