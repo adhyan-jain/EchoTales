@@ -94,13 +94,13 @@ def make_prereg() -> dict:
 
 
 def cache(split: str, name: str) -> dict:
-    p = SCRATCH / f"{split}_{name}.json"
+    p = SCRATCH / f"{split}_{W.keyed(name)}.json"
     return json.loads(p.read_text()) if p.exists() else {}
 
 
 def save(split: str, name: str, d: dict) -> None:
     SCRATCH.mkdir(parents=True, exist_ok=True)
-    (SCRATCH / f"{split}_{name}.json").write_text(json.dumps(d))
+    (SCRATCH / f"{split}_{W.keyed(name)}.json").write_text(json.dumps(d))
 
 
 def cmd_run(split: str, att: dict[str, int], tag: str) -> None:
@@ -186,7 +186,7 @@ def cmd_run(split: str, att: dict[str, int], tag: str) -> None:
     vm.stop()
     res = {"split": split, "attempt": att, "predictions": preds, "seconds": dict(secs), "peak_vram_mib": vm.peak_mib,
            "windows": sum(len(w) for w in wins.values()), "extraction_failures": {"b": sum(not e["ok"] for e in exb.values()), "c": sum(not e["ok"] for e in exc.values())}}
-    (SCRATCH / f"{split}_result_{tag}.json").write_text(json.dumps(res))
+    (SCRATCH / f"{split}_result_{tag}{W.model_tag()}.json").write_text(json.dumps(res))
     for s, p in preds.items():
         print(s, sum(v["pred"] == v["gold"] for v in p.values()), "/", len(p), dict(collections.Counter(v["path"] for v in p.values())))
 
@@ -197,7 +197,7 @@ def binom_ci(k: int, n: int) -> list[float]:
 
 
 def cmd_report(split: str, tag: str, dev_log: str | None) -> None:
-    res = json.loads((SCRATCH / f"{split}_result_{tag}.json").read_text())
+    res = json.loads((SCRATCH / f"{split}_result_{tag}{W.model_tag()}.json").read_text())
     ids = list(res["predictions"]["a"])
     sc = {s: [int(res["predictions"][s][i]["pred"] == res["predictions"][s][i]["gold"]) for i in ids] for s in "abc"}
     n = len(ids)
@@ -217,7 +217,7 @@ def cmd_report(split: str, tag: str, dev_log: str | None) -> None:
            "accuracy": acc, "tests": tests, "c_paths": dict(collections.Counter(p["path"] for p in res["predictions"]["c"].values())),
            "extraction_failures": res["extraction_failures"], "windows": res["windows"], "runtime_seconds": {k: round(v, 1) for k, v in res["seconds"].items()},
            "peak_vram_mib": res["peak_vram_mib"], "frozen_attempts": res["attempt"]}
-    OUT.write_text(json.dumps(out, indent=1))
+    W.out_path(OUT).write_text(json.dumps(out, indent=1))
     print(json.dumps({k: out[k] for k in ("accuracy", "tests", "extraction_failures")}, indent=1))
 
 
@@ -228,7 +228,9 @@ def main() -> None:
     ap.add_argument("--attempt", nargs="*", default=["a=1", "b=1", "c=1"])
     ap.add_argument("--tag", default="")
     ap.add_argument("--dev-log", default=None)
+    W.add_backend_args(ap)
     a = ap.parse_args()
+    W.apply_backend_args(a, "detectiveqa_public")
     att = {x.split("=")[0]: int(x.split("=")[1]) for x in a.attempt}
     if a.cmd == "prereg":
         if PREREG.exists():

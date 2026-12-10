@@ -48,6 +48,11 @@ from echotales.core.store import Store  # noqa: E402
 
 OLLAMA = "http://localhost:11434"
 LLM = "qwen3:8b"
+DEFAULT_LLM = LLM
+#: "ollama" (local, Track A) or "bedrock" (research Track B, `echotales.research.backends.bedrock`); set by `apply_backend_args`.
+BACKEND = "ollama"
+#: Frontier-allowlist id sent with every bedrock request; each harness sets its own dataset id before `main` runs.
+SOURCE_ID = "opentom"
 EMBED = "nomic-embed-text"
 SEED = 7
 NUM_CTX = 4096
@@ -169,7 +174,43 @@ def _post(path: str, body: dict, timeout: int = 600) -> dict:
         return json.loads(r.read())
 
 
+def model_tag() -> str:
+    """"" for the default model, else "__<sanitised model>": two models must never share an extraction cache or a
+    result file (a qwen3:8b cache silently answering for a Claude run would void the comparison), while the old
+    default-model filenames keep hitting the caches that already exist."""
+    if BACKEND == "ollama" and LLM == DEFAULT_LLM:
+        return ""
+    return "__" + re.sub(r"[^A-Za-z0-9._-]+", "-", f"{BACKEND}-{LLM}" if BACKEND != "ollama" else LLM).strip("-")
+
+
+def keyed(name: str) -> str:
+    """Cache name with the model tag; embeddings are model-independent (always local nomic) and stay shared."""
+    return name if name.startswith("embed") else name + model_tag()
+
+
+def add_backend_args(ap: argparse.ArgumentParser) -> None:
+    ap.add_argument("--backend", choices=["ollama", "bedrock"], default="ollama")
+    ap.add_argument("--model", default=DEFAULT_LLM, help="ollama tag, or a Bedrock model id with --backend bedrock")
+
+
+def apply_backend_args(a: argparse.Namespace, source_id: str) -> None:
+    global BACKEND, LLM, SOURCE_ID
+    BACKEND, LLM, SOURCE_ID = a.backend, a.model, source_id
+
+
+def out_path(path: Path) -> Path:
+    return path.with_name(path.stem + model_tag() + path.suffix)
+
+
 def chat(system: str, user: str, *, num_predict: int, json_mode: bool = False) -> tuple[str, int]:
+    if BACKEND == "bedrock":
+        from echotales.research.backends import bedrock
+
+        reply = bedrock.chat(
+            [{"role": "user", "content": user}], LLM, SOURCE_ID, num_predict,
+            system=system + ("\nRespond with a single JSON object and nothing else." if json_mode else ""),
+        )
+        return reply.text, reply.prompt_tokens
     body = {
         "model": LLM, "stream": False, "think": False, "keep_alive": "60s",
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
@@ -591,7 +632,7 @@ def sign_flip_p(units: list[int], diffs: list[float], n: int = 20000, seed: int 
 
 def cache_path(split: str, name: str) -> Path:
     SCRATCH.mkdir(parents=True, exist_ok=True)
-    return SCRATCH / f"{split}_{name}.json"
+    return SCRATCH / f"{split}_{keyed(name)}.json"
 
 
 def load_cache(split: str, name: str) -> dict:
@@ -790,7 +831,7 @@ def cmd_report(split: str, tag: str, dev_log: str | None) -> None:
         "mean_prompt_tokens_llm_calls": res["mean_prompt_tokens"],
         "frozen_attempts": res["attempt"],
     }
-    OUT.write_text(json.dumps(out, indent=1))
+    out_path(OUT).write_text(json.dumps(out, indent=1))
     print(json.dumps({k: out[k] for k in ("accuracy_by_group", "primary_belief_questions_tests", "r027_verdict", "extraction_failures")}, indent=1))
 
 
@@ -801,7 +842,9 @@ def main() -> None:
     ap.add_argument("--attempt", nargs="*", default=["a=1", "b=1", "c=1"])
     ap.add_argument("--tag", default="")
     ap.add_argument("--dev-log", default=None)
+    add_backend_args(ap)
     a = ap.parse_args()
+    apply_backend_args(a, "opentom")
     att = {x.split("=")[0]: int(x.split("=")[1]) for x in a.attempt}
     if a.cmd == "prereg":
         if PREREG.exists():

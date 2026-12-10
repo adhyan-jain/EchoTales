@@ -203,13 +203,13 @@ def state_text(store: Store, nid: str, question: str, budget: int, agents: list[
 
 
 def cache(split: str, name: str) -> dict:
-    p = SCRATCH / f"{split}_{name}.json"
+    p = SCRATCH / f"{split}_{W.keyed(name)}.json"
     return json.loads(p.read_text()) if p.exists() else {}
 
 
 def save(split: str, name: str, d: dict) -> None:
     SCRATCH.mkdir(parents=True, exist_ok=True)
-    (SCRATCH / f"{split}_{name}.json").write_text(json.dumps(d))
+    (SCRATCH / f"{split}_{W.keyed(name)}.json").write_text(json.dumps(d))
 
 
 def cmd_run(split: str, att: dict[str, int], tag: str) -> None:
@@ -280,7 +280,7 @@ def cmd_run(split: str, att: dict[str, int], tag: str) -> None:
     res = {"split": split, "attempt": att, "predictions": preds, "seconds": dict(secs), "peak_vram_mib": vm.peak_mib,
            "mean_prompt_tokens": {k: sum(v) / len(v) for k, v in ptok.items()},
            "extraction_failures": sum(not e["ok"] for e in exc.values()), "passages": len(exc)}
-    (SCRATCH / f"{split}_result_{tag}.json").write_text(json.dumps(res))
+    (SCRATCH / f"{split}_result_{tag}{W.model_tag()}.json").write_text(json.dumps(res))
     for s, p in preds.items():
         print(s, sum(v["pred"] == v["gold"] for v in p.values()) / len(p), dict(collections.Counter(v["path"] for v in p.values())))
 
@@ -289,7 +289,7 @@ def cmd_report(split: str, tag: str, dev_log: str | None) -> None:
     d = load()
     pre = json.loads(PREREG.read_text())
     ids = pre[split]["rows"]
-    res = json.loads((SCRATCH / f"{split}_result_{tag}.json").read_text())
+    res = json.loads((SCRATCH / f"{split}_result_{tag}{W.model_tag()}.json").read_text())
     sc = {s: {i: int(res["predictions"][s][str(i)]["pred"] == res["predictions"][s][str(i)]["gold"]) for i in ids} for s in "abc"}
     units = [pid(d.loc[i]) for i in ids]
     dims = [d.loc[i]["tom_dimension"] for i in ids]
@@ -336,7 +336,7 @@ def cmd_report(split: str, tag: str, dev_log: str | None) -> None:
         "r028_verdict": "verified" if overall["c"]["accuracy"] >= 0.85 else "failed_gate",
         "r028_gate": "c overall accuracy >= 0.85 on human-validated gold",
     }
-    OUT.write_text(json.dumps(out, indent=1))
+    W.out_path(OUT).write_text(json.dumps(out, indent=1))
     print(json.dumps({k: out[k] for k in ("accuracy_overall", "accuracy_by_tom_dimension", "primary_tests_overall", "r028_verdict")}, indent=1))
 
 
@@ -347,7 +347,9 @@ def main() -> None:
     ap.add_argument("--attempt", nargs="*", default=["b=1", "c=1"])
     ap.add_argument("--tag", default="")
     ap.add_argument("--dev-log", default=None)
+    W.add_backend_args(ap)
     a = ap.parse_args()
+    W.apply_backend_args(a, "chartom_qa")
     att = {x.split("=")[0]: int(x.split("=")[1]) for x in a.attempt}
     if a.cmd == "prereg":
         if PREREG.exists():
