@@ -411,12 +411,15 @@
    "section": "Capability targets",
    "requirement": "TARGET: Spoiler leakage <1% high-severity on human-reviewed cases",
    "step": "targets",
-   "status": "owner_dependent",
+   "status": "implemented_unverified",
    "evidence": [
-    "data/eval/replan/downstream_conditions.json"
+    "data/eval/replan/downstream_conditions.json",
+    "data/eval/replan/spoiler_leakage.json"
    ],
-   "tests": [],
-   "notes": "automatic leak counts done (evidence-aware 0 real-alias, 0 planted spoiler, 0 frame leaks); the target is human-reviewed high-severity leakage"
+   "tests": [
+    "packages/pipeline/tests/test_spoiler_leakage_lib.py"
+   ],
+   "notes": "Existing 48-case human gold re-served: prefix-causal state_of 1/48 leak (2.1%, Wilson 0.4-10.9; the one case equals the prefix rebuild so it is a prefix-internal error, not a spoiler), flat dossier 4/48 (8.3%, 2 high severity). Target <1% not demonstrable at n=48 (CI upper 10.9). BOOKCOREF name leak P&P dev: state_of 2.2% vs flat dossier 31.6%"
   },
   {
    "id": "R030",
@@ -637,10 +640,12 @@
    "section": "Gates",
    "requirement": "Gate 1: does perfect coref improve scene-state accuracy? (is coref the adaptation bottleneck)",
    "step": "A",
-   "status": "todo",
-   "evidence": [],
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/downstream_causal.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "Proxy only (cast, wrong-person, name leaks; no images). Fixing all canonical link errors removes 100% of cast error (Y about 0.9X by construction); wrong links drive more cast error than missing; hybrid pronoun links cut cast errors 25% but raise wrong-person attributions 6x; name leaks unaffected by coref"
   },
   {
    "id": "R047",
@@ -718,7 +723,7 @@
     "data/eval/replan/holdout_behaviour.json"
    ],
    "tests": [],
-   "notes": "5 unused PD books (East Lynne 3322, Big Bow Mystery 28164, Roger Ackroyd 69087, Thuvia 72, Monte Cristo 1184), first 10 chapters, stub, behaviour only, no gold; none in LitBank; no Regency/clone text local; GOLEMcoref not available locally"
+   "notes": "5 unused PD books x 10 chapters rerun with multichannel detector + discourse linker + f-coref checker: link rate 18-42%, checker promoted 55-84% of unresolved pronouns, 0 leaks, 0 continuity proposals; behaviour only, no gold"
   },
   {
    "id": "R053",
@@ -835,10 +840,12 @@
    "section": "Downstream",
    "requirement": "Claim form: reducing canonical-state errors by X% reduces adaptation errors by Y%",
    "step": "P",
-   "status": "todo",
-   "evidence": [],
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/downstream_causal.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "Proxy only (cast, wrong-person, name leaks; no images). Fixing all canonical link errors removes 100% of cast error (Y about 0.9X by construction); wrong links drive more cast error than missing; hybrid pronoun links cut cast errors 25% but raise wrong-person attributions 6x; name leaks unaffected by coref"
   },
   {
    "id": "R063",
@@ -1005,15 +1012,16 @@
    "section": "Prompt: Phase A",
    "requirement": "Oracle effects on LEA, CoNLL, merge precision, split error, coverage, candidate recall, scene-state accuracy, storyboard correctness; report before building next major component",
    "step": "A",
-   "status": "in_progress",
+   "status": "implemented_unverified",
    "evidence": [
+    "data/eval/replan/downstream_causal.json",
     "data/eval/replan/oracle_decomposition_dev.json",
     "scripts/eval/oracle_decomposition.py"
    ],
    "tests": [
     "packages/pipeline/tests/test_discourse_pronouns.py"
    ],
-   "notes": "Measured on P&P dev: gold mentions, speaker, addressee, candidate set, identity per mention type, each alone vs balanced and experimental. Not yet: events, frames, scene-state accuracy, storyboard correctness, candidate recall (no events/frames layer exists yet)."
+   "notes": "Proxy only (cast, wrong-person, name leaks; no images). Fixing all canonical link errors removes 100% of cast error (Y about 0.9X by construction); wrong links drive more cast error than missing; hybrid pronoun links cut cast errors 25% but raise wrong-person attributions 6x; name leaks unaffected by coref"
   },
   {
    "id": "R077",
@@ -1216,7 +1224,7 @@
     "data/eval/replan/holdout_behaviour.json"
    ],
    "tests": [],
-   "notes": "5 unused PD books (East Lynne 3322, Big Bow Mystery 28164, Roger Ackroyd 69087, Thuvia 72, Monte Cristo 1184), first 10 chapters, stub, behaviour only, no gold; none in LitBank; no Regency/clone text local; GOLEMcoref not available locally"
+   "notes": "5 unused PD books x 10 chapters rerun with multichannel detector + discourse linker + f-coref checker: link rate 18-42%, checker promoted 55-84% of unresolved pronouns, 0 leaks, 0 continuity proposals; behaviour only, no gold"
   },
   {
    "id": "R092",
@@ -1476,17 +1484,19 @@
     "data/eval/replan/holdout_behaviour.json"
    ],
    "tests": [],
-   "notes": "5 unused PD books (East Lynne 3322, Big Bow Mystery 28164, Roger Ackroyd 69087, Thuvia 72, Monte Cristo 1184), first 10 chapters, stub, behaviour only, no gold; none in LitBank; no Regency/clone text local; GOLEMcoref not available locally"
+   "notes": "5 unused PD books x 10 chapters rerun with multichannel detector + discourse linker + f-coref checker: link rate 18-42%, checker promoted 55-84% of unresolved pronouns, 0 leaks, 0 continuity proposals; behaviour only, no gold"
   },
   {
    "id": "R114",
    "section": "Prompt: deliverables",
    "requirement": "DELIVERABLE: downstream adaptation impact",
    "step": "deliverable",
-   "status": "todo",
-   "evidence": [],
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/downstream_causal.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "Proxy only (cast, wrong-person, name leaks; no images). Fixing all canonical link errors removes 100% of cast error (Y about 0.9X by construction); wrong links drive more cast error than missing; hybrid pronoun links cut cast errors 25% but raise wrong-person attributions 6x; name leaks unaffected by coref"
   },
   {
    "id": "R115",

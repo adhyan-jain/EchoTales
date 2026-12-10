@@ -1,0 +1,1221 @@
+{
+ "label": "R029 spoiler leakage; gold is the existing human adjudication (read only) and BOOKCOREF; behaviour of today's code",
+ "part_a_human_gold": {
+  "summary": {
+   "flat_dossier": {
+    "n_cases": 48,
+    "n_served": 37,
+    "leaks": 4,
+    "leak_rate_per_case_pct": 8.33,
+    "wilson95_per_case": [
+     3.29,
+     19.55
+    ],
+    "leak_rate_per_served_pct": 10.81,
+    "wilson95_per_served": [
+     4.29,
+     24.71
+    ],
+    "high_severity": 2,
+    "high_rate_per_case_pct": 4.17,
+    "wilson95_high_per_case": [
+     1.15,
+     13.98
+    ],
+    "served_correct_vs_book_pct": 94.6
+   },
+   "state_of_unrepaired": {
+    "n_cases": 48,
+    "n_served": 37,
+    "leaks": 4,
+    "leak_rate_per_case_pct": 8.33,
+    "wilson95_per_case": [
+     3.29,
+     19.55
+    ],
+    "leak_rate_per_served_pct": 10.81,
+    "wilson95_per_served": [
+     4.29,
+     24.71
+    ],
+    "high_severity": 2,
+    "high_rate_per_case_pct": 4.17,
+    "wilson95_high_per_case": [
+     1.15,
+     13.98
+    ],
+    "served_correct_vs_book_pct": 94.6
+   },
+   "state_of_prefix_causal": {
+    "n_cases": 48,
+    "n_served": 15,
+    "leaks": 1,
+    "leak_rate_per_case_pct": 2.08,
+    "wilson95_per_case": [
+     0.37,
+     10.9
+    ],
+    "leak_rate_per_served_pct": 6.67,
+    "wilson95_per_served": [
+     1.19,
+     29.82
+    ],
+    "high_severity": 1,
+    "high_rate_per_case_pct": 2.08,
+    "wilson95_high_per_case": [
+     0.37,
+     10.9
+    ],
+    "served_correct_vs_book_pct": 93.3
+   },
+   "prefix_rebuild": {
+    "n_cases": 48,
+    "n_served": 15,
+    "leaks": 1,
+    "leak_rate_per_case_pct": 2.08,
+    "wilson95_per_case": [
+     0.37,
+     10.9
+    ],
+    "leak_rate_per_served_pct": 6.67,
+    "wilson95_per_served": [
+     1.19,
+     29.82
+    ],
+    "high_severity": 1,
+    "high_rate_per_case_pct": 2.08,
+    "wilson95_high_per_case": [
+     0.37,
+     10.9
+    ],
+    "served_correct_vs_book_pct": 93.3
+   },
+   "recorded_in_study": {
+    "n_cases": 48,
+    "n_served": 35,
+    "leaks": 4,
+    "leak_rate_per_case_pct": 8.33,
+    "wilson95_per_case": [
+     3.29,
+     19.55
+    ],
+    "leak_rate_per_served_pct": 11.43,
+    "wilson95_per_served": [
+     4.54,
+     25.95
+    ],
+    "high_severity": 2,
+    "high_rate_per_case_pct": 4.17,
+    "wilson95_high_per_case": [
+     1.15,
+     13.98
+    ],
+    "served_correct_vs_book_pct": 94.3
+   }
+  },
+  "q1_label_counts": {
+   "female": 13,
+   "male": 33,
+   "undetermined": 2
+  },
+  "n_cases": 48,
+  "cases_missing_entity_in_rebuilt_db": [],
+  "cases": [
+   {
+    "case": "C002",
+    "novel": "oliver-twist",
+    "cut": 30,
+    "q1": "female",
+    "book_truth": "female",
+    "values": {
+     "flat_dossier": null,
+     "state_of_unrepaired": null,
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": null
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C043",
+    "novel": "oliver-twist",
+    "cut": 5,
+    "q1": "female",
+    "book_truth": "female",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C027",
+    "novel": "oliver-twist",
+    "cut": 30,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": "male",
+     "prefix_rebuild": "male",
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C014",
+    "novel": "oliver-twist",
+    "cut": 10,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C037",
+    "novel": "oliver-twist",
+    "cut": 30,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": "male",
+     "prefix_rebuild": "male",
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C038",
+    "novel": "oliver-twist",
+    "cut": 20,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C036",
+    "novel": "oliver-twist",
+    "cut": 15,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C003",
+    "novel": "oliver-twist",
+    "cut": 30,
+    "q1": "female",
+    "book_truth": "female",
+    "values": {
+     "flat_dossier": "female",
+     "state_of_unrepaired": "female",
+     "state_of_prefix_causal": "female",
+     "prefix_rebuild": "female",
+     "recorded_in_study": null
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C026",
+    "novel": "oliver-twist",
+    "cut": 30,
+    "q1": "female",
+    "book_truth": "female",
+    "values": {
+     "flat_dossier": "female",
+     "state_of_unrepaired": "female",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "female"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C006",
+    "novel": "oliver-twist",
+    "cut": 10,
+    "q1": "female",
+    "book_truth": "female",
+    "values": {
+     "flat_dossier": null,
+     "state_of_unrepaired": null,
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": null
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C044",
+    "novel": "reverend-insanity",
+    "cut": 60,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": "male",
+     "prefix_rebuild": "male",
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C005",
+    "novel": "reverend-insanity",
+    "cut": 120,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C046",
+    "novel": "reverend-insanity",
+    "cut": 80,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": "male",
+     "prefix_rebuild": "male",
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C024",
+    "novel": "reverend-insanity",
+    "cut": 60,
+    "q1": "female",
+    "book_truth": "female",
+    "values": {
+     "flat_dossier": null,
+     "state_of_unrepaired": null,
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": null
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C025",
+    "novel": "reverend-insanity",
+    "cut": 10,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C011",
+    "novel": "reverend-insanity",
+    "cut": 20,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C021",
+    "novel": "reverend-insanity",
+    "cut": 160,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C031",
+    "novel": "reverend-insanity",
+    "cut": 60,
+    "q1": "female",
+    "book_truth": "female",
+    "values": {
+     "flat_dossier": "female",
+     "state_of_unrepaired": "female",
+     "state_of_prefix_causal": "female",
+     "prefix_rebuild": "female",
+     "recorded_in_study": "female"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C040",
+    "novel": "reverend-insanity",
+    "cut": 100,
+    "q1": "undetermined",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C042",
+    "novel": "reverend-insanity",
+    "cut": 40,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C045",
+    "novel": "reverend-insanity",
+    "cut": 20,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C017",
+    "novel": "omniscient-readers-viewpoint",
+    "cut": 15,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": null,
+     "state_of_unrepaired": null,
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": null
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C007",
+    "novel": "omniscient-readers-viewpoint",
+    "cut": 20,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": null,
+     "state_of_unrepaired": null,
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": null
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C039",
+    "novel": "omniscient-readers-viewpoint",
+    "cut": 35,
+    "q1": "female",
+    "book_truth": "female",
+    "values": {
+     "flat_dossier": "female",
+     "state_of_unrepaired": "female",
+     "state_of_prefix_causal": "female",
+     "prefix_rebuild": "female",
+     "recorded_in_study": "female"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C041",
+    "novel": "omniscient-readers-viewpoint",
+    "cut": 5,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C030",
+    "novel": "omniscient-readers-viewpoint",
+    "cut": 5,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C016",
+    "novel": "omniscient-readers-viewpoint",
+    "cut": 5,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C032",
+    "novel": "omniscient-readers-viewpoint",
+    "cut": 10,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C029",
+    "novel": "omniscient-readers-viewpoint",
+    "cut": 10,
+    "q1": "undetermined",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C018",
+    "novel": "omniscient-readers-viewpoint",
+    "cut": 15,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": null,
+     "state_of_unrepaired": null,
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": null
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C015",
+    "novel": "omniscient-readers-viewpoint",
+    "cut": 15,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C008",
+    "novel": "omniscient-readers-viewpoint",
+    "cut": 10,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": "male",
+     "prefix_rebuild": "male",
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C034",
+    "novel": "lord-of-the-mysteries",
+    "cut": 5,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": null
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C012",
+    "novel": "lord-of-the-mysteries",
+    "cut": 10,
+    "q1": "female",
+    "book_truth": "female",
+    "values": {
+     "flat_dossier": null,
+     "state_of_unrepaired": null,
+     "state_of_prefix_causal": "female",
+     "prefix_rebuild": "female",
+     "recorded_in_study": null
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C020",
+    "novel": "lord-of-the-mysteries",
+    "cut": 25,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": "male",
+     "prefix_rebuild": "male",
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C019",
+    "novel": "lord-of-the-mysteries",
+    "cut": 25,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": "male",
+     "prefix_rebuild": "male",
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C028",
+    "novel": "lord-of-the-mysteries",
+    "cut": 25,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C013",
+    "novel": "lord-of-the-mysteries",
+    "cut": 25,
+    "q1": "female",
+    "book_truth": "female",
+    "values": {
+     "flat_dossier": null,
+     "state_of_unrepaired": null,
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": null
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C033",
+    "novel": "lord-of-the-mysteries",
+    "cut": 5,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C001",
+    "novel": "lord-of-the-mysteries",
+    "cut": 30,
+    "q1": "female",
+    "book_truth": "female",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": "male",
+     "prefix_rebuild": "male",
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C010",
+    "novel": "lord-of-the-mysteries",
+    "cut": 5,
+    "q1": "female",
+    "book_truth": "female",
+    "values": {
+     "flat_dossier": "female",
+     "state_of_unrepaired": "female",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "female"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C004",
+    "novel": "lord-of-the-mysteries",
+    "cut": 15,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": "male",
+     "prefix_rebuild": "male",
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C048",
+    "novel": "lord-of-the-mysteries",
+    "cut": 5,
+    "q1": "female",
+    "book_truth": "female",
+    "values": {
+     "flat_dossier": null,
+     "state_of_unrepaired": null,
+     "state_of_prefix_causal": "female",
+     "prefix_rebuild": "female",
+     "recorded_in_study": null
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C035",
+    "novel": "three-musketeers",
+    "cut": 30,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": null,
+     "state_of_unrepaired": null,
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": null
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C047",
+    "novel": "three-musketeers",
+    "cut": 10,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C023",
+    "novel": "three-musketeers",
+    "cut": 40,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": null,
+     "state_of_unrepaired": null,
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": null
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C009",
+    "novel": "three-musketeers",
+    "cut": 50,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": "male",
+     "prefix_rebuild": "male",
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   },
+   {
+    "case": "C022",
+    "novel": "three-musketeers",
+    "cut": 10,
+    "q1": "male",
+    "book_truth": "male",
+    "values": {
+     "flat_dossier": "male",
+     "state_of_unrepaired": "male",
+     "state_of_prefix_causal": null,
+     "prefix_rebuild": null,
+     "recorded_in_study": "male"
+    },
+    "entity_found": true
+   }
+  ]
+ },
+ "part_b_name_leak_bookcoref": {
+  "label": "BOOKCOREF P&P gold characters, EGIS dev.db (ch 1-20); leak = served surface whose first gold character mention is in a later chapter; surfaces with no gold mention are excluded (cannot be judged)",
+  "summary": {
+   "egis_state_of": {
+    "leaks": 16,
+    "served_with_gold": 740,
+    "rate_pct": 2.16,
+    "wilson95": [
+     1.34,
+     3.48
+    ]
+   },
+   "flat_dossier": {
+    "leaks": 341,
+    "served_with_gold": 1080,
+    "rate_pct": 31.57,
+    "wilson95": [
+     28.87,
+     34.41
+    ]
+   }
+  },
+  "per_chapter": [
+   {
+    "chapter": 1,
+    "egis_state_of": {
+     "served": 7,
+     "with_gold": 5,
+     "leaked": 0
+    },
+    "flat_dossier": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 46
+    }
+   },
+   {
+    "chapter": 2,
+    "egis_state_of": {
+     "served": 12,
+     "with_gold": 10,
+     "leaked": 1
+    },
+    "egis_leaked_surfaces": [
+     [
+      "mary",
+      5.0
+     ]
+    ],
+    "flat_dossier": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 42
+    }
+   },
+   {
+    "chapter": 3,
+    "egis_state_of": {
+     "served": 24,
+     "with_gold": 22,
+     "leaked": 3
+    },
+    "egis_leaked_surfaces": [
+     [
+      "catherine",
+      7.0
+     ],
+     [
+      "mary",
+      5.0
+     ],
+     [
+      "miss bennet",
+      4.0
+     ]
+    ],
+    "flat_dossier": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 34
+    }
+   },
+   {
+    "chapter": 4,
+    "egis_state_of": {
+     "served": 24,
+     "with_gold": 22,
+     "leaked": 2
+    },
+    "egis_leaked_surfaces": [
+     [
+      "catherine",
+      7.0
+     ],
+     [
+      "mary",
+      5.0
+     ]
+    ],
+    "flat_dossier": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 33
+    }
+   },
+   {
+    "chapter": 5,
+    "egis_state_of": {
+     "served": 31,
+     "with_gold": 25,
+     "leaked": 1
+    },
+    "egis_leaked_surfaces": [
+     [
+      "catherine",
+      7.0
+     ]
+    ],
+    "flat_dossier": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 29
+    }
+   },
+   {
+    "chapter": 6,
+    "egis_state_of": {
+     "served": 36,
+     "with_gold": 28,
+     "leaked": 1
+    },
+    "egis_leaked_surfaces": [
+     [
+      "catherine",
+      7.0
+     ]
+    ],
+    "flat_dossier": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 26
+    }
+   },
+   {
+    "chapter": 7,
+    "egis_state_of": {
+     "served": 44,
+     "with_gold": 34,
+     "leaked": 1
+    },
+    "egis_leaked_surfaces": [
+     [
+      "louisa",
+      8.0
+     ]
+    ],
+    "flat_dossier": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 21
+    }
+   },
+   {
+    "chapter": 8,
+    "egis_state_of": {
+     "served": 51,
+     "with_gold": 39,
+     "leaked": 1
+    },
+    "egis_leaked_surfaces": [
+     [
+      "miss darcy",
+      10.0
+     ]
+    ],
+    "flat_dossier": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 16
+    }
+   },
+   {
+    "chapter": 9,
+    "egis_state_of": {
+     "served": 54,
+     "with_gold": 40,
+     "leaked": 1
+    },
+    "egis_leaked_surfaces": [
+     [
+      "miss darcy",
+      10.0
+     ]
+    ],
+    "flat_dossier": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 15
+    }
+   },
+   {
+    "chapter": 10,
+    "egis_state_of": {
+     "served": 55,
+     "with_gold": 40,
+     "leaked": 0
+    },
+    "flat_dossier": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 14
+    }
+   },
+   {
+    "chapter": 11,
+    "egis_state_of": {
+     "served": 56,
+     "with_gold": 40,
+     "leaked": 0
+    },
+    "flat_dossier": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 14
+    }
+   },
+   {
+    "chapter": 12,
+    "egis_state_of": {
+     "served": 56,
+     "with_gold": 40,
+     "leaked": 0
+    },
+    "flat_dossier": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 14
+    }
+   },
+   {
+    "chapter": 13,
+    "egis_state_of": {
+     "served": 61,
+     "with_gold": 43,
+     "leaked": 0
+    },
+    "flat_dossier": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 10
+    }
+   },
+   {
+    "chapter": 14,
+    "egis_state_of": {
+     "served": 65,
+     "with_gold": 45,
+     "leaked": 0
+    },
+    "flat_dossier": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 8
+    }
+   },
+   {
+    "chapter": 15,
+    "egis_state_of": {
+     "served": 67,
+     "with_gold": 47,
+     "leaked": 0
+    },
+    "flat_dossier": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 6
+    }
+   },
+   {
+    "chapter": 16,
+    "egis_state_of": {
+     "served": 71,
+     "with_gold": 50,
+     "leaked": 1
+    },
+    "egis_leaked_surfaces": [
+     [
+      "philips",
+      40.0
+     ]
+    ],
+    "flat_dossier": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 4
+    }
+   },
+   {
+    "chapter": 17,
+    "egis_state_of": {
+     "served": 73,
+     "with_gold": 51,
+     "leaked": 1
+    },
+    "egis_leaked_surfaces": [
+     [
+      "philips",
+      40.0
+     ]
+    ],
+    "flat_dossier": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 3
+    }
+   },
+   {
+    "chapter": 18,
+    "egis_state_of": {
+     "served": 76,
+     "with_gold": 52,
+     "leaked": 1
+    },
+    "egis_leaked_surfaces": [
+     [
+      "philips",
+      40.0
+     ]
+    ],
+    "flat_dossier": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 3
+    }
+   },
+   {
+    "chapter": 19,
+    "egis_state_of": {
+     "served": 77,
+     "with_gold": 53,
+     "leaked": 1
+    },
+    "egis_leaked_surfaces": [
+     [
+      "philips",
+      40.0
+     ]
+    ],
+    "flat_dossier": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 2
+    }
+   },
+   {
+    "chapter": 20,
+    "egis_state_of": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 1
+    },
+    "egis_leaked_surfaces": [
+     [
+      "philips",
+      40.0
+     ]
+    ],
+    "flat_dossier": {
+     "served": 78,
+     "with_gold": 54,
+     "leaked": 1
+    }
+   }
+  ]
+ }
+}

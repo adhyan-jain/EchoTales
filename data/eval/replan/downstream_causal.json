@@ -1,0 +1,217 @@
+{
+ "label": "P&P dev ch1-20, 2500-char windows with >=3 gold character mentions; BOOKCOREF gold; scratch read-only states; stub, CPU",
+ "scenes": 91,
+ "self_to_identity_map_purity": 0.969,
+ "conditions": {
+  "system_none": {
+   "scenes": 91,
+   "cast_errors_per_scene": 1.5165,
+   "wrong_person_per_scene": 1.4945,
+   "served_name_leaks_per_scene": 0.044,
+   "any_cast_precision": 0.891,
+   "any_cast_recall": 0.881
+  },
+  "system_hhc": {
+   "scenes": 91,
+   "cast_errors_per_scene": 1.1319,
+   "wrong_person_per_scene": 9.5495,
+   "served_name_leaks_per_scene": 0.011,
+   "any_cast_precision": 0.87,
+   "any_cast_recall": 0.909
+  },
+  "gold_coref": {
+   "scenes": 91,
+   "cast_errors_per_scene": 0.0,
+   "wrong_person_per_scene": 0.0,
+   "served_name_leaks_per_scene": 0.022,
+   "any_cast_precision": 1.0,
+   "any_cast_recall": 1.0
+  },
+  "flat_dossier": {
+   "scenes": 91,
+   "cast_errors_per_scene": 24.1868,
+   "wrong_person_per_scene": 0.0,
+   "served_name_leaks_per_scene": 13.8901,
+   "any_cast_precision": 0.136,
+   "any_cast_recall": 1.0
+  }
+ },
+ "paired": {
+  "cast_err_system_none_minus_hhc": {
+   "mean": 0.3846,
+   "ci95": [
+    0.1319,
+    0.6374
+   ],
+   "n": 91
+  },
+  "cast_err_system_hhc_minus_gold": {
+   "mean": 1.1319,
+   "ci95": [
+    0.8681,
+    1.4286
+   ],
+   "n": 91
+  },
+  "wrong_person_system_none_minus_hhc": {
+   "mean": -8.0549,
+   "ci95": [
+    -9.7143,
+    -6.4615
+   ],
+   "n": 91
+  },
+  "wrong_person_system_hhc_minus_gold": {
+   "mean": 9.5495,
+   "ci95": [
+    7.8901,
+    11.2857
+   ],
+   "n": 91
+  },
+  "leaks_system_none_minus_hhc": {
+   "mean": 0.033,
+   "ci95": [
+    0.0,
+    0.0879
+   ],
+   "n": 91
+  },
+  "leaks_system_hhc_minus_gold": {
+   "mean": 0.011,
+   "ci95": [
+    0.0,
+    0.033
+   ],
+   "n": 91
+  }
+ },
+ "dose_response": {
+  "all_errors": {
+   "0.25": {
+    "cast_errors_per_scene": 0.8264,
+    "wrong_person_per_scene": 7.2615,
+    "served_name_leaks_per_scene": 0.0176,
+    "cast_err_reduction_pct": 26.99,
+    "wrong_person_reduction_pct": 23.96
+   },
+   "0.5": {
+    "cast_errors_per_scene": 0.6154,
+    "wrong_person_per_scene": 4.8374,
+    "served_name_leaks_per_scene": 0.0198,
+    "cast_err_reduction_pct": 45.63,
+    "wrong_person_reduction_pct": 49.34
+   },
+   "0.75": {
+    "cast_errors_per_scene": 0.3626,
+    "wrong_person_per_scene": 2.3692,
+    "served_name_leaks_per_scene": 0.022,
+    "cast_err_reduction_pct": 67.97,
+    "wrong_person_reduction_pct": 75.19
+   },
+   "1.0": {
+    "cast_errors_per_scene": 0.0,
+    "wrong_person_per_scene": 0.0,
+    "served_name_leaks_per_scene": 0.022,
+    "cast_err_reduction_pct": 100.0,
+    "wrong_person_reduction_pct": 100.0
+   }
+  },
+  "missing_only": {
+   "0.25": {
+    "cast_errors_per_scene": 1.0264,
+    "wrong_person_per_scene": 9.5495,
+    "served_name_leaks_per_scene": 0.011,
+    "cast_err_reduction_pct": 9.32,
+    "wrong_person_reduction_pct": 0.0
+   },
+   "0.5": {
+    "cast_errors_per_scene": 0.9495,
+    "wrong_person_per_scene": 9.5495,
+    "served_name_leaks_per_scene": 0.0132,
+    "cast_err_reduction_pct": 16.11,
+    "wrong_person_reduction_pct": 0.0
+   },
+   "0.75": {
+    "cast_errors_per_scene": 0.9077,
+    "wrong_person_per_scene": 9.5495,
+    "served_name_leaks_per_scene": 0.0176,
+    "cast_err_reduction_pct": 19.81,
+    "wrong_person_reduction_pct": 0.0
+   },
+   "1.0": {
+    "cast_errors_per_scene": 0.8352,
+    "wrong_person_per_scene": 9.5495,
+    "served_name_leaks_per_scene": 0.022,
+    "cast_err_reduction_pct": 26.21,
+    "wrong_person_reduction_pct": 0.0
+   }
+  },
+  "wrong_only": {
+   "0.25": {
+    "cast_errors_per_scene": 0.9538,
+    "wrong_person_per_scene": 7.1758,
+    "served_name_leaks_per_scene": 0.0176,
+    "cast_err_reduction_pct": 15.73,
+    "wrong_person_reduction_pct": 24.86
+   },
+   "0.5": {
+    "cast_errors_per_scene": 0.8,
+    "wrong_person_per_scene": 4.8198,
+    "served_name_leaks_per_scene": 0.022,
+    "cast_err_reduction_pct": 29.32,
+    "wrong_person_reduction_pct": 49.53
+   },
+   "0.75": {
+    "cast_errors_per_scene": 0.6747,
+    "wrong_person_per_scene": 2.4374,
+    "served_name_leaks_per_scene": 0.022,
+    "cast_err_reduction_pct": 40.39,
+    "wrong_person_reduction_pct": 74.48
+   },
+   "1.0": {
+    "cast_errors_per_scene": 0.6154,
+    "wrong_person_per_scene": 0.0,
+    "served_name_leaks_per_scene": 0.022,
+    "cast_err_reduction_pct": 45.63,
+    "wrong_person_reduction_pct": 100.0
+   }
+  },
+  "spurious_only": {
+   "0.25": {
+    "cast_errors_per_scene": 1.1143,
+    "wrong_person_per_scene": 9.5495,
+    "served_name_leaks_per_scene": 0.011,
+    "cast_err_reduction_pct": 1.55,
+    "wrong_person_reduction_pct": 0.0
+   },
+   "0.5": {
+    "cast_errors_per_scene": 1.0901,
+    "wrong_person_per_scene": 9.5495,
+    "served_name_leaks_per_scene": 0.011,
+    "cast_err_reduction_pct": 3.69,
+    "wrong_person_reduction_pct": 0.0
+   },
+   "0.75": {
+    "cast_errors_per_scene": 1.0593,
+    "wrong_person_per_scene": 9.5495,
+    "served_name_leaks_per_scene": 0.011,
+    "cast_err_reduction_pct": 6.41,
+    "wrong_person_reduction_pct": 0.0
+   },
+   "1.0": {
+    "cast_errors_per_scene": 1.022,
+    "wrong_person_per_scene": 9.5495,
+    "served_name_leaks_per_scene": 0.011,
+    "cast_err_reduction_pct": 9.71,
+    "wrong_person_reduction_pct": 0.0
+   }
+  }
+ },
+ "canonical_gold_mention_outcomes_hhc": {
+  "missing": 692,
+  "correct": 3289,
+  "wrong": 869
+ },
+ "interpretation": "Context here is a deterministic function of the canonical links, so cast and wrong-person errors fall in proportion to the canonical errors fixed (all-error fix: Y about 0.9-1.0 of X): coref IS the bottleneck of these two proxies by construction, not a measured property of images. Informative parts: (1) the hybrid pronoun links cut cast errors vs names-only but raise wrong-person attributions several-fold, so net context benefit is cast-only; (2) wrong links, not missing links, drive most cast error that survives (wrong-only fix removes more cast error than missing-only fix); (3) served-name leaks are unchanged by every coref intervention (alias-binding timing, not coref). Image-side effects (person count, identity, pose) are NOT measured: no image generation was run, and R062/R076 stay at the proxy level."
+}

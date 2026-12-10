@@ -6,6 +6,12 @@ not expose a Self whose first appearance is later). Stub LLM, CPU, scratch DBs u
 Source text is never written to the output.
 
     ECHOTALES_LLM_MODE=stub python scripts/eval/holdout_behaviour.py [--chapters 10] [--only pg1184]
+    HF_HUB_OFFLINE=1 PYTHONPATH=data/scratch/fc_site ECHOTALES_LLM_MODE=stub \
+        python scripts/eval/holdout_behaviour.py --detector multichannel      # WP14: real detector + f-coref checker
+
+The first run (heuristic detector) emitted no pronoun mentions at all, so its link rate was 0/0. `--detector multichannel`
+(CPU GLiNER) detects pronouns, then runs the discourse linker, and on a second pass (discourse links retracted, as in
+wp5_prepare) the f-coref proposal checker. Results go under `real_detector`; the stub run stays under `books`.
 """
 
 from __future__ import annotations
@@ -70,7 +76,7 @@ def normalise_headings(text: str, n_ch: int) -> str:
     return "\n".join(pieces)
 
 
-def run_one(genre: str, pgid: str, folder: str, why: str, n_ch: int) -> dict:
+def run_one(genre: str, pgid: str, folder: str, why: str, n_ch: int, detector: str = "heuristic") -> dict:
     from echotales.core.enums import OBSERVER_READER
     from echotales.core.state import compile_generation_state
     from echotales.core.store import Store
@@ -87,7 +93,7 @@ def run_one(genre: str, pgid: str, folder: str, why: str, n_ch: int) -> dict:
     t0 = time.time()
     raw = (ROOT / "data/raw" / folder / f"pg{pgid}.txt").read_text(encoding="utf-8", errors="replace")
     text = normalise_headings(strip_gutenberg(raw), n_ch)
-    db = ROOT / f"data/scratch/replan/holdouts/pg{pgid}.db"
+    db = ROOT / f"data/scratch/replan/holdouts/pg{pgid}{'' if detector == 'heuristic' else '_' + detector}.db"
     db.parent.mkdir(parents=True, exist_ok=True)
     db.unlink(missing_ok=True)
     st = Store(str(db))
@@ -99,7 +105,7 @@ def run_one(genre: str, pgid: str, folder: str, why: str, n_ch: int) -> dict:
     st.conn.execute("DELETE FROM chapter WHERE novel_id=? AND number>?", (nid, keep[-1] if keep else 0))
     st.conn.commit()
     cfg = Settings(
-        mentions_detector="heuristic", frame_segmentation=True, designation_typing=True,
+        mentions_detector=detector, frame_segmentation=True, designation_typing=True,
         continuity_proposals=True, discourse_pronouns=True,
     )
     seg = segment_novel(nid, st, frames=True)
@@ -107,6 +113,22 @@ def run_one(genre: str, pgid: str, folder: str, why: str, n_ch: int) -> dict:
     resolve_novel(nid, st, lexicon=Lexicon(), settings=cfg)
     chapters = [float(c.number) for c in st.iter_chapters(nid)]
     drep = link_pronouns_discourse(st, nid, chapters=chapters, config=config_for("experimental"))
+    prop = None
+    if detector != "heuristic":
+        from echotales.pipeline.anaphora import proposal_checker as pc
+        from echotales.pipeline.anaphora.discourse import retract_discourse_links
+        from echotales.pipeline.anaphora.fcoref_evidence import FCorefPredictor, apply_coref_evidence
+
+        retract_discourse_links(st, nid)
+        predictor = FCorefPredictor(device="cpu")
+        apply_coref_evidence(st, nid, predictor=predictor, conflict_policy="decline")
+        clusters = pc.predict_chapter_clusters(st, nid, predictor, chapters)
+        props, n_pron = pc.build_proposals(st, nid, clusters, chapters=chapters)
+        hrep = pc.apply_proposals(st, nid, props, pc.HybridScorer.default(), min_p=0.15)  # frozen hybrid_high_coverage point
+        prop = {"pronouns_unresolved_at_check": n_pron, "candidates": hrep.candidates, "rejected_by_checker": hrep.rejected_by_checker,
+                "promoted": hrep.promoted, "promoted_rate_pct": round(100 * hrep.promoted / max(n_pron, 1), 1),
+                "by_source": hrep.by_source, "violations": hrep.violations}
+        st.conn.commit()
     des = fill_designation_types(st, nid)
     cont = propose_continuity(nid, st)
     selves = st.conn.execute("SELECT id, first_chapter FROM self_entity WHERE novel_id=?", (nid,)).fetchall()
@@ -125,6 +147,7 @@ def run_one(genre: str, pgid: str, folder: str, why: str, n_ch: int) -> dict:
         "chapters_available": len(all_ch), "scratch_db": str(db.relative_to(ROOT)),
         "frames_per_type": dict(seg.frames), "segments": seg.segments,
         "mentions": getattr(mrep, "mentions", None) if not isinstance(mrep, dict) else mrep,
+        "detector": detector, "proposal_checker": prop,
         "discourse_pronouns_seen": drep.pronouns_seen, "discourse_linked": drep.linked,
         "link_rate_pct": round(100 * drep.linked / max(drep.pronouns_seen, 1), 1),
         "designation_types": des.by_type, "designation_bindings_seen": des.bindings_seen,
@@ -140,21 +163,30 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--chapters", type=int, default=10)
     ap.add_argument("--only")
+    ap.add_argument("--detector", default="heuristic", choices=["heuristic", "multichannel", "fast"])
     a = ap.parse_args()
     out_p = ROOT / "data/eval/replan/holdout_behaviour.json"
     out = json.loads(out_p.read_text()) if out_p.exists() else {}
     out["label"] = "NO GOLD, BEHAVIOUR ONLY: not an accuracy claim; nothing here is scored against labels"
-    out["settings"] = "stub LLM, CPU, heuristic detector, frame_segmentation + designation_typing + continuity_proposals + discourse linker (experimental point)"
+    real = a.detector != "heuristic"
+    if real:
+        import fastcoref_compat
+
+        fastcoref_compat.apply()
+    key = "real_detector" if real else "books"
+    out.setdefault("settings_by_run", {})[key] = (f"stub LLM, CPU, {a.detector} detector (GLiNER), discourse linker (experimental) then f-coref proposal checker (min_p 0.15) after retracting discourse links"
+                                                  if real else "stub LLM, CPU, heuristic detector (emits no pronoun mentions: link rate 0/0), discourse linker")
+    out["settings"] = "see settings_by_run; common: stub LLM, CPU, frame_segmentation + designation_typing + continuity_proposals + discourse linker (experimental point)"
     lb = {p.name.split("_")[0] for p in (ROOT / "data/external/litbank/original").glob("*.txt")}
     out["litbank_overlap"] = {g: (v[0] in lb) for g, v in BOOKS.items()}
     out["litbank_note"] = "True means the book is among LitBank's 100 (possible training contamination for models trained on it); all chosen books should be False"
     out["golemcoref"] = "not available locally; no download without a licence check (recorded, not run)"
-    out.setdefault("books", {})
+    out.setdefault(key, {})
     for genre, (pgid, folder, why) in BOOKS.items():
         if a.only and a.only != f"pg{pgid}":
             continue
-        r = run_one(genre, pgid, folder, why, a.chapters)
-        out["books"][genre] = r
+        r = run_one(genre, pgid, folder, why, a.chapters, a.detector)
+        out[key][genre] = r
         print(genre, {k: r[k] for k in ("chapters_run", "link_rate_pct", "continuity_proposals")}, r["leak_check"], flush=True)
         out_p.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
 

@@ -1,6 +1,6 @@
 {
  "label": "NO GOLD, BEHAVIOUR ONLY: not an accuracy claim; nothing here is scored against labels",
- "settings": "stub LLM, CPU, heuristic detector, frame_segmentation + designation_typing + continuity_proposals + discourse linker (experimental point)",
+ "settings": "see settings_by_run; common: stub LLM, CPU, frame_segmentation + designation_typing + continuity_proposals + discourse linker (experimental point)",
  "litbank_overlap": {
   "social_realism": false,
   "detective": false,
@@ -186,5 +186,274 @@
   "leak check: 0 leaks over all compiled Selves at READER position chapter 2; this is a structural check, with 'visible_identities or allowed_facts' for a Self first seen later",
   "heuristic mention detector over-generates Selves (85-381 per 10 chapters), so counts are behaviour, not entity counts",
   "run started with MemAvailable about 2.0 GB, below the 3 GB guard; the stub run peaked low and no other process was disturbed"
- ]
+ ],
+ "settings_by_run": {
+  "real_detector": "stub LLM, CPU, multichannel detector (GLiNER), discourse linker (experimental) then f-coref proposal checker (min_p 0.15) after retracting discourse links"
+ },
+ "real_detector": {
+  "social_realism": {
+   "genre": "social_realism",
+   "gutenberg_id": "3322",
+   "title_note": "East Lynne (Victorian domestic; no unused Regency text is local)",
+   "chapters_run": 10,
+   "chapters_available": 10,
+   "scratch_db": "data/scratch/replan/holdouts/pg3322_multichannel.db",
+   "frames_per_type": {
+    "DIALOGUE": 5
+   },
+   "segments": 20,
+   "mentions": 5175,
+   "detector": "multichannel",
+   "proposal_checker": {
+    "pronouns_unresolved_at_check": 2909,
+    "candidates": 2768,
+    "rejected_by_checker": 212,
+    "promoted": 2435,
+    "promoted_rate_pct": 83.7,
+    "by_source": {
+     "fcoref": 2285,
+     "discourse": 742
+    },
+    "violations": {
+     "chapter_locality": 35,
+     "quote_role_second_is_speaker": 50,
+     "cannot_link": 60,
+     "gender": 64,
+     "quote_role_first_is_addressee": 5
+    }
+   },
+   "discourse_pronouns_seen": 3551,
+   "discourse_linked": 1159,
+   "link_rate_pct": 32.6,
+   "designation_types": {
+    "NAME": 593,
+    "ORTHOGRAPHIC_VARIANT": 380,
+    "PSEUDONYM": 1,
+    "TITLE": 245,
+    "NICKNAME": 3
+   },
+   "designation_bindings_seen": 1222,
+   "continuity_proposals": 0,
+   "continuity_by_kind": {},
+   "selves": 169,
+   "leak_check": {
+    "observer": "READER",
+    "position_chapter": 2.0,
+    "selves_compiled": 169,
+    "leaks": 0
+   },
+   "seconds": 201.9
+  },
+  "detective": {
+   "genre": "detective",
+   "gutenberg_id": "28164",
+   "title_note": "The Big Bow Mystery (locked-room detective)",
+   "chapters_run": 10,
+   "chapters_available": 10,
+   "scratch_db": "data/scratch/replan/holdouts/pg28164_multichannel.db",
+   "frames_per_type": {
+    "DIALOGUE": 12,
+    "SYSTEM_MESSAGE": 2
+   },
+   "segments": 36,
+   "mentions": 4105,
+   "detector": "multichannel",
+   "proposal_checker": {
+    "pronouns_unresolved_at_check": 1873,
+    "candidates": 1699,
+    "rejected_by_checker": 170,
+    "promoted": 1381,
+    "promoted_rate_pct": 73.7,
+    "by_source": {
+     "fcoref": 1211,
+     "discourse": 498
+    },
+    "violations": {
+     "chapter_locality": 49,
+     "gender": 85,
+     "quote_role_first_is_addressee": 7,
+     "cannot_link": 15,
+     "quote_role_second_is_speaker": 14
+    }
+   },
+   "discourse_pronouns_seen": 2536,
+   "discourse_linked": 1069,
+   "link_rate_pct": 42.2,
+   "designation_types": {
+    "NAME": 1018,
+    "ORTHOGRAPHIC_VARIANT": 19,
+    "TITLE": 254,
+    "NICKNAME": 9,
+    "OFFICE": 1
+   },
+   "designation_bindings_seen": 1301,
+   "continuity_proposals": 0,
+   "continuity_by_kind": {},
+   "selves": 387,
+   "leak_check": {
+    "observer": "READER",
+    "position_chapter": 2.0,
+    "selves_compiled": 387,
+    "leaks": 0
+   },
+   "seconds": 102.7
+  },
+  "first_person_unreliable": {
+   "genre": "first_person_unreliable",
+   "gutenberg_id": "69087",
+   "title_note": "The Murder of Roger Ackroyd (unreliable first-person narrator)",
+   "chapters_run": 10,
+   "chapters_available": 10,
+   "scratch_db": "data/scratch/replan/holdouts/pg69087_multichannel.db",
+   "frames_per_type": {
+    "VISION": 1,
+    "DIALOGUE": 2
+   },
+   "segments": 15,
+   "mentions": 5056,
+   "detector": "multichannel",
+   "proposal_checker": {
+    "pronouns_unresolved_at_check": 3142,
+    "candidates": 2213,
+    "rejected_by_checker": 156,
+    "promoted": 1935,
+    "promoted_rate_pct": 61.6,
+    "by_source": {
+     "fcoref": 1858,
+     "discourse": 419
+    },
+    "violations": {
+     "chapter_locality": 64,
+     "gender": 50,
+     "quote_role_second_is_speaker": 26,
+     "cannot_link": 16
+    }
+   },
+   "discourse_pronouns_seen": 3572,
+   "discourse_linked": 646,
+   "link_rate_pct": 18.1,
+   "designation_types": {
+    "NAME": 785,
+    "ORTHOGRAPHIC_VARIANT": 44,
+    "TITLE": 245,
+    "NICKNAME": 3
+   },
+   "designation_bindings_seen": 1077,
+   "continuity_proposals": 0,
+   "continuity_by_kind": {},
+   "selves": 180,
+   "leak_check": {
+    "observer": "READER",
+    "position_chapter": 2.0,
+    "selves_compiled": 180,
+    "leaks": 0
+   },
+   "seconds": 239.3
+  },
+  "sf": {
+   "genre": "sf",
+   "gutenberg_id": "72",
+   "title_note": "Thuvia, Maid of Mars (SF romance; no clone/double text is local that was unused in design; The Invisible Man pg5230 is in LitBank so skipped)",
+   "chapters_run": 10,
+   "chapters_available": 10,
+   "scratch_db": "data/scratch/replan/holdouts/pg72_multichannel.db",
+   "frames_per_type": {
+    "DIALOGUE": 1
+   },
+   "segments": 12,
+   "mentions": 3537,
+   "detector": "multichannel",
+   "proposal_checker": {
+    "pronouns_unresolved_at_check": 1356,
+    "candidates": 1285,
+    "rejected_by_checker": 235,
+    "promoted": 984,
+    "promoted_rate_pct": 72.6,
+    "by_source": {
+     "fcoref": 862,
+     "discourse": 289
+    },
+    "violations": {
+     "chapter_locality": 49,
+     "gender": 122,
+     "cannot_link": 26,
+     "quote_role_second_is_speaker": 39
+    }
+   },
+   "discourse_pronouns_seen": 2259,
+   "discourse_linked": 687,
+   "link_rate_pct": 30.4,
+   "designation_types": {
+    "NAME": 813,
+    "ORTHOGRAPHIC_VARIANT": 57,
+    "NICKNAME": 4
+   },
+   "designation_bindings_seen": 874,
+   "continuity_proposals": 0,
+   "continuity_by_kind": {},
+   "selves": 86,
+   "leak_check": {
+    "observer": "READER",
+    "position_chapter": 2.0,
+    "selves_compiled": 86,
+    "leaks": 0
+   },
+   "seconds": 367.6
+  },
+  "translated": {
+   "genre": "translated",
+   "gutenberg_id": "1184",
+   "title_note": "The Count of Monte Cristo (French, in English translation; many assumed identities)",
+   "chapters_run": 10,
+   "chapters_available": 10,
+   "scratch_db": "data/scratch/replan/holdouts/pg1184_multichannel.db",
+   "frames_per_type": {
+    "DIALOGUE": 6,
+    "COUNTERFACTUAL": 2,
+    "VISION": 2,
+    "DOCUMENT": 1
+   },
+   "segments": 28,
+   "mentions": 4692,
+   "detector": "multichannel",
+   "proposal_checker": {
+    "pronouns_unresolved_at_check": 2798,
+    "candidates": 1943,
+    "rejected_by_checker": 363,
+    "promoted": 1531,
+    "promoted_rate_pct": 54.7,
+    "by_source": {
+     "fcoref": 1346,
+     "discourse": 525
+    },
+    "violations": {
+     "chapter_locality": 75,
+     "cannot_link": 34,
+     "quote_role_second_is_speaker": 104,
+     "quote_role_first_is_addressee": 8,
+     "gender": 146
+    }
+   },
+   "discourse_pronouns_seen": 3190,
+   "discourse_linked": 845,
+   "link_rate_pct": 26.5,
+   "designation_types": {
+    "NAME": 993,
+    "NICKNAME": 2,
+    "OFFICE": 9,
+    "ORTHOGRAPHIC_VARIANT": 3
+   },
+   "designation_bindings_seen": 1007,
+   "continuity_proposals": 0,
+   "continuity_by_kind": {},
+   "selves": 184,
+   "leak_check": {
+    "observer": "READER",
+    "position_chapter": 2.0,
+    "selves_compiled": 184,
+    "leaks": 0
+   },
+   "seconds": 186.1
+  }
+ }
 }
