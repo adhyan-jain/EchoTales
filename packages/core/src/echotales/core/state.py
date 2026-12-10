@@ -41,6 +41,7 @@ from echotales.core.enums import (
     OBSERVER_SYSTEM,
     AliasStatus,
     AssertedBy,
+    Attitude,
     AttributeCertainty,
     TargetKind,
     TruthStatus,
@@ -65,6 +66,7 @@ from echotales.core.readset import (
     hash_read_set,
     observable_ref,
 )
+from echotales.core.representation import EpistemicState
 from echotales.core.store import Store, normalize_alias
 
 
@@ -440,6 +442,27 @@ class StateResolver:
             certainty=overall.value,
             read_set=rec.refs,
         )
+
+    def beliefs_of(
+        self,
+        agent_id: str,
+        at: DiscoursePosition,
+        *,
+        attitudes: Iterable[Attitude] | None = None,
+    ) -> list[EpistemicState]:
+        """What `agent_id` holds at discourse position `at`; doxastic attitudes (knows, believes, suspects) by default.
+
+        Reads only that agent's own epistemic rows. It never consults the
+        reader's facts, which is what keeps reader knowledge from leaking
+        into a character, and its result never feeds `state_of` attributes,
+        which is what keeps a belief from becoming world truth.
+        """
+        wanted = set(attitudes) if attitudes is not None else {a for a in Attitude if a.is_doxastic}
+        return [
+            st
+            for st in self.store.list_epistemic_states(self.novel_id, agent_id=agent_id)
+            if st.attitude in wanted and st.holds_at(at)
+        ]
 
     def resolve_admissible_attributes(
         self,

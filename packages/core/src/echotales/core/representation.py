@@ -9,6 +9,7 @@ state, so an identity decision made later never has to rewrite what was read.
 from __future__ import annotations
 
 from echotales.core.enums import (
+    Attitude,
     ClaimTruth,
     ContinuityKind,
     EdgeStatus,
@@ -131,6 +132,29 @@ class Hypothesis(BaseModel):
     revised_pos: DiscoursePosition | None = None
 
 
+class EpistemicState(BaseModel):
+    """Agent `agent_id` holds `attitude` toward the proposition `proposition_ref` from `learned_at` until `forgotten_at`.
+
+    The proposition is a reference (a ledger observation id or a fact ref),
+    not a copy, so what a character believes stays pointed at what was
+    narrated without ever becoming a world fact. There is no constructor from
+    reader knowledge: nothing here is derived from the reader's position.
+    """
+
+    agent_id: str
+    attitude: Attitude
+    proposition_ref: str
+    learned_at: DiscoursePosition
+    forgotten_at: DiscoursePosition | None = None
+    interval: FuzzyInterval = FuzzyInterval(from_lb=float("-inf"), from_ub=float("inf"), to_lb=float("-inf"), to_ub=float("inf"))
+    communicated_to: str | None = None
+    evidence: str = ""
+    source_row_id: int | None = None
+
+    def holds_at(self, at: DiscoursePosition) -> bool:
+        return self.learned_at <= at and (self.forgotten_at is None or at < self.forgotten_at)
+
+
 def claim_projectable_to_world(modality: Modality, frame_type: str) -> bool:
     """Whether a claim may ever be proposed for world truth.
 
@@ -148,6 +172,7 @@ __all__ = [
     "ClaimObservation",
     "ClaimTruth",
     "ContinuityEdge",
+    "EpistemicState",
     "EventObservation",
     "Hypothesis",
     "LedgerObservation",

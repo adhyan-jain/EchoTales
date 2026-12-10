@@ -379,6 +379,29 @@ class ResolutionMethod(StrEnum):
     MANUAL = "MANUAL"
 
 
+class Attitude(StrEnum):
+    """An agent's propositional attitude (replan Phase K).
+
+    Each is about what the *agent* holds, never about the world: a KNOWS row
+    is "this character knows P", and neither it nor a BELIEVES row ever makes
+    P true.
+    """
+
+    KNOWS = "KNOWS"
+    BELIEVES = "BELIEVES"
+    SUSPECTS = "SUSPECTS"
+    INTENDS = "INTENDS"
+    CLAIMS = "CLAIMS"
+    COMMUNICATES = "COMMUNICATES"
+    WITHHOLDS = "WITHHOLDS"
+    LEARNS = "LEARNS"
+    FORGETS = "FORGETS"
+
+    @property
+    def is_doxastic(self) -> bool:
+        return self in (Attitude.KNOWS, Attitude.BELIEVES, Attitude.SUSPECTS)
+
+
 class HypothesisStatus(StrEnum):
     """Lifecycle of an identity or role hypothesis (replan Phase I).
 

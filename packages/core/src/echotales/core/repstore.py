@@ -15,6 +15,7 @@ import sqlite3
 from collections.abc import Callable, Sequence
 
 from echotales.core.enums import (
+    Attitude,
     ClaimTruth,
     ContinuityKind,
     EdgeStatus,
@@ -32,6 +33,7 @@ from echotales.core.representation import (
     ArgumentRef,
     ClaimObservation,
     ContinuityEdge,
+    EpistemicState,
     EventObservation,
     Hypothesis,
     LedgerObservation,
@@ -132,6 +134,27 @@ CREATE TABLE IF NOT EXISTS projection_support (
     evidence_ref TEXT NOT NULL,
     PRIMARY KEY (canonical_ref, hypothesis_id, evidence_ref)
 );
+
+-- Phase K. What an agent holds, never what is true.
+CREATE TABLE IF NOT EXISTS epistemic_state (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    novel_id TEXT NOT NULL,
+    agent_id TEXT NOT NULL,
+    attitude TEXT NOT NULL,
+    proposition_ref TEXT NOT NULL,
+    learned_chapter INTEGER NOT NULL,
+    learned_offset INTEGER NOT NULL,
+    forgotten_chapter INTEGER,
+    forgotten_offset INTEGER,
+    story_from_lb REAL NOT NULL,
+    story_from_ub REAL NOT NULL,
+    story_to_lb REAL NOT NULL,
+    story_to_ub REAL NOT NULL,
+    communicated_to TEXT,
+    evidence TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS ix_epistemic_agent ON epistemic_state(novel_id, agent_id);
+CREATE INDEX IF NOT EXISTS ix_epistemic_prop ON epistemic_state(novel_id, proposition_ref);
 
 CREATE TRIGGER IF NOT EXISTS ledger_observation_immutable
 BEFORE UPDATE ON ledger_observation
@@ -652,4 +675,62 @@ class RepresentationMixin:
                 " ORDER BY hypothesis_id, evidence_ref",
                 (canonical_ref,),
             )
+        ]
+
+    # ---- Phase K: epistemic states ------------------------------------
+
+    def add_epistemic_state(self, novel_id: str, st: EpistemicState) -> int:
+        iv = st.interval
+        cur = self.conn.execute(
+            "INSERT INTO epistemic_state(novel_id, agent_id, attitude, proposition_ref, learned_chapter,"
+            " learned_offset, forgotten_chapter, forgotten_offset, story_from_lb, story_from_ub, story_to_lb,"
+            " story_to_ub, communicated_to, evidence) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                novel_id,
+                st.agent_id,
+                st.attitude.value,
+                st.proposition_ref,
+                st.learned_at.chapter,
+                st.learned_at.offset,
+                st.forgotten_at.chapter if st.forgotten_at else None,
+                st.forgotten_at.offset if st.forgotten_at else None,
+                iv.from_lb,
+                iv.from_ub,
+                iv.to_lb,
+                iv.to_ub,
+                st.communicated_to,
+                st.evidence,
+            ),
+        )
+        return int(cur.lastrowid or 0)
+
+    def list_epistemic_states(
+        self, novel_id: str, *, agent_id: str | None = None, proposition_ref: str | None = None
+    ) -> list[EpistemicState]:
+        sql = "SELECT * FROM epistemic_state WHERE novel_id=?"
+        params: list[object] = [novel_id]
+        if agent_id is not None:
+            sql += " AND agent_id=?"
+            params.append(agent_id)
+        if proposition_ref is not None:
+            sql += " AND proposition_ref=?"
+            params.append(proposition_ref)
+        sql += " ORDER BY learned_chapter, learned_offset, id"
+        return [
+            EpistemicState(
+                agent_id=r["agent_id"],
+                attitude=Attitude(r["attitude"]),
+                proposition_ref=r["proposition_ref"],
+                learned_at=DiscoursePosition(chapter=r["learned_chapter"], offset=r["learned_offset"]),
+                forgotten_at=DiscoursePosition(chapter=r["forgotten_chapter"], offset=r["forgotten_offset"] or 0)
+                if r["forgotten_chapter"] is not None
+                else None,
+                interval=FuzzyInterval(
+                    from_lb=r["story_from_lb"], from_ub=r["story_from_ub"], to_lb=r["story_to_lb"], to_ub=r["story_to_ub"]
+                ),
+                communicated_to=r["communicated_to"],
+                evidence=r["evidence"],
+                source_row_id=int(r["id"]),
+            )
+            for r in self.conn.execute(sql, params)
         ]
