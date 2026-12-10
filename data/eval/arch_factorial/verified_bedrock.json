@@ -7,12 +7,145 @@
    "foundation_model": "anthropic.claude-sonnet-4-6",
    "status": "ACTIVE",
    "invocation": "inference profile only (global and us profiles ACTIVE)",
-   "batch_price_listed": true
+   "batch_price_listed": true,
+   "role": "what-if only: Marketplace-billed, excluded",
+   "billing_service_code": "AmazonBedrockFoundationModels"
   },
   "qwen.qwen3-32b-v1:0": {
-   "status": "listed",
-   "inference": "ON_DEMAND",
-   "batch_price_listed": true
+   "role": "model-scaling comparison",
+   "status": "ACTIVE",
+   "invocation": "ON_DEMAND, in-region",
+   "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-qwen-qwen3-32b.html",
+   "context_window_tokens": "32K (card)",
+   "max_output_tokens": 8192,
+   "reasoning": {
+    "control": "hybrid thinking supported; default state and the Converse field are UNVERIFIED until pilot",
+    "billed_as_output": "assumed yes, UNVERIFIED until pilot"
+   },
+   "converse": true,
+   "structured_output": "supported on bedrock-runtime (card)",
+   "tool_use": "client-side (card lists it under bedrock-mantle)",
+   "count_tokens": "not supported",
+   "service_tiers": [
+    "standard",
+    "priority",
+    "flex"
+   ],
+   "price_usd_per_mtok": {
+    "on_demand": [
+     0.15,
+     0.6
+    ],
+    "batch_or_flex": [
+     0.075,
+     0.3
+    ]
+   },
+   "batch": "SKUs exist ($0.075/$0.30) but batch unused",
+   "billing_service_code": "AmazonBedrock",
+   "consequence": "32K context: the long-context probe and 7 P&P E3 chunks cannot run on this model; coverage is reported, not hidden"
+  },
+  "deepseek.v3.2": {
+   "role": "primary high-capability baseline (never 'frontier ceiling')",
+   "status": "ACTIVE",
+   "invocation": "ON_DEMAND, in-region us-east-1, no inference profile",
+   "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-deepseek-deepseek-v3-2.html",
+   "context_window_tokens": "164K (card)",
+   "max_output_tokens": 8192,
+   "reasoning": {
+    "control": "UNVERIFIED until pilot (card documents no Converse field; DeepSeek hybrid thinking)",
+    "billed_as_output": "assumed yes, UNVERIFIED until pilot"
+   },
+   "converse": true,
+   "structured_output": "supported on bedrock-runtime (card)",
+   "tool_use": "client-side only (card lists it under bedrock-mantle)",
+   "count_tokens": "not supported (use public tokenizer)",
+   "service_tiers": [
+    "standard",
+    "priority",
+    "flex"
+   ],
+   "price_usd_per_mtok": {
+    "on_demand": [
+     0.62,
+     1.85
+    ],
+    "batch_or_flex": [
+     0.31,
+     0.925
+    ]
+   },
+   "batch": "SKUs exist (-batch, $0.31 in / $0.925 out) but batch is unused: no S3/service role",
+   "billing_service_code": "AmazonBedrock"
+  },
+  "global.xai.grok-4.7": {
+   "role": "independent high-end model, stratified subset ~$3.50",
+   "foundation_model": "xai.grok-4.7",
+   "status": "ACTIVE",
+   "invocation": "INFERENCE_PROFILE only: global.xai.grok-4.7 / us.xai.grok-4.7 (both ACTIVE via list-inference-profiles)",
+   "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-xai-grok-4-7.html",
+   "context_window_tokens": 524288,
+   "context_note": "shared between input and output",
+   "max_output_tokens": "524,288 minus input tokens",
+   "reasoning": {
+    "control": "always on by default; effort low|medium|high(default)|xhigh via a 'reasoning' parameter (card shows Responses API reasoning={'effort':..}); the Converse additionalModelRequestFields field name is UNVERIFIED until pilot",
+    "billed_as_output": "assumed yes, UNVERIFIED until pilot; Chat Completions does not return reasoning tokens"
+   },
+   "converse": true,
+   "converse_service_tier": "standard only (priority/flex give a validation error via Converse)",
+   "structured_output": "supported (card)",
+   "tool_use": "client-side supported",
+   "count_tokens": "not supported",
+   "explicit_prompt_caching": "not supported; implicit caching, cache read $0.50",
+   "price_usd_per_mtok": {
+    "global_standard": [
+     2.0,
+     6.0
+    ],
+    "geo_standard": [
+     2.2,
+     6.6
+    ],
+    "regional_batch": [
+     1.1,
+     3.3
+    ]
+   },
+   "batch": "SKUs exist (xai.grok-4.7-mantle input/output -batch: $1.10/$3.30, regional; no global-batch SKU) but batch is unused: no S3/service role",
+   "billing_service_code": "AmazonBedrock"
+  },
+  "openai.gpt-oss-120b-1:0": {
+   "role": "info only",
+   "status": "ACTIVE",
+   "invocation": "ON_DEMAND, in-region",
+   "source": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-oss-120b.html",
+   "context_window_tokens": "128K (card)",
+   "max_output_tokens": 16384,
+   "reasoning": {
+    "control": "on by default, effort low|medium|high (card); the Converse field name is UNVERIFIED until pilot (likely additionalModelRequestFields reasoning_effort)",
+    "billed_as_output": "assumed yes, UNVERIFIED until pilot"
+   },
+   "converse": true,
+   "structured_output": "not listed on bedrock-runtime (card)",
+   "tool_use": "client-side via bedrock-mantle",
+   "count_tokens": "not supported",
+   "price_usd_per_mtok": {
+    "on_demand": [
+     0.15,
+     0.6
+    ],
+    "batch_or_flex": [
+     0.075,
+     0.3
+    ]
+   },
+   "batch": "SKUs exist ($0.075/$0.30) but batch unused",
+   "billing_service_code": "AmazonBedrock"
+  },
+  "global.anthropic.claude-sonnet-5-5": {
+   "role": "what-if only: Marketplace-billed, excluded",
+   "billing_service_code": "AmazonBedrockFoundationModels",
+   "note": "agreementAvailability NOT_AVAILABLE; price $2/$10 global"
   }
  },
  "min_records_per_job": {
@@ -30,5 +163,6 @@
    "servicequotas read (min records)"
   ]
  },
- "flex_tier_sonnet_4_6": "not in price list, so batch is the only 50% route"
+ "flex_tier_sonnet_4_6": "not in price list, so batch is the only 50% route",
+ "v3_facts_sources": "AWS Bedrock model cards (fetched 2026-12-11), AWS bulk price list, free get-foundation-model/list-inference-profiles calls (saved in data/scratch/arch_factorial/aws_fm/)"
 }

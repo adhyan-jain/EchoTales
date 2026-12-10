@@ -10,7 +10,8 @@
    "source": "aws_price_list_bulk_api",
    "sku": "USE1_InputTokenCount_Global / USE1_OutputTokenCount_Global",
    "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
-   "fetched_at": "2026-12-11"
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrockFoundationModels"
   },
   {
    "model_id": "global.anthropic.claude-sonnet-4-6",
@@ -21,7 +22,8 @@
    "source": "aws_price_list_bulk_api",
    "sku": "USE1_InputTokenCount_Global_Batch / USE1_OutputTokenCount_Global_Batch",
    "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
-   "fetched_at": "2026-12-11"
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrockFoundationModels"
   },
   {
    "model_id": "global.anthropic.claude-sonnet-4-6",
@@ -32,7 +34,8 @@
    "source": "aws_price_list_bulk_api",
    "sku": "USE1_CacheWriteInputTokenCount_Global",
    "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
-   "fetched_at": "2026-12-11"
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrockFoundationModels"
   },
   {
    "model_id": "global.anthropic.claude-sonnet-4-6",
@@ -43,7 +46,8 @@
    "source": "aws_price_list_bulk_api",
    "sku": "USE1_CacheWrite1hInputTokenCount_Global",
    "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
-   "fetched_at": "2026-12-11"
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrockFoundationModels"
   },
   {
    "model_id": "global.anthropic.claude-sonnet-4-6",
@@ -54,7 +58,8 @@
    "source": "aws_price_list_bulk_api",
    "sku": "USE1_CacheReadInputTokenCount_Global",
    "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
-   "fetched_at": "2026-12-11"
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrockFoundationModels"
   },
   {
    "model_id": "qwen.qwen3-32b-v1:0",
@@ -65,7 +70,8 @@
    "source": "aws_price_list_bulk_api",
    "sku": "USE1-Qwen3-32B-input/output-tokens",
    "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json (publication 2026-12-04)",
-   "fetched_at": "2026-12-11"
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrock"
   },
   {
    "model_id": "qwen.qwen3-32b-v1:0",
@@ -76,7 +82,8 @@
    "source": "aws_price_list_bulk_api",
    "sku": "USE1-Qwen3-32B-input/output-tokens-batch",
    "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json (publication 2026-12-04)",
-   "fetched_at": "2026-12-11"
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrock"
   },
   {
    "model_id": "qwen.qwen3-32b-v1:0",
@@ -87,7 +94,8 @@
    "source": "aws_price_list_bulk_api",
    "sku": "USE1-Qwen3-32B-input/output-tokens-flex",
    "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json (publication 2026-12-04)",
-   "fetched_at": "2026-12-11"
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrock"
   },
   {
    "model_id": "global.anthropic.claude-sonnet-5-5",
@@ -98,7 +106,8 @@
    "source": "aws_price_list_bulk_api",
    "sku": "USE1_InputTokenCount_Global / USE1_OutputTokenCount_Global",
    "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
-   "fetched_at": "2026-12-11"
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrockFoundationModels"
   },
   {
    "model_id": "global.anthropic.claude-sonnet-5-5",
@@ -109,7 +118,8 @@
    "source": "aws_price_list_bulk_api",
    "sku": "USE1_CacheWriteInputTokenCount_Global",
    "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
-   "fetched_at": "2026-12-11"
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrockFoundationModels"
   },
   {
    "model_id": "global.anthropic.claude-sonnet-5-5",
@@ -120,7 +130,8 @@
    "source": "aws_price_list_bulk_api",
    "sku": "USE1_CacheReadInputTokenCount_Global",
    "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
-   "fetched_at": "2026-12-11"
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrockFoundationModels"
   },
   {
    "model_id": "global.anthropic.claude-haiku-5-5",
@@ -131,7 +142,8 @@
    "source": "aws_price_list_bulk_api",
    "sku": "USE1_InputTokenCount_Global / USE1_OutputTokenCount_Global",
    "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
-   "fetched_at": "2026-12-11"
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrockFoundationModels"
   },
   {
    "model_id": "global.anthropic.claude-haiku-5-5",
@@ -142,7 +154,8 @@
    "source": "aws_price_list_bulk_api",
    "sku": "USE1_CacheWriteInputTokenCount_Global",
    "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
-   "fetched_at": "2026-12-11"
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrockFoundationModels"
   },
   {
    "model_id": "global.anthropic.claude-haiku-5-5",
@@ -153,7 +166,8 @@
    "source": "aws_price_list_bulk_api",
    "sku": "USE1_CacheReadInputTokenCount_Global",
    "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
-   "fetched_at": "2026-12-11"
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrockFoundationModels"
   },
   {
    "model_id": "global.anthropic.claude-haiku-5-5",
@@ -165,7 +179,104 @@
    "sku": "long-context tier",
    "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
    "fetched_at": "2026-12-11",
-   "note": "applies above the long-context threshold; threshold not recorded, estimator uses standard prices and flags it"
+   "note": "applies above the long-context threshold; threshold not recorded, estimator uses standard prices and flags it",
+   "service_code": "AmazonBedrockFoundationModels"
+  },
+  {
+   "model_id": "deepseek.v3.2",
+   "mode": "on_demand",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 0.62,
+   "usd_per_mtok_out": 1.85,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1-deepseek.v3.2-input-tokens / output-tokens (standard)",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json (publication 2026-12-04)",
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrock"
+  },
+  {
+   "model_id": "deepseek.v3.2",
+   "mode": "batch",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 0.31,
+   "usd_per_mtok_out": 0.925,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1-deepseek.v3.2-input-tokens-batch / output-tokens-batch (batch unusable: no S3/service role)",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json (publication 2026-12-04)",
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrock"
+  },
+  {
+   "model_id": "deepseek.v3.2",
+   "mode": "flex",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 0.31,
+   "usd_per_mtok_out": 0.925,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1-deepseek.v3.2-input-tokens-flex / output-tokens-flex",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json (publication 2026-12-04)",
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrock"
+  },
+  {
+   "model_id": "global.xai.grok-4.7",
+   "mode": "on_demand",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 2.0,
+   "usd_per_mtok_out": 6.0,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1-xai.grok-4.7-mantle-input/output-tokens-global-standard",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json (publication 2026-12-04)",
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrock"
+  },
+  {
+   "model_id": "global.xai.grok-4.7",
+   "mode": "cache_read",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 0.5,
+   "usd_per_mtok_out": null,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1-xai.grok-4.7-mantle-cache-read-tokens-global-standard (implicit caching; Converse standard tier only)",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json (publication 2026-12-04)",
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrock"
+  },
+  {
+   "model_id": "global.xai.grok-4.7",
+   "mode": "batch",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 1.1,
+   "usd_per_mtok_out": 3.3,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1-xai.grok-4.7-mantle-input-tokens-batch / output-tokens-batch ($1.10/$3.30; regional; no global-batch SKU; batch unused: no S3/service role)",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json (publication 2026-12-04)",
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrock"
+  },
+  {
+   "model_id": "openai.gpt-oss-120b-1:0",
+   "mode": "on_demand",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 0.15,
+   "usd_per_mtok_out": 0.6,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1-gpt-oss-120b-input-tokens / output-tokens",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json (publication 2026-12-04)",
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrock"
+  },
+  {
+   "model_id": "openai.gpt-oss-120b-1:0",
+   "mode": "batch",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 0.075,
+   "usd_per_mtok_out": 0.3,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1-gpt-oss-120b-input-tokens-batch / output-tokens-batch",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json (publication 2026-12-04)",
+   "fetched_at": "2026-12-11",
+   "service_code": "AmazonBedrock"
   }
  ]
 }

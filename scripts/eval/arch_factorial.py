@@ -24,23 +24,18 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import arch_factorial_e3 as E3  # noqa: E402
+import arch_factorial_est as EST  # noqa: E402
 import arch_factorial_packs as P  # noqa: E402
 from echotales.research.backends import ledger, ondemand  # noqa: E402
-from echotales.research.backends.pricing import PriceUnverified, require_verified  # noqa: E402
-from echotales.research.backends.tokens import LocalEstimate  # noqa: E402
 
 ROOT = P.ROOT
 OUT = ROOT / "data/eval/arch_factorial"
 RESULTS = ROOT / "data/scratch/arch_factorial/results"
 SONNET, QWEN = P.SONNET, "qwen.qwen3-32b-v1:0"
-S55, H55 = "global.anthropic.claude-sonnet-5-5", "global.anthropic.claude-haiku-5-5"
-MODELS = [S55, SONNET, H55]  # S55 is the likely primary frontier model (owner 2026-12-11); H55 is a cheap middle tier
-# Plan prices, used ONLY when verified_pricing.json lacks a row; every use is printed as UNVERIFIED.
-PLAN_PRICES = {S55: {"on_demand": (2.0, 10.0), "cache_write": (2.5, 0.0), "cache_read": (0.10, 0.0)}, H55: {"on_demand": (0.10, 0.5), "cache_write": (0.125, 0.0), "cache_read": (0.01, 0.0)}, SONNET: {"on_demand": (3.0, 15.0), "cache_write": (3.75, 0.0), "cache_read": (0.30, 0.0)}, QWEN: {"on_demand": (0.15, 0.6)}}
-PRIORITY = ["e1_chartom", "e3", "e2", "ceiling", "e1_opentom", "ladder", "qwen3_m", "e4"]
-RETRY = 1 + ledger.RETRY_SHARE
-STEPS = [1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.25]
+DEEPSEEK, GROK = "deepseek.v3.2", "global.xai.grok-4.7"
+S55 = "global.anthropic.claude-sonnet-5-5"
 EXPECTED_OUT = {"e1_chartom": 2, "e1_opentom": 6, "e2": 3, "longctx": 3}
+MODELS = [DEEPSEEK, QWEN, GROK, "openai.gpt-oss-120b-1:0", SONNET, S55]  # primary, scaling, independent, info, what-if x2 (owner 2026-12-11)
 ASSUMPTIONS = [
     "Packs: E1 CharToM uses all 200 pre-registered rows (rows_full_200); the local L tier ran only the 100-row amended subset, so L-vs-F comparison is on those 100 (meta.in_local_L_subset).",
     "E1 E-arm round 2 is built from the LOCAL L-tier extraction (proxy, flagged); the real round 2 is rebuilt from frontier extraction outputs. OpenToM rows answered deterministically by the state path locally make no LLM call and have no record.",
@@ -50,8 +45,16 @@ ASSUMPTIONS = [
     "E3 round 2 (cross-block linking) and E1 frontier-extraction-based E rounds are estimated until round 1 outputs exist.",
     "Ladder F rung: prompts were NOT captured (the reader/facts/claims passes need a populated P&P store and a recording provider); cost uses the plan's 0.25M in / 0.07M out, flagged.",
     "Long-context probe puts the book text first and the character last (E2 puts the character first) so cases cut at the same chapter share a cacheable prefix; question and schema are otherwise identical.",
-    "Token counts are LocalEstimate (x1.15 safety, flagged estimated) until `estimate --count-tokens` is run with a configured profile; expected output is from L-tier answer lengths, worst case is max_tokens x records.",
-    "Qwen3 M tier reuses the same packs; Qwen3 may emit thinking text by default, so its max_tokens may truncate answers (optional tier, price-verified only).",
+    "Expected output is from L-tier answer lengths; worst case is max_tokens (+ reasoning allowance) x records, clamped to the model max output.",
+    "Qwen3 32B reuses the same packs; it has hybrid thinking whose default is unverified until pilot, so a reasoning allowance is assumed.",
+]
+EST_ASSUMPTIONS = [
+    "Tokens: DeepSeek V3.2, Qwen3 32B and gpt-oss-120b are counted with the public tokenizer plus chat-template framing; Bedrock may add hidden framing, so counts are exact for text only. Grok and Claude use the DeepSeek count x1.15 (estimated).",
+    "Reasoning allowances (expected/worst per call) are ASSUMPTIONS until the pilot reads usage: Grok 800/4000 (reasoning is always on, effort low assumed), Qwen3 600/3000, gpt-oss 500/3000, DeepSeek probe 2000/4000, DeepSeek core 0. Reasoning tokens are costed as output.",
+    "Models with a max output below a row's answer size (DeepSeek and Qwen3: 8,192; the 7 P&P E3 chunks need up to 18k) are costed at the clamped output and reported as truncation_risk, not counted as covered. Rows whose input plus worst-case output exceed the context window (Qwen3 32K: long-context probe, many E3/E1 rows) are ctx_overflow and are not costed or counted as covered. Neither case edits a prompt.",
+    "No prompt caching is assumed for any model (DeepSeek and Qwen3 list none; Grok implicit caching savings unknown), so costs are conservative.",
+    "Batch is unavailable (no S3 or service role). DeepSeek batch/flex list at $0.31/$0.925 per Mtok and Qwen3 batch at $0.075/$0.30, info only.",
+    "Combined plan cost is plan_gross = pre-tax x (1+tax) x 1.10 retry reserve. Grok is sized so tax-inclusive gross (without the retry reserve) is at most $3.50.",
 ]
 
 
@@ -146,19 +149,6 @@ def apply_subset(rows: list[dict], keep: set[str]) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------------------------------- cost model
-class Prices:
-    def __init__(self, model: str) -> None:
-        self.model, self.unverified = model, []
-
-    def get(self, mode: str) -> tuple[float, float]:
-        try:
-            r = require_verified(self.model, mode)
-            return r.usd_per_mtok_in, r.usd_per_mtok_out
-        except PriceUnverified:
-            self.unverified.append(mode)
-            return PLAN_PRICES.get(self.model, {}).get(mode, (float("nan"), float("nan")))
-
-
 _X_OUT: dict[str, int] = {}
 
 
@@ -182,123 +172,25 @@ def expected_out(r: dict) -> int:
     return EXPECTED_OUT.get(t, EXPECTED_OUT.get("longctx", 3) if t.startswith("ceiling") else 6)
 
 
-def cost_rows(rows: list[dict], pr: Prices, counter: Any, tax: float, *, cache: bool = True) -> dict[str, Any]:
-    pin, pout = pr.get("on_demand")
-    pw, pw_out = pr.get("cache_write") if cache else (float("nan"), 0.0)
-    prd, _ = pr.get("cache_read") if cache else (float("nan"), 0.0)
-    groups: dict[str, list[dict]] = collections.defaultdict(list)
-    for r in rows:
-        if r.get("cache_group"):
-            groups[r["cache_group"]].append(r)
-    cached_ids: set[str] = set()
-    cache_note: list[dict] = []
-    tok_in = tok_out = worst_out = 0
-    pre = worst_pre = 0.0
-    est = False
-    for r in rows:
-        t = counter.count(r["messages"], SONNET, system=r["system"])
-        tok_in += t.tokens
-        est = est or t.estimated
-        eo = expected_out(r)
-        tok_out += eo
-        worst_out += r["max_tokens"]
-        pre += (t.tokens * pin + eo * pout) / 1e6
-        worst_pre += (t.tokens * max(pin, pw if pw == pw else pin) + r["max_tokens"] * pout) / 1e6
-    for g, rs in groups.items():
-        k = len(rs)
-        pre_tok = counter.count([{"role": "user", "content": rs[0]["messages"][0]["content"][: rs[0]["cache_split"]]}], SONNET, system=rs[0]["system"]).tokens
-        raw = pre_tok / 1.15  # LocalEstimate pads x1.15; only count a prefix that is >= 1,024 tokens before the padding
-        plain = k * pre_tok * pin
-        with_cache = pre_tok * pw + (k - 1) * pre_tok * prd if pw == pw else plain
-        if k >= 2 and raw >= ondemand.CACHE_MIN_TOKENS and with_cache < plain:
-            pre -= (plain - with_cache) / 1e6
-            cached_ids |= {x["id"] for x in rs}
-            cache_note.append({"group": g, "k": k, "prefix_tokens_est": pre_tok, "saved_usd_pre_tax": round((plain - with_cache) / 1e6, 4)})
-    gross = pre * (1 + tax)
-    return {"records": len(rows), "input_tokens": tok_in, "input_estimated": est, "expected_out": tok_out, "worst_case_out": worst_out,
-            "mode": "on_demand+cache" if cached_ids else "on_demand", "cached_records": len(cached_ids), "cache_groups": cache_note,
-            "pre_tax": round(pre, 4), "gross": round(gross, 4), "plan_gross": round(gross * RETRY, 4),
-            "worst_case_gross": round(worst_pre * (1 + tax) * RETRY, 4)}
-
-
-def ladder_row(pr: Prices) -> dict[str, Any]:
-    p_in, p_out = pr.get("on_demand")
-    pre = (0.25e6 * p_in + 0.07e6 * p_out) / 1e6
-    g = pre * (1 + ledger.tax_rate())
-    return {"records": 84, "input_tokens": 250_000, "input_estimated": True, "expected_out": 70_000, "worst_case_out": 70_000,
-            "mode": "on_demand", "cached_records": 0, "cache_groups": [], "pre_tax": round(pre, 4), "gross": round(g, 4),
-            "plan_gross": round(g * RETRY, 4), "worst_case_gross": round(g * RETRY, 4), "note": "plan estimate, prompts not captured"}
-
-
-def fit(model: str, counter: Any, tax: float, cap: float, exp: dict[str, list[dict]]) -> dict[str, Any]:
-    pr, qp = Prices(model), Prices(QWEN)
-    cum, lines, subsets = 0.0, [], {}
-    selected: dict[str, list[dict]] = {}
-    for name in PRIORITY:
-        rows = None if name == "ladder" else exp.get(name, [])
-        if name == "qwen3_m":
-            rows = [r for e in ("e1_chartom", "e1_opentom", "e2", "e3") for r in selected.get(e, []) if r["arm"] != "X" or e.startswith("e1")]
-            by_exp = {e: selected.get(e, []) for e in ("e1_chartom", "e1_opentom", "e2", "e3")}
-        remaining = cap - cum
-        chosen = None
-        for f in STEPS:
-            sub = None
-            if name == "ladder":
-                c = ladder_row(pr)
-            elif name == "qwen3_m":
-                # Same stratified rule as every other experiment, so the M tier's subset is nested inside the frontier subset.
-                sub = [r for e, rs in by_exp.items() for r in (apply_subset(rs, select_items(rs, f, e)) if f < 1.0 else rs)
-                       if r["arm"] != "X" or e.startswith("e1")]
-                c = cost_rows(sub, qp, counter, tax, cache=False)
-            else:
-                sub = apply_subset(rows, select_items(rows, f, name)) if f < 1.0 else rows
-                c = cost_rows(sub, pr, counter, tax)
-            if c["plan_gross"] <= remaining:
-                chosen = (f, c, sub)
-                break
-            if name == "ladder":
-                break
-        if chosen is None:
-            lines.append({"experiment": name, "status": "DROPPED (does not fit)", "cumulative": round(cum, 4)})
-            continue
-        f, c, sub = chosen
-        cum += c["plan_gross"]
-        if name not in ("ladder", "qwen3_m"):
-            selected[name] = sub
-            subsets[name] = {"fraction": f, "items": sorted({str(r["item_id"]) for r in sub if r["arm"] != "X"})}
-        c.update({"experiment": name, "fraction": f, "items": len({r["item_id"] for r in (sub or rows or []) if r["arm"] != "X"}),
-                  "items_full": len({r["item_id"] for r in (rows or []) if r["arm"] != "X"}),
-                  "status": "FULL" if f == 1.0 else f"REDUCED to {f:.0%}", "cumulative": round(cum, 4)})
-        lines.append(c)
-    return {"model": model, "prices_unverified": {"frontier": sorted(set(pr.unverified)), "qwen": sorted(set(qp.unverified))},
-            "lines": lines, "subsets": subsets, "total_plan_gross": round(cum, 4)}
-
-
-def cmd_estimate(count_tokens: bool) -> None:
+def cmd_estimate() -> None:
+    """v3: counted tokens (public tokenizers), per-model columns, allocation solver. No network, no spend."""
     tax, cap = ledger.tax_rate(), ledger.budget_usd()
-    counter: Any = LocalEstimate()
-    if count_tokens:  # free control-plane call, owner-run; needs a configured AWS profile
-        import boto3
-
-        from echotales.research.backends.tokens import BedrockCountTokens
-        counter = BedrockCountTokens(boto3.Session(profile_name=os.environ.get("ECHOTALES_BEDROCK_PROFILE") or None).client("bedrock-runtime"))
-    exp = experiment_rows()
-    res = {"primary_model": S55, "mode": "on_demand (batch unused)", "tax_rate": tax, "retry_share": ledger.RETRY_SHARE, "cap_usd": cap,
-           "token_counts": "CountTokens" if count_tokens else "LocalEstimate x1.15 (estimated)", "assumptions": ASSUMPTIONS,
-           "fit_rule": "per model column, experiments in priority order; each takes the largest shared stratified subset whose expected gross x1.10 retry fits what is left of the cap. Columns are independent what-ifs: pick one model before any paid call so the subset is shared by all arms",
-           "models": {m: fit(m, counter, tax, cap, exp) for m in MODELS}}
+    res = EST.solve(experiment_rows(), select_items, apply_subset, expected_out, tax, cap)
+    out = {"version": 3, "mode": "on_demand (batch unused: no S3/service role)", "tax_rate": tax, "retry_share": ledger.RETRY_SHARE, "cap_usd": cap,
+           "roles": {"deepseek.v3.2": "primary high-capability baseline (full coverage)", "qwen.qwen3-32b-v1:0": "model-scaling comparison (full coverage; local qwen3:8b is free)",
+                     "global.xai.grok-4.7": "independent high-end model, stratified subset ~$3.50 gross",
+                     "global.anthropic.claude-sonnet-4-6 / claude-sonnet-5-5": "what-if only, BLOCKED (agreement NOT_AVAILABLE)", "openai.gpt-oss-120b-1:0": "info only"},
+           "token_counting": "deepseek/qwen/gpt-oss: public tokenizer + chat-template framing (counted, not billed-verified); grok/claude: DeepSeek x1.15 (estimated)",
+           "assumptions": ASSUMPTIONS + EST_ASSUMPTIONS, **res}
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "estimate.json").write_text(json.dumps(res, indent=1))
-    print(f"tokens: {res['token_counts']}   cap ${cap}  tax {tax}")
-    for m, r in res["models"].items():
-        print(f"\n### {m}   unverified: {r['prices_unverified']}   total ${r['total_plan_gross']}")
-        print("| experiment | status | items | records | input tok | expected out | worst-case out | mode | gross $ (x1.10) | worst-case $ | cumulative $ |\n|---|---|---|---|---|---|---|---|---|---|---|")
-        for c in r["lines"]:
-            if "records" not in c:
-                print(f"| {c['experiment']} | {c['status']} | | | | | | | | | {c['cumulative']} |")
-                continue
-            print(f"| {c['experiment']} | {c['status']} | {c['items']}/{c['items_full']} | {c['records']} | {c['input_tokens']:,}{'~' if c['input_estimated'] else ''} | "
-                  f"{c['expected_out']:,}~ | {c['worst_case_out']:,} | {c['mode']} ({c['cached_records']} cached) | {c['plan_gross']} | {c['worst_case_gross']} | {c['cumulative']} |")
+    (OUT / "estimate.json").write_text(json.dumps(out, indent=1))
+    p = res["plan"]
+    print(f"cap ${cap}  tax {tax}  retry {ledger.RETRY_SHARE}")
+    print("| stage | model | experiment | records | ctx-overflow | trunc-risk | input tok | expected out | worst-case out | gross $ | plan $ (x1.10) | coverage % | input |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for t in res["table"]:
+        print(f"| {t['stage']} | {t['model']} | {t['experiment']} | {t['records']} | {t['ctx_overflow']} | {t['truncation_risk']} | {t['input_tokens']:,} | {t['expected_out']:,} | "
+              f"{t['worst_case_out']:,} | {t['gross']} | {t['plan_gross']} | {t['coverage_pct']} | {t['input_counting']} |")
+    print(json.dumps(p, indent=1))
 
 
 # ---------------------------------------------------------------------------------------------------- prereg
@@ -308,7 +200,8 @@ def cmd_prereg() -> None:
     ranks = {n: {"rule": "sha256(f'{seed}:{salt}:{item_id}'); first ceil(f*n) per stratum", "strata": "E1: question type (OpenToM stratum / CharToM dimension); E2: book x disclosure type; E3: corpus x doc"}
              for n in ("e1_chartom", "e1_opentom", "e2", "e3", "ceiling", "e4")}
     items = {n: sorted({str(r["item_id"]) for r in rs if r["arm"] != "X"}, key=lambda i: P.rank(i)) for n, rs in exp.items()}
-    pre = {"registered": "before any paid call", "seed": P.SEED, "model_candidates": MODELS, "model_primary": S55, "model_qwen3_m_optional": QWEN,
+    pre = {"version": 3, "registered": "before any paid call", "seed": P.SEED, "model_candidates": MODELS, "model_primary": DEEPSEEK, "model_scaling": QWEN, "model_independent_subset": GROK,
+           "subsets": json.loads((OUT / "estimate.json").read_text()).get("subsets", {}) if (OUT / "estimate.json").exists() else {},
            "datasets": {"e1_chartom": "data/external/chartom_qa (prereg data/eval/replan/chartom_prereg.json eval.rows_full_200)",
                         "e1_opentom": "OpenToM, data/eval/replan/state_qa_prereg.json eval.question_rows (600; proxy, LLM-drafted)",
                         "e2": "data/eval/validation/disclosure_labels/adjudicated.json, public-domain cases only (n=16 of 52; copyrighted hard-denied)",
@@ -320,7 +213,7 @@ def cmd_prereg() -> None:
                               "max_tokens": {n: sorted({r["max_tokens"] for r in rs}) [-1] for n, rs in exp.items()}},
            "evidence_labels": {"e3": "development|exposed_test per row (row.evidence)", "e1,e2,e4": "exposed_test"},
            "priority_order": ["E1", "E3", "E2", "ceiling(long-context probe + unrestricted baseline)", "ladder", "Qwen3", "E4"],
-           "priority_order_note": "estimate.py fit order is E1 CharToM, E3, E2, ceiling, E1 OpenToM, ladder, Qwen3, E4 (owner 2026-12-11)",
+           "priority_order_note": "v3 solver: (a) DeepSeek full, (b) Qwen3 32B full, (c) Grok subset ~$3.50, (d) DeepSeek unrestricted full + reasoning probe from the remainder (owner 2026-12-11)",
            "stratified_reduction_rule": "same subset for all arms and tiers; recorded in estimate.json before any paid call; L-tier results re-scored on it for free",
            "item_rank_order": {n: v for n, v in items.items()}, "rank_rules": ranks,
            "pack_hashes": {k: v["sha256"] for k, v in packs["packs"].items()}, "assumptions": ASSUMPTIONS}
@@ -339,7 +232,7 @@ def _client() -> Any:
 
 def select_for_run(experiment: str, arm: str | None, limit: int | None, dev_only: bool, model: str) -> list[dict]:
     est = json.loads((OUT / "estimate.json").read_text())
-    keep = set(est["models"][model]["subsets"].get(experiment, {}).get("items", []))
+    keep = set(est.get("subsets", {}).get("grok_subset" if model == GROK else "", {}).get(experiment, []))
     rows = [r for r in experiment_rows().get(experiment, []) if (r["arm"] == "X" or r["item_id"] in keep or not keep) and (arm is None or r["arm"] == arm)]
     if dev_only:
         rows = [r for r in rows if r["evidence"] == "development"]
@@ -382,6 +275,25 @@ def parse(row: dict, text: str) -> str | None:
     return None
 
 
+def score_structured(rows_by_id: dict[str, dict]) -> dict[str, Any]:
+    """E3 coreference and E4 argument scores per model from cached answers. Imported lazily: it loads gold corpora."""
+    import arch_factorial_score as S
+
+    per: dict[str, dict[str, list]] = collections.defaultdict(lambda: {"e3": [], "e4": []})
+    for res in load_results():
+        r = rows_by_id.get(res["id"])
+        if r and r["task"] in ("e3", "e4"):
+            per[res["model"]][r["task"]].append((r, res["text"]))
+    out: dict[str, Any] = {}
+    maven = S.load_maven() if any(v["e4"] for v in per.values()) else []
+    for model, d in per.items():
+        if d["e3"]:
+            out[f"e3|{model}"] = S.score_e3(d["e3"])
+        if d["e4"]:
+            out[f"e4|{model}|exposed_test"] = S.summarize_e4([S.score_e4(maven[int(r["item_id"])], t) for r, t in d["e4"]])
+    return out
+
+
 def cmd_score() -> None:
     gold = {}
     for name, rows in experiment_rows().items():
@@ -396,8 +308,9 @@ def cmd_score() -> None:
         key = f"{r['task']}|{r['arm']}|{res['model']}|{r['evidence']}"
         acc[key].append(int(parse(r, res["text"]) == (g.lower() if isinstance(g, str) and r["task"] != "e1_chartom" else g)))
     out = {k: {"n": len(v), "accuracy": round(sum(v) / len(v), 4)} for k, v in sorted(acc.items())}
+    out.update(score_structured(gold))
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "scores.json").write_text(json.dumps({"scores": out, "note": "E3/E4 need the coref/arg scorers over parsed outputs; not computed here. ceiling_* and longctx are separate rows, never pooled with controlled arms."}, indent=1))
+    (OUT / "scores.json").write_text(json.dumps({"scores": out, "note": "E3 (coref, shared_person headline view, per-split evidence label) and E4 (arguments) are scored from cached answers by arch_factorial_score; E3 is round 1 only (no cross-block links). ceiling_* and longctx are separate rows, never pooled with controlled arms."}, indent=1))
     for k, v in out.items():
         print(k, v)
 
@@ -425,19 +338,18 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     for n in ("packs", "prereg", "collect", "score", "report", "verify"):
         sub.add_parser(n)
-    e = sub.add_parser("estimate")
-    e.add_argument("--count-tokens", action="store_true")
+    sub.add_parser("estimate")
     for n in ("pilot", "submit"):
         s = sub.add_parser(n)
         s.add_argument("--experiment", required=True)
         s.add_argument("--arm")
         s.add_argument("--limit", type=int)
-        s.add_argument("--model", default=S55)
+        s.add_argument("--model", default=DEEPSEEK)
         s.add_argument("--execute", action="store_true", help="actually call Bedrock (also needs ECHOTALES_FRONTIER_PAID_OK=1)")
     a = ap.parse_args()
     {"packs": cmd_packs, "prereg": cmd_prereg, "score": cmd_score, "report": cmd_report, "verify": cmd_verify,
      "collect": lambda: print("on-demand answers are written as they arrive; ledger", ledger.summary(), "results", len(load_results())),
-     "estimate": lambda: cmd_estimate(a.count_tokens), "pilot": lambda: cmd_run(a, True), "submit": lambda: cmd_run(a, False)}[a.cmd]()
+     "estimate": cmd_estimate, "pilot": lambda: cmd_run(a, True), "submit": lambda: cmd_run(a, False)}[a.cmd]()
 
 
 if __name__ == "__main__":
