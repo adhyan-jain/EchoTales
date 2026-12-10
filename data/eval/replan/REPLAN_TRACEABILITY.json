@@ -44,10 +44,12 @@
    "section": "Identity is a graph of continuities",
    "requirement": "No unrestricted clustering as canonical representation; coref models only as proposal generators",
    "step": "B",
-   "status": "todo",
+   "status": "verified",
    "evidence": [],
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "packages/pipeline/tests/test_replan_invariants.py"
+   ],
+   "notes": "external clusters (proposal_checker, provisional_chains) write canonical rows only through promote_hypothesis; below-threshold run writes nothing"
   },
   {
    "id": "R004",
@@ -130,10 +132,10 @@
    "section": "Truth must be a layered object",
    "requirement": "Uncertainty represented throughout construction, not only a final confidence field",
    "step": "I",
-   "status": "todo",
+   "status": "implemented_unverified",
    "evidence": [],
    "tests": [],
-   "notes": ""
+   "notes": "hypotheses/ledger/epistemic_state carry uncertainty through construction (WP audit); no single test quantifies it"
   },
   {
    "id": "R010",
@@ -188,10 +190,12 @@
    "section": "Knowledge must be access-controlled",
    "requirement": "known_by, believed_by, suspected_by, intended_by, communicated_to, withheld_from, learned_at, forgotten_at",
    "step": "K",
-   "status": "todo",
+   "status": "verified",
    "evidence": [],
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "packages/core/tests/test_epistemic_fields.py"
+   ],
+   "notes": "known_by=KNOWS, believed_by=BELIEVES, suspected_by=SUSPECTS, intended_by=INTENDS, communicated_to=COMMUNICATES+communicated_to, withheld_from=WITHHOLDS+communicated_to, learned_at/forgotten_at fields; all round-trip; no schema change needed"
   },
   {
    "id": "R014",
@@ -212,10 +216,12 @@
    "section": "Knowledge must be access-controlled",
    "requirement": "Mental-state knowledge measurable, not decorative",
    "step": "K",
-   "status": "todo",
+   "status": "implemented_unverified",
    "evidence": [],
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "packages/core/tests/test_epistemic_fields.py"
+   ],
+   "notes": "mental state is typed and round-trips; measurability not yet evaluated on gold"
   },
   {
    "id": "R016",
@@ -815,100 +821,125 @@
    "section": "Agent prompt invariants",
    "requirement": "INVARIANT: core never imports pipeline",
    "step": "invariants",
-   "status": "todo",
+   "status": "verified",
    "evidence": [],
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "packages/pipeline/tests/test_replan_invariants.py",
+    "packages/research/tests/test_import_direction.py"
+   ],
+   "notes": "AST scan of core src in the CI-run suite; research copy kept"
   },
   {
    "id": "R064",
    "section": "Agent prompt invariants",
    "requirement": "INVARIANT: state_of(target, timeline, position, observer=READER) stays the authoritative downstream interface",
    "step": "invariants",
-   "status": "todo",
+   "status": "verified",
    "evidence": [],
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "packages/pipeline/tests/test_replan_invariants.py"
+   ],
+   "notes": "state_of keyword-only signature pinned; observer default is READER"
   },
   {
    "id": "R065",
    "section": "Agent prompt invariants",
    "requirement": "INVARIANT: local-only default runtime and evaluation",
    "step": "invariants",
-   "status": "todo",
+   "status": "verified",
    "evidence": [],
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "packages/pipeline/tests/test_no_api_clients.py",
+    "packages/pipeline/tests/test_replan_invariants.py"
+   ],
+   "notes": "defaults stub; import/endpoint gate lives in test_no_api_clients"
   },
   {
    "id": "R066",
    "section": "Agent prompt invariants",
    "requirement": "INVARIANT: max 8B LLM",
    "step": "invariants",
-   "status": "todo",
+   "status": "failed_gate",
    "evidence": [],
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "packages/pipeline/tests/test_replan_invariants.py"
+   ],
+   "notes": "reader default gemma2:9b (D62) is 9B > 8B ceiling; product config NOT changed, owner decides. Test pins it as the only oversize default (xfail strict) so any new >8B tag fails"
   },
   {
    "id": "R067",
    "section": "Agent prompt invariants",
    "requirement": "INVARIANT: no destructive identity merging",
    "step": "invariants",
-   "status": "todo",
+   "status": "verified",
    "evidence": [],
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "packages/pipeline/tests/test_replan_invariants.py"
+   ],
+   "notes": "merge = logged MERGE event, no self row deleted (tested). Finding: 4 non-merge DELETE FROM self_entity sites (resolve/runner rebuild, provisional_chains retract, reference_gen and location_extract purges) pinned as allow-list"
   },
   {
    "id": "R068",
    "section": "Agent prompt invariants",
    "requirement": "INVARIANT: no unsupported canonical facts",
    "step": "invariants",
-   "status": "todo",
+   "status": "verified",
    "evidence": [],
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "packages/pipeline/tests/test_replan_invariants.py"
+   ],
+   "notes": "synthetic run: every PRONOUN_PROPOSAL/PROPOSAL_CHAIN link has projection_support on a PROMOTED hypothesis"
   },
   {
    "id": "R069",
    "section": "Agent prompt invariants",
    "requirement": "INVARIANT: no future-information leakage",
    "step": "invariants",
-   "status": "todo",
+   "status": "verified",
    "evidence": [],
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "packages/core/tests/test_spoiler_reader.py",
+    "packages/pipeline/tests/test_prefix_faithfulness_algebra.py",
+    "packages/pipeline/tests/test_replan_invariants.py"
+   ],
+   "notes": "references the existing spoiler/prefix tests; they exist and pass"
   },
   {
    "id": "R070",
    "section": "Agent prompt invariants",
    "requirement": "INVARIANT: no novel-specific production rules",
    "step": "invariants",
-   "status": "todo",
+   "status": "failed_gate",
    "evidence": [],
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "packages/pipeline/tests/test_replan_invariants.py"
+   ],
+   "notes": "scan of gold character names in production string literals (docstrings/comments excluded): render/direction.py director-prompt example names a protagonist; eval/generate_gold.py seed lists. Reported, not deleted; new hits fail the test"
   },
   {
    "id": "R071",
    "section": "Agent prompt invariants",
    "requirement": "INVARIANT: human gold read-only",
    "step": "invariants",
-   "status": "todo",
+   "status": "implemented_unverified",
    "evidence": [],
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "packages/pipeline/tests/test_replan_invariants.py"
+   ],
+   "notes": "only commands.py (export entities draft) and eval/generate_gold.py can write under data/gold (allow-listed, model drafts with distinct names); no test proves the human files are never touched"
   },
   {
    "id": "R072",
    "section": "Agent prompt invariants",
    "requirement": "INVARIANT: preserve existing annotations and DB migrations",
    "step": "invariants",
-   "status": "todo",
+   "status": "verified",
    "evidence": [],
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "packages/core/tests/test_schema_v5_migration.py",
+    "packages/pipeline/tests/test_replan_invariants.py"
+   ],
+   "notes": "SCHEMA_VERSION 5 has a v4->v5 migration test, enforced"
   },
   {
    "id": "R073",
@@ -1208,30 +1239,36 @@
    "section": "Prompt: engineering",
    "requirement": "ENG: Preserve adapter compatibility",
    "step": "eng",
-   "status": "todo",
+   "status": "verified",
    "evidence": [],
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "packages/pipeline/tests/test_replan_invariants.py"
+   ],
+   "notes": "adapter entry points (build/apply/retract) pinned"
   },
   {
    "id": "R097",
    "section": "Prompt: engineering",
    "requirement": "ENG: Keep fastcoref/Maverick environments isolated",
    "step": "eng",
-   "status": "todo",
+   "status": "verified",
    "evidence": [],
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "packages/pipeline/tests/test_replan_invariants.py"
+   ],
+   "notes": "fastcoref env separate, pinned; BookNLP runs in its own interpreter; product pyproject has neither"
   },
   {
    "id": "R098",
    "section": "Prompt: engineering",
    "requirement": "ENG: Pin all experimental dependencies",
    "step": "eng",
-   "status": "todo",
+   "status": "implemented_unverified",
    "evidence": [],
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "packages/pipeline/tests/test_replan_invariants.py"
+   ],
+   "notes": "fastcoref_env pinned with ==; scripts/eval/booknlp_env does not exist yet so BookNLP pins are unchecked"
   },
   {
    "id": "R099",
@@ -1250,30 +1287,36 @@
    "section": "Prompt: engineering",
    "requirement": "ENG: One GPU model loaded at a time",
    "step": "eng",
-   "status": "todo",
+   "status": "implemented_unverified",
    "evidence": [],
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "packages/pipeline/tests/test_replan_invariants.py"
+   ],
+   "notes": "guard documented: compute.py local-low unloads director before image model, gpu.py; test only checks the guard exists, no runtime proof"
   },
   {
    "id": "R101",
    "section": "Prompt: engineering",
    "requirement": "ENG: Migration tests for every schema revision",
    "step": "eng",
-   "status": "todo",
+   "status": "verified",
    "evidence": [],
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "packages/pipeline/tests/test_replan_invariants.py"
+   ],
+   "notes": "test asserts a migration test exists for the current SCHEMA_VERSION"
   },
   {
    "id": "R102",
    "section": "Prompt: engineering",
    "requirement": "ENG: Synthetic tests with no RI/ORV/LotM names",
    "step": "eng",
-   "status": "todo",
+   "status": "verified",
    "evidence": [],
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "packages/pipeline/tests/test_replan_invariants.py"
+   ],
+   "notes": "replan-related test files scanned for gold names and the known novel names"
   },
   {
    "id": "R103",
@@ -1437,10 +1480,12 @@
    "section": "Prompt: deliverables",
    "requirement": "Do not claim novelty or superiority until benchmark evidence exists",
    "step": "prereg",
-   "status": "todo",
+   "status": "verified",
    "evidence": [],
-   "tests": [],
-   "notes": ""
+   "tests": [
+    "packages/pipeline/tests/test_replan_invariants.py"
+   ],
+   "notes": "no replan result doc contains a SOTA/superiority claim; BookNLP comparison reported as not-beaten"
   }
  ]
 }
