@@ -88,8 +88,9 @@ def main() -> None:
         for m in rng.sample(links, min(15, len(links))):
             ch = st.get_chapter(nid, m.chapter)
             text = ch.blocks[m.block_index].text if ch and m.block_index < len(ch.blocks) else ""
+            # snippet only: source text is never committed
             sample.append({"chapter": m.chapter, "pronoun": m.text, "entity": m.target_id, "confidence": m.confidence,
-                           "evidence": json.loads(m.evidence_json), "context": text[max(0, m.offset - 60): m.offset + 10].replace("\n", " / ")  # snippet only: source text is never committed})
+                           "evidence": json.loads(m.evidence_json), "context": text[max(0, m.offset - 60): m.offset + 10].replace("\n", " / ")})
         entry["alias_bindings_unchanged"] = st.conn.execute("SELECT COUNT(*) FROM alias_binding WHERE novel_id=?", (nid,)).fetchone()[0] == pre_alias
         entry["method_counts"] = dict(Counter(m.method.value for m in st.get_mentions(nid) if m.method))
         entry["spot_check_sample"] = sample
