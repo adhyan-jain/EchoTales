@@ -63,8 +63,6 @@ Paired comparisons (x - baseline): permutation p on per-unit LEA F1 / false-merg
 
 ## pp_test: P&P test ch21-61: EXPOSED test (no EGIS config tuned here, but scored repeatedly in earlier runs); book-scale claim
 
-Pending: booknlp_local (no pnp_{big,small}.json under data/scratch/replan/booknlp_runs/)
-
 | system | LEA F1 | CoNLL F1 | MUC | B3 | CEAFe | false-merge /100 pred links | split /100 gold links | proxy wrong /100 linked | cond. LEA | link cov % | pred exact/partial/lost % | gold missed % |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | egis_none | 14.8 | 31.5 | 46.2 | 14.9 | 33.5 | 11.5 | 94.9 | 8.5 | 14.9 | 31.5 | 91.8/0.6/7.6 | 4.3 |
@@ -73,6 +71,11 @@ Pending: booknlp_local (no pnp_{big,small}.json under data/scratch/replan/booknl
 | wp5_gate | 39.5 | 53.4 | 85.5 | 39.6 | 35.1 | 33.2 | 67.2 | 22.9 | 40.8 | 82.0 | 91.8/0.6/7.6 | 4.2 |
 | wp5_max_coverage | 39.5 | 51.9 | 85.5 | 39.6 | 30.5 | 33.2 | 67.2 | 22.9 | 40.9 | 82.3 | 85.5/0.6/14.0 | 4.2 |
 | fcoref_raw | 7.8 | 32.3 | 84.6 | 8.2 | 4.0 | 38.0 | 97.5 | 24.1 | 7.9 | 88.1 | 68.7/3.0/28.3 | 6.4 |
+| wp11_attach_fc | 39.5 | 51.9 | 85.6 | 39.6 | 30.3 | 33.3 | 67.1 | 23.0 | 41.0 | 82.7 | 85.3/0.6/14.1 | 4.2 |
+| wp11_attach_bn | 39.5 | 51.9 | 85.5 | 39.7 | 30.6 | 33.2 | 67.1 | 22.8 | 41.0 | 82.4 | 85.5/0.6/14.0 | 4.2 |
+| wp11_attach_both | 39.5 | 51.9 | 85.5 | 39.6 | 30.6 | 33.2 | 67.2 | 22.9 | 40.9 | 82.3 | 85.5/0.6/14.0 | 4.2 |
+| wp11_tier_precision | 18.7 | 35.0 | 51.6 | 18.8 | 34.7 | 12.2 | 92.2 | 8.7 | 18.8 | 36.6 | 91.8/0.6/7.6 | 4.3 |
+| wp11_tier_coverage | 30.9 | 45.8 | 69.0 | 31.1 | 37.2 | 18.0 | 80.7 | 13.0 | 31.4 | 56.0 | 91.8/0.6/7.6 | 4.3 |
 | booknlp_precomputed | 40.9 | 48.9 | 90.6 | 41.1 | 14.8 | 37.5 | 61.9 | 25.8 | 42.3 | 92.6 | 77.2/0.8/22.0 | 1.3 |
 | maverick_xl | 34.3 | 45.9 | 89.5 | 34.4 | 13.8 | 66.4 | 24.8 | 51.8 | 41.1 | 97.7 | 75.0/0.2/24.8 | 2.0 |
 | longdoc | 58.1 | 60.0 | 91.4 | 58.2 | 30.5 | 19.5 | 36.9 | 15.3 | 61.2 | 94.4 | 75.7/0.1/24.2 | 2.1 |
@@ -81,6 +84,8 @@ Pending: booknlp_local (no pnp_{big,small}.json under data/scratch/replan/booknl
 | longdoc_ft | 58.7 | 65.0 | 94.2 | 58.8 | 41.9 | 24.4 | 35.1 | 22.4 | 61.2 | 96.2 | 95.4/0.1/4.5 | 3.8 |
 | dualcache_ft | 44.6 | 51.5 | 92.7 | 44.9 | 17.0 | 30.9 | 41.2 | 27.0 | 45.9 | 93.9 | 96.1/0.1/3.9 | 4.1 |
 | booknlp_characters | 40.9 | 48.9 | 90.6 | 41.1 | 14.8 | 37.5 | 61.9 | 25.8 | 42.3 | 92.6 | 77.2/0.8/22.0 | 1.3 |
+| booknlp_local | 30.8 | 43.6 | 88.7 | 31.1 | 11.0 | 47.2 | 78.9 | 32.3 | 31.8 | 91.9 | 72.2/0.3/27.5 | 1.4 |
+| booknlp_local_small | 30.8 | 43.6 | 88.7 | 31.1 | 11.0 | 47.2 | 78.9 | 32.3 | 31.8 | 91.9 | 72.2/0.3/27.5 | 1.4 |
 
 Scope views (headline = shared_person; gold_anchored is lenient/optimistic, uses gold): LEA F1 / false-merge per 100 pred links / split per 100 gold links
 
@@ -92,6 +97,11 @@ Scope views (headline = shared_person; gold_anchored is lenient/optimistic, uses
 | wp5_gate | 39.4 / 33.2 / 67.2 | 39.5 / 33.2 / 67.2 | 39.5 / 33.2 / 67.2 |
 | wp5_max_coverage | 38.2 / 33.2 / 67.2 | 39.5 / 33.2 / 67.2 | 39.3 / 33.2 / 67.2 |
 | fcoref_raw | 8.1 / 37.8 / 97.4 | 7.8 / 38.0 / 97.5 | 8.2 / 37.8 / 97.4 |
+| wp11_attach_fc | 38.3 / 33.3 / 67.1 | 39.5 / 33.3 / 67.1 | 39.4 / 33.3 / 67.1 |
+| wp11_attach_bn | 38.3 / 33.2 / 67.1 | 39.5 / 33.2 / 67.1 | 39.4 / 33.2 / 67.1 |
+| wp11_attach_both | 38.3 / 33.2 / 67.2 | 39.5 / 33.2 / 67.2 | 39.3 / 33.2 / 67.2 |
+| wp11_tier_precision | 18.6 / 12.2 / 92.2 | 18.7 / 12.2 / 92.2 | 18.7 / 12.2 / 92.2 |
+| wp11_tier_coverage | 30.8 / 18.0 / 80.7 | 30.9 / 18.0 / 80.7 | 31.0 / 18.0 / 80.7 |
 | booknlp_precomputed | 38.8 / 37.5 / 61.9 | 40.9 / 37.5 / 61.9 | 40.9 / 37.5 / 61.9 |
 | maverick_xl | 31.6 / 66.4 / 24.8 | 34.3 / 66.4 / 24.8 | 33.7 / 66.4 / 24.8 |
 | longdoc | 52.4 / 19.8 / 36.8 | 58.1 / 19.5 / 36.9 | 56.8 / 19.8 / 36.8 |
@@ -100,29 +110,44 @@ Scope views (headline = shared_person; gold_anchored is lenient/optimistic, uses
 | longdoc_ft | 58.7 / 24.4 / 35.1 | 58.7 / 24.4 / 35.1 | 58.7 / 24.4 / 35.1 |
 | dualcache_ft | 44.9 / 30.9 / 41.1 | 44.6 / 30.9 / 41.2 | 45.0 / 30.9 / 41.1 |
 | booknlp_characters | 38.8 / 37.5 / 61.9 | 40.9 / 37.5 / 61.9 | 40.9 / 37.5 / 61.9 |
+| booknlp_local | 28.9 / 47.2 / 78.9 | 30.8 / 47.2 / 78.9 | 30.9 / 47.2 / 78.9 |
+| booknlp_local_small | 28.9 / 47.2 / 78.9 | 30.8 / 47.2 / 78.9 | 30.9 / 47.2 / 78.9 |
 
 Paired comparisons (x - baseline): permutation p on per-unit LEA F1 / false-merge rate; Holm over the secondary family; primary half-sample 95% CI (point diff).
 
 | pair | dLEA F1 | perm p | Holm p | halfsample CI LEA | dFalse-merge | perm p | Holm p | CI false-merge |
 |---|---|---|---|---|---|---|---|---|
+| wp5_max_coverage-booknlp_local | +8.95 | 0.0005 | - | [6.525, 10.716] | -14.35 | 0.0145 | - | [-22.116, -5.754] |
+| egis_none-booknlp_local | -15.21 | 0.0005 | 0.0045 | - | -36.52 | 0.0005 | 0.0045 | - |
+| egis_experimental-booknlp_local | +0.17 | 0.9165 | 0.9846 | - | -8.31 | 0.2579 | 0.2579 | - |
+| hybrid_high_coverage-booknlp_local | +8.93 | 0.0005 | 0.0045 | - | -14.37 | 0.0145 | 0.087 | - |
+| wp5_gate-booknlp_local | +8.96 | 0.0005 | 0.0045 | - | -14.36 | 0.0145 | 0.087 | - |
+| wp11_attach_fc-booknlp_local | +8.98 | 0.0005 | 0.0045 | - | -14.26 | 0.0155 | 0.087 | - |
+| wp11_attach_bn-booknlp_local | +9.03 | 0.0005 | 0.0045 | - | -14.41 | 0.0145 | 0.087 | - |
+| wp11_attach_both-booknlp_local | +8.98 | 0.0005 | 0.0045 | - | -14.36 | 0.0145 | 0.087 | - |
+| wp11_tier_precision-booknlp_local | -11.28 | 0.0005 | 0.0045 | - | -35.82 | 0.0005 | 0.0045 | - |
+| wp11_tier_coverage-booknlp_local | +0.91 | 0.4923 | 0.9846 | - | -29.99 | 0.0005 | 0.0045 | - |
 | wp5_max_coverage-fcoref_raw | +37.17 | 0.0005 | - | [29.144, 34.146] | -4.42 | 0.3783 | - | [-11.219, 1.757] |
-| egis_none-fcoref_raw | +13.01 | 0.0005 | 0.002 | - | -26.59 | 0.0005 | 0.002 | - |
-| egis_experimental-fcoref_raw | +28.39 | 0.0005 | 0.002 | - | +1.62 | 0.7786 | 1.0 | - |
-| hybrid_high_coverage-fcoref_raw | +37.15 | 0.0005 | 0.002 | - | -4.43 | 0.3768 | 1.0 | - |
-| wp5_gate-fcoref_raw | +37.18 | 0.0005 | 0.002 | - | -4.43 | 0.3768 | 1.0 | - |
+| egis_none-fcoref_raw | +13.01 | 0.0005 | 0.0045 | - | -26.59 | 0.0005 | 0.0045 | - |
+| egis_experimental-fcoref_raw | +28.39 | 0.0005 | 0.0045 | - | +1.62 | 0.7786 | 1.0 | - |
+| hybrid_high_coverage-fcoref_raw | +37.15 | 0.0005 | 0.0045 | - | -4.43 | 0.3768 | 1.0 | - |
+| wp5_gate-fcoref_raw | +37.18 | 0.0005 | 0.0045 | - | -4.43 | 0.3768 | 1.0 | - |
+| wp11_attach_fc-fcoref_raw | +37.20 | 0.0005 | 0.0045 | - | -4.32 | 0.3838 | 1.0 | - |
+| wp11_attach_bn-fcoref_raw | +37.26 | 0.0005 | 0.0045 | - | -4.48 | 0.3713 | 1.0 | - |
+| wp11_attach_both-fcoref_raw | +37.20 | 0.0005 | 0.0045 | - | -4.43 | 0.3773 | 1.0 | - |
+| wp11_tier_precision-fcoref_raw | +16.95 | 0.0005 | 0.0045 | - | -25.89 | 0.0005 | 0.0045 | - |
+| wp11_tier_coverage-fcoref_raw | +29.13 | 0.0005 | 0.0045 | - | -20.06 | 0.0005 | 0.0045 | - |
 | wp5_max_coverage-egis_experimental | +8.78 | 0.0005 | - | [7.587, 10.351] | -6.04 | 0.0095 | - | [-8.923, -2.791] |
-| egis_none-egis_experimental | -15.38 | 0.0005 | 0.0015 | - | -28.21 | 0.0005 | 0.0015 | - |
-| hybrid_high_coverage-egis_experimental | +8.76 | 0.0005 | 0.0015 | - | -6.05 | 0.0095 | 0.019 | - |
-| wp5_gate-egis_experimental | +8.80 | 0.0005 | 0.0015 | - | -6.05 | 0.0095 | 0.019 | - |
-| wp5_max_coverage-booknlp_precomputed | -1.02 | 0.6462 | - | [-4.374, 1.466] | -4.25 | 0.4628 | - | [-11.349, 2.841] |
-| egis_none-booknlp_precomputed | -25.18 | 0.0005 | 0.002 | - | -26.42 | 0.0005 | 0.002 | - |
-| egis_experimental-booknlp_precomputed | -9.80 | 0.001 | 0.003 | - | +1.79 | 0.8066 | 1.0 | - |
-| hybrid_high_coverage-booknlp_precomputed | -1.04 | 0.6367 | 1.0 | - | -4.26 | 0.4613 | 1.0 | - |
-| wp5_gate-booknlp_precomputed | -1.01 | 0.6477 | 1.0 | - | -4.26 | 0.4613 | 1.0 | - |
+| egis_none-egis_experimental | -15.38 | 0.0005 | 0.004 | - | -28.21 | 0.0005 | 0.004 | - |
+| hybrid_high_coverage-egis_experimental | +8.76 | 0.0005 | 0.004 | - | -6.05 | 0.0095 | 0.045 | - |
+| wp5_gate-egis_experimental | +8.80 | 0.0005 | 0.004 | - | -6.05 | 0.0095 | 0.045 | - |
+| wp11_attach_fc-egis_experimental | +8.81 | 0.0005 | 0.004 | - | -5.94 | 0.0105 | 0.045 | - |
+| wp11_attach_bn-egis_experimental | +8.87 | 0.0005 | 0.004 | - | -6.10 | 0.009 | 0.045 | - |
+| wp11_attach_both-egis_experimental | +8.81 | 0.0005 | 0.004 | - | -6.05 | 0.0095 | 0.045 | - |
+| wp11_tier_precision-egis_experimental | -11.44 | 0.0005 | 0.004 | - | -27.51 | 0.0005 | 0.004 | - |
+| wp11_tier_coverage-egis_experimental | +0.74 | 0.4913 | 0.4913 | - | -21.68 | 0.0005 | 0.004 | - |
 
 ## litbank80_person: LitBank-80 exposed: EGIS-tuned (E1, WP5 scorer fit/threshold), biased in EGIS's favour; view=person
-
-Pending: booknlp_local (no complete litbank80_{big,small}.json under data/scratch/replan/booknlp_runs/)
 
 | system | LEA F1 | CoNLL F1 | MUC | B3 | CEAFe | false-merge /100 pred links | split /100 gold links | proxy wrong /100 linked | cond. LEA | link cov % | pred exact/partial/lost % | gold missed % |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -132,6 +157,13 @@ Pending: booknlp_local (no complete litbank80_{big,small}.json under data/scratc
 | hybrid_high_coverage | 40.3 | 43.8 | 62.8 | 41.2 | 27.4 | 29.5 | 66.3 | 19.1 | 40.7 | 41.5 | 94.5/1.2/4.4 | 30.1 |
 | wp5_gate | 42.0 | 46.0 | 64.7 | 42.9 | 30.3 | 29.2 | 65.2 | 18.7 | 42.5 | 43.6 | 94.3/1.2/4.5 | 29.7 |
 | wp5_max_coverage | 43.6 | 49.4 | 66.3 | 44.7 | 37.1 | 29.2 | 64.9 | 18.4 | 44.2 | 46.2 | 91.3/1.3/7.4 | 22.5 |
+| wp11_attach_fc | 45.0 | 50.6 | 67.9 | 46.1 | 37.7 | 30.0 | 63.2 | 18.8 | 45.7 | 47.9 | 91.2/1.4/7.4 | 21.8 |
+| wp11_attach_bn | 44.5 | 50.2 | 67.4 | 45.6 | 37.6 | 28.9 | 63.9 | 18.1 | 45.2 | 47.3 | 91.3/1.3/7.4 | 21.8 |
+| wp11_attach_both | 44.1 | 49.8 | 66.8 | 45.2 | 37.4 | 29.0 | 64.3 | 18.2 | 44.8 | 46.7 | 91.4/1.3/7.3 | 22.2 |
+| wp11_tier_precision | 24.0 | 28.2 | 37.9 | 24.6 | 22.0 | 11.2 | 84.6 | 6.5 | 24.1 | 21.0 | 94.5/1.2/4.4 | 30.1 |
+| wp11_tier_coverage | 31.1 | 34.7 | 47.3 | 31.7 | 25.0 | 17.2 | 78.2 | 9.7 | 31.3 | 27.7 | 94.5/1.2/4.4 | 30.1 |
+| booknlp_local | 41.5 | 49.4 | 72.0 | 43.1 | 33.1 | 22.9 | 70.4 | 14.9 | 42.1 | 55.1 | 78.5/1.4/20.1 | 5.6 |
+| booknlp_local_small | 41.5 | 49.4 | 72.0 | 43.1 | 33.1 | 22.9 | 70.4 | 14.9 | 42.1 | 55.1 | 78.5/1.4/20.1 | 5.6 |
 
 Scope views (headline = shared_person; gold_anchored is lenient/optimistic, uses gold): LEA F1 / false-merge per 100 pred links / split per 100 gold links
 
@@ -143,20 +175,47 @@ Scope views (headline = shared_person; gold_anchored is lenient/optimistic, uses
 | hybrid_high_coverage | 41.6 / 29.6 / 64.6 | 40.3 / 29.5 / 66.3 | 41.7 / 29.6 / 64.6 |
 | wp5_gate | 47.7 / 25.5 / 55.1 | 42.0 / 29.2 / 65.2 | 47.8 / 25.5 / 55.1 |
 | wp5_max_coverage | 52.8 / 25.7 / 53.9 | 43.6 / 29.2 / 64.9 | 53.5 / 25.7 / 53.9 |
+| wp11_attach_fc | 53.7 / 26.4 / 52.4 | 45.0 / 30.0 / 63.2 | 54.5 / 26.4 / 52.4 |
+| wp11_attach_bn | 53.6 / 25.6 / 52.8 | 44.5 / 28.9 / 63.9 | 54.3 / 25.6 / 52.8 |
+| wp11_attach_both | 53.2 / 25.6 / 53.3 | 44.1 / 29.0 / 64.3 | 54.0 / 25.6 / 53.3 |
+| wp11_tier_precision | 24.8 / 11.1 / 84.3 | 24.0 / 11.2 / 84.6 | 24.8 / 11.1 / 84.3 |
+| wp11_tier_coverage | 31.8 / 17.1 / 78.0 | 31.1 / 17.2 / 78.2 | 31.8 / 17.1 / 78.0 |
+| booknlp_local | 54.3 / 17.7 / 52.8 | 41.5 / 22.9 / 70.4 | 55.9 / 17.7 / 52.8 |
+| booknlp_local_small | 54.3 / 17.7 / 52.8 | 41.5 / 22.9 / 70.4 | 55.9 / 17.7 / 52.8 |
 
 Paired comparisons (x - baseline): permutation p on per-unit LEA F1 / false-merge rate; Holm over the secondary family; primary half-sample 95% CI (point diff).
 
 | pair | dLEA F1 | perm p | Holm p | halfsample CI LEA | dFalse-merge | perm p | Holm p | CI false-merge |
 |---|---|---|---|---|---|---|---|---|
+| wp5_max_coverage-booknlp_local | +2.04 | 0.3173 | - | [-0.587, 4.651] | +6.34 | 0.016 | - | [2.474, 10.106] |
+| egis_none-booknlp_local | -19.55 | 0.0005 | 0.0045 | - | -13.49 | 0.0005 | 0.0045 | - |
+| egis_experimental-booknlp_local | -8.26 | 0.0005 | 0.0045 | - | +7.86 | 0.0045 | 0.0315 | - |
+| hybrid_high_coverage-booknlp_local | -1.20 | 0.5577 | 1.0 | - | +6.63 | 0.0135 | 0.0675 | - |
+| wp5_gate-booknlp_local | +0.48 | 0.8116 | 1.0 | - | +6.36 | 0.0165 | 0.0675 | - |
+| wp11_attach_fc-booknlp_local | +3.48 | 0.092 | 0.46 | - | +7.15 | 0.009 | 0.054 | - |
+| wp11_attach_bn-booknlp_local | +3.00 | 0.1354 | 0.5416 | - | +6.03 | 0.024 | 0.0675 | - |
+| wp11_attach_both-booknlp_local | +2.61 | 0.2039 | 0.6117 | - | +6.16 | 0.0205 | 0.0675 | - |
+| wp11_tier_precision-booknlp_local | -17.51 | 0.0005 | 0.0045 | - | -11.62 | 0.0005 | 0.0045 | - |
+| wp11_tier_coverage-booknlp_local | -10.46 | 0.0005 | 0.0045 | - | -5.65 | 0.0515 | 0.0675 | - |
 | wp5_max_coverage-fcoref_raw | -15.02 | 0.0005 | - | [-17.026, -12.994] | +2.76 | 0.3363 | - | [-0.948, 6.572] |
-| egis_none-fcoref_raw | -36.61 | 0.0005 | 0.002 | - | -17.07 | 0.0005 | 0.002 | - |
-| egis_experimental-fcoref_raw | -25.31 | 0.0005 | 0.002 | - | +4.27 | 0.2099 | 0.6297 | - |
-| hybrid_high_coverage-fcoref_raw | -18.26 | 0.0005 | 0.002 | - | +3.04 | 0.2984 | 0.6297 | - |
-| wp5_gate-fcoref_raw | -16.57 | 0.0005 | 0.002 | - | +2.77 | 0.3358 | 0.6297 | - |
+| egis_none-fcoref_raw | -36.61 | 0.0005 | 0.0045 | - | -17.07 | 0.0005 | 0.0045 | - |
+| egis_experimental-fcoref_raw | -25.31 | 0.0005 | 0.0045 | - | +4.27 | 0.2099 | 1.0 | - |
+| hybrid_high_coverage-fcoref_raw | -18.26 | 0.0005 | 0.0045 | - | +3.04 | 0.2984 | 1.0 | - |
+| wp5_gate-fcoref_raw | -16.57 | 0.0005 | 0.0045 | - | +2.77 | 0.3358 | 1.0 | - |
+| wp11_attach_fc-fcoref_raw | -13.57 | 0.0005 | 0.0045 | - | +3.56 | 0.2299 | 1.0 | - |
+| wp11_attach_bn-fcoref_raw | -14.06 | 0.0005 | 0.0045 | - | +2.45 | 0.3958 | 1.0 | - |
+| wp11_attach_both-fcoref_raw | -14.45 | 0.0005 | 0.0045 | - | +2.58 | 0.3698 | 1.0 | - |
+| wp11_tier_precision-fcoref_raw | -34.57 | 0.0005 | 0.0045 | - | -15.20 | 0.0005 | 0.0045 | - |
+| wp11_tier_coverage-fcoref_raw | -27.52 | 0.0005 | 0.0045 | - | -9.24 | 0.0065 | 0.0455 | - |
 | wp5_max_coverage-egis_experimental | +10.30 | 0.0005 | - | [8.899, 11.717] | -1.51 | 0.3773 | - | [-3.886, 0.72] |
-| egis_none-egis_experimental | -11.30 | 0.0005 | 0.0015 | - | -21.35 | 0.0005 | 0.0015 | - |
-| hybrid_high_coverage-egis_experimental | +7.05 | 0.0005 | 0.0015 | - | -1.23 | 0.4518 | 0.7676 | - |
-| wp5_gate-egis_experimental | +8.74 | 0.0005 | 0.0015 | - | -1.50 | 0.3838 | 0.7676 | - |
+| egis_none-egis_experimental | -11.30 | 0.0005 | 0.004 | - | -21.35 | 0.0005 | 0.004 | - |
+| hybrid_high_coverage-egis_experimental | +7.05 | 0.0005 | 0.004 | - | -1.23 | 0.4518 | 1.0 | - |
+| wp5_gate-egis_experimental | +8.74 | 0.0005 | 0.004 | - | -1.50 | 0.3838 | 1.0 | - |
+| wp11_attach_fc-egis_experimental | +11.74 | 0.0005 | 0.004 | - | -0.71 | 0.6777 | 1.0 | - |
+| wp11_attach_bn-egis_experimental | +11.25 | 0.0005 | 0.004 | - | -1.82 | 0.2809 | 1.0 | - |
+| wp11_attach_both-egis_experimental | +10.86 | 0.0005 | 0.004 | - | -1.70 | 0.3138 | 1.0 | - |
+| wp11_tier_precision-egis_experimental | -9.26 | 0.0005 | 0.004 | - | -19.48 | 0.0005 | 0.004 | - |
+| wp11_tier_coverage-egis_experimental | -2.21 | 0.0005 | 0.004 | - | -13.51 | 0.0005 | 0.004 | - |
 
 ## litbank80_all: LitBank-80 exposed: EGIS-tuned (E1, WP5 scorer fit/threshold), biased in EGIS's favour; view=all
 
@@ -253,9 +312,9 @@ Paired comparisons (x - baseline): permutation p on per-unit LEA F1 / false-merg
  },
  "booknlp_local_small": {
   "wallclock_s": {
-   "P&P whole book": 195.7
+   "P&P whole book": 265.7
   },
-  "peak_rss_mb": 3856,
+  "peak_rss_mb": 3951,
   "source": "booknlp_runs/pnp_*.json"
  },
  "booknlp_precomputed": {
@@ -299,6 +358,11 @@ Paired comparisons (x - baseline): permutation p on per-unit LEA F1 / false-merg
 | hybrid_high_coverage | no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer) | False | P&P dev ch1-20 (scorer fit + threshold) |
 | wp5_gate | no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer) | False | P&P dev ch1-20; LitBank-80 (chain scorer fit + threshold) |
 | wp5_max_coverage | no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer) | False | P&P dev ch1-20; LitBank-80 (chain scorer fit + threshold) |
+| wp11_attach_fc | no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer) | False | P&P dev ch1-20; LitBank-80 (WP11 operating point on dev, frozen before scoring) |
+| wp11_attach_bn | no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer) | False | P&P dev ch1-20; LitBank-80 (WP11 operating point on dev, frozen before scoring) |
+| wp11_attach_both | no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer) | False | P&P dev ch1-20; LitBank-80 (WP11 operating point on dev, frozen before scoring) |
+| wp11_tier_precision | no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer) | False | P&P dev ch1-20; LitBank-80 (WP11 operating point on dev, frozen before scoring) |
+| wp11_tier_coverage | no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer) | False | P&P dev ch1-20; LitBank-80 (WP11 operating point on dev, frozen before scoring) |
 
 ## Bias checklist B1-B12
 

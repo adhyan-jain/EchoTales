@@ -310,12 +310,14 @@
    "step": "B",
    "status": "verified",
    "evidence": [
+    "data/eval/replan/wp11_dev.json",
     "data/eval/replan/wp5_dev.json,data/eval/replan/wp5_litbank.json"
    ],
    "tests": [
+    "packages/pipeline/tests/test_chain_attach.py",
     "packages/pipeline/tests/test_provisional_chains.py"
    ],
-   "notes": "Checker for no-Self chains (mixed gender/number, impersonal, speaker-addressee clash, non-person, no person evidence) rejects 63% of LitBank chains (1288/2038) while losing 75 of ~550 gold-positive chains (dev); wrong merges from added chains stay near the base rate (LitBank hhc 8.47 -> 8.79 wrong/100 gold at gate point). Reversible: retract restores spans exactly (P&P test)."
+   "notes": "WP11: chain-nominal attachment through the same checker (chain_attach.py); test LB-80 LEA +0.9..+1.4 over wp5_max for f-coref/BookNLP/both, P&P test unchanged; f-coref-only attach raises LB false merges +0.8"
   },
   {
    "id": "R023",
@@ -443,10 +445,11 @@
    "step": "targets",
    "status": "failed_gate",
    "evidence": [
-    "data/eval/replan/promotion_and_queue_dev.json"
+    "data/eval/replan/promotion_and_queue_dev.json",
+    "data/eval/replan/wp11_dev.json"
    ],
    "tests": [],
-   "notes": "Wrong promoted links on dev: EGIS 12.5% (high_precision) to 19.8% (experimental); hybrid top-quartile (thr 0.85) 19.2% wrong of added, top 190 links 10.5% wrong. Target <2% missed by 5x or more; calibration does not make the top quartile safe."
+   "notes": "WP11 multi-source tier: >=3 agreeing sources still 11.9% (P&P dev) / 10.7% (LB-80) wrong at mention level; best precision point 9.8/11.3; target <2% not reached at any coverage; tier tested: P&P test false merge 12.2/100 at LEA 18.7"
   },
   {
    "id": "R033",
@@ -647,10 +650,11 @@
    "status": "failed_gate",
    "evidence": [
     "data/eval/replan/booknlp_local.json",
+    "data/eval/replan/fair_comparison.json",
     "data/eval/replan/hybrid_test_frozen.json"
    ],
    "tests": [],
-   "notes": "checker gate needs >=25% fewer wrong merges than BookNLP with LEA loss <=3: high_coverage 23.8% fewer (-5.87 [-8.71,-3.03] per 100 gold), LEA -0.19; fails by 1.2 pts of the reduction criterion. Passes vs Maverick-XL and vs raw f-coref. BookNLP now runnable locally (small, CPU, isolated py3.10 env): P&P test LEA 29.21 / wrong 30.48 per 100 gold (precomputed BOOKCOREF row, model size unconfirmed 36.96 / 24.69); LitBank-80 contaminated (BookNLP trained on LitBank), LEA 54.86"
+   "notes": "WP11 frozen configs scored once: no EGIS config reaches raw f-coref on LitBank-80 (best 45.0 vs 58.6 LEA); longdoc not runnable (no licence)"
   },
   {
    "id": "R048",

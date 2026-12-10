@@ -84,7 +84,7 @@ class Doc:
             a = cfg["attach"]
             atts, _r = ca.build_attachments(st, self.nid, {n: self.srcs[n] for n in a["sources"]}, chapters=self.chapters)
             ca.apply_attachments(st, self.nid, atts, min_sources=a["min_sources"])
-        out = fc.db_spans(tmp, self.nid) if self.uid == "pp" else lb_sys(st, self.nid, persons_only=True)
+        out = fc.db_spans(tmp, self.nid) if self.uid.startswith("pp") else lb_sys(st, self.nid, persons_only=True)
         st.close()
         tmp.unlink(missing_ok=True)
         return out
@@ -120,7 +120,7 @@ class Dataset:
         bn = bp.pnp_proposals("small", person_only=True, lo=lo, hi=hi)
         bnm = {float(c["chapter"]): _cl(c["clusters"]) for c in bn["chapters"]}
         src_db = fc.WP5 / ("pp_dev_hhc.db" if split == "pp_dev" else "pp_test_hhc.db")
-        d = Doc("pp", src_db, NOVEL, [float(i) for i in range(lo, hi + 1)], {"fcoref": fcm, "booknlp": bnm}, pc.HybridScorer.default())
+        d = Doc(split.replace("_", ""), src_db, NOVEL, [float(i) for i in range(lo, hi + 1)], {"fcoref": fcm, "booknlp": bnm}, pc.HybridScorer.default())
         self.docs = [d]
         self.chain_scorer = _wp5_pp_scorer()
         texts = {int(c[0]): c[3] for c in chapters if lo <= int(c[0]) <= hi}
