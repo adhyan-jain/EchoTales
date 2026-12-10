@@ -374,8 +374,9 @@ def build_prompt(
         "\"weapons drawn, fighting stance\" or \"kneeling, exhausted\".",
         "  layout        the character's real name (exactly as written in "
         "CAST -- never the letter X or a placeholder), followed by "
-        "spatial/count phrases. Example when surrounded: \"Fang Yuan, "
-        "surrounded\". Example when alone: \"Fang Yuan, alone, "
+        # Invented name: a real protagonist here leaked one novel into every novel's prompt (replan invariant R070).
+        "spatial/count phrases. Example when surrounded: \"Mara Venn, "
+        "surrounded\". Example when alone: \"Mara Venn, alone, "
         "standing\". If CAST is empty, use \"a figure\" instead of a name.",
         "  characters    list with one object per CAST member who is in the shot "
         '(empty list if none): {"name": exactly as in CAST, "position": '
