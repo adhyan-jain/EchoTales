@@ -296,20 +296,24 @@
    "section": "Capability targets",
    "requirement": "TARGET: Conventional literary coref within 3 LEA/CoNLL points of strongest local baseline",
    "step": "targets",
-   "status": "todo",
-   "evidence": [],
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/hybrid_test_frozen.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "exposed P&P test, frozen hybrid_high_coverage (f-coref+EGIS, runnable): LEA 36.77 vs BookNLP 36.96, diff -0.19 [-2.75,2.37] perm p=0.42; CoNLL -1.99 [-2.93,-1.05]; both within 3 pts. Exposed test, not a clean holdout; LitBank pending"
   },
   {
    "id": "R024",
    "section": "Capability targets",
    "requirement": "TARGET: False-merge risk >=25% reduction at matched internal coverage",
    "step": "targets",
-   "status": "todo",
-   "evidence": [],
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/hybrid_test_frozen.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "post hoc from the test risk-coverage curve, not a frozen point: wrong/100 gold 5.4 vs 8.6, 10.2 vs 14.5, 11.8 vs 16.2 at EGIS hp/balanced/experimental coverage (27-37% fewer)"
   },
   {
    "id": "R025",
@@ -338,14 +342,14 @@
    "section": "Capability targets",
    "requirement": "TARGET: Temporal-state QA beats unstructured RAG and flat-KG significantly",
    "step": "targets",
-   "status": "implemented_unverified",
+   "status": "todo",
    "evidence": [
     "data/eval/replan/opentom_eval.json"
    ],
    "tests": [
     "packages/pipeline/tests/test_opentom_eval_script.py"
    ],
-   "notes": "OpenToM (CC BY-NC, LLM-drafted, research only): belief-state 86.5% vs no-state 60.0% on 7748 belief questions; no unstructured-RAG or flat-KG baseline run, fine-location slices excluded (gold semantics unresolved)"
+   "notes": "no unstructured-RAG or flat-KG QA baseline run yet (OpenToM run had a no-state baseline only)"
   },
   {
    "id": "R028",
@@ -353,9 +357,11 @@
    "requirement": "TARGET: Observer-specific knowledge QA >=85% on human gold",
    "step": "targets",
    "status": "todo",
-   "evidence": [],
+   "evidence": [
+    "data/eval/replan/opentom_eval.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "OpenToM 86.5% via beliefs_of is oracle-extraction (structured plot parsed), LLM-drafted stories, CC BY-NC: not human gold, does not satisfy the target"
   },
   {
    "id": "R029",
@@ -577,10 +583,12 @@
    "section": "Gates",
    "requirement": "Gate 2: benchmark EGIS, BookNLP, Maverick, BOOKCOREF-compatible, BookNLP->checker, Maverick->checker, proposal union->scorer; accept only if candidate recall up, false merges not up, survives 2 OOD sets, no novel-specific rules",
    "step": "B",
-   "status": "todo",
-   "evidence": [],
+   "status": "failed_gate",
+   "evidence": [
+    "data/eval/replan/hybrid_test_frozen.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "checker gate needs >=25% fewer wrong merges than BookNLP with LEA loss <=3: high_coverage 23.8% fewer (-5.87 [-8.71,-3.03] per 100 gold), LEA -0.19; fails by 1.2 pts of the reduction criterion. Passes vs Maverick-XL and vs raw f-coref"
   },
   {
    "id": "R048",
@@ -902,10 +910,12 @@
    "section": "Prompt: Phase B",
    "requirement": "Store proposals (source, span, proposed cluster, source confidence, model/version); never canonical",
    "step": "B",
-   "status": "todo",
-   "evidence": [],
+   "status": "verified",
+   "evidence": [
+    "packages/pipeline/src/echotales/pipeline/anaphora/proposal_checker.py"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "f-coref and discourse proposals stored as MENTION_ENTITY hypotheses, promoted through promote_hypothesis with projection_support; never canonical directly"
   },
   {
    "id": "R078",
