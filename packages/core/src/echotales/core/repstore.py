@@ -17,6 +17,7 @@ from collections.abc import Sequence
 from echotales.core.enums import (
     ClaimTruth,
     EventType,
+    FrameType,
     Modality,
     ObservationKind,
 )
@@ -349,3 +350,22 @@ class RepresentationMixin:
             sql += " AND o.superseded_by IS NULL"
         sql += " ORDER BY o.disc_chapter, o.disc_offset, o.id"
         return [c for c in (self._ledger_from_row(r) for r in self.conn.execute(sql, params)) if isinstance(c, ClaimObservation)]
+
+    # ---- Phase D: frames ----------------------------------------------
+
+    def frame_type_of(self, frame_id: str | None) -> FrameType:
+        """Frame of a ledger row; no frame, an unknown frame or a pre-frame row is PRIMARY."""
+        if not frame_id:
+            return FrameType.PRIMARY
+        r = self.conn.execute("SELECT frame_type FROM narrative_segment WHERE id=?", (frame_id,)).fetchone()
+        return FrameType(r["frame_type"]) if r and r["frame_type"] else FrameType.PRIMARY
+
+    def frame_chain(self, frame_id: str) -> list[str]:
+        """The frame and its ancestors, innermost first; cycle-safe because a bad parent pointer must not hang a query."""
+        chain: list[str] = []
+        cur: str | None = frame_id
+        while cur and cur not in chain:
+            chain.append(cur)
+            r = self.conn.execute("SELECT parent_segment_id FROM narrative_segment WHERE id=?", (cur,)).fetchone()
+            cur = r["parent_segment_id"] if r else None
+        return chain

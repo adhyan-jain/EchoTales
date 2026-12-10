@@ -40,6 +40,7 @@ from echotales.core.enums import (
     OBSERVER_READER,
     OBSERVER_SYSTEM,
     AliasStatus,
+    AssertedBy,
     AttributeCertainty,
     TargetKind,
     TruthStatus,
@@ -329,6 +330,36 @@ class StateResolver:
                 attribute_certainty[attr.key] = attr.attribute_certainty
                 attr_rank[attr.key] = rank
             accepted.append(cert)
+
+        # ---- ledger claims ----------------------------------------------
+        # Claims about this target, shown as claims only. They never touch
+        # `attributes`: a claim seen in a dream, letter or memory frame, or one
+        # merely believed, is evidence that someone said it, not world truth
+        # (replan "Narrative frame"). Promotion is a separate, gated step.
+        for claim in self.store.list_claims(self.novel_id, applies_to=target_id):
+            asserted = claim.asserted_at or claim.discourse_pos
+            if observer_id != OBSERVER_SYSTEM:
+                if asserted > knowledge_pos:
+                    continue
+                scope = {o.upper() for o in claim.observer_scope} or {OBSERVER_READER}
+                if not ({o.upper() for o in (observer_scope(observer_id) or set())} & scope):
+                    continue
+            frame = self.store.frame_type_of(claim.frame_id)
+            rec.record(fact_ref("claim", claim.id))
+            claims.append(
+                ClaimSummary(
+                    key=claim.predicate,
+                    value=claim.value,
+                    truth_status=TruthStatus.CLAIMED,
+                    asserted_by=AssertedBy.CHARACTER,
+                    observer_id=claim.source_ref or observer_id,
+                    evidence=claim.evidence_hash,
+                    claim_id=claim.id,
+                    modality=claim.modality.value,
+                    frame_type=frame.value,
+                    claim_truth=self.store.claim_truth(claim.id, knowledge_pos).value,
+                )
+            )
 
         # ---- offices & roles ------------------------------------------
         roles: list[str] = []

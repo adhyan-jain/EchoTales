@@ -34,6 +34,7 @@ from echotales.core.enums import (
     Canonicity,
     EntityStatus,
     EventType,
+    FrameType,
     NarrativeLayer,
     Prominence,
     ResolutionMethod,
@@ -787,6 +788,13 @@ class Store(RepresentationMixin):
                 "ALTER TABLE alias_binding ADD COLUMN independent_confirmations INTEGER NOT NULL DEFAULT 1"
             )
 
+        # Replan Phase D/E columns. Nullable with no default so an old row reads back as "unrecorded", which each
+        # reader maps explicitly (frame -> PRIMARY, designation -> derived from alias_type).
+        existing = {row["name"] for row in self.conn.execute("PRAGMA table_info(narrative_segment)")}
+        for column, decl in (("frame_type", "TEXT"), ("parent_segment_id", "TEXT"), ("frame_reliability", "REAL")):
+            if column not in existing:
+                self.conn.execute(f"ALTER TABLE narrative_segment ADD COLUMN {column} {decl}")
+
         existing = {row["name"] for row in self.conn.execute("PRAGMA table_info(attribute)")}
         if "attribute_certainty" not in existing:
             self.conn.execute(
@@ -1055,7 +1063,8 @@ class Store(RepresentationMixin):
         self.conn.executemany(
             "INSERT OR REPLACE INTO narrative_segment(id, novel_id, chapter_from, offset_from,"
             " chapter_to, offset_to, timeline_id, story_seq_from, story_seq_to, segment_type,"
-            " narrative_layer, canonicity, confidence) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " narrative_layer, canonicity, confidence, frame_type, parent_segment_id, frame_reliability)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             [
                 (
                     s.id,
@@ -1071,6 +1080,9 @@ class Store(RepresentationMixin):
                     s.narrative_layer.value,
                     s.canonicity.value,
                     s.confidence,
+                    s.frame_type.value,
+                    s.parent_segment_id,
+                    s.frame_reliability,
                 )
                 for s in segments
             ],
@@ -1104,6 +1116,10 @@ class Store(RepresentationMixin):
                 narrative_layer=NarrativeLayer(r["narrative_layer"]),
                 canonicity=Canonicity(r["canonicity"]),
                 confidence=r["confidence"],
+                # NULL = written before frames existed; such a row is the primary telling.
+                frame_type=FrameType(r["frame_type"]) if r["frame_type"] else FrameType.PRIMARY,
+                parent_segment_id=r["parent_segment_id"],
+                frame_reliability=r["frame_reliability"],
             )
             for r in cur
         ]

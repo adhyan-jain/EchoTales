@@ -379,6 +379,41 @@ class ResolutionMethod(StrEnum):
     MANUAL = "MANUAL"
 
 
+class FrameType(StrEnum):
+    """Interpretive frame of a stretch of text (replan "Narrative frame is as important as timeline").
+
+    The union of the report's two lists. A statement inside any frame other
+    than PRIMARY is evidence that something was thought, dreamed, written or
+    foretold there; it is not world truth. Frames nest via
+    `NarrativeSegment.parent_segment_id`.
+    """
+
+    PRIMARY = "PRIMARY"
+    DIALOGUE = "DIALOGUE"
+    THOUGHT = "THOUGHT"
+    MEMORY = "MEMORY"
+    DREAM = "DREAM"
+    VISION = "VISION"
+    DIVINATION = "DIVINATION"
+    DOCUMENT = "DOCUMENT"
+    LETTER = "LETTER"
+    DIARY = "DIARY"
+    RECORDED_SCENE = "RECORDED_SCENE"
+    LEGEND = "LEGEND"
+    EMBEDDED_STORY = "EMBEDDED_STORY"
+    PREDICTION = "PREDICTION"
+    HYPOTHETICAL = "HYPOTHETICAL"
+    COUNTERFACTUAL = "COUNTERFACTUAL"
+    SYSTEM_MESSAGE = "SYSTEM_MESSAGE"
+    META_NARRATIVE = "META_NARRATIVE"
+    ALTERNATE_WORLD = "ALTERNATE_WORLD"
+
+    @property
+    def projects_to_world(self) -> bool:
+        """Only the primary frame can ever feed canonical world state."""
+        return self is FrameType.PRIMARY
+
+
 class ObservationKind(StrEnum):
     """What a ledger row records (replan section "Events must exist before identity is settled").
 

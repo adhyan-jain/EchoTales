@@ -32,6 +32,7 @@ from echotales.core.enums import (
     Decision,
     EntityStatus,
     EventType,
+    FrameType,
     NarrativeLayer,
     Prominence,
     Provenance,
@@ -184,6 +185,11 @@ class NarrativeSegment(BaseModel):
     narrative_layer: NarrativeLayer = NarrativeLayer.MAIN
     canonicity: Canonicity = Canonicity.CANONICAL
     confidence: Confidence = 1.0
+    #: Interpretive frame (replan Phase D). A row written before the column existed has none and is PRIMARY.
+    frame_type: FrameType = FrameType.PRIMARY
+    parent_segment_id: str | None = None
+    #: How far an information frame (a divination, a rumour document) is to be trusted; None means unassessed.
+    frame_reliability: float | None = None
 
     def contains(self, pos: DiscoursePosition) -> bool:
         lo = (self.chapter_from, self.offset_from)
@@ -439,6 +445,11 @@ class ClaimSummary(BaseModel):
     observer_id: str
     retracted_at: DiscoursePosition | None = None
     evidence: str = ""
+    #: Set only for claims that came from the observation ledger (replan Phase C/D).
+    claim_id: str = ""
+    modality: str = ""
+    frame_type: str = "PRIMARY"
+    claim_truth: str = "UNRESOLVED"
 
 
 class Mention(BaseModel):
