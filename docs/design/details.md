@@ -1842,8 +1842,10 @@ first score against a human-annotated key rather than the project's own
 LLM-drafted silver set — do not call the silver set "gold" and do not
 conflate this with it. 100 documents, `qwen2.5:7b` NER, standard CoNLL F1:
 15.9 on the full person key, 42.4 restricted to proper-name mentions (the
-system does no pronoun/nominal resolution by design, so the full-key number
-is expected to be low, not a bug). Two scorer bugs were found and fixed
+system did no pronoun/nominal resolution when this was measured, so the full-key number
+was expected to be low, not a bug; since 2026-12-10 an opt-in discourse pronoun layer,
+`anaphora/discourse.py` behind `settings.discourse_pronouns`, default off, exists and
+rescored LitBank untuned LEA F1 17.6 -> 26.8, see HANDOFF and D77; nominals still unresolved). Two scorer bugs were found and fixed
 while building this: cluster-name T-lines were overwriting mention types,
 and pooled CEAF-e across all 100 documents did not terminate, so matching
 is now per-document with pooled numerators/denominators. Not comparable to

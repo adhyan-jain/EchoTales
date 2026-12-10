@@ -631,7 +631,10 @@ def test_possessed_relational_and_distant_dialogue_title_never_force_link_sole_c
 
 
 def test_independent_contexts_count_a_repeated_passage_once() -> None:
-    from echotales.pipeline.resolve.evidence import count_independent_contexts, is_alias_firewall_confirmed
+    from echotales.pipeline.resolve.evidence import (
+        count_independent_contexts,
+        is_alias_firewall_confirmed,
+    )
 
     same_passage_twice = [(3.0, "seg-9"), (3.0, "seg-9")]
     assert count_independent_contexts(same_passage_twice) == 1
