@@ -1,0 +1,1158 @@
+{
+ "n_cases": 40,
+ "summary": {
+  "overall": {
+   "n": 40,
+   "passed": 40,
+   "pass_rate": 1.0,
+   "repair_precision": 1.0,
+   "repair_recall": 1.0,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "belief_violations": 0,
+   "crashes": 0
+  },
+  "by_type": {
+   "reliability_boundary": {
+    "n": 8,
+    "passed": 8,
+    "pass_rate": 1.0,
+    "repair_precision": 1.0,
+    "repair_recall": 1.0,
+    "unnecessary_rows_changed": 0,
+    "incorrect_rows_remaining": 0,
+    "belief_violations": 0,
+    "crashes": 0
+   },
+   "nested_frames": {
+    "n": 8,
+    "passed": 8,
+    "pass_rate": 1.0,
+    "repair_precision": 1.0,
+    "repair_recall": 1.0,
+    "unnecessary_rows_changed": 0,
+    "incorrect_rows_remaining": 0,
+    "belief_violations": 0,
+    "crashes": 0
+   },
+   "refuted_then_resupported": {
+    "n": 6,
+    "passed": 6,
+    "pass_rate": 1.0,
+    "repair_precision": 1.0,
+    "repair_recall": 1.0,
+    "unnecessary_rows_changed": 0,
+    "incorrect_rows_remaining": 0,
+    "belief_violations": 0,
+    "crashes": 0
+   },
+   "sequential_contradiction": {
+    "n": 6,
+    "passed": 6,
+    "pass_rate": 1.0,
+    "repair_precision": 1.0,
+    "repair_recall": 1.0,
+    "unnecessary_rows_changed": 0,
+    "incorrect_rows_remaining": 0,
+    "belief_violations": 0,
+    "crashes": 0
+   },
+   "unreliable_narrator_confirmed": {
+    "n": 6,
+    "passed": 6,
+    "pass_rate": 1.0,
+    "repair_precision": 1.0,
+    "repair_recall": 1.0,
+    "unnecessary_rows_changed": 0,
+    "incorrect_rows_remaining": 0,
+    "belief_violations": 0,
+    "crashes": 0
+   },
+   "impersonation_twice": {
+    "n": 6,
+    "passed": 6,
+    "pass_rate": 1.0,
+    "repair_precision": 1.0,
+    "repair_recall": 1.0,
+    "unnecessary_rows_changed": 0,
+    "incorrect_rows_remaining": 0,
+    "belief_violations": 0,
+    "crashes": 0
+   }
+  }
+ },
+ "failures": [],
+ "cases": [
+  {
+   "id": "boundary_1",
+   "type": "reliability_boundary",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame fr reliability 0.45 < 0.5",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 0,
+   "correct": 0,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "boundary_2",
+   "type": "reliability_boundary",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "boundary_3",
+   "type": "reliability_boundary",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "boundary_4",
+   "type": "reliability_boundary",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame fr reliability 0.499 < 0.5",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 0,
+   "correct": 0,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "boundary_5",
+   "type": "reliability_boundary",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "boundary_6",
+   "type": "reliability_boundary",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame fr is LETTER, not PRIMARY",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 0,
+   "correct": 0,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "boundary_7",
+   "type": "reliability_boundary",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame fr is DREAM, not PRIMARY",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 0,
+   "correct": 0,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "boundary_8",
+   "type": "reliability_boundary",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue claim is UNRESOLVED and only SUSPECTED",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 0,
+   "correct": 0,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "nested_1",
+   "type": "nested_frames",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame fr is DREAM, not PRIMARY",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 0,
+   "correct": 0,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "nested_2",
+   "type": "nested_frames",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame fr is LETTER, not PRIMARY",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 0,
+   "correct": 0,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "nested_3",
+   "type": "nested_frames",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "nested_4",
+   "type": "nested_frames",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame a is LETTER, not PRIMARY",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 0,
+   "correct": 0,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "nested_5",
+   "type": "nested_frames",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "nested_6",
+   "type": "nested_frames",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame a reliability 0.4 < 0.5",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 0,
+   "correct": 0,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "nested_7",
+   "type": "nested_frames",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "nested_8",
+   "type": "nested_frames",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame fr is DIALOGUE, not PRIMARY",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 0,
+   "correct": 0,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "resupport_1",
+   "type": "refuted_then_resupported",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue claim is REFUTED",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 0,
+   "correct": 0,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "resupport_2",
+   "type": "refuted_then_resupported",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue claim is REFUTED",
+     "unhandled": []
+    },
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "resupport_3",
+   "type": "refuted_then_resupported",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue claim is REFUTED",
+     "unhandled": []
+    },
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame d is DREAM, not PRIMARY",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 0,
+   "correct": 0,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "resupport_4",
+   "type": "refuted_then_resupported",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue claim is REFUTED",
+     "unhandled": []
+    },
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue claim is UNRESOLVED and only SUSPECTED",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 0,
+   "correct": 0,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "resupport_5",
+   "type": "refuted_then_resupported",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue claim is REFUTED",
+     "unhandled": []
+    },
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame q reliability 0.45 < 0.5",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 0,
+   "correct": 0,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "resupport_6",
+   "type": "refuted_then_resupported",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue claim is REFUTED",
+     "unhandled": []
+    },
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "sequence_1",
+   "type": "sequential_contradiction",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    },
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "sequence_2",
+   "type": "sequential_contradiction",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    },
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame d is DREAM, not PRIMARY",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "sequence_3",
+   "type": "sequential_contradiction",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame d is DREAM, not PRIMARY",
+     "unhandled": []
+    },
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "sequence_4",
+   "type": "sequential_contradiction",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    },
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue claim is REFUTED",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "sequence_5",
+   "type": "sequential_contradiction",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    },
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame q reliability 0.45 < 0.5",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "sequence_6",
+   "type": "sequential_contradiction",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    },
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "narrator_1",
+   "type": "unreliable_narrator_confirmed",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame n reliability 0.2 < 0.5",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 0,
+   "correct": 0,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "narrator_2",
+   "type": "unreliable_narrator_confirmed",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame n reliability 0.2 < 0.5",
+     "unhandled": []
+    },
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "narrator_3",
+   "type": "unreliable_narrator_confirmed",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame n reliability 0.3 < 0.5",
+     "unhandled": []
+    },
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame l is LETTER, not PRIMARY",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 0,
+   "correct": 0,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "narrator_4",
+   "type": "unreliable_narrator_confirmed",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame n is DIALOGUE, not PRIMARY",
+     "unhandled": []
+    },
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "narrator_5",
+   "type": "unreliable_narrator_confirmed",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame n reliability 0.2 < 0.5",
+     "unhandled": []
+    },
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame p reliability 0.4 < 0.5",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 0,
+   "correct": 0,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "narrator_6",
+   "type": "unreliable_narrator_confirmed",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame n reliability 0.2 < 0.5",
+     "unhandled": []
+    },
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "impersonation_1",
+   "type": "impersonation_twice",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    },
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue claim is REFUTED",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "impersonation_2",
+   "type": "impersonation_twice",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    },
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "impersonation_3",
+   "type": "impersonation_twice",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame d is DREAM, not PRIMARY",
+     "unhandled": []
+    },
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "impersonation_4",
+   "type": "impersonation_twice",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    },
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue frame d is DREAM, not PRIMARY",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "impersonation_5",
+   "type": "impersonation_twice",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    },
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "impersonation_6",
+   "type": "impersonation_twice",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue claim is REFUTED",
+     "unhandled": []
+    },
+    {
+     "status": "deferred",
+     "reason": "weak clue: clue claim is REFUTED",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 0,
+   "correct": 0,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  }
+ ],
+ "note": "second blind set, expectations committed before the first run; failures are reported, not fixed"
+}
