@@ -524,10 +524,15 @@
    "section": "Gates",
    "requirement": "Gate 1: oracle substitutions (gold mentions, speaker, addressee, candidate set, mention->entity, events, frames) with effect measured separately, before scorer engineering",
    "step": "A",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "in_progress",
+   "evidence": [
+    "data/eval/replan/oracle_decomposition_dev.json",
+    "scripts/eval/oracle_decomposition.py"
+   ],
+   "tests": [
+    "packages/pipeline/tests/test_discourse_pronouns.py"
+   ],
+   "notes": "Measured on P&P dev: gold mentions, speaker, addressee, candidate set, identity per mention type, each alone vs balanced and experimental. Not yet: events, frames, scene-state accuracy, storyboard correctness, candidate recall (no events/frames layer exists yet)."
   },
   {
    "id": "R046",
@@ -584,10 +589,13 @@
    "section": "Gates",
    "requirement": "Gate 6: chapter-indexed challenge catalogue from the three novels as development material, not unseen test",
    "step": "catalogue",
-   "status": "todo",
-   "evidence": [],
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/challenge_catalogue.json",
+    "scripts/eval/challenge_catalogue.py"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "10,961 chapter-category entries over RI 500, ORV 551, LotM 213 chapters; generic English cue lexicons, offsets only. Cue precision unmeasured; broad categories saturate (see low_discrimination)."
   },
   {
    "id": "R052",
@@ -804,20 +812,25 @@
    "section": "Prompt: research corpus",
    "requirement": "Machine-readable chapter-indexed challenge catalogue for the 17 categories across RI 1-500, ORV 1-551, LotM 1-213; no chapter facts hardcoded",
    "step": "catalogue",
-   "status": "todo",
-   "evidence": [],
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/challenge_catalogue.json",
+    "scripts/eval/challenge_catalogue.py"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "10,961 chapter-category entries over RI 500, ORV 551, LotM 213 chapters; generic English cue lexicons, offsets only. Cue precision unmeasured; broad categories saturate (see low_discrimination)."
   },
   {
    "id": "R074",
    "section": "Prompt: research corpus",
    "requirement": "Distinguish every identified narrative risk from a measured EchoTales failure",
    "step": "catalogue",
-   "status": "todo",
-   "evidence": [],
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/challenge_catalogue.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "Every catalogue entry is labelled narrative_risk; none is a measured failure."
   },
   {
    "id": "R075",
@@ -834,10 +847,15 @@
    "section": "Prompt: Phase A",
    "requirement": "Oracle effects on LEA, CoNLL, merge precision, split error, coverage, candidate recall, scene-state accuracy, storyboard correctness; report before building next major component",
    "step": "A",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "in_progress",
+   "evidence": [
+    "data/eval/replan/oracle_decomposition_dev.json",
+    "scripts/eval/oracle_decomposition.py"
+   ],
+   "tests": [
+    "packages/pipeline/tests/test_discourse_pronouns.py"
+   ],
+   "notes": "Measured on P&P dev: gold mentions, speaker, addressee, candidate set, identity per mention type, each alone vs balanced and experimental. Not yet: events, frames, scene-state accuracy, storyboard correctness, candidate recall (no events/frames layer exists yet)."
   },
   {
    "id": "R077",
@@ -854,10 +872,13 @@
    "section": "Prompt: Phase B",
    "requirement": "Measure agreement, disagreement, error overlap, oracle union recall, candidate recall, precision on agreement and on disagreement; no ensemble before complementary error shown",
    "step": "B",
-   "status": "todo",
-   "evidence": [],
+   "status": "in_progress",
+   "evidence": [
+    "data/eval/replan/proposal_overlap_dev.json",
+    "scripts/eval/proposal_overlap.py"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "Agreement, disagreement, error overlap, union recall, precision on agreement/disagreement measured on P&P dev for 6 sources; candidate recall not measured. Proxy is majority-gold; precomputed Maverick/longdoc/dualcache are CC BY-NC research ceilings."
   },
   {
    "id": "R079",
@@ -1139,10 +1160,13 @@
    "section": "Prompt: deliverables",
    "requirement": "DELIVERABLE: chapter-level challenge catalogue",
    "step": "deliverable",
-   "status": "todo",
-   "evidence": [],
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/challenge_catalogue.json",
+    "scripts/eval/challenge_catalogue.py"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "10,961 chapter-category entries over RI 500, ORV 551, LotM 213 chapters; generic English cue lexicons, offsets only. Cue precision unmeasured; broad categories saturate (see low_discrimination)."
   },
   {
    "id": "R104",
@@ -1171,10 +1195,15 @@
    "section": "Prompt: deliverables",
    "requirement": "DELIVERABLE: oracle decomposition",
    "step": "deliverable",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "in_progress",
+   "evidence": [
+    "data/eval/replan/oracle_decomposition_dev.json",
+    "scripts/eval/oracle_decomposition.py"
+   ],
+   "tests": [
+    "packages/pipeline/tests/test_discourse_pronouns.py"
+   ],
+   "notes": "Measured on P&P dev: gold mentions, speaker, addressee, candidate set, identity per mention type, each alone vs balanced and experimental. Not yet: events, frames, scene-state accuracy, storyboard correctness, candidate recall (no events/frames layer exists yet)."
   },
   {
    "id": "R107",
