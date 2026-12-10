@@ -32,7 +32,11 @@ sys.path.insert(0, str(HERE))
 import state_qa_compare as W  # noqa: E402  (reuses chat/embed/stat helpers so the fairness setup is identical)
 from echotales.core.enums import Attitude  # noqa: E402
 from echotales.core.models import DiscoursePosition  # noqa: E402
-from echotales.core.representation import ArgumentRef, EpistemicState, EventObservation  # noqa: E402
+from echotales.core.representation import (  # noqa: E402
+    ArgumentRef,
+    EpistemicState,
+    EventObservation,
+)
 from echotales.core.state import StateResolver  # noqa: E402
 from echotales.core.store import Store  # noqa: E402
 

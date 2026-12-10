@@ -1,0 +1,80 @@
+{
+ "label": "DetectiveQA human_anno (Apache-2.0), prefix-truncated MCQ proxy; small n",
+ "requirement": "R027 secondary (human gold, prefix-truncated)",
+ "split": "eval",
+ "n_questions": 13,
+ "fairness": {
+  "model": "qwen3:8b",
+  "num_ctx": 4096,
+  "temperature": 0,
+  "seed": 7,
+  "evidence_budget_chars": 2400,
+  "window_chars": 4000,
+  "leakage_rule": "only windows ending at or before the answer paragraph are usable by any system",
+  "dev_log": "data/eval/replan/detectiveqa_dev_log.json",
+  "chance": 0.25,
+  "test": "paired sign-flip permutation over questions (questions within a novel are correlated; treat as indicative), Holm over 2 tests"
+ },
+ "accuracy": {
+  "a": {
+   "correct": 5,
+   "n": 13,
+   "accuracy": 0.3846,
+   "ci95_exact": [
+    0.1386,
+    0.6842
+   ]
+  },
+  "b": {
+   "correct": 3,
+   "n": 13,
+   "accuracy": 0.2308,
+   "ci95_exact": [
+    0.0504,
+    0.5381
+   ]
+  },
+  "c": {
+   "correct": 5,
+   "n": 13,
+   "accuracy": 0.3846,
+   "ci95_exact": [
+    0.1386,
+    0.6842
+   ]
+  }
+ },
+ "tests": {
+  "a_vs_c": {
+   "mean_diff_c_minus_other": 0.0,
+   "p_raw": 1.0,
+   "p_holm": 1.0
+  },
+  "b_vs_c": {
+   "mean_diff_c_minus_other": 0.1538,
+   "p_raw": 0.49818,
+   "p_holm": 0.99636
+  }
+ },
+ "c_paths": {
+  "llm_over_state_rows": 13
+ },
+ "extraction_failures": {
+  "b": 64,
+  "c": 0
+ },
+ "windows": 102,
+ "runtime_seconds": {
+  "b_extract": 1608.8,
+  "c_extract": 1355.1,
+  "a": 10.9,
+  "b": 7.2,
+  "c": 7.3
+ },
+ "peak_vram_mib": 5952,
+ "frozen_attempts": {
+  "a": 1,
+  "b": 1,
+  "c": 2
+ }
+}

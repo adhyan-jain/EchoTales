@@ -382,29 +382,37 @@
    "step": "targets",
    "status": "verified",
    "evidence": [
+    "data/eval/replan/detectiveqa_compare.json",
+    "data/eval/replan/detectiveqa_prereg.json",
     "data/eval/replan/opentom_eval.json",
     "data/eval/replan/state_qa_compare.json",
     "data/eval/replan/state_qa_dev_log.json",
     "data/eval/replan/state_qa_prereg.json"
    ],
    "tests": [
+    "packages/pipeline/tests/test_detectiveqa_compare.py",
     "packages/pipeline/tests/test_opentom_eval_script.py",
     "packages/pipeline/tests/test_state_qa_compare.py"
    ],
-   "notes": "OpenToM LLM-drafted proxy, text-only, qwen3:8b: c 0.673 vs RAG 0.525 vs flat KG 0.463 on belief questions (n=480), Holm p 0.0001; not human gold"
+   "notes": "OpenToM LLM-drafted proxy, text-only, qwen3:8b: c 0.673 vs RAG 0.525 vs flat KG 0.463 on belief questions (n=480), Holm p 0.0001; not human gold. SECONDARY human-gold check (DetectiveQA, prefix-truncated, n=13 only): c 0.385, RAG 0.385, flat KG 0.231, no significant difference, so the OpenToM advantage is NOT replicated on human gold (underpowered)"
   },
   {
    "id": "R028",
    "section": "Capability targets",
    "requirement": "TARGET: Observer-specific knowledge QA >=85% on human gold",
    "step": "targets",
-   "status": "todo",
+   "status": "failed_gate",
    "evidence": [
+    "data/eval/replan/chartom_dev_log.json",
+    "data/eval/replan/chartom_prereg.json",
+    "data/eval/replan/chartom_qa_compare.json",
     "data/eval/replan/opentom_eval.json",
     "data/eval/replan/state_qa_compare.json"
    ],
-   "tests": [],
-   "notes": "OpenToM LLM-drafted proxy only (c 0.673 on belief questions, second-order location 0.52); human gold still required, stays todo"
+   "tests": [
+    "packages/pipeline/tests/test_chartom_qa_compare.py"
+   ],
+   "notes": "CharToM-QA human-validated gold, EVAL n=100 (25 per dimension, 96 passages), qwen3:8b ctx 4096, MCQ exact match chance 0.25: EchoTales c 0.44 [0.34,0.54] vs direct passage 0.45 vs RAG 0.42 (Holm p 1.0); per dimension c belief 0.56, intention 0.40, desire 0.48, emotion 0.32. Target >= 0.85 NOT met; the 8B model, not the state layer, is the ceiling (c does not beat reading the passage)"
   },
   {
    "id": "R029",
@@ -426,10 +434,14 @@
    "section": "Capability targets",
    "requirement": "TARGET: Event participant accuracy >=90% on gold events",
    "step": "targets",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "failed_gate",
+   "evidence": [
+    "data/eval/replan/maven_arg_eval.json"
+   ],
+   "tests": [
+    "packages/pipeline/tests/test_maven_arg_eval.py"
+   ],
+   "notes": "NON-FICTION DOMAIN (MAVEN-Arg validation, Wikipedia). events.py unmodified, gold-free noun-chunk mentions, 20 mapped types: role-aware argument precision 0.572 (0.616 role-agnostic) vs 0.90 target; trigger hit rate 0.344, end-to-end recall 0.07. No fiction event-argument gold exists locally"
   },
   {
    "id": "R031",
@@ -1489,10 +1501,14 @@
    "section": "Prompt: deliverables",
    "requirement": "DELIVERABLE: epistemic challenge results",
    "step": "deliverable",
-   "status": "todo",
-   "evidence": [],
+   "status": "in_progress",
+   "evidence": [
+    "data/eval/replan/chartom_qa_compare.json",
+    "data/eval/replan/detectiveqa_compare.json",
+    "data/eval/replan/maven_arg_eval.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "human-gold evaluations run (CharToM-QA, DetectiveQA proxy, MAVEN-Arg non-fiction); all report failed_gate or no gain; deliverable not complete"
   },
   {
    "id": "R112",
