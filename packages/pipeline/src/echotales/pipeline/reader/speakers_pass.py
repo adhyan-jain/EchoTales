@@ -26,6 +26,7 @@ from echotales.core.enums import (
 from echotales.core.interval import FuzzyInterval
 from echotales.core.models import AliasBinding, Chapter, DiscoursePosition, Self, Span
 from echotales.core.store import Store
+from echotales.pipeline.llm.base import capability_scale
 from echotales.pipeline.llm.client import ModelClient
 from echotales.pipeline.llm.tasks import Task
 from echotales.pipeline.reader.quotes import QUOTE, quote_starts, tag_block
@@ -117,7 +118,7 @@ def _valid_at(alias: AliasBinding, chapter: float) -> bool:
     return alias.retracted_at is None and alias.interval.from_lb <= chapter <= alias.interval.to_ub
 
 
-def build_cast(store: Store, novel_id: str, chapter_text: str, chapter: float) -> list[CastEntry]:
+def build_cast(store: Store, novel_id: str, chapter_text: str, chapter: float, scale: float | None = None) -> list[CastEntry]:
     """People who can speak in this chapter, shown the way a reader at this chapter knows them.
 
     Two clocks, kept apart (the research's point-in-time rule): **story time** decides who is on stage, **knowledge
@@ -165,7 +166,9 @@ def build_cast(store: Store, novel_id: str, chapter_text: str, chapter: float) -
         found[key] = entry
         ordered.append((rank.get(entity.prominence.value, 2), -len(entry.name), entry))
     ordered.sort(key=lambda t: (t[0], t[1]))
-    return [e for _r, _l, e in ordered[:MAX_CAST]]
+    # MAX_CAST is a context-budget cap (the list crowds out the passage at 4,096 tokens): scales with the provider.
+    k = capability_scale() if scale is None else scale
+    return [e for _r, _l, e in ordered[: int(MAX_CAST * k)]]
 
 
 def scene_cast(cast: list[CastEntry], seen_text: str, narrator: CastEntry | None) -> list[CastEntry]:
@@ -246,7 +249,7 @@ class NameIndex:
         return next(iter(hits.values())) if len(hits) == 1 else None
 
 
-def windows(chapter: Chapter, *, tagged: bool = True, require_quote: bool | None = None) -> list[str]:
+def windows(chapter: Chapter, *, tagged: bool = True, require_quote: bool | None = None, scale: float | None = None) -> list[str]:
     """Consecutive whole blocks up to `WINDOW_CHARS` per window.
 
     `tagged=True` inserts `[block.q]` before every quote and drops windows with no quote (the speaker pass);
@@ -254,7 +257,7 @@ def windows(chapter: Chapter, *, tagged: bool = True, require_quote: bool | None
     the tags but also the quote-free windows (the delivery pass reads the mood of narration-only passages)."""
     if require_quote is None:
         require_quote = tagged
-    limit = WINDOW_CHARS
+    limit = int(WINDOW_CHARS * (capability_scale() if scale is None else scale))
     out: list[list[str]] = []
     current: list[str] = []
     size = 0
@@ -608,14 +611,15 @@ def read_chapter_speakers(store: Store, client: ModelClient, chapter: Chapter) -
     """Attribute every quoted line of one chapter and write the result onto the matching dialogue spans."""
     report = SpeakerReport()
     novel_id, number = chapter.novel_id, chapter.number
-    cast = build_cast(store, novel_id, "\n".join(b.text for b in chapter.blocks), number)
+    scale = capability_scale(client)
+    cast = build_cast(store, novel_id, "\n".join(b.text for b in chapter.blocks), number, scale)
     narrator = narrator_for(store, novel_id, chapter, cast)
     index = NameIndex(cast)
     answers: dict[str, str] = {}
     tag_window: dict[str, str] = {}
     seen_text = ""
     recent: list[str] = []
-    for text in windows(chapter):
+    for text in windows(chapter, scale=scale):
         seen_text += "\n" + text
         shown = scene_cast(cast, seen_text, narrator) if SCENE_CAST else cast
         got = ask_window(client, shown, text, report, novel_id, number, narrator, note=turn_note(recent) if PREV_SPEAKERS else "")

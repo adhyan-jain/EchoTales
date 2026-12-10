@@ -28,7 +28,7 @@ from typing import Any
 
 from echotales.core.store import Store
 from echotales.pipeline.config import get_settings
-from echotales.pipeline.llm.base import LLMError, LLMParseError
+from echotales.pipeline.llm.base import LLMError, LLMParseError, capability_scale
 from echotales.pipeline.llm.tasks import Task
 from echotales.pipeline.paths import DATA_ROOT, storyboard_path
 from echotales.pipeline.storyboard import prompts as sbp
@@ -886,7 +886,7 @@ def build_storyboard(
     raws: list[_Raw] = []
     carry, n_panels = "", 0
     for si, sc in enumerate(scenes):
-        for wi, rng in enumerate(windows(inp, sc)):
+        for wi, rng in enumerate(windows(inp, sc, capability_scale(client))):
             t0 = time.perf_counter()
             plan = _plan_range(client, inp, sc, rng, carry, not raws, si > 0 and wi == 0, report, know)
             say(f"  window b{rng[0]}-{rng[1]}: {len(plan.panels)} panels ({time.perf_counter() - t0:.0f}s)")

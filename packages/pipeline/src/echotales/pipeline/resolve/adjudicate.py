@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from echotales.core.enums import Decision, ResolutionMethod
 from echotales.core.models import Candidate, ResolutionOutcome
 from echotales.pipeline.llm import LLMRequest, LLMRouter
+from echotales.pipeline.llm.base import capability_scale
 from echotales.pipeline.resolve.retrieve import EntityProfile
 from echotales.pipeline.resolve.score import ScoringModel
 from echotales.pipeline.resolve.wiki import build_focused_wiki
@@ -93,7 +94,7 @@ def adjudicate(
     prompt = (
         f"Chapter {request.chapter:g}.\n\n"
         f"A character is referred to as {request.surface!r}.\n\n"
-        f"Surrounding text:\n{request.context[:1200]}\n\n"
+        f"Surrounding text:\n{request.context[: int(1200 * capability_scale(router))]}\n\n"
         f"Established characters that might match:\n{wiki}\n\n"
         f"Automatic scorer's ranking:\n"
         f"{_render_candidates(request.candidates, profiles, model)}\n\n"

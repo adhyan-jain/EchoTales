@@ -43,7 +43,7 @@ from echotales.pipeline.knowledge.common import (
     put_artifact,
     quote_in,
 )
-from echotales.pipeline.llm.base import LLMParseError, LLMRequest
+from echotales.pipeline.llm.base import LLMParseError, LLMRequest, capability_scale
 from echotales.pipeline.llm.tasks import Task
 from pydantic import BaseModel, Field
 
@@ -322,8 +322,11 @@ def _split_long_block(text: str, max_chars: int) -> list[str]:
     return chunks or [text[:max_chars]]
 
 
-def _windows_for_chapter(blocks: list[Any], *, max_chars: int = _WINDOW_CHARS) -> list[tuple[str, str, list[int]]]:
+def _windows_for_chapter(blocks: list[Any], *, max_chars: int | None = None, scale: float | None = None) -> list[tuple[str, str, list[int]]]:
     """Group chapter story blocks into bounded windows `(tagged_text, plain_text, block_indices)`."""
+    if max_chars is None:
+        # 7,500 chars was a 7B-context limit; scaled by the provider's declared context (floor 1.0).
+        max_chars = int(_WINDOW_CHARS * (capability_scale() if scale is None else scale))
     story_blocks = [b for b in blocks if b.block_type.is_story_content and b.text.strip()]
     if not story_blocks:
         return []
@@ -359,11 +362,15 @@ def _quote_matches(quote: str, text: str) -> bool:
     return len(q) >= 8 and q in _norm_punct(text)
 
 
-def _prompt_window(entities: list[str], tagged_window: str) -> str:
-    cast = ", ".join(entities[:35]) if entities else "(none pre-identified; use character/object names stated in passage)"
+def _prompt_window(entities: list[str], tagged_window: str, scale: float | None = None) -> str:
+    # 35 entities / 5 relations / 7 claims were sized for the 4,096-token local model; a provider that declares a
+    # larger `ModelCapabilities` scales them (floor 1.0, so Track A prompts are byte-identical).
+    k = capability_scale() if scale is None else scale
+    n_cast, n_rel, n_claims = int(35 * k), int(5 * k), int(7 * k)
+    cast = ", ".join(entities[:n_cast]) if entities else "(none pre-identified; use character/object names stated in passage)"
     return (
         f"Known entities in scope: {cast}\n\n"
-        "Extract ONLY facts EXPLICITLY stated in the passage as compact JSON (at most 5 relations and 7 claims; empty arrays if none).\n"
+        f"Extract ONLY facts EXPLICITLY stated in the passage as compact JSON (at most {n_rel} relations and {n_claims} claims; empty arrays if none).\n"
         "NEVER invent roles, traits, or marital_status (like 'single') unless literally stated, and DO NOT extract non-events like 'did not witness' or 'unaware'.\n"
         "Focus strictly on:\n"
         "1. Relations: family/kinship (`parent`, `child`, `sibling`, `spouse`, `engaged`), social/organizational (`employer`, `subordinate`, `member`, `ally`, `enemy`, `suitor`, `deceived`, `colleague`, `teacher`).\n"
@@ -417,6 +424,7 @@ def extract_claims_for_novel(
     t0 = time.perf_counter()
     report = ClaimsExtractReport()
     model = model_id_of(client)
+    scale = capability_scale(client)
     by_id, name_map = _build_entity_lookup(store, novel_id)
 
     ch_nums = (
@@ -434,7 +442,7 @@ def extract_claims_for_novel(
         if ch_obj is None:
             continue
 
-        windows = _windows_for_chapter(ch_obj.blocks)
+        windows = _windows_for_chapter(ch_obj.blocks, scale=scale)
         if not windows:
             continue
         report.chapters += 1
@@ -457,7 +465,7 @@ def extract_claims_for_novel(
             out: ChapterClaimsOut = _complete_with_client(
                 client,
                 Task.READER,
-                _prompt_window(active_labels, tagged),
+                _prompt_window(active_labels, tagged, scale),
                 ChapterClaimsOut,
                 novel_id=novel_id,
                 chapter=ch_num,

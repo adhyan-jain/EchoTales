@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from echotales.core.store import Store
+from echotales.pipeline.llm.base import capability_scale
 from echotales.pipeline.storyboard.schema import Layer
 
 #: A block that is only an ellipsis or a rule: the unmarked-cut tell in web-novel text (RI ch1 block 30 precedes a cut).
@@ -354,15 +355,17 @@ def _resolve_ids(ids: list[str], roster: list[RosterEntry]) -> list[str]:
     return out
 
 
-def windows(inp: ChapterInput, scene: Scene) -> list[tuple[int, int]]:
+def windows(inp: ChapterInput, scene: Scene, scale: float | None = None) -> list[tuple[int, int]]:
     """Block ranges (inclusive) the model plans in one call, never spanning a scene, preferring to end on a separator."""
     ids = [b for b in inp.block_ids if scene.block_from <= b <= scene.block_to]
+    k = capability_scale() if scale is None else scale
+    max_blocks, max_words = int(MAX_WINDOW_BLOCKS * k), int(MAX_WINDOW_WORDS * k)
     out: list[tuple[int, int]] = []
     cur: list[int] = []
     words = 0
     for b in ids:
         w = len(inp.blocks[b].split())
-        if cur and (len(cur) >= MAX_WINDOW_BLOCKS or words + w > MAX_WINDOW_WORDS):
+        if cur and (len(cur) >= max_blocks or words + w > max_words):
             out.append((cur[0], cur[-1]))
             cur, words = [], 0
         cur.append(b)
