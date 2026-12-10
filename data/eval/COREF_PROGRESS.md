@@ -16,6 +16,6 @@ Updated 2026-12-10. Split discipline: P&P dev = ch 1-20, test = ch 21-61 (frozen
 | 10 | Gold-label noise log (no label edits) | done | scripts/eval/gold_noise_suspects.py, data/eval/gold_noise_suspects_pnp.json: no punctuation-split identities; surface ambiguity (Miss Bennet 30/29) and 9 who/whom typed as PRON; labels untouched |
 | 11 | Two known test failures investigated | done | paths test was environment-dependent (local data/scratch/kb DB), now hermetic. Ruff 233 vs baseline 202: rise predates this work (202 at 0198a72a, 232 at b28eee5b), mine was +1, fixed; remaining ~151+ not mine and baseline file not edited |
 | 12 | Bootstrap dependency analysis | done | data/eval/bootstrap_check_dev.json: with-replacement chapter bootstrap is biased on cross-chapter clusters (LEA F1 +1.9 BookNLP, +5.2 EGIS, paired sign flips). Scoreboard now reports half-sampling paired intervals as primary; earlier paired CIs in pnp_dev/test.json are superseded for sign claims |
-| 13 | Freeze configs, one test run | todo | |
+| 13 | Freeze configs, one test run | todo (leakage audit done: data/eval/leakage_audit.md) | |
 | 14 | LitBank / LotM / ORV / RI evaluations | todo | |
 | 15 | Requirement audit, V7 prep, handoff docs | todo | |
