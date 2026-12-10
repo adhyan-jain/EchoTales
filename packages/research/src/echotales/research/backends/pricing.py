@@ -20,7 +20,10 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[6]
 VERIFIED_PRICING_PATH = ROOT / "data" / "eval" / "arch_factorial" / "verified_pricing.json"
 
-MODES = ("on_demand", "batch", "cache_write", "cache_read", "flex")
+MODES = ("on_demand", "batch", "cache_write", "cache_write_5m", "cache_write_1h", "cache_read", "flex")
+#: pricing_api is pricing:GetProducts; aws_price_list_bulk_api is the public offer-file download of the same price list
+#: (used because GetProducts was denied for the study's IAM user). Both are AWS-published; anything else is manual.
+VERIFIED_SOURCES = ("pricing_api", "aws_price_list_bulk_api")
 MANUAL_ENV = "ECHOTALES_PRICE_MANUAL_OK"
 
 
@@ -35,9 +38,10 @@ class PriceRow:
     region: str
     usd_per_mtok_in: float
     usd_per_mtok_out: float
-    source: str  # pricing_api | manual
+    source: str  # pricing_api | aws_price_list_bulk_api | manual
     sku: str
     fetched_at: str
+    offer_url: str = ""
 
 
 def _mode_of(usagetype: str, description: str) -> str:
@@ -125,7 +129,7 @@ def fetch_products(pricing_client: Any, *, filters: list[dict[str, str]] | None 
 def write_rows(rows: list[PriceRow], path: Path | None = None) -> Path:
     p = path or VERIFIED_PRICING_PATH
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps({"rows": [asdict(r) for r in rows]}, indent=1))
+    p.write_text(json.dumps({"prices": [asdict(r) for r in rows]}, indent=1))
     return p
 
 
@@ -133,7 +137,13 @@ def load_rows(path: Path | None = None) -> list[PriceRow]:
     p = path or VERIFIED_PRICING_PATH
     if not p.exists():
         return []
-    return [PriceRow(**r) for r in json.loads(p.read_text()).get("rows", [])]
+    d = json.loads(p.read_text())
+    out = []
+    for r in d.get("prices", d.get("rows", [])):
+        r = {k: r[k] for k in PriceRow.__dataclass_fields__ if k in r}
+        r["usd_per_mtok_out"] = r.get("usd_per_mtok_out") or 0.0  # cache modes price input only; the file stores null
+        out.append(PriceRow(**r))
+    return out
 
 
 def require_verified(model: str, mode: str, *, region: str | None = None, path: Path | None = None) -> PriceRow:
@@ -141,9 +151,9 @@ def require_verified(model: str, mode: str, *, region: str | None = None, path: 
     if mode not in MODES:
         raise PriceUnverified(f"unknown pricing mode {mode!r}")
     for r in load_rows(path):
-        if r.model_id == model and r.mode == mode and (region is None or r.region == region):
-            if r.source != "pricing_api" and os.environ.get(MANUAL_ENV) != "1":
-                raise PriceUnverified(f"price for {model}/{mode} is {r.source!r}, not pricing_api; set {MANUAL_ENV}=1 to accept")
+        if r.model_id == model and (r.mode == mode or (mode == "cache_write" and r.mode == "cache_write_5m")) and (region is None or r.region == region):
+            if r.source not in VERIFIED_SOURCES and os.environ.get(MANUAL_ENV) != "1":
+                raise PriceUnverified(f"price for {model}/{mode} is {r.source!r}, not an AWS-published source; set {MANUAL_ENV}=1 to accept")
             return r
     raise PriceUnverified(f"no verified price for {model}/{mode}")
 

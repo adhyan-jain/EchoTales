@@ -1,0 +1,93 @@
+{
+ "note": "Verified 2026-12-11 from the public AWS Price List bulk API (no auth). Regional CRIS endpoints are 10% dearer; use the global profile. pricing:GetProducts is denied for the axiom-dev user, so the bulk files were used instead.",
+ "prices": [
+  {
+   "model_id": "global.anthropic.claude-sonnet-4-6",
+   "mode": "on_demand",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 3.0,
+   "usd_per_mtok_out": 15.0,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1_InputTokenCount_Global / USE1_OutputTokenCount_Global",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
+   "fetched_at": "2026-12-11"
+  },
+  {
+   "model_id": "global.anthropic.claude-sonnet-4-6",
+   "mode": "batch",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 1.5,
+   "usd_per_mtok_out": 7.5,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1_InputTokenCount_Global_Batch / USE1_OutputTokenCount_Global_Batch",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
+   "fetched_at": "2026-12-11"
+  },
+  {
+   "model_id": "global.anthropic.claude-sonnet-4-6",
+   "mode": "cache_write_5m",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 3.75,
+   "usd_per_mtok_out": null,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1_CacheWriteInputTokenCount_Global",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
+   "fetched_at": "2026-12-11"
+  },
+  {
+   "model_id": "global.anthropic.claude-sonnet-4-6",
+   "mode": "cache_write_1h",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 6.0,
+   "usd_per_mtok_out": null,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1_CacheWrite1hInputTokenCount_Global",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
+   "fetched_at": "2026-12-11"
+  },
+  {
+   "model_id": "global.anthropic.claude-sonnet-4-6",
+   "mode": "cache_read",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 0.3,
+   "usd_per_mtok_out": null,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1_CacheReadInputTokenCount_Global",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/20261208131252/us-east-1/index.json",
+   "fetched_at": "2026-12-11"
+  },
+  {
+   "model_id": "qwen.qwen3-32b-v1:0",
+   "mode": "on_demand",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 0.15,
+   "usd_per_mtok_out": 0.6,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1-Qwen3-32B-input/output-tokens",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json (publication 2026-12-04)",
+   "fetched_at": "2026-12-11"
+  },
+  {
+   "model_id": "qwen.qwen3-32b-v1:0",
+   "mode": "batch",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 0.075,
+   "usd_per_mtok_out": 0.3,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1-Qwen3-32B-input/output-tokens-batch",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json (publication 2026-12-04)",
+   "fetched_at": "2026-12-11"
+  },
+  {
+   "model_id": "qwen.qwen3-32b-v1:0",
+   "mode": "flex",
+   "region": "us-east-1",
+   "usd_per_mtok_in": 0.075,
+   "usd_per_mtok_out": 0.3,
+   "source": "aws_price_list_bulk_api",
+   "sku": "USE1-Qwen3-32B-input/output-tokens-flex",
+   "offer_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json (publication 2026-12-04)",
+   "fetched_at": "2026-12-11"
+  }
+ ]
+}

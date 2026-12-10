@@ -155,14 +155,15 @@ def reserve(job_id: str, experiment: str, model: str, mode: str, *, price_in: fl
 
 
 def settle(job_id: str, *, price_in: float, price_out: float, tokens_in: int, tokens_out: int,
-           path: Path | None = None) -> float:
+           path: Path | None = None, pre_tax_override: float | None = None) -> float:
     """Replace the reservation with the usage the service reported. Returns gross USD."""
     p = path or LEDGER_PATH
     with _locked(p):
         prev = state(p)["jobs"].get(job_id)
         if not prev or prev["event"] != "reserved":
             raise FrontierRefused(f"job {job_id!r} has no open reservation to settle")
-        pre = (tokens_in * price_in + tokens_out * price_out) / 1e6
+        # Cached calls bill cache reads/writes at their own rates; the caller prices those and passes the total.
+        pre = pre_tax_override if pre_tax_override is not None else (tokens_in * price_in + tokens_out * price_out) / 1e6
         gross = pre * (1 + tax_rate()) + (S3_ALLOWANCE_USD if prev["mode"] == "batch" else 0.0)
         _append(_entry("settled", job_id, prev["experiment"], prev["model"], prev["mode"], tokens_in, tokens_out, pre, gross), p)
     return gross

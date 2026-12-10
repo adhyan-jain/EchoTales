@@ -68,3 +68,11 @@ def test_fetch_paginates() -> None:
             return {"PriceList": [FIX[self.n - 1]], **({"NextToken": "x"} if self.n < 2 else {})}
 
     assert len(p.fetch_products(C())) == 2
+
+
+def test_loads_bulk_api_file_shape(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    f = tmp_path / "v.json"
+    f.write_text(json.dumps({"note": "x", "prices": [
+        {"model_id": "m", "mode": "cache_write_5m", "region": "r", "usd_per_mtok_in": 3.75, "usd_per_mtok_out": None,
+         "source": "aws_price_list_bulk_api", "sku": "s", "offer_url": "u", "fetched_at": "t"}]}))
+    assert p.require_verified("m", "cache_write", path=f).usd_per_mtok_in == 3.75

@@ -1,0 +1,34 @@
+{
+ "checked_at": "2026-12-11",
+ "profile": "axiom-dev (owner-approved temporary)",
+ "region": "us-east-1",
+ "models": {
+  "global.anthropic.claude-sonnet-4-6": {
+   "foundation_model": "anthropic.claude-sonnet-4-6",
+   "status": "ACTIVE",
+   "invocation": "inference profile only (global and us profiles ACTIVE)",
+   "batch_price_listed": true
+  },
+  "qwen.qwen3-32b-v1:0": {
+   "status": "listed",
+   "inference": "ON_DEMAND",
+   "batch_price_listed": true
+  }
+ },
+ "min_records_per_job": {
+  "value": null,
+  "status": "UNVERIFIED: servicequotas:ListServiceQuotas denied for this user"
+ },
+ "iam": {
+  "attached": [
+   "IAMReadOnlyAccess",
+   "AmazonBedrockFullAccess"
+  ],
+  "missing_for_batch": [
+   "S3 bucket for batch input/output (s3:* denied)",
+   "Bedrock batch service role with S3 access (cannot create: IAM read-only)",
+   "servicequotas read (min records)"
+  ]
+ },
+ "flex_tier_sonnet_4_6": "not in price list, so batch is the only 50% route"
+}
