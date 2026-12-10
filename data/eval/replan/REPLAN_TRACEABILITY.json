@@ -436,10 +436,12 @@
    "section": "Capability targets",
    "requirement": "TARGET: State continuity into panels >=90% human-scored",
    "step": "targets",
-   "status": "todo",
-   "evidence": [],
+   "status": "owner_dependent",
+   "evidence": [
+    "data/eval/replan/human_gold_search.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "Online search 2026-12-10 found no public human-scored state-continuity set for comic panels (Manga109 gated, identity only, no outfit/injury/state labels). Automatic identity re-id check possible; state continuity needs a small owner-rated panel sample."
   },
   {
    "id": "R032",
