@@ -298,3 +298,29 @@ def test_review_approve_correct_reject_stamp_and_route(tmp_path: Path) -> None:
         assert len(res["workspace"]["mentions"]) == 1  # rejection adds nothing to the human workspace
     finally:
         store.close()
+
+
+def test_http_validate_and_candidates_endpoints(tmp_path: Path) -> None:
+    import threading
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+
+    from scripts.review.annotation_studio.server import make_handler
+
+    store = _make_store(tmp_path)
+    store.close()
+    out_dir = tmp_path / "gold_val"
+    _seed_candidate(out_dir)
+    state = AnnotationStudioState(tmp_path / "ri.db", "reverend-insanity", out_dir)
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(state))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        base = f"http://127.0.0.1:{srv.server_address[1]}"
+        rep = json.loads(urllib.request.urlopen(f"{base}/api/validate").read())
+        assert rep["unreviewed_machine"]["count"] == 1 and "summary" in rep
+        assert len(json.loads(urllib.request.urlopen(f"{base}/api/candidates").read())["candidates"]) == 1
+        assert json.loads(urllib.request.urlopen(f"{base}/api/meta").read())["pending_candidates"] == 1
+    finally:
+        srv.shutdown()
+        srv.server_close()
+        state.close()

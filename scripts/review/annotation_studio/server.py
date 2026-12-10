@@ -52,6 +52,11 @@ from echotales.pipeline.eval.gold import (
     write_gold,
 )
 
+try:
+    from scripts.review.annotation_studio.validate_workspace import summary_text, validate_workspace
+except ImportError:  # launched as `python server.py`: the Studio directory is sys.path[0]
+    from validate_workspace import summary_text, validate_workspace
+
 log = logging.getLogger(__name__)
 
 STATIC_DIR = Path(__file__).resolve().parent
@@ -439,6 +444,15 @@ def make_handler(state: AnnotationStudioState):
                 return
             if parsed.path == "/api/annotations":
                 self._send_json(load_workspace(state.out_dir, state.novel_id))
+                return
+            if parsed.path == "/api/validate":
+                def story(ch: float) -> str | None:
+                    c = state.store.get_chapter(state.novel_id, ch)
+                    return c.story_text if c else None
+
+                rep = validate_workspace(state.out_dir, state.novel_id, story)
+                rep["summary"] = summary_text(rep)
+                self._send_json(rep)
                 return
             if parsed.path == "/api/entities":
                 self._send_json(EntityRegistry.load(state.out_dir, state.novel_id).entities)
