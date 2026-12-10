@@ -110,6 +110,31 @@ class ContinuityEdge(BaseModel):
     source_row_id: int | None = None
 
 
+#: Relation-key vocabulary for type/instance, ownership and control (replan "Type versus instance", Phase L). These
+#: are `Relation.type` values, not new tables: an owner or a possessor is a relation between two selves like any
+#: other, and keeping them there means `state_of` already scopes them by time and observer.
+INSTANCE_OF = "INSTANCE_OF"
+DERIVED_FROM = "DERIVED_FROM"
+OWNED_BY = "OWNED_BY"
+POSSESSED_BY = "POSSESSED_BY"
+CONTROLLED_BY = "CONTROLLED_BY"
+LOCATED_AT = "LOCATED_AT"
+USED_IN = "USED_IN"
+CREATED_BY = "CREATED_BY"
+DESTROYED_AT = "DESTROYED_AT"
+
+TYPE_INSTANCE_RELATION_KEYS: tuple[str, ...] = (
+    INSTANCE_OF,
+    DERIVED_FROM,
+    OWNED_BY,
+    POSSESSED_BY,
+    CONTROLLED_BY,
+    LOCATED_AT,
+    USED_IN,
+    CREATED_BY,
+    DESTROYED_AT,
+)
+
 #: Active hypotheses kept per (kind, subject). The replan fixes k=3: more candidates than that is retrieval noise the
 #: scorer should already have cut, and an unbounded list is how a hypothesis table turns into a second clustering.
 HYPOTHESIS_TOP_K = 3
@@ -167,7 +192,17 @@ def claim_projectable_to_world(modality: Modality, frame_type: str) -> bool:
 
 
 __all__ = [
+    "CONTROLLED_BY",
+    "CREATED_BY",
+    "DERIVED_FROM",
+    "DESTROYED_AT",
     "HYPOTHESIS_TOP_K",
+    "INSTANCE_OF",
+    "LOCATED_AT",
+    "OWNED_BY",
+    "POSSESSED_BY",
+    "TYPE_INSTANCE_RELATION_KEYS",
+    "USED_IN",
     "ArgumentRef",
     "ClaimObservation",
     "ClaimTruth",

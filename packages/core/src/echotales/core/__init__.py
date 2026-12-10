@@ -65,7 +65,17 @@ from echotales.core.readset import (
     hash_read_set,
 )
 from echotales.core.representation import (
+    CONTROLLED_BY,
+    CREATED_BY,
+    DERIVED_FROM,
+    DESTROYED_AT,
     HYPOTHESIS_TOP_K,
+    INSTANCE_OF,
+    LOCATED_AT,
+    OWNED_BY,
+    POSSESSED_BY,
+    TYPE_INSTANCE_RELATION_KEYS,
+    USED_IN,
     ArgumentRef,
     ClaimObservation,
     ContinuityEdge,
@@ -99,10 +109,20 @@ from echotales.core.visual_memory import (
 )
 
 __all__ = [
+    "CONTROLLED_BY",
+    "CREATED_BY",
+    "DERIVED_FROM",
+    "DESTROYED_AT",
     "HYPOTHESIS_TOP_K",
+    "INSTANCE_OF",
+    "LOCATED_AT",
     "MAIN_TIMELINE",
     "OBSERVER_READER",
     "OBSERVER_SYSTEM",
+    "OWNED_BY",
+    "POSSESSED_BY",
+    "TYPE_INSTANCE_RELATION_KEYS",
+    "USED_IN",
     "AliasBinding",
     "AliasType",
     "ArgumentRef",

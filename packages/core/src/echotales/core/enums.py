@@ -46,6 +46,10 @@ class TargetKind(StrEnum):
     #: "Mystery Pryer" (Sequence names). "Seers" and "a Seer" show it is a
     #: class, not an individual (`resolve/class_nouns.py`).
     CATEGORY = "CATEGORY"
+    #: A kind of thing rather than a thing: an office, a role, an organisation type, an object type, an
+    #: ability or formula (replan "Type versus instance"). Instances point at it with INSTANCE_OF. Never a person,
+    #: so casting and panel code, which gate on `is_person`, skip it without a change.
+    ENTITY_TYPE = "ENTITY_TYPE"
 
     @property
     def is_person(self) -> bool:
