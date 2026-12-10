@@ -364,6 +364,54 @@ def version_of(ws: Workspace) -> dict[str, Any]:
     }
 
 
+def to_goldset(
+    ws: Workspace,
+    *,
+    split: str | None = None,
+    view: str = "final",
+    as_of: float | None = None,
+    unknown_policy: str = "exclude",
+):
+    """Annotator-confirmed `GoldSet` for the evaluators, carrying the structure the exporter squashed.
+
+    `unknown_policy`: `exclude` (an unknown/unresolved mention has no gold identity: it stays in the set as
+    `is_unresolved_gold=True` with an empty identity) or `cluster` (mentions sharing a provisional tag keep their
+    stable `unk:` id as the identity, so recurring unnamed characters can be scored as clusters).
+    Nothing is invented: an unlabelled mention keeps an empty identity.
+    """
+    from .gold import GoldMention, GoldSet, MentionKind, Provenance, ReviewDepth
+
+    rows = {r["id"]: r for r in identity_view(ws, view, as_of)}
+    out = []
+    for m in ws.mentions:
+        r = rows[m.id]
+        if split is not None and r["split"] != split:
+            continue
+        unknown = r["status"] == "unknown"
+        identity = r["identity"] if (not unknown or unknown_policy == "cluster") else ""
+        if r["status"] in ("not_an_entity", "unlabelled"):
+            identity = ""
+        out.append(
+            GoldMention(
+                novel_id=ws.novel_id,
+                chapter=m.chapter,
+                offset=m.offset,
+                surface=m.surface,
+                identity=identity,
+                kind=MentionKind(m.kind),
+                alias_type=AliasType(m.alias_type),
+                provenance=Provenance.HUMAN,
+                confirmed=True,
+                confirmed_by=ws.annotator or "owner",
+                review_depth=ReviewDepth.PER_RECORD,
+                note=m.note,
+                mention_category=m.category,
+                is_unresolved_gold=unknown or m.is_unresolved,
+            )
+        )
+    return GoldSet(novel_id=ws.novel_id, mentions=out)
+
+
 def derive(ws: Workspace, out_dir: Path) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     final = identity_view(ws, "final")

@@ -7,7 +7,7 @@ Updated 2026-12-10. Split discipline: P&P dev = ch 1-20, test = ch 21-61 (frozen
 | 1 | Unified scoreboard (EGIS, BookNLP, Maverick-XL) with chapter bootstrap | done (dev/test run) | data/eval/scoreboard/ |
 | 2 | Discourse pronoun linker + ablations + operating points | done on dev, opt-in | data/eval/pronoun_discourse_*_dev.json |
 | 3 | Reversible surface reassignment (name-cluster correction mechanism) | done, detector pending | resolve/correction.py |
-| 4 | Studio adapter + validator (stable unknown ids, reveals, legacy) | done | eval/studio_adapter.py, tests |
+| 4 | Studio adapter + validator + goldset conversion + eval/recalibrate entrypoint | done | eval/studio_adapter.py, scripts/eval/ri_gold_eval.py, tests; wiring verified, scoring refuses < 150 gold mentions per split |
 | 5 | Speaker / addressee / pronoun measured as separate tasks | done (dev) | scripts/eval/discourse_tasks.py, data/eval/pronoun_discourse_tasks_dev.json: speaker verb_adjacent 74%, same_paragraph 77%, two_party 43%, alt_addressee 47%; addressee vocative 50%, alt_prev_speaker 50% |
 | 6 | Per-category gates, risk-coverage, matched coverage | done (dev) | cross-fitted calibrated confidence per category x route x depth; points high_precision 0.65, balanced 0.5, experimental 0; matched coverage vs BookNLP not possible (no confidence, 96% coverage), documented |
 | 7 | Correlated-error control | done (dev) | chain depth tracked per attribution; depth 2 addressee accuracy 27% vs 78% at depth 1; max_chain_depth gate and depth in evidence_json, default off |
@@ -19,3 +19,17 @@ Updated 2026-12-10. Split discipline: P&P dev = ch 1-20, test = ch 21-61 (frozen
 | 13 | Freeze configs, one test run | todo (leakage audit done: data/eval/leakage_audit.md) | |
 | 14 | LitBank / LotM / ORV / RI evaluations | LitBank done; LotM/ORV/RI todo | LitBank 80 untuned docs: LEA F1 17.6 (no linker) -> 21.4 / 26.2 / 26.8 (high_precision / balanced / experimental), wrong per 100 gold 1.1 -> 3.7 / 6.4 / 6.9; data/eval/litbank_discourse.json |
 | 15 | Requirement audit, V7 prep, handoff docs | audit done; V7 prep, handoff todo | data/eval/requirement_audit.json (10 verified, 4 unverified, 5 partial, 1 annotation-dependent) |
+
+## When the owner's RI gold is ready (all read-only on data/gold/ri_studio/, no label is created or changed)
+
+```bash
+source .venv/bin/activate
+python -m echotales.pipeline.eval.studio_adapter validate --db data/db/reverend-insanity.db   # schema, offsets, unknown ids, reveals
+python -m echotales.pipeline.eval.studio_adapter derive --out data/scratch/ri_gold_derived     # versioned manifest + identity view
+python scripts/eval/ri_gold_eval.py eval --db data/db/reverend-insanity.db                     # detection + linking per dev/test split
+python scripts/eval/ri_gold_eval.py recalibrate --db data/db/reverend-insanity.db              # fit on dev, report on test, candidate model to data/scratch/
+```
+Each scored split needs >= 150 confirmed mentions, otherwise it is reported as `insufficient_gold`, not as a score.
+Promotion of a recalibrated ScoringModel, sign-off and any evidence-driven correction need the owner.
+Known annotation findings (not edited): in the current 3-mention workspace, "Fang Yuan" and "Spring Autumn Cicada"
+carry no identity, and the item is typed `character`.

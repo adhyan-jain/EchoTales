@@ -91,3 +91,17 @@ def test_derive_never_touches_source_and_version_is_content_based(tmp_path: Path
     assert (src / "n-workspace.json").read_bytes() == before
     assert man["version"] == version_of(load_workspace(src, "n"))
     assert split_of(1) == "dev" and split_of(15) == "test" and split_of(2) == "unassigned"
+
+
+def test_to_goldset_keeps_structure_and_never_invents_identity(tmp_path: Path) -> None:
+    ms = [_m("m1", 1, unresolved=True, note="provisional_elder_ch15", ch=15), _m("m2", 9, "Fang Yuan", "Fang Yuan", cat="proper", ch=1), _m("m3", 20, "he", "", cat="pronoun", ch=1)]
+    ws = load_workspace(_ws(tmp_path, ms), "n")
+    from echotales.pipeline.eval.studio_adapter import to_goldset
+
+    g = {m.surface: m for m in to_goldset(ws).mentions}
+    assert g["the elder"].identity == "" and g["the elder"].is_unresolved_gold
+    assert g["Fang Yuan"].identity == "Fang Yuan" and g["Fang Yuan"].mention_category == "proper"
+    assert g["he"].identity == ""  # unlabelled stays empty
+    clustered = {m.surface: m for m in to_goldset(ws, unknown_policy="cluster").mentions}
+    assert clustered["the elder"].identity == unknown_id("n", "provisional_elder_ch15")
+    assert [m.surface for m in to_goldset(ws, split="dev").mentions] == ["Fang Yuan", "he"]

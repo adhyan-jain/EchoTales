@@ -39,6 +39,9 @@ class CalibrationSample:
     is_correct: bool
     surface: str = ""
     chapter: float = 0.0
+    #: The evidence vector the probability was computed from, kept so `ScoringModel.fit/calibrate` can be
+    #: re-run on gold (scripts/eval/ri_gold_eval.py recalibrate). None for samples built by hand.
+    evidence: object | None = None
 
 
 @dataclass(slots=True)
@@ -146,6 +149,7 @@ def collect_samples(
                         is_correct=candidate.target_id == want[gm.key],
                         surface=mention.text,
                         chapter=mention.chapter,
+                        evidence=vector,
                     )
                 )
                 break
