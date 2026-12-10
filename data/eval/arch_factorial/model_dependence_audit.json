@@ -1,0 +1,341 @@
+{
+ "generated": "2026-12-11",
+ "scope": "Step 0 of the model x architecture plan; line numbers verified against the tree at that date",
+ "rows": [
+  {
+   "site": "Mentions, hybrid NER",
+   "where": [
+    "packages/pipeline/src/echotales/pipeline/mentions/hybrid.py:113 (HybridDetector), :243-260 (_route), :71 FAST_GLINER_THRESHOLD",
+    "packages/pipeline/src/echotales/pipeline/mentions/ner_classify.py:132 (Task.NER_CLASSIFY, BATCH=40 at :25)"
+   ],
+   "backend": "GLiNER + spaCy locally; classifier via ModelClient, model `settings.mentions_classifier_model` (llm/client.py:_ollama_model), default qwen3:8b (config.py:252)",
+   "prompt": "ner_classify.py _SYSTEM/_PROMPT, schema in the same file (fingerprint :99)",
+   "caps": [
+    {
+     "cap": "tau_high 0.7 / tau_low 0.3 (config.py mentions_tau_*)",
+     "kind": "correctness",
+     "note": "routing thresholds measured in D69"
+    },
+    {
+     "cap": "BATCH=40 verdicts per call",
+     "kind": "hardware",
+     "note": "sized to Task.NER_CLASSIFY max_tokens 2048; not scaled in Step 0"
+    },
+    {
+     "cap": "classifier cannot propose names (closed list)",
+     "kind": "correctness",
+     "note": "by design: precision over recall"
+    }
+   ],
+   "configurable_step0": "Flag Settings.mentions_llm_may_propose added but NOT IMPLEMENTED (needs new classifier prompt/schema, would change the Track A prompt)"
+  },
+  {
+   "site": "Mentions, legacy NER",
+   "where": [
+    "packages/pipeline/src/echotales/pipeline/mentions/ner.py:290-296 (windows, Task.NER)"
+   ],
+   "backend": "ModelClient Task.NER, qwen2.5:7b (llm/tasks.py:115)",
+   "prompt": "ner.py _NER_PROMPT, NerResponse",
+   "caps": [
+    {
+     "cap": "_windows(text) window size",
+     "kind": "hardware",
+     "note": "not read; left as is"
+    },
+    {
+     "cap": "Task.NER max_tokens 2048",
+     "kind": "hardware",
+     "note": "profile constant"
+    }
+   ],
+   "configurable_step0": "no"
+  },
+  {
+   "site": "Coreference / anaphora (f-coref)",
+   "where": [
+    "packages/pipeline/src/echotales/pipeline/anaphora/fcoref_evidence.py:79 (FCOREF_MODEL_ID), :101 FCorefPredictor"
+   ],
+   "backend": "biu-nlp/f-coref via fastcoref, local, not an LLM and not routed through ModelClient",
+   "prompt": "n/a (encoder)",
+   "caps": [
+    {
+     "cap": "none read",
+     "kind": "n/a",
+     "note": "encoder, context set by the model"
+    }
+   ],
+   "configurable_step0": "no (no LLM seam applies)"
+  },
+  {
+   "site": "Resolve adjudication",
+   "where": [
+    "packages/pipeline/src/echotales/pipeline/resolve/adjudicate.py:78 adjudicate(), prompt :88-97, :96 context[:1200]",
+    "packages/pipeline/src/echotales/pipeline/resolve/runner.py:903-924 adjudicate_remaining, router built at :1163"
+   ],
+   "backend": "LLMRouter (llm/router.py), escalation path; dormant in the CLI (see off-plan)",
+   "prompt": "adjudicate.py SYSTEM + AdjudicationResponse",
+   "caps": [
+    {
+     "cap": "context[:1200]",
+     "kind": "hardware",
+     "note": "scales with capability_scale(router)"
+    },
+    {
+     "cap": "max_tokens=500",
+     "kind": "hardware",
+     "note": "not scaled"
+    },
+    {
+     "cap": "LINK threshold/confidence from gate (0.80/0.35)",
+     "kind": "correctness",
+     "note": "now Settings.resolve_link/new_threshold, default unchanged"
+    }
+   ],
+   "configurable_step0": "yes: context cap (ModelCapabilities) and gate thresholds (Settings)"
+  },
+  {
+   "site": "Resolve scorer/gate",
+   "where": [
+    "packages/pipeline/src/echotales/pipeline/resolve/gate.py:32-33,70-71,129,229",
+    "packages/pipeline/src/echotales/pipeline/resolve/score.py:67,81,197,235",
+    "packages/pipeline/src/echotales/pipeline/resolve/evidence.py:586"
+   ],
+   "backend": "no model (logistic scorer + conformal gate)",
+   "prompt": "n/a",
+   "caps": [
+    {
+     "cap": "link 0.80, new 0.35, surface floor 0.80, containment floor 0.86",
+     "kind": "correctness",
+     "note": "calibrated gates; exposed as Settings for the E3b ablation only"
+    }
+   ],
+   "configurable_step0": "yes: Settings.resolve_link_threshold, resolve_new_threshold, resolve_surface_similarity_floor, resolve_name_containment_floor"
+  },
+  {
+   "site": "Speakers, contextual",
+   "where": [
+    "packages/pipeline/src/echotales/pipeline/speakers/contextual.py:79 (Task.SPEAKER_ATTRIBUTION), confidence cap/floor after :96",
+    "packages/pipeline/src/echotales/pipeline/speakers/runner.py:31 _windows"
+   ],
+   "backend": "ModelClient Task.SPEAKER_ATTRIBUTION (llm/tasks.py:175)",
+   "prompt": "contextual.py SYSTEM + ContextualAttributionResponse; roster[:60]",
+   "caps": [
+    {
+     "cap": "confidence cap 0.65, drop floor 0.5",
+     "kind": "correctness",
+     "note": "8B confidence is uncalibrated; ablation via Settings.speaker_contextual_cap/floor/use_model_confidence"
+    },
+    {
+     "cap": "roster[:60]",
+     "kind": "hardware",
+     "note": "not scaled"
+    }
+   ],
+   "configurable_step0": "yes: cap, floor, use_model_confidence"
+  },
+  {
+   "site": "Reader, speakers pass",
+   "where": [
+    "packages/pipeline/src/echotales/pipeline/reader/speakers_pass.py:37 WINDOW_CHARS, :41 MAX_CAST, :381 and :858 (Task.READER), :611 read_chapter_speakers"
+   ],
+   "backend": "Task.READER, gemma2:9b default (llm/tasks.py:216, env ECHOTALES_READER_MODEL)",
+   "prompt": "speakers_pass.py _prompt :321",
+   "caps": [
+    {
+     "cap": "WINDOW_CHARS 2600",
+     "kind": "hardware",
+     "note": "measured: larger windows made the 7B drop tags; scales with capability_scale(client)"
+    },
+    {
+     "cap": "MAX_CAST 14",
+     "kind": "hardware",
+     "note": "scales"
+    },
+    {
+     "cap": "MAX_ATTEMPTS 3",
+     "kind": "correctness",
+     "note": "re-ask rounds"
+    },
+    {
+     "cap": "aliases[:6]",
+     "kind": "hardware",
+     "note": "not scaled"
+    }
+   ],
+   "configurable_step0": "yes: window and MAX_CAST via ModelCapabilities"
+  },
+  {
+   "site": "Reader, facts / delivery / identity passes",
+   "where": [
+    "packages/pipeline/src/echotales/pipeline/reader/facts_pass.py:31 FACT_CONFIDENCE, :417-424 (Task.READER)",
+    "packages/pipeline/src/echotales/pipeline/reader/delivery_pass.py:137",
+    "packages/pipeline/src/echotales/pipeline/reader/speakers_verify.py:99"
+   ],
+   "backend": "Task.READER",
+   "prompt": "facts_pass.py claim schemas (AppearanceClaim etc.), no confidence field",
+   "caps": [
+    {
+     "cap": "fact confidence fixed 0.8",
+     "kind": "correctness",
+     "note": "Settings.facts_confidence; facts_use_model_confidence NOT implemented (schema has no confidence, adding it changes the prompt)"
+    },
+    {
+     "cap": "windows() shared with speakers pass (2600)",
+     "kind": "hardware",
+     "note": "the facts/delivery callers keep the default, only the speakers pass passes scale"
+    }
+   ],
+   "configurable_step0": "partly: fixed value only"
+  },
+  {
+   "site": "Claims",
+   "where": [
+    "packages/pipeline/src/echotales/pipeline/knowledge/claims.py:55 _WINDOW_CHARS, :362-381 _prompt_window, :457-467 call (Task.READER), :842"
+   ],
+   "backend": "Task.READER",
+   "prompt": "claims.py _prompt_window; ChapterClaimsOut",
+   "caps": [
+    {
+     "cap": "window 7500 chars",
+     "kind": "hardware",
+     "note": "scales"
+    },
+    {
+     "cap": "cast[:35]",
+     "kind": "hardware",
+     "note": "scales"
+    },
+    {
+     "cap": "\"at most 5 relations and 7 claims\"",
+     "kind": "hardware",
+     "note": "scales (output budget)"
+    },
+    {
+     "cap": "fallback labels[:25]",
+     "kind": "hardware",
+     "note": "not scaled"
+    }
+   ],
+   "configurable_step0": "yes"
+  },
+  {
+   "site": "Events",
+   "where": [
+    "packages/pipeline/src/echotales/pipeline/knowledge/events.py:1-12"
+   ],
+   "backend": "no model call found: dependency-parse triggers (spaCy), closed lemma lists",
+   "prompt": "n/a",
+   "caps": [
+    {
+     "cap": "closed trigger lemma lists",
+     "kind": "correctness",
+     "note": "precision over recall"
+    }
+   ],
+   "configurable_step0": "n/a"
+  },
+  {
+   "site": "Storyboard director",
+   "where": [
+    "packages/pipeline/src/echotales/pipeline/storyboard/director.py:189 (Task.STORYBOARD), :128 model override, :889 window loop",
+    "packages/pipeline/src/echotales/pipeline/storyboard/inputs.py:25-26,357 windows",
+    "packages/pipeline/src/echotales/pipeline/storyboard/story_grounding.py:104,178,299,406"
+   ],
+   "backend": "Task.STORYBOARD (llm/tasks.py:250); model overridable via TASK_PROFILES replace at director.py:128",
+   "prompt": "storyboard/prompts.py, plan_schema.py",
+   "caps": [
+    {
+     "cap": "MAX_WINDOW_BLOCKS 14 / MAX_WINDOW_WORDS 520",
+     "kind": "hardware",
+     "note": "scales"
+    },
+    {
+     "cap": "validators/schema limits",
+     "kind": "correctness",
+     "note": "not touched"
+    }
+   ],
+   "configurable_step0": "yes: window via ModelCapabilities"
+  },
+  {
+   "site": "Screenplay compiler",
+   "where": [
+    "packages/pipeline/src/echotales/pipeline/screenplay/compiler.py:39 ScreenplayLLM Protocol, :322-333 (chapter_text[:4000], llm.complete(prompt, system=))"
+   ],
+   "backend": "injected object with complete(prompt, system); bypasses ModelClient and Task profiles",
+   "prompt": "inline in compile function",
+   "caps": [
+    {
+     "cap": "chapter_text[:4000]",
+     "kind": "hardware",
+     "note": "not scaled; outside the plan's list"
+    }
+   ],
+   "configurable_step0": "no"
+  },
+  {
+   "site": "Legacy panel director",
+   "where": [
+    "packages/pipeline/src/echotales/pipeline/render/direction.py:739-764 (Task.PANEL_DIRECTION, one retry)",
+    "packages/pipeline/src/echotales/pipeline/persona/identity_lock.py:274",
+    "packages/pipeline/src/echotales/pipeline/render/staging.py:149"
+   ],
+   "backend": "Task.PANEL_DIRECTION, gemma2:9b, max_tokens 500 (llm/tasks.py:232); client.py:168-195 gives it its own num_ctx/model policy",
+   "prompt": "render/direction.py build_prompt",
+   "caps": [
+    {
+     "cap": "director_num_ctx 4096 (compute.py policy)",
+     "kind": "hardware",
+     "note": "local-low policy"
+    },
+    {
+     "cap": "max_tokens 500",
+     "kind": "hardware",
+     "note": "profile"
+    }
+   ],
+   "configurable_step0": "no"
+  },
+  {
+   "site": "Image generation",
+   "where": [
+    "packages/pipeline/src/echotales/pipeline/workers_zimage.py:51 (Tongyi-MAI/Z-Image-Turbo)",
+    "packages/pipeline/src/echotales/pipeline/workers_local.py:41 (NoobAI-XL)",
+    "packages/pipeline/src/echotales/pipeline/workers_anima.py:38"
+   ],
+   "backend": "local diffusion workers",
+   "prompt": "persona/prompt.py fit_to_budget (CLIP 77 tokens)",
+   "caps": [
+    {
+     "cap": "CLIP 77-token budget",
+     "kind": "correctness",
+     "note": "architecture limit of the text encoder"
+    }
+   ],
+   "configurable_step0": "no (out of scope)"
+  },
+  {
+   "site": "TTS",
+   "where": [
+    "packages/pipeline/src/echotales/pipeline/voice/engine.py:100 TTSEngine Protocol, :142 ChatterboxEngine"
+   ],
+   "backend": "local Chatterbox",
+   "prompt": "n/a",
+   "caps": [
+    {
+     "cap": "none read",
+     "kind": "n/a",
+     "note": ""
+    }
+   ],
+   "configurable_step0": "no (out of scope)"
+  }
+ ],
+ "off_plan_findings": [
+  "Stages borrowing Task.READER / Task.PANEL_DIRECTION cannot be given their own model: glossary.py:198,207, dossier.py:322,367,456, location_extract.py:222, claims.py:467, persona/looks.py:455 and persona/gender.py:367 use Task.READER; persona/identity_lock.py:274 and render/staging.py:149 use Task.PANEL_DIRECTION. Changing the model for one changes it for all (model resolves per Task in llm/client.py:_ollama_model).",
+  "LLMRouter is dormant in the CLI: the only place a router is passed is resolve/runner.py:1163 (`router=router if use_llm else None`); no `LLMRouter(` is constructed anywhere in packages/pipeline/src outside llm/router.py (grep), commands.py builds only a ModelClient (_build_client), and adjudicate_remaining returns 0 when self.router is None (runner.py:909).",
+  "scripts/review/llm_annotate.py:318 does `from openai import OpenAI` (conflicts with D71). test_no_api_clients.py only scans packages/*/src (minus research) and scripts/ceiling, so it does not see it. Reported only, not changed.",
+  "ModelClient.backend still reports the configured backend (stub) while a registered override handles dispatch (override is checked first in _provider_for); code that logs client.backend will say stub during a Track B run. model_for() was patched to return the override's model.",
+  "LLMResult carries no `track` stamp yet; the plan says to stamp track on every result. Not done in Step 0 (store.log_llm_call tier is 'api' for Track B, which is the only distinguishing mark)."
+ ]
+}

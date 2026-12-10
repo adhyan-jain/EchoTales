@@ -1,0 +1,36 @@
+# Model dependence audit (Step 0)
+
+Every model call site, where its caps live, and whether each cap is `hardware` (should scale with the model) or `correctness` (keep). Source of truth: `data/eval/arch_factorial/model_dependence_audit.json`. Line numbers read from the tree on 2026-12-11.
+
+Seams added in Step 0: `register_provider_override` (llm/base.py, re-exported by llm/client.py), `LLMProvider.track` / `.capabilities` and `capability_scale()` (floor 1.0, so Track A prompts are byte-identical, `test_capability_golden_prompts.py`), gate-ablation `Settings` fields (config.py), `--backend/--model` on the QA harnesses.
+
+| Call site | Where | Backend | Caps (class) | Step 0 |
+|---|---|---|---|---|
+| Mentions, hybrid NER | `mentions/hybrid.py:113 (HybridDetector), :243-260 (_route), :71 FAST_GLINER_THRESHOLD`<br>`mentions/ner_classify.py:132 (Task.NER_CLASSIFY, BATCH=40 at :25)` | GLiNER + spaCy locally; classifier via ModelClient, model `settings.mentions_classifier_model` (llm/client.py:_ollama_model), default qwen3:8b (config.py:252) | tau_high 0.7 / tau_low 0.3 (config.py mentions_tau_*) (correctness); BATCH=40 verdicts per call (hardware); classifier cannot propose names (closed list) (correctness) | Flag Settings.mentions_llm_may_propose added but NOT IMPLEMENTED (needs new classifier prompt/schema, would change the Track A prompt) |
+| Mentions, legacy NER | `mentions/ner.py:290-296 (windows, Task.NER)` | ModelClient Task.NER, qwen2.5:7b (llm/tasks.py:115) | _windows(text) window size (hardware); Task.NER max_tokens 2048 (hardware) | no |
+| Coreference / anaphora (f-coref) | `anaphora/fcoref_evidence.py:79 (FCOREF_MODEL_ID), :101 FCorefPredictor` | biu-nlp/f-coref via fastcoref, local, not an LLM and not routed through ModelClient | none read (n/a) | no (no LLM seam applies) |
+| Resolve adjudication | `resolve/adjudicate.py:78 adjudicate(), prompt :88-97, :96 context[:1200]`<br>`resolve/runner.py:903-924 adjudicate_remaining, router built at :1163` | LLMRouter (llm/router.py), escalation path; dormant in the CLI (see off-plan) | context[:1200] (hardware); max_tokens=500 (hardware); LINK threshold/confidence from gate (0.80/0.35) (correctness) | yes: context cap (ModelCapabilities) and gate thresholds (Settings) |
+| Resolve scorer/gate | `resolve/gate.py:32-33,70-71,129,229`<br>`resolve/score.py:67,81,197,235`<br>`resolve/evidence.py:586` | no model (logistic scorer + conformal gate) | link 0.80, new 0.35, surface floor 0.80, containment floor 0.86 (correctness) | yes: Settings.resolve_link_threshold, resolve_new_threshold, resolve_surface_similarity_floor, resolve_name_containment_floor |
+| Speakers, contextual | `speakers/contextual.py:79 (Task.SPEAKER_ATTRIBUTION), confidence cap/floor after :96`<br>`speakers/runner.py:31 _windows` | ModelClient Task.SPEAKER_ATTRIBUTION (llm/tasks.py:175) | confidence cap 0.65, drop floor 0.5 (correctness); roster[:60] (hardware) | yes: cap, floor, use_model_confidence |
+| Reader, speakers pass | `reader/speakers_pass.py:37 WINDOW_CHARS, :41 MAX_CAST, :381 and :858 (Task.READER), :611 read_chapter_speakers` | Task.READER, gemma2:9b default (llm/tasks.py:216, env ECHOTALES_READER_MODEL) | WINDOW_CHARS 2600 (hardware); MAX_CAST 14 (hardware); MAX_ATTEMPTS 3 (correctness); aliases[:6] (hardware) | yes: window and MAX_CAST via ModelCapabilities |
+| Reader, facts / delivery / identity passes | `reader/facts_pass.py:31 FACT_CONFIDENCE, :417-424 (Task.READER)`<br>`reader/delivery_pass.py:137`<br>`reader/speakers_verify.py:99` | Task.READER | fact confidence fixed 0.8 (correctness); windows() shared with speakers pass (2600) (hardware) | partly: fixed value only |
+| Claims | `knowledge/claims.py:55 _WINDOW_CHARS, :362-381 _prompt_window, :457-467 call (Task.READER), :842` | Task.READER | window 7500 chars (hardware); cast[:35] (hardware); "at most 5 relations and 7 claims" (hardware); fallback labels[:25] (hardware) | yes |
+| Events | `knowledge/events.py:1-12` | no model call found: dependency-parse triggers (spaCy), closed lemma lists | closed trigger lemma lists (correctness) | n/a |
+| Storyboard director | `storyboard/director.py:189 (Task.STORYBOARD), :128 model override, :889 window loop`<br>`storyboard/inputs.py:25-26,357 windows`<br>`storyboard/story_grounding.py:104,178,299,406` | Task.STORYBOARD (llm/tasks.py:250); model overridable via TASK_PROFILES replace at director.py:128 | MAX_WINDOW_BLOCKS 14 / MAX_WINDOW_WORDS 520 (hardware); validators/schema limits (correctness) | yes: window via ModelCapabilities |
+| Screenplay compiler | `screenplay/compiler.py:39 ScreenplayLLM Protocol, :322-333 (chapter_text[:4000], llm.complete(prompt, system=))` | injected object with complete(prompt, system); bypasses ModelClient and Task profiles | chapter_text[:4000] (hardware) | no |
+| Legacy panel director | `render/direction.py:739-764 (Task.PANEL_DIRECTION, one retry)`<br>`persona/identity_lock.py:274`<br>`render/staging.py:149` | Task.PANEL_DIRECTION, gemma2:9b, max_tokens 500 (llm/tasks.py:232); client.py:168-195 gives it its own num_ctx/model policy | director_num_ctx 4096 (compute.py policy) (hardware); max_tokens 500 (hardware) | no |
+| Image generation | `workers_zimage.py:51 (Tongyi-MAI/Z-Image-Turbo)`<br>`workers_local.py:41 (NoobAI-XL)`<br>`workers_anima.py:38` | local diffusion workers | CLIP 77-token budget (correctness) | no (out of scope) |
+| TTS | `voice/engine.py:100 TTSEngine Protocol, :142 ChatterboxEngine` | local Chatterbox | none read (n/a) | no (out of scope) |
+
+## Off-plan findings (reported, not changed)
+
+- Stages borrowing Task.READER / Task.PANEL_DIRECTION cannot be given their own model: glossary.py:198,207, dossier.py:322,367,456, location_extract.py:222, claims.py:467, persona/looks.py:455 and persona/gender.py:367 use Task.READER; persona/identity_lock.py:274 and render/staging.py:149 use Task.PANEL_DIRECTION. Changing the model for one changes it for all (model resolves per Task in llm/client.py:_ollama_model).
+- LLMRouter is dormant in the CLI: the only place a router is passed is resolve/runner.py:1163 (`router=router if use_llm else None`); no `LLMRouter(` is constructed anywhere in packages/pipeline/src outside llm/router.py (grep), commands.py builds only a ModelClient (_build_client), and adjudicate_remaining returns 0 when self.router is None (runner.py:909).
+- scripts/review/llm_annotate.py:318 does `from openai import OpenAI` (conflicts with D71). test_no_api_clients.py only scans packages/*/src (minus research) and scripts/ceiling, so it does not see it. Reported only, not changed.
+- ModelClient.backend still reports the configured backend (stub) while a registered override handles dispatch (override is checked first in _provider_for); code that logs client.backend will say stub during a Track B run. model_for() was patched to return the override's model.
+- LLMResult carries no `track` stamp yet; the plan says to stamp track on every result. Not done in Step 0 (store.log_llm_call tier is 'api' for Track B, which is the only distinguishing mark).
+
+## Not implemented
+
+- `Settings.mentions_llm_may_propose`: field reserved, no behaviour. Needs a new classifier prompt and schema.
+- `Settings.facts_use_model_confidence`: field reserved, no behaviour. The fact schemas carry no confidence field.
