@@ -1,4 +1,7 @@
-"""Bedrock batch inference (CreateModelInvocationJob) and cached on-demand Converse for the factorial study.
+"""UNUSED (2026-12-11): batch needs an S3 bucket and a service role the study's AWS user does not have, so on-demand
+Converse (`ondemand.py`) is the only paid mode. Kept, tested with fakes, in case the owner grants those rights later.
+
+Bedrock batch inference (CreateModelInvocationJob) and cached on-demand Converse for the factorial study.
 
 Every function here that can bill requires ECHOTALES_FRONTIER_PAID_OK=1 (via `ledger.reserve`) and a passing ledger
 reservation, a verified price row, and an allowlisted source id. Clients are injected, so tests use fakes and nothing in
