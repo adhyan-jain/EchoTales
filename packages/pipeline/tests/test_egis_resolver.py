@@ -628,3 +628,12 @@ def test_possessed_relational_and_distant_dialogue_title_never_force_link_sole_c
         ),
     )
     assert vec_king.relationship_deictic_resolution == 0.0
+
+
+def test_independent_contexts_count_a_repeated_passage_once() -> None:
+    from echotales.pipeline.resolve.evidence import count_independent_contexts, is_alias_firewall_confirmed
+
+    same_passage_twice = [(3.0, "seg-9"), (3.0, "seg-9")]
+    assert count_independent_contexts(same_passage_twice) == 1
+    assert not is_alias_firewall_confirmed(count_independent_contexts(same_passage_twice))
+    assert is_alias_firewall_confirmed(count_independent_contexts([(3.0, "seg-9"), (4.0, "seg-2")]))

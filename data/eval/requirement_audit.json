@@ -1,0 +1,186 @@
+{
+ "audited": "2026-12-10",
+ "method": "each requirement checked against code, a test that fails if it breaks, an integration into the run path, and a measured artefact; 126 EGIS/knowledge/observer tests re-run green the same day (stub mode)",
+ "classes": [
+  "implemented_and_verified",
+  "implemented_unverified",
+  "partial",
+  "missing",
+  "annotation_dependent"
+ ],
+ "requirements": [
+  {
+   "id": "R01",
+   "name": "Unknown-aware dossiers",
+   "class": "implemented_and_verified",
+   "code": "knowledge/dossier.py",
+   "tests": [
+    "test_knowledge_dossier.py",
+    "test_priority5_dossier_canon.py"
+   ],
+   "gap": "unit-level only; no run over a real multi-chapter DB checking dossiers never state unsupported facts"
+  },
+  {
+   "id": "R02",
+   "name": "Alias Firewall (titles, generic and relational descriptors never promote aliases)",
+   "class": "implemented_and_verified",
+   "code": "resolve/ + mentions/alias_type.py",
+   "tests": [
+    "test_egis_resolver.py (firewall, shared surname, relational, generic descriptors)"
+   ],
+   "measured": "data/eval/egis_ablation.json (litbank_prefilter_ablation)",
+   "gap": "discourse pronoun links proven not to write alias_binding (test_discourse_pronouns.py)"
+  },
+  {
+   "id": "R03",
+   "name": "Evidence independence (>=2 independent contexts or declaration to confirm an alias)",
+   "class": "partial",
+   "code": "resolve/evidence.py: independent_confirmations",
+   "tests": [
+    "test_egis_core.py counts 1 vs 2"
+   ],
+   "gap": "independent_confirmations is only ever the column default (1) outside tests: no writer increments it. Added resolve/evidence.count_independent_contexts (distinct chapter+segment, repeated passage counts once, tested). Wiring it into the alias-binding writer is OPEN; until then only explicit declaration confirms an alias"
+  },
+  {
+   "id": "R04",
+   "name": "Negative constraints / cannot_link (hard and soft)",
+   "class": "implemented_and_verified",
+   "code": "resolve/negatives.py",
+   "tests": [
+    "test_egis_resolver.py cases 06, 08, 09"
+   ]
+  },
+  {
+   "id": "R05",
+   "name": "Reversibility of identity decisions (no clustering, no union-find)",
+   "class": "implemented_and_verified",
+   "code": "mention-level links; discourse retract_discourse_links; resolve/correction.reassign_surface",
+   "tests": [
+    "test_discourse_pronouns.py (retraction, reassignment)"
+   ],
+   "gap": "name-cluster detector that proposes reassignments is not built; the mechanism is"
+  },
+  {
+   "id": "R06",
+   "name": "Truth-maintenance cascade (retraction invalidates dependent mentions, attributes, relations only)",
+   "class": "implemented_and_verified",
+   "code": "resolve/contradiction.retract_with_truth_maintenance",
+   "tests": [
+    "test_egis_resolver.py case 08"
+   ],
+   "gap": "downstream speakers/persona recomputation on a retraction is asserted for discourse links only (reassign test), not for personas"
+  },
+  {
+   "id": "R07",
+   "name": "Bitemporal model and state_of()",
+   "class": "implemented_and_verified",
+   "code": "core/state.py",
+   "tests": [
+    "core/tests/test_state.py (42)"
+   ]
+  },
+  {
+   "id": "R08",
+   "name": "Observer knowledge axis",
+   "class": "implemented_and_verified",
+   "code": "core/state.py, disclosure.py",
+   "tests": [
+    "test_observer_axis.py (11)",
+    "test_disclosure.py (13)"
+   ]
+  },
+  {
+   "id": "R09",
+   "name": "Spoiler / future-information prevention",
+   "class": "implemented_unverified",
+   "code": "core/disclosure.py, resolve prefix runs",
+   "tests": [
+    "test_disclosure.py",
+    "test_resolve_prefix.py"
+   ],
+   "gap": "faithfulness check exists (4.104) but was not re-run on the EGIS configuration; coref dev runs are prefix-only (leakage_audit.md)"
+  },
+  {
+   "id": "R10",
+   "name": "E3 relational/office inference and E4 baselines",
+   "class": "implemented_unverified",
+   "code": "resolve/runner.py, eval/baseline_e4.py",
+   "measured": "data/eval/e3_e4_results.json (GPU qwen3:8b, P&P 61 ch, LotM ch1-20)",
+   "gap": "not re-run after the discourse linker; silver references for LotM/ORV"
+  },
+  {
+   "id": "R11",
+   "name": "Speaker attribution integration (offices, provisional speakers, HUMAN decisions final)",
+   "class": "partial",
+   "code": "speakers/runner.py",
+   "measured": "PDNC P&P 27.4% precision among attributed (data/eval/egis_ablation.json)",
+   "gap": "low speaker precision; the new discourse speaker table is a separate, coref-only attribution and is not fed to the speaker stage (deliberate: 77% on dev is below the HUMAN bar)"
+  },
+  {
+   "id": "R12",
+   "name": "False-merge propagation measurement (FMPR)",
+   "class": "implemented_and_verified",
+   "code": "eval/mention_eval.evaluate_fmpr",
+   "measured": "egis_verification.json: FMPR wrong mentions 622 to 340",
+   "gap": "not recomputed with the discourse linker on"
+  },
+  {
+   "id": "R13",
+   "name": "Scene-graph contract and uncertainty repair budget (audio/visual hand-off)",
+   "class": "implemented_unverified",
+   "code": "knowledge/dossier.py SceneGraphContract, UncertaintyRepairBudget",
+   "tests": [
+    "test_priority5_dossier_canon.py"
+   ],
+   "gap": "no consumer-side validator in the visual pipeline yet (V7 prep item)"
+  },
+  {
+   "id": "R14",
+   "name": "Schema migrations for v4 tables",
+   "class": "implemented_and_verified",
+   "code": "core/store.py",
+   "tests": [
+    "test_egis_core.py"
+   ],
+   "gap": "migration of the real data/db files not exercised here (DBs unstamped, HANDOFF)"
+  },
+  {
+   "id": "R15",
+   "name": "Calibration (ECE, risk-coverage) infrastructure",
+   "class": "partial",
+   "code": "eval/calibrate.py; scripts/eval/discourse_tasks.py",
+   "gap": "pronoun linker calibrated on dev only; ScoringModel recalibration on gold is annotation_dependent"
+  },
+  {
+   "id": "R16",
+   "name": "End-to-end run on a real novel with EGIS configuration",
+   "class": "partial",
+   "measured": "P&P whole-book (egis_verification.json), dev prefix runs",
+   "gap": "LotM/ORV EGIS reruns are silver-only; RI needs the owner's gold"
+  },
+  {
+   "id": "R17",
+   "name": "Resource limits (8 GB VRAM, 16 GB RAM, local 8B max)",
+   "class": "implemented_unverified",
+   "gap": "no per-stage RAM/VRAM/runtime table existed; resource_benchmark.json added with the final handoff"
+  },
+  {
+   "id": "R18",
+   "name": "Regression suite",
+   "class": "implemented_and_verified",
+   "measured": "stub suite 3588 passed; the two historical failures were investigated: path test was environment dependent (fixed), ruff count rose before this work (202 to 232 across earlier commits)"
+  },
+  {
+   "id": "R19",
+   "name": "RI human-gold evaluation and recalibration",
+   "class": "annotation_dependent",
+   "gap": "owner is annotating; adapter, validator, split and manifests are ready (eval/studio_adapter.py)"
+  },
+  {
+   "id": "R20",
+   "name": "Visual (V7) integration of identity uncertainty",
+   "class": "partial",
+   "gap": "V7 merged and paused; consumer side checks pending (see V7 prep entry in COREF_PROGRESS.md)"
+  }
+ ]
+}

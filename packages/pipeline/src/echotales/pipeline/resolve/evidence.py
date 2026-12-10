@@ -638,6 +638,16 @@ def score_evidence(
     return vector
 
 
+def count_independent_contexts(contexts: list[tuple[float, str | int]]) -> int:
+    """Distinct (chapter, segment) contexts: the same sentence repeated or re-detected counts once.
+
+    Why: `independent_confirmations` was only ever the column default (1) outside tests, so nothing guarded
+    against one passage being counted twice (two detectors, a re-run, a quote repeated inside the same segment).
+    The caller passes where each confirmation came from; confirmations from one place are one confirmation.
+    """
+    return len({(float(ch), str(seg)) for ch, seg in contexts})
+
+
 def is_alias_firewall_confirmed(
     independent_confirmations: int,
     *,

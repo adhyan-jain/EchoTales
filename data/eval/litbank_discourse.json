@@ -1,0 +1,43 @@
+{
+ "docs": 80,
+ "split": "LitBank i%5!=0 (80 docs), never tuned on",
+ "variants": {
+  "none": {
+   "LEA_P": 26.18,
+   "LEA_R": 13.3,
+   "LEA_F1": 17.64,
+   "CoNLL_F1": 31.68,
+   "wrong_per_100_gold": 1.08,
+   "wrong_per_100_linked": 5.64,
+   "linked_coverage_pct": 19.11
+  },
+  "high_precision": {
+   "LEA_P": 30.61,
+   "LEA_R": 16.46,
+   "LEA_F1": 21.41,
+   "CoNLL_F1": 36.12,
+   "wrong_per_100_gold": 3.67,
+   "wrong_per_100_linked": 13.79,
+   "linked_coverage_pct": 26.58
+  },
+  "balanced": {
+   "LEA_P": 35.27,
+   "LEA_R": 20.88,
+   "LEA_F1": 26.23,
+   "CoNLL_F1": 40.73,
+   "wrong_per_100_gold": 6.37,
+   "wrong_per_100_linked": 18.8,
+   "linked_coverage_pct": 33.87
+  },
+  "experimental": {
+   "LEA_P": 35.88,
+   "LEA_R": 21.41,
+   "LEA_F1": 26.82,
+   "CoNLL_F1": 41.36,
+   "wrong_per_100_gold": 6.91,
+   "wrong_per_100_linked": 19.65,
+   "linked_coverage_pct": 35.15
+  }
+ },
+ "runtime_s": 197.8
+}
