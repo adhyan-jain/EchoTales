@@ -11,6 +11,10 @@ dependencies = [
     "scipy>=1.11",
 ]
 
+[project.optional-dependencies]
+#: Track B frontier backend (`echotales.research.backends.bedrock`); imported lazily, never needed by Track A.
+bedrock = ["boto3>=1.34"]
+
 [tool.uv.sources]
 echotales-core = { workspace = true }
 echotales-pipeline = { workspace = true }

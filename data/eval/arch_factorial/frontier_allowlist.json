@@ -1,0 +1,13 @@
+{
+  "_comment": "source_ids that may be sent to a hosted frontier model (Track B). Public-domain text and public datasets only. RI, LotM and ORV are hard-denied in code (research/backends/bedrock.py) regardless of this list.",
+  "allowed": [
+    "pride_and_prejudice",
+    "litbank",
+    "oliver_twist",
+    "three_musketeers",
+    "opentom",
+    "chartom_qa",
+    "maven_arg",
+    "detectiveqa_public"
+  ]
+}
