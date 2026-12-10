@@ -47,6 +47,8 @@ def main() -> int:
     ap.add_argument("--max-chapter", type=int, required=True)
     ap.add_argument("--detectors", default="fast", help="comma list of cached detectors to replay")
     ap.add_argument("--discourse", default="", help="comma list of DiscourseConfig flags to turn OFF, or 'all' for none; empty = skip layer")
+    ap.add_argument("--points", default="", help="comma list of none,high_precision,balanced,experimental: write <out>_<point>.json for each from ONE pipeline run")
+    ap.add_argument("--resources", default="", help="write wallclock/peak-RSS/linker-time json here")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     det_mode, use_e1 = MODES[a.mode]
@@ -72,6 +74,31 @@ def main() -> int:
         rep = link_pronouns_discourse(store, "pride-and-prejudice", config=DiscourseConfig(**off))
         print("discourse:", rep)
     store.conn.commit()
+    t_link = 0.0
+    if a.points:
+        import resource
+
+        from echotales.pipeline.anaphora.discourse import (
+            config_for,
+            link_pronouns_discourse,
+            retract_discourse_links,
+        )
+
+        for point in a.points.split(","):
+            if point != "none":
+                t1 = time.perf_counter()
+                link_pronouns_discourse(store, "pride-and-prejudice", config=config_for(point))
+                t_link += time.perf_counter() - t1
+            sp = system_mentions_from_store(store, "pride-and-prejudice", persons_only=True)
+            Path(f"{a.out[:-5]}_{point}.json").write_text(json.dumps([list(x) for x in sp]))
+            retract_discourse_links(store, "pride-and-prejudice")
+            print(f"point {point}: {len(sp)} spans")
+        if a.resources:
+            Path(a.resources).write_text(json.dumps({
+                "mode": a.mode, "max_chapter": a.max_chapter, "device": "cpu (no GPU used)",
+                "wallclock_s": round(time.perf_counter() - t0, 1), "linker_s_all_points": round(t_link, 1),
+                "peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024), "vram_mb": 0,
+            }, indent=1) + "\n")
     spans = system_mentions_from_store(store, "pride-and-prejudice", persons_only=True)
     store.close()
     Path(a.out).write_text(json.dumps([list(s) for s in spans]))
