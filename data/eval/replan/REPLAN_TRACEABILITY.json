@@ -30,10 +30,14 @@
    "section": "Identity is a graph of continuities",
    "requirement": "Recognise a transmigration continuity event (consciousness changes body) instead of creating unrelated selves",
    "step": "E",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/continuity_lotm_behaviour.json"
+   ],
+   "tests": [
+    "packages/pipeline/tests/test_designation_typer_continuity_proposer.py"
+   ],
+   "notes": "resolve/continuity.py proposes PROPOSED-only edges; synthetic tests (transmigration, impersonation, pseudonym, title change negative, persona, reveal). LotM ch1-20 scratch: 2 PROPOSED CONTINUITY_OF_SELF edges Zhou Mingrui -> Klein / Klein Moretti. No real gold, precision on real text unmeasured."
   },
   {
    "id": "R003",
@@ -52,12 +56,14 @@
    "step": "E",
    "status": "verified",
    "evidence": [
+    "data/eval/replan/continuity_lotm_behaviour.json",
     "packages/core/src/echotales/core/models.py"
    ],
    "tests": [
-    "packages/core/tests/test_designation_continuity.py"
+    "packages/core/tests/test_designation_continuity.py",
+    "packages/pipeline/tests/test_designation_typer_continuity_proposer.py"
    ],
-   "notes": "designation_type/audience_scope/asserted_by_id; 19 types; AliasType mapping total"
+   "notes": "resolve/designations.py fills designation_type for untyped bindings from generic cues; settings designation_typing default False."
   },
   {
    "id": "R005",
@@ -66,12 +72,14 @@
    "step": "E",
    "status": "verified",
    "evidence": [
+    "data/eval/replan/continuity_lotm_behaviour.json",
     "packages/core/src/echotales/core/models.py"
    ],
    "tests": [
-    "packages/core/tests/test_designation_continuity.py"
+    "packages/core/tests/test_designation_continuity.py",
+    "packages/pipeline/tests/test_designation_typer_continuity_proposer.py"
    ],
-   "notes": "designation_type/audience_scope/asserted_by_id; 19 types; AliasType mapping total"
+   "notes": "resolve/designations.py fills designation_type for untyped bindings from generic cues; settings designation_typing default False."
   },
   {
    "id": "R006",
@@ -80,12 +88,14 @@
    "step": "C",
    "status": "verified",
    "evidence": [
+    "data/eval/replan/litbank_event_triggers.json",
     "packages/core/src/echotales/core/repstore.py"
    ],
    "tests": [
-    "packages/core/tests/test_ledger.py"
+    "packages/core/tests/test_ledger.py",
+    "packages/pipeline/tests/test_event_observations.py"
    ],
-   "notes": "participants are mentions; merge does not rewrite ledger"
+   "notes": "knowledge/events.py: 9 classes, mention-bound ledger rows; reassign_surface rewrites zero ledger rows (test)."
   },
   {
    "id": "R007",
@@ -132,10 +142,12 @@
    "step": "D",
    "status": "verified",
    "evidence": [
+    "data/eval/replan/frame_suite.json",
     "packages/core/src/echotales/core/enums.py"
    ],
    "tests": [
-    "packages/core/tests/test_frames.py"
+    "packages/core/tests/test_frames.py",
+    "packages/pipeline/tests/test_frames_segmenter.py"
    ],
    "notes": "19 frame types, nesting via parent_segment_id"
   },
@@ -146,12 +158,14 @@
    "step": "D",
    "status": "implemented_unverified",
    "evidence": [
+    "data/eval/replan/frame_suite.json",
     "packages/core/src/echotales/core/models.py"
    ],
    "tests": [
-    "packages/core/tests/test_frames.py"
+    "packages/core/tests/test_frames.py",
+    "packages/pipeline/tests/test_frames_segmenter.py"
    ],
-   "notes": "frame_reliability field and round trip; no divination extractor"
+   "notes": "Letter/diary/document/divination/prediction frames detected on synthetic suite (P 1.00); reliability value assigned per cue; dream-as-memory-intrusion not modelled."
   },
   {
    "id": "R012",
@@ -160,10 +174,12 @@
    "step": "D",
    "status": "verified",
    "evidence": [
+    "data/eval/replan/frame_suite.json",
     "packages/core/src/echotales/core/state.py"
    ],
    "tests": [
-    "packages/core/tests/test_frames.py"
+    "packages/core/tests/test_frames.py",
+    "packages/pipeline/tests/test_frames_segmenter.py"
    ],
    "notes": "claims in non-PRIMARY frames shown as claims, never in attributes"
   },
@@ -435,12 +451,14 @@
    "step": "C",
    "status": "verified",
    "evidence": [
+    "data/eval/replan/litbank_event_triggers.json",
     "packages/core/src/echotales/core/repstore.py"
    ],
    "tests": [
-    "packages/core/tests/test_ledger.py"
+    "packages/core/tests/test_ledger.py",
+    "packages/pipeline/tests/test_event_observations.py"
    ],
-   "notes": "ledger tables + triggers; rows immutable except superseded_by; identity change leaves rows untouched"
+   "notes": "knowledge/events.py: 9 classes, mention-bound ledger rows; reassign_surface rewrites zero ledger rows (test)."
   },
   {
    "id": "R036",
@@ -549,10 +567,15 @@
    "section": "Architecture",
    "requirement": "Pipeline ordering: frame segmentation before mentions/observations and before fact projection",
    "step": "order",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/frame_suite.json",
+    "data/eval/replan/frames_real_novels.json"
+   ],
+   "tests": [
+    "packages/pipeline/tests/test_frames_segmenter.py"
+   ],
+   "notes": "Frame segmentation runs inside the segment stage (before mentions/fact projection) via segment/frames.py, setting frame_segmentation default False. Synthetic gate: dev P 1.00, holdout P 1.00 (R 0.95). Real-novel behaviour counts only."
   },
   {
    "id": "R045",
@@ -596,10 +619,15 @@
    "section": "Gates",
    "requirement": "Gate 3: mention-bound events for 9 classes; works without canonical identity; identity corrections need no re-extraction; event features improve candidate ranking",
    "step": "C",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/event_neighbour_channel.json",
+    "data/eval/replan/litbank_event_triggers.json"
+   ],
+   "tests": [
+    "packages/pipeline/tests/test_event_observations.py"
+   ],
+   "notes": "Gate 3: events without identity + zero rewrite on correction: test passes. LitBank trigger P 0.411 / R 0.273 (recall within covered lemmas 0.867; triggers only, participant accuracy owner-dependent). Event-neighbour candidate channel adds at most +0.8 pt recall (W=300, 15 pronouns of 1894) so NOT wired into ranking."
   },
   {
    "id": "R049",
@@ -966,12 +994,14 @@
    "step": "E",
    "status": "verified",
    "evidence": [
+    "data/eval/replan/continuity_lotm_behaviour.json",
     "packages/core/src/echotales/core/store.py"
    ],
    "tests": [
-    "packages/core/tests/test_designation_continuity.py"
+    "packages/core/tests/test_designation_continuity.py",
+    "packages/pipeline/tests/test_designation_typer_continuity_proposer.py"
    ],
-   "notes": "AliasBinding consumers unchanged; pipeline store/alias/resolve subset passed"
+   "notes": "resolve/designations.py fills designation_type for untyped bindings from generic cues; settings designation_typing default False."
   },
   {
    "id": "R082",
@@ -1055,12 +1085,14 @@
    "step": "L",
    "status": "implemented_unverified",
    "evidence": [
+    "data/eval/replan/event_neighbour_channel.json",
     "packages/core/src/echotales/core/representation.py"
    ],
    "tests": [
-    "packages/core/tests/test_type_instance.py"
+    "packages/core/tests/test_type_instance.py",
+    "packages/pipeline/tests/test_event_observations.py"
    ],
-   "notes": "relation-key constants only; no event extraction"
+   "notes": "Transfer/possession/destruction events emit REL_OWNED_BY/POSSESSED_BY/DESTROYED_AT hypotheses only (no relation rows); proposal precision not measured (no participant gold)."
   },
   {
    "id": "R089",
