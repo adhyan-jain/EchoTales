@@ -31,7 +31,7 @@ CLIENT_IMPORT = re.compile(
 ENDPOINTS = re.compile(
     r"api\.anthropic\.com|api\.openai\.com|generativelanguage\.googleapis\.com|api\.runpod\.(?:ai|io)|"
     r"openrouter\.ai|fal\.run|fal\.ai|queue\.fal|bytedance|byteplus|volces\.com|seedance|api\.elevenlabs\.io|"
-    r"api\.replicate\.com|api\.groq\.com",
+    r"api\.replicate\.com|api\.groq\.com|bedrock",
     re.I,
 )
 
@@ -106,3 +106,9 @@ def _settings(**kw):
     )
     d.update(kw)
     return SimpleNamespace(**d)
+
+
+def test_bedrock_is_a_banned_endpoint_in_runtime_code_but_boto3_is_not():
+    # Track B (research only) lives in packages/research, which is outside RUNTIME_ROOTS; `share.py` keeps boto3 for S3.
+    assert ENDPOINTS.search("client = boto3.client('bedrock-runtime')")
+    assert not CLIENT_IMPORT.search("import boto3")
