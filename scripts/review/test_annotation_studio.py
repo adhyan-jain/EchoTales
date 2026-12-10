@@ -223,3 +223,31 @@ def test_http_server_endpoints(tmp_path: Path) -> None:
         srv.shutdown()
         srv.server_close()
         state.close()
+
+
+def test_save_stamps_status_writes_v2_and_leaves_v1_untouched(tmp_path: Path) -> None:
+    store = _make_store(tmp_path)
+    out_dir = tmp_path / "gold_v2"
+    out_dir.mkdir()
+    v1 = out_dir / "reverend-insanity-workspace.json"
+    v1.write_text(json.dumps({"schema_version": 1, "annotator": "owner", "mentions": [], "claims": [{"id": "old"}]}))
+    before = v1.read_bytes()
+    try:
+        res = save_workspace_and_export(
+            out_dir,
+            store,
+            "reverend-insanity",
+            {
+                "annotator": "adhyan",
+                "claims": [{"id": "new"}],
+                "probes": [{"id": "ghost", "status": "machine_candidate"}],
+            },
+        )
+        assert v1.read_bytes() == before
+        saved = json.loads(Path(res["workspace"]).read_text())
+        assert saved["schema_version"] == 2
+        assert saved["claims"][0]["status"] == "human_independent"
+        assert saved["claims"][0]["review"]["reviewer"] == "adhyan"
+        assert saved["probes"] == [] and res["excluded_machine"] == 1
+    finally:
+        store.close()

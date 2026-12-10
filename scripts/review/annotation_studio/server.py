@@ -27,6 +27,15 @@ from urllib.parse import parse_qs, urlparse
 
 from echotales.core.enums import AliasType
 from echotales.core.store import Store
+from echotales.pipeline.eval.annotation_records import (
+    LAYERS,
+    SCHEMA_VERSION,
+    STATUS_INDEPENDENT,
+    load_workspace_data,
+    review_provenance,
+    split_human,
+    workspace_v2_path,
+)
 from echotales.pipeline.eval.gold import (
     GoldMention,
     GoldSet,
@@ -102,7 +111,7 @@ def build_chapter_payload(store: Store, novel_id: str, chapter_num: float) -> di
 
 def _default_workspace(novel_id: str) -> dict[str, Any]:
     return {
-        "schema_version": 1,
+        "schema_version": SCHEMA_VERSION,
         "novel_id": novel_id,
         "annotator": "",
         "updated_at": 0.0,
@@ -117,10 +126,9 @@ def _default_workspace(novel_id: str) -> dict[str, Any]:
 
 
 def load_workspace(out_dir: Path, novel_id: str) -> dict[str, Any]:
-    ws_path = out_dir / f"{novel_id}-workspace.json"
-    if not ws_path.exists():
+    data = load_workspace_data(out_dir, novel_id)
+    if data is None:
         return _default_workspace(novel_id)
-    data = json.loads(ws_path.read_text(encoding="utf-8"))
     base = _default_workspace(novel_id)
     base.update(data)
     return base
@@ -145,9 +153,21 @@ def save_workspace_and_export(
     ws["novel_id"] = novel_id
     ws["annotator"] = annotator
     ws["updated_at"] = time.time()
+    ws["schema_version"] = SCHEMA_VERSION
+    # Machine records never live in the human workspace (they sit in the candidates file); a client that
+    # posts one anyway is counted, not persisted, so it cannot reach the gold exports.
+    excluded_machine = 0
+    for layer in LAYERS:
+        ws[layer], dropped = split_human(list(ws.get(layer) or []))
+        excluded_machine += dropped
+        for rec in ws[layer]:
+            if "status" not in rec:
+                rec["status"] = STATUS_INDEPENDENT
+                rec["review"] = review_provenance(annotator, reviewed_at=ws["updated_at"])
 
-    ws_path = out_dir / f"{novel_id}-workspace.json"
-    tmp_path = out_dir / f".{novel_id}-workspace.json.tmp"
+    # Always the v2 file: an existing v1 workspace is the owner's hand-made record and is never rewritten.
+    ws_path = workspace_v2_path(out_dir, novel_id)
+    tmp_path = out_dir / f".{novel_id}-workspace.v2.json.tmp"
     tmp_path.write_text(json.dumps(ws, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     tmp_path.replace(ws_path)
 
@@ -224,11 +244,18 @@ def save_workspace_and_export(
             clean_item["novel_id"] = novel_id
             clean_item["provenance"] = "human"
             clean_item["confirmed_by"] = annotator
+            clean_item.setdefault("status", STATUS_INDEPENDENT)
             lines.append(json.dumps(clean_item, ensure_ascii=False))
         p.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
         exported[key] = str(p)
 
-    return {"saved": True, "workspace": str(ws_path), "exported": exported, "counts": _counts(ws)}
+    return {
+        "saved": True,
+        "workspace": str(ws_path),
+        "exported": exported,
+        "counts": _counts(ws),
+        "excluded_machine": excluded_machine,
+    }
 
 
 def _counts(ws: dict[str, Any]) -> dict[str, Any]:

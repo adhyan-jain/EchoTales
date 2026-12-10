@@ -59,7 +59,7 @@ def test_retrospective_reveal_views(tmp_path: Path) -> None:
 
 def test_validation_flags_contradictions_and_future_schema(tmp_path: Path) -> None:
     ms = [_m("m1", 1, identity="Fang Yuan", unresolved=True), _m("m2", 1, identity="Nobody")]
-    issues = validate(load_workspace(_ws(tmp_path, ms, version=2), "n"))
+    issues = validate(load_workspace(_ws(tmp_path, ms, version=3), "n"))
     checks = {(i.severity, i.check) for i in issues}
     assert ("error", "schema") in checks and ("error", "duplicate_key") in checks
     assert ("error", "unresolved_with_identity") in checks

@@ -38,7 +38,9 @@ from typing import Any
 
 from echotales.core.enums import AliasType, Attitude, DesignationType, FrameType
 
-SUPPORTED_SCHEMA = {1}
+from .annotation_records import STATUS_INDEPENDENT, migrate_workspace, workspace_v1_path, workspace_v2_path
+
+SUPPORTED_SCHEMA = {1, 2}
 CATEGORIES = {"proper", "title", "relational", "vocative", "pronoun", "nominal", ""}
 KINDS = {"character", "location", "organization", "item", "not_an_entity"}
 REVEAL_EVENTS = {"IDENTITY_REVEAL", "NAME_CHANGE", "FALSE_IDENTITY_EXPOSED"}
@@ -116,6 +118,8 @@ class StudioMention:
     possessor: str = ""
     speaker: str = ""
     note: str = ""
+    #: human_independent (typed from scratch) or human_verified (machine draft a person adjudicated).
+    status: str = STATUS_INDEPENDENT
 
     @property
     def key(self) -> tuple[float, int]:
@@ -168,16 +172,21 @@ def _mention(row: dict[str, Any], idx: int) -> StudioMention:
         possessor=str(row.get("possessor", "")).strip(),
         speaker=str(row.get("speaker", "")).strip(),
         note=str(row.get("note", "")),
+        status=str(row.get("status", STATUS_INDEPENDENT)),
     )
 
 
 def load_workspace(directory: Path | str, novel_id: str) -> Workspace:
     d = Path(directory)
-    ws_path = d / f"{novel_id}-workspace.json"
+    # The v2 file (saved beside an untouched v1 file) wins; v1 is migrated in memory only.
+    ws_path = workspace_v2_path(d, novel_id)
+    if not ws_path.exists():
+        ws_path = workspace_v1_path(d, novel_id)
     warnings: list[str] = []
     if ws_path.exists():
         data = json.loads(ws_path.read_text(encoding="utf-8"))
         version = data.get("schema_version")
+        data = {**migrate_workspace(data), "schema_version": version}
         if version is None:
             warnings.append("workspace has no schema_version; read as 1")
             version = 1
