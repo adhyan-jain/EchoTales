@@ -158,3 +158,23 @@ def test_reassign_surface_moves_mentions_and_recomputes_dependent_pronouns() -> 
     assert _targets(st)["I"] == "n:self:other"
     # unrelated mentions untouched
     assert {m.target_id for m in st.get_mentions("n", 1.0) if m.text == "Mrs. Bennet"} == {"n:self:mrs"}
+
+
+def test_speaker_syntax_possessor_and_prepositional_object_are_not_speakers() -> None:
+    from echotales.core.models import DiscoursePosition
+
+    text = "Mr. Bennet stood there . \u201c I am sick of it , \u201d cried his wife . \n"
+    st = Store(":memory:")
+    st.add_novel("n", "N", "n.epub", "generic")
+    for sid, name in (("n:self:b", "Mr. Bennet"), ("n:self:w", "Mrs. Bennet")):
+        st.add_self(Self(id=sid, novel_id="n", kind=TargetKind.SELF, canonical_label=name, first_attested_pos=DiscoursePosition(chapter=1)))
+    st.add_chapter(Chapter(novel_id="n", number=1.0, title="c", source_href="c", blocks=[Block(index=0, block_type=BlockType.PROSE, text=text)]))
+    ms = [
+        _mention(0, "Mr. Bennet", 0, "n:self:b", AliasType.RIGID_NAME),
+        _mention(1, "I", text.index("I am"), None, AliasType.GENERIC_DESCRIPTOR),
+        _mention(2, "his", text.index("his"), "n:self:b", AliasType.GENERIC_DESCRIPTOR),
+    ]
+    st.add_mentions(ms)
+    link_pronouns_discourse(st, "n", config=DiscourseConfig(speaker_syntax=True))
+    got = {m.text: m.target_id for m in st.get_mentions("n", 1.0)}
+    assert got["I"] != "n:self:b"  # `his` is the possessor of the speaker, not the speaker

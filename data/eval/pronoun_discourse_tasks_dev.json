@@ -2,81 +2,87 @@
   "split": "P&P dev ch1-20",
   "speaker_task": {
     "alt_addressee": {
-      "quotes": 34,
-      "predicted": 32,
-      "correct": 15,
-      "accuracy_pct": 46.9
+      "quotes": 41,
+      "predicted": 39,
+      "correct": 19,
+      "accuracy_pct": 48.7
     },
     "none": {
-      "quotes": 71,
+      "quotes": 75,
       "predicted": 0,
       "correct": 0,
       "accuracy_pct": 0.0
     },
     "same_paragraph": {
-      "quotes": 113,
-      "predicted": 113,
-      "correct": 87,
-      "accuracy_pct": 77.0
+      "quotes": 106,
+      "predicted": 106,
+      "correct": 85,
+      "accuracy_pct": 80.2
     },
     "two_party": {
-      "quotes": 73,
-      "predicted": 72,
-      "correct": 31,
-      "accuracy_pct": 43.1
+      "quotes": 72,
+      "predicted": 71,
+      "correct": 33,
+      "accuracy_pct": 46.5
     },
     "verb_adjacent": {
-      "quotes": 69,
-      "predicted": 69,
+      "quotes": 66,
+      "predicted": 66,
       "correct": 51,
-      "accuracy_pct": 73.9
+      "accuracy_pct": 77.3
     }
   },
   "addressee_task": {
     "alt_prev_speaker": {
-      "quotes": 89,
-      "predicted": 88,
-      "correct": 44,
-      "accuracy_pct": 50.0
+      "quotes": 93,
+      "predicted": 92,
+      "correct": 52,
+      "accuracy_pct": 56.5
     },
     "none": {
-      "quotes": 132,
+      "quotes": 122,
       "predicted": 0,
       "correct": 0,
       "accuracy_pct": 0.0
     },
+    "prep_object": {
+      "quotes": 6,
+      "predicted": 6,
+      "correct": 4,
+      "accuracy_pct": 66.7
+    },
     "to_phrase": {
-      "quotes": 1,
-      "predicted": 1,
-      "correct": 1,
+      "quotes": 2,
+      "predicted": 2,
+      "correct": 2,
       "accuracy_pct": 100.0
     },
     "vocative": {
-      "quotes": 28,
-      "predicted": 26,
-      "correct": 13,
-      "accuracy_pct": 50.0
+      "quotes": 27,
+      "predicted": 25,
+      "correct": 12,
+      "accuracy_pct": 48.0
     }
   },
   "link_accuracy_by_category": {
     "first_core": {
-      "n": 600,
-      "accuracy_pct": 67.0
+      "n": 583,
+      "accuracy_pct": 68.6
     },
     "first_possessive": {
-      "n": 144,
-      "accuracy_pct": 64.6
+      "n": 140,
+      "accuracy_pct": 67.1
     },
     "first_reflexive": {
-      "n": 31,
-      "accuracy_pct": 67.7
+      "n": 29,
+      "accuracy_pct": 69.0
     },
     "second_core": {
-      "n": 135,
-      "accuracy_pct": 45.2
+      "n": 151,
+      "accuracy_pct": 53.0
     },
     "second_possessive": {
-      "n": 59,
+      "n": 61,
       "accuracy_pct": 49.2
     },
     "second_reflexive": {
@@ -106,34 +112,34 @@
   },
   "link_accuracy_by_cell": {
     "first_core|alt_addressee|1": {
-      "n": 22,
+      "n": 29,
       "correct": 5,
-      "accuracy_pct": 22.7
+      "accuracy_pct": 17.2
     },
     "first_core|alt_addressee|2": {
-      "n": 40,
-      "correct": 19,
-      "accuracy_pct": 47.5
+      "n": 46,
+      "correct": 25,
+      "accuracy_pct": 54.3
     },
     "first_core|same_paragraph|0": {
-      "n": 257,
-      "correct": 207,
-      "accuracy_pct": 80.5
+      "n": 238,
+      "correct": 200,
+      "accuracy_pct": 84.0
     },
     "first_core|two_party|1": {
-      "n": 10,
+      "n": 6,
       "correct": 0,
       "accuracy_pct": 0.0
     },
     "first_core|two_party|2": {
-      "n": 153,
-      "correct": 78,
-      "accuracy_pct": 51.0
+      "n": 160,
+      "correct": 87,
+      "accuracy_pct": 54.4
     },
     "first_core|verb_adjacent|0": {
-      "n": 118,
-      "correct": 93,
-      "accuracy_pct": 78.8
+      "n": 104,
+      "correct": 83,
+      "accuracy_pct": 79.8
     },
     "first_possessive|alt_addressee|1": {
       "n": 6,
@@ -146,19 +152,19 @@
       "accuracy_pct": 45.5
     },
     "first_possessive|same_paragraph|0": {
-      "n": 69,
+      "n": 66,
       "correct": 47,
-      "accuracy_pct": 68.1
+      "accuracy_pct": 71.2
     },
     "first_possessive|two_party|2": {
-      "n": 34,
-      "correct": 19,
-      "accuracy_pct": 55.9
+      "n": 35,
+      "correct": 21,
+      "accuracy_pct": 60.0
     },
     "first_possessive|verb_adjacent|0": {
-      "n": 24,
-      "correct": 19,
-      "accuracy_pct": 79.2
+      "n": 22,
+      "correct": 18,
+      "accuracy_pct": 81.8
     },
     "first_reflexive|alt_addressee|2": {
       "n": 2,
@@ -166,9 +172,9 @@
       "accuracy_pct": 50.0
     },
     "first_reflexive|same_paragraph|0": {
-      "n": 9,
+      "n": 8,
       "correct": 8,
-      "accuracy_pct": 88.9
+      "accuracy_pct": 100.0
     },
     "first_reflexive|two_party|2": {
       "n": 13,
@@ -176,39 +182,44 @@
       "accuracy_pct": 46.2
     },
     "first_reflexive|verb_adjacent|0": {
-      "n": 7,
-      "correct": 6,
-      "accuracy_pct": 85.7
+      "n": 6,
+      "correct": 5,
+      "accuracy_pct": 83.3
     },
     "second_core|alt_prev_speaker|1": {
-      "n": 40,
+      "n": 38,
       "correct": 31,
-      "accuracy_pct": 77.5
+      "accuracy_pct": 81.6
     },
     "second_core|alt_prev_speaker|2": {
-      "n": 63,
-      "correct": 17,
-      "accuracy_pct": 27.0
+      "n": 71,
+      "correct": 30,
+      "accuracy_pct": 42.3
+    },
+    "second_core|prep_object|0": {
+      "n": 11,
+      "correct": 7,
+      "accuracy_pct": 63.6
     },
     "second_core|to_phrase|0": {
-      "n": 1,
-      "correct": 1,
+      "n": 2,
+      "correct": 2,
       "accuracy_pct": 100.0
     },
     "second_core|vocative|0": {
-      "n": 31,
-      "correct": 12,
-      "accuracy_pct": 38.7
+      "n": 29,
+      "correct": 10,
+      "accuracy_pct": 34.5
     },
     "second_possessive|alt_prev_speaker|1": {
-      "n": 17,
+      "n": 16,
       "correct": 14,
-      "accuracy_pct": 82.4
+      "accuracy_pct": 87.5
     },
     "second_possessive|alt_prev_speaker|2": {
-      "n": 25,
-      "correct": 9,
-      "accuracy_pct": 36.0
+      "n": 28,
+      "correct": 10,
+      "accuracy_pct": 35.7
     },
     "second_possessive|vocative|0": {
       "n": 17,
@@ -374,14 +385,80 @@
   "risk_coverage_crossfit": [
     {
       "min_confidence": 0.0,
-      "links_kept": 2034,
-      "LEA_P": 40.56,
-      "LEA_R": 29.72,
-      "LEA_F1": 34.3,
-      "CoNLL_F1": 43.38,
-      "wrong_per_100_gold": 15.05,
-      "wrong_per_100_linked": 20.41,
-      "linked_coverage_pct": 73.72
+      "links_kept": 2022,
+      "LEA_P": 41.15,
+      "LEA_R": 29.92,
+      "LEA_F1": 34.65,
+      "CoNLL_F1": 43.52,
+      "wrong_per_100_gold": 14.57,
+      "wrong_per_100_linked": 19.8,
+      "linked_coverage_pct": 73.61
+    },
+    {
+      "min_confidence": 0.5,
+      "links_kept": 1723,
+      "LEA_P": 40.21,
+      "LEA_R": 27.27,
+      "LEA_F1": 32.5,
+      "CoNLL_F1": 42.03,
+      "wrong_per_100_gold": 12.04,
+      "wrong_per_100_linked": 17.65,
+      "linked_coverage_pct": 68.19
+    },
+    {
+      "min_confidence": 0.6,
+      "links_kept": 1420,
+      "LEA_P": 38.11,
+      "LEA_R": 24.04,
+      "LEA_F1": 29.48,
+      "CoNLL_F1": 40.04,
+      "wrong_per_100_gold": 10.12,
+      "wrong_per_100_linked": 16.19,
+      "linked_coverage_pct": 62.52
+    },
+    {
+      "min_confidence": 0.65,
+      "links_kept": 1027,
+      "LEA_P": 35.79,
+      "LEA_R": 20.37,
+      "LEA_F1": 25.96,
+      "CoNLL_F1": 37.51,
+      "wrong_per_100_gold": 7.52,
+      "wrong_per_100_linked": 13.56,
+      "linked_coverage_pct": 55.47
+    },
+    {
+      "min_confidence": 0.7,
+      "links_kept": 799,
+      "LEA_P": 34.62,
+      "LEA_R": 18.58,
+      "LEA_F1": 24.18,
+      "CoNLL_F1": 36.02,
+      "wrong_per_100_gold": 5.96,
+      "wrong_per_100_linked": 11.59,
+      "linked_coverage_pct": 51.39
+    },
+    {
+      "min_confidence": 0.75,
+      "links_kept": 667,
+      "LEA_P": 33.43,
+      "LEA_R": 17.14,
+      "LEA_F1": 22.66,
+      "CoNLL_F1": 34.93,
+      "wrong_per_100_gold": 5.42,
+      "wrong_per_100_linked": 11.07,
+      "linked_coverage_pct": 48.98
+    },
+    {
+      "min_confidence": 0.8,
+      "links_kept": 596,
+      "LEA_P": 32.62,
+      "LEA_R": 16.33,
+      "LEA_F1": 21.77,
+      "CoNLL_F1": 34.3,
+      "wrong_per_100_gold": 5.26,
+      "wrong_per_100_linked": 11.03,
+      "linked_coverage_pct": 47.66
     }
   ],
   "booknlp_dev_reference": {

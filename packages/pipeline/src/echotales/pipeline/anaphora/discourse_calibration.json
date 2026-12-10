@@ -1,27 +1,27 @@
 {
  "first_core|alt_addressee|1": [
-  22,
+  29,
   5
  ],
  "first_core|alt_addressee|2": [
-  40,
-  19
+  46,
+  25
  ],
  "first_core|same_paragraph|0": [
-  257,
-  207
+  238,
+  200
  ],
  "first_core|two_party|1": [
-  10,
+  6,
   0
  ],
  "first_core|two_party|2": [
-  153,
-  78
+  160,
+  87
  ],
  "first_core|verb_adjacent|0": [
-  118,
-  93
+  104,
+  83
  ],
  "first_possessive|alt_addressee|1": [
   6,
@@ -32,23 +32,23 @@
   5
  ],
  "first_possessive|same_paragraph|0": [
-  69,
+  66,
   47
  ],
  "first_possessive|two_party|2": [
-  34,
-  19
+  35,
+  21
  ],
  "first_possessive|verb_adjacent|0": [
-  24,
-  19
+  22,
+  18
  ],
  "first_reflexive|alt_addressee|2": [
   2,
   1
  ],
  "first_reflexive|same_paragraph|0": [
-  9,
+  8,
   8
  ],
  "first_reflexive|two_party|2": [
@@ -56,32 +56,36 @@
   6
  ],
  "first_reflexive|verb_adjacent|0": [
-  7,
-  6
+  6,
+  5
  ],
  "second_core|alt_prev_speaker|1": [
-  40,
+  38,
   31
  ],
  "second_core|alt_prev_speaker|2": [
-  63,
-  17
+  71,
+  30
+ ],
+ "second_core|prep_object|0": [
+  11,
+  7
  ],
  "second_core|to_phrase|0": [
-  1,
-  1
+  2,
+  2
  ],
  "second_core|vocative|0": [
-  31,
-  12
+  29,
+  10
  ],
  "second_possessive|alt_prev_speaker|1": [
-  17,
+  16,
   14
  ],
  "second_possessive|alt_prev_speaker|2": [
-  25,
-  9
+  28,
+  10
  ],
  "second_possessive|vocative|0": [
   17,

@@ -86,6 +86,7 @@ class DiscourseConfig:
     max_chain_depth: int | None = None
     # Links whose calibrated reliability (below) is under this are withheld. 0 keeps everything.
     min_confidence: float = 0.0
+    speaker_syntax: bool = True  # possessive determiners and prepositional objects are not speakers
     min_score: float = 0.55
     min_margin: float = 0.25
     window_sentences: int = 2
@@ -98,9 +99,9 @@ class DiscourseConfig:
 # Operating points from the cross-fitted risk-coverage curve on P&P dev ch 1-20
 # (data/eval/pronoun_discourse_tasks_dev.json): gate on the calibrated reliability of the link's
 # (category, route, depth) cell, not on F1 alone.
-#   high_precision  min_confidence 0.65  LEA F1 26.2, 7.9 wrong merges per 100 gold, coverage 56%
-#   balanced        min_confidence 0.50  LEA F1 32.3, 12.0 wrong per 100 gold, coverage 68%
-#   experimental    no gate              LEA F1 34.3, 15.1 wrong per 100 gold, coverage 74%
+#   high_precision  min_confidence 0.65  LEA F1 26.0, 7.5 wrong merges per 100 gold, coverage 55%
+#   balanced        min_confidence 0.50  LEA F1 32.5, 12.0 wrong per 100 gold, coverage 68%
+#   experimental    no gate              LEA F1 34.7, 14.6 wrong per 100 gold, coverage 74%
 OPERATING_POINTS: dict[str, float] = {
     "high_precision": 0.65,
     "balanced": 0.5,
@@ -157,6 +158,23 @@ _CALIBRATION = _load_calibration()
 def calibrated_confidence(category: str, route: str, depth: int) -> float:
     n, c = _CALIBRATION.get(f"{category}|{route}|{min(depth, 2)}", (0, 0))
     return round((c + 1) / (n + 2), 3)
+
+
+_PREP_BEFORE = re.compile(r"\b(?:to|towards|toward|at|with|upon|asked|told)\s+$", re.I)
+
+
+def _possessive_det(text: str, p: _Person) -> bool:
+    low = p.surface.casefold()
+    if low in ("his", "their", "hers"):
+        return True
+    if low != "her":
+        return False
+    nxt = re.match(r"\s+([A-Za-z]+)", text[p.hi : p.hi + 30])
+    return bool(nxt) and not _SPEECH_RE.fullmatch(nxt.group(1))
+
+
+def _prep_object(text: str, p: _Person) -> bool:
+    return _PREP_BEFORE.search(text[max(0, p.lo - 14) : p.lo]) is not None
 
 
 def _too_deep(cfg: DiscourseConfig, d: int) -> bool:
@@ -470,6 +488,19 @@ def _link_block(
             vpos = wlo + v.start()
             before_v = [p for p in persons if wlo <= p.lo and p.hi <= vpos]
             after_v = [p for p in persons if vpos <= p.lo < whi]
+            if cfg.speaker_syntax:
+                # "cried his wife": `his` is a possessor, not the speaker. "turning to Elizabeth, said":
+                # Elizabeth is the object of a preposition, i.e. the addressee, never the subject.
+                kept = [p for p in before_v if not _possessive_det(text, p)]
+                for p in before_v:
+                    if p not in kept:
+                        continue
+                    if _prep_object(text, p) and qi not in addressee:
+                        addressee[qi] = p.target_id
+                        src[("a", qi)] = "prep_object"
+                        depth[("a", qi)] = 0
+                before_v = [p for p in kept if not _prep_object(text, p)]
+                after_v = [p for p in after_v if not _possessive_det(text, p)]
             # Subject precedes the verb ("Mr. Bennet observed") or follows it ("said Miss Bingley").
             # A person after the verb behind "to" is the addressee, never the speaker.
             if before_v:
