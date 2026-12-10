@@ -1,0 +1,224 @@
+{
+ "label": "OpenToM (CC BY-NC 4.0): LLM-drafted stories, research evaluation only; no training, no hosted models, no story text stored",
+ "method": "deterministic parser of the dataset's structured plot -> epistemic_state rows -> StateResolver.beliefs_of; no LLM used",
+ "stories_parsed": 596,
+ "stories_unparsed": 0,
+ "room_presence_agrees_with_explicit_witness_clause": "519/596",
+ "overall_supported_questions": {
+  "headline_belief_questions": {
+   "n": 7748,
+   "state": 0.865,
+   "baseline": 0.5996,
+   "majority": 0.5071
+  },
+  "all_supported_including_fine": {
+   "n": 10728,
+   "state": 0.7777,
+   "baseline": 0.685,
+   "majority": 0.3889
+  }
+ },
+ "fine_grained_caveat": "location fine slices: gold equals the true location for unwitnessed perspectives and, for some witnessed other-agent perspectives, the original place; semantics unresolved, so not in the headline",
+ "accuracy_by_question_type": {
+  "location-fo/beginning": {
+   "n": 596,
+   "state": 1.0,
+   "baseline": 1.0,
+   "majority": 0.1057
+  },
+  "location-fo/coarse": {
+   "n": 1192,
+   "state": 0.9581,
+   "baseline": 0.7122,
+   "majority": 0.7122
+  },
+  "location-fo/fine_by_end": {
+   "n": 596,
+   "state": 0.9916,
+   "baseline": 0.9916,
+   "majority": 0.0889
+  },
+  "location-fo/fine_precisely": {
+   "n": 1192,
+   "state": 0.5336,
+   "baseline": 0.7802,
+   "majority": 0.0705
+  },
+  "location-so/coarse": {
+   "n": 1192,
+   "state": 0.7768,
+   "baseline": 0.3842,
+   "majority": 0.6158
+  },
+  "location-so/fine": {
+   "n": 1192,
+   "state": 0.3473,
+   "baseline": 0.9916,
+   "majority": 0.0889
+  },
+  "multihop-fo/fullness": {
+   "n": 2384,
+   "state": 0.9299,
+   "baseline": 0.7324,
+   "majority": 0.3779
+  },
+  "multihop-so/fullness": {
+   "n": 2384,
+   "state": 0.7638,
+   "baseline": 0.4182,
+   "majority": 0.5797
+  }
+ },
+ "accuracy_by_type_and_witness_split": {
+  "location-fo/beginning|narrator|not_witnessed": {
+   "n": 343,
+   "state": 1.0,
+   "baseline": 1.0
+  },
+  "location-fo/beginning|narrator|witnessed": {
+   "n": 253,
+   "state": 1.0,
+   "baseline": 1.0
+  },
+  "location-fo/coarse|mover|not_witnessed": {
+   "n": 343,
+   "state": 0.9913,
+   "baseline": 0.9942
+  },
+  "location-fo/coarse|mover|witnessed": {
+   "n": 253,
+   "state": 1.0,
+   "baseline": 1.0
+  },
+  "location-fo/coarse|other_agent|not_witnessed": {
+   "n": 343,
+   "state": 0.9942,
+   "baseline": 0.0058
+  },
+  "location-fo/coarse|other_agent|witnessed": {
+   "n": 253,
+   "state": 0.8221,
+   "baseline": 1.0
+  },
+  "location-fo/fine_by_end|narrator|not_witnessed": {
+   "n": 343,
+   "state": 0.9883,
+   "baseline": 0.9883
+  },
+  "location-fo/fine_by_end|narrator|witnessed": {
+   "n": 253,
+   "state": 0.996,
+   "baseline": 0.996
+  },
+  "location-fo/fine_precisely|mover|not_witnessed": {
+   "n": 343,
+   "state": 0.9883,
+   "baseline": 0.9883
+  },
+  "location-fo/fine_precisely|mover|witnessed": {
+   "n": 253,
+   "state": 0.996,
+   "baseline": 0.996
+  },
+  "location-fo/fine_precisely|other_agent|not_witnessed": {
+   "n": 343,
+   "state": 0.0,
+   "baseline": 0.9883
+  },
+  "location-fo/fine_precisely|other_agent|witnessed": {
+   "n": 253,
+   "state": 0.1779,
+   "baseline": 0.0
+  },
+  "location-so/coarse|mover|not_witnessed": {
+   "n": 343,
+   "state": 0.7638,
+   "baseline": 0.2362
+  },
+  "location-so/coarse|mover|witnessed": {
+   "n": 253,
+   "state": 0.4743,
+   "baseline": 0.4625
+  },
+  "location-so/coarse|other_agent|not_witnessed": {
+   "n": 343,
+   "state": 0.9796,
+   "baseline": 0.0204
+  },
+  "location-so/coarse|other_agent|witnessed": {
+   "n": 253,
+   "state": 0.8221,
+   "baseline": 1.0
+  },
+  "location-so/fine|mover|not_witnessed": {
+   "n": 343,
+   "state": 0.0,
+   "baseline": 0.9883
+  },
+  "location-so/fine|mover|witnessed": {
+   "n": 253,
+   "state": 0.8182,
+   "baseline": 0.996
+  },
+  "location-so/fine|other_agent|not_witnessed": {
+   "n": 343,
+   "state": 0.0,
+   "baseline": 0.9883
+  },
+  "location-so/fine|other_agent|witnessed": {
+   "n": 253,
+   "state": 0.8182,
+   "baseline": 0.996
+  },
+  "multihop-fo/fullness|mover|not_witnessed": {
+   "n": 686,
+   "state": 0.9869,
+   "baseline": 0.9883
+  },
+  "multihop-fo/fullness|mover|witnessed": {
+   "n": 506,
+   "state": 0.9941,
+   "baseline": 0.9941
+  },
+  "multihop-fo/fullness|other_agent|not_witnessed": {
+   "n": 686,
+   "state": 0.9082,
+   "baseline": 0.0918
+  },
+  "multihop-fo/fullness|other_agent|witnessed": {
+   "n": 506,
+   "state": 0.8182,
+   "baseline": 0.9921
+  },
+  "multihop-so/fullness|mover|not_witnessed": {
+   "n": 686,
+   "state": 0.6968,
+   "baseline": 0.3017
+  },
+  "multihop-so/fullness|mover|witnessed": {
+   "n": 506,
+   "state": 0.5099,
+   "baseline": 0.5415
+  },
+  "multihop-so/fullness|other_agent|not_witnessed": {
+   "n": 686,
+   "state": 0.9796,
+   "baseline": 0.019
+  },
+  "multihop-so/fullness|other_agent|witnessed": {
+   "n": 506,
+   "state": 0.8162,
+   "baseline": 0.9941
+  }
+ },
+ "unsupported_not_scored": {
+  "attitude:unsupported": 596,
+  "multihop-fo:accessibility": 1192,
+  "multihop-so:accessibility": 1192
+ },
+ "unsupported_reason": "attitude needs sentiment reading; accessibility needs commonsense about containers; neither is belief state",
+ "baselines": {
+  "baseline": "no-state most-recent-location, same answer for every perspective",
+  "majority": "majority gold label per question subtype"
+ }
+}
