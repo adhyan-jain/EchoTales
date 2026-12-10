@@ -1,0 +1,2 @@
+{"split": "dev (novel 198, 3 questions)", "attempts": [{"config": "a=1 (sentence chunks 3/2), b=1 (triples prompt), c=2 (compact CharToM extraction prompt, num_predict 900)", "result": "pipeline ran end to end, no extraction failures logged as blocking; accuracy a 3/3, b 0/3, c 2/3 (n=3, uninformative)"}],
+ "frozen": "a1 b1 c2; one attempt used; EVAL not inspected during development"}
