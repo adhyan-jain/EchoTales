@@ -1,7 +1,7 @@
 """List suspected gold-label problems in the BookCoref P&P slice. Read-only: no label is edited, dropped or re-scored.
 
 Why separate: a score must never be improved by deleting hard gold, so suspects are only documented here with
-the evidence for each, and every scoreboard row still uses the untouched gold. Checks (dev ch1-20 and all):
+the evidence for each, and every scoreboard row still uses the untouched gold. Checks (whole slice):
   1. identity strings that differ only by punctuation/case (one person split into two gold clusters)
   2. the same exact surface carrying several identities (genuine ambiguity such as 'Miss Bennet', or error)
   3. a pronoun-typed gold mention whose surface is not a pronoun, and the reverse
@@ -43,8 +43,7 @@ def main() -> None:
         if not m.identity:
             continue
         low = m.surface.strip().casefold()
-        if m.chapter <= 20 or True:
-            surf[low][m.identity] += 1
+        surf[low][m.identity] += 1
         mt = meta.get(m.key)
         if mt is not None:
             if mt.mention_type == "PRON" and low not in PRON:
