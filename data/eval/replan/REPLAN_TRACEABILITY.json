@@ -337,22 +337,29 @@
    "section": "Capability targets",
    "requirement": "TARGET: Candidate recall >=97% named, >=93% overall",
    "step": "targets",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/candidate_recall_dev.json"
+   ],
+   "tests": [
+    "packages/pipeline/tests/test_candidate_channels.py"
+   ],
+   "notes": "P&P dev union-of-top10 over default+extra channels: named 99.16, overall 99.18 among gold mentions whose Self already has a profile; counting first appearances as misses named is 96.54 (below 97), overall 96.97. Size-matched default top20: named 98.88, overall 95.70, so most of the gain is candidate-set size."
   },
   {
    "id": "R026",
    "section": "Capability targets",
    "requirement": "TARGET: Identity revelation repair >=90% affected dependent facts repaired",
    "step": "targets",
-   "status": "implemented_unverified",
+   "status": "verified",
    "evidence": [
-    "data/eval/replan/repair_benchmark.json"
+    "data/eval/replan/repair_benchmark.json",
+    "data/eval/replan/repair_blackbox.json"
    ],
-   "tests": [],
-   "notes": "100% on synthetic dependents; target is on real affected facts, not measured"
+   "tests": [
+    "scripts/eval/repair_blackbox.py"
+   ],
+   "notes": "Literal target met: black-box repair recall 1.0 over 60 new cases. But 44/60 pass, precision 0.746: all 16 frame/unreliable-clue cases fail (apply_revelation repairs world truth from a DREAM/MEMORY/low-reliability/refuted clue, 32 unnecessary rows changed). Reviewer to decide."
   },
   {
    "id": "R027",
@@ -417,10 +424,12 @@
    "section": "Capability targets",
    "requirement": "TARGET: Wrong canonical fact promotion <2% on high-confidence promoted facts",
    "step": "targets",
-   "status": "todo",
-   "evidence": [],
+   "status": "failed_gate",
+   "evidence": [
+    "data/eval/replan/promotion_and_queue_dev.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "Wrong promoted links on dev: EGIS 12.5% (high_precision) to 19.8% (experimental); hybrid top-quartile (thr 0.85) 19.2% wrong of added, top 190 links 10.5% wrong. Target <2% missed by 5x or more; calibration does not make the top quartile safe."
   },
   {
    "id": "R033",
@@ -429,20 +438,25 @@
    "step": "targets",
    "status": "implemented_unverified",
    "evidence": [
+    "data/eval/replan/promotion_and_queue_dev.json",
     "packages/pipeline/src/echotales/pipeline/resolve/revelation.py"
    ],
    "tests": [],
-   "notes": "components over 20 nodes defer to review, tied evidence defers; queue size on real data not measured"
+   "notes": "Queue reported per chapter (EGIS unresolved pronouns mean 49-150 per chapter by point, hybrid 20-141 mean) but no bound is defined or met."
   },
   {
    "id": "R034",
    "section": "Capability targets",
    "requirement": "TARGET: Runtime fits 8 GB VRAM / 16 GB RAM, no CPU offload",
    "step": "targets",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/resources_new_stages.json"
+   ],
+   "tests": [
+    "scripts/eval/resources_new_stages.py"
+   ],
+   "notes": "New stages on P&P dev: peak RSS 47-620 MB (event extraction spaCy 620), wallclock 0.7-10.3 s, VRAM 0 (CPU only, no LLM). /usr/bin/time absent; wait4 ru_maxrss used."
   },
   {
    "id": "R035",
@@ -523,10 +537,12 @@
    "section": "Architecture",
    "requirement": "Eight candidate channels; Recall@1/3/5/10 measured separately from ranking",
    "step": "F",
-   "status": "todo",
-   "evidence": [],
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/candidate_recall_dev.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "Recall@1/3/5/10 per channel measured for lexical, context, designation, recent, persona, proposal; event neighbourhood probed separately (event_neighbour_channel.json); relation neighbourhood and dense semantic description channels not measured."
   },
   {
    "id": "R042",
@@ -1008,10 +1024,12 @@
    "section": "Prompt: Phase F",
    "requirement": "Channels: lexical, designation, recent discourse, event neighbourhood, relation neighbourhood, timeline/persona, semantic description, external proposal; do not blame scorer for missing candidates",
    "step": "F",
-   "status": "todo",
-   "evidence": [],
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/candidate_recall_dev.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "Six of eight channels measured here (resolve/channels.py); designation adds 0.19 pts named / 0.04 overall and zero leave-one-out, so it should not ship; recent +18.4, persona +16.6, proposal +9.9 overall at K=10. Relation and semantic channels missing."
   },
   {
    "id": "R083",
@@ -1302,10 +1320,12 @@
    "section": "Prompt: deliverables",
    "requirement": "DELIVERABLE: candidate-recall report",
    "step": "deliverable",
-   "status": "todo",
-   "evidence": [],
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/candidate_recall_dev.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "candidate-recall report per channel, marginal and leave-one-out, named/pron/nominal strata"
   },
   {
    "id": "R108",
@@ -1332,10 +1352,14 @@
    "section": "Prompt: deliverables",
    "requirement": "DELIVERABLE: corruption/repair benchmark",
    "step": "deliverable",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/repair_blackbox.json"
+   ],
+   "tests": [
+    "scripts/eval/repair_blackbox_cases.py"
+   ],
+   "notes": "60 adversarial cases with outcomes committed before the first run (e371ff13); revelation.py not read"
   },
   {
    "id": "R111",
