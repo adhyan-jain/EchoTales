@@ -83,6 +83,7 @@ from echotales.core.representation import (
     EventObservation,
     Hypothesis,
     LedgerObservation,
+    WorldRule,
     claim_projectable_to_world,
 )
 from echotales.core.state import (
@@ -196,6 +197,7 @@ __all__ = [
     "VisualAssetRegistry",
     "VisualMemorySelector",
     "VisualRequest",
+    "WorldRule",
     "claim_projectable_to_world",
     "compile_generation_state",
     "compile_minimal_disclosure",

@@ -26,7 +26,7 @@ from echotales.core.enums import (
     ObservationKind,
     TargetKind,
 )
-from echotales.core.interval import FuzzyInterval
+from echotales.core.interval import Certainty, FuzzyInterval
 from echotales.core.models import DiscoursePosition, ResolutionEvent
 from echotales.core.representation import (
     HYPOTHESIS_TOP_K,
@@ -37,6 +37,7 @@ from echotales.core.representation import (
     EventObservation,
     Hypothesis,
     LedgerObservation,
+    WorldRule,
 )
 
 REPRESENTATION_SCHEMA = """
@@ -155,6 +156,23 @@ CREATE TABLE IF NOT EXISTS epistemic_state (
 );
 CREATE INDEX IF NOT EXISTS ix_epistemic_agent ON epistemic_state(novel_id, agent_id);
 CREATE INDEX IF NOT EXISTS ix_epistemic_prop ON epistemic_state(novel_id, proposition_ref);
+
+-- Phase M. Rules are stored and queried, never executed into facts.
+CREATE TABLE IF NOT EXISTS world_rule (
+    id TEXT PRIMARY KEY,
+    novel_id TEXT NOT NULL,
+    antecedent TEXT NOT NULL,
+    consequent TEXT NOT NULL,
+    scope TEXT NOT NULL DEFAULT '',
+    story_from_lb REAL NOT NULL,
+    story_from_ub REAL NOT NULL,
+    story_to_lb REAL NOT NULL,
+    story_to_ub REAL NOT NULL,
+    source_claim_id TEXT,
+    exceptions_json TEXT NOT NULL DEFAULT '[]',
+    certainty REAL NOT NULL DEFAULT 0.5
+);
+CREATE INDEX IF NOT EXISTS ix_world_rule_novel ON world_rule(novel_id, scope);
 
 CREATE TRIGGER IF NOT EXISTS ledger_observation_immutable
 BEFORE UPDATE ON ledger_observation
@@ -734,3 +752,58 @@ class RepresentationMixin:
             )
             for r in self.conn.execute(sql, params)
         ]
+
+    # ---- Phase M: world rules -----------------------------------------
+
+    def add_world_rule(self, rule: WorldRule) -> None:
+        iv = rule.interval
+        self.conn.execute(
+            "INSERT OR REPLACE INTO world_rule(id, novel_id, antecedent, consequent, scope, story_from_lb,"
+            " story_from_ub, story_to_lb, story_to_ub, source_claim_id, exceptions_json, certainty)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                rule.id,
+                rule.novel_id,
+                rule.antecedent,
+                rule.consequent,
+                rule.scope,
+                iv.from_lb,
+                iv.from_ub,
+                iv.to_lb,
+                iv.to_ub,
+                rule.source_claim_id,
+                json.dumps(rule.exceptions),
+                rule.certainty,
+            ),
+        )
+
+    def list_world_rules(self, novel_id: str, *, scope: str | None = None) -> list[WorldRule]:
+        sql = "SELECT * FROM world_rule WHERE novel_id=?"
+        params: list[object] = [novel_id]
+        if scope is not None:
+            sql += " AND scope=?"
+            params.append(scope)
+        return [
+            WorldRule(
+                id=r["id"],
+                novel_id=r["novel_id"],
+                antecedent=r["antecedent"],
+                consequent=r["consequent"],
+                scope=r["scope"],
+                interval=FuzzyInterval(
+                    from_lb=r["story_from_lb"], from_ub=r["story_from_ub"], to_lb=r["story_to_lb"], to_ub=r["story_to_ub"]
+                ),
+                source_claim_id=r["source_claim_id"],
+                exceptions=json.loads(r["exceptions_json"]),
+                certainty=r["certainty"],
+            )
+            for r in self.conn.execute(sql + " ORDER BY id", params)
+        ]
+
+    def possible_consequences(self, novel_id: str, *, scope: str | None = None, position: float | None = None) -> list[WorldRule]:
+        """Rules whose validity window may cover `position`. Read-only by construction: a consequent is a
+        possibility offered to a caller, and this method writes nothing."""
+        rules = self.list_world_rules(novel_id, scope=scope)
+        if position is None:
+            return rules
+        return [r for r in rules if r.interval.contains(position) is not Certainty.EXCLUDED]

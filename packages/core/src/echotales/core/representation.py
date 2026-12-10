@@ -180,6 +180,26 @@ class EpistemicState(BaseModel):
         return self.learned_at <= at and (self.forgotten_at is None or at < self.forgotten_at)
 
 
+class WorldRule(BaseModel):
+    """IF antecedent THEN possibly consequent, within a scope and validity window (replan Phase M).
+
+    A rule is a defeasible regularity read from exposition ("a Warden's
+    oath cannot be broken"), not a fact and not an inference engine. It is
+    evidence-backed through `source_claim_id`, bounded by `exceptions`, and
+    carries a certainty so exposition is never treated as authoritative.
+    """
+
+    id: str
+    novel_id: str
+    antecedent: str
+    consequent: str
+    scope: str = ""
+    interval: FuzzyInterval = FuzzyInterval(from_lb=float("-inf"), from_ub=float("inf"), to_lb=float("-inf"), to_ub=float("inf"))
+    source_claim_id: str | None = None
+    exceptions: list[str] = Field(default_factory=list)
+    certainty: float = 0.5
+
+
 def claim_projectable_to_world(modality: Modality, frame_type: str) -> bool:
     """Whether a claim may ever be proposed for world truth.
 
@@ -211,5 +231,6 @@ __all__ = [
     "EventObservation",
     "Hypothesis",
     "LedgerObservation",
+    "WorldRule",
     "claim_projectable_to_world",
 ]
