@@ -238,7 +238,16 @@ def link_pronouns_discourse(
     chapters: list[float] | None = None,
     config: DiscourseConfig | None = None,
     trace: list[dict] | None = None,
+    overrides: dict | None = None,
 ) -> DiscourseReport:
+    """`overrides` is an evaluation-only oracle hook (default None = production behaviour).
+
+    Keys: "speaker" / "addressee" map (chapter, block, quote_index) -> Self id and replace the
+    attributed value after the per-quote pass (before turn alternation, so neighbours inherit it);
+    "candidates" maps (chapter, block, mention_offset) -> Self id and injects that Self into a
+    third-person pronoun's candidate list at same-sentence salience. Used by
+    scripts/eval/oracle_decomposition.py to separate attribution loss from linking loss.
+    """
     cfg = config or DiscourseConfig()
     rep = DiscourseReport()
     if chapters is None:
@@ -257,7 +266,7 @@ def link_pronouns_discourse(
         for bi, block in enumerate(chapter.blocks):
             ms = [m for m in mentions if m.block_index == bi]
             if ms and block.text:
-                _link_block(store, block.text, ms, cfg, rep, trace, ch, bi)
+                _link_block(store, block.text, ms, cfg, rep, trace, ch, bi, overrides)
     store.conn.commit()
     return rep
 
@@ -280,7 +289,9 @@ def _link_block(
     trace: list[dict] | None = None,
     chapter: float = 0.0,
     block: int = 0,
+    overrides: dict | None = None,
 ) -> None:
+    ov = overrides or {}
     sent_starts = [0] + [m.end() for m in _SENT_END_RE.finditer(text)]
 
     def sent_of(pos: int) -> int:
@@ -415,6 +426,10 @@ def _link_block(
                     "subject": first_in_sentence,
                     "gender_checked": known == g,
                 }
+        inj = ov.get("candidates", {}).get((chapter, block, m.offset))
+        if inj is not None and inj not in scores:
+            scores[inj] = 1.0
+            feats_by[inj] = {"sent_dist": 0, "subject": False, "gender_checked": False}
         if not scores:
             rep.abstained_no_candidate += 1
             return False
@@ -546,6 +561,13 @@ def _link_block(
                     src[("a", qi)] = "vocative"
                     depth[("a", qi)] = 0
                     break
+
+    for role, table in (("speaker", speaker), ("addressee", addressee)):
+        for (och, ob, oq), tgt in ov.get(role, {}).items():
+            if (och, ob) == (chapter, block) and oq < len(quotes):
+                table[oq] = tgt
+                src[(role[0], oq)] = "override"
+                depth[(role[0], oq)] = 0
 
     if cfg.alternation:
         for qi in range(len(quotes)):

@@ -178,3 +178,21 @@ def test_speaker_syntax_possessor_and_prepositional_object_are_not_speakers() ->
     link_pronouns_discourse(st, "n", config=DiscourseConfig(speaker_syntax=True))
     got = {m.text: m.target_id for m in st.get_mentions("n", 1.0)}
     assert got["I"] != "n:self:b"  # `his` is the possessor of the speaker, not the speaker
+
+
+def test_overrides_hook_replaces_speaker_and_defaults_to_none() -> None:
+    st, _ = _store()
+    link_pronouns_discourse(st, "n")
+    assert _targets(st)["I"] == "n:self:bennet"
+    retract_discourse_links(st, "n")
+    link_pronouns_discourse(st, "n", overrides={"speaker": {(1.0, 0, 0): "n:self:mrs"}})
+    assert _targets(st)["I"] == "n:self:mrs"
+
+
+def test_overrides_hook_injects_candidate_and_addressee() -> None:
+    st, _ = _store()
+    link_pronouns_discourse(st, "n", overrides={"addressee": {(1.0, 0, 1): "n:self:bennet"}})
+    assert _targets(st)["You"] == "n:self:bennet"
+    retract_discourse_links(st, "n")
+    link_pronouns_discourse(st, "n", overrides={"candidates": {(1.0, 0, TEXT.index("He frowned")): "n:self:mrs"}})
+    assert _targets(st)["He"] == "n:self:mrs"
