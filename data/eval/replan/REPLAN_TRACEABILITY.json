@@ -296,12 +296,13 @@
    "section": "Capability targets",
    "requirement": "TARGET: Conventional literary coref within 3 LEA/CoNLL points of strongest local baseline",
    "step": "targets",
-   "status": "verified",
+   "status": "failed_gate",
    "evidence": [
+    "data/eval/replan/hybrid_litbank.json",
     "data/eval/replan/hybrid_test_frozen.json"
    ],
    "tests": [],
-   "notes": "exposed P&P test, frozen hybrid_high_coverage (f-coref+EGIS, runnable): LEA 36.77 vs BookNLP 36.96, diff -0.19 [-2.75,2.37] perm p=0.42; CoNLL -1.99 [-2.93,-1.05]; both within 3 pts. Exposed test, not a clean holdout; LitBank pending"
+   "notes": "met on exposed P&P test (hybrid_high_coverage LEA -0.19 / CoNLL -1.99 vs BookNLP) but FAILS on untuned LitBank: raw f-coref LEA 53.27 / CoNLL 58.30 vs best EGIS config hybrid_high_coverage 34.11 / 47.03. Cause: the hybrid only attaches pronouns to existing EGIS name Selves (coverage 43.8% vs f-coref 76.1%)"
   },
   {
    "id": "R024",
