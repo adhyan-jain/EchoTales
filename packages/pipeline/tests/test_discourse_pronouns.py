@@ -124,3 +124,24 @@ def test_operating_points_block_weak_routes():
     assert config_for("experimental").blocked_sources == frozenset()
     assert "two_party" in config_for("high_confidence").blocked_sources
     assert "two_party" not in config_for("balanced").blocked_sources
+
+
+def test_reassign_surface_moves_mentions_and_recomputes_dependent_pronouns() -> None:
+    from echotales.core.models import DiscoursePosition as DP
+    from echotales.pipeline.resolve.correction import reassign_surface
+
+    st, _ = _store()
+    st.add_self(
+        Self(id="n:self:other", novel_id="n", kind=TargetKind.SELF, canonical_label="Kitty", first_attested_pos=DP(chapter=1))
+    )
+    link_pronouns_discourse(st, "n", config=DiscourseConfig())
+    before = _targets(st)
+    assert before["I"] == "n:self:bennet"
+    rep = reassign_surface(st, "n", "Mr. Bennet", "n:self:bennet", "n:self:other", DP(chapter=1))
+    assert rep.reassigned == 2 and rep.chapters == (1.0,)
+    named = {m.id: m.target_id for m in st.get_mentions("n", 1.0) if m.text == "Mr. Bennet"}
+    assert set(named.values()) == {"n:self:other"}
+    # the first-person pronoun was recomputed from the corrected speaker, not left on the old Self
+    assert _targets(st)["I"] == "n:self:other"
+    # unrelated mentions untouched
+    assert {m.target_id for m in st.get_mentions("n", 1.0) if m.text == "Mrs. Bennet"} == {"n:self:mrs"}

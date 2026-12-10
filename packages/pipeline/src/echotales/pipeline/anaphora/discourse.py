@@ -136,13 +136,19 @@ def _gender_of_surface(surface: str) -> str | None:
     return None
 
 
-def retract_discourse_links(store: Store, novel_id: str) -> int:
-    """Undo every discourse link (reversibility): the pronoun returns to unresolved."""
-    cur = store.conn.execute(
-        "UPDATE mention SET target_kind=NULL, target_id=NULL, local_group_id=NULL, method=NULL "
-        "WHERE novel_id=? AND method=?",
-        (novel_id, ResolutionMethod.PRONOUN_DISCOURSE.value),
-    )
+def retract_discourse_links(
+    store: Store, novel_id: str, *, chapters: list[float] | None = None
+) -> int:
+    """Undo discourse links (reversibility): the pronoun returns to unresolved.
+
+    `chapters` limits the retraction so a name correction recomputes only the chapters it touched.
+    """
+    sql = "UPDATE mention SET target_kind=NULL, target_id=NULL, local_group_id=NULL, method=NULL WHERE novel_id=? AND method=?"
+    args: list = [novel_id, ResolutionMethod.PRONOUN_DISCOURSE.value]
+    if chapters is not None:
+        sql += f" AND chapter IN ({','.join('?' for _ in chapters)})"
+        args += list(chapters)
+    cur = store.conn.execute(sql, args)
     store.conn.commit()
     return cur.rowcount
 
