@@ -572,12 +572,14 @@
    "section": "Architecture",
    "requirement": "Three scorers: logistic/GBDT, 100-300M cross-encoder, <=8B LLM adjudicator only on ambiguous high-impact residue; cross-encoder must beat hand-tuned score before LLM path",
    "step": "G",
-   "status": "blocked",
+   "status": "implemented_unverified",
    "evidence": [
-    "data/eval/replan/scorer_comparison.json"
+    "data/eval/replan/scorer_comparison.json",
+    "scripts/eval/wp13b_text.py",
+    "scripts/eval/wp13b_xenc.py"
    ],
    "tests": [],
-   "notes": "WP13: logistic/GBDT done; cross-encoder blocked (microsoft/deberta-v3-base weights are not in the local HF cache, only config and tokenizer; GPU 2.4 GB free < 5 GB gate); qwen3:8b adjudicator not attempted: no bounded ambiguous band and the cross-encoder gate is unmet"
+   "notes": "WP13/WP13b: logistic/GBDT done; cross-encoder (microsoft/deberta-v3-base, MIT, fp16, 5-fold cross-fit) now run: dev pooled AUC 0.723 vs GBDT 0.751 vs shipped 0.728, false pairs at matched coverage 38167 vs 38756, ECE 0.154; dev loss, not scored on test (rule declared before the run); qwen3:8b adjudicator not attempted: no bounded ambiguous band and the cross-encoder did not beat the baseline"
   },
   {
    "id": "R041",
@@ -822,9 +824,12 @@
    "requirement": "Cross-encoder <=300M fp16; LLM Q4 <=8B one at a time; graph/solver CPU; cached small embeddings; SQLite FTS/vector index retrieval; bounded component; no full-novel prompt; no CPU offload",
    "step": "resources",
    "status": "todo",
-   "evidence": [],
+   "evidence": [
+    "data/eval/replan/scorer_comparison.json",
+    "scripts/eval/wp13b_xenc.py"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "WP13b: the 184M cross-encoder trained and ran in fp16 on GPU (~7.5 GB, batch 16, max_len 256, 21 min for 5 folds), one GPU job at a time, no CPU offload; retrieval/graph parts of this requirement are outside WP13"
   },
   {
    "id": "R059",
@@ -1141,12 +1146,14 @@
    "status": "implemented_unverified",
    "evidence": [
     "data/eval/replan/scorer_comparison.json",
-    "packages/pipeline/src/echotales/pipeline/anaphora/learned_scorer.py"
+    "packages/pipeline/src/echotales/pipeline/anaphora/learned_scorer.py",
+    "scripts/eval/wp13b_text.py",
+    "scripts/eval/wp13b_xenc.py"
    ],
    "tests": [
     "packages/pipeline/tests/test_wp13_learned_collective.py"
    ],
-   "notes": "WP13: baselines (1) shipped logistic and (2) calibrated logistic/GBDT over structured packet measured (pooled cross-fit AUC 0.728 vs 0.751, ECE 0.079 vs 0.038); packet has only candidate competition, source flags, cannot-link between competitors and surface cues (no last events, persona, relations, location or frame text); SAME/DIFFERENT/UNRESOLVED bands computed, no separable DIFFERENT band; baseline (3) cross-encoder not run"
+   "notes": "WP13: baselines (1) shipped logistic and (2) calibrated logistic/GBDT over structured packet measured (pooled cross-fit AUC 0.728 vs 0.751, ECE 0.079 vs 0.038); packet has only candidate competition, source flags, cannot-link between competitors and surface cues (no last events, persona, relations, location or frame text); SAME/DIFFERENT/UNRESOLVED bands computed, no separable DIFFERENT band; baseline (3) cross-encoder not run | WP13b adds the compact cross-encoder baseline (text: mention context + candidate names, recent designations, last-seen sentence, causal prefix only): lost to GBDT on dev (AUC 0.723 vs 0.751) so all three baselines are now measured; see R040. "
   },
   {
    "id": "R084",
@@ -1464,10 +1471,11 @@
    "status": "verified",
    "evidence": [
     "data/eval/replan/scorer_comparison.json",
-    "data/eval/replan/wp13_frozen_configs.json"
+    "data/eval/replan/wp13_frozen_configs.json",
+    "scripts/eval/wp13b_xenc.py"
    ],
    "tests": [],
-   "notes": "WP13: scorer_comparison.json written (dev cross-fit AUC, ECE, precision at matched coverage, exact pairwise false pairs, bands); two of three scorer arms measured, cross-encoder status recorded as not attempted with reasons"
+   "notes": "WP13/WP13b: scorer_comparison.json holds all three scorer arms measured on dev (logistic, GBDT, DeBERTa cross-encoder); the LLM adjudicator is recorded as not attempted with reasons"
   },
   {
    "id": "R109",

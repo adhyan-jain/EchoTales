@@ -1356,6 +1356,317 @@
     "lo_different": null,
     "note": "no separated band"
    }
+  },
+  "xenc_deberta": {
+   "metrics": {
+    "pooled": {
+     "labelled_candidates": 8520,
+     "labelled_mentions": 7318,
+     "unlabelled_candidates": 930,
+     "auc": 0.7227,
+     "ece_candidates": 0.1502,
+     "ece_picks": 0.1538,
+     "at_hhc_thr_0.15": {
+      "thr": 0.15,
+      "mentions": 7318,
+      "accepted": 6402,
+      "coverage_pct": 87.48,
+      "precision_pct": 65.48,
+      "wrong_links": 2210,
+      "false_pairs_exact": 34339,
+      "pairs_added": 90406,
+      "false_pair_pct": 37.98,
+      "false_merges_per_100_links": 34.52
+     },
+     "matched_coverage_to_current": {
+      "target_coverage_pct": 93.67,
+      "thr": 0.0643,
+      "mentions": 7318,
+      "accepted": 6855,
+      "coverage_pct": 93.67,
+      "precision_pct": 63.3,
+      "wrong_links": 2516,
+      "false_pairs_exact": 38167,
+      "pairs_added": 97280,
+      "false_pair_pct": 39.23,
+      "false_merges_per_100_links": 36.7
+     },
+     "at_coverage": {
+      "10": {
+       "thr": 0.9615,
+       "mentions": 7318,
+       "accepted": 734,
+       "coverage_pct": 10.03,
+       "precision_pct": 79.56,
+       "wrong_links": 150,
+       "false_pairs_exact": 1195,
+       "pairs_added": 7076,
+       "false_pair_pct": 16.89,
+       "false_merges_per_100_links": 20.44
+      },
+      "25": {
+       "thr": 0.9388,
+       "mentions": 7318,
+       "accepted": 1831,
+       "coverage_pct": 25.02,
+       "precision_pct": 80.45,
+       "wrong_links": 358,
+       "false_pairs_exact": 5969,
+       "pairs_added": 23925,
+       "false_pair_pct": 24.95,
+       "false_merges_per_100_links": 19.55
+      },
+      "50": {
+       "thr": 0.8053,
+       "mentions": 7318,
+       "accepted": 3659,
+       "coverage_pct": 50.0,
+       "precision_pct": 74.8,
+       "wrong_links": 922,
+       "false_pairs_exact": 14017,
+       "pairs_added": 47848,
+       "false_pair_pct": 29.29,
+       "false_merges_per_100_links": 25.2
+      },
+      "75": {
+       "thr": 0.4444,
+       "mentions": 7318,
+       "accepted": 5488,
+       "coverage_pct": 74.99,
+       "precision_pct": 69.44,
+       "wrong_links": 1677,
+       "false_pairs_exact": 26748,
+       "pairs_added": 75853,
+       "false_pair_pct": 35.26,
+       "false_merges_per_100_links": 30.56
+      }
+     },
+     "max_coverage_at_precision_80": {
+      "thr": 0.937,
+      "mentions": 7318,
+      "accepted": 1885,
+      "coverage_pct": 25.76,
+      "precision_pct": 80.0,
+      "wrong_links": 377,
+      "false_pairs_exact": 6264,
+      "pairs_added": 24832,
+      "false_pair_pct": 25.23,
+      "false_merges_per_100_links": 20.0
+     },
+     "max_coverage_at_precision_90": null,
+     "max_coverage_at_precision_95": null
+    },
+    "pp_dev": {
+     "labelled_candidates": 2865,
+     "labelled_mentions": 2449,
+     "unlabelled_candidates": 468,
+     "auc": 0.6759,
+     "ece_candidates": 0.1607,
+     "ece_picks": 0.1671,
+     "at_hhc_thr_0.15": {
+      "thr": 0.15,
+      "mentions": 2449,
+      "accepted": 2216,
+      "coverage_pct": 90.49,
+      "precision_pct": 71.8,
+      "wrong_links": 625,
+      "false_pairs_exact": 8568,
+      "pairs_added": 31965,
+      "false_pair_pct": 26.8,
+      "false_merges_per_100_links": 28.2
+     },
+     "matched_coverage_to_current": {
+      "target_coverage_pct": 97.06,
+      "thr": 0.0546,
+      "mentions": 2449,
+      "accepted": 2377,
+      "coverage_pct": 97.06,
+      "precision_pct": 70.0,
+      "wrong_links": 713,
+      "false_pairs_exact": 9305,
+      "pairs_added": 33584,
+      "false_pair_pct": 27.71,
+      "false_merges_per_100_links": 30.0
+     },
+     "at_coverage": {
+      "10": {
+       "thr": 0.9612,
+       "mentions": 2449,
+       "accepted": 246,
+       "coverage_pct": 10.04,
+       "precision_pct": 78.46,
+       "wrong_links": 53,
+       "false_pairs_exact": 673,
+       "pairs_added": 3018,
+       "false_pair_pct": 22.3,
+       "false_merges_per_100_links": 21.54
+      },
+      "25": {
+       "thr": 0.9435,
+       "mentions": 2449,
+       "accepted": 612,
+       "coverage_pct": 24.99,
+       "precision_pct": 79.25,
+       "wrong_links": 127,
+       "false_pairs_exact": 2154,
+       "pairs_added": 8870,
+       "false_pair_pct": 24.28,
+       "false_merges_per_100_links": 20.75
+      },
+      "50": {
+       "thr": 0.8418,
+       "mentions": 2449,
+       "accepted": 1224,
+       "coverage_pct": 49.98,
+       "precision_pct": 77.12,
+       "wrong_links": 280,
+       "false_pairs_exact": 4298,
+       "pairs_added": 18235,
+       "false_pair_pct": 23.57,
+       "false_merges_per_100_links": 22.88
+      },
+      "75": {
+       "thr": 0.5421,
+       "mentions": 2449,
+       "accepted": 1837,
+       "coverage_pct": 75.01,
+       "precision_pct": 74.2,
+       "wrong_links": 474,
+       "false_pairs_exact": 6863,
+       "pairs_added": 26653,
+       "false_pair_pct": 25.75,
+       "false_merges_per_100_links": 25.8
+      }
+     },
+     "max_coverage_at_precision_80": {
+      "thr": 0.968,
+      "mentions": 2449,
+      "accepted": 96,
+      "coverage_pct": 3.92,
+      "precision_pct": 82.29,
+      "wrong_links": 17,
+      "false_pairs_exact": 147,
+      "pairs_added": 790,
+      "false_pair_pct": 18.61,
+      "false_merges_per_100_links": 17.71
+     },
+     "max_coverage_at_precision_90": {
+      "thr": 0.971,
+      "mentions": 2449,
+      "accepted": 55,
+      "coverage_pct": 2.25,
+      "precision_pct": 92.73,
+      "wrong_links": 4,
+      "false_pairs_exact": 34,
+      "pairs_added": 386,
+      "false_pair_pct": 8.81,
+      "false_merges_per_100_links": 7.27
+     },
+     "max_coverage_at_precision_95": null
+    },
+    "lb": {
+     "labelled_candidates": 5655,
+     "labelled_mentions": 4869,
+     "unlabelled_candidates": 462,
+     "auc": 0.7411,
+     "ece_candidates": 0.1494,
+     "ece_picks": 0.1509,
+     "at_hhc_thr_0.15": {
+      "thr": 0.15,
+      "mentions": 4869,
+      "accepted": 4186,
+      "coverage_pct": 85.97,
+      "precision_pct": 62.14,
+      "wrong_links": 1585,
+      "false_pairs_exact": 25771,
+      "pairs_added": 58441,
+      "false_pair_pct": 44.1,
+      "false_merges_per_100_links": 37.86
+     },
+     "matched_coverage_to_current": {
+      "target_coverage_pct": 91.97,
+      "thr": 0.0688,
+      "mentions": 4869,
+      "accepted": 4478,
+      "coverage_pct": 91.97,
+      "precision_pct": 59.85,
+      "wrong_links": 1798,
+      "false_pairs_exact": 28789,
+      "pairs_added": 63680,
+      "false_pair_pct": 45.21,
+      "false_merges_per_100_links": 40.15
+     },
+     "at_coverage": {
+      "10": {
+       "thr": 0.962,
+       "mentions": 4869,
+       "accepted": 490,
+       "coverage_pct": 10.06,
+       "precision_pct": 80.0,
+       "wrong_links": 98,
+       "false_pairs_exact": 546,
+       "pairs_added": 4088,
+       "false_pair_pct": 13.36,
+       "false_merges_per_100_links": 20.0
+      },
+      "25": {
+       "thr": 0.9349,
+       "mentions": 4869,
+       "accepted": 1219,
+       "coverage_pct": 25.04,
+       "precision_pct": 80.48,
+       "wrong_links": 238,
+       "false_pairs_exact": 4033,
+       "pairs_added": 15259,
+       "false_pair_pct": 26.43,
+       "false_merges_per_100_links": 19.52
+      },
+      "50": {
+       "thr": 0.7837,
+       "mentions": 4869,
+       "accepted": 2434,
+       "coverage_pct": 49.99,
+       "precision_pct": 72.84,
+       "wrong_links": 661,
+       "false_pairs_exact": 10103,
+       "pairs_added": 29398,
+       "false_pair_pct": 34.37,
+       "false_merges_per_100_links": 27.16
+      },
+      "75": {
+       "thr": 0.3811,
+       "mentions": 4869,
+       "accepted": 3652,
+       "coverage_pct": 75.01,
+       "precision_pct": 66.24,
+       "wrong_links": 1233,
+       "false_pairs_exact": 20136,
+       "pairs_added": 49018,
+       "false_pair_pct": 41.08,
+       "false_merges_per_100_links": 33.76
+      }
+     },
+     "max_coverage_at_precision_80": {
+      "thr": 0.926,
+      "mentions": 4869,
+      "accepted": 1347,
+      "coverage_pct": 27.66,
+      "precision_pct": 80.03,
+      "wrong_links": 269,
+      "false_pairs_exact": 4704,
+      "pairs_added": 17577,
+      "false_pair_pct": 26.76,
+      "false_merges_per_100_links": 19.97
+     },
+     "max_coverage_at_precision_90": null,
+     "max_coverage_at_precision_95": null
+    }
+   },
+   "bands": {
+    "hi_same": null,
+    "lo_different": null,
+    "note": "no separated band"
+   }
   }
  },
  "reference_coverage_pct_current_at_0.15": {
@@ -1564,16 +1875,51 @@
  "thresholds_at_matched_coverage": {
   "logistic_base": 0.3031,
   "logistic_packet": 0.3044,
-  "gbdt_packet": 0.3253
+  "gbdt_packet": 0.3253,
+  "xenc_deberta": 0.0643
  },
  "cross_encoder": {
-  "status": "not attempted",
-  "reason": "two blockers, checked 2026-12-10: (1) microsoft/deberta-v3-base is NOT in the local HF cache as weights: the snapshot holds config.json, spm.model and tokenizer_config.json only (no safetensors/bin), so the plan's 'locally cached' premise is false and fetching it was not done without the owner; (2) the GPU gate (>= 5 GB free) failed on every poll: ollama (qwen3:8b, another agent) held 5.5 GB, 2.4 GB free.",
-  "to_run": "download microsoft/deberta-v3-base (MIT, 184M), wait for >= 5 GB free, fine-tune on the same grouped folds (rows are cached in data/scratch/replan/wp13/rows_*.pkl)"
+  "status": "run (dev, cross-fitted, no test)",
+  "model": "microsoft/deberta-v3-base",
+  "licence": "MIT",
+  "max_len": 256,
+  "batch": 16,
+  "epochs": 2,
+  "lr": 2e-05,
+  "seed": 0,
+  "input": "(candidate packet, mention context) pair, text only; packet = names, recent designations and last-seen sentence from mentions strictly before the pronoun",
+  "wallclock_s": 1278.1,
+  "arms_compared": [
+   "current",
+   "gbdt_packet",
+   "logistic_base",
+   "logistic_packet"
+  ],
+  "verdict": "dev loss, not scored on test",
+  "dev_pooled": {
+   "auc": {
+    "xenc": 0.7227,
+    "gbdt": 0.7509,
+    "logistic_packet": 0.7364,
+    "current": 0.7281
+   },
+   "ece_picks": {
+    "xenc": 0.1538,
+    "gbdt": 0.0294
+   },
+   "false_pairs_exact_at_matched_coverage": {
+    "xenc": 38167,
+    "gbdt": 38756,
+    "logistic_packet": 38095
+   }
+  },
+  "rule": "declared before running: freeze for test scoring only if it beats GBDT on dev on BOTH pooled AUC and exact false pairs at matched coverage",
+  "note": "AUC 0.7227 is below GBDT 0.7509 and below the shipped scorer 0.7281; false pairs at matched coverage are 38167 vs 38756 (-1.5%, fewer wrong links 2516 vs 2621 but pairs added 97280 vs 97427) so it wins one of two criteria only; probabilities are raw sigmoid (ECE 0.154, not calibrated); no separated band. Single seed, 2 epochs, 5 folds, 6.2-7.1k train rows per fold. No wp13b_frozen_configs.json written, nothing scored on P&P test or LitBank-80.",
+  "gpu": "RTX, fp16 autocast, ~7.5 GB used, 1278 s total"
  },
  "llm_adjudicator": {
   "status": "not attempted",
-  "reason": "the gate was 'a clear ambiguous high-impact band the cheaper scorers leave'. None exists: no learned arm has a separable DIFFERENT region (no threshold below which >= 30 mentions are <= 10% positive) and the SAME region reaches 90% precision on only 5-8% of mentions, so the residue is most of the 7.3k labelled mentions, not a bounded band, and the best arm gains only +0.02 AUC over the shipped scorer. An 8B pass over that residue at ctx 4096 is not a residue pass, and the GPU was held by another job."
+  "reason": "gate unchanged after the cross-encoder arm: neither it nor gbdt_packet leaves a separated band (xenc: no hi_same and no lo_different threshold; gbdt: hi_same 0.89 but no lo_different), the SAME region reaches 90% precision on 5.08% of mentions (gbdt) and 0% (xenc), so the residue is most of the 7.3k labelled mentions, not a bounded band an 8B pass at ctx 4096 could cover; and the cross-encoder gate (must beat the hand-tuned score) is unmet."
  },
  "wallclock_s": 476.2
 }
