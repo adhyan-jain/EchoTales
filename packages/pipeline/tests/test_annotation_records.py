@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 
 import pytest
-
 from echotales.pipeline.eval import annotation_records as ar
 from echotales.pipeline.eval.studio_adapter import load_workspace
 
