@@ -1,0 +1,165 @@
+{
+ "note": "suspects only; gold untouched, not excluded from any score",
+ "identity_strings_equal_up_to_punctuation": {},
+ "same_surface_multiple_identities_min3": {
+  "bingley": {
+   "Charles Bingley": 97,
+   "Caroline Bingley": 4
+  },
+  "her sister": {
+   "Jane Bennet": 47,
+   "Elizabeth Bennet": 15,
+   "Lydia Bennet": 7,
+   "Mrs Bennet": 2
+  },
+  "miss bennet": {
+   "Jane Bennet": 30,
+   "Elizabeth Bennet": 29,
+   "Charlotte Lucas": 1
+  },
+  "my dear": {
+   "Elizabeth Bennet": 31,
+   "Mr Bennet": 14,
+   "Jane Bennet": 8,
+   "Mrs Bennet": 6
+  },
+  "her husband": {
+   "Mr Bennet": 20,
+   "Mr William Collins": 6,
+   "George Wickham": 4,
+   "Mr Gardiner": 3
+  },
+  "his sister": {
+   "Georgiana Darcy": 22,
+   "Caroline Bingley": 5,
+   "Mrs Bennet": 2,
+   "Jane Bennet": 2
+  },
+  "his wife": {
+   "Mrs Bennet": 18,
+   "Charlotte Lucas": 6,
+   "Mrs Gardiner": 2,
+   "Lydia Bennet": 2
+  },
+  "her brother": {
+   "Charles Bingley": 15,
+   "Mr. Darcy": 10,
+   "Mr Gardiner": 3
+  },
+  "your sister": {
+   "Jane Bennet": 18,
+   "Georgiana Darcy": 4,
+   "Lydia Bennet": 2,
+   "Elizabeth Bennet": 1
+  },
+  "his friend": {
+   "Mr. Darcy": 10,
+   "Charles Bingley": 10,
+   "Elizabeth Bennet": 2,
+   "George Wickham": 1
+  },
+  "her daughter": {
+   "Miss de Bourgh": 7,
+   "Lydia Bennet": 6,
+   "Jane Bennet": 5,
+   "Elizabeth Bennet": 4
+  },
+  "madam": {
+   "Mrs Bennet": 7,
+   "Elizabeth Bennet": 5,
+   "Lady Catherine de Bourgh": 5,
+   "Mrs Philips": 1
+  },
+  "her friend": {
+   "Elizabeth Bennet": 8,
+   "Charlotte Lucas": 6,
+   "George Wickham": 1,
+   "Caroline Bingley": 1
+  },
+  "his cousin": {
+   "Miss de Bourgh": 5,
+   "Elizabeth Bennet": 3,
+   "Colonel Fitzwilliam": 3,
+   "Mr. Darcy": 2
+  },
+  "their brother": {
+   "Charles Bingley": 8,
+   "Mr. Darcy": 3,
+   "Mr Bennet": 1
+  },
+  "my aunt": {
+   "Mrs Gardiner": 3,
+   "Mrs Philips": 3,
+   "Lady Catherine de Bourgh": 2
+  }
+ },
+ "mention_type_vs_surface_mismatch": {
+  "count": 9,
+  "examples": [
+   {
+    "chapter": 57,
+    "offset": 6480,
+    "surface": "who",
+    "type": "PRON",
+    "identity": "Mr. Darcy"
+   },
+   {
+    "chapter": 57,
+    "offset": 6536,
+    "surface": "who",
+    "type": "PRON",
+    "identity": "Mr. Darcy"
+   },
+   {
+    "chapter": 59,
+    "offset": 8838,
+    "surface": "whom",
+    "type": "PRON",
+    "identity": "Mr. Darcy"
+   },
+   {
+    "chapter": 51,
+    "offset": 937,
+    "surface": "who",
+    "type": "PRON",
+    "identity": "George Wickham"
+   },
+   {
+    "chapter": 56,
+    "offset": 12999,
+    "surface": "who",
+    "type": "PRON",
+    "identity": "George Wickham"
+   },
+   {
+    "chapter": 56,
+    "offset": 2136,
+    "surface": "who",
+    "type": "PRON",
+    "identity": "Charles Bingley"
+   },
+   {
+    "chapter": 60,
+    "offset": 4511,
+    "surface": "who",
+    "type": "PRON",
+    "identity": "Mrs Gardiner"
+   },
+   {
+    "chapter": 58,
+    "offset": 4115,
+    "surface": "who",
+    "type": "PRON",
+    "identity": "Lady Catherine de Bourgh"
+   },
+   {
+    "chapter": 44,
+    "offset": 9936,
+    "surface": "whose",
+    "type": "PRON",
+    "identity": "Mrs. Reynolds"
+   }
+  ]
+ },
+ "interpretation": "'Miss Bennet'/'Miss Elizabeth'-style repeats are real surface ambiguity, not necessarily errors: they cap what any surface-only system can score and are a reason to read wrong-merge counts as upper bounds."
+}
