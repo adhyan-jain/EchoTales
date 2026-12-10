@@ -272,5 +272,7 @@ LAYER_FOR_ENTRY: dict[MarkerKind, tuple[SegmentType, NarrativeLayer]] = {
 EXIT_FOR_ENTRY: dict[MarkerKind, MarkerKind] = {
     MarkerKind.ENTER_DREAM: MarkerKind.EXIT_DREAM,
     MarkerKind.ENTER_FLASHBACK: MarkerKind.EXIT_FLASHBACK,
-    MarkerKind.ENTER_VISION: MarkerKind.EXIT_FLASHBACK,
+    # Was EXIT_FLASHBACK, whose patterns never match "the vision faded" (that lives in EXIT_DREAM), so every vision ran
+    # to the end of its chapter; found by the frame suite, where block-exact frame bounds matter.
+    MarkerKind.ENTER_VISION: MarkerKind.EXIT_DREAM,
 }

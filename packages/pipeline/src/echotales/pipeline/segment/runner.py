@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from echotales.core.enums import EventType, SegmentType
+from echotales.core.enums import EventType, FrameType, SegmentType
 from echotales.core.models import Chapter, DiscoursePosition, NarrativeSegment, ResolutionEvent
 from echotales.core.store import Store
 from echotales.pipeline.llm import LLMRouter
@@ -14,6 +14,7 @@ from echotales.pipeline.segment.detect import (
     scan_chapter,
     segment_chapter,
 )
+from echotales.pipeline.segment.frames import apply_frames
 from echotales.pipeline.segment.llm_pass import needs_llm_pass, propose_boundaries
 from echotales.pipeline.segment.markers import LAYER_FOR_ENTRY, Marker, MarkerKind
 from echotales.pipeline.segment.scenes import (
@@ -34,6 +35,7 @@ class SegmentReport:
     time_skips: int = 0
     llm_calls: int = 0
     scene_cuts: int = 0
+    frames: dict[str, int] = field(default_factory=dict)
 
     def summary(self) -> str:
         counts = ", ".join(f"{k}={v}" for k, v in sorted(self.by_type.items()))
@@ -61,6 +63,7 @@ def segment_novel(
     use_llm: bool = False,
     commit_every: int = 25,
     scene_cuts: SceneCutConfig | None = None,
+    frames: bool | None = None,
 ) -> SegmentReport:
     """Segment every ingested chapter of a novel.
 
@@ -73,6 +76,10 @@ def segment_novel(
     It stays opt-in because every later stage keys mentions to segment ids,
     and splitting changes those ids; run it before mention extraction.
     """
+    if frames is None:
+        from echotales.pipeline.config import get_settings
+
+        frames = get_settings().frame_segmentation
     report = SegmentReport(novel_id=novel_id)
     pending: list[NarrativeSegment] = []
     scene_ctx = _scene_context(novel_id, store, scene_cuts) if scene_cuts and scene_cuts.enabled else None
@@ -110,6 +117,13 @@ def segment_novel(
             segments = apply_cuts_to_segments(chapter, segments, analysis)
             save_scene_cuts(store, novel_id, analysis)
             report.scene_cuts += len(analysis.cuts)
+
+        if frames:
+            # After scene cuts and before mentions: frames re-tile segments, and mentions key to segment ids (R039).
+            segments = apply_frames(chapter, segments)
+            for s in segments:
+                if s.frame_type is not FrameType.PRIMARY:
+                    report.frames[s.frame_type.value] = report.frames.get(s.frame_type.value, 0) + 1
 
         pending.extend(segments)
         report.chapters += 1

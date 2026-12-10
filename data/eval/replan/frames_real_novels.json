@@ -1,0 +1,42 @@
+{
+ "note": "behaviour only, no accuracy claim, no passage text",
+ "chapters": "1-20 each (P&P dev = ch1-20)",
+ "counts": {
+  "pride-and-prejudice": {
+   "chapters": 20,
+   "segments": 28,
+   "frames": {
+    "DIALOGUE": 3,
+    "COUNTERFACTUAL": 1
+   },
+   "nested": 0
+  },
+  "lord-of-the-mysteries": {
+   "chapters": 20,
+   "segments": 34,
+   "frames": {
+    "LETTER": 1,
+    "DIALOGUE": 4,
+    "DIVINATION": 2
+   },
+   "nested": 0
+  },
+  "omniscient-readers-viewpoint": {
+   "chapters": 20,
+   "segments": 550,
+   "frames": {
+    "SYSTEM_MESSAGE": 264,
+    "DIALOGUE": 2
+   },
+   "nested": 0
+  },
+  "reverend-insanity": {
+   "chapters": 20,
+   "segments": 24,
+   "frames": {
+    "DIALOGUE": 2
+   },
+   "nested": 0
+  }
+ }
+}

@@ -216,6 +216,10 @@ class Settings(BaseSettings):
     #: ~55-75% accurate (`data/eval/pronoun_discourse_ablation_dev.json`), so non-negotiable 9 keeps it opt-in until the
     #: gold-calibrated threshold exists. Evidence-only and reversible (`retract_discourse_links`).
     discourse_pronouns: bool = False
+    #: Cue-based narrative-frame segmentation (`segment/frames.py`, replan Phase D / R039): runs inside the segment
+    #: stage, i.e. before mentions and fact projection. Off until the synthetic frame gate (precision >= 0.9,
+    #: `scripts/eval/frame_suite.py`) is met; it splits segments, so enabling it changes segment ids.
+    frame_segmentation: bool = False
     #: Hybrid pronoun linking (`anaphora/proposal_checker.py`): f-coref clusters + discourse as checked, scored proposals,
     #: linked with `ResolutionMethod.PRONOUN_PROPOSAL`. Off by default and not wired into any job: enabling it needs the
     #: frozen-test gate in data/eval/replan/NARRATIVE_RND_PROGRESS.md (rows B checker / G scorer) to be met.
