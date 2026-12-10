@@ -1,0 +1,9 @@
+{"split":"P&P dev ch1-20","scripts":["scripts/eval/oracle_ceiling.py","data/scratch/scoreboard/nom_proto.py (scratch, not committed)"],
+ "finding":"Nominals are 359 of 4851 gold mentions (7.4%) but resolving them perfectly would lift dev LEA F1 34.3 -> 41.3 (+7.0, oracle ceiling, reads gold; prioritisation only). Pronouns oracle 76.7, names 37.5.",
+ "composition":{"kin_terms_with_possessor_or_article":173,"address_terms_my_dear_sir_madam_mamma":65,"other_def_indef_np":121},
+ "experiments":{
+  "recency_among_resolved_persons_for_kin_nominals":{"n":172,"correct":15,"accuracy_pct":8.7,"verdict":"rejected: a kin noun needs relational knowledge, not salience"},
+  "explicit_kin_appositive_evidence_in_text":{"matches_ch1_20":1,"verdict":"P&P states kinship implicitly (no 'Mrs. Bennet, her mother' pattern), so an evidence-grounded kin-holder binder has nothing to learn from in this text; surname-implied kinship is excluded by design"},
+  "address_terms":{"gold":65,"detected_as_mentions":33,"unlinked_among_detected":31,"verdict":"could be linked to the quote addressee, but addressee accuracy is 50% so it would add ~1 wrong merge per correct link; not enabled"}},
+ "bottlenecks":["knowledge: kinship and role holders are not stated locally","detection: 33% of gold nominals are never proposed as mentions","addressee accuracy 50% limits vocative nominals"],
+ "decision":"no nominal resolver enabled by default; a local-8B adjudication over the candidate set remains the only untried route and is recorded as experimental/not implemented"}

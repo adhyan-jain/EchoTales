@@ -1,0 +1,21 @@
+{
+ "baseline": {
+  "LEA_F1": 34.3,
+  "CoNLL_F1": 43.38
+ },
+ "oracle_PRON": {
+  "gold_mentions_set": 3393,
+  "LEA_F1": 76.74,
+  "CoNLL_F1": 60.86
+ },
+ "oracle_PROP": {
+  "gold_mentions_set": 1099,
+  "LEA_F1": 37.54,
+  "CoNLL_F1": 44.76
+ },
+ "oracle_NOM": {
+  "gold_mentions_set": 359,
+  "LEA_F1": 41.29,
+  "CoNLL_F1": 46.87
+ }
+}
