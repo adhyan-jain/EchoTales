@@ -1,0 +1,7 @@
+# Evaluation-only fastcoref install. Not a product dependency (no model is shipped; see D70/D71).
+# Versions are the ones the recorded dev numbers were produced with (2026-12-10, Python 3.12.13).
+fastcoref==2.1.6
+# Imported from the shared venv, not reinstalled (install with --no-deps; see setup.sh):
+#   transformers==5.15.0  torch==2.6.0+cu124  spacy==3.8.18  numpy==2.5.1  datasets==4.8.5
+#   scipy==1.17.1  tqdm==4.70.0
+# Model: biu-nlp/f-coref, HF snapshots d5a382c8bfe1105cee1a73007525ee08ab693d9a / e91dfff12879495d882ba9460d0c5d5dd44ade59

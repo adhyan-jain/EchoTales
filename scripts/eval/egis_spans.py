@@ -38,18 +38,10 @@ from echotales.pipeline.resolve.runner import resolve_novel
 MODES = {"baseline_fast": ("fast", False), "tuned_e1": ("fast", True), "egis_full": ("multichannel", True)}
 
 
-def _fcoref_compat() -> None:
-    # fastcoref 2.1.6 predates transformers 5 (`all_tied_weights_keys` missing); it is installed
-    # outside the venv (`uv pip install --no-deps --target data/scratch/fc_site fastcoref`, run
-    # with PYTHONPATH=data/scratch/fc_site) so the shared env keeps transformers 5 for GLiNER.
-    import fastcoref.modeling as fm
-
-    if not hasattr(fm.FCorefModel, "all_tied_weights_keys"):
-        fm.FCorefModel.all_tied_weights_keys = {}
-
-
 def main() -> int:
-    _fcoref_compat()
+    import fastcoref_compat
+
+    fastcoref_compat.apply()
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=list(MODES), required=True)
     ap.add_argument("--max-chapter", type=int, required=True)

@@ -12,7 +12,7 @@ Updated 2026-12-10. Split discipline: P&P dev = ch 1-20, test = ch 21-61 (frozen
 | 6 | Per-category gates, risk-coverage, matched coverage | done (dev) | cross-fitted calibrated confidence per category x route x depth; points high_precision 0.65, balanced 0.5, experimental 0; matched coverage vs BookNLP not possible (no confidence, 96% coverage), documented |
 | 7 | Correlated-error control | done (dev) | chain depth tracked per attribution; depth 2 addressee accuracy 27% vs 78% at depth 1; max_chain_depth gate and depth in evidence_json, default off |
 | 8 | Nominal / relational resolution (4% correct on dev) | investigated, negative | data/eval/nominal_bottleneck_dev.json, oracle_ceiling_dev.json: nominals = 7% of gold, ceiling +7.0 LEA F1; recency 8.7%; no explicit kin evidence in text; nothing enabled |
-| 9 | fastcoref env reproducible and isolated | todo | |
+| 9 | fastcoref env reproducible and isolated | done | scripts/eval/fastcoref_env/ (pinned requirements, setup.sh), fastcoref_compat.py, isolation test; load verified offline |
 | 10 | Gold-label noise log (no label edits) | todo | |
 | 11 | Two known test failures investigated | done | paths test was environment-dependent (local data/scratch/kb DB), now hermetic. Ruff 233 vs baseline 202: rise predates this work (202 at 0198a72a, 232 at b28eee5b), mine was +1, fixed; remaining ~151+ not mine and baseline file not edited |
 | 12 | Bootstrap dependency analysis | todo | |
