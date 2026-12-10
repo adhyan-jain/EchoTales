@@ -76,6 +76,9 @@ class DiscourseConfig:
     )
     continuity_bonus: bool = True
     binding_penalty: bool = True  # non-reflexive object pronoun avoids the clause subject
+    # Attribution routes whose dev link accuracy was ~40-50% (two_party, alt_addressee,
+    # alt_prev_speaker, vocative): a speaker/addressee chosen this way is withheld when listed.
+    blocked_sources: frozenset[str] = frozenset()
     min_score: float = 0.55
     min_margin: float = 0.25
     window_sentences: int = 2
@@ -83,6 +86,20 @@ class DiscourseConfig:
     turn_gap_chars: int = (
         90  # text allowed between adjacent quotes for them to count as consecutive turns
     )
+
+
+_ALT = frozenset({"alt_addressee", "alt_prev_speaker"})
+# Operating points measured on P&P dev ch 1-20 (data/eval/pronoun_discourse_operating_points_dev.json):
+# high_confidence LEA F1 30.8 / 10.3 wrong per 100 gold; balanced 32.8 / 12.5; full 34.3 / 15.1.
+OPERATING_POINTS: dict[str, frozenset[str]] = {
+    "high_confidence": _ALT | {"two_party"},
+    "balanced": _ALT,
+    "experimental": frozenset(),
+}
+
+
+def config_for(point: str) -> DiscourseConfig:
+    return DiscourseConfig(blocked_sources=OPERATING_POINTS[point])
 
 
 class _Person(NamedTuple):
@@ -451,6 +468,8 @@ def _link_block(
             if not cfg.first_person:
                 continue
             tgt = speaker.get(qi) if qi is not None else None
+            if tgt is not None and src.get(("s", qi)) in cfg.blocked_sources:
+                tgt = None
             if tgt is None:
                 rep.abstained_no_speaker += 1
                 continue
@@ -460,6 +479,8 @@ def _link_block(
             if not cfg.second_person:
                 continue
             tgt = addressee.get(qi) if qi is not None else None
+            if tgt is not None and src.get(("a", qi)) in cfg.blocked_sources:
+                tgt = None
             if tgt is None:
                 rep.abstained_no_addressee += 1
                 continue

@@ -1,0 +1,5 @@
+{"split":"P&P dev ch1-20","note":"discourse linker, blocked attribution routes; test chapters not scored",
+ "experimental":{"LEA_P":40.56,"LEA_R":29.72,"LEA_F1":34.30,"CoNLL_F1":43.38,"wrong_per_100_gold":15.05,"wrong_per_100_linked":20.41,"coverage_pct":73.72},
+ "balanced":{"blocked":["alt_addressee","alt_prev_speaker"],"LEA_P":40.27,"LEA_R":27.68,"LEA_F1":32.81,"CoNLL_F1":42.28,"wrong_per_100_gold":12.51,"wrong_per_100_linked":18.15,"coverage_pct":68.93},
+ "high_confidence":{"blocked":["alt_addressee","alt_prev_speaker","two_party"],"LEA_P":39.53,"LEA_R":25.27,"LEA_F1":30.83,"CoNLL_F1":40.93,"wrong_per_100_gold":10.31,"wrong_per_100_linked":15.96,"coverage_pct":64.56},
+ "reference_dev":{"BookNLP_LEA_F1":37.05,"BookNLP_wrong_per_100_gold":23.29,"MaverickXL_LEA_F1":28.57,"MaverickXL_wrong_per_100_gold":51.74}}

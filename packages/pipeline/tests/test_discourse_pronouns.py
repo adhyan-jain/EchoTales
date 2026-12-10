@@ -116,3 +116,11 @@ def test_retract_restores_unresolved_pronouns() -> None:
     assert any(v is not None for v in _targets(st).values())
     assert retract_discourse_links(st, "n") > 0
     assert all(v is None for v in _targets(st).values())
+
+
+def test_operating_points_block_weak_routes():
+    from echotales.pipeline.anaphora.discourse import config_for
+
+    assert config_for("experimental").blocked_sources == frozenset()
+    assert "two_party" in config_for("high_confidence").blocked_sources
+    assert "two_party" not in config_for("balanced").blocked_sources
