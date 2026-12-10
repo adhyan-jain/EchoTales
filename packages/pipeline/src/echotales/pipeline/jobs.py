@@ -593,6 +593,9 @@ def _run_pipeline(store: Store, job_id: str, novel_id: str, params: dict[str, An
                 from echotales.pipeline.anaphora.discourse import link_pronouns_discourse
 
                 link_pronouns_discourse(store, novel_id)
+            from echotales.pipeline.resolve.continuity import run_post_resolve
+
+            run_post_resolve(novel_id, store)
             return out
 
         stage(s_resolve, _resolve_and_link)

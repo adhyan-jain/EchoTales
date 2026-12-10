@@ -220,6 +220,11 @@ class Settings(BaseSettings):
     #: stage, i.e. before mentions and fact projection. Off until the synthetic frame gate (precision >= 0.9,
     #: `scripts/eval/frame_suite.py`) is met; it splits segments, so enabling it changes segment ids.
     frame_segmentation: bool = False
+    #: After resolve: fill `alias_binding.designation_type` for untyped bindings (`resolve/designations.py`) and write
+    #: PROPOSED `continuity_edge` rows (`resolve/continuity.py`). Both are additive and never merge or retarget anything,
+    #: but neither has a measured gate yet, so both stay off.
+    designation_typing: bool = False
+    continuity_proposals: bool = False
     #: Hybrid pronoun linking (`anaphora/proposal_checker.py`): f-coref clusters + discourse as checked, scored proposals,
     #: linked with `ResolutionMethod.PRONOUN_PROPOSAL`. Off by default and not wired into any job: enabling it needs the
     #: frozen-test gate in data/eval/replan/NARRATIVE_RND_PROGRESS.md (rows B checker / G scorer) to be met.

@@ -1,0 +1,40 @@
+{
+ "db": "data/scratch/replan/lotm_continuity.db (copy of data/scratch/egis_runs/lotm.db)",
+ "chapters": "1-20 for continuity (designation typing over all bindings in the copy)",
+ "proposed_edges": 2,
+ "by_kind": {
+  "CONTINUITY_OF_SELF": 2
+ },
+ "edges": [
+  {
+   "kind": "CONTINUITY_OF_SELF",
+   "src": "lord-of-the-mysteries:self:8f906ddc75",
+   "src_surface": "Zhou Mingrui",
+   "dst": "lord-of-the-mysteries:self:efc85087c4",
+   "dst_surface": "Klein",
+   "source": "transmigration_aggregate"
+  },
+  {
+   "kind": "CONTINUITY_OF_SELF",
+   "src": "lord-of-the-mysteries:self:8f906ddc75",
+   "src_surface": "Zhou Mingrui",
+   "dst": "lord-of-the-mysteries:self:0e279a9b87",
+   "dst_surface": "Klein Moretti",
+   "source": "transmigration_aggregate"
+  }
+ ],
+ "original_self_to_new_body_edge_proposed": true,
+ "all_status_proposed": true,
+ "designation_typing": {
+  "bindings": 2336,
+  "refined_from_default": 69,
+  "by_type": {
+   "NAME": 2254,
+   "ACCOUNT_HANDLE": 2,
+   "ORTHOGRAPHIC_VARIANT": 11,
+   "BODY_NAME": 31,
+   "TITLE": 25,
+   "NICKNAME": 13
+  }
+ }
+}

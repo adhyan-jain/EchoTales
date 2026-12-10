@@ -222,16 +222,20 @@ def cmd_run(args: argparse.Namespace) -> int:
         # canonical run's db stem already equals the novel id, so this is a
         # no-op there.
         corrections_log = CorrectionLog(Path("data/corrections") / f"{Path(store.path).stem}.jsonl")
-        stage(
-            "6 resolve",
-            lambda: global_resolve(
+        def _resolve_and_propose() -> Any:
+            from echotales.pipeline.resolve.continuity import run_post_resolve
+
+            out = global_resolve(
                 novel,
                 store,
                 lexicon=lexicon,
                 corrections_log=corrections_log,
                 force_rewipe=getattr(args, "force_rewipe", False),
-            ),
-        )
+            )
+            run_post_resolve(novel, store)
+            return out
+
+        stage("6 resolve", _resolve_and_propose)
         # 6b reader pass: a model shown the cast names every quoted line's speaker and reads appearance, ages and
         # new names, each with an evidence quote (decisions D11-D13). After resolve because it needs the cast;
         # before personas so a code name it links (Fool -> Klein) is an alias when personas are built.
