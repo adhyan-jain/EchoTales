@@ -132,3 +132,11 @@ def test_chars_to_token_span() -> None:
     assert fair.chars_to_token_span(toks, 4, 12) == (1, 2)
     assert fair.chars_to_token_span(toks, 0, 3) == (0, 0)
     assert fair.chars_to_token_span(toks, 21, 30) is None
+
+
+def test_shared_person_scope_is_gold_free() -> None:
+    sysm = [(0, 3, "p"), (5, 8, "p"), (10, 14, "loc"), (16, 20, "loc"), (22, 25, "mix"), (27, 30, "mix"), (32, 35, "mix")]
+    tags = {(0, 3): "PERSON", (5, 8): "PRON", (10, 14): "GPE", (16, 20): "GPE", (22, 25): "PERSON", (27, 30): "GPE", (32, 35): "GPE"}
+    al = fair.align_dataset({"u": []}, {"u": sysm})  # empty gold: the rule must not need it
+    keep = fair.shared_person_scope(al, lambda _u, a, b: tags.get((a, b)))
+    assert keep == {"p"}  # 'loc' has no person evidence, 'mix' is dominated by a non-person tag

@@ -8,36 +8,58 @@ Pending: booknlp_local (no pnp_{big,small}.json under data/scratch/replan/booknl
 
 | system | LEA F1 | CoNLL F1 | MUC | B3 | CEAFe | false-merge /100 pred links | split /100 gold links | proxy wrong /100 linked | cond. LEA | link cov % | pred exact/partial/lost % | gold missed % |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| egis_none | 19.8 | 38.9 | 51.5 | 20.1 | 45.0 | 10.9 | 91.5 | 7.1 | 20.1 | 37.2 | 86.5/0.9/12.6 | 3.3 |
-| egis_experimental | 39.5 | 54.7 | 78.7 | 39.8 | 45.6 | 30.8 | 72.2 | 19.7 | 41.9 | 74.1 | 86.5/0.9/12.6 | 3.3 |
-| hybrid_high_coverage | 46.0 | 59.8 | 85.6 | 46.3 | 47.6 | 29.2 | 62.6 | 20.2 | 48.9 | 85.5 | 86.5/0.9/12.6 | 3.3 |
-| wp5_gate | 46.0 | 59.6 | 85.6 | 46.3 | 47.0 | 29.2 | 62.6 | 20.2 | 48.9 | 85.6 | 86.5/0.9/12.6 | 3.3 |
-| wp5_max_coverage | 45.7 | 56.2 | 85.1 | 46.0 | 37.5 | 29.2 | 62.6 | 20.3 | 48.9 | 86.1 | 81.8/0.8/17.4 | 3.3 |
-| fcoref_raw | 15.0 | 35.9 | 84.7 | 15.7 | 7.4 | 40.5 | 93.2 | 23.8 | 15.4 | 94.0 | 67.6/2.2/30.2 | 5.5 |
-| booknlp_precomputed | 41.9 | 49.2 | 87.8 | 42.5 | 17.3 | 38.0 | 63.4 | 24.0 | 45.1 | 97.1 | 71.9/0.8/27.3 | 1.0 |
-| maverick_xl | 30.3 | 45.2 | 84.8 | 30.5 | 20.3 | 70.8 | 32.1 | 52.6 | 41.1 | 98.4 | 71.4/0.1/28.4 | 1.4 |
-| longdoc | 60.0 | 64.0 | 88.6 | 60.2 | 43.3 | 21.9 | 33.7 | 16.1 | 67.9 | 97.9 | 73.6/0.1/26.3 | 1.8 |
-| dualcache | 47.1 | 51.9 | 90.4 | 47.5 | 17.6 | 22.4 | 54.3 | 13.9 | 49.8 | 97.2 | 76.7/0.1/23.2 | 2.6 |
-| booknlp_characters | 41.9 | 49.2 | 87.8 | 42.5 | 17.3 | 38.0 | 63.4 | 24.0 | 45.1 | 97.1 | 71.9/0.8/27.3 | 1.0 |
+| egis_none | 18.9 | 37.9 | 50.3 | 19.1 | 44.2 | 11.0 | 91.6 | 7.3 | 19.1 | 36.0 | 86.5/0.9/12.6 | 3.3 |
+| egis_experimental | 38.6 | 54.0 | 77.9 | 38.9 | 45.2 | 30.9 | 72.3 | 20.1 | 40.9 | 72.8 | 86.5/0.9/12.6 | 3.3 |
+| hybrid_high_coverage | 46.0 | 60.3 | 85.6 | 46.3 | 49.0 | 29.2 | 62.6 | 20.3 | 48.9 | 85.5 | 86.5/0.9/12.6 | 3.3 |
+| wp5_gate | 46.0 | 60.3 | 85.6 | 46.3 | 49.0 | 29.2 | 62.6 | 20.3 | 48.9 | 85.5 | 86.5/0.9/12.6 | 3.3 |
+| wp5_max_coverage | 45.7 | 56.3 | 85.2 | 46.0 | 37.5 | 29.2 | 62.6 | 20.2 | 48.9 | 85.6 | 81.8/0.8/17.4 | 3.3 |
+| fcoref_raw | 14.9 | 35.4 | 83.6 | 15.5 | 7.2 | 40.4 | 93.2 | 23.4 | 15.3 | 91.3 | 67.6/2.2/30.2 | 5.5 |
+| booknlp_precomputed | 41.9 | 50.0 | 86.7 | 42.3 | 21.0 | 38.0 | 63.4 | 23.9 | 45.1 | 92.4 | 71.9/0.8/27.3 | 1.0 |
+| maverick_xl | 32.5 | 46.5 | 89.3 | 32.7 | 17.7 | 70.8 | 32.1 | 52.6 | 41.1 | 98.3 | 71.4/0.1/28.4 | 1.4 |
+| longdoc | 60.0 | 61.3 | 89.3 | 60.2 | 34.5 | 22.0 | 33.9 | 16.4 | 66.7 | 96.0 | 73.6/0.1/26.3 | 1.8 |
+| dualcache | 46.5 | 50.7 | 88.9 | 46.9 | 16.2 | 22.4 | 54.3 | 13.8 | 49.6 | 94.9 | 76.7/0.1/23.2 | 2.6 |
+| maverick_xl_ft | 49.3 | 60.5 | 92.3 | 49.4 | 40.0 | 57.5 | 23.3 | 38.8 | 55.6 | 97.5 | 90.3/0.0/9.6 | 2.0 |
+| longdoc_ft | 61.2 | 67.9 | 92.4 | 61.4 | 49.9 | 34.9 | 24.1 | 22.2 | 67.6 | 97.9 | 90.9/0.1/9.0 | 2.1 |
+| dualcache_ft | 43.0 | 53.3 | 90.7 | 43.3 | 25.8 | 40.4 | 64.0 | 23.5 | 45.7 | 95.8 | 91.2/0.1/8.7 | 2.7 |
+| booknlp_characters | 41.9 | 50.0 | 86.7 | 42.3 | 21.0 | 38.0 | 63.4 | 23.9 | 45.1 | 92.4 | 71.9/0.8/27.3 | 1.0 |
+
+Scope views (headline = shared_person; gold_anchored is lenient/optimistic, uses gold): LEA F1 / false-merge per 100 pred links / split per 100 gold links
+
+| system | strict | shared_person | gold_anchored |
+|---|---|---|---|
+| egis_none | 19.7 / 10.9 / 91.5 | 18.9 / 11.0 / 91.6 | 19.8 / 10.9 / 91.5 |
+| egis_experimental | 39.5 / 30.8 / 72.2 | 38.6 / 30.9 / 72.3 | 39.5 / 30.8 / 72.2 |
+| hybrid_high_coverage | 45.8 / 29.2 / 62.6 | 46.0 / 29.2 / 62.6 | 46.0 / 29.2 / 62.6 |
+| wp5_gate | 45.8 / 29.2 / 62.6 | 46.0 / 29.2 / 62.6 | 46.0 / 29.2 / 62.6 |
+| wp5_max_coverage | 44.3 / 29.2 / 62.6 | 45.7 / 29.2 / 62.6 | 45.7 / 29.2 / 62.6 |
+| fcoref_raw | 14.4 / 40.5 / 93.2 | 14.9 / 40.4 / 93.2 | 15.0 / 40.5 / 93.2 |
+| booknlp_precomputed | 39.6 / 38.0 / 63.4 | 41.9 / 38.0 / 63.4 | 41.9 / 38.0 / 63.4 |
+| maverick_xl | 28.7 / 70.8 / 32.1 | 32.5 / 70.8 / 32.1 | 30.3 / 70.8 / 32.1 |
+| longdoc | 55.6 / 21.9 / 33.7 | 60.0 / 22.0 / 33.9 | 60.0 / 21.9 / 33.7 |
+| dualcache | 44.1 / 22.4 / 54.3 | 46.5 / 22.4 / 54.3 | 47.1 / 22.4 / 54.3 |
+| maverick_xl_ft | 49.4 / 57.5 / 23.2 | 49.3 / 57.5 / 23.3 | 49.4 / 57.5 / 23.2 |
+| longdoc_ft | 61.2 / 34.9 / 24.1 | 61.2 / 34.9 / 24.1 | 61.3 / 34.9 / 24.1 |
+| dualcache_ft | 43.1 / 40.4 / 64.0 | 43.0 / 40.4 / 64.0 | 43.2 / 40.4 / 64.0 |
+| booknlp_characters | 39.6 / 38.0 / 63.4 | 41.9 / 38.0 / 63.4 | 41.9 / 38.0 / 63.4 |
 
 Paired comparisons (x - baseline): permutation p on per-unit LEA F1 / false-merge rate; Holm over the secondary family; primary half-sample 95% CI (point diff).
 
 | pair | dLEA F1 | perm p | Holm p | halfsample CI LEA | dFalse-merge | perm p | Holm p | CI false-merge |
 |---|---|---|---|---|---|---|---|---|
-| wp5_max_coverage-fcoref_raw | +40.75 | 0.0005 | - | [27.722, 33.619] | -11.41 | 0.0015 | - | [-14.701, -7.917] |
-| egis_none-fcoref_raw | +15.08 | 0.0005 | 0.002 | - | -30.25 | 0.0005 | 0.002 | - |
-| egis_experimental-fcoref_raw | +34.51 | 0.0005 | 0.002 | - | -9.62 | 0.014 | 0.014 | - |
-| hybrid_high_coverage-fcoref_raw | +41.01 | 0.0005 | 0.002 | - | -11.40 | 0.0015 | 0.0045 | - |
-| wp5_gate-fcoref_raw | +41.02 | 0.0005 | 0.002 | - | -11.40 | 0.0015 | 0.0045 | - |
-| wp5_max_coverage-egis_experimental | +6.24 | 0.0005 | - | [3.637, 8.67] | -1.79 | 0.3498 | - | [-4.102, 0.876] |
-| egis_none-egis_experimental | -19.43 | 0.0005 | 0.0015 | - | -20.63 | 0.0005 | 0.0015 | - |
-| hybrid_high_coverage-egis_experimental | +6.50 | 0.0005 | 0.0015 | - | -1.78 | 0.3533 | 0.7066 | - |
-| wp5_gate-egis_experimental | +6.51 | 0.0005 | 0.0015 | - | -1.78 | 0.3533 | 0.7066 | - |
-| wp5_max_coverage-booknlp_precomputed | +4.30 | 0.1924 | - | [-0.405, 7.961] | -9.25 | 0.2209 | - | [-16.906, -0.798] |
-| egis_none-booknlp_precomputed | -21.37 | 0.0005 | 0.002 | - | -28.09 | 0.0005 | 0.002 | - |
-| egis_experimental-booknlp_precomputed | -1.94 | 0.6222 | 0.6222 | - | -7.46 | 0.3518 | 0.6627 | - |
-| hybrid_high_coverage-booknlp_precomputed | +4.57 | 0.1754 | 0.5262 | - | -9.23 | 0.2209 | 0.6627 | - |
-| wp5_gate-booknlp_precomputed | +4.58 | 0.1754 | 0.5262 | - | -9.23 | 0.2209 | 0.6627 | - |
+| wp5_max_coverage-fcoref_raw | +40.81 | 0.0005 | - | [27.851, 33.894] | -11.31 | 0.0015 | - | [-14.611, -7.819] |
+| egis_none-fcoref_raw | +14.15 | 0.0005 | 0.002 | - | -30.04 | 0.0005 | 0.002 | - |
+| egis_experimental-fcoref_raw | +33.64 | 0.0005 | 0.002 | - | -9.40 | 0.0165 | 0.0165 | - |
+| hybrid_high_coverage-fcoref_raw | +41.06 | 0.0005 | 0.002 | - | -11.32 | 0.0015 | 0.0045 | - |
+| wp5_gate-fcoref_raw | +41.06 | 0.0005 | 0.002 | - | -11.32 | 0.0015 | 0.0045 | - |
+| wp5_max_coverage-egis_experimental | +7.17 | 0.0005 | - | [4.701, 9.493] | -1.91 | 0.3138 | - | [-4.22, 0.75] |
+| egis_none-egis_experimental | -19.49 | 0.0005 | 0.0015 | - | -20.63 | 0.0005 | 0.0015 | - |
+| hybrid_high_coverage-egis_experimental | +7.42 | 0.0005 | 0.0015 | - | -1.92 | 0.3128 | 0.6256 | - |
+| wp5_gate-egis_experimental | +7.42 | 0.0005 | 0.0015 | - | -1.92 | 0.3128 | 0.6256 | - |
+| wp5_max_coverage-booknlp_precomputed | +4.30 | 0.2064 | - | [-0.485, 8.159] | -9.18 | 0.2249 | - | [-16.909, -0.737] |
+| egis_none-booknlp_precomputed | -22.36 | 0.0005 | 0.002 | - | -27.90 | 0.0005 | 0.002 | - |
+| egis_experimental-booknlp_precomputed | -2.88 | 0.4743 | 0.5682 | - | -7.27 | 0.3683 | 0.6747 | - |
+| hybrid_high_coverage-booknlp_precomputed | +4.55 | 0.1894 | 0.5682 | - | -9.19 | 0.2249 | 0.6747 | - |
+| wp5_gate-booknlp_precomputed | +4.55 | 0.1894 | 0.5682 | - | -9.19 | 0.2249 | 0.6747 | - |
 
 ## pp_test: P&P test ch21-61: EXPOSED test (no EGIS config tuned here, but scored repeatedly in earlier runs); book-scale claim
 
@@ -45,36 +67,58 @@ Pending: booknlp_local (no pnp_{big,small}.json under data/scratch/replan/booknl
 
 | system | LEA F1 | CoNLL F1 | MUC | B3 | CEAFe | false-merge /100 pred links | split /100 gold links | proxy wrong /100 linked | cond. LEA | link cov % | pred exact/partial/lost % | gold missed % |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| egis_none | 14.9 | 32.3 | 46.6 | 15.0 | 35.3 | 11.5 | 94.9 | 8.5 | 14.9 | 31.8 | 91.8/0.6/7.6 | 4.3 |
-| egis_experimental | 30.6 | 46.6 | 76.4 | 30.8 | 32.7 | 39.1 | 78.8 | 24.0 | 31.5 | 67.9 | 91.8/0.6/7.6 | 4.3 |
-| hybrid_high_coverage | 39.4 | 54.0 | 85.7 | 39.6 | 36.7 | 33.2 | 67.2 | 22.9 | 40.8 | 82.4 | 91.8/0.6/7.6 | 4.3 |
-| wp5_gate | 39.5 | 53.0 | 85.9 | 39.6 | 33.3 | 33.2 | 67.2 | 22.8 | 40.9 | 83.1 | 91.8/0.6/7.6 | 4.2 |
-| wp5_max_coverage | 39.3 | 50.3 | 85.5 | 39.5 | 25.7 | 33.2 | 67.2 | 22.7 | 41.0 | 83.8 | 85.5/0.6/14.0 | 4.2 |
-| fcoref_raw | 8.2 | 33.0 | 86.9 | 8.6 | 3.6 | 37.8 | 97.4 | 23.5 | 8.3 | 93.2 | 68.7/3.0/28.3 | 6.4 |
-| booknlp_precomputed | 40.9 | 48.2 | 91.8 | 41.3 | 11.4 | 37.5 | 61.9 | 25.6 | 42.4 | 96.9 | 77.2/0.8/22.0 | 1.3 |
-| maverick_xl | 33.7 | 45.8 | 88.3 | 33.8 | 15.3 | 66.4 | 24.8 | 51.8 | 41.1 | 98.0 | 75.0/0.2/24.8 | 2.0 |
-| longdoc | 56.8 | 60.5 | 91.2 | 57.0 | 33.3 | 19.8 | 36.8 | 16.4 | 60.9 | 97.8 | 75.7/0.1/24.2 | 2.1 |
-| dualcache | 45.4 | 49.5 | 91.8 | 45.7 | 11.0 | 18.9 | 45.9 | 14.0 | 46.8 | 96.4 | 78.5/0.1/21.3 | 3.4 |
-| booknlp_characters | 40.9 | 48.2 | 91.8 | 41.3 | 11.4 | 37.5 | 61.9 | 25.6 | 42.4 | 96.9 | 77.2/0.8/22.0 | 1.3 |
+| egis_none | 14.8 | 31.5 | 46.2 | 14.9 | 33.5 | 11.5 | 94.9 | 8.5 | 14.9 | 31.5 | 91.8/0.6/7.6 | 4.3 |
+| egis_experimental | 30.5 | 46.3 | 75.3 | 30.6 | 33.0 | 39.1 | 78.9 | 24.2 | 31.4 | 66.2 | 91.8/0.6/7.6 | 4.3 |
+| hybrid_high_coverage | 39.4 | 53.8 | 85.4 | 39.6 | 36.4 | 33.2 | 67.2 | 23.0 | 40.8 | 81.8 | 91.8/0.6/7.6 | 4.3 |
+| wp5_gate | 39.5 | 53.4 | 85.5 | 39.6 | 35.1 | 33.2 | 67.2 | 22.9 | 40.8 | 82.0 | 91.8/0.6/7.6 | 4.2 |
+| wp5_max_coverage | 39.5 | 51.9 | 85.5 | 39.6 | 30.5 | 33.2 | 67.2 | 22.9 | 40.9 | 82.3 | 85.5/0.6/14.0 | 4.2 |
+| fcoref_raw | 7.8 | 32.3 | 84.6 | 8.2 | 4.0 | 38.0 | 97.5 | 24.1 | 7.9 | 88.1 | 68.7/3.0/28.3 | 6.4 |
+| booknlp_precomputed | 40.9 | 48.9 | 90.6 | 41.1 | 14.8 | 37.5 | 61.9 | 25.8 | 42.3 | 92.6 | 77.2/0.8/22.0 | 1.3 |
+| maverick_xl | 34.3 | 45.9 | 89.5 | 34.4 | 13.8 | 66.4 | 24.8 | 51.8 | 41.1 | 97.7 | 75.0/0.2/24.8 | 2.0 |
+| longdoc | 58.1 | 60.0 | 91.4 | 58.2 | 30.5 | 19.5 | 36.9 | 15.3 | 61.2 | 94.4 | 75.7/0.1/24.2 | 2.1 |
+| dualcache | 45.2 | 49.1 | 90.4 | 45.5 | 11.4 | 19.0 | 46.1 | 14.2 | 46.5 | 92.7 | 78.5/0.1/21.3 | 3.4 |
+| maverick_xl_ft | 52.4 | 60.5 | 95.7 | 52.4 | 33.4 | 54.4 | 11.3 | 38.5 | 55.5 | 97.7 | 95.3/0.1/4.6 | 2.2 |
+| longdoc_ft | 58.7 | 65.0 | 94.2 | 58.8 | 41.9 | 24.4 | 35.1 | 22.4 | 61.2 | 96.2 | 95.4/0.1/4.5 | 3.8 |
+| dualcache_ft | 44.6 | 51.5 | 92.7 | 44.9 | 17.0 | 30.9 | 41.2 | 27.0 | 45.9 | 93.9 | 96.1/0.1/3.9 | 4.1 |
+| booknlp_characters | 40.9 | 48.9 | 90.6 | 41.1 | 14.8 | 37.5 | 61.9 | 25.8 | 42.3 | 92.6 | 77.2/0.8/22.0 | 1.3 |
+
+Scope views (headline = shared_person; gold_anchored is lenient/optimistic, uses gold): LEA F1 / false-merge per 100 pred links / split per 100 gold links
+
+| system | strict | shared_person | gold_anchored |
+|---|---|---|---|
+| egis_none | 14.8 / 11.5 / 94.9 | 14.8 / 11.5 / 94.9 | 14.9 / 11.5 / 94.9 |
+| egis_experimental | 30.6 / 39.1 / 78.8 | 30.5 / 39.1 / 78.9 | 30.6 / 39.1 / 78.8 |
+| hybrid_high_coverage | 39.3 / 33.2 / 67.2 | 39.4 / 33.2 / 67.2 | 39.4 / 33.2 / 67.2 |
+| wp5_gate | 39.4 / 33.2 / 67.2 | 39.5 / 33.2 / 67.2 | 39.5 / 33.2 / 67.2 |
+| wp5_max_coverage | 38.2 / 33.2 / 67.2 | 39.5 / 33.2 / 67.2 | 39.3 / 33.2 / 67.2 |
+| fcoref_raw | 8.1 / 37.8 / 97.4 | 7.8 / 38.0 / 97.5 | 8.2 / 37.8 / 97.4 |
+| booknlp_precomputed | 38.8 / 37.5 / 61.9 | 40.9 / 37.5 / 61.9 | 40.9 / 37.5 / 61.9 |
+| maverick_xl | 31.6 / 66.4 / 24.8 | 34.3 / 66.4 / 24.8 | 33.7 / 66.4 / 24.8 |
+| longdoc | 52.4 / 19.8 / 36.8 | 58.1 / 19.5 / 36.9 | 56.8 / 19.8 / 36.8 |
+| dualcache | 42.6 / 18.9 / 45.9 | 45.2 / 19.0 / 46.1 | 45.4 / 18.9 / 45.9 |
+| maverick_xl_ft | 52.4 / 54.4 / 11.3 | 52.4 / 54.4 / 11.3 | 52.4 / 54.4 / 11.3 |
+| longdoc_ft | 58.7 / 24.4 / 35.1 | 58.7 / 24.4 / 35.1 | 58.7 / 24.4 / 35.1 |
+| dualcache_ft | 44.9 / 30.9 / 41.1 | 44.6 / 30.9 / 41.2 | 45.0 / 30.9 / 41.1 |
+| booknlp_characters | 38.8 / 37.5 / 61.9 | 40.9 / 37.5 / 61.9 | 40.9 / 37.5 / 61.9 |
 
 Paired comparisons (x - baseline): permutation p on per-unit LEA F1 / false-merge rate; Holm over the secondary family; primary half-sample 95% CI (point diff).
 
 | pair | dLEA F1 | perm p | Holm p | halfsample CI LEA | dFalse-merge | perm p | Holm p | CI false-merge |
 |---|---|---|---|---|---|---|---|---|
-| wp5_max_coverage-fcoref_raw | +36.94 | 0.0005 | - | [28.475, 33.701] | -4.23 | 0.3873 | - | [-10.9, 1.864] |
-| egis_none-fcoref_raw | +12.97 | 0.0005 | 0.002 | - | -26.36 | 0.0005 | 0.002 | - |
-| egis_experimental-fcoref_raw | +28.40 | 0.0005 | 0.002 | - | +1.82 | 0.7551 | 1.0 | - |
-| hybrid_high_coverage-fcoref_raw | +37.05 | 0.0005 | 0.002 | - | -4.21 | 0.3898 | 1.0 | - |
-| wp5_gate-fcoref_raw | +37.12 | 0.0005 | 0.002 | - | -4.21 | 0.3898 | 1.0 | - |
-| wp5_max_coverage-egis_experimental | +8.53 | 0.0005 | - | [7.325, 10.105] | -6.05 | 0.0095 | - | [-8.91, -2.774] |
-| egis_none-egis_experimental | -15.44 | 0.0005 | 0.0015 | - | -28.19 | 0.0005 | 0.0015 | - |
-| hybrid_high_coverage-egis_experimental | +8.65 | 0.0005 | 0.0015 | - | -6.03 | 0.0095 | 0.019 | - |
-| wp5_gate-egis_experimental | +8.71 | 0.0005 | 0.0015 | - | -6.03 | 0.0095 | 0.019 | - |
-| wp5_max_coverage-booknlp_precomputed | -1.15 | 0.6047 | - | [-4.535, 1.314] | -4.28 | 0.4583 | - | [-11.343, 2.833] |
-| egis_none-booknlp_precomputed | -25.12 | 0.0005 | 0.002 | - | -26.42 | 0.0005 | 0.002 | - |
-| egis_experimental-booknlp_precomputed | -9.68 | 0.001 | 0.003 | - | +1.77 | 0.8076 | 1.0 | - |
-| hybrid_high_coverage-booknlp_precomputed | -1.03 | 0.6422 | 1.0 | - | -4.26 | 0.4608 | 1.0 | - |
-| wp5_gate-booknlp_precomputed | -0.97 | 0.6607 | 1.0 | - | -4.26 | 0.4608 | 1.0 | - |
+| wp5_max_coverage-fcoref_raw | +37.17 | 0.0005 | - | [29.144, 34.146] | -4.42 | 0.3783 | - | [-11.219, 1.757] |
+| egis_none-fcoref_raw | +13.01 | 0.0005 | 0.002 | - | -26.59 | 0.0005 | 0.002 | - |
+| egis_experimental-fcoref_raw | +28.39 | 0.0005 | 0.002 | - | +1.62 | 0.7786 | 1.0 | - |
+| hybrid_high_coverage-fcoref_raw | +37.15 | 0.0005 | 0.002 | - | -4.43 | 0.3768 | 1.0 | - |
+| wp5_gate-fcoref_raw | +37.18 | 0.0005 | 0.002 | - | -4.43 | 0.3768 | 1.0 | - |
+| wp5_max_coverage-egis_experimental | +8.78 | 0.0005 | - | [7.587, 10.351] | -6.04 | 0.0095 | - | [-8.923, -2.791] |
+| egis_none-egis_experimental | -15.38 | 0.0005 | 0.0015 | - | -28.21 | 0.0005 | 0.0015 | - |
+| hybrid_high_coverage-egis_experimental | +8.76 | 0.0005 | 0.0015 | - | -6.05 | 0.0095 | 0.019 | - |
+| wp5_gate-egis_experimental | +8.80 | 0.0005 | 0.0015 | - | -6.05 | 0.0095 | 0.019 | - |
+| wp5_max_coverage-booknlp_precomputed | -1.02 | 0.6462 | - | [-4.374, 1.466] | -4.25 | 0.4628 | - | [-11.349, 2.841] |
+| egis_none-booknlp_precomputed | -25.18 | 0.0005 | 0.002 | - | -26.42 | 0.0005 | 0.002 | - |
+| egis_experimental-booknlp_precomputed | -9.80 | 0.001 | 0.003 | - | +1.79 | 0.8066 | 1.0 | - |
+| hybrid_high_coverage-booknlp_precomputed | -1.04 | 0.6367 | 1.0 | - | -4.26 | 0.4613 | 1.0 | - |
+| wp5_gate-booknlp_precomputed | -1.01 | 0.6477 | 1.0 | - | -4.26 | 0.4613 | 1.0 | - |
 
 ## litbank80_person: LitBank-80 exposed: EGIS-tuned (E1, WP5 scorer fit/threshold), biased in EGIS's favour; view=person
 
@@ -82,26 +126,37 @@ Pending: booknlp_local (no complete litbank80_{big,small}.json under data/scratc
 
 | system | LEA F1 | CoNLL F1 | MUC | B3 | CEAFe | false-merge /100 pred links | split /100 gold links | proxy wrong /100 linked | cond. LEA | link cov % | pred exact/partial/lost % | gold missed % |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| egis_none | 22.6 | 27.0 | 35.3 | 23.2 | 22.5 | 9.3 | 86.5 | 5.9 | 22.8 | 19.5 | 94.5/1.2/4.4 | 30.1 |
-| egis_experimental | 33.9 | 38.8 | 55.5 | 34.8 | 26.1 | 31.1 | 75.4 | 19.7 | 34.3 | 35.6 | 94.5/1.2/4.4 | 30.1 |
-| fcoref_raw | 68.7 | 73.2 | 89.0 | 70.1 | 60.4 | 23.2 | 29.6 | 13.8 | 71.0 | 79.0 | 72.8/2.6/24.6 | 20.2 |
-| hybrid_high_coverage | 41.7 | 45.5 | 65.3 | 42.6 | 28.7 | 29.6 | 64.6 | 19.4 | 42.2 | 44.2 | 94.5/1.2/4.4 | 30.1 |
-| wp5_gate | 47.8 | 50.9 | 71.3 | 48.8 | 32.7 | 25.5 | 55.1 | 17.6 | 48.4 | 50.6 | 94.3/1.2/4.5 | 29.7 |
-| wp5_max_coverage | 53.5 | 61.6 | 76.7 | 55.0 | 53.0 | 25.7 | 53.9 | 17.1 | 54.7 | 60.9 | 91.3/1.3/7.4 | 22.5 |
+| egis_none | 22.0 | 25.7 | 34.1 | 22.5 | 20.7 | 9.4 | 86.7 | 6.0 | 22.1 | 18.5 | 94.5/1.2/4.4 | 30.1 |
+| egis_experimental | 33.3 | 37.9 | 54.2 | 34.2 | 25.2 | 30.8 | 75.8 | 19.6 | 33.6 | 34.2 | 94.5/1.2/4.4 | 30.1 |
+| fcoref_raw | 58.6 | 61.0 | 78.7 | 59.5 | 44.8 | 26.4 | 45.0 | 14.8 | 60.0 | 60.3 | 72.8/2.6/24.6 | 20.2 |
+| hybrid_high_coverage | 40.3 | 43.8 | 62.8 | 41.2 | 27.4 | 29.5 | 66.3 | 19.1 | 40.7 | 41.5 | 94.5/1.2/4.4 | 30.1 |
+| wp5_gate | 42.0 | 46.0 | 64.7 | 42.9 | 30.3 | 29.2 | 65.2 | 18.7 | 42.5 | 43.6 | 94.3/1.2/4.5 | 29.7 |
+| wp5_max_coverage | 43.6 | 49.4 | 66.3 | 44.7 | 37.1 | 29.2 | 64.9 | 18.4 | 44.2 | 46.2 | 91.3/1.3/7.4 | 22.5 |
+
+Scope views (headline = shared_person; gold_anchored is lenient/optimistic, uses gold): LEA F1 / false-merge per 100 pred links / split per 100 gold links
+
+| system | strict | shared_person | gold_anchored |
+|---|---|---|---|
+| egis_none | 22.6 / 9.3 / 86.5 | 22.0 / 9.4 / 86.7 | 22.6 / 9.3 / 86.5 |
+| egis_experimental | 33.8 / 31.1 / 75.4 | 33.3 / 30.8 / 75.8 | 33.9 / 31.1 / 75.4 |
+| fcoref_raw | 60.9 / 23.2 / 29.6 | 58.6 / 26.4 / 45.0 | 68.7 / 23.2 / 29.6 |
+| hybrid_high_coverage | 41.6 / 29.6 / 64.6 | 40.3 / 29.5 / 66.3 | 41.7 / 29.6 / 64.6 |
+| wp5_gate | 47.7 / 25.5 / 55.1 | 42.0 / 29.2 / 65.2 | 47.8 / 25.5 / 55.1 |
+| wp5_max_coverage | 52.8 / 25.7 / 53.9 | 43.6 / 29.2 / 64.9 | 53.5 / 25.7 / 53.9 |
 
 Paired comparisons (x - baseline): permutation p on per-unit LEA F1 / false-merge rate; Holm over the secondary family; primary half-sample 95% CI (point diff).
 
 | pair | dLEA F1 | perm p | Holm p | halfsample CI LEA | dFalse-merge | perm p | Holm p | CI false-merge |
 |---|---|---|---|---|---|---|---|---|
-| wp5_max_coverage-fcoref_raw | -15.18 | 0.0005 | - | [-16.969, -13.404] | +2.52 | 0.2949 | - | [-0.536, 5.66] |
-| egis_none-fcoref_raw | -46.01 | 0.0005 | 0.002 | - | -13.87 | 0.001 | 0.004 | - |
-| egis_experimental-fcoref_raw | -34.79 | 0.0005 | 0.002 | - | +7.86 | 0.021 | 0.054 | - |
-| hybrid_high_coverage-fcoref_raw | -26.97 | 0.0005 | 0.002 | - | +6.43 | 0.018 | 0.054 | - |
-| wp5_gate-fcoref_raw | -20.86 | 0.0005 | 0.002 | - | +2.24 | 0.3568 | 0.3568 | - |
-| wp5_max_coverage-egis_experimental | +19.60 | 0.0005 | - | [17.237, 22.025] | -5.34 | 0.0205 | - | [-8.187, -2.461] |
-| egis_none-egis_experimental | -11.22 | 0.0005 | 0.0015 | - | -21.73 | 0.0005 | 0.0015 | - |
-| hybrid_high_coverage-egis_experimental | +7.82 | 0.0005 | 0.0015 | - | -1.42 | 0.4058 | 0.4058 | - |
-| wp5_gate-egis_experimental | +13.93 | 0.0005 | 0.0015 | - | -5.62 | 0.019 | 0.038 | - |
+| wp5_max_coverage-fcoref_raw | -15.02 | 0.0005 | - | [-17.026, -12.994] | +2.76 | 0.3363 | - | [-0.948, 6.572] |
+| egis_none-fcoref_raw | -36.61 | 0.0005 | 0.002 | - | -17.07 | 0.0005 | 0.002 | - |
+| egis_experimental-fcoref_raw | -25.31 | 0.0005 | 0.002 | - | +4.27 | 0.2099 | 0.6297 | - |
+| hybrid_high_coverage-fcoref_raw | -18.26 | 0.0005 | 0.002 | - | +3.04 | 0.2984 | 0.6297 | - |
+| wp5_gate-fcoref_raw | -16.57 | 0.0005 | 0.002 | - | +2.77 | 0.3358 | 0.6297 | - |
+| wp5_max_coverage-egis_experimental | +10.30 | 0.0005 | - | [8.899, 11.717] | -1.51 | 0.3773 | - | [-3.886, 0.72] |
+| egis_none-egis_experimental | -11.30 | 0.0005 | 0.0015 | - | -21.35 | 0.0005 | 0.0015 | - |
+| hybrid_high_coverage-egis_experimental | +7.05 | 0.0005 | 0.0015 | - | -1.23 | 0.4518 | 0.7676 | - |
+| wp5_gate-egis_experimental | +8.74 | 0.0005 | 0.0015 | - | -1.50 | 0.3838 | 0.7676 | - |
 
 ## litbank80_all: LitBank-80 exposed: EGIS-tuned (E1, WP5 scorer fit/threshold), biased in EGIS's favour; view=all
 
@@ -109,26 +164,118 @@ Pending: booknlp_local (no complete litbank80_{big,small}.json under data/scratc
 
 | system | LEA F1 | CoNLL F1 | MUC | B3 | CEAFe | false-merge /100 pred links | split /100 gold links | proxy wrong /100 linked | cond. LEA | link cov % | pred exact/partial/lost % | gold missed % |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| egis_none | 20.5 | 23.3 | 32.8 | 21.0 | 16.2 | 9.4 | 86.6 | 6.0 | 20.6 | 16.3 | 94.6/1.2/4.2 | 41.6 |
-| egis_experimental | 31.0 | 34.3 | 52.0 | 31.9 | 19.0 | 31.1 | 75.7 | 19.8 | 31.4 | 29.7 | 94.6/1.2/4.2 | 41.6 |
-| fcoref_raw | 66.7 | 71.5 | 86.7 | 68.4 | 59.3 | 23.2 | 30.0 | 13.7 | 69.2 | 71.5 | 79.2/2.9/17.9 | 27.6 |
-| hybrid_high_coverage | 38.4 | 40.5 | 61.4 | 39.2 | 20.9 | 29.7 | 65.0 | 19.4 | 38.8 | 37.0 | 94.6/1.2/4.2 | 41.6 |
-| wp5_gate | 44.2 | 45.5 | 67.3 | 45.1 | 24.2 | 25.5 | 55.6 | 17.7 | 44.7 | 42.3 | 94.6/1.2/4.2 | 41.2 |
-| wp5_max_coverage | 49.9 | 55.5 | 72.8 | 51.3 | 42.4 | 25.8 | 54.3 | 17.2 | 50.9 | 51.2 | 91.9/1.4/6.7 | 34.9 |
+| egis_none | 20.5 | 23.3 | 32.8 | 21.0 | 16.0 | 9.4 | 86.6 | 6.0 | 20.6 | 16.3 | 94.6/1.2/4.2 | 41.6 |
+| egis_experimental | 31.0 | 34.3 | 52.0 | 31.9 | 18.9 | 31.1 | 75.7 | 19.8 | 31.4 | 29.7 | 94.6/1.2/4.2 | 41.6 |
+| fcoref_raw | 62.0 | 63.5 | 82.3 | 63.5 | 44.5 | 23.2 | 30.0 | 13.7 | 69.2 | 71.5 | 79.2/2.9/17.9 | 27.6 |
+| hybrid_high_coverage | 38.3 | 40.5 | 61.4 | 39.2 | 20.8 | 29.7 | 65.0 | 19.4 | 38.8 | 37.0 | 94.6/1.2/4.2 | 41.6 |
+| wp5_gate | 44.2 | 45.5 | 67.2 | 45.0 | 24.1 | 25.5 | 55.6 | 17.7 | 44.7 | 42.3 | 94.6/1.2/4.2 | 41.2 |
+| wp5_max_coverage | 49.4 | 54.5 | 72.2 | 50.8 | 40.4 | 25.8 | 54.3 | 17.2 | 50.9 | 51.2 | 91.9/1.4/6.7 | 34.9 |
+
+Scope views (headline = strict; gold_anchored is lenient/optimistic, uses gold): LEA F1 / false-merge per 100 pred links / split per 100 gold links
+
+| system | strict | shared_person | gold_anchored |
+|---|---|---|---|
+| egis_none | 20.5 / 9.4 / 86.6 | 20.5 / 9.4 / 86.6 | 20.5 / 9.4 / 86.6 |
+| egis_experimental | 31.0 / 31.1 / 75.7 | 31.0 / 31.1 / 75.7 | 31.0 / 31.1 / 75.7 |
+| fcoref_raw | 62.0 / 23.2 / 30.0 | 62.0 / 23.2 / 30.0 | 66.7 / 23.2 / 30.0 |
+| hybrid_high_coverage | 38.3 / 29.7 / 65.0 | 38.3 / 29.7 / 65.0 | 38.4 / 29.7 / 65.0 |
+| wp5_gate | 44.2 / 25.5 / 55.6 | 44.2 / 25.5 / 55.6 | 44.2 / 25.5 / 55.6 |
+| wp5_max_coverage | 49.4 / 25.8 / 54.3 | 49.4 / 25.8 / 54.3 | 49.9 / 25.8 / 54.3 |
 
 Paired comparisons (x - baseline): permutation p on per-unit LEA F1 / false-merge rate; Holm over the secondary family; primary half-sample 95% CI (point diff).
 
 | pair | dLEA F1 | perm p | Holm p | halfsample CI LEA | dFalse-merge | perm p | Holm p | CI false-merge |
 |---|---|---|---|---|---|---|---|---|
-| wp5_max_coverage-fcoref_raw | -16.81 | 0.0005 | - | [-18.514, -15.11] | +2.61 | 0.2669 | - | [-0.459, 5.703] |
-| egis_none-fcoref_raw | -46.17 | 0.0005 | 0.002 | - | -13.76 | 0.001 | 0.004 | - |
-| egis_experimental-fcoref_raw | -35.64 | 0.0005 | 0.002 | - | +7.96 | 0.02 | 0.045 | - |
-| hybrid_high_coverage-fcoref_raw | -28.28 | 0.0005 | 0.002 | - | +6.55 | 0.015 | 0.045 | - |
-| wp5_gate-fcoref_raw | -22.46 | 0.0005 | 0.002 | - | +2.35 | 0.3323 | 0.3323 | - |
-| wp5_max_coverage-egis_experimental | +18.83 | 0.0005 | - | [16.639, 21.061] | -5.35 | 0.0205 | - | [-8.203, -2.473] |
-| egis_none-egis_experimental | -10.53 | 0.0005 | 0.0015 | - | -21.72 | 0.0005 | 0.0015 | - |
-| hybrid_high_coverage-egis_experimental | +7.36 | 0.0005 | 0.0015 | - | -1.40 | 0.4113 | 0.4113 | - |
-| wp5_gate-egis_experimental | +13.18 | 0.0005 | 0.0015 | - | -5.61 | 0.019 | 0.038 | - |
+| wp5_max_coverage-fcoref_raw | -12.59 | 0.0005 | - | [-14.278, -10.906] | +2.61 | 0.2669 | - | [-0.459, 5.703] |
+| egis_none-fcoref_raw | -41.48 | 0.0005 | 0.002 | - | -13.76 | 0.001 | 0.004 | - |
+| egis_experimental-fcoref_raw | -30.94 | 0.0005 | 0.002 | - | +7.96 | 0.02 | 0.045 | - |
+| hybrid_high_coverage-fcoref_raw | -23.59 | 0.0005 | 0.002 | - | +6.55 | 0.015 | 0.045 | - |
+| wp5_gate-fcoref_raw | -17.78 | 0.0005 | 0.002 | - | +2.35 | 0.3323 | 0.3323 | - |
+| wp5_max_coverage-egis_experimental | +18.35 | 0.0005 | - | [16.176, 20.563] | -5.35 | 0.0205 | - | [-8.203, -2.473] |
+| egis_none-egis_experimental | -10.54 | 0.0005 | 0.0015 | - | -21.72 | 0.0005 | 0.0015 | - |
+| hybrid_high_coverage-egis_experimental | +7.35 | 0.0005 | 0.0015 | - | -1.40 | 0.4113 | 0.4113 | - |
+| wp5_gate-egis_experimental | +13.16 | 0.0005 | 0.0015 | - | -5.61 | 0.019 | 0.038 | - |
+
+## Timing and resources (B9)
+
+```
+{
+ "fcoref_raw": {
+  "wallclock_s": {
+   "P&P dev ch1-20": 37.1,
+   "P&P test ch21-61": 86.4
+  },
+  "device": "cpu",
+  "peak_rss_mb": "not recorded",
+  "source": "scratch/final/fcoref_*_clusters.json"
+ },
+ "hybrid_high_coverage": {
+  "wallclock_s": {
+   "P&P dev (proposals+scorer fit)": 4.7,
+   "P&P test": 230.6
+  },
+  "peak_rss_mb": "not recorded",
+  "source": "eval/replan/hybrid_*.json (include f-coref time)"
+ },
+ "wp5_max_coverage": {
+  "wallclock_s": {
+   "P&P dev": 66.6,
+   "P&P test": 56.2
+  },
+  "peak_rss_mb": "not recorded",
+  "source": "eval/replan/wp5_*.json (chain stage on top of hhc)"
+ },
+ "egis_new_stages_P&P_dev": {
+  "frame_segmentation": {
+   "wallclock_s": 0.9,
+   "peak_rss_mb": 47
+  },
+  "event_extraction": {
+   "wallclock_s": 10.3,
+   "peak_rss_mb": 620
+  },
+  "designation_typing": {
+   "wallclock_s": 0.9,
+   "peak_rss_mb": 69
+  },
+  "continuity_proposer": {
+   "wallclock_s": 1.0,
+   "peak_rss_mb": 70
+  },
+  "proposal_checker": {
+   "wallclock_s": 1.7,
+   "peak_rss_mb": 70
+  },
+  "revelation_repair": {
+   "wallclock_s": 0.7,
+   "peak_rss_mb": 58
+  }
+ },
+ "booknlp_local_small": {
+  "wallclock_s": {
+   "P&P whole book": 195.7
+  },
+  "peak_rss_mb": 3856,
+  "source": "booknlp_runs/pnp_*.json"
+ },
+ "booknlp_precomputed": {
+  "wallclock_s": "not measured locally (precomputed BOOKCOREF outputs)",
+  "peak_rss_mb": "not measured locally"
+ },
+ "maverick_xl": {
+  "wallclock_s": "not measured locally (precomputed BOOKCOREF outputs)",
+  "peak_rss_mb": "not measured locally"
+ },
+ "longdoc": {
+  "wallclock_s": "not measured locally (precomputed BOOKCOREF outputs)",
+  "peak_rss_mb": "not measured locally"
+ },
+ "dualcache": {
+  "wallclock_s": "not measured locally (precomputed BOOKCOREF outputs)",
+  "peak_rss_mb": "not measured locally"
+ }
+}
+```
 
 ## Provenance, tuning and contamination
 
@@ -140,9 +287,12 @@ Paired comparisons (x - baseline): permutation p on per-unit LEA F1 / false-merg
 | booknlp_precomputed | same model as booknlp_local (BOOKCOREF authors' run) | True | none |
 | booknlp_characters | same model; BookNLP 'characters' dict (named-character clusters) | True | none |
 | fcoref_raw | biu-nlp/f-coref: distilled from LingMess, OntoNotes (model card, not available offline: unverified) | False | none |
+| maverick_xl_ft | predictions/finetuned_bookcoref: fine-tuned on BOOKCOREF silver train (in-domain; not LitBank per dir name) | no (BOOKCOREF train); README of the local repo does not state the base checkpoint's corpus | none |
+| longdoc_ft | predictions/finetuned_bookcoref: fine-tuned on BOOKCOREF silver train | no (BOOKCOREF train); base checkpoint corpus not stated locally | none |
+| dualcache_ft | predictions/finetuned_bookcoref: fine-tuned on BOOKCOREF silver train | no (BOOKCOREF train); base checkpoint corpus not stated locally | none |
 | maverick_xl | BOOKCOREF off-the-shelf Maverick; variants exist trained on OntoNotes and on LitBank (maverick-mes-litbank): which one the BOOKCOREF authors ran is UNKNOWN here | unknown | none |
-| longdoc | BOOKCOREF off-the-shelf longdoc; training corpus unknown here (LitBank or OntoNotes) | unknown | none |
-| dualcache | BOOKCOREF off-the-shelf dual-cache; training corpus unknown here (LitBank or OntoNotes) | unknown | none |
+| longdoc | predictions/off_the_shelf = NOT fine-tuned on BOOKCOREF; local README/dataset card say nothing about the source corpus and the paper text is not local (checked data/external/bookcoref/README.md): LitBank vs OntoNotes UNKNOWN, treat as possibly LitBank-contaminated | unknown | none |
+| dualcache | predictions/off_the_shelf = NOT fine-tuned on BOOKCOREF; source corpus not stated locally: UNKNOWN, treat as possibly LitBank-contaminated | unknown | none |
 | egis | no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer) | False | none |
 | egis_none | no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer) | False | P&P dev ch1-20 (config design); LitBank-80 (E1 development) |
 | egis_experimental | no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer) | False | P&P dev ch1-20 (discourse config); LitBank-80 |
@@ -156,22 +306,22 @@ Paired comparisons (x - baseline): permutation p on per-unit LEA F1 / false-merg
 |---|---|---|---|
 | B1 | tuning asymmetry | Partly. Headline = P&P test + LitBank-20 holdout; LitBank-80 and P&P dev labelled EGIS-tuned. Holdout not yet scored (reviewer step), P&P test is exposed. | partial |
 | B2 | training contamination | Provenance table per system; BookNLP flagged contaminated on LitBank (trained on LitBank) and excluded from LitBank headline; Maverick/longdoc/dualcache training corpus UNKNOWN offline, flagged unknown. | satisfied with unknowns |
-| B3 | mention-scope asymmetry | One gold-anchored cluster rule for every system (see module docstring); BookNLP also shown with its characters dict (old scoreboard population) and all clusters; unscoped sensitivity reported. | satisfied |
+| B3 | mention-scope asymmetry | Three views for every system: strict (no filter), shared_person (HEADLINE: gold-free rule, one spaCy en_core_web_sm NER pass, keep cluster iff PERSON-tagged or gendered-pronoun mention and no non-person tag dominates; LitBank all-entities = strict), gold_anchored (lenient, reads gold, optimistic). BookNLP characters dict also shown. | satisfied |
 | B4 | proxy wrong-merge | Exact pairwise false-merge / split counts are primary; majority proxy kept as a secondary column; unit test test_B4_majority_proxy_undercounts_big_wrong_cluster demonstrates the undercount. | satisfied |
 | B5 | multiple comparisons | One primary config (wp5_max_coverage) declared before scoring; secondary configs Holm-adjusted per baseline; P&P test labelled exposed. | satisfied |
 | B6 | alignment loss | One alignment function (exact then IoU>=0.5 one-to-one); predicted exact/partial/lost % and gold exact/partial/missed % per system; strict-exact sensitivity. | satisfied |
 | B7 | coverage asymmetry | linking_coverage_pct and pred_links beside every false-merge rate; no matched-coverage claim made (BookNLP/Maverick have no confidence). | satisfied |
 | B8 | mention detection | End-to-end and gold-mention-conditioned LEA (only aligned system mentions) both reported. | satisfied |
-| B9 | model resources | Not measured here: no timing harness run by the auditor; BookNLP timing needs the local run. Parameter counts only where known. | NOT satisfied |
+| B9 | model resources | Timing table (wallclock, peak RSS where recorded) for EGIS stages, f-coref and BookNLP-local (when run); precomputed systems 'not measured locally'. Peak RSS for f-coref/hhc not recorded; VRAM not measured. | partial |
 | B10 | precomputed vs local runs | booknlp_local is the primary BookNLP row when present; precomputed shown for reference. Local run pending at first scoring. | pending |
 | B11 | unit of resampling | Paired half-sampling (100 draws, sd x sqrt(0.5), centred on the full estimate) and paired sign-flip permutation (2000 draws) over chapters/docs; with-replacement bootstrap not used. | satisfied |
 | B12 | reporting selection | All metrics for every system incl. where EGIS loses; results markdown is generated from the JSON by code. | satisfied |
 
 ## Biases found in earlier numbers
 
-- Scope (B3) was the largest distortion: the old LitBank scoring counted every non-person cluster of raw f-coref as a spurious entity. Under one gold-anchored scope rule raw f-coref LEA F1 moves 53.3 -> 68.7 and wp5_max_coverage 45.1 -> 53.5, so the EGIS-vs-f-coref gap on LitBank-80 widens from -8.2 to -15.2 (f-coref is better). Previously quoted as a smaller deficit.
-- Omitted baselines: the WP5/hybrid comparisons used only BookNLP and Maverick. The precomputed longdoc and dual-cache outputs (same BOOKCOREF run) score LEA F1 56.8 / 45.4 on P&P test with exact false-merge 19.8 / 18.9 per 100 links, i.e. they beat the primary EGIS (39.3, 33.2) on both. The claim 'EGIS is competitive with external systems' held only against the two chosen baselines.
-- Resampling unit (B11): earlier permutation tests scored each chapter in isolation (chapter-local LEA), which is not the book-wide metric: f-coref vs EGIS on P&P dev read -1.8 LEA per chapter but +30.7 pooled. This harness uses jackknife pseudo-values of the pooled metric.
-- Headline P&P test numbers move little under the fair harness (wp5_max_coverage LEA F1 36.1 -> 39.3, BookNLP-precomputed 37.0 -> 40.9): EGIS minus BookNLP is -1.2 LEA F1 (half-sample CI [-4.5, +1.3], permutation p 0.60): parity, not a win. Exact pairwise false-merge: 33.2 vs 37.5 per 100 links, difference not significant (CI [-11.3, +2.8], p 0.46).
-- Proxy (B4): the majority-gold proxy understates wrong links by a factor of 1.3-1.5 on large-cluster systems (Maverick-XL 51.8 proxy vs 66.4 pairwise per 100). Ranking of EGIS vs BookNLP is unchanged, so the earlier 'fewer wrong merges' sign was right but its size was not established.
-- Tuning asymmetry (B1) and contamination (B2) are unchanged by re-scoring: LitBank-80 and P&P dev stay EGIS-tuned (labelled), BookNLP is trained on LitBank, Maverick/longdoc/dual-cache training corpora are not verifiable offline.
+- Scope (B3): the old LitBank scoring counted every non-person cluster of raw f-coref as spurious. The gold-anchored rule (lenient, reads gold, optimistic) swings that to 68.7 LEA F1, but it deletes spurious clusters for free. Under the gold-free shared NER rule (headline) f-coref scores 58.6 and wp5_max_coverage 43.6 (strict, no filter: 60.9 / 52.8; old harness 53.3 / 45.1). The shared rule is itself lossy for EGIS (-9 LEA vs strict on LitBank: spaCy misses person clusters EGIS found), so all three views are reported. f-coref leads EGIS by 15.0 LEA on LitBank-80 (EGIS-tuned) under the headline view.
+- Omitted baselines: WP5/hybrid compared only BookNLP and Maverick. Under the headline view on P&P test longdoc scores LEA F1 58.1 with 19.5 false merges per 100 links and dual-cache 45.2 / 19.0, versus primary EGIS 39.5 / 33.2; BOOKCOREF-fine-tuned longdoc 58.7 / 24.4. Off-the-shelf longdoc/dual-cache beat EGIS on both co-primary metrics.
+- Resampling unit (B11): earlier permutation tests scored each chapter in isolation (chapter-local LEA), not the book-wide metric: f-coref vs EGIS on P&P dev read -1.8 LEA per chapter but about +31 pooled. This harness uses jackknife pseudo-values of the pooled metric.
+- Headline P&P test numbers move little (wp5_max_coverage LEA F1 36.1 old -> 39.5, BookNLP-precomputed 37.0 -> 40.9): EGIS minus BookNLP is -1.0 LEA F1 (half-sample CI [-4.4, +1.5], permutation p 0.65), parity. Exact pairwise false-merge 33.2 vs 37.5 per 100 links, not significant (p 0.46).
+- Proxy (B4): the majority-gold proxy understates wrong links by 1.3-1.5x on large-cluster systems (Maverick-XL 51.8 proxy vs 66.4 pairwise per 100). EGIS-vs-BookNLP ordering unchanged.
+- Tuning asymmetry (B1) and contamination (B2) are unchanged by re-scoring: LitBank-80 and P&P dev stay EGIS-tuned (labelled), BookNLP is trained on LitBank; the off-the-shelf Maverick/longdoc/dual-cache source corpus is not stated in any local file (README, dataset card), so they are treated as possibly LitBank-contaminated.

@@ -57,6 +57,7 @@ class UnitAlign:
     gold: list[tuple[object, str]] = field(default_factory=list)  # (gold_key, gold_cluster)
     sys: list[tuple[object, str, str]] = field(default_factory=list)
     gold_kind: Counter = field(default_factory=Counter)  # exact | partial | missed
+    sys_spans: list[tuple[int, int]] = field(default_factory=list)  # parallel to `sys`
 
 
 def align_unit(unit: object, gold: list[tuple[int, int, str]], sys: list[tuple[int, int, str]], *, relaxed: bool = True,
@@ -104,6 +105,7 @@ def align_unit(unit: object, gold: list[tuple[int, int, str]], sys: list[tuple[i
                 continue
             assigned[j] = (i, "partial")
             used_g.add(i)
+    ua.sys_spans = [(a, b) for a, b, _ in sys]
     for j, (a, b, sc) in enumerate(sys):
         if j in assigned:
             i, kind = assigned[j]
@@ -145,6 +147,30 @@ def anchored_scope(units: dict[object, UnitAlign]) -> set[str]:
             if kind != "lost":
                 keep.add(sc)
     return keep
+
+
+GENDERED_PRONOUNS = frozenset({"he", "she", "him", "her", "his", "hers", "himself", "herself"})
+
+
+def shared_person_scope(units: dict[object, UnitAlign], tag) -> set[str]:
+    """Gold-free scope rule, identical for every system: keep a cluster iff it holds a PERSON-tagged mention or a gendered
+    personal pronoun and no non-person NER tag dominates (non-person-tagged mentions <= person evidence).
+
+    `tag(unit, start, end) -> label | None` comes from ONE shared NER pass over the common text; gold is never read,
+    so a system cannot have its spurious out-of-scope clusters deleted for free (the gold-anchored rule does that).
+    """
+    person: Counter = Counter()
+    other: Counter = Counter()
+    seen: set[str] = set()
+    for u, ua in units.items():
+        for (a, b), (_k, sc, _kind) in zip(ua.sys_spans, ua.sys, strict=True):
+            seen.add(sc)
+            t = tag(u, a, b)
+            if t in ("PERSON", "PRON"):
+                person[sc] += 1
+            elif t is not None:
+                other[sc] += 1
+    return {c for c in seen if person[c] >= 1 and other[c] <= person[c]}
 
 
 def alignment_coverage(units: dict[object, UnitAlign]) -> dict[str, float]:
