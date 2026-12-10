@@ -158,3 +158,41 @@ def test_challenge_eval_never_writes_workspace_dir(tmp_path: Path) -> None:
     before = sorted(p.name for p in d.iterdir())
     assert main(["challenge-eval", "--dir", str(d), "--novel", "n"]) == 2
     assert sorted(p.name for p in d.iterdir()) == before
+
+
+def test_machine_records_never_become_gold_and_verified_is_labelled(tmp_path: Path) -> None:
+    import pytest
+    from echotales.pipeline.eval.annotation_records import MachineRecordError
+    from echotales.pipeline.eval.gold import GoldMention, GoldSet, read_gold, write_gold
+    from echotales.pipeline.eval.studio_adapter import (
+        layer_counts,
+        require_human_workspace,
+        to_goldset,
+    )
+
+    only_machine = [{**_m(f"m{i}", i), "status": s} for i, s in enumerate(["machine_candidate", "rejected_machine"])]
+    ws = load_workspace(_ws(tmp_path, only_machine), "n")
+    gold = to_goldset(ws)
+    assert len(gold) == 0 and gold.excluded_machine == 2
+    with pytest.raises(MachineRecordError):
+        require_human_workspace(ws)
+
+    mixed = [{**_m("a", 1, identity="Fang Yuan"), "status": "human_independent"},
+             {**_m("b", 2, identity="Fang Yuan"), "status": "human_verified"},
+             {**_m("c", 3), "status": "machine_candidate"}]
+    (tmp_path / "x").mkdir()
+    gold = to_goldset(load_workspace(_ws(tmp_path / "x", mixed), "n"))
+    assert [m.annotation_status for m in gold] == ["human_independent", "human_verified"]
+    assert gold.excluded_machine == 1
+    assert len(gold.confirmed_only) == 2 and gold.require_human() is gold
+    # the label survives a JSONL round trip so an evaluation can choose either population
+    out = write_gold(gold, tmp_path / "g.jsonl")
+    assert [m.annotation_status for m in read_gold(out)] == ["human_independent", "human_verified"]
+
+    with pytest.raises(MachineRecordError):
+        GoldMention("n", 1.0, 0, "x", confirmed=True, confirmed_by="a", annotation_status="machine_candidate")
+    unconfirmed = GoldMention("n", 1.0, 0, "x", annotation_status="rejected_machine")
+    assert len(GoldSet("n", [unconfirmed]).confirmed_only) == 0
+    with pytest.raises(MachineRecordError):
+        GoldSet("n", [unconfirmed]).require_human()
+    assert sum(layer_counts(ws).values()) == 0

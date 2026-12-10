@@ -224,6 +224,7 @@ def save_workspace_and_export(
                 confirmed_by=annotator,
                 review_depth=ReviewDepth.PER_RECORD,
                 note=" ".join(meta_parts),
+                annotation_status=str(row.get("status", STATUS_INDEPENDENT)),
             )
         )
 

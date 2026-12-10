@@ -38,7 +38,14 @@ from typing import Any
 
 from echotales.core.enums import AliasType, Attitude, DesignationType, FrameType
 
-from .annotation_records import STATUS_INDEPENDENT, migrate_workspace, workspace_v1_path, workspace_v2_path
+from .annotation_records import (
+    MACHINE_STATUSES,
+    STATUS_INDEPENDENT,
+    migrate_workspace,
+    require_human,
+    workspace_v1_path,
+    workspace_v2_path,
+)
 
 SUPPORTED_SCHEMA = {1, 2}
 CATEGORIES = {"proper", "title", "relational", "vocative", "pronoun", "nominal", ""}
@@ -406,7 +413,10 @@ def validate(ws: Workspace, story_text: dict[float, str] | None = None) -> list[
 
 def layer_counts(ws: Workspace) -> dict[str, int]:
     """Gold rows per challenge layer (0 for an absent layer), the number the eval entrypoint gates on."""
-    return {k: len(ws.challenge.get(k, [])) for k in CHALLENGE_LAYERS}
+    return {
+        k: sum(1 for r in ws.challenge.get(k, []) if r.get("status") not in MACHINE_STATUSES)
+        for k in CHALLENGE_LAYERS
+    }
 
 
 #: Below this a per-layer score is noise, so the eval entrypoint refuses rather than reports a number
@@ -470,7 +480,12 @@ def to_goldset(
 
     rows = {r["id"]: r for r in identity_view(ws, view, as_of)}
     out = []
+    excluded_machine = 0
     for m in ws.mentions:
+        # A machine draft is not annotation: it is counted and left out, never scored as gold.
+        if m.status in MACHINE_STATUSES:
+            excluded_machine += 1
+            continue
         r = rows[m.id]
         if split is not None and r["split"] != split:
             continue
@@ -494,9 +509,17 @@ def to_goldset(
                 note=m.note,
                 mention_category=m.category,
                 is_unresolved_gold=unknown or m.is_unresolved,
+                annotation_status=m.status,
             )
         )
-    return GoldSet(novel_id=ws.novel_id, mentions=out)
+    return GoldSet(novel_id=ws.novel_id, mentions=out, excluded_machine=excluded_machine)
+
+
+def require_human_workspace(ws: Workspace) -> None:
+    """Assert the workspace holds no machine record in any layer (raises MachineRecordError)."""
+    require_human([{"id": m.id, "status": m.status} for m in ws.mentions], "mentions")
+    for layer in ("characters", "cannot_link", "offices", "events", "claims", "probes"):
+        require_human(getattr(ws, layer), layer)
 
 
 def derive(ws: Workspace, out_dir: Path) -> dict[str, Any]:

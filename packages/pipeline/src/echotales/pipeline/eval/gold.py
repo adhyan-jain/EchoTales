@@ -51,6 +51,8 @@ from pathlib import Path
 
 from echotales.core.enums import AliasType
 
+from .annotation_records import MACHINE_STATUSES, MachineRecordError, require_human
+
 
 class Provenance(StrEnum):
     #: Proposed by a model. Not gold. Usable as a draft to be audited, and as a
@@ -189,8 +191,18 @@ class GoldMention:
     mention_category: str = ""
     #: True when the mention's true identity is not yet established at this position.
     is_unresolved_gold: bool = False
+    #: Studio record status (annotation_records): human_independent vs human_verified lets an
+    #: evaluation score either population; empty for records that predate the field.
+    annotation_status: str = ""
 
     def __post_init__(self) -> None:
+        if self.annotation_status in MACHINE_STATUSES:
+            if self.confirmed:
+                raise MachineRecordError(
+                    f"{self.novel_id} ch{self.chapter:g}@{self.offset}: {self.annotation_status} "
+                    "cannot be confirmed gold; approve or correct it in the Studio first."
+                )
+            return
         if not self.confirmed:
             return
         if self.drafted_by in CIRCULAR_DRAFTERS:
@@ -259,6 +271,8 @@ class GoldMention:
             out["mention_category"] = self.mention_category
         if self.is_unresolved_gold:
             out["is_unresolved_gold"] = True
+        if self.annotation_status:
+            out["annotation_status"] = self.annotation_status
         return out
 
     @classmethod
@@ -280,6 +294,7 @@ class GoldMention:
             note=str(row.get("note", "")),
             mention_category=str(row.get("mention_category", "")),
             is_unresolved_gold=bool(row.get("is_unresolved_gold", False)),
+            annotation_status=str(row.get("annotation_status", "")),
         )
 
 
@@ -289,6 +304,13 @@ class GoldSet:
 
     novel_id: str
     mentions: list[GoldMention] = field(default_factory=list)
+    #: Machine-status Studio records a builder left out; reported so the exclusion is never silent.
+    excluded_machine: int = 0
+
+    def require_human(self) -> GoldSet:
+        """Assert no machine record is in the set (builders exclude them; this catches hand-built sets)."""
+        require_human([{"id": m.surface, "status": m.annotation_status} for m in self.mentions], "mentions")
+        return self
 
     def __len__(self) -> int:
         return len(self.mentions)
@@ -304,7 +326,9 @@ class GoldSet:
         Model-drafted records are a draft and a second opinion, nothing more.
         """
         return GoldSet(
-            self.novel_id, [m for m in self.mentions if m.confirmed]
+            self.novel_id,
+            [m for m in self.mentions if m.confirmed and m.annotation_status not in MACHINE_STATUSES],
+            self.excluded_machine,
         )
 
     @property
