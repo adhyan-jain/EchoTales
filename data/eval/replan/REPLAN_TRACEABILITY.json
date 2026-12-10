@@ -378,14 +378,18 @@
    "section": "Capability targets",
    "requirement": "TARGET: Temporal-state QA beats unstructured RAG and flat-KG significantly",
    "step": "targets",
-   "status": "todo",
+   "status": "verified",
    "evidence": [
-    "data/eval/replan/opentom_eval.json"
+    "data/eval/replan/opentom_eval.json",
+    "data/eval/replan/state_qa_compare.json",
+    "data/eval/replan/state_qa_dev_log.json",
+    "data/eval/replan/state_qa_prereg.json"
    ],
    "tests": [
-    "packages/pipeline/tests/test_opentom_eval_script.py"
+    "packages/pipeline/tests/test_opentom_eval_script.py",
+    "packages/pipeline/tests/test_state_qa_compare.py"
    ],
-   "notes": "no unstructured-RAG or flat-KG QA baseline run yet (OpenToM run had a no-state baseline only)"
+   "notes": "OpenToM LLM-drafted proxy, text-only, qwen3:8b: c 0.673 vs RAG 0.525 vs flat KG 0.463 on belief questions (n=480), Holm p 0.0001; not human gold"
   },
   {
    "id": "R028",
@@ -394,10 +398,11 @@
    "step": "targets",
    "status": "todo",
    "evidence": [
-    "data/eval/replan/opentom_eval.json"
+    "data/eval/replan/opentom_eval.json",
+    "data/eval/replan/state_qa_compare.json"
    ],
    "tests": [],
-   "notes": "OpenToM 86.5% via beliefs_of is oracle-extraction (structured plot parsed), LLM-drafted stories, CC BY-NC: not human gold, does not satisfy the target"
+   "notes": "OpenToM LLM-drafted proxy only (c 0.673 on belief questions, second-order location 0.52); human gold still required, stays todo"
   },
   {
    "id": "R029",

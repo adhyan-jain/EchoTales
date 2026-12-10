@@ -1,0 +1,470 @@
+{
+ "label": "OpenToM, LLM-drafted stories, research only; not human gold",
+ "requirements": {
+  "R027": "temporal-state QA vs RAG and flat KG",
+  "R028": "observer-knowledge QA (needs human gold: stays not satisfied)"
+ },
+ "split": "eval",
+ "n_questions": 600,
+ "n_stories": 149,
+ "fairness": {
+  "model": "qwen3:8b",
+  "num_ctx": 4096,
+  "temperature": 0,
+  "seed": 7,
+  "embedder_for_a_and_c_fallback": "nomic-embed-text",
+  "evidence_budget_chars": 1600,
+  "evidence_budget_note": "about 400 tokens; same cap on retrieved passages (a), retrieved triples (b), and state summary plus passages (c); measured mean prompt tokens below",
+  "answer_prompt": "one shared system prompt and template; the evidence header word differs by system (passages, facts, state)",
+  "extraction_budget": "one qwen3:8b JSON extraction call per story for b and for c, num_predict 900, no retry",
+  "same_question_set": true,
+  "structured_plot_fields_read": false,
+  "dev_attempts": "max 3 per system; see dev_log",
+  "dev_log": "data/eval/replan/state_qa_dev_log.json",
+  "inference_asymmetry_disclosed": "c adds hand-written epistemic update rules (witnesses update, others do not) in code; a and b leave all reasoning to the LLM. That is the design under test, not hidden.",
+  "ci_method": "story-cluster bootstrap, 4000 resamples",
+  "test_method": "paired two-sided sign-flip permutation on per-story summed differences, 20000 flips, Holm over the 2 primary tests",
+  "excluded": "location fine-grained questions (gold semantics unresolved)"
+ },
+ "accuracy_by_type": {
+  "location-fo/coarse": {
+   "a": {
+    "n": 120,
+    "accuracy": 0.7417,
+    "ci95": [
+     0.6667,
+     0.8136
+    ]
+   },
+   "b": {
+    "n": 120,
+    "accuracy": 0.6083,
+    "ci95": [
+     0.5164,
+     0.6949
+    ]
+   },
+   "c": {
+    "n": 120,
+    "accuracy": 0.85,
+    "ci95": [
+     0.7857,
+     0.9106
+    ]
+   }
+  },
+  "location-so/coarse": {
+   "a": {
+    "n": 120,
+    "accuracy": 0.4083,
+    "ci95": [
+     0.3193,
+     0.4957
+    ]
+   },
+   "b": {
+    "n": 120,
+    "accuracy": 0.4083,
+    "ci95": [
+     0.3193,
+     0.4957
+    ]
+   },
+   "c": {
+    "n": 120,
+    "accuracy": 0.5167,
+    "ci95": [
+     0.4262,
+     0.6068
+    ]
+   }
+  },
+  "multihop-fo/fullness": {
+   "a": {
+    "n": 120,
+    "accuracy": 0.5417,
+    "ci95": [
+     0.4576,
+     0.6283
+    ]
+   },
+   "b": {
+    "n": 120,
+    "accuracy": 0.5333,
+    "ci95": [
+     0.4454,
+     0.619
+    ]
+   },
+   "c": {
+    "n": 120,
+    "accuracy": 0.675,
+    "ci95": [
+     0.5877,
+     0.7615
+    ]
+   }
+  },
+  "multihop-so/fullness": {
+   "a": {
+    "n": 120,
+    "accuracy": 0.4083,
+    "ci95": [
+     0.3095,
+     0.5085
+    ]
+   },
+   "b": {
+    "n": 120,
+    "accuracy": 0.3,
+    "ci95": [
+     0.2149,
+     0.3894
+    ]
+   },
+   "c": {
+    "n": 120,
+    "accuracy": 0.65,
+    "ci95": [
+     0.5556,
+     0.7395
+    ]
+   }
+  },
+  "multihop-fo/accessibility": {
+   "a": {
+    "n": 40,
+    "accuracy": 0.55,
+    "ci95": [
+     0.3846,
+     0.7
+    ]
+   },
+   "b": {
+    "n": 40,
+    "accuracy": 0.45,
+    "ci95": [
+     0.2927,
+     0.6098
+    ]
+   },
+   "c": {
+    "n": 40,
+    "accuracy": 0.5,
+    "ci95": [
+     0.3333,
+     0.6585
+    ]
+   }
+  },
+  "multihop-so/accessibility": {
+   "a": {
+    "n": 40,
+    "accuracy": 0.5,
+    "ci95": [
+     0.3421,
+     0.65
+    ]
+   },
+   "b": {
+    "n": 40,
+    "accuracy": 0.35,
+    "ci95": [
+     0.2105,
+     0.5
+    ]
+   },
+   "c": {
+    "n": 40,
+    "accuracy": 0.525,
+    "ci95": [
+     0.3721,
+     0.675
+    ]
+   }
+  },
+  "attitude/attitude": {
+   "a": {
+    "n": 40,
+    "accuracy": 0.45,
+    "ci95": [
+     0.3,
+     0.6
+    ]
+   },
+   "b": {
+    "n": 40,
+    "accuracy": 0.175,
+    "ci95": [
+     0.075,
+     0.3
+    ]
+   },
+   "c": {
+    "n": 40,
+    "accuracy": 0.475,
+    "ci95": [
+     0.325,
+     0.625
+    ]
+   }
+  }
+ },
+ "accuracy_by_group": {
+  "belief_primary": {
+   "a": {
+    "n": 480,
+    "accuracy": 0.525,
+    "ci95": [
+     0.4708,
+     0.5785
+    ]
+   },
+   "b": {
+    "n": 480,
+    "accuracy": 0.4625,
+    "ci95": [
+     0.4104,
+     0.5149
+    ]
+   },
+   "c": {
+    "n": 480,
+    "accuracy": 0.6729,
+    "ci95": [
+     0.6226,
+     0.7218
+    ]
+   }
+  },
+  "control": {
+   "a": {
+    "n": 120,
+    "accuracy": 0.5,
+    "ci95": [
+     0.4138,
+     0.5854
+    ]
+   },
+   "b": {
+    "n": 120,
+    "accuracy": 0.325,
+    "ci95": [
+     0.25,
+     0.3984
+    ]
+   },
+   "c": {
+    "n": 120,
+    "accuracy": 0.5,
+    "ci95": [
+     0.4153,
+     0.5833
+    ]
+   }
+  },
+  "overall": {
+   "a": {
+    "n": 600,
+    "accuracy": 0.52,
+    "ci95": [
+     0.4704,
+     0.5707
+    ]
+   },
+   "b": {
+    "n": 600,
+    "accuracy": 0.435,
+    "ci95": [
+     0.388,
+     0.481
+    ]
+   },
+   "c": {
+    "n": 600,
+    "accuracy": 0.6383,
+    "ci95": [
+     0.5922,
+     0.6834
+    ]
+   }
+  }
+ },
+ "primary_belief_questions_tests": {
+  "a_vs_c": {
+   "n": 480,
+   "mean_diff_c_minus_other": 0.1479,
+   "p_raw": 5e-05,
+   "p_holm": 0.0001
+  },
+  "b_vs_c": {
+   "n": 480,
+   "mean_diff_c_minus_other": 0.2104,
+   "p_raw": 5e-05,
+   "p_holm": 0.0001
+  }
+ },
+ "secondary_group_tests": {
+  "control": {
+   "a_vs_c": {
+    "n": 120,
+    "mean_diff_c_minus_other": 0.0,
+    "p_raw": 1.0
+   },
+   "b_vs_c": {
+    "n": 120,
+    "mean_diff_c_minus_other": 0.175,
+    "p_raw": 0.000199990000499975
+   }
+  },
+  "overall": {
+   "a_vs_c": {
+    "n": 600,
+    "mean_diff_c_minus_other": 0.1183,
+    "p_raw": 4.999750012499375e-05
+   },
+   "b_vs_c": {
+    "n": 600,
+    "mean_diff_c_minus_other": 0.2033,
+    "p_raw": 4.999750012499375e-05
+   }
+  }
+ },
+ "secondary_type_tests_uncorrected": {
+  "location-fo/coarse": {
+   "a_vs_c": {
+    "n": 120,
+    "mean_diff_c_minus_other": 0.1083,
+    "p_raw": 0.0021498925053747312
+   },
+   "b_vs_c": {
+    "n": 120,
+    "mean_diff_c_minus_other": 0.2417,
+    "p_raw": 4.999750012499375e-05
+   }
+  },
+  "location-so/coarse": {
+   "a_vs_c": {
+    "n": 120,
+    "mean_diff_c_minus_other": 0.1083,
+    "p_raw": 0.030748462576871156
+   },
+   "b_vs_c": {
+    "n": 120,
+    "mean_diff_c_minus_other": 0.1083,
+    "p_raw": 0.030748462576871156
+   }
+  },
+  "multihop-fo/fullness": {
+   "a_vs_c": {
+    "n": 120,
+    "mean_diff_c_minus_other": 0.1333,
+    "p_raw": 0.018299085045747714
+   },
+   "b_vs_c": {
+    "n": 120,
+    "mean_diff_c_minus_other": 0.1417,
+    "p_raw": 0.0263986800659967
+   }
+  },
+  "multihop-so/fullness": {
+   "a_vs_c": {
+    "n": 120,
+    "mean_diff_c_minus_other": 0.2417,
+    "p_raw": 0.0016999150042497876
+   },
+   "b_vs_c": {
+    "n": 120,
+    "mean_diff_c_minus_other": 0.35,
+    "p_raw": 4.999750012499375e-05
+   }
+  },
+  "multihop-fo/accessibility": {
+   "a_vs_c": {
+    "n": 40,
+    "mean_diff_c_minus_other": -0.05,
+    "p_raw": 1.0
+   },
+   "b_vs_c": {
+    "n": 40,
+    "mean_diff_c_minus_other": 0.05,
+    "p_raw": 0.6891155442227889
+   }
+  },
+  "multihop-so/accessibility": {
+   "a_vs_c": {
+    "n": 40,
+    "mean_diff_c_minus_other": 0.025,
+    "p_raw": 1.0
+   },
+   "b_vs_c": {
+    "n": 40,
+    "mean_diff_c_minus_other": 0.175,
+    "p_raw": 0.0391980400979951
+   }
+  },
+  "attitude/attitude": {
+   "a_vs_c": {
+    "n": 40,
+    "mean_diff_c_minus_other": 0.025,
+    "p_raw": 1.0
+   },
+   "b_vs_c": {
+    "n": 40,
+    "mean_diff_c_minus_other": 0.3,
+    "p_raw": 0.0019499025048747563
+   }
+  }
+ },
+ "r027_verdict": "verified",
+ "c_answer_paths": {
+  "a": {
+   "rag": 600
+  },
+  "b": {
+   "triples": 589,
+   "extraction_failed": 11
+  },
+  "c": {
+   "state_deterministic": 461,
+   "llm_over_state": 139
+  }
+ },
+ "c_deterministic_path_accuracy": {
+  "n": 461,
+  "accuracy": 0.679
+ },
+ "extraction_failures": {
+  "b": 3,
+  "c": 0,
+  "stories": 149
+ },
+ "unparsable_answers": {
+  "a": 0,
+  "b": 0,
+  "c": 0
+ },
+ "runtime_seconds_by_system": {
+  "b": 309.9,
+  "c": 477.0,
+  "a": 453.8
+ },
+ "peak_vram_mib_all_runs": 5489,
+ "mean_prompt_tokens_llm_calls": {
+  "a": 393.83666666666664,
+  "b": 200.99166666666667,
+  "c": 404.978417266187
+ },
+ "frozen_attempts": {
+  "a": 1,
+  "b": 3,
+  "c": 2
+ },
+ "run_notes": [
+  "The first EVAL run lost the ollama server (connection refused) during system c extraction; infrastructure errors (not model failures) were cleared from the extraction cache and re-run for both b and c with the same frozen prompts. extraction_failures counts only model/format failures.",
+  "runtime_seconds_by_system covers answering plus the portion of extraction run in the final invocation (b: 3 stories, c: all 149); b's first-pass extraction time was not captured, so b runtime is understated. Treat runtimes as approximate.",
+  "R028 (observer-knowledge QA) stays not satisfied: gold is OpenToM's LLM-drafted labels, not human gold.",
+  "Several OpenToM gold labels disagree with a literal reading (fullness about places not in the story, witnesses described as present but unaware); not corrected, same for every system.",
+  "Evidence cap was identical (1600 chars) but b's extracted triples fit well under it (mean prompt about 200 tokens versus about 400 for a and c); b was not padded, so it saw all its facts. (a) SO-location is at chance for a and b (0.41)."
+ ]
+}
