@@ -127,17 +127,17 @@ def test_operating_points_block_weak_routes():
 
 
 def test_reassign_surface_moves_mentions_and_recomputes_dependent_pronouns() -> None:
-    from echotales.core.models import DiscoursePosition as DP
+    from echotales.core.models import DiscoursePosition
     from echotales.pipeline.resolve.correction import reassign_surface
 
     st, _ = _store()
     st.add_self(
-        Self(id="n:self:other", novel_id="n", kind=TargetKind.SELF, canonical_label="Kitty", first_attested_pos=DP(chapter=1))
+        Self(id="n:self:other", novel_id="n", kind=TargetKind.SELF, canonical_label="Kitty", first_attested_pos=DiscoursePosition(chapter=1))
     )
     link_pronouns_discourse(st, "n", config=DiscourseConfig())
     before = _targets(st)
     assert before["I"] == "n:self:bennet"
-    rep = reassign_surface(st, "n", "Mr. Bennet", "n:self:bennet", "n:self:other", DP(chapter=1))
+    rep = reassign_surface(st, "n", "Mr. Bennet", "n:self:bennet", "n:self:other", DiscoursePosition(chapter=1))
     assert rep.reassigned == 2 and rep.chapters == (1.0,)
     named = {m.id: m.target_id for m in st.get_mentions("n", 1.0) if m.text == "Mr. Bennet"}
     assert set(named.values()) == {"n:self:other"}

@@ -30,7 +30,10 @@ def test_every_novel_lives_under_data_novels_by_code() -> None:
     assert paths.novel_root("some-new-book") == Path("data/novels/some-new-book")
 
 
-def test_the_database_defaults_to_the_novels_own() -> None:
+def test_the_database_defaults_to_the_novels_own(tmp_path, monkeypatch) -> None:
+    # Hermetic: `db_path` prefers data/scratch/kb/<novel>.db when it exists, so a developer's local
+    # scratch copy made this fail on their machine and pass on CI (not a product defect).
+    monkeypatch.setattr(paths, "SCRATCH_DIR", tmp_path)
     assert _args("voice", "--novel", "lord-of-the-mysteries").db == "data/db/lord-of-the-mysteries.db"
 
 

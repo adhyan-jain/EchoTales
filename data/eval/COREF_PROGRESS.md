@@ -14,7 +14,7 @@ Updated 2026-12-10. Split discipline: P&P dev = ch 1-20, test = ch 21-61 (frozen
 | 8 | Nominal / relational resolution (4% correct on dev) | todo | |
 | 9 | fastcoref env reproducible and isolated | todo | |
 | 10 | Gold-label noise log (no label edits) | todo | |
-| 11 | Two known test failures investigated | todo | |
+| 11 | Two known test failures investigated | done | paths test was environment-dependent (local data/scratch/kb DB), now hermetic. Ruff 233 vs baseline 202: rise predates this work (202 at 0198a72a, 232 at b28eee5b), mine was +1, fixed; remaining ~151+ not mine and baseline file not edited |
 | 12 | Bootstrap dependency analysis | todo | |
 | 13 | Freeze configs, one test run | todo | |
 | 14 | LitBank / LotM / ORV / RI evaluations | todo | |
