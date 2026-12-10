@@ -139,10 +139,27 @@ def main() -> None:
         "high_precision": min(hp_rows, key=lambda r: r["threshold"])["threshold"] if hp_rows else 0.95,
         "balanced": max(bal_rows, key=lambda r: r["LEA_F1"])["threshold"] if bal_rows else 0.95,
     }
+    from echotales.pipeline.eval.bookcoref import load_bookcoref_record, split_into_chapters
+
+    doc = load_bookcoref_record(hl.sb.TEST, doc_key=hl.sb.DOC, sentences_jsonl=hl.sb.PRED_DIR / "booknlp.jsonl")
+    chs = split_into_chapters(doc.tokens)
+    ext = {n: ctx.score(hl.sb.baseline_spans(n, chs, len(doc.tokens), 1, 20)) for n in ("booknlp", "maverick_xl")}
+    # Third point, aimed at the pre-registered Gate B checker row (>= 25% fewer wrong merges than BookNLP): the
+    # threshold with the best dev LEA F1 whose cross-fitted wrong-per-100-gold is <= 0.75 x BookNLP's.
+    gate_rows = [r for r in curve if r["wrong_per_100_gold"] <= 0.75 * ext["booknlp"]["wrong_per_100_gold"]]
+    op["high_coverage"] = max(gate_rows, key=lambda r: r["LEA_F1"])["threshold"] if gate_rows else 0.95
     egis = {p: ctx.score([tuple(x) for x in json.loads((FINAL / f"dev_{p}.json").read_text()) if 1 <= int(x[0]) <= 20])
             for p in ("none", "high_precision", "balanced", "experimental")}
     fcraw = ctx.score(hl.fcoref_raw_spans(cache, 1, 20))
-    sc_in = {k: {m: v[m] for m in (*hl.KEYS, *hl.EXTRA)} for k, v in {**egis, "fcoref_raw": fcraw}.items()}
+    sc_in = {k: {m: v[m] for m in (*hl.KEYS, *hl.EXTRA)} for k, v in {**egis, "fcoref_raw": fcraw, **ext}.items()}
+    by_thr = {r["threshold"]: r for r in curve}
+    gate_dev = {}
+    for pt, thr in op.items():
+        r = by_thr[thr]
+        for base_name, b in (("booknlp", ext["booknlp"]), ("maverick_xl", ext["maverick_xl"]), ("fcoref_raw", fcraw)):
+            red = 100 * (b["wrong_per_100_gold"] - r["wrong_per_100_gold"]) / b["wrong_per_100_gold"]
+            gate_dev[f"{pt}_vs_{base_name}"] = {"wrong_reduction_pct": round(red, 1), "lea_loss": round(b["LEA_F1"] - r["LEA_F1"], 2),
+                                              "pass_B_checker": bool(red >= 25 and b["LEA_F1"] - r["LEA_F1"] <= 3)}
     # Source ablation under the same cross-fit.
     abl = {}
     for name, keep in (("fcoref_only", lambda p: p.feats["fc_vote"] == 1 and p.feats["disc_vote"] == 0),
@@ -179,7 +196,8 @@ def main() -> None:
         "scorer": metrics,
         "source_ablation_candidate_accuracy": abl,
         "operating_points": op,
-        "operating_point_rule": "high_precision = lowest threshold with added-link precision >= 90%; balanced = best LEA F1 among thresholds with added-link precision >= 80%",
+        "gate_B_checker_dev_crossfit": gate_dev,
+        "operating_point_rule": "high_precision = lowest threshold with added-link precision >= 90%; balanced = best LEA F1 among thresholds with added-link precision >= 80%; high_coverage = best LEA F1 among thresholds with wrong_per_100_gold <= 0.75 x BookNLP dev",
         "risk_coverage_curve": curve,
         "reference_systems_dev": sc_in,
         "top_coefficients": sorted(zip(final.names, [round(c, 3) for c in final.coef], strict=True), key=lambda kv: -abs(kv[1]))[:12],

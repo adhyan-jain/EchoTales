@@ -191,7 +191,8 @@
   "trained_on": "P&P dev ch 1-20 with BOOKCOREF-derived labels",
   "operating_points": {
    "high_precision": 0.95,
-   "balanced": 0.85
+   "balanced": 0.85,
+   "high_coverage": 0.15
   },
   "git_note": "weights frozen before any test or LitBank scoring"
  }
