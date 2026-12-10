@@ -1,0 +1,210 @@
+{
+ "label": "synthetic mini-worlds with invented names; 20% of worlds have weak or tied corrective evidence, where the correct behaviour is retract-and-defer",
+ "gate": {
+  "repair_recall>=0.9": true,
+  "unnecessary_rows_changed==0": true,
+  "passed": true
+ },
+ "promotion_gate": {
+  "min": 0.6,
+  "margin": 0.15
+ },
+ "overall": {
+  "dependency_repair": {
+   "worlds": 180,
+   "repair_recall": 1.0,
+   "repair_precision": 1.0,
+   "worlds_fully_repaired": 180,
+   "downstream_rows_touched_mean": 4.4,
+   "incorrect_rows_remaining": 0,
+   "missing_rows": 0,
+   "unnecessary_rows_changed": 0,
+   "epistemic_rows_changed": 0,
+   "time_to_repair_ms_mean": 0.714
+  },
+  "full_rebuild": {
+   "worlds": 180,
+   "repair_recall": 1.0,
+   "repair_precision": 1.0,
+   "worlds_fully_repaired": 180,
+   "downstream_rows_touched_mean": 20.7,
+   "incorrect_rows_remaining": 0,
+   "missing_rows": 0,
+   "unnecessary_rows_changed": 0,
+   "epistemic_rows_changed": 540,
+   "time_to_repair_ms_mean": 0.563
+  }
+ },
+ "per_corruption": {
+  "merge_two_characters": {
+   "dependency_repair": {
+    "worlds": 30,
+    "repair_recall": 1.0,
+    "repair_precision": 1.0,
+    "worlds_fully_repaired": 30,
+    "downstream_rows_touched_mean": 7.17,
+    "incorrect_rows_remaining": 0,
+    "missing_rows": 0,
+    "unnecessary_rows_changed": 0,
+    "epistemic_rows_changed": 0,
+    "time_to_repair_ms_mean": 1.137
+   },
+   "full_rebuild": {
+    "worlds": 30,
+    "repair_recall": 1.0,
+    "repair_precision": 1.0,
+    "worlds_fully_repaired": 30,
+    "downstream_rows_touched_mean": 22.43,
+    "incorrect_rows_remaining": 0,
+    "missing_rows": 0,
+    "unnecessary_rows_changed": 0,
+    "epistemic_rows_changed": 90,
+    "time_to_repair_ms_mean": 0.537
+   },
+   "revelation_kind": "false_identity",
+   "deferred_worlds_dependency_repair": 0
+  },
+  "wrong_title_holder": {
+   "dependency_repair": {
+    "worlds": 30,
+    "repair_recall": 1.0,
+    "repair_precision": 1.0,
+    "worlds_fully_repaired": 30,
+    "downstream_rows_touched_mean": 7.33,
+    "incorrect_rows_remaining": 0,
+    "missing_rows": 0,
+    "unnecessary_rows_changed": 0,
+    "epistemic_rows_changed": 0,
+    "time_to_repair_ms_mean": 1.139
+   },
+   "full_rebuild": {
+    "worlds": 30,
+    "repair_recall": 1.0,
+    "repair_precision": 1.0,
+    "worlds_fully_repaired": 30,
+    "downstream_rows_touched_mean": 23.33,
+    "incorrect_rows_remaining": 0,
+    "missing_rows": 0,
+    "unnecessary_rows_changed": 0,
+    "epistemic_rows_changed": 90,
+    "time_to_repair_ms_mean": 0.82
+   },
+   "revelation_kind": "title_holder_changed",
+   "deferred_worlds_dependency_repair": 0
+  },
+  "event_wrong_person": {
+   "dependency_repair": {
+    "worlds": 30,
+    "repair_recall": 1.0,
+    "repair_precision": 1.0,
+    "worlds_fully_repaired": 30,
+    "downstream_rows_touched_mean": 1.8,
+    "incorrect_rows_remaining": 0,
+    "missing_rows": 0,
+    "unnecessary_rows_changed": 0,
+    "epistemic_rows_changed": 0,
+    "time_to_repair_ms_mean": 0.457
+   },
+   "full_rebuild": {
+    "worlds": 30,
+    "repair_recall": 1.0,
+    "repair_precision": 1.0,
+    "worlds_fully_repaired": 30,
+    "downstream_rows_touched_mean": 18.2,
+    "incorrect_rows_remaining": 0,
+    "missing_rows": 0,
+    "unnecessary_rows_changed": 0,
+    "epistemic_rows_changed": 90,
+    "time_to_repair_ms_mean": 0.406
+   },
+   "revelation_kind": "event_reinterpreted",
+   "deferred_worlds_dependency_repair": 0
+  },
+  "false_claim_as_truth": {
+   "dependency_repair": {
+    "worlds": 30,
+    "repair_recall": 1.0,
+    "repair_precision": 1.0,
+    "worlds_fully_repaired": 30,
+    "downstream_rows_touched_mean": 4.37,
+    "incorrect_rows_remaining": 0,
+    "missing_rows": 0,
+    "unnecessary_rows_changed": 0,
+    "epistemic_rows_changed": 0,
+    "time_to_repair_ms_mean": 0.564
+   },
+   "full_rebuild": {
+    "worlds": 30,
+    "repair_recall": 1.0,
+    "repair_precision": 1.0,
+    "worlds_fully_repaired": 30,
+    "downstream_rows_touched_mean": 21.03,
+    "incorrect_rows_remaining": 0,
+    "missing_rows": 0,
+    "unnecessary_rows_changed": 0,
+    "epistemic_rows_changed": 90,
+    "time_to_repair_ms_mean": 0.583
+   },
+   "revelation_kind": "claim_contradicted",
+   "deferred_worlds_dependency_repair": 0
+  },
+  "memory_in_main_timeline": {
+   "dependency_repair": {
+    "worlds": 30,
+    "repair_recall": 1.0,
+    "repair_precision": 1.0,
+    "worlds_fully_repaired": 30,
+    "downstream_rows_touched_mean": 3.93,
+    "incorrect_rows_remaining": 0,
+    "missing_rows": 0,
+    "unnecessary_rows_changed": 0,
+    "epistemic_rows_changed": 0,
+    "time_to_repair_ms_mean": 0.525
+   },
+   "full_rebuild": {
+    "worlds": 30,
+    "repair_recall": 1.0,
+    "repair_precision": 1.0,
+    "worlds_fully_repaired": 30,
+    "downstream_rows_touched_mean": 20.67,
+    "incorrect_rows_remaining": 0,
+    "missing_rows": 0,
+    "unnecessary_rows_changed": 0,
+    "epistemic_rows_changed": 90,
+    "time_to_repair_ms_mean": 0.544
+   },
+   "revelation_kind": "frame_reassigned",
+   "deferred_worlds_dependency_repair": 0
+  },
+  "secret_to_wrong_observer": {
+   "dependency_repair": {
+    "worlds": 30,
+    "repair_recall": 1.0,
+    "repair_precision": 1.0,
+    "worlds_fully_repaired": 30,
+    "downstream_rows_touched_mean": 1.8,
+    "incorrect_rows_remaining": 0,
+    "missing_rows": 0,
+    "unnecessary_rows_changed": 0,
+    "epistemic_rows_changed": 0,
+    "time_to_repair_ms_mean": 0.461
+   },
+   "full_rebuild": {
+    "worlds": 30,
+    "repair_recall": 1.0,
+    "repair_precision": 1.0,
+    "worlds_fully_repaired": 30,
+    "downstream_rows_touched_mean": 18.53,
+    "incorrect_rows_remaining": 0,
+    "missing_rows": 0,
+    "unnecessary_rows_changed": 0,
+    "epistemic_rows_changed": 90,
+    "time_to_repair_ms_mean": 0.487
+   },
+   "revelation_kind": "event_reinterpreted",
+   "deferred_worlds_dependency_repair": 0
+  }
+ },
+ "baseline_note": "full_rebuild retracts every canonical row and re-derives all projections and epistemic rows; rows_touched counts retracts plus re-projections",
+ "worlds_per_corruption": 30
+}
