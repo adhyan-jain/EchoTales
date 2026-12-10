@@ -672,3 +672,10 @@ Whenever a decision is made or reversed, or a phase step lands, add or update an
 - **Cost**: wrong-merge mentions rise (LitBank 4.6% to 14.9%, P&P 0.8% to 17.8% of linked matched mentions); `conflict_policy="decline"` stays and the review queue carries it.
 - **Status**: merged; numbers in `docs/results/KG_RND_2026-12.md`. E3/E4 unmeasured.
 
+
+
+### D77. Discourse pronoun linker is opt-in, gated by calibrated confidence (2026-12-10)
+- **Decided**: `anaphora/discourse.py` links I/me/my to the quote speaker, you/your to the addressee and he/she by salience, only to existing Selves, evidence-only (method `PRONOUN_DISCOURSE`, never writes `alias_binding`, reversible by `retract_discourse_links`). Off by default (`settings.discourse_pronouns`). Three operating points (`high_precision` 0.65, `balanced` 0.5, `experimental` 0) gate on the cross-fitted accuracy of each (pronoun category, route, chain depth) cell, not on F1.
+- **Why**: P&P dev LEA F1 15.8 to 34.7; frozen test 12.3 to 27.1 against BookNLP 37.0 (BookNLP still significantly ahead); fewer wrong merges than BookNLP per 100 gold but at lower coverage; per-link accuracy 40-80% is too low for a default. Chain depth is tracked so one wrong speaker does not colour a conversation (`max_chain_depth`, off).
+- **Also**: surface reassignment between Selves is mention-level and logged (`resolve/correction.py`); the chapter bootstrap is replaced by half-sampling for paired claims; the RI Studio is read through a read-only adapter with stable unknown ids (`eval/studio_adapter.py`).
+- **Status**: merged; numbers in `docs/results/KG_RND_2026-12.md` 5c; progress record `data/eval/COREF_PROGRESS.md`.

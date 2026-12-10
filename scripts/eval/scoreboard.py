@@ -218,6 +218,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", choices=list(SPLITS), default="dev")
     ap.add_argument("--boot", type=int, default=200)
+    ap.add_argument("--tag", default="", help="suffix for the output file, e.g. _balanced")
     ap.add_argument(
         "--egis-spans",
         action="append",
@@ -241,7 +242,7 @@ def main() -> None:
     )
     res["wallclock_s"] = round(time.perf_counter() - t0, 1)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    out = OUT_DIR / f"pnp_{a.split}.json"
+    out = OUT_DIR / f"pnp_{a.split}{a.tag}.json"
     out.write_text(json.dumps(res, indent=2))
     for n, e in res["systems"].items():
         p = e["point"]

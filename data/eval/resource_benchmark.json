@@ -1,0 +1,21 @@
+{
+ "dev_ch1_20": {
+  "mode": "egis_full",
+  "max_chapter": 20,
+  "device": "cpu (no GPU used)",
+  "wallclock_s": 46.0,
+  "linker_s_all_points": 0.5,
+  "peak_rss_mb": 2588,
+  "vram_mb": 0
+ },
+ "full_ch1_61": {
+  "mode": "egis_full",
+  "max_chapter": 61,
+  "device": "cpu (no GPU used)",
+  "wallclock_s": 129.8,
+  "linker_s_all_points": 1.5,
+  "peak_rss_mb": 3088,
+  "vram_mb": 0
+ },
+ "note": "CPU only: GLiNER replayed from cache (fast detector), fastcoref on CPU, linker ~1.5 s for four operating points over 61 chapters. No GPU, no ollama. Free RAM was ~5 GB; peak RSS 3.1 GB. Behaviour runs on LotM/ORV/RI (first 6 chapters, multichannel detection from scratch) took ~35 min total on CPU, dominated by fastcoref over long chapters."
+}

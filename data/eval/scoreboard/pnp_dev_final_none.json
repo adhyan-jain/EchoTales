@@ -1,0 +1,380 @@
+{
+  "split": "dev",
+  "chapters": [
+    1,
+    20
+  ],
+  "n_chapters": 20,
+  "bootstrap": 100,
+  "systems": {
+    "egis_none": {
+      "point": {
+        "MUC_P": 89.16,
+        "MUC_R": 35.31,
+        "MUC_F1": 50.59,
+        "B3_P": 91.57,
+        "B3_R": 23.04,
+        "B3_F1": 36.81,
+        "CEAFe_P": 0.47,
+        "CEAFe_R": 58.36,
+        "CEAFe_F1": 0.94,
+        "LEA_P": 27.37,
+        "LEA_R": 11.14,
+        "LEA_F1": 15.83,
+        "CoNLL_F1": 29.45,
+        "gold_mentions": 4851,
+        "system_mentions": 5368,
+        "exact_span_matches": 4644,
+        "mention_P": 86.51,
+        "mention_R": 95.73,
+        "wrong_per_100_gold": 2.62,
+        "wrong_per_100_linked": 7.12,
+        "linked_coverage_pct": 36.76,
+        "wrong_merges": {
+          "linked": 1783,
+          "wrong": 127,
+          "rate_pct": 7.12,
+          "multi_clusters": 39,
+          "corrupted_clusters": 25
+        }
+      },
+      "ci95": {
+        "LEA_P": [
+          45.55,
+          72.13
+        ],
+        "LEA_R": [
+          8.6,
+          16.8
+        ],
+        "LEA_F1": [
+          15.27,
+          26.91
+        ],
+        "CoNLL_F1": [
+          33.13,
+          39.16
+        ],
+        "MUC_F1": [
+          60.52,
+          75.15
+        ],
+        "B3_F1": [
+          32.52,
+          43.95
+        ],
+        "CEAFe_F1": [
+          1.11,
+          2.01
+        ],
+        "mention_R": [
+          94.98,
+          96.25
+        ],
+        "wrong_per_100_gold": [
+          1.76,
+          3.87
+        ],
+        "wrong_per_100_linked": [
+          2.18,
+          5.48
+        ],
+        "linked_coverage_pct": [
+          56.29,
+          86.42
+        ]
+      }
+    },
+    "booknlp": {
+      "point": {
+        "MUC_P": 75.62,
+        "MUC_R": 89.51,
+        "MUC_F1": 81.98,
+        "B3_P": 53.45,
+        "B3_R": 52.7,
+        "B3_F1": 53.07,
+        "CEAFe_P": 1.95,
+        "CEAFe_R": 62.8,
+        "CEAFe_F1": 3.78,
+        "LEA_P": 40.37,
+        "LEA_R": 34.23,
+        "LEA_F1": 37.05,
+        "CoNLL_F1": 46.28,
+        "gold_mentions": 4851,
+        "system_mentions": 6611,
+        "exact_span_matches": 4752,
+        "mention_P": 71.88,
+        "mention_R": 97.96,
+        "wrong_per_100_gold": 23.29,
+        "wrong_per_100_linked": 24.25,
+        "linked_coverage_pct": 96.06,
+        "wrong_merges": {
+          "linked": 4660,
+          "wrong": 1130,
+          "rate_pct": 24.25,
+          "multi_clusters": 145,
+          "corrupted_clusters": 82
+        }
+      },
+      "ci95": {
+        "LEA_P": [
+          39.01,
+          44.67
+        ],
+        "LEA_R": [
+          30.17,
+          40.63
+        ],
+        "LEA_F1": [
+          34.84,
+          42.35
+        ],
+        "CoNLL_F1": [
+          45.56,
+          47.53
+        ],
+        "MUC_F1": [
+          79.5,
+          83.96
+        ],
+        "B3_F1": [
+          49.39,
+          55.25
+        ],
+        "CEAFe_F1": [
+          4.35,
+          6.55
+        ],
+        "mention_R": [
+          97.41,
+          98.36
+        ],
+        "wrong_per_100_gold": [
+          18.84,
+          24.45
+        ],
+        "wrong_per_100_linked": [
+          19.48,
+          25.1
+        ],
+        "linked_coverage_pct": [
+          96.42,
+          97.72
+        ]
+      }
+    },
+    "maverick_xl": {
+      "point": {
+        "MUC_P": 70.99,
+        "MUC_R": 96.64,
+        "MUC_F1": 81.85,
+        "B3_P": 21.01,
+        "B3_R": 73.63,
+        "B3_F1": 32.7,
+        "CEAFe_P": 4.49,
+        "CEAFe_R": 18.59,
+        "CEAFe_F1": 7.23,
+        "LEA_P": 18.48,
+        "LEA_R": 62.96,
+        "LEA_F1": 28.57,
+        "CoNLL_F1": 40.59,
+        "gold_mentions": 4851,
+        "system_mentions": 6682,
+        "exact_span_matches": 4773,
+        "mention_P": 71.43,
+        "mention_R": 98.39,
+        "wrong_per_100_gold": 51.74,
+        "wrong_per_100_linked": 52.65,
+        "linked_coverage_pct": 98.27,
+        "wrong_merges": {
+          "linked": 4767,
+          "wrong": 2510,
+          "rate_pct": 52.65,
+          "multi_clusters": 18,
+          "corrupted_clusters": 12
+        }
+      },
+      "ci95": {
+        "LEA_P": [
+          15.31,
+          22.87
+        ],
+        "LEA_R": [
+          59.39,
+          69.7
+        ],
+        "LEA_F1": [
+          24.72,
+          34.59
+        ],
+        "CoNLL_F1": [
+          39.29,
+          43.4
+        ],
+        "MUC_F1": [
+          78.82,
+          83.97
+        ],
+        "B3_F1": [
+          28.95,
+          37.64
+        ],
+        "CEAFe_F1": [
+          7.38,
+          11.9
+        ],
+        "mention_R": [
+          97.77,
+          98.84
+        ],
+        "wrong_per_100_gold": [
+          43.45,
+          57.45
+        ],
+        "wrong_per_100_linked": [
+          44.01,
+          58.52
+        ],
+        "linked_coverage_pct": [
+          97.68,
+          98.84
+        ]
+      }
+    }
+  },
+  "paired_diff_halfsample": {
+    "egis_none-booknlp": {
+      "LEA_F1": {
+        "point": -21.22,
+        "sd": 1.89,
+        "ci95": [
+          -24.92,
+          -17.52
+        ]
+      },
+      "CoNLL_F1": {
+        "point": -16.83,
+        "sd": 1.52,
+        "ci95": [
+          -19.81,
+          -13.85
+        ]
+      },
+      "wrong_per_100_gold": {
+        "point": -20.67,
+        "sd": 1.13,
+        "ci95": [
+          -22.89,
+          -18.45
+        ]
+      },
+      "linked_coverage_pct": {
+        "point": -59.3,
+        "sd": 2.02,
+        "ci95": [
+          -63.27,
+          -55.33
+        ]
+      }
+    },
+    "egis_none-maverick_xl": {
+      "LEA_F1": {
+        "point": -12.74,
+        "sd": 3.05,
+        "ci95": [
+          -18.71,
+          -6.77
+        ]
+      },
+      "CoNLL_F1": {
+        "point": -11.14,
+        "sd": 2.06,
+        "ci95": [
+          -15.18,
+          -7.1
+        ]
+      },
+      "wrong_per_100_gold": {
+        "point": -49.12,
+        "sd": 2.41,
+        "ci95": [
+          -53.85,
+          -44.39
+        ]
+      },
+      "linked_coverage_pct": {
+        "point": -61.51,
+        "sd": 1.96,
+        "ci95": [
+          -65.34,
+          -57.68
+        ]
+      }
+    }
+  },
+  "interval_note": "paired_diff_halfsample is the primary interval; with-replacement bootstrap is biased on cross-chapter clusters (bootstrap_check_dev.json)",
+  "paired_diff_vs_first": {
+    "egis_none-booknlp": {
+      "LEA_F1": {
+        "mean": -18.24,
+        "ci95": [
+          -24.17,
+          -13.28
+        ]
+      },
+      "CoNLL_F1": {
+        "mean": -10.31,
+        "ci95": [
+          -13.35,
+          -7.57
+        ]
+      },
+      "wrong_per_100_gold": {
+        "mean": -19.59,
+        "ci95": [
+          -22.06,
+          -15.7
+        ]
+      },
+      "linked_coverage_pct": {
+        "mean": -23.65,
+        "ci95": [
+          -40.48,
+          -11.09
+        ]
+      }
+    },
+    "egis_none-maverick_xl": {
+      "LEA_F1": {
+        "mean": -8.81,
+        "ci95": [
+          -18.29,
+          -0.21
+        ]
+      },
+      "CoNLL_F1": {
+        "mean": -5.01,
+        "ci95": [
+          -8.74,
+          -1.01
+        ]
+      },
+      "wrong_per_100_gold": {
+        "mean": -48.87,
+        "ci95": [
+          -54.81,
+          -41.19
+        ]
+      },
+      "linked_coverage_pct": {
+        "mean": -24.85,
+        "ci95": [
+          -42.29,
+          -12.27
+        ]
+      }
+    }
+  },
+  "note": "booknlp=person clusters, maverick_xl=all clusters (no entity typing shipped); no confidences exposed by either",
+  "wallclock_s": 30.1
+}
