@@ -1,0 +1,419 @@
+"""Read-only adapter from the RI Annotation Studio workspace to evaluation inputs.
+
+Why it exists (HANDOFF coref-recovery audit of the Studio export): the Studio exports a
+`GoldMention` JSONL in which category, unresolved, possessor, speaker and vocative flags are
+squashed into the free-text `note`, the sidecar files (events, cannot_link, claims, probes,
+characters) have no consumer, and an unresolved mention exports an empty identity that is
+indistinguishable from "not annotated". The workspace JSON (`<novel>-workspace.json`) keeps the
+structure, so this module reads that and treats the exported JSONL only as a fallback.
+
+Contract:
+  - Never writes into the Studio output directory and never edits, fills in or infers a label.
+    Everything derived goes to an explicit `--out` directory (default `data/scratch/`).
+  - Unknown identities get stable ids that depend only on the annotator's own label, never on
+    row order, so ids survive re-saves and added annotations:
+      * speaker label "Unknown2"      -> `unk:<novel>:unknown2`
+      * `provisional_*` tag in `note`  -> `unk:<novel>:<tag>`
+      * unresolved with neither        -> `unk:<novel>:m:<studio mention id>` (a singleton: no
+        coreference between two unlabelled unknowns is ever claimed)
+  - A retrospective reveal (events of type IDENTITY_REVEAL / NAME_CHANGE / FALSE_IDENTITY_EXPOSED
+    whose `persona` names an unknown id or provisional tag and whose `self_identity` names a real
+    identity) resolves that unknown from `learned_chapter` onward. Two views are produced:
+    `as_of` (reader knowledge: revealed only once learned) and `final` (retrospective).
+  - Backward compatible: missing schema_version is read as 1 with a warning; unknown future
+    versions are an error; the legacy JSONL-only layout is parsed from its note tags.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from collections import Counter
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from echotales.core.enums import AliasType
+
+SUPPORTED_SCHEMA = {1}
+CATEGORIES = {"proper", "title", "relational", "vocative", "pronoun", "nominal", ""}
+KINDS = {"character", "location", "organization", "item", "not_an_entity"}
+REVEAL_EVENTS = {"IDENTITY_REVEAL", "NAME_CHANGE", "FALSE_IDENTITY_EXPOSED"}
+PROBE_TYPES_REQUIRED = ("probe_type", "query_chapter", "observer", "question", "gold_answer")
+#: Same recommended split the Studio shows the annotator (`annotation_studio/server.py`), so the
+#: dev/test partition is the owner's stated one, fixed up front and independent of annotation order.
+RI_SPLIT = {
+    "dev": [1, 6, 9, 12, 25],
+    "test": [15, 35, 55, 78, 93, 115, 140, 162, 180, 197],
+}
+_TAG = re.compile(r"\[(cat|unresolved|possessor|speaker|vocative):([^\]]*)\]")
+_PROVISIONAL = re.compile(r"\b(provisional_[a-z0-9_]+)\b", re.I)
+
+
+def slug(label: str) -> str:
+    return re.sub(r"[^a-z0-9_]+", "", label.casefold().replace(" ", ""))
+
+
+def unknown_id(novel_id: str, label: str) -> str:
+    return f"unk:{novel_id}:{slug(label)}"
+
+
+def split_of(chapter: float) -> str:
+    """`dev` / `test` from the owner's fixed list; any other chapter is `unassigned`, never test."""
+    ch = int(chapter)
+    for name, chapters in RI_SPLIT.items():
+        if ch in chapters:
+            return name
+    return "unassigned"
+
+
+@dataclass(slots=True)
+class StudioMention:
+    id: str
+    chapter: float
+    offset: int
+    surface: str
+    category: str = ""
+    kind: str = "character"
+    alias_type: str = "RIGID_NAME"
+    is_address: bool = False
+    is_unresolved: bool = False
+    identity: str = ""
+    possessor: str = ""
+    speaker: str = ""
+    note: str = ""
+
+    @property
+    def key(self) -> tuple[float, int]:
+        return (self.chapter, self.offset)
+
+
+@dataclass(slots=True)
+class Workspace:
+    novel_id: str
+    schema_version: int
+    annotator: str
+    mentions: list[StudioMention]
+    characters: list[dict[str, Any]]
+    cannot_link: list[dict[str, Any]]
+    offices: list[dict[str, Any]]
+    events: list[dict[str, Any]]
+    claims: list[dict[str, Any]]
+    probes: list[dict[str, Any]]
+    source: str = "workspace"
+    warnings: list[str] = field(default_factory=list)
+
+
+def parse_note_tags(note: str) -> dict[str, str]:
+    """Legacy export: recover the flags the old exporter squashed into `note`."""
+    tags = {k: v for k, v in _TAG.findall(note or "")}
+    return {
+        "category": tags.get("cat", ""),
+        "is_unresolved": tags.get("unresolved", "") == "true",
+        "possessor": tags.get("possessor", ""),
+        "speaker": tags.get("speaker", ""),
+        "is_address": tags.get("vocative", "") == "true",
+        "note": _TAG.sub("", note or "").strip(),
+    }
+
+
+def _mention(row: dict[str, Any], idx: int) -> StudioMention:
+    return StudioMention(
+        id=str(row.get("id") or f"legacy_{idx}"),
+        chapter=float(row["chapter"]),
+        offset=int(row["offset"]),
+        surface=str(row.get("surface", "")),
+        category=str(row.get("mention_category", row.get("category", ""))),
+        kind=str(row.get("kind", "character")),
+        alias_type=str(row.get("alias_type", "RIGID_NAME")),
+        is_address=bool(row.get("is_address", False)),
+        is_unresolved=bool(row.get("is_unresolved", False)),
+        identity=str(row.get("identity", "")).strip(),
+        possessor=str(row.get("possessor", "")).strip(),
+        speaker=str(row.get("speaker", "")).strip(),
+        note=str(row.get("note", "")),
+    )
+
+
+def load_workspace(directory: Path | str, novel_id: str) -> Workspace:
+    d = Path(directory)
+    ws_path = d / f"{novel_id}-workspace.json"
+    warnings: list[str] = []
+    if ws_path.exists():
+        data = json.loads(ws_path.read_text(encoding="utf-8"))
+        version = data.get("schema_version")
+        if version is None:
+            warnings.append("workspace has no schema_version; read as 1")
+            version = 1
+        return Workspace(
+            novel_id=str(data.get("novel_id", novel_id)),
+            schema_version=int(version),
+            annotator=str(data.get("annotator", "")),
+            mentions=[_mention(r, i) for i, r in enumerate(data.get("mentions", []))],
+            characters=list(data.get("characters", [])),
+            cannot_link=list(data.get("cannot_link", [])),
+            offices=list(data.get("offices", [])),
+            events=list(data.get("events", [])),
+            claims=list(data.get("claims", [])),
+            probes=list(data.get("probes", [])),
+            warnings=warnings,
+        )
+    # Legacy layout: only the exported JSONLs exist.
+    def jl(name: str) -> list[dict[str, Any]]:
+        p = d / f"{novel_id}-{name}.jsonl"
+        if not p.exists():
+            return []
+        return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
+
+    rows = []
+    for i, r in enumerate(jl("mentions")):
+        tags = parse_note_tags(str(r.get("note", "")))
+        rows.append(
+            _mention(
+                {
+                    "id": f"legacy_{i}",
+                    "chapter": r["chapter"],
+                    "offset": r["offset"],
+                    "surface": r.get("surface", ""),
+                    "kind": r.get("kind", "character"),
+                    "alias_type": r.get("alias_type", "RIGID_NAME"),
+                    "identity": r.get("identity", ""),
+                    **tags,
+                },
+                i,
+            )
+        )
+    warnings.append("no workspace JSON; parsed legacy JSONL note tags")
+    return Workspace(
+        novel_id=novel_id,
+        schema_version=1,
+        annotator=str((jl("characters") or [{}])[0].get("confirmed_by", "")),
+        mentions=rows,
+        characters=jl("characters"),
+        cannot_link=jl("cannot-link"),
+        offices=jl("offices"),
+        events=jl("events"),
+        claims=jl("claims"),
+        probes=jl("probes"),
+        source="legacy_jsonl",
+        warnings=warnings,
+    )
+
+
+# ---- identity resolution ---------------------------------------------------------------------
+
+
+def mention_unknown_id(ws: Workspace, m: StudioMention) -> str | None:
+    """Stable id of the unknown entity this mention denotes, or None when it is a known identity."""
+    if m.identity and not m.is_unresolved:
+        return None
+    prov = _PROVISIONAL.search(m.note)
+    if prov:
+        return unknown_id(ws.novel_id, prov.group(1))
+    if m.is_unresolved:
+        return f"unk:{ws.novel_id}:m:{slug(m.id)}"
+    return None
+
+
+def reveal_map(ws: Workspace) -> dict[str, tuple[str, float]]:
+    """unknown id -> (real identity, learned_chapter), from reveal events only."""
+    out: dict[str, tuple[str, float]] = {}
+    for ev in ws.events:
+        if str(ev.get("event_type")) not in REVEAL_EVENTS:
+            continue
+        persona = str(ev.get("persona", "")).strip()
+        real = str(ev.get("self_identity", "")).strip()
+        if not persona or not real:
+            continue
+        uid_ = persona if persona.startswith("unk:") else unknown_id(ws.novel_id, persona)
+        learned = float(ev.get("learned_chapter", ev.get("story_chapter", 0)))
+        prior = out.get(uid_)
+        if prior is None or learned < prior[1]:
+            out[uid_] = (real, learned)
+    return out
+
+
+def identity_view(ws: Workspace, view: str = "final", as_of: float | None = None) -> list[dict]:
+    """Per-mention identity assignment. `view`: final (retrospective) or as_of (reader at `as_of`)."""
+    reveals = reveal_map(ws)
+    rows = []
+    for m in ws.mentions:
+        unk = mention_unknown_id(ws, m)
+        status, identity = "known", m.identity
+        if m.kind == "not_an_entity":
+            status, identity = "not_an_entity", ""
+        elif unk is not None:
+            identity, status = unk, "unknown"
+            rev = reveals.get(unk)
+            if rev and (view == "final" or (as_of is not None and rev[1] <= as_of)):
+                identity, status = rev[0], "revealed"
+        elif not m.identity:
+            status = "unlabelled"
+        rows.append(
+            {
+                "id": m.id,
+                "chapter": m.chapter,
+                "offset": m.offset,
+                "surface": m.surface,
+                "category": m.category,
+                "identity": identity,
+                "status": status,
+                "unknown_id": unk,
+                "possessor": m.possessor,
+                "speaker": m.speaker,
+                "is_address": m.is_address,
+                "split": split_of(m.chapter),
+            }
+        )
+    return rows
+
+
+# ---- validation ------------------------------------------------------------------------------
+
+
+@dataclass(slots=True)
+class Issue:
+    severity: str  # error | warning | info
+    check: str
+    detail: str
+
+
+def validate(ws: Workspace, story_text: dict[float, str] | None = None) -> list[Issue]:
+    out: list[Issue] = []
+
+    def add(sev: str, check: str, detail: str) -> None:
+        out.append(Issue(sev, check, detail))
+
+    for w in ws.warnings:
+        add("warning", "schema", w)
+    if ws.schema_version not in SUPPORTED_SCHEMA:
+        add("error", "schema", f"unsupported schema_version {ws.schema_version}")
+    names = {str(c.get("name", "")).casefold() for c in ws.characters}
+    for c in ws.characters:
+        names |= {str(a).casefold() for a in c.get("aliases", [])}
+    keys: Counter[tuple[float, int]] = Counter(m.key for m in ws.mentions)
+    for k, n in keys.items():
+        if n > 1:
+            add("error", "duplicate_key", f"{n} mentions at chapter {k[0]} offset {k[1]}")
+    valid_alias = {a.value for a in AliasType}
+    for m in ws.mentions:
+        where = f"{m.id} (ch{m.chapter:g}@{m.offset})"
+        if m.category not in CATEGORIES:
+            add("error", "category", f"{where}: unknown category {m.category!r}")
+        if m.kind not in KINDS:
+            add("error", "kind", f"{where}: unknown kind {m.kind!r}")
+        if m.alias_type not in valid_alias:
+            add("error", "alias_type", f"{where}: unknown alias_type {m.alias_type!r}")
+        if m.is_unresolved and m.identity:
+            add("error", "unresolved_with_identity", f"{where}: unresolved yet identity={m.identity!r}")
+        if m.kind == "character" and not m.is_unresolved and not m.identity and m.category != "pronoun":
+            add("warning", "no_identity", f"{where}: character mention without identity")
+        if m.identity and names and m.identity.casefold() not in names:
+            add("warning", "identity_not_in_characters", f"{where}: {m.identity!r}")
+        if m.category == "relational" and not m.possessor:
+            add("warning", "relational_no_possessor", where)
+        if story_text is not None and m.chapter in story_text:
+            t = story_text[m.chapter]
+            if t[m.offset : m.offset + len(m.surface)] != m.surface:
+                add("error", "offset_surface", f"{where}: text at offset is not {m.surface!r}")
+    for r in (*ws.cannot_link,):
+        for side in ("entity_a", "entity_b"):
+            if not str(r.get(side, "")).strip():
+                add("error", "cannot_link", f"{r.get('id')}: empty {side}")
+    for ev in ws.events:
+        if not ev.get("self_identity"):
+            add("error", "event", f"{ev.get('id')}: missing self_identity")
+        if float(ev.get("learned_chapter", 0)) < float(ev.get("story_chapter", 0)) and str(
+            ev.get("event_type")
+        ) in REVEAL_EVENTS:
+            add("info", "event", f"{ev.get('id')}: reader learns before story chapter (flash-forward?)")
+    for p in ws.probes:
+        miss = [k for k in PROBE_TYPES_REQUIRED if p.get(k) in (None, "")]
+        if miss:
+            add("error", "probe", f"{p.get('id')}: missing {miss}")
+    for c in ws.claims:
+        if not c.get("subject") or not c.get("key"):
+            add("error", "claim", f"{c.get('id')}: missing subject/key")
+    reveals = reveal_map(ws)
+    used = {mention_unknown_id(ws, m) for m in ws.mentions} - {None}
+    for uid_ in reveals:
+        if uid_ not in used:
+            add("warning", "reveal_target", f"reveal names {uid_} but no mention uses it")
+    return out
+
+
+def version_of(ws: Workspace) -> dict[str, Any]:
+    """Content version: stable under re-saves (excludes `updated_at`), changes with any label."""
+    payload = json.dumps(
+        {
+            "m": [(m.id, m.chapter, m.offset, m.surface, m.identity, m.is_unresolved, m.possessor,
+                   m.speaker, m.category, m.kind) for m in sorted(ws.mentions, key=lambda x: x.id)],
+            "e": ws.events, "c": ws.cannot_link, "k": ws.claims, "p": ws.probes,
+        },
+        sort_keys=True,
+        ensure_ascii=False,
+    )
+    return {
+        "content_sha256": hashlib.sha256(payload.encode()).hexdigest()[:16],
+        "mentions": len(ws.mentions),
+        "chapters": sorted({m.chapter for m in ws.mentions}),
+        "by_split": dict(Counter(split_of(m.chapter) for m in ws.mentions)),
+    }
+
+
+def derive(ws: Workspace, out_dir: Path) -> dict[str, Any]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    final = identity_view(ws, "final")
+    (out_dir / f"{ws.novel_id}-identity-final.jsonl").write_text(
+        "\n".join(json.dumps(r, ensure_ascii=False) for r in final) + "\n", encoding="utf-8"
+    )
+    status = Counter(r["status"] for r in final)
+    manifest = {
+        "novel_id": ws.novel_id,
+        "source": ws.source,
+        "version": version_of(ws),
+        "status_counts": dict(status),
+        "unknown_entities": sorted({r["unknown_id"] for r in final if r["unknown_id"]}),
+        "reveals": {k: {"identity": v[0], "learned_chapter": v[1]} for k, v in reveal_map(ws).items()},
+        "note": "derived read-only from the Studio workspace; no label was created or changed",
+    }
+    (out_dir / f"{ws.novel_id}-manifest.json").write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    return manifest
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("command", choices=["validate", "derive"])
+    ap.add_argument("--dir", default="data/gold/ri_studio")
+    ap.add_argument("--novel", default="reverend-insanity")
+    ap.add_argument("--out", default="data/scratch/ri_gold_derived")
+    ap.add_argument("--db", help="optional store, enables offset/surface checks against chapter text")
+    a = ap.parse_args(argv)
+    ws = load_workspace(a.dir, a.novel)
+    text = None
+    if a.db:
+        from echotales.core.store import Store
+
+        st = Store(a.db)
+        text = {}
+        for ch in {m.chapter for m in ws.mentions}:
+            c = st.get_chapter(a.novel, ch)
+            if c:
+                text[ch] = c.story_text
+    issues = validate(ws, text)
+    for i in issues:
+        print(f"[{i.severity}] {i.check}: {i.detail}")
+    errs = sum(i.severity == "error" for i in issues)
+    print(f"{len(ws.mentions)} mentions, {errs} errors, {len(issues) - errs} other")
+    if a.command == "derive":
+        print(json.dumps(derive(ws, Path(a.out)), indent=2, ensure_ascii=False))
+    return 1 if errs else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
