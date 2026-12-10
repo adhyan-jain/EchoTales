@@ -723,7 +723,7 @@
     "data/eval/replan/downstream_human_sheet.csv"
    ],
    "tests": [],
-   "notes": "sheet template written (84 rows per 6 scenes x 4 conditions x 14 dimensions incl. image-side); needs owner scoring; no images generated"
+   "notes": "sheet template written (336 rows = 6 scenes x 4 conditions x 14 dimensions incl. image-side); needs owner scoring; no images generated"
   },
   {
    "id": "R061",
@@ -735,7 +735,7 @@
     "data/eval/replan/downstream_human_sheet.csv"
    ],
    "tests": [],
-   "notes": "sheet template written (84 rows per 6 scenes x 4 conditions x 14 dimensions incl. image-side); needs owner scoring; no images generated"
+   "notes": "sheet template written (336 rows = 6 scenes x 4 conditions x 14 dimensions incl. image-side); needs owner scoring; no images generated"
   },
   {
    "id": "R062",
@@ -1095,7 +1095,7 @@
     "data/eval/replan/downstream_human_sheet.csv"
    ],
    "tests": [],
-   "notes": "sheet template written (84 rows per 6 scenes x 4 conditions x 14 dimensions incl. image-side); needs owner scoring; no images generated"
+   "notes": "sheet template written (336 rows = 6 scenes x 4 conditions x 14 dimensions incl. image-side); needs owner scoring; no images generated"
   },
   {
    "id": "R093",
