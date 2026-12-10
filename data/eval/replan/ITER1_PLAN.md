@@ -85,3 +85,45 @@ Phases C, D, E, I, K, L, M as specified in the approved plan and the traceabilit
 1. Does the gold-speaker oracle show that attribution is the binding limit? If yes, iteration 2 targets speaker attribution with a learned model (PDNC-trained, cross-fitted).
 2. Do the proposal sources make complementary errors? If not, drop the ensemble and keep the best single source with the checker.
 3. Does the runnable hybrid beat EGIS-experimental on test at matched coverage, and does it close the LEA gap to BookNLP to within 3 points (target R024)?
+
+## Opus review of WP1 and WP3 (2026-12-10)
+
+WP3 is accepted. The core representation is in place (ledger, frames, claims, designations, continuity, hypotheses, epistemics, type/instance, rules, v4-to-v5 migration test). Nothing in the pipeline writes to it yet, so the next work must wire it in.
+
+WP1 is accepted, with these findings:
+- **Attribution is the largest single fixable stage.** A gold speaker alone adds +11.8 LEA on dev (balanced). Speaker plus addressee adds +14.3. Attribution plus a gold candidate set adds +20.1, which takes LEA to about 54. Perfect pronoun identity reaches about 77, so ranking and abstention still lose about 23 points after attribution and candidates are fixed.
+- **External systems make complementary errors.** Wrong-set Jaccard is 0.18-0.31.
+  - The runnable pair, EGIS-experimental plus f-coref, raises union recall by 11.9. Where both agree, precision is 85.0, against 80.2 for the best single system. Both Gate B conditions pass for the runnable set.
+  - The research set of 6 sources fails the precision condition: agreement precision is 84.4, below dualcache alone at 86.1. So no research-only ensemble.
+- **OpenToM is CC BY-NC and its narratives are LLM-drafted**, not human-written. It is usable only as research-only observer-QA evaluation, never for training, and must be labelled "LLM-drafted stories".
+- **NovelQA (local)** has no answers. It is unusable for state QA.
+
+## Iteration 1, second half
+
+### WP2: attribution and hybrid linking (Sonnet)
+1. **Learned speaker attribution.**
+   - A logistic model over (quote, candidate speaker) features: route, distance, verb adjacency, alternation position, previous speaker, vocatives, paragraph structure, candidate salience.
+   - Trained on PDNC gold for dev chapters only (cross-fitted odd/even).
+   - Plugged into `discourse.py` behind a config flag, default off.
+   - Measure speaker accuracy and LEA on dev. Speaker accuracy on the LitBank quotation layer is the untuned holdout, if LitBank gives speakers.
+2. **Runnable hybrid.**
+   - f-coref clusters become proposals, recorded as hypotheses (WP3 `hypothesis` table) with `projection_support`.
+   - Each cluster maps to the EGIS Self by majority of EGIS-linked names.
+   - Checker constraints: gender and number, cannot-link, quote roles, chapter locality.
+   - A logistic pronoun→Self scorer with features: f-coref vote, discourse route/category/depth and calibrated confidence, distance, salience, agreement count.
+   - Cross-fitted on dev. Operating points (high_precision, balanced) are chosen on dev by risk-coverage.
+3. **Optional runnable source: BookNLP.** Isolated pinned install under `data/scratch/booknlp_site`. If it installs and runs on CPU within budget, add it as a second runnable source; otherwise record why not.
+4. **Freeze, then score once.** Run the P&P test once per frozen configuration, and LitBank with runnable sources only.
+   - Report the paired permutation test plus half-sampling CIs against BookNLP and EGIS-experimental.
+   - Report matched-coverage false merges against EGIS's own points (R025).
+   - Report the LEA gap to the best local baseline (R024).
+
+### WP4: wiring the representation into the pipeline, plus repair and epistemic benchmarks (Sonnet)
+1. **Frame segmenter** (generic cues for letter, document, diary, dream, memory, prediction, system message and nested quotation). It writes `frame_type` on segments, and the pipeline job order gets frame segmentation before mentions and fact projection (R039). Frame precision is measured on a synthetic suite; it stays off by default if precision is below 0.9.
+2. **Mention-bound event observations** for the 9 classes: spaCy dependency rules write `ledger_observation` and `ledger_argument` by mention id. There is a test that identity reassignment (`resolve/correction.reassign_surface`) requires no ledger rewrite. Report LitBank event-trigger recall as a proxy. Ownership, possession, transfer and destruction events produce type/instance relation proposals as hypotheses only.
+3. **Designation typer** (generic) and a **continuity proposer** (from `detect_reveals` and persona events; generic transmigration cues). It writes `continuity_edge` rows with status PROPOSED only; synthetic tests (R002).
+4. **Phase J.** `core/dependency.py` provides the dependency index over `projection_support`, and `resolve/revelation.py` provides `apply_revelation`, with all 6 repair cases.
+   - `scripts/eval/repair_benchmark.py` runs synthetic corruptions on generic mini-worlds.
+   - Metrics: repair precision and recall, rows touched, incorrect rows remaining, unnecessary changes, time (R041, R049).
+5. **Phase K.** OpenToM evaluation (research-only, CC BY-NC): each story becomes epistemic_state rows, and the questions are answered via `beliefs_of`, compared with a no-state baseline. Report by question type.
+6. **Phase P.** Automatic downstream checks over 4 context conditions (spoiler leakage, frame leakage, cast vs state), plus human-score sheet templates.
