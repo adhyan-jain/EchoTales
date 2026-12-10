@@ -79,6 +79,33 @@ TUNED_ON = {
     "wp5_max_coverage": ["P&P dev ch1-20", "LitBank-80 (chain scorer fit + threshold)"],
 }
 
+WP11_FROZEN = ROOT / "data/eval/replan/wp11_frozen_configs.json"
+
+
+def wp11_cfg() -> dict:
+    return json.loads(WP11_FROZEN.read_text()) if WP11_FROZEN.exists() else {}
+
+
+for _n in wp11_cfg().get("configs", {}):  # WP11 configs are EGIS-family: tuned on dev, scorer/threshold fixed before scoring
+    TUNED_ON[_n] = ["P&P dev ch1-20", "LitBank-80 (WP11 operating point on dev, frozen before scoring)"]
+
+
+def wp11_systems(kind: str, view: str = "person") -> dict:
+    """WP11 systems (chain-nominal attachment, multi-source tier) built by the frozen configs through the real write paths."""
+    cfg = wp11_cfg()
+    if not cfg:
+        return {}
+    import wp11_lib as w
+
+    ds = w.Dataset(kind).build(view)
+    ds.load()
+    return {n: ds.units_of(c["config"]) for n, c in cfg["configs"].items()}
+
+
+def primary_name() -> str:
+    """Primary EGIS config. Changed only by a `primary` declared in the frozen WP11 file (written before any scoring)."""
+    return wp11_cfg().get("primary", PRIMARY_EGIS)
+
 
 # ------------------------------------------------------------------------------------------------------------ gold
 def pp_gold(lo: int, hi: int):
@@ -395,6 +422,7 @@ def run_pp(split: str) -> dict:
     cache = json.loads((FINAL / ("fcoref_dev_clusters.json" if split == "pp_dev" else "fcoref_test_clusters.json")).read_text())
     systems = pp_egis_states(split, lo, hi, cache)
     systems["fcoref_raw"] = fcoref_units(cache, lo, hi)
+    systems.update(wp11_systems(split))
     for n, key in (("booknlp_precomputed", "booknlp"), ("maverick_xl", "maverick_xl"), ("longdoc", "longdoc"), ("dualcache", "dualcache")):
         systems[n] = token_spans_to_chapter(_pred_clusters(key), chapters, ntok, lo, hi, f"{n}_")
     for n in ("maverick_xl", "longdoc", "dualcache"):  # fine-tuned on BOOKCOREF train: in-domain, shown separately
@@ -418,7 +446,7 @@ def run_pp(split: str) -> dict:
     baselines = [b for b in PRIMARY_BASELINES if b in systems] + ([FALLBACK_BOOKNLP] if "booknlp_local" not in systems else [])
     label = {"pp_dev": "P&P dev ch1-20: TUNING split for every EGIS config (biased toward EGIS; wp5 scorer in-sample)",
              "pp_test": "P&P test ch21-61: EXPOSED test (no EGIS config tuned here, but scored repeatedly in earlier runs); book-scale claim"}[split]
-    return evaluate(run, names, pending, label=label, primary=PRIMARY_EGIS, baselines=baselines, secondary=SECONDARY_EGIS)
+    return evaluate(run, names, pending, label=label, primary=primary_name(), baselines=baselines, secondary=[*SECONDARY_EGIS, *wp11_cfg().get("configs", {})])
 
 
 def run_litbank(holdout: bool, view: str) -> dict:
@@ -450,6 +478,8 @@ def run_litbank(holdout: bool, view: str) -> dict:
         for name, c in cfg["configs"].items():
             sp = wl.lb_sweep_doc(d, cands, folds[par[d]], [c["threshold"]])[c["threshold"]]
             sysu[name][d] = [(a, b, f"{d}:{cl}") for a, b, cl in sp]
+    if not holdout:  # WP11 states are built on the 80 exposed docs only; the holdout stays reviewer-only
+        sysu.update(wp11_systems("lb", view))
     bl_local = booknlp_local_lb(["big", "small"], docs)
     pending = []
     if bl_local:
@@ -464,7 +494,7 @@ def run_litbank(holdout: bool, view: str) -> dict:
         run.add(k, v)
     baselines = [b for b in PRIMARY_BASELINES if b in sysu]
     label = (("LitBank-20 holdout (scored once)" if holdout else "LitBank-80 exposed: EGIS-tuned (E1, WP5 scorer fit/threshold), biased in EGIS's favour") + f"; view={view}")
-    out = evaluate(run, list(sysu), pending, label=label, primary=PRIMARY_EGIS, baselines=baselines, secondary=SECONDARY_EGIS)
+    out = evaluate(run, list(sysu), pending, label=label, primary=(PRIMARY_EGIS if holdout else primary_name()), baselines=baselines, secondary=[*SECONDARY_EGIS, *(wp11_cfg().get("configs", {}) if not holdout else {})])
     out["contamination_note"] = "BookNLP was trained on LitBank: excluded from LitBank headline claims; shown for reference only"
     return out
 

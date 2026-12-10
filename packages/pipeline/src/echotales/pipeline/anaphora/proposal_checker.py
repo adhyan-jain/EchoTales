@@ -79,6 +79,11 @@ class Proposal:
     sources: list[str]
     violations: list[str] = field(default_factory=list)
 
+    @property
+    def n_sources(self) -> int:
+        """Distinct systems (`fcoref`, `discourse`, `booknlp`, ...) that back this (pronoun, Self)."""
+        return len({s.split(":")[0] for s in self.sources})
+
 
 @dataclass(slots=True)
 class HybridReport:
@@ -224,8 +229,14 @@ def build_proposals(
     discourse_point: str = "experimental",
     use_fcoref: bool = True,
     use_discourse: bool = True,
+    extra_clusters: dict[str, dict[float, Sequence[Cluster]]] | None = None,
 ) -> tuple[list[Proposal], int]:
-    """Candidates (checked, with `violations` filled) for every unresolved pronoun, and the pronoun count."""
+    """Candidates (checked, with `violations` filled) for every unresolved pronoun, and the pronoun count.
+
+    `extra_clusters` adds further cluster sources by name (e.g. local BookNLP; WP11): each maps the pronoun to a Self the
+    same way f-coref does and tags the candidate `<name>:<chapter>:<cluster>`, so `Proposal.n_sources` counts how many
+    *independent* systems back one (pronoun, Self). They never change the scorer features, so frozen weights still apply.
+    """
     if chapters is None:
         chapters = [float(r["number"]) for r in store.conn.execute("SELECT number FROM chapter WHERE novel_id=? ORDER BY number", (novel_id,))]
     props: list[Proposal] = []
@@ -237,6 +248,7 @@ def build_proposals(
             disc = {}
         ch = _Chapter(store, novel_id, float(c))
         fc = _map_clusters(ch, clusters_by_ch.get(float(c), ()), store, novel_id) if use_fcoref else {}
+        extra = {n: _map_clusters(ch, per.get(float(c), ()), store, novel_id) for n, per in (extra_clusters or {}).items()}
         quotes: dict[int, list[tuple[int, int, str | None, str | None]]] = collections.defaultdict(list)
         for t in trace:
             quotes[t["block"]].append((t["span"][0], t["span"][1], t["speaker"], t["addressee"]))
@@ -252,6 +264,10 @@ def build_proposals(
             if f:
                 cand.setdefault(f["self"], {"src": []})["fc"] = f
                 cand[f["self"]]["src"].append(f"fcoref:{ch.chapter}:{f['cluster']}")
+            for n, mp in extra.items():
+                e = mp.get(pos)
+                if e:
+                    cand.setdefault(e["self"], {"src": []})["src"].append(f"{n}:{ch.chapter}:{e['cluster']}")
             d = disc.get(m.id)
             if d:
                 cand.setdefault(d["self"], {"src": []})["disc"] = d

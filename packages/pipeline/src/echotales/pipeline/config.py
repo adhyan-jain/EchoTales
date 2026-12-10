@@ -233,6 +233,10 @@ class Settings(BaseSettings):
     #: (`anaphora/provisional_chains.py`, `ResolutionMethod.PROPOSAL_CHAIN`). Off by default; gate in
     #: data/eval/replan/NARRATIVE_RND_PROGRESS.md (WP5 rows).
     provisional_chain_entities: bool = False
+    #: Nominal/description mentions inside a proposal chain already mapped to a Self attach to it through the checker
+    #: (`anaphora/chain_attach.py`, WP11; `ResolutionMethod.PROPOSAL_CHAIN`). Off by default; gate in
+    #: data/eval/replan/NARRATIVE_RND_PROGRESS.md (WP11 rows).
+    chain_nominal_attach: bool = False
     #: A HF repo id or a local directory (GLiNER.from_pretrained takes either), so an offline box can pin a revision.
     mentions_gliner_model: str = "urchade/gliner_medium-v2.1"
     #: Ollama model for the hybrid context classifier (`Task.NER_CLASSIFY`); qwen3:8b won the D69 bake-off. It only
