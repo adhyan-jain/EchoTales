@@ -8,9 +8,9 @@ Updated 2026-12-10. Split discipline: P&P dev = ch 1-20, test = ch 21-61 (frozen
 | 2 | Discourse pronoun linker + ablations + operating points | done on dev, opt-in | data/eval/pronoun_discourse_*_dev.json |
 | 3 | Reversible surface reassignment (name-cluster correction mechanism) | done, detector pending | resolve/correction.py |
 | 4 | Studio adapter + validator (stable unknown ids, reveals, legacy) | done | eval/studio_adapter.py, tests |
-| 5 | Speaker / addressee / pronoun measured as separate tasks | todo | |
-| 6 | Per-category gates (1st, 2nd, 3rd, possessive, reflexive), risk-coverage, matched coverage | todo | |
-| 7 | Correlated-error control (speaker error must not taint a whole conversation) | todo | |
+| 5 | Speaker / addressee / pronoun measured as separate tasks | done (dev) | scripts/eval/discourse_tasks.py, data/eval/pronoun_discourse_tasks_dev.json: speaker verb_adjacent 74%, same_paragraph 77%, two_party 43%, alt_addressee 47%; addressee vocative 50%, alt_prev_speaker 50% |
+| 6 | Per-category gates, risk-coverage, matched coverage | done (dev) | cross-fitted calibrated confidence per category x route x depth; points high_precision 0.65, balanced 0.5, experimental 0; matched coverage vs BookNLP not possible (no confidence, 96% coverage), documented |
+| 7 | Correlated-error control | done (dev) | chain depth tracked per attribution; depth 2 addressee accuracy 27% vs 78% at depth 1; max_chain_depth gate and depth in evidence_json, default off |
 | 8 | Nominal / relational resolution (4% correct on dev) | todo | |
 | 9 | fastcoref env reproducible and isolated | todo | |
 | 10 | Gold-label noise log (no label edits) | todo | |

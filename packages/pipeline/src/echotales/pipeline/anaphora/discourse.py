@@ -26,6 +26,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import NamedTuple
 
 from echotales.core.enums import AliasType, ResolutionMethod, TargetKind
@@ -79,6 +80,12 @@ class DiscourseConfig:
     # Attribution routes whose dev link accuracy was ~40-50% (two_party, alt_addressee,
     # alt_prev_speaker, vocative): a speaker/addressee chosen this way is withheld when listed.
     blocked_sources: frozenset[str] = frozenset()
+    # An attribution derived from another derived attribution (turn alternation over turn
+    # alternation) inherits the first one's error. `depth` counts those hops; links deeper than this
+    # are withheld so one wrong speaker cannot colour a whole conversation. None = unlimited.
+    max_chain_depth: int | None = None
+    # Links whose calibrated reliability (below) is under this are withheld. 0 keeps everything.
+    min_confidence: float = 0.0
     min_score: float = 0.55
     min_margin: float = 0.25
     window_sentences: int = 2
@@ -88,18 +95,21 @@ class DiscourseConfig:
     )
 
 
-_ALT = frozenset({"alt_addressee", "alt_prev_speaker"})
-# Operating points measured on P&P dev ch 1-20 (data/eval/pronoun_discourse_operating_points_dev.json):
-# high_confidence LEA F1 30.8 / 10.3 wrong per 100 gold; balanced 32.8 / 12.5; full 34.3 / 15.1.
-OPERATING_POINTS: dict[str, frozenset[str]] = {
-    "high_confidence": _ALT | {"two_party"},
-    "balanced": _ALT,
-    "experimental": frozenset(),
+# Operating points from the cross-fitted risk-coverage curve on P&P dev ch 1-20
+# (data/eval/pronoun_discourse_tasks_dev.json): gate on the calibrated reliability of the link's
+# (category, route, depth) cell, not on F1 alone.
+#   high_precision  min_confidence 0.65  LEA F1 26.2, 7.9 wrong merges per 100 gold, coverage 56%
+#   balanced        min_confidence 0.50  LEA F1 32.3, 12.0 wrong per 100 gold, coverage 68%
+#   experimental    no gate              LEA F1 34.3, 15.1 wrong per 100 gold, coverage 74%
+OPERATING_POINTS: dict[str, float] = {
+    "high_precision": 0.65,
+    "balanced": 0.5,
+    "experimental": 0.0,
 }
 
 
 def config_for(point: str) -> DiscourseConfig:
-    return DiscourseConfig(blocked_sources=OPERATING_POINTS[point])
+    return DiscourseConfig(min_confidence=OPERATING_POINTS[point])
 
 
 class _Person(NamedTuple):
@@ -123,9 +133,59 @@ class DiscourseReport:
     abstained_no_addressee: int = 0
     abstained_ambiguous: int = 0
     abstained_no_candidate: int = 0
+    abstained_low_confidence: int = 0
     quotes: int = 0
     quotes_attributed: int = 0
     by_rule: dict[str, int] = field(default_factory=dict)
+
+
+_CALIBRATION_PATH = Path(__file__).with_name("discourse_calibration.json")
+
+
+def _load_calibration() -> dict[str, list[int]]:
+    try:
+        return json.loads(_CALIBRATION_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+#: cell "category|route|depth" -> [links, correct], measured on P&P dev ch 1-20 by
+#: scripts/eval/discourse_tasks.py. A cell never seen gets 0.5 (no evidence either way).
+_CALIBRATION = _load_calibration()
+
+
+def calibrated_confidence(category: str, route: str, depth: int) -> float:
+    n, c = _CALIBRATION.get(f"{category}|{route}|{min(depth, 2)}", (0, 0))
+    return round((c + 1) / (n + 2), 3)
+
+
+def _too_deep(cfg: DiscourseConfig, d: int) -> bool:
+    return cfg.max_chain_depth is not None and d > cfg.max_chain_depth
+
+
+def pronoun_category(low: str) -> str:
+    """Separately gated pronoun classes (measured per class in scripts/eval/discourse_tasks.py)."""
+    if low in ("i", "me"):
+        return "first_core"
+    if low in ("my", "mine"):
+        return "first_possessive"
+    if low == "myself":
+        return "first_reflexive"
+    if low == "you":
+        return "second_core"
+    if low in ("your", "yours"):
+        return "second_possessive"
+    if low == "yourself":
+        return "second_reflexive"
+    if low in ("he", "she"):
+        return "third_subject"
+    if low == "him":
+        return "third_object"
+    if low in ("his", "hers"):
+        return "third_possessive"
+    if low == "her":
+        return "third_her"
+    return "third_reflexive"
 
 
 def _gender_of_surface(surface: str) -> str | None:
@@ -159,6 +219,7 @@ def link_pronouns_discourse(
     *,
     chapters: list[float] | None = None,
     config: DiscourseConfig | None = None,
+    trace: list[dict] | None = None,
 ) -> DiscourseReport:
     cfg = config or DiscourseConfig()
     rep = DiscourseReport()
@@ -178,7 +239,7 @@ def link_pronouns_discourse(
         for bi, block in enumerate(chapter.blocks):
             ms = [m for m in mentions if m.block_index == bi]
             if ms and block.text:
-                _link_block(store, block.text, ms, cfg, rep)
+                _link_block(store, block.text, ms, cfg, rep, trace, ch, bi)
     store.conn.commit()
     return rep
 
@@ -193,7 +254,14 @@ def _is_person(m: Mention) -> bool:
 
 
 def _link_block(
-    store: Store, text: str, mentions: list[Mention], cfg: DiscourseConfig, rep: DiscourseReport
+    store: Store,
+    text: str,
+    mentions: list[Mention],
+    cfg: DiscourseConfig,
+    rep: DiscourseReport,
+    trace: list[dict] | None = None,
+    chapter: float = 0.0,
+    block: int = 0,
 ) -> None:
     sent_starts = [0] + [m.end() for m in _SENT_END_RE.finditer(text)]
 
@@ -265,14 +333,22 @@ def _link_block(
     speaker: dict[int, str] = {}
     addressee: dict[int, str] = {}
     src: dict[tuple[str, int], str] = {}
+    depth: dict[tuple[str, int], int] = {}  # attribution hops from a directly stated speaker/addressee
 
-    def commit(m: Mention, target: str, conf: float, rule: str, feats: dict) -> None:
+    def commit(m: Mention, target: str, conf: float, rule: str, feats: dict) -> bool:
+        category = pronoun_category(m.text.casefold())
+        feats = {"category": category, **feats}
+        route = feats.get("src") or f"d{feats.get('sent_dist')}s{int(bool(feats.get('subject')))}"
+        cal = calibrated_confidence(category, route, int(feats.get("depth", 0)))
+        if cal < cfg.min_confidence:
+            rep.abstained_low_confidence += 1
+            return False
         updates.append(
             (
                 TargetKind.SELF.value,
                 target,
                 group_of.get(target, target),
-                round(conf, 3),
+                cal,
                 ResolutionMethod.PRONOUN_DISCOURSE.value,
                 json.dumps({"rule": rule, **feats}, sort_keys=True),
                 m.id,
@@ -280,6 +356,7 @@ def _link_block(
         )
         rep.linked += 1
         rep.by_rule[rule] = rep.by_rule.get(rule, 0) + 1
+        return True
 
     def third_person(m: Mention, qi: int | None) -> bool:
         low = m.text.casefold()
@@ -329,7 +406,7 @@ def _link_block(
         if top_s < cfg.min_score or (len(ranked) > 1 and margin < cfg.min_margin):
             rep.abstained_ambiguous += 1
             return False
-        commit(
+        if not commit(
             m,
             top_t,
             min(0.9, 0.5 + 0.2 * margin + 0.1 * top_s),
@@ -340,7 +417,8 @@ def _link_block(
                 "margin": round(margin, 3),
                 "n_cand": len(ranked),
             },
-        )
+        ):
+            return False
         rep.linked_third += 1
         last_referent[g] = top_t
         persons.append(
@@ -401,6 +479,7 @@ def _link_block(
                 if re.search(r"\bto\s+$", text[vpos : head.lo]):
                     addressee[qi] = head.target_id
                     src[("a", qi)] = "to_phrase"
+                    depth[("a", qi)] = 0
                 else:
                     found = head
             if found is not None:
@@ -417,10 +496,12 @@ def _link_block(
         if continues:
             speaker[qi] = speaker[qi - 1]
             src[("s", qi)] = "same_paragraph"
+            depth[("s", qi)] = depth.get(("s", qi - 1), 0)
             rep.quotes_attributed += 1
         if found is not None:
             speaker[qi] = found.target_id
             src[("s", qi)] = "verb_adjacent"
+            depth[("s", qi)] = 0
             rep.quotes_attributed += 1
         # Vocative: a person mention at a quote edge, set off by punctuation.
         if qi not in addressee:
@@ -432,6 +513,7 @@ def _link_block(
                 if (at_end or at_start) and p.target_id != speaker.get(qi):
                     addressee[qi] = p.target_id
                     src[("a", qi)] = "vocative"
+                    depth[("a", qi)] = 0
                     break
 
     if cfg.alternation:
@@ -452,12 +534,17 @@ def _link_block(
                 if cfg.two_party and prev_sp is not None and len(recent) == 2 and prev_sp in recent:
                     speaker[qi] = next(x for x in recent if x != prev_sp)
                     src[("s", qi)] = "two_party"
+                    depth[("s", qi)] = 1 + max(
+                        depth.get((k, j), 0) for j in range(max(0, qi - 4), qi) for k in "sa"
+                    )
                 elif prev_ad is not None and prev_ad != prev_sp:
                     speaker[qi] = prev_ad
                     src[("s", qi)] = "alt_addressee"
+                    depth[("s", qi)] = 1 + depth.get(("a", qi - 1), 0)
                 elif qi > 1 and speaker.get(qi - 2) not in (None, prev_sp) and prev_sp is not None:
                     speaker[qi] = speaker[qi - 2]
                     src[("s", qi)] = "alt_two_back"
+                    depth[("s", qi)] = 1 + depth.get(("s", qi - 2), 0)
             if (
                 qi not in addressee
                 and consecutive
@@ -465,6 +552,7 @@ def _link_block(
             ):
                 addressee[qi] = speaker[qi - 1]
                 src[("a", qi)] = "alt_prev_speaker"
+                depth[("a", qi)] = 1 + depth.get(("s", qi - 1), 0)
 
     # ---- pass 2: first/second person from the speaker table, then in-quote third person ------
     for m in deferred:
@@ -474,29 +562,61 @@ def _link_block(
             if not cfg.first_person:
                 continue
             tgt = speaker.get(qi) if qi is not None else None
-            if tgt is not None and src.get(("s", qi)) in cfg.blocked_sources:
+            if tgt is not None and (
+                src.get(("s", qi)) in cfg.blocked_sources or _too_deep(cfg, depth.get(("s", qi), 0))
+            ):
                 tgt = None
             if tgt is None:
                 rep.abstained_no_speaker += 1
                 continue
-            commit(m, tgt, 0.8, "first_person_speaker", {"quote": qi, "src": src.get(("s", qi))})
+            if not commit(
+                m,
+                tgt,
+                0.8,
+                "first_person_speaker",
+                {"quote": qi, "src": src.get(("s", qi)), "depth": depth.get(("s", qi), 0)},
+            ):
+                continue
             rep.linked_first += 1
         elif low in _SECOND:
             if not cfg.second_person:
                 continue
             tgt = addressee.get(qi) if qi is not None else None
-            if tgt is not None and src.get(("a", qi)) in cfg.blocked_sources:
+            if tgt is not None and (
+                src.get(("a", qi)) in cfg.blocked_sources or _too_deep(cfg, depth.get(("a", qi), 0))
+            ):
                 tgt = None
             if tgt is None:
                 rep.abstained_no_addressee += 1
                 continue
-            commit(
-                m, tgt, 0.75, "second_person_addressee", {"quote": qi, "src": src.get(("a", qi))}
-            )
+            if not commit(
+                m,
+                tgt,
+                0.75,
+                "second_person_addressee",
+                {"quote": qi, "src": src.get(("a", qi)), "depth": depth.get(("a", qi), 0)},
+            ):
+                continue
             rep.linked_second += 1
         elif cfg.third_person:
             third_person(m, qi)
 
+    if trace is not None:
+        for qi, (qa, qb) in enumerate(quotes):
+            trace.append(
+                {
+                    "chapter": chapter,
+                    "block": block,
+                    "quote": qi,
+                    "span": (qa, qb),
+                    "speaker": speaker.get(qi),
+                    "speaker_src": src.get(("s", qi)),
+                    "speaker_depth": depth.get(("s", qi)),
+                    "addressee": addressee.get(qi),
+                    "addressee_src": src.get(("a", qi)),
+                    "addressee_depth": depth.get(("a", qi)),
+                }
+            )
     if updates:
         store.conn.executemany(
             "UPDATE mention SET target_kind=?, target_id=?, local_group_id=?, confidence=?, method=?, "

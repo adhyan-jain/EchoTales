@@ -1,0 +1,394 @@
+{
+  "split": "P&P dev ch1-20",
+  "speaker_task": {
+    "alt_addressee": {
+      "quotes": 34,
+      "predicted": 32,
+      "correct": 15,
+      "accuracy_pct": 46.9
+    },
+    "none": {
+      "quotes": 71,
+      "predicted": 0,
+      "correct": 0,
+      "accuracy_pct": 0.0
+    },
+    "same_paragraph": {
+      "quotes": 113,
+      "predicted": 113,
+      "correct": 87,
+      "accuracy_pct": 77.0
+    },
+    "two_party": {
+      "quotes": 73,
+      "predicted": 72,
+      "correct": 31,
+      "accuracy_pct": 43.1
+    },
+    "verb_adjacent": {
+      "quotes": 69,
+      "predicted": 69,
+      "correct": 51,
+      "accuracy_pct": 73.9
+    }
+  },
+  "addressee_task": {
+    "alt_prev_speaker": {
+      "quotes": 89,
+      "predicted": 88,
+      "correct": 44,
+      "accuracy_pct": 50.0
+    },
+    "none": {
+      "quotes": 132,
+      "predicted": 0,
+      "correct": 0,
+      "accuracy_pct": 0.0
+    },
+    "to_phrase": {
+      "quotes": 1,
+      "predicted": 1,
+      "correct": 1,
+      "accuracy_pct": 100.0
+    },
+    "vocative": {
+      "quotes": 28,
+      "predicted": 26,
+      "correct": 13,
+      "accuracy_pct": 50.0
+    }
+  },
+  "link_accuracy_by_category": {
+    "first_core": {
+      "n": 600,
+      "accuracy_pct": 67.0
+    },
+    "first_possessive": {
+      "n": 144,
+      "accuracy_pct": 64.6
+    },
+    "first_reflexive": {
+      "n": 31,
+      "accuracy_pct": 67.7
+    },
+    "second_core": {
+      "n": 135,
+      "accuracy_pct": 45.2
+    },
+    "second_possessive": {
+      "n": 59,
+      "accuracy_pct": 49.2
+    },
+    "second_reflexive": {
+      "n": 5,
+      "accuracy_pct": 80.0
+    },
+    "third_her": {
+      "n": 207,
+      "accuracy_pct": 73.4
+    },
+    "third_object": {
+      "n": 91,
+      "accuracy_pct": 68.1
+    },
+    "third_possessive": {
+      "n": 147,
+      "accuracy_pct": 70.7
+    },
+    "third_reflexive": {
+      "n": 35,
+      "accuracy_pct": 68.6
+    },
+    "third_subject": {
+      "n": 315,
+      "accuracy_pct": 66.3
+    }
+  },
+  "link_accuracy_by_cell": {
+    "first_core|alt_addressee|1": {
+      "n": 22,
+      "correct": 5,
+      "accuracy_pct": 22.7
+    },
+    "first_core|alt_addressee|2": {
+      "n": 40,
+      "correct": 19,
+      "accuracy_pct": 47.5
+    },
+    "first_core|same_paragraph|0": {
+      "n": 257,
+      "correct": 207,
+      "accuracy_pct": 80.5
+    },
+    "first_core|two_party|1": {
+      "n": 10,
+      "correct": 0,
+      "accuracy_pct": 0.0
+    },
+    "first_core|two_party|2": {
+      "n": 153,
+      "correct": 78,
+      "accuracy_pct": 51.0
+    },
+    "first_core|verb_adjacent|0": {
+      "n": 118,
+      "correct": 93,
+      "accuracy_pct": 78.8
+    },
+    "first_possessive|alt_addressee|1": {
+      "n": 6,
+      "correct": 3,
+      "accuracy_pct": 50.0
+    },
+    "first_possessive|alt_addressee|2": {
+      "n": 11,
+      "correct": 5,
+      "accuracy_pct": 45.5
+    },
+    "first_possessive|same_paragraph|0": {
+      "n": 69,
+      "correct": 47,
+      "accuracy_pct": 68.1
+    },
+    "first_possessive|two_party|2": {
+      "n": 34,
+      "correct": 19,
+      "accuracy_pct": 55.9
+    },
+    "first_possessive|verb_adjacent|0": {
+      "n": 24,
+      "correct": 19,
+      "accuracy_pct": 79.2
+    },
+    "first_reflexive|alt_addressee|2": {
+      "n": 2,
+      "correct": 1,
+      "accuracy_pct": 50.0
+    },
+    "first_reflexive|same_paragraph|0": {
+      "n": 9,
+      "correct": 8,
+      "accuracy_pct": 88.9
+    },
+    "first_reflexive|two_party|2": {
+      "n": 13,
+      "correct": 6,
+      "accuracy_pct": 46.2
+    },
+    "first_reflexive|verb_adjacent|0": {
+      "n": 7,
+      "correct": 6,
+      "accuracy_pct": 85.7
+    },
+    "second_core|alt_prev_speaker|1": {
+      "n": 40,
+      "correct": 31,
+      "accuracy_pct": 77.5
+    },
+    "second_core|alt_prev_speaker|2": {
+      "n": 63,
+      "correct": 17,
+      "accuracy_pct": 27.0
+    },
+    "second_core|to_phrase|0": {
+      "n": 1,
+      "correct": 1,
+      "accuracy_pct": 100.0
+    },
+    "second_core|vocative|0": {
+      "n": 31,
+      "correct": 12,
+      "accuracy_pct": 38.7
+    },
+    "second_possessive|alt_prev_speaker|1": {
+      "n": 17,
+      "correct": 14,
+      "accuracy_pct": 82.4
+    },
+    "second_possessive|alt_prev_speaker|2": {
+      "n": 25,
+      "correct": 9,
+      "accuracy_pct": 36.0
+    },
+    "second_possessive|vocative|0": {
+      "n": 17,
+      "correct": 6,
+      "accuracy_pct": 35.3
+    },
+    "second_reflexive|alt_prev_speaker|1": {
+      "n": 2,
+      "correct": 2,
+      "accuracy_pct": 100.0
+    },
+    "second_reflexive|alt_prev_speaker|2": {
+      "n": 1,
+      "correct": 1,
+      "accuracy_pct": 100.0
+    },
+    "second_reflexive|vocative|0": {
+      "n": 2,
+      "correct": 1,
+      "accuracy_pct": 50.0
+    },
+    "third_her|d0s0|0": {
+      "n": 24,
+      "correct": 24,
+      "accuracy_pct": 100.0
+    },
+    "third_her|d0s1|0": {
+      "n": 116,
+      "correct": 76,
+      "accuracy_pct": 65.5
+    },
+    "third_her|d1s0|0": {
+      "n": 7,
+      "correct": 4,
+      "accuracy_pct": 57.1
+    },
+    "third_her|d1s1|0": {
+      "n": 46,
+      "correct": 37,
+      "accuracy_pct": 80.4
+    },
+    "third_her|d2s0|0": {
+      "n": 3,
+      "correct": 2,
+      "accuracy_pct": 66.7
+    },
+    "third_her|d2s1|0": {
+      "n": 11,
+      "correct": 9,
+      "accuracy_pct": 81.8
+    },
+    "third_object|d0s0|0": {
+      "n": 30,
+      "correct": 19,
+      "accuracy_pct": 63.3
+    },
+    "third_object|d0s1|0": {
+      "n": 4,
+      "correct": 3,
+      "accuracy_pct": 75.0
+    },
+    "third_object|d1s0|0": {
+      "n": 8,
+      "correct": 6,
+      "accuracy_pct": 75.0
+    },
+    "third_object|d1s1|0": {
+      "n": 39,
+      "correct": 26,
+      "accuracy_pct": 66.7
+    },
+    "third_object|d2s0|0": {
+      "n": 2,
+      "correct": 1,
+      "accuracy_pct": 50.0
+    },
+    "third_object|d2s1|0": {
+      "n": 8,
+      "correct": 7,
+      "accuracy_pct": 87.5
+    },
+    "third_possessive|d0s0|0": {
+      "n": 14,
+      "correct": 8,
+      "accuracy_pct": 57.1
+    },
+    "third_possessive|d0s1|0": {
+      "n": 72,
+      "correct": 48,
+      "accuracy_pct": 66.7
+    },
+    "third_possessive|d1s0|0": {
+      "n": 8,
+      "correct": 6,
+      "accuracy_pct": 75.0
+    },
+    "third_possessive|d1s1|0": {
+      "n": 42,
+      "correct": 35,
+      "accuracy_pct": 83.3
+    },
+    "third_possessive|d2s0|0": {
+      "n": 2,
+      "correct": 1,
+      "accuracy_pct": 50.0
+    },
+    "third_possessive|d2s1|0": {
+      "n": 9,
+      "correct": 6,
+      "accuracy_pct": 66.7
+    },
+    "third_reflexive|d0s0|0": {
+      "n": 2,
+      "correct": 2,
+      "accuracy_pct": 100.0
+    },
+    "third_reflexive|d0s1|0": {
+      "n": 23,
+      "correct": 15,
+      "accuracy_pct": 65.2
+    },
+    "third_reflexive|d1s0|0": {
+      "n": 2,
+      "correct": 1,
+      "accuracy_pct": 50.0
+    },
+    "third_reflexive|d1s1|0": {
+      "n": 8,
+      "correct": 6,
+      "accuracy_pct": 75.0
+    },
+    "third_subject|d0s0|0": {
+      "n": 17,
+      "correct": 13,
+      "accuracy_pct": 76.5
+    },
+    "third_subject|d0s1|0": {
+      "n": 144,
+      "correct": 92,
+      "accuracy_pct": 63.9
+    },
+    "third_subject|d1s0|0": {
+      "n": 17,
+      "correct": 12,
+      "accuracy_pct": 70.6
+    },
+    "third_subject|d1s1|0": {
+      "n": 102,
+      "correct": 65,
+      "accuracy_pct": 63.7
+    },
+    "third_subject|d2s0|0": {
+      "n": 4,
+      "correct": 3,
+      "accuracy_pct": 75.0
+    },
+    "third_subject|d2s1|0": {
+      "n": 31,
+      "correct": 24,
+      "accuracy_pct": 77.4
+    }
+  },
+  "risk_coverage_crossfit": [
+    {
+      "min_confidence": 0.0,
+      "links_kept": 2034,
+      "LEA_P": 40.56,
+      "LEA_R": 29.72,
+      "LEA_F1": 34.3,
+      "CoNLL_F1": 43.38,
+      "wrong_per_100_gold": 15.05,
+      "wrong_per_100_linked": 20.41,
+      "linked_coverage_pct": 73.72
+    }
+  ],
+  "booknlp_dev_reference": {
+    "LEA_F1": 37.05,
+    "wrong_per_100_gold": 23.29,
+    "wrong_per_100_linked": 24.25,
+    "linked_coverage_pct": 96.06
+  },
+  "matched_coverage_note": "BookNLP and Maverick-XL expose no per-link confidence and BookNLP links ~96% of gold mentions, above EGIS's reachable coverage, so a matched-coverage comparison against them is not possible; only wrong_per_100_linked is comparable across systems."
+}

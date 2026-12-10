@@ -1,0 +1,214 @@
+{
+ "first_core|alt_addressee|1": [
+  22,
+  5
+ ],
+ "first_core|alt_addressee|2": [
+  40,
+  19
+ ],
+ "first_core|same_paragraph|0": [
+  257,
+  207
+ ],
+ "first_core|two_party|1": [
+  10,
+  0
+ ],
+ "first_core|two_party|2": [
+  153,
+  78
+ ],
+ "first_core|verb_adjacent|0": [
+  118,
+  93
+ ],
+ "first_possessive|alt_addressee|1": [
+  6,
+  3
+ ],
+ "first_possessive|alt_addressee|2": [
+  11,
+  5
+ ],
+ "first_possessive|same_paragraph|0": [
+  69,
+  47
+ ],
+ "first_possessive|two_party|2": [
+  34,
+  19
+ ],
+ "first_possessive|verb_adjacent|0": [
+  24,
+  19
+ ],
+ "first_reflexive|alt_addressee|2": [
+  2,
+  1
+ ],
+ "first_reflexive|same_paragraph|0": [
+  9,
+  8
+ ],
+ "first_reflexive|two_party|2": [
+  13,
+  6
+ ],
+ "first_reflexive|verb_adjacent|0": [
+  7,
+  6
+ ],
+ "second_core|alt_prev_speaker|1": [
+  40,
+  31
+ ],
+ "second_core|alt_prev_speaker|2": [
+  63,
+  17
+ ],
+ "second_core|to_phrase|0": [
+  1,
+  1
+ ],
+ "second_core|vocative|0": [
+  31,
+  12
+ ],
+ "second_possessive|alt_prev_speaker|1": [
+  17,
+  14
+ ],
+ "second_possessive|alt_prev_speaker|2": [
+  25,
+  9
+ ],
+ "second_possessive|vocative|0": [
+  17,
+  6
+ ],
+ "second_reflexive|alt_prev_speaker|1": [
+  2,
+  2
+ ],
+ "second_reflexive|alt_prev_speaker|2": [
+  1,
+  1
+ ],
+ "second_reflexive|vocative|0": [
+  2,
+  1
+ ],
+ "third_her|d0s0|0": [
+  24,
+  24
+ ],
+ "third_her|d0s1|0": [
+  116,
+  76
+ ],
+ "third_her|d1s0|0": [
+  7,
+  4
+ ],
+ "third_her|d1s1|0": [
+  46,
+  37
+ ],
+ "third_her|d2s0|0": [
+  3,
+  2
+ ],
+ "third_her|d2s1|0": [
+  11,
+  9
+ ],
+ "third_object|d0s0|0": [
+  30,
+  19
+ ],
+ "third_object|d0s1|0": [
+  4,
+  3
+ ],
+ "third_object|d1s0|0": [
+  8,
+  6
+ ],
+ "third_object|d1s1|0": [
+  39,
+  26
+ ],
+ "third_object|d2s0|0": [
+  2,
+  1
+ ],
+ "third_object|d2s1|0": [
+  8,
+  7
+ ],
+ "third_possessive|d0s0|0": [
+  14,
+  8
+ ],
+ "third_possessive|d0s1|0": [
+  72,
+  48
+ ],
+ "third_possessive|d1s0|0": [
+  8,
+  6
+ ],
+ "third_possessive|d1s1|0": [
+  42,
+  35
+ ],
+ "third_possessive|d2s0|0": [
+  2,
+  1
+ ],
+ "third_possessive|d2s1|0": [
+  9,
+  6
+ ],
+ "third_reflexive|d0s0|0": [
+  2,
+  2
+ ],
+ "third_reflexive|d0s1|0": [
+  23,
+  15
+ ],
+ "third_reflexive|d1s0|0": [
+  2,
+  1
+ ],
+ "third_reflexive|d1s1|0": [
+  8,
+  6
+ ],
+ "third_subject|d0s0|0": [
+  17,
+  13
+ ],
+ "third_subject|d0s1|0": [
+  144,
+  92
+ ],
+ "third_subject|d1s0|0": [
+  17,
+  12
+ ],
+ "third_subject|d1s1|0": [
+  102,
+  65
+ ],
+ "third_subject|d2s0|0": [
+  4,
+  3
+ ],
+ "third_subject|d2s1|0": [
+  31,
+  24
+ ]
+}

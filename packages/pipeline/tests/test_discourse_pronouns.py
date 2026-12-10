@@ -118,12 +118,25 @@ def test_retract_restores_unresolved_pronouns() -> None:
     assert all(v is None for v in _targets(st).values())
 
 
-def test_operating_points_block_weak_routes():
-    from echotales.pipeline.anaphora.discourse import config_for
+def test_operating_points_gate_on_calibrated_confidence() -> None:
+    from echotales.pipeline.anaphora.discourse import calibrated_confidence, config_for
 
-    assert config_for("experimental").blocked_sources == frozenset()
-    assert "two_party" in config_for("high_confidence").blocked_sources
-    assert "two_party" not in config_for("balanced").blocked_sources
+    assert config_for("experimental").min_confidence == 0.0
+    assert config_for("high_precision").min_confidence > config_for("balanced").min_confidence
+    # a deep alternation chain is less reliable than a directly stated speaker
+    assert calibrated_confidence("first_core", "two_party", 2) < calibrated_confidence(
+        "first_core", "verb_adjacent", 0
+    )
+    assert calibrated_confidence("first_core", "never_seen", 0) == 0.5
+
+
+def test_gate_withholds_links_and_depth_limit_withholds_chains() -> None:
+    st, _ = _store()
+    rep = link_pronouns_discourse(st, "n", config=DiscourseConfig(min_confidence=0.99))
+    assert rep.linked == 0 and rep.abstained_low_confidence > 0
+    st2, _ = _store()
+    rep2 = link_pronouns_discourse(st2, "n", config=DiscourseConfig(max_chain_depth=0))
+    assert rep2.linked >= 1
 
 
 def test_reassign_surface_moves_mentions_and_recomputes_dependent_pronouns() -> None:
