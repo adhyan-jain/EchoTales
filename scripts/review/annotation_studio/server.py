@@ -38,10 +38,11 @@ from echotales.pipeline.eval.annotation_records import (
     load_workspace_data,
     read_candidates,
     review_provenance,
-    write_candidates,
     split_human,
     workspace_v2_path,
+    write_candidates,
 )
+from echotales.pipeline.eval.entity_registry import EntityRegistry
 from echotales.pipeline.eval.gold import (
     GoldMention,
     GoldSet,
@@ -438,6 +439,9 @@ def make_handler(state: AnnotationStudioState):
                 return
             if parsed.path == "/api/annotations":
                 self._send_json(load_workspace(state.out_dir, state.novel_id))
+                return
+            if parsed.path == "/api/entities":
+                self._send_json(EntityRegistry.load(state.out_dir, state.novel_id).entities)
                 return
             if parsed.path == "/api/candidates":
                 recs = read_candidates(state.out_dir, state.novel_id)
