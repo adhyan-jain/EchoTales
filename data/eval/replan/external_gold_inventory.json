@@ -1,0 +1,168 @@
+{
+ "checked": "2026-12-10, offline, structure only; no dataset text copied",
+ "datasets": {
+  "OpenToM": {
+   "source": "SeacowX/OpenToM (HF hub cache, offline)",
+   "licence": "Creative Commons Attribution-NonCommercial 4.0 International Public License",
+   "licence_summary": "CC BY-NC 4.0: non-commercial research use with attribution. The card forbids use for training or fine-tuning and asks that questions are not sent to hosted LLM playgrounds; local evaluation-only use is within it",
+   "authorship_caveat": "card: story drafts are composed by LLMs, only some human-revised, so 'human-written' is not accurate; may contain LLM bias and low lexical diversity",
+   "cached_files": {
+    "opentom.json": 13708,
+    "opentom_data/": {
+     "attitude.json": 596,
+     "location_cg_fo.json": 596,
+     "location_fg_fo_new.json": 596,
+     "multihop_fo.json": 596,
+     "multihop_so.json": 596
+    }
+   },
+   "not_cached": [
+    "opentom_long.json (100 long stories, 2,300 questions)",
+    "opentom_data/location_cg_so.json",
+    "opentom_data/location_fg_so.json",
+    "metadata.json / metadata_long.json"
+   ],
+   "structure": {
+    "row_fields": [
+     "intention",
+     "narrative",
+     "new_location",
+     "observed",
+     "personality",
+     "plot",
+     "plot_info",
+     "preferences",
+     "question",
+     "sentiment_statement",
+     "true_sentiment"
+    ],
+    "question_fields": [
+     "answer",
+     "question",
+     "type"
+    ],
+    "unique_narratives": 596,
+    "questions": 13708,
+    "questions_by_type": {
+     "attitude": 596,
+     "multihop-fo": 3576,
+     "multihop-so": 3576,
+     "location-fo": 3576,
+     "location-so": 2384
+    },
+    "label_distribution_top": {
+     "attitude": {
+      "positive": 211,
+      "negative": 209,
+      "neutral": 176
+     },
+     "multihop-fo": {
+      "more full": 901,
+      "less full": 852,
+      "equally full": 631,
+      "less accessible": 442,
+      "equally accessible": 406,
+      "more accessible": 344
+     },
+     "multihop-so": {
+      "equally full": 1382,
+      "less full": 513,
+      "more full": 489,
+      "less accessible": 486,
+      "equally accessible": 405,
+      "more accessible": 301
+     },
+     "location-fo": {
+      "No": 849,
+      "Yes": 343,
+      "the trash can": 118,
+      "bucket": 83,
+      "box": 79,
+      "bathtub": 78
+     },
+     "location-so": {
+      "Yes": 734,
+      "No": 458,
+      "the trash can": 92,
+      "the trash bin": 54,
+      "table center": 44,
+      "a donation box": 34
+     }
+    },
+    "observer_witnessed_true_share": 0.424
+   },
+   "use_for_replan": "Phase K independent gold: first-order (location-fo, multihop-fo, attitude) and second-order (location-so, multihop-so) belief questions with who-observed-what flags, which map to the state_of observer path. Target >= 85% (replan gate K). Narratives are short synthetic stories, so this tests the epistemic-attitude logic, not long-novel extraction",
+   "limits": "binary/ternary labels are skewed (macro-F1 recommended by the card); 'Yes/No' and location answers need the plot's mover/observer roles; fine-grained location answers are free text"
+  },
+  "NovelQA_retrieval": {
+   "source": "mteb/NovelQA (HF hub cache, offline); derived from KaLM-Embedding/LMEB per the card",
+   "licence": "unknown",
+   "licence_summary": "card says 'unknown'. The corpus is long-novel text, some of it probably copyrighted; use locally for evaluation only, do not redistribute or commit corpus text, and verify the upstream NovelQA terms before any publication claim",
+   "task": "text retrieval (query -> relevant passages); the original multiple-choice/answers are not in this version",
+   "cached_configs": {
+    "Character": {
+     "queries": 271,
+     "qrels": 368,
+     "relevant_per_query_mean": 1.36,
+     "query_fields": [
+      "id",
+      "text"
+     ]
+    },
+    "Relation": {
+     "queries": 125,
+     "qrels": 227,
+     "relevant_per_query_mean": 1.82,
+     "query_fields": [
+      "id",
+      "text"
+     ]
+    },
+    "Plot": {
+     "queries": 333,
+     "qrels": 370,
+     "relevant_per_query_mean": 1.11,
+     "query_fields": [
+      "id",
+      "text"
+     ]
+    },
+    "Setting": {
+     "queries": 154,
+     "qrels": 162,
+     "relevant_per_query_mean": 1.05,
+     "query_fields": [
+      "id",
+      "text"
+     ]
+    },
+    "Meaning": {
+     "queries": 265,
+     "qrels": 282,
+     "relevant_per_query_mean": 1.06,
+     "query_fields": [
+      "id",
+      "text"
+     ]
+    }
+   },
+   "declared_but_not_cached": [
+    "Span",
+    "Times"
+   ],
+   "corpus": {
+    "chunks": 79286,
+    "fields": [
+     "id",
+     "text",
+     "title"
+    ],
+    "title_field_populated": false,
+    "mean_chars": 766.9,
+    "same_corpus_in_all_cached_configs": true
+   },
+   "use_for_replan": "Retrieval baseline for the temporal-state question comparison against RAG: queries are about characters, relations, plot, setting and meaning of long novels. It has no answers and no book boundaries (blank titles), so it measures passage retrieval only; it cannot score state_of correctness",
+   "limits": "no per-book split (title blank), no gold answers, Span/Times configs absent, licence unknown"
+  }
+ }
+}
