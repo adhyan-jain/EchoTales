@@ -1,0 +1,251 @@
+{
+ "label": "CharToM-QA, human-validated reader notes on classic novels (Apache-2.0); multiple choice, no LLM judge",
+ "requirement": "R028",
+ "split": "eval",
+ "n_questions": 100,
+ "n_passages": 96,
+ "fairness": {
+  "model": "qwen3:8b",
+  "num_ctx": 4096,
+  "temperature": 0,
+  "seed": 7,
+  "answer_prompt": "one shared system prompt and template",
+  "a_evidence": "passage window up to 8000 chars",
+  "b_c_evidence_budget_chars": 2400,
+  "note_a_vs_b_c": "a sees the whole passage window; b and c are limited to the retrieval budget, as the retrieval systems would be in a book-length setting",
+  "extraction_budget": "one qwen3:8b JSON extraction per passage for c, no retry; num_predict per attempt (see NUM_PREDICT)",
+  "option_order": "shuffled per row with a pre-registered permutation",
+  "dev_attempts": "max 3 per system; see dev_log",
+  "dev_log": "data/eval/replan/chartom_dev_log.json",
+  "ci_method": "passage-cluster bootstrap 4000",
+  "test_method": "paired sign-flip permutation per passage, 20000 flips, Holm over 2 primary tests",
+  "chance": 0.25
+ },
+ "accuracy_overall": {
+  "a": {
+   "n": 100,
+   "accuracy": 0.45,
+   "ci95": [
+    0.3505,
+    0.5464
+   ]
+  },
+  "b": {
+   "n": 100,
+   "accuracy": 0.42,
+   "ci95": [
+    0.3232,
+    0.5155
+   ]
+  },
+  "c": {
+   "n": 100,
+   "accuracy": 0.44,
+   "ci95": [
+    0.34,
+    0.5361
+   ]
+  }
+ },
+ "accuracy_by_tom_dimension": {
+  "belief": {
+   "a": {
+    "n": 25,
+    "accuracy": 0.48,
+    "ci95": [
+     0.28,
+     0.68
+    ]
+   },
+   "b": {
+    "n": 25,
+    "accuracy": 0.52,
+    "ci95": [
+     0.32,
+     0.72
+    ]
+   },
+   "c": {
+    "n": 25,
+    "accuracy": 0.56,
+    "ci95": [
+     0.36,
+     0.76
+    ]
+   }
+  },
+  "intention": {
+   "a": {
+    "n": 25,
+    "accuracy": 0.4,
+    "ci95": [
+     0.2,
+     0.6
+    ]
+   },
+   "b": {
+    "n": 25,
+    "accuracy": 0.24,
+    "ci95": [
+     0.08,
+     0.4
+    ]
+   },
+   "c": {
+    "n": 25,
+    "accuracy": 0.4,
+    "ci95": [
+     0.2,
+     0.6
+    ]
+   }
+  },
+  "desire": {
+   "a": {
+    "n": 25,
+    "accuracy": 0.48,
+    "ci95": [
+     0.28,
+     0.68
+    ]
+   },
+   "b": {
+    "n": 25,
+    "accuracy": 0.52,
+    "ci95": [
+     0.32,
+     0.72
+    ]
+   },
+   "c": {
+    "n": 25,
+    "accuracy": 0.48,
+    "ci95": [
+     0.28,
+     0.68
+    ]
+   }
+  },
+  "emotion": {
+   "a": {
+    "n": 25,
+    "accuracy": 0.44,
+    "ci95": [
+     0.24,
+     0.64
+    ]
+   },
+   "b": {
+    "n": 25,
+    "accuracy": 0.4,
+    "ci95": [
+     0.2,
+     0.6
+    ]
+   },
+   "c": {
+    "n": 25,
+    "accuracy": 0.32,
+    "ci95": [
+     0.16,
+     0.52
+    ]
+   }
+  }
+ },
+ "primary_tests_overall": {
+  "a_vs_c": {
+   "n": 100,
+   "mean_diff_c_minus_other": -0.01,
+   "p_raw": 1.0,
+   "p_holm": 1.0
+  },
+  "b_vs_c": {
+   "n": 100,
+   "mean_diff_c_minus_other": 0.02,
+   "p_raw": 0.79941,
+   "p_holm": 1.0
+  }
+ },
+ "per_dimension_tests_uncorrected": {
+  "belief": {
+   "a_vs_c": {
+    "n": 25,
+    "mean_diff_c_minus_other": 0.08,
+    "p_raw": 0.62042
+   },
+   "b_vs_c": {
+    "n": 25,
+    "mean_diff_c_minus_other": 0.04,
+    "p_raw": 1.0
+   }
+  },
+  "intention": {
+   "a_vs_c": {
+    "n": 25,
+    "mean_diff_c_minus_other": 0.0,
+    "p_raw": 1.0
+   },
+   "b_vs_c": {
+    "n": 25,
+    "mean_diff_c_minus_other": 0.16,
+    "p_raw": 0.21804
+   }
+  },
+  "desire": {
+   "a_vs_c": {
+    "n": 25,
+    "mean_diff_c_minus_other": 0.0,
+    "p_raw": 1.0
+   },
+   "b_vs_c": {
+    "n": 25,
+    "mean_diff_c_minus_other": -0.04,
+    "p_raw": 1.0
+   }
+  },
+  "emotion": {
+   "a_vs_c": {
+    "n": 25,
+    "mean_diff_c_minus_other": -0.12,
+    "p_raw": 0.24919
+   },
+   "b_vs_c": {
+    "n": 25,
+    "mean_diff_c_minus_other": -0.08,
+    "p_raw": 0.49823
+   }
+  }
+ },
+ "c_answer_paths": {
+  "llm_over_state_rows": 86,
+  "llm_over_state_no_rows_for_named_agent": 14
+ },
+ "unparsable": {
+  "a": 0,
+  "b": 0,
+  "c": 0
+ },
+ "extraction_failures": {
+  "failed": 0,
+  "passages": 96
+ },
+ "runtime_seconds": {
+  "c_extract": 1338.3,
+  "a": 157.4,
+  "b": 110.3,
+  "c": 94.2
+ },
+ "peak_vram_mib": 5964,
+ "mean_prompt_tokens": {
+  "a": 1397.89,
+  "b": 754.14,
+  "c": 790.86
+ },
+ "frozen_attempts": {
+  "b": 1,
+  "c": 2
+ },
+ "r028_verdict": "failed_gate",
+ "r028_gate": "c overall accuracy >= 0.85 on human-validated gold"
+}
