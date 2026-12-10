@@ -16,15 +16,20 @@ from collections.abc import Sequence
 
 from echotales.core.enums import (
     ClaimTruth,
+    ContinuityKind,
+    EdgeStatus,
     EventType,
     FrameType,
     Modality,
     ObservationKind,
+    TargetKind,
 )
+from echotales.core.interval import FuzzyInterval
 from echotales.core.models import DiscoursePosition, ResolutionEvent
 from echotales.core.representation import (
     ArgumentRef,
     ClaimObservation,
+    ContinuityEdge,
     EventObservation,
     LedgerObservation,
 )
@@ -75,6 +80,29 @@ CREATE TABLE IF NOT EXISTS ledger_claim (
     observer_scope_json TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ix_ledger_claim_target ON ledger_claim(applies_to);
+
+-- Phase E. No row here is an equality claim; `merged_into` stays the only identity merge.
+CREATE TABLE IF NOT EXISTS continuity_edge (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    novel_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    src_kind TEXT NOT NULL,
+    src_id TEXT NOT NULL,
+    dst_kind TEXT NOT NULL,
+    dst_id TEXT NOT NULL,
+    timeline_id TEXT NOT NULL,
+    story_from_lb REAL NOT NULL,
+    story_from_ub REAL NOT NULL,
+    story_to_lb REAL NOT NULL,
+    story_to_ub REAL NOT NULL,
+    learned_chapter INTEGER NOT NULL,
+    learned_offset INTEGER NOT NULL,
+    evidence TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL,
+    confidence REAL NOT NULL DEFAULT 1.0
+);
+CREATE INDEX IF NOT EXISTS ix_continuity_src ON continuity_edge(novel_id, src_id);
+CREATE INDEX IF NOT EXISTS ix_continuity_dst ON continuity_edge(novel_id, dst_id);
 
 CREATE TRIGGER IF NOT EXISTS ledger_observation_immutable
 BEFORE UPDATE ON ledger_observation
@@ -369,3 +397,73 @@ class RepresentationMixin:
             r = self.conn.execute("SELECT parent_segment_id FROM narrative_segment WHERE id=?", (cur,)).fetchone()
             cur = r["parent_segment_id"] if r else None
         return chain
+
+    # ---- Phase E: continuity edges ------------------------------------
+
+    def add_continuity_edge(self, novel_id: str, edge: ContinuityEdge) -> int:
+        """Persist a continuity edge. Deliberately writes no event and touches no self row: it is not a merge."""
+        iv = edge.interval
+        cur = self.conn.execute(
+            "INSERT INTO continuity_edge(novel_id, kind, src_kind, src_id, dst_kind, dst_id, timeline_id,"
+            " story_from_lb, story_from_ub, story_to_lb, story_to_ub, learned_chapter, learned_offset,"
+            " evidence, status, confidence) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                novel_id,
+                edge.kind.value,
+                edge.src_kind.value,
+                edge.src_id,
+                edge.dst_kind.value,
+                edge.dst_id,
+                edge.timeline_id,
+                iv.from_lb,
+                iv.from_ub,
+                iv.to_lb,
+                iv.to_ub,
+                edge.learned_at_pos.chapter,
+                edge.learned_at_pos.offset,
+                edge.evidence,
+                edge.status.value,
+                edge.confidence,
+            ),
+        )
+        return int(cur.lastrowid or 0)
+
+    def list_continuity_edges(
+        self,
+        novel_id: str,
+        *,
+        kind: ContinuityKind | None = None,
+        src_id: str | None = None,
+        dst_id: str | None = None,
+        timeline_id: str | None = None,
+        status: EdgeStatus | None = None,
+    ) -> list[ContinuityEdge]:
+        sql = "SELECT * FROM continuity_edge WHERE novel_id=?"
+        params: list[object] = [novel_id]
+        for col, val in (("kind", kind), ("src_id", src_id), ("dst_id", dst_id), ("timeline_id", timeline_id), ("status", status)):
+            if val is not None:
+                sql += f" AND {col}=?"
+                params.append(val.value if hasattr(val, "value") else val)
+        sql += " ORDER BY id"
+        return [
+            ContinuityEdge(
+                kind=ContinuityKind(r["kind"]),
+                src_kind=TargetKind(r["src_kind"]),
+                src_id=r["src_id"],
+                dst_kind=TargetKind(r["dst_kind"]),
+                dst_id=r["dst_id"],
+                timeline_id=r["timeline_id"],
+                interval=FuzzyInterval(
+                    from_lb=r["story_from_lb"], from_ub=r["story_from_ub"], to_lb=r["story_to_lb"], to_ub=r["story_to_ub"]
+                ),
+                learned_at_pos=DiscoursePosition(chapter=r["learned_chapter"], offset=r["learned_offset"]),
+                evidence=r["evidence"],
+                status=EdgeStatus(r["status"]),
+                confidence=r["confidence"],
+                source_row_id=int(r["id"]),
+            )
+            for r in self.conn.execute(sql, params)
+        ]
+
+    def set_continuity_edge_status(self, edge_id: int, status: EdgeStatus) -> None:
+        self.conn.execute("UPDATE continuity_edge SET status=? WHERE id=?", (status.value, edge_id))

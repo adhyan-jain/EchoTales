@@ -32,6 +32,7 @@ from echotales.core.enums import (
     AssertedBy,
     AttributeCertainty,
     Canonicity,
+    DesignationType,
     EntityStatus,
     EventType,
     FrameType,
@@ -794,6 +795,11 @@ class Store(RepresentationMixin):
         for column, decl in (("frame_type", "TEXT"), ("parent_segment_id", "TEXT"), ("frame_reliability", "REAL")):
             if column not in existing:
                 self.conn.execute(f"ALTER TABLE narrative_segment ADD COLUMN {column} {decl}")
+
+        existing = {row["name"] for row in self.conn.execute("PRAGMA table_info(alias_binding)")}
+        for column in ("designation_type", "audience_scope", "asserted_by_id"):
+            if column not in existing:
+                self.conn.execute(f"ALTER TABLE alias_binding ADD COLUMN {column} TEXT")
 
         existing = {row["name"] for row in self.conn.execute("PRAGMA table_info(attribute)")}
         if "attribute_certainty" not in existing:
@@ -1656,8 +1662,9 @@ class Store(RepresentationMixin):
             "INSERT INTO alias_binding(novel_id, alias, alias_norm, alias_type, target_kind,"
             " target_id, timeline_id, story_from_lb, story_from_ub, story_to_lb, story_to_ub,"
             " learned_chapter, learned_offset, observer_id, asserted_by, truth_status,"
-            " retracted_chapter, retracted_offset, evidence, confidence, status, independent_confirmations)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " retracted_chapter, retracted_offset, evidence, confidence, status, independent_confirmations,"
+            " designation_type, audience_scope, asserted_by_id)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 novel_id,
                 binding.alias,
@@ -1678,6 +1685,9 @@ class Store(RepresentationMixin):
                 binding.confidence,
                 binding.status.value,
                 binding.independent_confirmations,
+                binding.designation_type.value if binding.designation_type else None,
+                binding.audience_scope,
+                binding.asserted_by_id,
             ),
         )
         return int(cur.lastrowid or 0)
@@ -1701,6 +1711,9 @@ class Store(RepresentationMixin):
             status=AliasStatus(r["status"]) if "status" in keys and r["status"] else AliasStatus.CONFIRMED,
             independent_confirmations=int(r["independent_confirmations"]) if "independent_confirmations" in keys and r["independent_confirmations"] is not None else 1,
             source_row_id=int(r["id"]) if "id" in keys else None,
+            designation_type=DesignationType(r["designation_type"]) if "designation_type" in keys and r["designation_type"] else None,
+            audience_scope=r["audience_scope"] if "audience_scope" in keys else None,
+            asserted_by_id=r["asserted_by_id"] if "asserted_by_id" in keys else None,
         )
 
     def update_alias_status(

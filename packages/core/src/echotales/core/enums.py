@@ -379,6 +379,88 @@ class ResolutionMethod(StrEnum):
     MANUAL = "MANUAL"
 
 
+class DesignationType(StrEnum):
+    """What kind of designation a binding is (replan "An alias is not one thing").
+
+    `AliasType` says how a surface form behaves for resolution; this says what
+    the form *is*, which decides who may use it and who may know it. Both are
+    kept: `designation_type_for` maps every AliasType here so an old row gets a
+    deterministic answer without a rewrite.
+    """
+
+    NAME = "NAME"
+    ORTHOGRAPHIC_VARIANT = "ORTHOGRAPHIC_VARIANT"
+    TRANSLATION_VARIANT = "TRANSLATION_VARIANT"
+    NICKNAME = "NICKNAME"
+    KINSHIP_DESCRIPTION = "KINSHIP_DESCRIPTION"
+    TITLE = "TITLE"
+    OFFICE = "OFFICE"
+    INHERITED_TITLE = "INHERITED_TITLE"
+    PSEUDONYM = "PSEUDONYM"
+    SECRET_IDENTITY = "SECRET_IDENTITY"
+    FALSE_IDENTITY = "FALSE_IDENTITY"
+    IMPERSONATION = "IMPERSONATION"
+    PERFORMANCE_PERSONA = "PERFORMANCE_PERSONA"
+    ACCOUNT_HANDLE = "ACCOUNT_HANDLE"
+    BODY_NAME = "BODY_NAME"
+    RITUAL_NAME = "RITUAL_NAME"
+    GROUP_LABEL = "GROUP_LABEL"
+    ANONYMOUS_SLOT = "ANONYMOUS_SLOT"
+    TEMPORARY_DESCRIPTION = "TEMPORARY_DESCRIPTION"
+
+
+#: Total over AliasType (a test enforces it). Deterministic so a pre-v5 row, which has no designation_type, reads
+#: back the same on every run.
+_DESIGNATION_FOR_ALIAS: dict[AliasType, DesignationType] = {
+    AliasType.RIGID_NAME: DesignationType.NAME,
+    AliasType.TRANSFERABLE_TITLE: DesignationType.TITLE,
+    AliasType.RELATIONAL_DEICTIC: DesignationType.KINSHIP_DESCRIPTION,
+    AliasType.EPITHET: DesignationType.NICKNAME,
+    AliasType.PATHWAY_TITLE: DesignationType.TITLE,
+    AliasType.TAROT_TITLE: DesignationType.TITLE,
+    AliasType.GENERIC_DESCRIPTOR: DesignationType.TEMPORARY_DESCRIPTION,
+}
+
+
+def designation_type_for(alias_type: AliasType) -> DesignationType:
+    return _DESIGNATION_FOR_ALIAS[alias_type]
+
+
+class ContinuityKind(StrEnum):
+    """Typed continuity between entities (replan "Identity is a graph of continuities").
+
+    No member means "same entity". CONTINUITY_OF_SELF is the only one that
+    comes near identity, and it is scoped to a timeline and an interval; a
+    `merged_into` event is a different, stronger claim that these edges never
+    make on their own.
+    """
+
+    CONTINUITY_OF_SELF = "CONTINUITY_OF_SELF"
+    OCCUPIES_PERSONA = "OCCUPIES_PERSONA"
+    ASSUMES_DESIGNATION = "ASSUMES_DESIGNATION"
+    IMPERSONATES = "IMPERSONATES"
+    SPLITS_INTO = "SPLITS_INTO"
+    COPIES_MEMORY_FROM = "COPIES_MEMORY_FROM"
+    COPIES_FROM = "COPIES_FROM"
+    INHERITS_STATE_FROM = "INHERITS_STATE_FROM"
+    REGRESSES_FROM = "REGRESSES_FROM"
+    RECONSTRUCTED_FROM = "RECONSTRUCTED_FROM"
+    CONTROLLED_BY = "CONTROLLED_BY"
+    POSSESSED_BY = "POSSESSED_BY"
+    POSSESSES_BODY = "POSSESSES_BODY"
+    REPRESENTS = "REPRESENTS"
+
+    @property
+    def approaches_identity(self) -> bool:
+        return self is ContinuityKind.CONTINUITY_OF_SELF
+
+
+class EdgeStatus(StrEnum):
+    PROPOSED = "PROPOSED"
+    ACTIVE = "ACTIVE"
+    RETRACTED = "RETRACTED"
+
+
 class FrameType(StrEnum):
     """Interpretive frame of a stretch of text (replan "Narrative frame is as important as timeline").
 

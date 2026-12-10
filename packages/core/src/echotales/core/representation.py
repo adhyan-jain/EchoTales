@@ -8,8 +8,9 @@ state, so an identity decision made later never has to rewrite what was read.
 
 from __future__ import annotations
 
-from echotales.core.enums import ClaimTruth, Modality, ObservationKind
-from echotales.core.models import DiscoursePosition
+from echotales.core.enums import ClaimTruth, ContinuityKind, EdgeStatus, Modality, ObservationKind, TargetKind
+from echotales.core.interval import FuzzyInterval
+from echotales.core.models import MAIN_TIMELINE, DiscoursePosition
 from pydantic import BaseModel, Field, model_validator
 
 
@@ -77,6 +78,29 @@ class ClaimObservation(LedgerObservation):
     observer_scope: list[str] = Field(default_factory=list)
 
 
+class ContinuityEdge(BaseModel):
+    """A typed, timeline-scoped relation between two entities that is not an equality claim.
+
+    Impersonation, possession and copying each say how two entities relate
+    without saying they are one (replan "Identity is a graph of
+    continuities"); collapsing them into a merge is the error this table
+    exists to prevent.
+    """
+
+    kind: ContinuityKind
+    src_id: str
+    dst_id: str
+    src_kind: TargetKind = TargetKind.SELF
+    dst_kind: TargetKind = TargetKind.SELF
+    timeline_id: str = MAIN_TIMELINE
+    interval: FuzzyInterval = FuzzyInterval(from_lb=float("-inf"), from_ub=float("inf"), to_lb=float("-inf"), to_ub=float("inf"))
+    learned_at_pos: DiscoursePosition = DiscoursePosition(chapter=0)
+    evidence: str = ""
+    status: EdgeStatus = EdgeStatus.ACTIVE
+    confidence: float = 1.0
+    source_row_id: int | None = None
+
+
 def claim_projectable_to_world(modality: Modality, frame_type: str) -> bool:
     """Whether a claim may ever be proposed for world truth.
 
@@ -92,6 +116,7 @@ __all__ = [
     "ArgumentRef",
     "ClaimObservation",
     "ClaimTruth",
+    "ContinuityEdge",
     "EventObservation",
     "LedgerObservation",
     "claim_projectable_to_world",

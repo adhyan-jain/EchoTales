@@ -30,6 +30,7 @@ from echotales.core.enums import (
     BlockType,
     Canonicity,
     Decision,
+    DesignationType,
     EntityStatus,
     EventType,
     FrameType,
@@ -42,6 +43,7 @@ from echotales.core.enums import (
     SpanType,
     TargetKind,
     TruthStatus,
+    designation_type_for,
 )
 from echotales.core.interval import FuzzyInterval, StoryPos
 from echotales.core.lifecycle import JobStatus, StageStatus
@@ -334,6 +336,16 @@ class AliasBinding(TemporalFact):
     status: AliasStatus = AliasStatus.CONFIRMED
     independent_confirmations: int = 1
     source_row_id: int | None = None
+    #: Replan Phase E, all optional so every existing constructor keeps working. `designation_type` None means
+    #: "derive from alias_type" (`effective_designation_type`); `audience_scope` None means everyone the observer is;
+    #: `asserted_by_id` names who made the designation (an entity id), distinct from the coarse `asserted_by` kind.
+    designation_type: DesignationType | None = None
+    audience_scope: str | None = None
+    asserted_by_id: str | None = None
+
+    @property
+    def effective_designation_type(self) -> DesignationType:
+        return self.designation_type or designation_type_for(self.alias_type)
 
     @model_validator(mode="after")
     def _reject_generic_descriptors(self) -> SelfType:
