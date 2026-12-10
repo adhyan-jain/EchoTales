@@ -22,7 +22,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import egis_verify as ev
 import fastcoref_compat
 from echotales.core.store import Store
-from echotales.pipeline.anaphora.discourse import OPERATING_POINTS, config_for, link_pronouns_discourse, retract_discourse_links
+from echotales.pipeline.anaphora.discourse import (
+    OPERATING_POINTS,
+    config_for,
+    link_pronouns_discourse,
+    retract_discourse_links,
+)
 from echotales.pipeline.anaphora.fcoref_evidence import FCorefPredictor, apply_coref_evidence
 from echotales.pipeline.config import Settings
 from echotales.pipeline.eval.litbank import ingest_document, parse_document
