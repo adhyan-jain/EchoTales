@@ -1107,6 +1107,7 @@ class Store(RepresentationMixin):
                 " AND chapter_to>=? ORDER BY chapter_from, offset_from",
                 (novel_id, chapter, chapter),
             )
+        rows = cur.fetchall()
         return [
             NarrativeSegment(
                 id=r["id"],
@@ -1122,12 +1123,14 @@ class Store(RepresentationMixin):
                 narrative_layer=NarrativeLayer(r["narrative_layer"]),
                 canonicity=Canonicity(r["canonicity"]),
                 confidence=r["confidence"],
-                # NULL = written before frames existed; such a row is the primary telling.
-                frame_type=FrameType(r["frame_type"]) if r["frame_type"] else FrameType.PRIMARY,
-                parent_segment_id=r["parent_segment_id"],
-                frame_reliability=r["frame_reliability"],
+                # NULL = written before frames existed; such a row is the primary telling. A missing column means a
+                # read-only open of a pre-v5 database (breakdown/context_pack.open_readonly_store skips _migrate).
+                frame_type=FrameType(r["frame_type"]) if "frame_type" in cols and r["frame_type"] else FrameType.PRIMARY,
+                parent_segment_id=r["parent_segment_id"] if "parent_segment_id" in cols else None,
+                frame_reliability=r["frame_reliability"] if "frame_reliability" in cols else None,
             )
-            for r in cur
+            for r in rows
+            for cols in [set(r.keys())]
         ]
 
     def void_span(self, segment_ids: Sequence[str]) -> None:

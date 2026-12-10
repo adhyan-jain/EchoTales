@@ -228,6 +228,7 @@ class RepresentationMixin:
     # Provided by Store; declared so the mixin type-checks on its own.
     def append_event(self, event: ResolutionEvent) -> None: ...
     def next_seq(self) -> int: ...
+    def _has_table(self, table_name: str) -> bool: ...
 
     # ---- Phase C: observation ledger ----------------------------------
 
@@ -436,6 +437,8 @@ class RepresentationMixin:
     def list_claims(
         self, novel_id: str, *, applies_to: str | None = None, include_superseded: bool = False
     ) -> list[ClaimObservation]:
+        if not self._has_table("ledger_claim"):  # read-only open of a pre-v5 database: no representation tables
+            return []
         sql = (
             "SELECT o.* FROM ledger_observation o JOIN ledger_claim c ON c.observation_id=o.id"
             " WHERE o.novel_id=? AND o.kind='CLAIM'"
@@ -725,6 +728,8 @@ class RepresentationMixin:
     def list_epistemic_states(
         self, novel_id: str, *, agent_id: str | None = None, proposition_ref: str | None = None
     ) -> list[EpistemicState]:
+        if not self._has_table("epistemic_state"):  # read-only open of a pre-v5 database: no representation tables
+            return []
         sql = "SELECT * FROM epistemic_state WHERE novel_id=?"
         params: list[object] = [novel_id]
         if agent_id is not None:
