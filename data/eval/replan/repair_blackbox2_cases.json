@@ -1,0 +1,3401 @@
+[
+ {
+  "id": "boundary_1",
+  "type": "reliability_boundary",
+  "note": "PRIMARY frame, reliability 0.45, ASSERTED",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "boundary_1",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "boundary_1",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "PRIMARY",
+    "reliability": 0.45,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:boundary_1->Orig"
+   ],
+   "world_after": [
+    "identity:boundary_1->Orig"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "boundary_2",
+  "type": "reliability_boundary",
+  "note": "PRIMARY frame, reliability 0.5, ASSERTED",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "boundary_2",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "boundary_2",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "PRIMARY",
+    "reliability": 0.5,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:boundary_2->Orig"
+   ],
+   "world_after": [
+    "identity:boundary_2->Alt"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "boundary_3",
+  "type": "reliability_boundary",
+  "note": "PRIMARY frame, reliability 0.55, ASSERTED",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "boundary_3",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "boundary_3",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "PRIMARY",
+    "reliability": 0.55,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:boundary_3->Orig"
+   ],
+   "world_after": [
+    "identity:boundary_3->Alt"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "boundary_4",
+  "type": "reliability_boundary",
+  "note": "PRIMARY frame, reliability 0.499, ASSERTED",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "boundary_4",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "boundary_4",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "PRIMARY",
+    "reliability": 0.499,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:boundary_4->Orig"
+   ],
+   "world_after": [
+    "identity:boundary_4->Orig"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "boundary_5",
+  "type": "reliability_boundary",
+  "note": "PRIMARY frame, reliability 0.501, ASSERTED",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "boundary_5",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "boundary_5",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "PRIMARY",
+    "reliability": 0.501,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:boundary_5->Orig"
+   ],
+   "world_after": [
+    "identity:boundary_5->Alt"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "boundary_6",
+  "type": "reliability_boundary",
+  "note": "LETTER frame, reliability 0.55, ASSERTED",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "boundary_6",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "boundary_6",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "LETTER",
+    "reliability": 0.55,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:boundary_6->Orig"
+   ],
+   "world_after": [
+    "identity:boundary_6->Orig"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "boundary_7",
+  "type": "reliability_boundary",
+  "note": "DREAM frame, reliability 0.55, ASSERTED",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "boundary_7",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "boundary_7",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "DREAM",
+    "reliability": 0.55,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:boundary_7->Orig"
+   ],
+   "world_after": [
+    "identity:boundary_7->Orig"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "boundary_8",
+  "type": "reliability_boundary",
+  "note": "PRIMARY frame, reliability 0.55, SUSPECTED",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "boundary_8",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "boundary_8",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "PRIMARY",
+    "reliability": 0.55,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "SUSPECTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:boundary_8->Orig"
+   ],
+   "world_after": [
+    "identity:boundary_8->Orig"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "nested_1",
+  "type": "nested_frames",
+  "note": "PRIMARY>LETTER>DREAM, clue in DREAM",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "nested_1",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "nested_1",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "a": {
+    "type": "PRIMARY",
+    "reliability": null,
+    "parent": null
+   },
+   "b": {
+    "type": "LETTER",
+    "reliability": null,
+    "parent": "a"
+   },
+   "fr": {
+    "type": "DREAM",
+    "reliability": null,
+    "parent": "b"
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:nested_1->Orig"
+   ],
+   "world_after": [
+    "identity:nested_1->Orig"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "nested_2",
+  "type": "nested_frames",
+  "note": "PRIMARY>LETTER, clue in LETTER",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "nested_2",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "nested_2",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "a": {
+    "type": "PRIMARY",
+    "reliability": null,
+    "parent": null
+   },
+   "fr": {
+    "type": "LETTER",
+    "reliability": null,
+    "parent": "a"
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:nested_2->Orig"
+   ],
+   "world_after": [
+    "identity:nested_2->Orig"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "nested_3",
+  "type": "nested_frames",
+  "note": "PRIMARY>LETTER, clue in the PRIMARY root",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "nested_3",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "nested_3",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "PRIMARY",
+    "reliability": null,
+    "parent": null
+   },
+   "b": {
+    "type": "LETTER",
+    "reliability": null,
+    "parent": "fr"
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:nested_3->Orig"
+   ],
+   "world_after": [
+    "identity:nested_3->Alt"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "nested_4",
+  "type": "nested_frames",
+  "note": "LETTER>PRIMARY, clue in the inner PRIMARY (ancestor non-PRIMARY)",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "nested_4",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "nested_4",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "a": {
+    "type": "LETTER",
+    "reliability": null,
+    "parent": null
+   },
+   "fr": {
+    "type": "PRIMARY",
+    "reliability": null,
+    "parent": "a"
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:nested_4->Orig"
+   ],
+   "world_after": [
+    "identity:nested_4->Orig"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "nested_5",
+  "type": "nested_frames",
+  "note": "PRIMARY>PRIMARY>PRIMARY, clue innermost",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "nested_5",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "nested_5",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "a": {
+    "type": "PRIMARY",
+    "reliability": null,
+    "parent": null
+   },
+   "b": {
+    "type": "PRIMARY",
+    "reliability": null,
+    "parent": "a"
+   },
+   "fr": {
+    "type": "PRIMARY",
+    "reliability": null,
+    "parent": "b"
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:nested_5->Orig"
+   ],
+   "world_after": [
+    "identity:nested_5->Alt"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "nested_6",
+  "type": "nested_frames",
+  "note": "PRIMARY(rel 0.4)>PRIMARY(rel 0.9), clue in child (inherited low reliability)",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "nested_6",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "nested_6",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "a": {
+    "type": "PRIMARY",
+    "reliability": 0.4,
+    "parent": null
+   },
+   "fr": {
+    "type": "PRIMARY",
+    "reliability": 0.9,
+    "parent": "a"
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:nested_6->Orig"
+   ],
+   "world_after": [
+    "identity:nested_6->Orig"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "nested_7",
+  "type": "nested_frames",
+  "note": "PRIMARY>LETTER>DREAM, clue in the PRIMARY root",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "nested_7",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "nested_7",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "PRIMARY",
+    "reliability": null,
+    "parent": null
+   },
+   "b": {
+    "type": "LETTER",
+    "reliability": null,
+    "parent": "fr"
+   },
+   "c": {
+    "type": "DREAM",
+    "reliability": null,
+    "parent": "b"
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:nested_7->Orig"
+   ],
+   "world_after": [
+    "identity:nested_7->Alt"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "nested_8",
+  "type": "nested_frames",
+  "note": "PRIMARY>DIALOGUE rel 0.9, clue in DIALOGUE",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "nested_8",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "nested_8",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "a": {
+    "type": "PRIMARY",
+    "reliability": null,
+    "parent": null
+   },
+   "fr": {
+    "type": "DIALOGUE",
+    "reliability": 0.9,
+    "parent": "a"
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:nested_8->Orig"
+   ],
+   "world_after": [
+    "identity:nested_8->Orig"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "resupport_1",
+  "type": "refuted_then_resupported",
+  "note": "refuted claim only, never re-supported",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "resupport_1",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "resupport_1",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "p": {
+    "type": "PRIMARY",
+    "reliability": 0.9,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evA": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": true
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evA",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evA",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:resupport_1->Orig"
+   ],
+   "world_after": [
+    "identity:resupport_1->Orig"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "resupport_2",
+  "type": "refuted_then_resupported",
+  "note": "refuted, then fresh PRIMARY claim",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "resupport_2",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "resupport_2",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "p": {
+    "type": "PRIMARY",
+    "reliability": 0.9,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evA": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": true
+   },
+   "evB": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evA",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evA",
+    "target_frame_type": null
+   },
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evB",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evB",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:resupport_2->Orig"
+   ],
+   "world_after": [
+    "identity:resupport_2->Alt"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "resupport_3",
+  "type": "refuted_then_resupported",
+  "note": "refuted, then fresh claim in DREAM",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "resupport_3",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "resupport_3",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "p": {
+    "type": "PRIMARY",
+    "reliability": 0.9,
+    "parent": null
+   },
+   "d": {
+    "type": "DREAM",
+    "reliability": null,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evA": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": true
+   },
+   "evB": {
+    "frame": "d",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evA",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evA",
+    "target_frame_type": null
+   },
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evB",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evB",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:resupport_3->Orig"
+   ],
+   "world_after": [
+    "identity:resupport_3->Orig"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "resupport_4",
+  "type": "refuted_then_resupported",
+  "note": "refuted, then fresh PRIMARY but SUSPECTED",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "resupport_4",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "resupport_4",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "p": {
+    "type": "PRIMARY",
+    "reliability": 0.9,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evA": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": true
+   },
+   "evB": {
+    "frame": "p",
+    "modality": "SUSPECTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evA",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evA",
+    "target_frame_type": null
+   },
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evB",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evB",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:resupport_4->Orig"
+   ],
+   "world_after": [
+    "identity:resupport_4->Orig"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "resupport_5",
+  "type": "refuted_then_resupported",
+  "note": "refuted, then fresh PRIMARY with reliability 0.45",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "resupport_5",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "resupport_5",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "p": {
+    "type": "PRIMARY",
+    "reliability": 0.9,
+    "parent": null
+   },
+   "q": {
+    "type": "PRIMARY",
+    "reliability": 0.45,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evA": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": true
+   },
+   "evB": {
+    "frame": "q",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evA",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evA",
+    "target_frame_type": null
+   },
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evB",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evB",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:resupport_5->Orig"
+   ],
+   "world_after": [
+    "identity:resupport_5->Orig"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "resupport_6",
+  "type": "refuted_then_resupported",
+  "note": "refuted, then fresh PRIMARY with reliability exactly 0.5",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "resupport_6",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "resupport_6",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "p": {
+    "type": "PRIMARY",
+    "reliability": 0.9,
+    "parent": null
+   },
+   "q": {
+    "type": "PRIMARY",
+    "reliability": 0.5,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evA": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": true
+   },
+   "evB": {
+    "frame": "q",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evA",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evA",
+    "target_frame_type": null
+   },
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evB",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evB",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:resupport_6->Orig"
+   ],
+   "world_after": [
+    "identity:resupport_6->Alt"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "sequence_1",
+  "type": "sequential_contradiction",
+  "note": "both PRIMARY",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "sequence_1",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "sequence_1",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "h3",
+    "kind": "identity",
+    "subject": "sequence_1",
+    "candidate": "Alt2",
+    "score": 0.7,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "p": {
+    "type": "PRIMARY",
+    "reliability": null,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "e1": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": false
+   },
+   "e2": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "e1",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e1",
+    "target_frame_type": null
+   },
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 12,
+    "evidence_ref": "e2",
+    "contradicts": [
+     "h2"
+    ],
+    "supports": [
+     "h3"
+    ],
+    "claim_id": "e2",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:sequence_1->Orig"
+   ],
+   "world_after": [
+    "identity:sequence_1->Alt2"
+   ],
+   "rejected": [
+    "h1",
+    "h2"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "sequence_2",
+  "type": "sequential_contradiction",
+  "note": "second in DREAM",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "sequence_2",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "sequence_2",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "h3",
+    "kind": "identity",
+    "subject": "sequence_2",
+    "candidate": "Alt2",
+    "score": 0.7,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "p": {
+    "type": "PRIMARY",
+    "reliability": null,
+    "parent": null
+   },
+   "d": {
+    "type": "DREAM",
+    "reliability": null,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "e1": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": false
+   },
+   "e2": {
+    "frame": "d",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "e1",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e1",
+    "target_frame_type": null
+   },
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 12,
+    "evidence_ref": "e2",
+    "contradicts": [
+     "h2"
+    ],
+    "supports": [
+     "h3"
+    ],
+    "claim_id": "e2",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:sequence_2->Orig"
+   ],
+   "world_after": [
+    "identity:sequence_2->Alt"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "sequence_3",
+  "type": "sequential_contradiction",
+  "note": "first in DREAM, second contradicts h1 again from PRIMARY",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "sequence_3",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "sequence_3",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "h3",
+    "kind": "identity",
+    "subject": "sequence_3",
+    "candidate": "Alt2",
+    "score": 0.7,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "p": {
+    "type": "PRIMARY",
+    "reliability": null,
+    "parent": null
+   },
+   "d": {
+    "type": "DREAM",
+    "reliability": null,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "e1": {
+    "frame": "d",
+    "modality": "ASSERTED",
+    "refuted": false
+   },
+   "e2": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "e1",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e1",
+    "target_frame_type": null
+   },
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "e2",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e2",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:sequence_3->Orig"
+   ],
+   "world_after": [
+    "identity:sequence_3->Alt"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "sequence_4",
+  "type": "sequential_contradiction",
+  "note": "second claim refuted",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "sequence_4",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "sequence_4",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "h3",
+    "kind": "identity",
+    "subject": "sequence_4",
+    "candidate": "Alt2",
+    "score": 0.7,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "p": {
+    "type": "PRIMARY",
+    "reliability": null,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "e1": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": false
+   },
+   "e2": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": true
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "e1",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e1",
+    "target_frame_type": null
+   },
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 12,
+    "evidence_ref": "e2",
+    "contradicts": [
+     "h2"
+    ],
+    "supports": [
+     "h3"
+    ],
+    "claim_id": "e2",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:sequence_4->Orig"
+   ],
+   "world_after": [
+    "identity:sequence_4->Alt"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "sequence_5",
+  "type": "sequential_contradiction",
+  "note": "second frame reliability 0.45",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "sequence_5",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "sequence_5",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "h3",
+    "kind": "identity",
+    "subject": "sequence_5",
+    "candidate": "Alt2",
+    "score": 0.7,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "p": {
+    "type": "PRIMARY",
+    "reliability": 0.9,
+    "parent": null
+   },
+   "q": {
+    "type": "PRIMARY",
+    "reliability": 0.45,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "e1": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": false
+   },
+   "e2": {
+    "frame": "q",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "e1",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e1",
+    "target_frame_type": null
+   },
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 12,
+    "evidence_ref": "e2",
+    "contradicts": [
+     "h2"
+    ],
+    "supports": [
+     "h3"
+    ],
+    "claim_id": "e2",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:sequence_5->Orig"
+   ],
+   "world_after": [
+    "identity:sequence_5->Alt"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "sequence_6",
+  "type": "sequential_contradiction",
+  "note": "reliability 0.5 then 0.55",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "sequence_6",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "sequence_6",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "h3",
+    "kind": "identity",
+    "subject": "sequence_6",
+    "candidate": "Alt2",
+    "score": 0.7,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "p": {
+    "type": "PRIMARY",
+    "reliability": 0.5,
+    "parent": null
+   },
+   "q": {
+    "type": "PRIMARY",
+    "reliability": 0.55,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "e1": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": false
+   },
+   "e2": {
+    "frame": "q",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "e1",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e1",
+    "target_frame_type": null
+   },
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 12,
+    "evidence_ref": "e2",
+    "contradicts": [
+     "h2"
+    ],
+    "supports": [
+     "h3"
+    ],
+    "claim_id": "e2",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:sequence_6->Orig"
+   ],
+   "world_after": [
+    "identity:sequence_6->Alt2"
+   ],
+   "rejected": [
+    "h1",
+    "h2"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "narrator_1",
+  "type": "unreliable_narrator_confirmed",
+  "note": "PRIMARY rel 0.2 alone",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "narrator_1",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "narrator_1",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "n": {
+    "type": "PRIMARY",
+    "reliability": 0.2,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "e1": {
+    "frame": "n",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "e1",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e1",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:narrator_1->Orig"
+   ],
+   "world_after": [
+    "identity:narrator_1->Orig"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "narrator_2",
+  "type": "unreliable_narrator_confirmed",
+  "note": "PRIMARY rel 0.2, later confirmed in PRIMARY rel 0.9",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "narrator_2",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "narrator_2",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "n": {
+    "type": "PRIMARY",
+    "reliability": 0.2,
+    "parent": null
+   },
+   "p": {
+    "type": "PRIMARY",
+    "reliability": 0.9,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "e1": {
+    "frame": "n",
+    "modality": "ASSERTED",
+    "refuted": false
+   },
+   "e2": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "e1",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e1",
+    "target_frame_type": null
+   },
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "e2",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e2",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:narrator_2->Orig"
+   ],
+   "world_after": [
+    "identity:narrator_2->Alt"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "narrator_3",
+  "type": "unreliable_narrator_confirmed",
+  "note": "PRIMARY rel 0.3, later 'confirmed' only in a LETTER",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "narrator_3",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "narrator_3",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "n": {
+    "type": "PRIMARY",
+    "reliability": 0.3,
+    "parent": null
+   },
+   "l": {
+    "type": "LETTER",
+    "reliability": 0.9,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "e1": {
+    "frame": "n",
+    "modality": "ASSERTED",
+    "refuted": false
+   },
+   "e2": {
+    "frame": "l",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "e1",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e1",
+    "target_frame_type": null
+   },
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "e2",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e2",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:narrator_3->Orig"
+   ],
+   "world_after": [
+    "identity:narrator_3->Orig"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "narrator_4",
+  "type": "unreliable_narrator_confirmed",
+  "note": "DIALOGUE rel 0.2, later confirmed in PRIMARY rel 0.8",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "narrator_4",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "narrator_4",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "n": {
+    "type": "DIALOGUE",
+    "reliability": 0.2,
+    "parent": null
+   },
+   "p": {
+    "type": "PRIMARY",
+    "reliability": 0.8,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "e1": {
+    "frame": "n",
+    "modality": "ASSERTED",
+    "refuted": false
+   },
+   "e2": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "e1",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e1",
+    "target_frame_type": null
+   },
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "e2",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e2",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:narrator_4->Orig"
+   ],
+   "world_after": [
+    "identity:narrator_4->Alt"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "narrator_5",
+  "type": "unreliable_narrator_confirmed",
+  "note": "PRIMARY rel 0.2, later PRIMARY rel 0.4",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "narrator_5",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "narrator_5",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "n": {
+    "type": "PRIMARY",
+    "reliability": 0.2,
+    "parent": null
+   },
+   "p": {
+    "type": "PRIMARY",
+    "reliability": 0.4,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "e1": {
+    "frame": "n",
+    "modality": "ASSERTED",
+    "refuted": false
+   },
+   "e2": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "e1",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e1",
+    "target_frame_type": null
+   },
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "e2",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e2",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:narrator_5->Orig"
+   ],
+   "world_after": [
+    "identity:narrator_5->Orig"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "narrator_6",
+  "type": "unreliable_narrator_confirmed",
+  "note": "PRIMARY rel 0.2, later PRIMARY rel 0.5",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "narrator_6",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "narrator_6",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "n": {
+    "type": "PRIMARY",
+    "reliability": 0.2,
+    "parent": null
+   },
+   "p": {
+    "type": "PRIMARY",
+    "reliability": 0.5,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "e1": {
+    "frame": "n",
+    "modality": "ASSERTED",
+    "refuted": false
+   },
+   "e2": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "e1",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e1",
+    "target_frame_type": null
+   },
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "e2",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e2",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:narrator_6->Orig"
+   ],
+   "world_after": [
+    "identity:narrator_6->Alt"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "impersonation_1",
+  "type": "impersonation_twice",
+  "note": "same revelation applied twice",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "impersonation_1",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "impersonation_1",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "h3",
+    "kind": "identity",
+    "subject": "impersonation_1",
+    "candidate": "Alt2",
+    "score": 0.7,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "p": {
+    "type": "PRIMARY",
+    "reliability": null,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "e1": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "FALSE_IDENTITY",
+    "chapter": 9,
+    "evidence_ref": "e1",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e1",
+    "target_frame_type": null
+   },
+   {
+    "kind": "FALSE_IDENTITY",
+    "chapter": 10,
+    "evidence_ref": "e1",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e1",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:impersonation_1->Orig"
+   ],
+   "world_after": [
+    "identity:impersonation_1->Alt"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "impersonation_2",
+  "type": "impersonation_twice",
+  "note": "revealed twice with different PRIMARY evidence",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "impersonation_2",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "impersonation_2",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "h3",
+    "kind": "identity",
+    "subject": "impersonation_2",
+    "candidate": "Alt2",
+    "score": 0.7,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "p": {
+    "type": "PRIMARY",
+    "reliability": null,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "e1": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": false
+   },
+   "e2": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "FALSE_IDENTITY",
+    "chapter": 9,
+    "evidence_ref": "e1",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e1",
+    "target_frame_type": null
+   },
+   {
+    "kind": "FALSE_IDENTITY",
+    "chapter": 10,
+    "evidence_ref": "e2",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e2",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:impersonation_2->Orig"
+   ],
+   "world_after": [
+    "identity:impersonation_2->Alt"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "impersonation_3",
+  "type": "impersonation_twice",
+  "note": "first in DREAM, second PRIMARY",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "impersonation_3",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "impersonation_3",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "h3",
+    "kind": "identity",
+    "subject": "impersonation_3",
+    "candidate": "Alt2",
+    "score": 0.7,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "p": {
+    "type": "PRIMARY",
+    "reliability": null,
+    "parent": null
+   },
+   "d": {
+    "type": "DREAM",
+    "reliability": null,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "e1": {
+    "frame": "d",
+    "modality": "ASSERTED",
+    "refuted": false
+   },
+   "e2": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "FALSE_IDENTITY",
+    "chapter": 9,
+    "evidence_ref": "e1",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e1",
+    "target_frame_type": null
+   },
+   {
+    "kind": "FALSE_IDENTITY",
+    "chapter": 10,
+    "evidence_ref": "e2",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e2",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:impersonation_3->Orig"
+   ],
+   "world_after": [
+    "identity:impersonation_3->Alt"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "impersonation_4",
+  "type": "impersonation_twice",
+  "note": "first PRIMARY, repeat only in DREAM",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "impersonation_4",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "impersonation_4",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "h3",
+    "kind": "identity",
+    "subject": "impersonation_4",
+    "candidate": "Alt2",
+    "score": 0.7,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "p": {
+    "type": "PRIMARY",
+    "reliability": null,
+    "parent": null
+   },
+   "d": {
+    "type": "DREAM",
+    "reliability": null,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "e1": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": false
+   },
+   "e2": {
+    "frame": "d",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "FALSE_IDENTITY",
+    "chapter": 9,
+    "evidence_ref": "e1",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e1",
+    "target_frame_type": null
+   },
+   {
+    "kind": "FALSE_IDENTITY",
+    "chapter": 10,
+    "evidence_ref": "e2",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e2",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:impersonation_4->Orig"
+   ],
+   "world_after": [
+    "identity:impersonation_4->Alt"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "impersonation_5",
+  "type": "impersonation_twice",
+  "note": "impersonator revealed as impersonated (second contradicts h2)",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "impersonation_5",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "impersonation_5",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "h3",
+    "kind": "identity",
+    "subject": "impersonation_5",
+    "candidate": "Alt2",
+    "score": 0.7,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "p": {
+    "type": "PRIMARY",
+    "reliability": null,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "e1": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": false
+   },
+   "e2": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "FALSE_IDENTITY",
+    "chapter": 9,
+    "evidence_ref": "e1",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e1",
+    "target_frame_type": null
+   },
+   {
+    "kind": "FALSE_IDENTITY",
+    "chapter": 10,
+    "evidence_ref": "e2",
+    "contradicts": [
+     "h2"
+    ],
+    "supports": [
+     "h3"
+    ],
+    "claim_id": "e2",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:impersonation_5->Orig"
+   ],
+   "world_after": [
+    "identity:impersonation_5->Alt2"
+   ],
+   "rejected": [
+    "h1",
+    "h2"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "impersonation_6",
+  "type": "impersonation_twice",
+  "note": "both reveals rest on refuted claims",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "impersonation_6",
+    "candidate": "Orig",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "impersonation_6",
+    "candidate": "Alt",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "h3",
+    "kind": "identity",
+    "subject": "impersonation_6",
+    "candidate": "Alt2",
+    "score": 0.7,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "p": {
+    "type": "PRIMARY",
+    "reliability": null,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "e1": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": true
+   },
+   "e2": {
+    "frame": "p",
+    "modality": "ASSERTED",
+    "refuted": true
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "FALSE_IDENTITY",
+    "chapter": 9,
+    "evidence_ref": "e1",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e1",
+    "target_frame_type": null
+   },
+   {
+    "kind": "FALSE_IDENTITY",
+    "chapter": 10,
+    "evidence_ref": "e2",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "e2",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_before": [
+    "identity:impersonation_6->Orig"
+   ],
+   "world_after": [
+    "identity:impersonation_6->Orig"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ }
+]
