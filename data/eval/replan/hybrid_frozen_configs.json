@@ -1,0 +1,50 @@
+{
+ "frozen_at_git_sha": "2219887b2eb3c1a7d0df2328d12c6abdad3f5837",
+ "frozen_on": "2026-12-10",
+ "rule": "Nothing below is changed after this file is committed. P&P test (ch 21-61) is scored once per config, LitBank (80 docs, i%5!=0) once. Test was exposed in earlier EGIS work (exposed-test); LitBank was never tuned on (untouched-holdout).",
+ "configs": {
+  "hybrid_high_precision": {
+   "threshold": 0.95,
+   "rule": "lowest dev cross-fit threshold with added-link precision >= 90%"
+  },
+  "hybrid_balanced": {
+   "threshold": 0.85,
+   "rule": "best dev cross-fit LEA F1 among thresholds with added-link precision >= 80%"
+  },
+  "hybrid_high_coverage": {
+   "threshold": 0.15,
+   "rule": "best dev cross-fit LEA F1 among thresholds with wrong_per_100_gold <= 0.75 x BookNLP dev (aimed at Gate B checker)"
+  },
+  "egis_balanced_learned_speaker": {
+   "base": "discourse balanced operating point (min_confidence 0.5)",
+   "learned_speaker": true,
+   "learned_speaker_min_p": 0.0,
+   "weights": "speaker_model_weights.json fitted on P&P dev with PDNC gold"
+  }
+ },
+ "hybrid": {
+  "sources": [
+   "f-coref (biu-nlp/f-coref, CPU)",
+   "discourse.py experimental point, retracted after harvest"
+  ],
+  "scorer": "hybrid_scorer_weights.json (logistic, fitted on all dev ch 1-20)",
+  "checker": [
+   "gender",
+   "cannot_link vs quote speaker/addressee",
+   "quote_role_first_is_addressee",
+   "quote_role_second_is_speaker",
+   "chapter_locality"
+  ]
+ },
+ "weights_md5": {
+  "hybrid_scorer_weights.json": "bf54b3bec01974fa7927e03011b9ca61",
+  "speaker_model_weights.json": "c142b6dd092417ab819ae94926907ccf"
+ },
+ "dev_result_that_chose_these": "data/eval/replan/hybrid_dev.json, data/eval/replan/speaker_model_dev.json",
+ "baselines_not_frozen_by_us": [
+  "egis_none/high_precision/balanced/experimental (frozen full_*.json)",
+  "fcoref_raw",
+  "booknlp and maverick_xl (precomputed BOOKCOREF predictions, CC BY-NC research reference)"
+ ],
+ "booknlp_runnable": false
+}
