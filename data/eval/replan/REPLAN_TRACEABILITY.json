@@ -182,10 +182,14 @@
    "section": "Knowledge must be access-controlled",
    "requirement": "Spoiler prevention: generation must not reveal what the reader does not yet know",
    "step": "K",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/downstream_conditions.json"
+   ],
+   "tests": [
+    "packages/core/tests/test_spoiler_reader.py"
+   ],
+   "notes": "reader-position tests pass; 25 real alias spoilers seen with a naive lookup were 0 once learned chapter is computed per cast; human review pending"
   },
   {
    "id": "R015",
@@ -322,20 +326,26 @@
    "section": "Capability targets",
    "requirement": "TARGET: Identity revelation repair >=90% affected dependent facts repaired",
    "step": "targets",
-   "status": "todo",
-   "evidence": [],
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/repair_benchmark.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "100% on synthetic dependents; target is on real affected facts, not measured"
   },
   {
    "id": "R027",
    "section": "Capability targets",
    "requirement": "TARGET: Temporal-state QA beats unstructured RAG and flat-KG significantly",
    "step": "targets",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/opentom_eval.json"
+   ],
+   "tests": [
+    "packages/pipeline/tests/test_opentom_eval_script.py"
+   ],
+   "notes": "OpenToM (CC BY-NC, LLM-drafted, research only): belief-state 86.5% vs no-state 60.0% on 7748 belief questions; no unstructured-RAG or flat-KG baseline run, fine-location slices excluded (gold semantics unresolved)"
   },
   {
    "id": "R028",
@@ -352,10 +362,12 @@
    "section": "Capability targets",
    "requirement": "TARGET: Spoiler leakage <1% high-severity on human-reviewed cases",
    "step": "targets",
-   "status": "todo",
-   "evidence": [],
+   "status": "owner_dependent",
+   "evidence": [
+    "data/eval/replan/downstream_conditions.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "automatic leak counts done (evidence-aware 0 real-alias, 0 planted spoiler, 0 frame leaks); the target is human-reviewed high-severity leakage"
   },
   {
    "id": "R030",
@@ -392,10 +404,12 @@
    "section": "Capability targets",
    "requirement": "TARGET: Human-review queue bounded and reported",
    "step": "targets",
-   "status": "todo",
-   "evidence": [],
+   "status": "implemented_unverified",
+   "evidence": [
+    "packages/pipeline/src/echotales/pipeline/resolve/revelation.py"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "components over 20 nodes defer to review, tied evidence defers; queue size on real data not measured"
   },
   {
    "id": "R034",
@@ -494,20 +508,34 @@
    "section": "Architecture",
    "requirement": "apply_revelation by dependency: descendants, component, repairs, score, promote or defer, invalidate and reproject only affected, else review queue",
    "step": "J",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/repair_benchmark.json",
+    "packages/core/src/echotales/core/dependency.py",
+    "packages/pipeline/src/echotales/pipeline/resolve/revelation.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_dependency.py",
+    "packages/pipeline/tests/test_revelation.py"
+   ],
+   "notes": "synthetic worlds only; 6 repair cases covered by repair_benchmark.py (180 worlds), 20% weak-evidence worlds defer; not yet run on real-novel hypotheses"
   },
   {
    "id": "R043",
    "section": "Architecture",
    "requirement": "Repair handles identity revelation, false identity, changed title holder, contradicted historical claim, changed event interpretation, frame reassignment; never rewrites earlier observer beliefs",
    "step": "J",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/repair_benchmark.json",
+    "packages/core/src/echotales/core/dependency.py",
+    "packages/pipeline/src/echotales/pipeline/resolve/revelation.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_dependency.py",
+    "packages/pipeline/tests/test_revelation.py"
+   ],
+   "notes": "synthetic worlds only; 6 repair cases covered by repair_benchmark.py (180 worlds), 20% weak-evidence worlds defer; not yet run on real-novel hypotheses"
   },
   {
    "id": "R044",
@@ -579,10 +607,14 @@
    "section": "Gates",
    "requirement": "Gate 5: synthetic corruption/repair benchmark (6 corruptions; repair_precision, repair_recall, rows touched, incorrect remaining, unnecessary changed, time)",
    "step": "J",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/repair_benchmark.json"
+   ],
+   "tests": [
+    "packages/pipeline/tests/test_revelation.py"
+   ],
+   "notes": "Gate J passed on synthetic worlds: recall 1.0, precision 1.0, 0 unnecessary, 4.4 rows touched vs 20.7 full rebuild, 0 epistemic rows changed vs 540 rewritten by rebuild; synthetic design means this shows the mechanism, not real-data repair quality"
   },
   {
    "id": "R051",
@@ -672,30 +704,38 @@
    "section": "Downstream",
    "requirement": "Per-experiment downstream intervention: baseline context vs flat dossier vs current state_of vs evidence-aware state_of",
    "step": "P",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/downstream_conditions.json"
+   ],
+   "tests": [
+    "packages/pipeline/tests/test_downstream_conditions_script.py"
+   ],
+   "notes": "4 conditions over 6 P&P dev scenes, automatic checks only; state probes planted because dev.db has aliases but no attributes"
   },
   {
    "id": "R060",
    "section": "Downstream",
    "requirement": "Text-side scores: cast, body/persona, attire, injury, location, time/lighting, knowledge/spoiler, relationships, props, forbidden additions",
    "step": "P",
-   "status": "todo",
-   "evidence": [],
+   "status": "owner_dependent",
+   "evidence": [
+    "data/eval/replan/downstream_human_sheet.csv"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "sheet template written (84 rows per 6 scenes x 4 conditions x 14 dimensions incl. image-side); needs owner scoring; no images generated"
   },
   {
    "id": "R061",
    "section": "Downstream",
    "requirement": "Image-side scores: person count, identity, pose, spatial relation, costume, prop, location continuity, spoiler leakage",
    "step": "P",
-   "status": "todo",
-   "evidence": [],
+   "status": "owner_dependent",
+   "evidence": [
+    "data/eval/replan/downstream_human_sheet.csv"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "sheet template written (84 rows per 6 scenes x 4 conditions x 14 dimensions incl. image-side); needs owner scoring; no images generated"
   },
   {
    "id": "R062",
@@ -971,10 +1011,17 @@
    "section": "Prompt: Phase J",
    "requirement": "Dependency index; 8-step repair; tested with injected corruption first",
    "step": "J",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/repair_benchmark.json",
+    "packages/core/src/echotales/core/dependency.py",
+    "packages/pipeline/src/echotales/pipeline/resolve/revelation.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_dependency.py",
+    "packages/pipeline/tests/test_revelation.py"
+   ],
+   "notes": "synthetic worlds only; 6 repair cases covered by repair_benchmark.py (180 worlds), 20% weak-evidence worlds defer; not yet run on real-novel hypotheses"
   },
   {
    "id": "R087",
@@ -1043,10 +1090,12 @@
    "section": "Prompt: Phase P",
    "requirement": "Human-score cast, persona/body, costume, injury, location, time, relationship, props, hidden/revealed info, spoiler leakage; measure whether graph improvements reduce adaptation errors",
    "step": "P",
-   "status": "todo",
-   "evidence": [],
+   "status": "owner_dependent",
+   "evidence": [
+    "data/eval/replan/downstream_human_sheet.csv"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "sheet template written (84 rows per 6 scenes x 4 conditions x 14 dimensions incl. image-side); needs owner scoring; no images generated"
   },
   {
    "id": "R093",
