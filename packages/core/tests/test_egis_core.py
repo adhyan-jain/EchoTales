@@ -1,4 +1,4 @@
-"""Tests for EGIS core models, SQLite schema v4 migrations/CRUD, and StateResolver."""
+"""Tests for EGIS core models, SQLite schema v5 migrations/CRUD, and StateResolver."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ def test_store_egis_crud_and_state_of_firewall() -> None:
     nid = "egis-core"
     store.add_novel(nid, "EGIS Core", "en", "fantasy")
     meta_ver = store.conn.execute("SELECT value FROM schema_meta WHERE key='version'").fetchone()[0]
-    assert int(meta_ver) == SCHEMA_VERSION == 4
+    assert int(meta_ver) == SCHEMA_VERSION == 5
 
     s_a = Self(
         id="self_a",

@@ -379,6 +379,42 @@ class ResolutionMethod(StrEnum):
     MANUAL = "MANUAL"
 
 
+class ObservationKind(StrEnum):
+    """What a ledger row records (replan section "Events must exist before identity is settled").
+
+    STATE is the third kind so a stative assertion ("her hair was white") is
+    ledgered the same way an event or a claim is, without becoming a fact.
+    """
+
+    EVENT = "EVENT"
+    CLAIM = "CLAIM"
+    STATE = "STATE"
+
+
+class Modality(StrEnum):
+    """How the text commits to a proposition (replan "Truth must be a layered object").
+
+    Only ASSERTED can ever be a candidate for world truth; every other member
+    says someone thought, feared, remembered, predicted or imagined it.
+    """
+
+    ASSERTED = "ASSERTED"
+    BELIEVED = "BELIEVED"
+    SUSPECTED = "SUSPECTED"
+    REMEMBERED = "REMEMBERED"
+    PREDICTED = "PREDICTED"
+    COUNTERFACTUAL = "COUNTERFACTUAL"
+    FICTION_IN_FRAME = "FICTION_IN_FRAME"
+
+
+class ClaimTruth(StrEnum):
+    """Claim verdict. Derived from the event log, never stored on the claim row."""
+
+    SUPPORTED = "SUPPORTED"
+    REFUTED = "REFUTED"
+    UNRESOLVED = "UNRESOLVED"
+
+
 # The observer whose knowledge-time equals the discourse position: the reader
 # knows a fact the moment it is narrated.
 OBSERVER_READER = "READER"

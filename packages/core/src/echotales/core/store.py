@@ -84,8 +84,9 @@ from echotales.core.models import (
     StoryBibleSnapshot,
     VoiceProfile,
 )
+from echotales.core.repstore import REPRESENTATION_SCHEMA, RepresentationMixin
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 #: Added to `mention` after the table first shipped; `_migrate` adds whichever an older database lacks.
 _MENTION_PROVENANCE_COLUMNS: tuple[tuple[str, str], ...] = (
@@ -732,7 +733,7 @@ def normalize_alias(alias: str) -> str:
     return " ".join(alias.split()).casefold()
 
 
-class Store:
+class Store(RepresentationMixin):
     """Typed access to the graph. Owns the connection and the event sequence."""
 
     def __init__(self, path: Path | str = ":memory:") -> None:
@@ -742,6 +743,7 @@ class Store:
         self.conn = sqlite3.connect(self.path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(_SCHEMA)
+        self.conn.executescript(REPRESENTATION_SCHEMA)
         self._migrate()
         self.conn.execute(
             "INSERT OR REPLACE INTO schema_meta(key, value) VALUES ('version', ?)",
