@@ -1,0 +1,227 @@
+{
+ "split": "P&P dev ch1-20",
+ "egis": {
+  "none": {
+   "promoted_with_judgeable_gold": 1783,
+   "wrong": 127,
+   "wrong_pct_of_promoted": 7.12,
+   "wrong_per_100_gold": 2.62,
+   "review_queue": {
+    "unresolved_pronouns_total": 3007,
+    "per_chapter_mean": 150.3,
+    "per_chapter_min": 16,
+    "per_chapter_max": 523,
+    "per_chapter": [
+     79,
+     78,
+     154,
+     73,
+     61,
+     219,
+     109,
+     168,
+     140,
+     211,
+     160,
+     16,
+     133,
+     80,
+     38,
+     289,
+     77,
+     523,
+     235,
+     164
+    ],
+    "open_review_items": 5
+   }
+  },
+  "high_precision": {
+   "promoted_with_judgeable_gold": 2685,
+   "wrong": 335,
+   "wrong_pct_of_promoted": 12.48,
+   "wrong_per_100_gold": 6.91,
+   "links_added_vs_previous_point": {
+    "previous": "none",
+    "gold_mentions_newly_linked": 902,
+    "wrong": 208,
+    "wrong_pct": 23.06
+   },
+   "strictest_point_slice": {
+    "definition": "links already present at the high_precision point (no per-link confidence is stored for EGIS)",
+    "n": 2685,
+    "wrong_pct": 12.48
+   },
+   "review_queue": {
+    "unresolved_pronouns_total": 1986,
+    "per_chapter_mean": 99.3,
+    "per_chapter_min": 7,
+    "per_chapter_max": 360,
+    "per_chapter": [
+     75,
+     47,
+     96,
+     60,
+     41,
+     144,
+     69,
+     111,
+     85,
+     158,
+     89,
+     7,
+     117,
+     53,
+     19,
+     150,
+     63,
+     360,
+     148,
+     94
+    ],
+    "open_review_items": 5
+   }
+  },
+  "balanced": {
+   "promoted_with_judgeable_gold": 3358,
+   "wrong": 584,
+   "wrong_pct_of_promoted": 17.39,
+   "wrong_per_100_gold": 12.04,
+   "links_added_vs_previous_point": {
+    "previous": "high_precision",
+    "gold_mentions_newly_linked": 699,
+    "wrong": 268,
+    "wrong_pct": 38.34
+   },
+   "strictest_point_slice": {
+    "definition": "links already present at the high_precision point (no per-link confidence is stored for EGIS)",
+    "n": 2660,
+    "wrong_pct": 11.88
+   },
+   "review_queue": {
+    "unresolved_pronouns_total": 1233,
+    "per_chapter_mean": 61.6,
+    "per_chapter_min": 2,
+    "per_chapter_max": 240,
+    "per_chapter": [
+     53,
+     34,
+     44,
+     47,
+     30,
+     79,
+     47,
+     65,
+     54,
+     110,
+     57,
+     2,
+     74,
+     30,
+     8,
+     49,
+     37,
+     240,
+     101,
+     72
+    ],
+    "open_review_items": 5
+   }
+  },
+  "experimental": {
+   "promoted_with_judgeable_gold": 3571,
+   "wrong": 707,
+   "wrong_pct_of_promoted": 19.8,
+   "wrong_per_100_gold": 14.57,
+   "links_added_vs_previous_point": {
+    "previous": "balanced",
+    "gold_mentions_newly_linked": 213,
+    "wrong": 123,
+    "wrong_pct": 57.75
+   },
+   "strictest_point_slice": {
+    "definition": "links already present at the high_precision point (no per-link confidence is stored for EGIS)",
+    "n": 2661,
+    "wrong_pct": 11.91
+   },
+   "review_queue": {
+    "unresolved_pronouns_total": 985,
+    "per_chapter_mean": 49.2,
+    "per_chapter_min": 2,
+    "per_chapter_max": 220,
+    "per_chapter": [
+     23,
+     22,
+     39,
+     45,
+     14,
+     62,
+     39,
+     54,
+     47,
+     78,
+     50,
+     2,
+     43,
+     28,
+     8,
+     30,
+     34,
+     220,
+     90,
+     57
+    ],
+    "open_review_items": 5
+   }
+  }
+ },
+ "hybrid": {
+  "source": "data/eval/replan/hybrid_dev.json (WP2, dev, scorer cross-fitted)",
+  "operating_points": {
+   "high_precision": {
+    "threshold": 0.95,
+    "links_promoted": 190,
+    "wrong_pct_of_added_with_gold": 10.5,
+    "wrong_per_100_linked_all": 7.36,
+    "deferred_unresolved_pronouns_total": 2817,
+    "deferred_per_chapter_mean": 140.8
+   },
+   "balanced": {
+    "threshold": 0.85,
+    "links_promoted": 735,
+    "wrong_pct_of_added_with_gold": 19.2,
+    "wrong_per_100_linked_all": 10.36,
+    "deferred_unresolved_pronouns_total": 2272,
+    "deferred_per_chapter_mean": 113.6
+   },
+   "high_coverage": {
+    "threshold": 0.15,
+    "links_promoted": 2607,
+    "wrong_pct_of_added_with_gold": 31.4,
+    "wrong_per_100_linked_all": 20.34,
+    "deferred_unresolved_pronouns_total": 400,
+    "deferred_per_chapter_mean": 20.0
+   }
+  },
+  "top_confidence_quartile": {
+   "definition": "threshold whose cumulative link count is closest to 25% of the links at threshold 0.05",
+   "threshold": 0.85,
+   "links_promoted": 735,
+   "wrong_pct_of_added_with_gold": 19.2,
+   "wrong_per_100_linked_all": 10.36,
+   "deferred_unresolved_pronouns_total": 2272,
+   "deferred_per_chapter_mean": 113.6,
+   "cumulative_share_of_links_pct": 27.49
+  },
+  "top_190_links_ge_0.95": {
+   "threshold": 0.95,
+   "links_promoted": 190,
+   "wrong_pct_of_added_with_gold": 10.5,
+   "wrong_per_100_linked_all": 7.36,
+   "deferred_unresolved_pronouns_total": 2817,
+   "deferred_per_chapter_mean": 140.8
+  },
+  "note": "deferred = pronouns the hybrid left unresolved (n_pronouns_unresolved minus links added); per-chapter exact counts need per-link output, so the mean over 20 chapters is given"
+ },
+ "wallclock_s": 0.5
+}
