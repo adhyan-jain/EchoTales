@@ -139,24 +139,25 @@ def clean(d: dict | None) -> dict | None:
     return {"events": ev, "mental_states": ms} if (ev or ms) else None
 
 
-def write_state(store: Store, nid: str, ex: dict) -> None:
+def write_state(store: Store, nid: str, ex: dict, base: int = 0) -> None:
     """Events are mention-bound ledger rows; doxastic/intention states are epistemic_state rows; desire/emotion stay ledger rows
     because Attitude has no DESIRES/FEELS member (a stated limitation, not patched here)."""
     n = 0
+    P = lambda k: DiscoursePosition(chapter=1, offset=base + 10 * k)  # noqa: E731
     for e in ex["events"]:
         args = [ArgumentRef(role="actor", mention_id=W.mention_id(nid, e["actor"]))]
         args += [ArgumentRef(role="witness", mention_id=W.mention_id(nid, w)) for w in e["witnesses"]]
         args.append(ArgumentRef(role="action", literal=e["action"]))
-        store.add_ledger_observation(EventObservation(id=f"{nid}:e{n}", novel_id=nid, chapter_from=1, offset_from=10 * n, discourse_pos=pos(n),
+        store.add_ledger_observation(EventObservation(id=f"{nid}:e{n}", novel_id=nid, chapter_from=1, offset_from=base + 10 * n, discourse_pos=P(n),
                                                       predicate="event", extractor=W.LLM, extractor_version="chartom_c1", arguments=args))
         n += 1
     for m in ex["mental_states"]:
         att = ATTITUDES.get(m["attitude"])
         if att is not None:
-            store.add_epistemic_state(nid, EpistemicState(agent_id=m["agent"], attitude=att, proposition_ref=m["content"], learned_at=pos(n)))
+            store.add_epistemic_state(nid, EpistemicState(agent_id=m["agent"], attitude=att, proposition_ref=m["content"], learned_at=P(n)))
         else:
             store.add_ledger_observation(EventObservation(
-                id=f"{nid}:e{n}", novel_id=nid, chapter_from=1, offset_from=10 * n, discourse_pos=pos(n), predicate=m["attitude"] or "feels",
+                id=f"{nid}:e{n}", novel_id=nid, chapter_from=1, offset_from=base + 10 * n, discourse_pos=P(n), predicate=m["attitude"] or "feels",
                 extractor=W.LLM, extractor_version="chartom_c1",
                 arguments=[ArgumentRef(role="agent", mention_id=W.mention_id(nid, m["agent"])), ArgumentRef(role="content", literal=m["content"])]))
         n += 1
@@ -167,16 +168,16 @@ def agent_names(ex: dict) -> list[str]:
     return list(dict.fromkeys(names))
 
 
-def state_text(store: Store, nid: str, question: str, budget: int, agents: list[str]) -> tuple[str, int]:
+def state_text(store: Store, nid: str, question: str, budget: int, agents: list[str], at: DiscoursePosition = END) -> tuple[str, int]:
     """Rows for characters named in the question (all characters when none matches); returns text and row count for the named ones."""
     sr = StateResolver(store, nid)
-    obs = store.list_ledger_observations(nid)
+    obs = [o for o in store.list_ledger_observations(nid) if o.discourse_pos <= at]
     ql = question.lower()
     named = [a for a in agents if a.split()[0].lower() in ql or a.lower() in ql]
     use = named or list(agents)
     lines: list[str] = []
     for a in use:
-        for st in sr.beliefs_of(a, END):
+        for st in sr.beliefs_of(a, at):
             lines.append(f"{a} {st.attitude.value.lower()}: {st.proposition_ref}")
         for o in sorted(obs, key=lambda o: o.discourse_pos.offset):
             r: dict[str, list[str]] = {}

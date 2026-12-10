@@ -1,0 +1,91 @@
+{
+ "label": "DetectiveQA human_anno (Apache-2.0), prefix-truncated MCQ proxy; small n",
+ "registered": "before any run; question ids are [novel_id, index in human_anno questions]",
+ "rule": "questions with answer_position <= 900; the 5 novels with most such questions (ties by id); the 5th is DEV, the other 4 are EVAL",
+ "dev": {
+  "novels": [
+   198
+  ],
+  "questions": [
+   [
+    198,
+    0
+   ],
+   [
+    198,
+    1
+   ],
+   [
+    198,
+    2
+   ]
+  ]
+ },
+ "eval": {
+  "novels": [
+   140,
+   150,
+   151,
+   203
+  ],
+  "questions": [
+   [
+    140,
+    0
+   ],
+   [
+    140,
+    1
+   ],
+   [
+    140,
+    2
+   ],
+   [
+    150,
+    0
+   ],
+   [
+    150,
+    1
+   ],
+   [
+    150,
+    2
+   ],
+   [
+    151,
+    0
+   ],
+   [
+    151,
+    1
+   ],
+   [
+    151,
+    2
+   ],
+   [
+    203,
+    1
+   ],
+   [
+    203,
+    2
+   ],
+   [
+    203,
+    3
+   ],
+   [
+    203,
+    9
+   ]
+  ]
+ },
+ "rules": {
+  "max_prompt_attempts_per_system_on_dev": 3,
+  "eval_never_inspected_during_development": true,
+  "windows": "4000 chars, paragraph aligned, only windows ending <= answer paragraph are usable"
+ }
+}
