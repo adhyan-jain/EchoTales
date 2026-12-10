@@ -1,0 +1,75 @@
+{
+ "frozen_at_git_sha": "8b7ff880ea9363c6b32af530f8fbf6ef4fe0885e",
+ "frozen_on": "2026-12-10",
+ "rule": "WP11 freeze: apply the pre-declared selection rules to data/eval/replan/wp11_dev.json and write wp11_frozen_configs.json.\n\nRules (declared here, in code, before any test/LitBank-80 scoring):\n  attach_*  one config per source set on the WP5 max-coverage state: f-coref only (LitBank-clean), BookNLP only,\n            both with >= 2 sources. All three are frozen and scored.\n  tier_precision  the tier config with the lowest mean (P&P dev, LitBank-80) mention-level wrong-link rate among configs\n            adding >= 300 links on both datasets.\n  tier_coverage   among tier configs with wrong-link rate <= 20% on both datasets, the highest mean dev LEA F1.\n  primary   unchanged (`wp5_max_coverage`) unless a config that uses no LitBank-trained system (BookNLP is trained on\n            LitBank, so any config with the booknlp source is excluded) beats it on dev LEA F1 on both datasets with a\n            false-merge rate at most +0.5 points higher on both. The declared outcome is written below.\nNothing is read from P&P test or any LitBank holdout.",
+ "primary": "wp5_max_coverage",
+ "primary_outcome": "no LitBank-clean WP11 config met the primary rule on dev (f-coref-only attachment raises the LitBank-80 false-merge rate by more than 0.5 points); primary unchanged",
+ "selected": {
+  "tier_precision": "tier_k3_p0.85",
+  "tier_coverage": "tier_k2_p0.5"
+ },
+ "base_state_note": "attach configs start from the WP2 hhc state + WP5 max-coverage chains (threshold 0.05); tier configs start from the hhc state with its pronoun links retracted (EGIS names + coref evidence only) and add only the tier links; pronoun scorer = pc.HybridScorer.default(), chain scorer as in wp5_chain_scorers.json (pp_test / lb_fold)",
+ "booknlp_litbank_contaminated": [
+  "wp11_attach_bn",
+  "wp11_attach_both",
+  "wp11_tier_precision",
+  "wp11_tier_coverage (when min_sources counts BookNLP)"
+ ],
+ "configs": {
+  "wp11_attach_fc": {
+   "config": {
+    "base": "hhc",
+    "chains": 0.05,
+    "attach": {
+     "sources": [
+      "fcoref"
+     ],
+     "min_sources": 1
+    }
+   }
+  },
+  "wp11_attach_bn": {
+   "config": {
+    "base": "hhc",
+    "chains": 0.05,
+    "attach": {
+     "sources": [
+      "booknlp"
+     ],
+     "min_sources": 1
+    }
+   }
+  },
+  "wp11_attach_both": {
+   "config": {
+    "base": "hhc",
+    "chains": 0.05,
+    "attach": {
+     "sources": [
+      "fcoref",
+      "booknlp"
+     ],
+     "min_sources": 2
+    }
+   }
+  },
+  "wp11_tier_precision": {
+   "config": {
+    "base": "none",
+    "tier": {
+     "min_sources": 3,
+     "thr": 0.85
+    }
+   }
+  },
+  "wp11_tier_coverage": {
+   "config": {
+    "base": "none",
+    "tier": {
+     "min_sources": 2,
+     "thr": 0.5
+    }
+   }
+  }
+ }
+}
