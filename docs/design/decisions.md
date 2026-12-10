@@ -679,3 +679,33 @@ Whenever a decision is made or reversed, or a phase step lands, add or update an
 - **Why**: P&P dev LEA F1 15.8 to 34.7; frozen test 12.3 to 27.1 against BookNLP 37.0 (BookNLP still significantly ahead); fewer wrong merges than BookNLP per 100 gold but at lower coverage; per-link accuracy 40-80% is too low for a default. Chain depth is tracked so one wrong speaker does not colour a conversation (`max_chain_depth`, off).
 - **Also**: surface reassignment between Selves is mention-level and logged (`resolve/correction.py`); the chapter bootstrap is replaced by half-sampling for paired claims; the RI Studio is read through a read-only adapter with stable unknown ids (`eval/studio_adapter.py`).
 - **Status**: merged; numbers in `docs/results/KG_RND_2026-12.md` 5c; progress record `data/eval/COREF_PROGRESS.md`.
+
+### D78. Final holdout: the primary EGIS config loses to raw f-coref on LitBank-20; the result stands (2026-12-10)
+- **Decided**: the LitBank-20 holdout (docs i%5==0) was scored once with the primary config declared before any re-scoring (`wp5_max_coverage`), baselines raw f-coref and local BookNLP (labelled LitBank-contaminated), no config change afterwards.
+- **Why / effect**: headline shared-person view LEA F1 EGIS 45.14, f-coref 57.84 (diff -12.7, half-sample CI [-16.6, -8.8], permutation p 0.001), BookNLP 42.94 (EGIS +2.2, CI [-7.5, 11.9], p 0.90). Exact false merges per 100 links 14.3 / 18.8 / 28.0 at coverage 45.8 / 58.7 / 52.9. No superiority claim over mature coreference is made. Record: `data/eval/replan/final_holdout_litbank20.json`.
+- **Status**: measured, committed.
+
+### D79. Proposal-first architecture: runnable coref (f-coref) proposes, EGIS keeps evidence and state (2026-12-10)
+- **Decided**: strongest permissively licensed runnable coreference model is the proposal input; EGIS is the evidence, provenance, hypothesis and observer-state layer; proposals promote only through `promote_hypothesis` gates.
+- **Why**: D78 shows EGIS's own linking is not competitive, while the ledger, state and repair layers measured correctly on synthetic and structured data (repair 180/180, OpenToM structured-plot reasoning 86.5% vs 60.0%).
+- **Status**: decided; `report` in `docs/results/NARRATIVE_RND_2026-12.md`.
+
+### D80. EGIS's own coref extras stay default off (2026-12-10)
+- **Decided**: discourse linker, provisional chains (WP5), chain-nominal attachment and multi-source tier (WP11), GBDT scorer (WP13), frame segmenter, continuity proposer and event-ranking features stay off by default.
+- **Why**: WP5/WP11 lose 12.7 LEA to f-coref on the holdout; the multi-source tier is 10-12% wrong at the best precision point (target < 2%); GBDT gives an operating-point shift, not a LEA gain; frames and continuity are validated on synthetic data only.
+- **Status**: settings defaults unchanged.
+
+### D81. Collective inference and learned cross-encoder rejected (2026-12-10)
+- **Decided**: Phase H (greedy, beam over components <= 20) and the DeBERTa-v3-base pair cross-encoder arm are rejected; the qwen3:8b adjudicator and PSL are not attempted.
+- **Why**: best decoder dev LEA -2.0 (P&P) / +0.3 (LitBank), test greedy 38.31 and beam 38.59 vs 39.45; cross-encoder AUC 0.723 vs GBDT 0.751; no bounded ambiguous band for an adjudicator (SAME reaches 90% precision on only 5-8% of mentions).
+- **Status**: results retained in `collective_inference_ablation.json`, `scorer_comparison.json`.
+
+### D82. Comparison discipline: one independent harness, one primary config, exposed and tuning splits labelled (2026-12-10, owner)
+- **Decided**: every headline comparison comes from `scripts/eval/fair_compare.py` (protocol `FAIR_COMPARISON_PROTOCOL.md`), with three scope views, exact pairwise false-merge and split rates beside coverage, jackknife/permutation over independent units, Holm over secondary configs, and a risk-coverage view (`scripts/eval/risk_coverage.py`). Pre-protocol numbers stay in the record, labelled.
+- **Why**: owner instruction that the comparison must not be biased; the B1-B12 audit found scope, proxy, resampling-unit and omitted-baseline biases that had inflated earlier EGIS claims.
+- **Status**: R075 rerun reproduced 6,200 stored numbers to 0.1.
+
+### D83. Human-gold epistemic and event targets are failed or owner-dependent, not claimed (2026-12-10)
+- **Decided**: observer QA (CharToM 0.44 vs 0.85), event participants (MAVEN-Arg non-fiction 0.572 vs 0.90), wrong promotion (about 10% vs 2%) are recorded as failed gates; panel state continuity and the events/frames/scene-state oracles are owner_dependent for lack of human gold.
+- **Why**: owner rule that gate failures are attributed and reported, and that unfinished work is never claimed complete. The 8B reader is the extraction ceiling (state layer is correct on structured input).
+- **Status**: recorded in `REPLAN_TRACEABILITY.json`; no gate was relaxed.

@@ -331,7 +331,7 @@
     "data/eval/replan/wp5_test_frozen.json,data/eval/replan/wp5_litbank.json"
    ],
    "tests": [],
-   "notes": "WP5 frozen scores. P&P test: wp5_gate LEA 36.95 vs best runnable baseline hybrid_high_coverage 36.77 and BookNLP 36.96 (within 3, CoNLL -1.9 vs BookNLP). LitBank-80: best WP5 LEA 45.10 (max_coverage) vs raw f-coref 53.27, gap 8.2 (gate config 40.22, gap 13.1), CoNLL gap -2.8 at max_coverage. Not within 3 on LitBank; pre-registered WP5 gate fails. Remaining loss: 3,194 gold mentions are unlinked nominals in chains already mapped to a Self."
+   "notes": "Re-confirmed on the fair harness and the untouched LitBank-20 holdout (scored once): primary wp5_max_coverage LEA 45.14 vs raw f-coref 57.84 (diff -12.7, half-sample CI [-16.6,-8.8], permutation p 0.001); BookNLP local 42.94 is LitBank-contaminated. Earlier WP5 frozen numbers: P&P test within 3 of BookNLP, LitBank-80 gap 8.2 to f-coref"
   },
   {
    "id": "R024",
@@ -651,7 +651,7 @@
    "section": "Gates",
    "requirement": "Gate 1: oracle substitutions (gold mentions, speaker, addressee, candidate set, mention->entity, events, frames) with effect measured separately, before scorer engineering",
    "step": "A",
-   "status": "in_progress",
+   "status": "owner_dependent",
    "evidence": [
     "data/eval/replan/oracle_decomposition_dev.json",
     "scripts/eval/oracle_decomposition.py"
@@ -659,7 +659,7 @@
    "tests": [
     "packages/pipeline/tests/test_discourse_pronouns.py"
    ],
-   "notes": "Measured on P&P dev: gold mentions, speaker, addressee, candidate set, identity per mention type, each alone vs balanced and experimental. Not yet: events, frames, scene-state accuracy, storyboard correctness, candidate recall (no events/frames layer exists yet)."
+   "notes": "RAN (P&P dev, coref side): gold mentions, gold speaker, gold addressee, gold candidate set, gold identity per mention type, each alone vs balanced and experimental. NOT RUN: gold-events oracle and gold-frames oracle, scene-state and storyboard oracles, because no human gold events/frames/scene states exist (frame_suite is synthetic, LitBank events are triggers only, MAVEN-Arg is non-fiction); the proxy cast/wrong-person oracle is R046. Needs owner annotation to complete"
   },
   {
    "id": "R046",
@@ -773,20 +773,28 @@
    "section": "Statistical discipline",
    "requirement": "Paired resampling only over independent units; per-book results; permutation tests for paired comparisons",
    "step": "stats",
-   "status": "todo",
-   "evidence": [],
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/fair_comparison.json",
+    "packages/pipeline/src/echotales/pipeline/eval/fair.py",
+    "scripts/eval/fair_compare.py"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "Fair harness: paired half-sampling and jackknife pseudo-values over chapters (P&P) or documents (LitBank, n=20 holdout, n=80 exposed), paired sign-flip permutation (2000 draws) with Holm over the secondary family; per-unit results kept. Per-book: P&P is one book; the 5 unused PD books are behaviour-only (no gold), so no per-book accuracy exists beyond P&P"
   },
   {
    "id": "R055",
    "section": "Statistical discipline",
    "requirement": "Expose coverage; merge precision and split errors separately; risk-coverage curves; distinguish tuning / exposed test / untouched holdout",
    "step": "stats",
-   "status": "todo",
-   "evidence": [],
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/fair_comparison.json",
+    "data/eval/replan/final_holdout_litbank20.json",
+    "scripts/eval/risk_coverage.py"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "Every row carries linking coverage, exact false-merge per 100 predicted links and split per 100 gold links separately; risk_coverage key added (threshold curve on the tuning splits plus every system's coverage vs false-merge point per dataset); split labels tuning / exposed / holdout on each dataset"
   },
   {
    "id": "R056",
@@ -823,13 +831,13 @@
    "section": "Hardware budget",
    "requirement": "Cross-encoder <=300M fp16; LLM Q4 <=8B one at a time; graph/solver CPU; cached small embeddings; SQLite FTS/vector index retrieval; bounded component; no full-novel prompt; no CPU offload",
    "step": "resources",
-   "status": "todo",
+   "status": "implemented_unverified",
    "evidence": [
     "data/eval/replan/scorer_comparison.json",
     "scripts/eval/wp13b_xenc.py"
    ],
    "tests": [],
-   "notes": "WP13b: the 184M cross-encoder trained and ran in fp16 on GPU (~7.5 GB, batch 16, max_len 256, 21 min for 5 folds), one GPU job at a time, no CPU offload; retrieval/graph parts of this requirement are outside WP13"
+   "notes": "Met and measured: 184M cross-encoder fp16 on GPU (~7.5 GB, one GPU job at a time, no CPU offload), qwen3:8b ctx 4096 one at a time, graph/solver on CPU, no full-novel prompt. Not built: cached small embeddings and SQLite FTS/vector retrieval index (no semantic channel, R082), so the bounded-retrieval half is unverified"
   },
   {
    "id": "R059",
@@ -1036,10 +1044,14 @@
    "section": "Prompt: Phase A",
    "requirement": "Freeze production config; reproduce P&P dev/test EGIS, BookNLP, Maverick, LitBank, LotM/ORV/RI behaviour checks",
    "step": "A",
-   "status": "todo",
-   "evidence": [],
+   "status": "verified",
+   "evidence": [
+    "data/eval/discourse_behavior_other_novels.json",
+    "data/eval/replan/fair_comparison.json",
+    "scripts/eval/fair_compare.py"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "Frozen primary (wp5_max_coverage + frozen wp11/wp13 files) rerun on P&P dev/test and LitBank-80: 6,200 stored numbers match to 0.1; only Holm p values (secondary family grew) and precomputed-BookNLP pairs differ. LotM/ORV/RI behaviour checks rerun (about 25 min CPU): link counts and rates and alias-unchanged flags identical to the stored file. Maverick numbers are precomputed predictions, not rerun"
   },
   {
    "id": "R076",
@@ -1074,13 +1086,14 @@
    "section": "Prompt: Phase B",
    "requirement": "Measure agreement, disagreement, error overlap, oracle union recall, candidate recall, precision on agreement and on disagreement; no ensemble before complementary error shown",
    "step": "B",
-   "status": "in_progress",
+   "status": "verified",
    "evidence": [
+    "data/eval/replan/candidate_recall_dev.json",
     "data/eval/replan/proposal_overlap_dev.json",
     "scripts/eval/proposal_overlap.py"
    ],
    "tests": [],
-   "notes": "Agreement, disagreement, error overlap, union recall, precision on agreement/disagreement measured on P&P dev for 6 sources; candidate recall not measured. Proxy is majority-gold; precomputed Maverick/longdoc/dualcache are CC BY-NC research ceilings."
+   "notes": "Agreement, disagreement, error overlap, union recall, precision on agreement/disagreement (proposal_overlap_dev.json) and candidate recall per channel (candidate_recall_dev.json) measured on P&P dev; the ensemble was built only as the WP11 multi-source tier, which then failed R032, so no ensemble ships by default"
   },
   {
    "id": "R079",
@@ -1299,10 +1312,13 @@
    "section": "Prompt: acceptance policy",
    "requirement": "Reject failed ideas and retain the result; never tune on exposed P&P test; report per-book and uncertainty; no cherry-picked headline cases",
    "step": "prereg",
-   "status": "todo",
-   "evidence": [],
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/NARRATIVE_RND_PROGRESS.md",
+    "docs/results/NARRATIVE_RND_2026-12.md"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "Rejections retained with results (Phase H collective inference, DeBERTa cross-encoder arm, WP11 tier, multi-source ensemble); P&P test never used for tuning (configs frozen on dev, scored once); per-unit CIs reported; headline cases are the full dataset, not selected"
   },
   {
    "id": "R095",
@@ -1431,17 +1447,21 @@
    "section": "Prompt: deliverables",
    "requirement": "DELIVERABLE: baseline runs",
    "step": "deliverable",
-   "status": "todo",
-   "evidence": [],
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/booknlp_local.json",
+    "data/eval/replan/fair_comparison.json",
+    "data/eval/replan/final_holdout_litbank20.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "Baselines run: local BookNLP small (P&P, LitBank-80, LitBank-20; big skipped for 8 GB laptop memory), raw f-coref, EGIS none/experimental. Maverick, longdoc and dual-cache only as precomputed BOOKCOREF predictions (CC BY-NC research, not runnable); training corpus of the off-the-shelf ones unknown, flagged"
   },
   {
    "id": "R106",
    "section": "Prompt: deliverables",
    "requirement": "DELIVERABLE: oracle decomposition",
    "step": "deliverable",
-   "status": "in_progress",
+   "status": "owner_dependent",
    "evidence": [
     "data/eval/replan/oracle_decomposition_dev.json",
     "scripts/eval/oracle_decomposition.py"
@@ -1449,7 +1469,7 @@
    "tests": [
     "packages/pipeline/tests/test_discourse_pronouns.py"
    ],
-   "notes": "Measured on P&P dev: gold mentions, speaker, addressee, candidate set, identity per mention type, each alone vs balanced and experimental. Not yet: events, frames, scene-state accuracy, storyboard correctness, candidate recall (no events/frames layer exists yet)."
+   "notes": "RAN (P&P dev, coref side): gold mentions, gold speaker, gold addressee, gold candidate set, gold identity per mention type, each alone vs balanced and experimental. NOT RUN: gold-events oracle and gold-frames oracle, scene-state and storyboard oracles, because no human gold events/frames/scene states exist (frame_suite is synthetic, LitBank events are triggers only, MAVEN-Arg is non-fiction); the proxy cast/wrong-person oracle is R046. Needs owner annotation to complete"
   },
   {
    "id": "R107",
@@ -1509,24 +1529,30 @@
    "section": "Prompt: deliverables",
    "requirement": "DELIVERABLE: epistemic challenge results",
    "step": "deliverable",
-   "status": "in_progress",
+   "status": "verified",
    "evidence": [
     "data/eval/replan/chartom_qa_compare.json",
     "data/eval/replan/detectiveqa_compare.json",
-    "data/eval/replan/maven_arg_eval.json"
+    "data/eval/replan/maven_arg_eval.json",
+    "data/eval/replan/opentom_eval.json",
+    "data/eval/replan/spoiler_leakage.json",
+    "data/eval/replan/state_qa_compare.json"
    ],
    "tests": [],
-   "notes": "human-gold evaluations run (CharToM-QA, DetectiveQA proxy, MAVEN-Arg non-fiction); all report failed_gate or no gain; deliverable not complete"
+   "notes": "Deliverable complete, result is mostly negative: OpenToM structured-plot oracle reasoning 86.5% vs 60.0% baseline (extraction removed, 7748 belief questions); OpenToM text-only c 0.673 vs RAG 0.525 vs flat KG 0.463 (LLM-drafted proxy); CharToM human gold c 0.44 vs passage 0.45 (failed 0.85 gate); DetectiveQA n=13 no difference; spoiler 1/48 leak vs flat dossier 4/48 (n too small to show <1%)"
   },
   {
    "id": "R112",
    "section": "Prompt: deliverables",
    "requirement": "DELIVERABLE: resource measurements",
    "step": "deliverable",
-   "status": "todo",
-   "evidence": [],
+   "status": "verified",
+   "evidence": [
+    "data/eval/replan/resources_summary.json",
+    "scripts/eval/resources_summary.py"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "24 rows collected from the WP JSONs; peak RSS not recorded for several CPU stages and VRAM not measured for CPU stages by design; GPU stages all under 8 GB (cross-encoder ~7.5 GB at batch 16)"
   },
   {
    "id": "R113",
@@ -1557,20 +1583,25 @@
    "section": "Prompt: deliverables",
    "requirement": "DELIVERABLE: rejected approaches",
    "step": "deliverable",
-   "status": "todo",
-   "evidence": [],
+   "status": "verified",
+   "evidence": [
+    "docs/results/NARRATIVE_RND_2026-12.md"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "Rejected approaches listed with measured reasons in section 'Rejected approaches'"
   },
   {
    "id": "R116",
    "section": "Prompt: deliverables",
    "requirement": "DELIVERABLE: final architecture decision",
    "step": "deliverable",
-   "status": "todo",
-   "evidence": [],
+   "status": "verified",
+   "evidence": [
+    "docs/design/decisions.md",
+    "docs/results/NARRATIVE_RND_2026-12.md"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "Decision recorded as D78-D83: strongest permissively licensed runnable coref as proposal input plus EGIS evidence/state layer; discourse, chains, collective inference, learned scorer, multi-source tier stay default off"
   },
   {
    "id": "R117",
