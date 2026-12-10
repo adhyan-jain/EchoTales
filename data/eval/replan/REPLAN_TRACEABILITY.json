@@ -709,20 +709,24 @@
    "section": "Gates",
    "requirement": "Independent holdouts: Regency/social, detective, contemporary first-person, SF with clones, unreliable narration, translated JP/KR/CN work, GOLEMcoref where licensing permits; no genre claim from RI+ORV+LotM",
    "step": "O",
-   "status": "todo",
-   "evidence": [],
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/holdout_behaviour.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "5 unused PD books (East Lynne 3322, Big Bow Mystery 28164, Roger Ackroyd 69087, Thuvia 72, Monte Cristo 1184), first 10 chapters, stub, behaviour only, no gold; none in LitBank; no Regency/clone text local; GOLEMcoref not available locally"
   },
   {
    "id": "R053",
    "section": "Gates",
    "requirement": "LitBank useful but not sole proof of book-scale performance",
    "step": "O",
-   "status": "todo",
-   "evidence": [],
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/holdout_behaviour.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "5 unused PD books (East Lynne 3322, Big Bow Mystery 28164, Roger Ackroyd 69087, Thuvia 72, Monte Cristo 1184), first 10 chapters, stub, behaviour only, no gold; none in LitBank; no Regency/clone text local; GOLEMcoref not available locally"
   },
   {
    "id": "R054",
@@ -1203,10 +1207,12 @@
    "section": "Prompt: Phase O",
    "requirement": "Evaluate untouched realistic, detective, unreliable first person, SF copies, translated fiction, GOLEMcoref where permitted",
    "step": "O",
-   "status": "todo",
-   "evidence": [],
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/holdout_behaviour.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "5 unused PD books (East Lynne 3322, Big Bow Mystery 28164, Roger Ackroyd 69087, Thuvia 72, Monte Cristo 1184), first 10 chapters, stub, behaviour only, no gold; none in LitBank; no Regency/clone text local; GOLEMcoref not available locally"
   },
   {
    "id": "R092",
@@ -1461,10 +1467,12 @@
    "section": "Prompt: deliverables",
    "requirement": "DELIVERABLE: independent holdout results",
    "step": "deliverable",
-   "status": "todo",
-   "evidence": [],
+   "status": "implemented_unverified",
+   "evidence": [
+    "data/eval/replan/holdout_behaviour.json"
+   ],
    "tests": [],
-   "notes": ""
+   "notes": "5 unused PD books (East Lynne 3322, Big Bow Mystery 28164, Roger Ackroyd 69087, Thuvia 72, Monte Cristo 1184), first 10 chapters, stub, behaviour only, no gold; none in LitBank; no Regency/clone text local; GOLEMcoref not available locally"
   },
   {
    "id": "R114",

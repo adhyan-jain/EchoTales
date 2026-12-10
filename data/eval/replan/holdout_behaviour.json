@@ -1,0 +1,190 @@
+{
+ "label": "NO GOLD, BEHAVIOUR ONLY: not an accuracy claim; nothing here is scored against labels",
+ "settings": "stub LLM, CPU, heuristic detector, frame_segmentation + designation_typing + continuity_proposals + discourse linker (experimental point)",
+ "litbank_overlap": {
+  "social_realism": false,
+  "detective": false,
+  "first_person_unreliable": false,
+  "sf": false,
+  "translated": false
+ },
+ "litbank_note": "True means the book is among LitBank's 100 (possible training contamination for models trained on it); all chosen books should be False",
+ "golemcoref": "not available locally; no download without a licence check (recorded, not run)",
+ "books": {
+  "social_realism": {
+   "genre": "social_realism",
+   "gutenberg_id": "3322",
+   "title_note": "East Lynne (Victorian domestic; no unused Regency text is local)",
+   "chapters_run": 10,
+   "chapters_available": 10,
+   "scratch_db": "data/scratch/replan/holdouts/pg3322.db",
+   "frames_per_type": {
+    "DIALOGUE": 5
+   },
+   "segments": 20,
+   "mentions": 1247,
+   "discourse_pronouns_seen": 0,
+   "discourse_linked": 0,
+   "link_rate_pct": 0.0,
+   "designation_types": {
+    "NAME": 661,
+    "ORTHOGRAPHIC_VARIANT": 319,
+    "PSEUDONYM": 1,
+    "TITLE": 252,
+    "NICKNAME": 1
+   },
+   "designation_bindings_seen": 1234,
+   "continuity_proposals": 0,
+   "continuity_by_kind": {},
+   "selves": 169,
+   "leak_check": {
+    "observer": "READER",
+    "position_chapter": 2.0,
+    "selves_compiled": 169,
+    "leaks": 0
+   },
+   "seconds": 31.2
+  },
+  "detective": {
+   "genre": "detective",
+   "gutenberg_id": "28164",
+   "title_note": "The Big Bow Mystery (locked-room detective)",
+   "chapters_run": 10,
+   "chapters_available": 10,
+   "scratch_db": "data/scratch/replan/holdouts/pg28164.db",
+   "frames_per_type": {
+    "DIALOGUE": 12,
+    "SYSTEM_MESSAGE": 2
+   },
+   "segments": 36,
+   "mentions": 1364,
+   "discourse_pronouns_seen": 0,
+   "discourse_linked": 0,
+   "link_rate_pct": 0.0,
+   "designation_types": {
+    "NAME": 1053,
+    "ORTHOGRAPHIC_VARIANT": 14,
+    "TITLE": 260,
+    "NICKNAME": 5
+   },
+   "designation_bindings_seen": 1332,
+   "continuity_proposals": 0,
+   "continuity_by_kind": {},
+   "selves": 381,
+   "leak_check": {
+    "observer": "READER",
+    "position_chapter": 2.0,
+    "selves_compiled": 381,
+    "leaks": 0
+   },
+   "seconds": 54.0
+  },
+  "first_person_unreliable": {
+   "genre": "first_person_unreliable",
+   "gutenberg_id": "69087",
+   "title_note": "The Murder of Roger Ackroyd (unreliable first-person narrator)",
+   "chapters_run": 10,
+   "chapters_available": 10,
+   "scratch_db": "data/scratch/replan/holdouts/pg69087.db",
+   "frames_per_type": {
+    "VISION": 1,
+    "DIALOGUE": 2
+   },
+   "segments": 15,
+   "mentions": 1148,
+   "discourse_pronouns_seen": 0,
+   "discourse_linked": 0,
+   "link_rate_pct": 0.0,
+   "designation_types": {
+    "NAME": 813,
+    "ORTHOGRAPHIC_VARIANT": 15,
+    "TITLE": 249,
+    "NICKNAME": 2
+   },
+   "designation_bindings_seen": 1079,
+   "continuity_proposals": 0,
+   "continuity_by_kind": {},
+   "selves": 173,
+   "leak_check": {
+    "observer": "READER",
+    "position_chapter": 2.0,
+    "selves_compiled": 173,
+    "leaks": 0
+   },
+   "seconds": 11.9
+  },
+  "sf": {
+   "genre": "sf",
+   "gutenberg_id": "72",
+   "title_note": "Thuvia, Maid of Mars (SF romance; no clone/double text is local that was unused in design; The Invisible Man pg5230 is in LitBank so skipped)",
+   "chapters_run": 10,
+   "chapters_available": 10,
+   "scratch_db": "data/scratch/replan/holdouts/pg72.db",
+   "frames_per_type": {
+    "DIALOGUE": 1
+   },
+   "segments": 12,
+   "mentions": 862,
+   "discourse_pronouns_seen": 0,
+   "discourse_linked": 0,
+   "link_rate_pct": 0.0,
+   "designation_types": {
+    "NAME": 858,
+    "NICKNAME": 4
+   },
+   "designation_bindings_seen": 862,
+   "continuity_proposals": 0,
+   "continuity_by_kind": {},
+   "selves": 85,
+   "leak_check": {
+    "observer": "READER",
+    "position_chapter": 2.0,
+    "selves_compiled": 85,
+    "leaks": 0
+   },
+   "seconds": 15.9
+  },
+  "translated": {
+   "genre": "translated",
+   "gutenberg_id": "1184",
+   "title_note": "The Count of Monte Cristo (French, in English translation; many assumed identities)",
+   "chapters_run": 10,
+   "chapters_available": 10,
+   "scratch_db": "data/scratch/replan/holdouts/pg1184.db",
+   "frames_per_type": {
+    "DIALOGUE": 6,
+    "COUNTERFACTUAL": 2,
+    "VISION": 2,
+    "DOCUMENT": 1
+   },
+   "segments": 28,
+   "mentions": 993,
+   "discourse_pronouns_seen": 0,
+   "discourse_linked": 0,
+   "link_rate_pct": 0.0,
+   "designation_types": {
+    "NAME": 990,
+    "ORTHOGRAPHIC_VARIANT": 2,
+    "NICKNAME": 1
+   },
+   "designation_bindings_seen": 993,
+   "continuity_proposals": 0,
+   "continuity_by_kind": {},
+   "selves": 183,
+   "leak_check": {
+    "observer": "READER",
+    "position_chapter": 2.0,
+    "selves_compiled": 183,
+    "leaks": 0
+   },
+   "seconds": 10.7
+  }
+ },
+ "caveats": [
+  "link rate is 0/0 on every book: the stub-safe heuristic detector emits no pronoun mentions, so the discourse linker saw nothing (an f-coref or EGIS detector run would be needed, not run here)",
+  "continuity proposals are 0 on every book (no body/identity-change cues fired, plausible for these texts; not an accuracy claim)",
+  "leak check: 0 leaks over all compiled Selves at READER position chapter 2; this is a structural check, with 'visible_identities or allowed_facts' for a Self first seen later",
+  "heuristic mention detector over-generates Selves (85-381 per 10 chapters), so counts are behaviour, not entity counts",
+  "run started with MemAvailable about 2.0 GB, below the 3 GB guard; the stub run peaked low and no other process was disturbed"
+ ]
+}
