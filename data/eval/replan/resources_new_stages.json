@@ -1,0 +1,57 @@
+{
+ "split": "P&P dev ch1-20, CPU, ECHOTALES_LLM_MODE=stub",
+ "host": "16 GB RAM laptop, RTX 4060 8 GB (not used)",
+ "stages": {
+  "frame_segmentation": {
+   "returncode": 0,
+   "wallclock_s": 0.9,
+   "peak_rss_mb": 47,
+   "peak_vram_mb_own_pid": 0,
+   "chapters": 20,
+   "non_primary_segments": 0
+  },
+  "event_extraction": {
+   "returncode": 0,
+   "wallclock_s": 10.3,
+   "peak_rss_mb": 620,
+   "peak_vram_mb_own_pid": 0,
+   "events_written": 469
+  },
+  "designation_typing": {
+   "returncode": 0,
+   "wallclock_s": 0.9,
+   "peak_rss_mb": 69,
+   "peak_vram_mb_own_pid": 0,
+   "report": "DesignationReport(novel_id='pride-and-prejudice', bindings_seen=1172, typed=1172, refined=703, by_type={'NAME': 469, 'ORTHOGRAPHIC_VARIANT': 79, 'TITLE': 624})"
+  },
+  "continuity_proposer": {
+   "returncode": 0,
+   "wallclock_s": 1.0,
+   "peak_rss_mb": 70,
+   "peak_vram_mb_own_pid": 0,
+   "report": "ContinuityReport(novel_id='pride-and-prejudice', proposed=0, skipped_existing=0, by_kind={}, edges=[])"
+  },
+  "proposal_checker": {
+   "returncode": 0,
+   "wallclock_s": 1.7,
+   "peak_rss_mb": 70,
+   "peak_vram_mb_own_pid": 0,
+   "proposals": 3576,
+   "pronouns": 3007,
+   "note": "cached f-coref clusters; f-coref inference itself is timed in data/scratch/final/fcoref_dev_clusters.json"
+  },
+  "revelation_repair": {
+   "returncode": 0,
+   "wallclock_s": 0.7,
+   "peak_rss_mb": 58,
+   "peak_vram_mb_own_pid": 0,
+   "cases": 60,
+   "note": "60 in-memory black-box cases; dev DB holds no hypotheses, so no DB-scale repair exists to time"
+  }
+ },
+ "reference_not_remeasured": {
+  "fcoref_inference_dev_20_chapters_cpu_wallclock_s": 37.1,
+  "egis_full_dev_run": "46 s wall, 2588 MB peak RSS, 0 VRAM (data/scratch/final/res_dev.json)"
+ },
+ "note": "peak RSS from wait4 rusage (GNU time not installed); VRAM polled via nvidia-smi per pid with CUDA_VISIBLE_DEVICES empty, so 0 is by construction for CPU stages. All stages fit far below the 3 GB headroom; none loads an LLM."
+}
