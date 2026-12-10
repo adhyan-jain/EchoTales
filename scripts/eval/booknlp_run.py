@@ -87,7 +87,7 @@ def run_booknlp(text: str, tag: str, model: str, pipeline: str) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("target", choices=["pnp", "litbank"])
+    ap.add_argument("target", choices=["pnp", "litbank", "litbank20"])
     ap.add_argument("--model", default="small", choices=["small", "big"])
     ap.add_argument("--limit", type=int, default=0, help="litbank: first N exposed docs (smoke only)")
     a = ap.parse_args()
@@ -101,11 +101,16 @@ def main() -> None:
         (RUNS / f"pnp_{a.model}.json").write_text(json.dumps(res))
         print("pnp", a.model, len(res["mentions"]), "mentions", res["wallclock_s"], "s rss", res["peak_rss_mb"], "MB")
         return
-    docs = litbank_docs()
-    assert len(docs) == 80, len(docs)
+    if a.target == "litbank20":  # final pass only; BookNLP is LitBank-contaminated, labelled so in the report
+        allp = sorted(p.name.removesuffix("_brat.txt") for p in LITBANK_TXT.glob("*_brat.txt"))
+        docs = [d for i, d in enumerate(allp) if i % 5 == 0]
+        assert len(docs) == 20, len(docs)
+    else:
+        docs = litbank_docs()
+        assert len(docs) == 80, len(docs)
     if a.limit:
         docs = docs[: a.limit]
-    out_p = RUNS / f"litbank80_{a.model}.json"
+    out_p = RUNS / (f"litbank20_{a.model}.json" if a.target == "litbank20" else f"litbank80_{a.model}.json")
     done = json.loads(out_p.read_text()) if out_p.exists() and not a.limit else {"model": a.model, "docs": {}}
     t0 = time.perf_counter()
     for d in docs:

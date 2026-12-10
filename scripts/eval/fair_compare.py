@@ -41,6 +41,8 @@ WP5 = ROOT / "data/scratch/replan/wp5"
 CACHE = ROOT / "data/scratch/replan/fair"
 OUT_JSON = ROOT / "data/eval/replan/fair_comparison.json"
 OUT_MD = ROOT / "data/eval/replan/FAIR_COMPARISON_RESULTS.md"
+FINAL_JSON = ROOT / "data/eval/replan/final_holdout_litbank20.json"
+FINAL_MD = ROOT / "data/eval/replan/FINAL_HOLDOUT_RESULTS.md"
 BOOKCOREF_TEST = ROOT / "data/external/bookcoref/annotations/bookcoref_annotations/full/test.jsonl"
 PRED_DIR = ROOT / "data/external/bookcoref/predictions/off_the_shelf"
 FT_DIR = ROOT / "data/external/bookcoref/predictions/finetuned_bookcoref"
@@ -280,10 +282,10 @@ def booknlp_local_pp(chapters, ntok, lo, hi) -> dict[str, dict]:
     return out
 
 
-def booknlp_local_lb(models: list[str], docs: list[str]) -> dict[str, dict]:
+def booknlp_local_lb(models: list[str], docs: list[str], pattern: str = "litbank80_{m}.json") -> dict[str, dict]:
     """Local BookNLP on LitBank-80: `litbank80_<model>.json` {docs: {doc: {mentions: [{cluster, start, end}]}}}; all 80 docs or nothing."""
     out = {}
-    for model, f in _local_model_files("litbank80_{m}.json").items():
+    for model, f in _local_model_files(pattern).items():
         r = json.loads(f.read_text())
         if all(d in r["docs"] for d in docs):
             out[model] = {d: [(m["start"], m["end"], f"{d}:bl{m['cluster']}") for m in r["docs"][d]["mentions"]] for d in docs}
@@ -502,7 +504,7 @@ def run_litbank(holdout: bool, view: str) -> dict:
     if not holdout:  # WP11 states are built on the 80 exposed docs only; the holdout stays reviewer-only
         sysu.update(wp11_systems("lb", view))
         sysu.update(wp13_systems("lb", view))
-    bl_local = booknlp_local_lb(["big", "small"], docs)
+    bl_local = booknlp_local_lb(["big", "small"], docs, "litbank20_{m}.json" if holdout else "litbank80_{m}.json")
     pending = []
     if bl_local:
         sysu["booknlp_local"] = bl_local.get("big") or bl_local["small"]
@@ -522,7 +524,7 @@ def run_litbank(holdout: bool, view: str) -> dict:
 
 
 B_CHECK = [
-    ("B1", "tuning asymmetry", "Partly. Headline = P&P test + LitBank-20 holdout; LitBank-80 and P&P dev labelled EGIS-tuned. Holdout not yet scored (reviewer step), P&P test is exposed.", "partial"),
+    ("B1", "tuning asymmetry", "Partly. Headline = P&P test + LitBank-20 holdout; LitBank-80 and P&P dev labelled EGIS-tuned. LitBank-20 holdout scored once (final_holdout_litbank20.json); P&P test is exposed, so the book-scale claim stays labelled exposed.", "partial"),
     ("B2", "training contamination", "Provenance table per system; BookNLP flagged contaminated on LitBank (trained on LitBank) and excluded from LitBank headline; Maverick/longdoc/dualcache training corpus UNKNOWN offline, flagged unknown.", "satisfied with unknowns"),
     ("B3", "mention-scope asymmetry", "Three views for every system: strict (no filter), shared_person (HEADLINE: gold-free rule, one spaCy en_core_web_sm NER pass, keep cluster iff PERSON-tagged or gendered-pronoun mention and no non-person tag dominates; LitBank all-entities = strict), gold_anchored (lenient, reads gold, optimistic). BookNLP characters dict also shown.", "satisfied"),
     ("B4", "proxy wrong-merge", "Exact pairwise false-merge / split counts are primary; majority proxy kept as a secondary column; unit test test_B4_majority_proxy_undercounts_big_wrong_cluster demonstrates the undercount.", "satisfied"),
@@ -531,7 +533,7 @@ B_CHECK = [
     ("B7", "coverage asymmetry", "linking_coverage_pct and pred_links beside every false-merge rate; no matched-coverage claim made (BookNLP/Maverick have no confidence).", "satisfied"),
     ("B8", "mention detection", "End-to-end and gold-mention-conditioned LEA (only aligned system mentions) both reported.", "satisfied"),
     ("B9", "model resources", "Timing table (wallclock, peak RSS where recorded) for EGIS stages, f-coref and BookNLP-local (when run); precomputed systems 'not measured locally'. Peak RSS for f-coref/hhc not recorded; VRAM not measured.", "partial"),
-    ("B10", "precomputed vs local runs", "booknlp_local is the primary BookNLP row when present; precomputed shown for reference. Local run pending at first scoring.", "pending"),
+    ("B10", "precomputed vs local runs", "booknlp_local is the primary BookNLP row when present; precomputed shown for reference. Local BookNLP small (big skipped for memory) run on P&P, LitBank-80 and LitBank-20; it is LitBank-contaminated, reference only on LitBank.", "satisfied with limits"),
     ("B11", "unit of resampling", "Paired half-sampling (100 draws, sd x sqrt(0.5), centred on the full estimate) and paired sign-flip permutation (2000 draws) over chapters/docs; with-replacement bootstrap not used.", "satisfied"),
     ("B12", "reporting selection", "All metrics for every system incl. where EGIS loses; results markdown is generated from the JSON by code.", "satisfied"),
 ]
@@ -606,6 +608,13 @@ def main() -> None:
     res["timing_b9"] = timing_table()
     res["bias_checklist"] = [{"id": b, "bias": n, "evidence": e, "status": s} for b, n, e, s in B_CHECK]
     res["biases_found"] = BIASES_FOUND
+    if a.final_holdout:  # separate artefacts: the exposed-split comparison file is not touched by the one-shot holdout
+        res["datasets"] = {k: v for k, v in res["datasets"].items() if k.startswith("litbank20")}
+        res["final_holdout"] = {"scored_once": True, "env": "ECHOTALES_FINAL_HOLDOUT=1", "primary": PRIMARY_EGIS, "booknlp": "contaminated: trained on LitBank, reference only"}
+        FINAL_JSON.write_text(json.dumps(res, indent=1) + "\n")
+        FINAL_MD.write_text(to_markdown(res))
+        print("wrote", FINAL_JSON, FINAL_MD)
+        return
     OUT_JSON.write_text(json.dumps(res, indent=1) + "\n")
     OUT_MD.write_text(to_markdown(res))
     print("wrote", OUT_JSON, OUT_MD)

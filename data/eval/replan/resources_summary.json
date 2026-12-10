@@ -1,0 +1,249 @@
+{
+ "host": "16 GB RAM laptop, RTX 4060 8 GB; one model at a time, no CPU offload of heavy models",
+ "rows": [
+  {
+   "stage": "EGIS stage frame_segmentation (P&P dev ch1-20)",
+   "device": "cpu",
+   "wallclock_s": 0.9,
+   "peak_rss_mb": 47,
+   "peak_vram_mib": 0,
+   "source": "resources_new_stages.json",
+   "note": ""
+  },
+  {
+   "stage": "EGIS stage event_extraction (P&P dev ch1-20)",
+   "device": "cpu",
+   "wallclock_s": 10.3,
+   "peak_rss_mb": 620,
+   "peak_vram_mib": 0,
+   "source": "resources_new_stages.json",
+   "note": ""
+  },
+  {
+   "stage": "EGIS stage designation_typing (P&P dev ch1-20)",
+   "device": "cpu",
+   "wallclock_s": 0.9,
+   "peak_rss_mb": 69,
+   "peak_vram_mib": 0,
+   "source": "resources_new_stages.json",
+   "note": ""
+  },
+  {
+   "stage": "EGIS stage continuity_proposer (P&P dev ch1-20)",
+   "device": "cpu",
+   "wallclock_s": 1.0,
+   "peak_rss_mb": 70,
+   "peak_vram_mib": 0,
+   "source": "resources_new_stages.json",
+   "note": ""
+  },
+  {
+   "stage": "EGIS stage proposal_checker (P&P dev ch1-20)",
+   "device": "cpu",
+   "wallclock_s": 1.7,
+   "peak_rss_mb": 70,
+   "peak_vram_mib": 0,
+   "source": "resources_new_stages.json",
+   "note": ""
+  },
+  {
+   "stage": "EGIS stage revelation_repair (P&P dev ch1-20)",
+   "device": "cpu",
+   "wallclock_s": 0.7,
+   "peak_rss_mb": 58,
+   "peak_vram_mib": 0,
+   "source": "resources_new_stages.json",
+   "note": ""
+  },
+  {
+   "stage": "fcoref_raw",
+   "device": "cpu",
+   "wallclock_s": {
+    "P&P dev ch1-20": 37.1,
+    "P&P test ch21-61": 86.4
+   },
+   "peak_rss_mb": "not recorded",
+   "peak_vram_mib": null,
+   "source": "fair_comparison.json timing_b9",
+   "note": ""
+  },
+  {
+   "stage": "hybrid_high_coverage",
+   "device": "cpu",
+   "wallclock_s": {
+    "P&P dev (proposals+scorer fit)": 4.7,
+    "P&P test": 230.6
+   },
+   "peak_rss_mb": "not recorded",
+   "peak_vram_mib": null,
+   "source": "fair_comparison.json timing_b9",
+   "note": ""
+  },
+  {
+   "stage": "wp5_max_coverage",
+   "device": "cpu",
+   "wallclock_s": {
+    "P&P dev": 66.6,
+    "P&P test": 56.2
+   },
+   "peak_rss_mb": "not recorded",
+   "peak_vram_mib": null,
+   "source": "fair_comparison.json timing_b9",
+   "note": ""
+  },
+  {
+   "stage": "BookNLP small, P&P whole book",
+   "device": "cpu",
+   "wallclock_s": 265.7,
+   "peak_rss_mb": 3951,
+   "peak_vram_mib": null,
+   "source": "booknlp_local.json",
+   "note": "big model skipped for memory"
+  },
+  {
+   "stage": "BookNLP small, LitBank-80",
+   "device": "cpu",
+   "wallclock_s": 556.9,
+   "peak_rss_mb": 931,
+   "peak_vram_mib": null,
+   "source": "booknlp_local.json",
+   "note": ""
+  },
+  {
+   "stage": "WP13 learned scorers (5-fold cross-fit, all arms)",
+   "device": "cpu",
+   "wallclock_s": 476.2,
+   "peak_rss_mb": "not recorded",
+   "peak_vram_mib": null,
+   "source": "scorer_comparison.json",
+   "note": ""
+  },
+  {
+   "stage": "WP13b DeBERTa-v3-base pair cross-encoder (184M, fp16)",
+   "device": "gpu",
+   "wallclock_s": 1278.1,
+   "peak_rss_mb": "not recorded",
+   "peak_vram_mib": 7500,
+   "source": "scorer_comparison.json",
+   "note": "~7.5 GB reported in the WP13b note; one GPU job at a time, no CPU offload"
+  },
+  {
+   "stage": "WP13 collective decoders",
+   "device": "cpu",
+   "wallclock_s": 357.7,
+   "peak_rss_mb": "not recorded",
+   "peak_vram_mib": null,
+   "source": "collective_inference_ablation.json",
+   "note": ""
+  },
+  {
+   "stage": "WP11 multi-source tier dev",
+   "device": "cpu",
+   "wallclock_s": 255.9,
+   "peak_rss_mb": "not recorded",
+   "peak_vram_mib": null,
+   "source": "wp11_dev.json",
+   "note": ""
+  },
+  {
+   "stage": "WP5 chain scorer dev",
+   "device": "cpu",
+   "wallclock_s": 66.6,
+   "peak_rss_mb": "not recorded",
+   "peak_vram_mib": null,
+   "source": "wp5_dev.json",
+   "note": ""
+  },
+  {
+   "stage": "WP5 LitBank-80",
+   "device": "cpu",
+   "wallclock_s": 105.2,
+   "peak_rss_mb": "not recorded",
+   "peak_vram_mib": null,
+   "source": "wp5_litbank.json",
+   "note": ""
+  },
+  {
+   "stage": "WP5 P&P test frozen",
+   "device": "cpu",
+   "wallclock_s": 56.2,
+   "peak_rss_mb": "not recorded",
+   "peak_vram_mib": null,
+   "source": "wp5_test_frozen.json",
+   "note": ""
+  },
+  {
+   "stage": "hybrid LitBank-80",
+   "device": "cpu",
+   "wallclock_s": 524.8,
+   "peak_rss_mb": "not recorded",
+   "peak_vram_mib": null,
+   "source": "hybrid_litbank.json",
+   "note": ""
+  },
+  {
+   "stage": "candidate recall dev",
+   "device": "cpu",
+   "wallclock_s": 4.8,
+   "peak_rss_mb": "not recorded",
+   "peak_vram_mib": null,
+   "source": "candidate_recall_dev.json",
+   "note": ""
+  },
+  {
+   "stage": "proposal overlap dev",
+   "device": "cpu",
+   "wallclock_s": 3.4,
+   "peak_rss_mb": "not recorded",
+   "peak_vram_mib": null,
+   "source": "proposal_overlap_dev.json",
+   "note": ""
+  },
+  {
+   "stage": "CharToM-QA eval, qwen3:8b ctx 4096",
+   "device": "gpu",
+   "wallclock_s": {
+    "c_extract": 1338.3,
+    "a": 157.4,
+    "b": 110.3,
+    "c": 94.2
+   },
+   "peak_rss_mb": "not recorded",
+   "peak_vram_mib": 5964,
+   "source": "chartom_qa_compare.json",
+   "note": ""
+  },
+  {
+   "stage": "DetectiveQA proxy, qwen3:8b",
+   "device": "gpu",
+   "wallclock_s": {
+    "b_extract": 1608.8,
+    "c_extract": 1355.1,
+    "a": 10.9,
+    "b": 7.2,
+    "c": 7.3
+   },
+   "peak_rss_mb": "not recorded",
+   "peak_vram_mib": 5952,
+   "source": "detectiveqa_compare.json",
+   "note": ""
+  },
+  {
+   "stage": "OpenToM state QA (EchoTales c + baselines), qwen3:8b",
+   "device": "gpu",
+   "wallclock_s": {
+    "b": 309.9,
+    "c": 477.0,
+    "a": 453.8
+   },
+   "peak_rss_mb": "not recorded",
+   "peak_vram_mib": 5489,
+   "source": "state_qa_compare.json",
+   "note": ""
+  }
+ ],
+ "gates": {
+  "vram_8gb": "all GPU stages measured below 8 GB (peak 7.5 GB for the 184M cross-encoder at batch 16)",
+  "no_full_novel_prompt": "readers use bounded windows, ctx 4096"
+ }
+}

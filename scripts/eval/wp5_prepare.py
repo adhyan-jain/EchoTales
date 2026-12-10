@@ -40,10 +40,18 @@ def litbank_docs() -> list[str]:
     return [d for i, d in enumerate(all_docs) if i % 5 != 0]  # i%5==0 is the untouched final holdout: never opened
 
 
-def prepare_litbank() -> None:
+def holdout_docs() -> list[str]:
+    all_docs = sorted(p.name.removesuffix("_brat.txt") for p in (ev.LITBANK_BASE / "brat").glob("*_brat.txt"))
+    return [d for i, d in enumerate(all_docs) if i % 5 == 0]  # final-pass only: same steps and frozen HHC threshold, no tuning
+
+
+def prepare_litbank(holdout: bool = False) -> None:
+    global OUT
+    if holdout:
+        OUT = ROOT / "data/scratch/replan/wp5/lb_holdout"
     OUT.mkdir(parents=True, exist_ok=True)
     fastcoref_compat.apply()
-    docs = litbank_docs()
+    docs = holdout_docs() if holdout else litbank_docs()
     cached = ev._load_cached_spans(ev.SRC_E1_DIR / "litbank_e1.db")
     replay = ev.StoredReplayDetector(cached)
     predictor = FCorefPredictor(device="cpu")
@@ -81,4 +89,4 @@ def prepare_litbank() -> None:
 
 
 if __name__ == "__main__":
-    {"litbank": prepare_litbank}[sys.argv[1]]()
+    {"litbank": prepare_litbank, "litbank_holdout": lambda: prepare_litbank(True)}[sys.argv[1]]()

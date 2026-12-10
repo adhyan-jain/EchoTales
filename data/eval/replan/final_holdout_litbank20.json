@@ -1,0 +1,2525 @@
+{
+ "datasets": {
+  "litbank20_person": {
+   "headline_scope_view": "shared_person",
+   "label": "LitBank-20 holdout (scored once); view=person",
+   "n_units": 20,
+   "systems": {
+    "egis_none": {
+     "alignment_before_scope": {
+      "pred_mentions": 3434,
+      "pred_exact_pct": 94.7,
+      "pred_partial_pct": 1.66,
+      "pred_lost_pct": 3.64,
+      "gold_mentions": 4893,
+      "gold_exact_pct": 66.46,
+      "gold_partial_pct": 1.16,
+      "gold_missed_pct": 32.37
+     },
+     "headline_view": "shared_person",
+     "scoped_metrics": {
+      "LEA_P": 83.69,
+      "LEA_R": 9.48,
+      "LEA_F1": 17.04,
+      "MUC_P": 93.71,
+      "MUC_R": 17.4,
+      "MUC_F1": 29.35,
+      "B3_P": 84.97,
+      "B3_R": 9.84,
+      "B3_F1": 17.63,
+      "CEAFe_P": 50.11,
+      "CEAFe_R": 12.81,
+      "CEAFe_F1": 20.41,
+      "CoNLL_F1": 22.46,
+      "pred_links": 10804,
+      "false_merge_links": 1663,
+      "gold_links": 138844,
+      "split_links": 129703,
+      "false_merge_per_100_pred_links": 15.392,
+      "split_per_100_gold_links": 93.416,
+      "links_with_unaligned": 283,
+      "linked_aligned_mentions": 769,
+      "n_gold_mentions": 4893,
+      "linking_coverage_pct": 15.72,
+      "proxy_wrong_mentions": 58,
+      "proxy_linked_mentions": 769,
+      "proxy_wrong_per_100_linked": 7.542,
+      "conditioned_LEA_P": 87.55,
+      "conditioned_LEA_R": 9.48,
+      "conditioned_LEA_F1": 17.11,
+      "n_system_mentions_scored": 794,
+      "n_gold_entities_scored": 309
+     },
+     "scope_views": {
+      "strict": {
+       "LEA_P": 83.63,
+       "LEA_R": 9.67,
+       "LEA_F1": 17.34,
+       "CoNLL_F1": 23.28,
+       "false_merge_per_100_pred_links": 15.272,
+       "split_per_100_gold_links": 93.355,
+       "pred_links": 10889,
+       "linking_coverage_pct": 16.53,
+       "conditioned_LEA_F1": 17.44
+      },
+      "shared_person": {
+       "LEA_P": 83.69,
+       "LEA_R": 9.48,
+       "LEA_F1": 17.04,
+       "CoNLL_F1": 22.46,
+       "false_merge_per_100_pred_links": 15.392,
+       "split_per_100_gold_links": 93.416,
+       "pred_links": 10804,
+       "linking_coverage_pct": 15.72,
+       "conditioned_LEA_F1": 17.11
+      },
+      "gold_anchored": {
+       "LEA_P": 84.34,
+       "LEA_R": 9.67,
+       "LEA_F1": 17.36,
+       "CoNLL_F1": 23.35,
+       "false_merge_per_100_pred_links": 15.272,
+       "split_per_100_gold_links": 93.355,
+       "pred_links": 10889,
+       "linking_coverage_pct": 16.53,
+       "conditioned_LEA_F1": 17.44
+      }
+     },
+     "sensitivity": {
+      "strict_exact_alignment": {
+       "LEA_F1": 16.478261838872054,
+       "false_merge_per_100_pred_links": 15.277,
+       "split_per_100_gold_links": 93.465,
+       "conditioned_LEA_F1": 16.611051818213248
+      }
+     },
+     "score_s": 0.0
+    },
+    "egis_experimental": {
+     "alignment_before_scope": {
+      "pred_mentions": 3434,
+      "pred_exact_pct": 94.7,
+      "pred_partial_pct": 1.66,
+      "pred_lost_pct": 3.64,
+      "gold_mentions": 4893,
+      "gold_exact_pct": 66.46,
+      "gold_partial_pct": 1.16,
+      "gold_missed_pct": 32.37
+     },
+     "headline_view": "shared_person",
+     "scoped_metrics": {
+      "LEA_P": 74.42,
+      "LEA_R": 19.3,
+      "LEA_F1": 30.65,
+      "MUC_P": 92.59,
+      "MUC_R": 34.07,
+      "MUC_F1": 49.81,
+      "B3_P": 75.94,
+      "B3_R": 19.97,
+      "B3_F1": 31.63,
+      "CEAFe_P": 52.09,
+      "CEAFe_R": 17.36,
+      "CEAFe_F1": 26.04,
+      "CoNLL_F1": 35.83,
+      "pred_links": 27275,
+      "false_merge_links": 6068,
+      "gold_links": 138844,
+      "split_links": 117637,
+      "false_merge_per_100_pred_links": 22.247,
+      "split_per_100_gold_links": 84.726,
+      "links_with_unaligned": 469,
+      "linked_aligned_mentions": 1491,
+      "n_gold_mentions": 4893,
+      "linking_coverage_pct": 30.47,
+      "proxy_wrong_mentions": 221,
+      "proxy_linked_mentions": 1491,
+      "proxy_wrong_per_100_linked": 14.822,
+      "conditioned_LEA_P": 76.55,
+      "conditioned_LEA_R": 19.3,
+      "conditioned_LEA_F1": 30.83,
+      "n_system_mentions_scored": 1520,
+      "n_gold_entities_scored": 309
+     },
+     "scope_views": {
+      "strict": {
+       "LEA_P": 74.03,
+       "LEA_R": 19.46,
+       "LEA_F1": 30.82,
+       "CoNLL_F1": 36.23,
+       "false_merge_per_100_pred_links": 22.26,
+       "split_per_100_gold_links": 84.704,
+       "pred_links": 27318,
+       "linking_coverage_pct": 30.96,
+       "conditioned_LEA_F1": 31.02
+      },
+      "shared_person": {
+       "LEA_P": 74.42,
+       "LEA_R": 19.3,
+       "LEA_F1": 30.65,
+       "CoNLL_F1": 35.83,
+       "false_merge_per_100_pred_links": 22.247,
+       "split_per_100_gold_links": 84.726,
+       "pred_links": 27275,
+       "linking_coverage_pct": 30.47,
+       "conditioned_LEA_F1": 30.83
+      },
+      "gold_anchored": {
+       "LEA_P": 74.18,
+       "LEA_R": 19.46,
+       "LEA_F1": 30.83,
+       "CoNLL_F1": 36.26,
+       "false_merge_per_100_pred_links": 22.26,
+       "split_per_100_gold_links": 84.704,
+       "pred_links": 27318,
+       "linking_coverage_pct": 30.96,
+       "conditioned_LEA_F1": 31.02
+      }
+     },
+     "sensitivity": {
+      "strict_exact_alignment": {
+       "LEA_F1": 29.848247554638295,
+       "false_merge_per_100_pred_links": 22.213,
+       "split_per_100_gold_links": 84.837,
+       "conditioned_LEA_F1": 30.186805339512734
+      }
+     },
+     "score_s": 0.0
+    },
+    "fcoref_raw": {
+     "alignment_before_scope": {
+      "pred_mentions": 5269,
+      "pred_exact_pct": 70.13,
+      "pred_partial_pct": 2.56,
+      "pred_lost_pct": 27.31,
+      "gold_mentions": 4893,
+      "gold_exact_pct": 75.52,
+      "gold_partial_pct": 2.76,
+      "gold_missed_pct": 21.72
+     },
+     "headline_view": "shared_person",
+     "scoped_metrics": {
+      "LEA_P": 72.79,
+      "LEA_R": 47.99,
+      "LEA_F1": 57.84,
+      "MUC_P": 92.54,
+      "MUC_R": 67.05,
+      "MUC_F1": 77.76,
+      "B3_P": 73.88,
+      "B3_R": 48.83,
+      "B3_F1": 58.8,
+      "CEAFe_P": 56.4,
+      "CEAFe_R": 35.59,
+      "CEAFe_F1": 43.64,
+      "CoNLL_F1": 60.07,
+      "pred_links": 103035,
+      "false_merge_links": 19377,
+      "gold_links": 138844,
+      "split_links": 55186,
+      "false_merge_per_100_pred_links": 18.806,
+      "split_per_100_gold_links": 39.747,
+      "links_with_unaligned": 2216,
+      "linked_aligned_mentions": 2871,
+      "n_gold_mentions": 4893,
+      "linking_coverage_pct": 58.68,
+      "proxy_wrong_mentions": 440,
+      "proxy_linked_mentions": 2871,
+      "proxy_wrong_per_100_linked": 15.326,
+      "conditioned_LEA_P": 77.07,
+      "conditioned_LEA_R": 47.99,
+      "conditioned_LEA_F1": 59.15,
+      "n_system_mentions_scored": 2985,
+      "n_gold_entities_scored": 309
+     },
+     "scope_views": {
+      "strict": {
+       "LEA_P": 55.02,
+       "LEA_R": 61.94,
+       "LEA_F1": 58.27,
+       "CoNLL_F1": 58.09,
+       "false_merge_per_100_pred_links": 18.476,
+       "split_per_100_gold_links": 27.173,
+       "pred_links": 124032,
+       "linking_coverage_pct": 77.5,
+       "conditioned_LEA_F1": 69.13
+      },
+      "shared_person": {
+       "LEA_P": 72.79,
+       "LEA_R": 47.99,
+       "LEA_F1": 57.84,
+       "CoNLL_F1": 60.07,
+       "false_merge_per_100_pred_links": 18.806,
+       "split_per_100_gold_links": 39.747,
+       "pred_links": 103035,
+       "linking_coverage_pct": 58.68,
+       "conditioned_LEA_F1": 59.15
+      },
+      "gold_anchored": {
+       "LEA_P": 72.38,
+       "LEA_R": 61.94,
+       "LEA_F1": 66.76,
+       "CoNLL_F1": 71.68,
+       "false_merge_per_100_pred_links": 18.476,
+       "split_per_100_gold_links": 27.173,
+       "pred_links": 124032,
+       "linking_coverage_pct": 77.5,
+       "conditioned_LEA_F1": 69.13
+      }
+     },
+     "sensitivity": {
+      "strict_exact_alignment": {
+       "LEA_F1": 54.739057648354915,
+       "false_merge_per_100_pred_links": 18.179,
+       "split_per_100_gold_links": 41.247,
+       "conditioned_LEA_F1": 57.36874376489054
+      }
+     },
+     "score_s": 0.1
+    },
+    "hybrid_high_coverage": {
+     "alignment_before_scope": {
+      "pred_mentions": 3434,
+      "pred_exact_pct": 94.7,
+      "pred_partial_pct": 1.66,
+      "pred_lost_pct": 3.64,
+      "gold_mentions": 4893,
+      "gold_exact_pct": 66.46,
+      "gold_partial_pct": 1.16,
+      "gold_missed_pct": 32.37
+     },
+     "headline_view": "shared_person",
+     "scoped_metrics": {
+      "LEA_P": 71.12,
+      "LEA_R": 24.38,
+      "LEA_F1": 36.31,
+      "MUC_P": 92.72,
+      "MUC_R": 41.31,
+      "MUC_F1": 57.16,
+      "B3_P": 72.65,
+      "B3_R": 25.15,
+      "B3_F1": 37.37,
+      "CEAFe_P": 56.61,
+      "CEAFe_R": 19.24,
+      "CEAFe_F1": 28.72,
+      "CoNLL_F1": 41.08,
+      "pred_links": 38702,
+      "false_merge_links": 10048,
+      "gold_links": 138844,
+      "split_links": 110190,
+      "false_merge_per_100_pred_links": 25.962,
+      "split_per_100_gold_links": 79.362,
+      "links_with_unaligned": 522,
+      "linked_aligned_mentions": 1795,
+      "n_gold_mentions": 4893,
+      "linking_coverage_pct": 36.69,
+      "proxy_wrong_mentions": 315,
+      "proxy_linked_mentions": 1795,
+      "proxy_wrong_per_100_linked": 17.549,
+      "conditioned_LEA_P": 72.73,
+      "conditioned_LEA_R": 24.38,
+      "conditioned_LEA_F1": 36.52,
+      "n_system_mentions_scored": 1821,
+      "n_gold_entities_scored": 309
+     },
+     "scope_views": {
+      "strict": {
+       "LEA_P": 70.69,
+       "LEA_R": 24.49,
+       "LEA_F1": 36.38,
+       "CoNLL_F1": 41.27,
+       "false_merge_per_100_pred_links": 25.981,
+       "split_per_100_gold_links": 79.343,
+       "pred_links": 38748,
+       "linking_coverage_pct": 37.26,
+       "conditioned_LEA_F1": 36.62
+      },
+      "shared_person": {
+       "LEA_P": 71.12,
+       "LEA_R": 24.38,
+       "LEA_F1": 36.31,
+       "CoNLL_F1": 41.08,
+       "false_merge_per_100_pred_links": 25.962,
+       "split_per_100_gold_links": 79.362,
+       "pred_links": 38702,
+       "linking_coverage_pct": 36.69,
+       "conditioned_LEA_F1": 36.52
+      },
+      "gold_anchored": {
+       "LEA_P": 70.8,
+       "LEA_R": 24.49,
+       "LEA_F1": 36.39,
+       "CoNLL_F1": 41.31,
+       "false_merge_per_100_pred_links": 25.981,
+       "split_per_100_gold_links": 79.343,
+       "pred_links": 38748,
+       "linking_coverage_pct": 37.26,
+       "conditioned_LEA_F1": 36.62
+      }
+     },
+     "sensitivity": {
+      "strict_exact_alignment": {
+       "LEA_F1": 35.4288555613896,
+       "false_merge_per_100_pred_links": 25.976,
+       "split_per_100_gold_links": 79.521,
+       "conditioned_LEA_F1": 35.86313549103135
+      }
+     },
+     "score_s": 0.0
+    },
+    "wp5_gate": {
+     "alignment_before_scope": {
+      "pred_mentions": 3440,
+      "pred_exact_pct": 94.68,
+      "pred_partial_pct": 1.66,
+      "pred_lost_pct": 3.66,
+      "gold_mentions": 4893,
+      "gold_exact_pct": 66.56,
+      "gold_partial_pct": 1.16,
+      "gold_missed_pct": 32.27
+     },
+     "headline_view": "shared_person",
+     "scoped_metrics": {
+      "LEA_P": 74.55,
+      "LEA_R": 31.15,
+      "LEA_F1": 43.94,
+      "MUC_P": 93.3,
+      "MUC_R": 48.79,
+      "MUC_F1": 64.08,
+      "B3_P": 75.91,
+      "B3_R": 31.97,
+      "B3_F1": 45.0,
+      "CEAFe_P": 57.2,
+      "CEAFe_R": 21.47,
+      "CEAFe_F1": 31.22,
+      "CoNLL_F1": 46.77,
+      "pred_links": 72719,
+      "false_merge_links": 10065,
+      "gold_links": 138844,
+      "split_links": 76190,
+      "false_merge_per_100_pred_links": 13.841,
+      "split_per_100_gold_links": 54.875,
+      "links_with_unaligned": 534,
+      "linked_aligned_mentions": 2095,
+      "n_gold_mentions": 4893,
+      "linking_coverage_pct": 42.82,
+      "proxy_wrong_mentions": 318,
+      "proxy_linked_mentions": 2095,
+      "proxy_wrong_per_100_linked": 15.179,
+      "conditioned_LEA_P": 76.38,
+      "conditioned_LEA_R": 31.15,
+      "conditioned_LEA_F1": 44.25,
+      "n_system_mentions_scored": 2130,
+      "n_gold_entities_scored": 309
+     },
+     "scope_views": {
+      "strict": {
+       "LEA_P": 75.66,
+       "LEA_R": 34.73,
+       "LEA_F1": 47.61,
+       "CoNLL_F1": 49.61,
+       "false_merge_per_100_pred_links": 12.755,
+       "split_per_100_gold_links": 49.667,
+       "pred_links": 80101,
+       "linking_coverage_pct": 46.76,
+       "conditioned_LEA_F1": 48.0
+      },
+      "shared_person": {
+       "LEA_P": 74.55,
+       "LEA_R": 31.15,
+       "LEA_F1": 43.94,
+       "CoNLL_F1": 46.77,
+       "false_merge_per_100_pred_links": 13.841,
+       "split_per_100_gold_links": 54.875,
+       "pred_links": 72719,
+       "linking_coverage_pct": 42.82,
+       "conditioned_LEA_F1": 44.25
+      },
+      "gold_anchored": {
+       "LEA_P": 75.99,
+       "LEA_R": 34.73,
+       "LEA_F1": 47.67,
+       "CoNLL_F1": 49.71,
+       "false_merge_per_100_pred_links": 12.755,
+       "split_per_100_gold_links": 49.667,
+       "pred_links": 80101,
+       "linking_coverage_pct": 46.76,
+       "conditioned_LEA_F1": 48.0
+      }
+     },
+     "sensitivity": {
+      "strict_exact_alignment": {
+       "LEA_F1": 43.04540144190078,
+       "false_merge_per_100_pred_links": 13.801,
+       "split_per_100_gold_links": 55.037,
+       "conditioned_LEA_F1": 43.63916465007699
+      }
+     },
+     "score_s": 0.1
+    },
+    "wp5_max_coverage": {
+     "alignment_before_scope": {
+      "pred_mentions": 3981,
+      "pred_exact_pct": 91.69,
+      "pred_partial_pct": 1.76,
+      "pred_lost_pct": 6.56,
+      "gold_mentions": 4893,
+      "gold_exact_pct": 74.6,
+      "gold_partial_pct": 1.43,
+      "gold_missed_pct": 23.97
+     },
+     "headline_view": "shared_person",
+     "scoped_metrics": {
+      "LEA_P": 73.03,
+      "LEA_R": 32.66,
+      "LEA_F1": 45.14,
+      "MUC_P": 91.54,
+      "MUC_R": 51.16,
+      "MUC_F1": 65.63,
+      "B3_P": 74.72,
+      "B3_R": 33.64,
+      "B3_F1": 46.39,
+      "CEAFe_P": 52.51,
+      "CEAFe_R": 28.55,
+      "CEAFe_F1": 36.99,
+      "CoNLL_F1": 49.67,
+      "pred_links": 71030,
+      "false_merge_links": 10139,
+      "gold_links": 138844,
+      "split_links": 77953,
+      "false_merge_per_100_pred_links": 14.274,
+      "split_per_100_gold_links": 56.144,
+      "links_with_unaligned": 620,
+      "linked_aligned_mentions": 2240,
+      "n_gold_mentions": 4893,
+      "linking_coverage_pct": 45.78,
+      "proxy_wrong_mentions": 336,
+      "proxy_linked_mentions": 2240,
+      "proxy_wrong_per_100_linked": 15.0,
+      "conditioned_LEA_P": 76.46,
+      "conditioned_LEA_R": 32.66,
+      "conditioned_LEA_F1": 45.77,
+      "n_system_mentions_scored": 2320,
+      "n_gold_entities_scored": 309
+     },
+     "scope_views": {
+      "strict": {
+       "LEA_P": 70.35,
+       "LEA_R": 42.48,
+       "LEA_F1": 52.98,
+       "CoNLL_F1": 59.21,
+       "false_merge_per_100_pred_links": 15.114,
+       "split_per_100_gold_links": 48.369,
+       "pred_links": 84451,
+       "linking_coverage_pct": 59.41,
+       "conditioned_LEA_F1": 54.71
+      },
+      "shared_person": {
+       "LEA_P": 73.03,
+       "LEA_R": 32.66,
+       "LEA_F1": 45.14,
+       "CoNLL_F1": 49.67,
+       "false_merge_per_100_pred_links": 14.274,
+       "split_per_100_gold_links": 56.144,
+       "pred_links": 71030,
+       "linking_coverage_pct": 45.78,
+       "conditioned_LEA_F1": 45.77
+      },
+      "gold_anchored": {
+       "LEA_P": 72.89,
+       "LEA_R": 42.48,
+       "LEA_F1": 53.68,
+       "CoNLL_F1": 60.82,
+       "false_merge_per_100_pred_links": 15.114,
+       "split_per_100_gold_links": 48.369,
+       "pred_links": 84451,
+       "linking_coverage_pct": 59.41,
+       "conditioned_LEA_F1": 54.71
+      }
+     },
+     "sensitivity": {
+      "strict_exact_alignment": {
+       "LEA_F1": 44.159503132026074,
+       "false_merge_per_100_pred_links": 14.235,
+       "split_per_100_gold_links": 56.309,
+       "conditioned_LEA_F1": 45.094539482272424
+      }
+     },
+     "score_s": 0.1
+    },
+    "booknlp_local": {
+     "alignment_before_scope": {
+      "pred_mentions": 5843,
+      "pred_exact_pct": 76.79,
+      "pred_partial_pct": 1.85,
+      "pred_lost_pct": 21.36,
+      "gold_mentions": 4893,
+      "gold_exact_pct": 91.7,
+      "gold_partial_pct": 2.21,
+      "gold_missed_pct": 6.09
+     },
+     "headline_view": "shared_person",
+     "scoped_metrics": {
+      "LEA_P": 72.02,
+      "LEA_R": 30.59,
+      "LEA_F1": 42.94,
+      "MUC_P": 91.37,
+      "MUC_R": 57.44,
+      "MUC_F1": 70.54,
+      "B3_P": 73.78,
+      "B3_R": 31.87,
+      "B3_F1": 44.51,
+      "CEAFe_P": 42.5,
+      "CEAFe_R": 32.46,
+      "CEAFe_F1": 36.81,
+      "CoNLL_F1": 50.62,
+      "pred_links": 47122,
+      "false_merge_links": 13212,
+      "gold_links": 138844,
+      "split_links": 104934,
+      "false_merge_per_100_pred_links": 28.038,
+      "split_per_100_gold_links": 75.577,
+      "links_with_unaligned": 595,
+      "linked_aligned_mentions": 2586,
+      "n_gold_mentions": 4893,
+      "linking_coverage_pct": 52.85,
+      "proxy_wrong_mentions": 435,
+      "proxy_linked_mentions": 2586,
+      "proxy_wrong_per_100_linked": 16.821,
+      "conditioned_LEA_P": 74.79,
+      "conditioned_LEA_R": 30.59,
+      "conditioned_LEA_F1": 43.42,
+      "n_system_mentions_scored": 2657,
+      "n_gold_entities_scored": 309
+     },
+     "scope_views": {
+      "strict": {
+       "LEA_P": 65.32,
+       "LEA_R": 47.18,
+       "LEA_F1": 54.78,
+       "CoNLL_F1": 59.31,
+       "false_merge_per_100_pred_links": 15.71,
+       "split_per_100_gold_links": 42.996,
+       "pred_links": 93897,
+       "linking_coverage_pct": 79.54,
+       "conditioned_LEA_F1": 58.21
+      },
+      "shared_person": {
+       "LEA_P": 72.02,
+       "LEA_R": 30.59,
+       "LEA_F1": 42.94,
+       "CoNLL_F1": 50.62,
+       "false_merge_per_100_pred_links": 28.038,
+       "split_per_100_gold_links": 75.577,
+       "pred_links": 47122,
+       "linking_coverage_pct": 52.85,
+       "conditioned_LEA_F1": 43.42
+      },
+      "gold_anchored": {
+       "LEA_P": 71.4,
+       "LEA_R": 47.18,
+       "LEA_F1": 56.81,
+       "CoNLL_F1": 63.2,
+       "false_merge_per_100_pred_links": 15.71,
+       "split_per_100_gold_links": 42.996,
+       "pred_links": 93897,
+       "linking_coverage_pct": 79.54,
+       "conditioned_LEA_F1": 58.21
+      }
+     },
+     "sensitivity": {
+      "strict_exact_alignment": {
+       "LEA_F1": 42.239560976216836,
+       "false_merge_per_100_pred_links": 27.993,
+       "split_per_100_gold_links": 75.736,
+       "conditioned_LEA_F1": 42.92993121620457
+      }
+     },
+     "score_s": 0.1
+    },
+    "booknlp_local_small": {
+     "alignment_before_scope": {
+      "pred_mentions": 5843,
+      "pred_exact_pct": 76.79,
+      "pred_partial_pct": 1.85,
+      "pred_lost_pct": 21.36,
+      "gold_mentions": 4893,
+      "gold_exact_pct": 91.7,
+      "gold_partial_pct": 2.21,
+      "gold_missed_pct": 6.09
+     },
+     "headline_view": "shared_person",
+     "scoped_metrics": {
+      "LEA_P": 72.02,
+      "LEA_R": 30.59,
+      "LEA_F1": 42.94,
+      "MUC_P": 91.37,
+      "MUC_R": 57.44,
+      "MUC_F1": 70.54,
+      "B3_P": 73.78,
+      "B3_R": 31.87,
+      "B3_F1": 44.51,
+      "CEAFe_P": 42.5,
+      "CEAFe_R": 32.46,
+      "CEAFe_F1": 36.81,
+      "CoNLL_F1": 50.62,
+      "pred_links": 47122,
+      "false_merge_links": 13212,
+      "gold_links": 138844,
+      "split_links": 104934,
+      "false_merge_per_100_pred_links": 28.038,
+      "split_per_100_gold_links": 75.577,
+      "links_with_unaligned": 595,
+      "linked_aligned_mentions": 2586,
+      "n_gold_mentions": 4893,
+      "linking_coverage_pct": 52.85,
+      "proxy_wrong_mentions": 435,
+      "proxy_linked_mentions": 2586,
+      "proxy_wrong_per_100_linked": 16.821,
+      "conditioned_LEA_P": 74.79,
+      "conditioned_LEA_R": 30.59,
+      "conditioned_LEA_F1": 43.42,
+      "n_system_mentions_scored": 2657,
+      "n_gold_entities_scored": 309
+     },
+     "scope_views": {
+      "strict": {
+       "LEA_P": 65.32,
+       "LEA_R": 47.18,
+       "LEA_F1": 54.78,
+       "CoNLL_F1": 59.31,
+       "false_merge_per_100_pred_links": 15.71,
+       "split_per_100_gold_links": 42.996,
+       "pred_links": 93897,
+       "linking_coverage_pct": 79.54,
+       "conditioned_LEA_F1": 58.21
+      },
+      "shared_person": {
+       "LEA_P": 72.02,
+       "LEA_R": 30.59,
+       "LEA_F1": 42.94,
+       "CoNLL_F1": 50.62,
+       "false_merge_per_100_pred_links": 28.038,
+       "split_per_100_gold_links": 75.577,
+       "pred_links": 47122,
+       "linking_coverage_pct": 52.85,
+       "conditioned_LEA_F1": 43.42
+      },
+      "gold_anchored": {
+       "LEA_P": 71.4,
+       "LEA_R": 47.18,
+       "LEA_F1": 56.81,
+       "CoNLL_F1": 63.2,
+       "false_merge_per_100_pred_links": 15.71,
+       "split_per_100_gold_links": 42.996,
+       "pred_links": 93897,
+       "linking_coverage_pct": 79.54,
+       "conditioned_LEA_F1": 58.21
+      }
+     },
+     "sensitivity": {
+      "strict_exact_alignment": {
+       "LEA_F1": 42.239560976216836,
+       "false_merge_per_100_pred_links": 27.993,
+       "split_per_100_gold_links": 75.736,
+       "conditioned_LEA_F1": 42.92993121620457
+      }
+     },
+     "score_s": 0.1
+    }
+   },
+   "pending": [],
+   "paired_comparisons": {
+    "wp5_max_coverage-booknlp_local": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": 2.5062,
+      "n_units": 20,
+      "p_two_sided": 0.8991,
+      "draws": 2000
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": -18.5511,
+      "n_units": 20,
+      "p_two_sided": 0.0715,
+      "draws": 2000
+     },
+     "paired_halfsample": {
+      "LEA_F1": {
+       "point_diff": 2.199,
+       "sd": 4.95,
+       "ci95": [
+        -7.504,
+        11.901
+       ]
+      },
+      "false_merge_per_100_pred_links": {
+       "point_diff": -13.764,
+       "sd": 6.363,
+       "ci95": [
+        -26.235,
+        -1.293
+       ]
+      },
+      "split_per_100_gold_links": {
+       "point_diff": -19.433,
+       "sd": 14.445,
+       "ci95": [
+        -47.746,
+        8.88
+       ]
+      },
+      "conditioned_LEA_F1": {
+       "point_diff": 2.353,
+       "sd": 5.025,
+       "ci95": [
+        -7.496,
+        12.203
+       ]
+      }
+     }
+    },
+    "egis_none-booknlp_local": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": -25.8853,
+      "n_units": 20,
+      "p_two_sided": 0.0005,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.002
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": -11.9943,
+      "n_units": 20,
+      "p_two_sided": 0.3253,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.6506
+     }
+    },
+    "egis_experimental-booknlp_local": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": -12.1926,
+      "n_units": 20,
+      "p_two_sided": 0.0055,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.0165
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": -6.3021,
+      "n_units": 20,
+      "p_two_sided": 0.1899,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.5697
+     }
+    },
+    "hybrid_high_coverage-booknlp_local": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": -6.526,
+      "n_units": 20,
+      "p_two_sided": 0.0755,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.151
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": -2.3515,
+      "n_units": 20,
+      "p_two_sided": 0.5557,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.6506
+     }
+    },
+    "wp5_gate-booknlp_local": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": 1.3796,
+      "n_units": 20,
+      "p_two_sided": 0.9505,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.9505
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": -19.365,
+      "n_units": 20,
+      "p_two_sided": 0.062,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.248
+     }
+    },
+    "wp5_max_coverage-fcoref_raw": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": -12.6314,
+      "n_units": 20,
+      "p_two_sided": 0.001,
+      "draws": 2000
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": -6.6477,
+      "n_units": 20,
+      "p_two_sided": 0.0515,
+      "draws": 2000
+     },
+     "paired_halfsample": {
+      "LEA_F1": {
+       "point_diff": -12.708,
+       "sd": 1.981,
+       "ci95": [
+        -16.59,
+        -8.826
+       ]
+      },
+      "false_merge_per_100_pred_links": {
+       "point_diff": -4.532,
+       "sd": 1.917,
+       "ci95": [
+        -8.289,
+        -0.775
+       ]
+      },
+      "split_per_100_gold_links": {
+       "point_diff": 16.397,
+       "sd": 3.876,
+       "ci95": [
+        8.801,
+        23.993
+       ]
+      },
+      "conditioned_LEA_F1": {
+       "point_diff": -13.38,
+       "sd": 1.989,
+       "ci95": [
+        -17.279,
+        -9.481
+       ]
+      }
+     }
+    },
+    "egis_none-fcoref_raw": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": -41.0229,
+      "n_units": 20,
+      "p_two_sided": 0.0005,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.002
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": -0.0909,
+      "n_units": 20,
+      "p_two_sided": 0.9975,
+      "draws": 2000,
+      "holm_p_secondary_family": 1.0
+     }
+    },
+    "egis_experimental-fcoref_raw": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": -27.3302,
+      "n_units": 20,
+      "p_two_sided": 0.0005,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.002
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": 5.6013,
+      "n_units": 20,
+      "p_two_sided": 0.7011,
+      "draws": 2000,
+      "holm_p_secondary_family": 1.0
+     }
+    },
+    "hybrid_high_coverage-fcoref_raw": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": -21.6636,
+      "n_units": 20,
+      "p_two_sided": 0.0005,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.002
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": 9.5519,
+      "n_units": 20,
+      "p_two_sided": 0.4483,
+      "draws": 2000,
+      "holm_p_secondary_family": 1.0
+     }
+    },
+    "wp5_gate-fcoref_raw": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": -13.758,
+      "n_units": 20,
+      "p_two_sided": 0.0015,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.002
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": -7.4616,
+      "n_units": 20,
+      "p_two_sided": 0.04,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.16
+     }
+    },
+    "wp5_max_coverage-egis_experimental": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": 14.6988,
+      "n_units": 20,
+      "p_two_sided": 0.0015,
+      "draws": 2000
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": -12.249,
+      "n_units": 20,
+      "p_two_sided": 0.4128,
+      "draws": 2000
+     },
+     "paired_halfsample": {
+      "LEA_F1": {
+       "point_diff": 14.486,
+       "sd": 4.569,
+       "ci95": [
+        5.531,
+        23.442
+       ]
+      },
+      "false_merge_per_100_pred_links": {
+       "point_diff": -7.973,
+       "sd": 6.383,
+       "ci95": [
+        -20.484,
+        4.538
+       ]
+      },
+      "split_per_100_gold_links": {
+       "point_diff": -28.582,
+       "sd": 12.548,
+       "ci95": [
+        -53.176,
+        -3.988
+       ]
+      },
+      "conditioned_LEA_F1": {
+       "point_diff": 14.944,
+       "sd": 4.612,
+       "ci95": [
+        5.904,
+        23.984
+       ]
+      }
+     }
+    },
+    "egis_none-egis_experimental": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": -13.6927,
+      "n_units": 20,
+      "p_two_sided": 0.0005,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.0015
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": -5.6922,
+      "n_units": 20,
+      "p_two_sided": 0.5182,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.7696
+     }
+    },
+    "hybrid_high_coverage-egis_experimental": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": 5.6667,
+      "n_units": 20,
+      "p_two_sided": 0.0015,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.003
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": 3.9506,
+      "n_units": 20,
+      "p_two_sided": 0.1754,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.5262
+     }
+    },
+    "wp5_gate-egis_experimental": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": 13.5723,
+      "n_units": 20,
+      "p_two_sided": 0.0015,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.003
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": -13.0629,
+      "n_units": 20,
+      "p_two_sided": 0.3848,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.7696
+     }
+    }
+   },
+   "contamination_note": "BookNLP was trained on LitBank: excluded from LitBank headline claims; shown for reference only"
+  },
+  "litbank20_all": {
+   "headline_scope_view": "strict",
+   "label": "LitBank-20 holdout (scored once); view=all",
+   "n_units": 20,
+   "systems": {
+    "egis_none": {
+     "alignment_before_scope": {
+      "pred_mentions": 3434,
+      "pred_exact_pct": 95.08,
+      "pred_partial_pct": 1.69,
+      "pred_lost_pct": 3.23,
+      "gold_mentions": 5981,
+      "gold_exact_pct": 54.59,
+      "gold_partial_pct": 0.97,
+      "gold_missed_pct": 44.44
+     },
+     "headline_view": "strict",
+     "scoped_metrics": {
+      "LEA_P": 83.87,
+      "LEA_R": 8.44,
+      "LEA_F1": 15.34,
+      "MUC_P": 93.6,
+      "MUC_R": 16.29,
+      "MUC_F1": 27.75,
+      "B3_P": 85.19,
+      "B3_R": 8.79,
+      "B3_F1": 15.93,
+      "CEAFe_P": 48.11,
+      "CEAFe_R": 9.27,
+      "CEAFe_F1": 15.55,
+      "CoNLL_F1": 19.74,
+      "pred_links": 10890,
+      "false_merge_links": 1663,
+      "gold_links": 140878,
+      "split_links": 131651,
+      "false_merge_per_100_pred_links": 15.271,
+      "split_per_100_gold_links": 93.45,
+      "links_with_unaligned": 295,
+      "linked_aligned_mentions": 811,
+      "n_gold_mentions": 5981,
+      "linking_coverage_pct": 13.56,
+      "proxy_wrong_mentions": 58,
+      "proxy_linked_mentions": 811,
+      "proxy_wrong_per_100_linked": 7.152,
+      "conditioned_LEA_P": 88.2,
+      "conditioned_LEA_R": 8.44,
+      "conditioned_LEA_F1": 15.41,
+      "n_system_mentions_scored": 840,
+      "n_gold_entities_scored": 467
+     },
+     "scope_views": {
+      "strict": {
+       "LEA_P": 83.87,
+       "LEA_R": 8.44,
+       "LEA_F1": 15.34,
+       "CoNLL_F1": 19.74,
+       "false_merge_per_100_pred_links": 15.271,
+       "split_per_100_gold_links": 93.45,
+       "pred_links": 10890,
+       "linking_coverage_pct": 13.56,
+       "conditioned_LEA_F1": 15.41
+      },
+      "shared_person": {
+       "LEA_P": 83.87,
+       "LEA_R": 8.44,
+       "LEA_F1": 15.34,
+       "CoNLL_F1": 19.74,
+       "false_merge_per_100_pred_links": 15.271,
+       "split_per_100_gold_links": 93.45,
+       "pred_links": 10890,
+       "linking_coverage_pct": 13.56,
+       "conditioned_LEA_F1": 15.41
+      },
+      "gold_anchored": {
+       "LEA_P": 84.37,
+       "LEA_R": 8.44,
+       "LEA_F1": 15.35,
+       "CoNLL_F1": 19.77,
+       "false_merge_per_100_pred_links": 15.271,
+       "split_per_100_gold_links": 93.45,
+       "pred_links": 10890,
+       "linking_coverage_pct": 13.56,
+       "conditioned_LEA_F1": 15.41
+      }
+     },
+     "sensitivity": {
+      "strict_exact_alignment": {
+       "LEA_F1": 14.816369117898889,
+       "false_merge_per_100_pred_links": 15.169,
+       "split_per_100_gold_links": 93.506,
+       "conditioned_LEA_F1": 14.936361645556397
+      }
+     },
+     "score_s": 0.0
+    },
+    "egis_experimental": {
+     "alignment_before_scope": {
+      "pred_mentions": 3434,
+      "pred_exact_pct": 95.08,
+      "pred_partial_pct": 1.69,
+      "pred_lost_pct": 3.23,
+      "gold_mentions": 5981,
+      "gold_exact_pct": 54.59,
+      "gold_partial_pct": 0.97,
+      "gold_missed_pct": 44.44
+     },
+     "headline_view": "strict",
+     "scoped_metrics": {
+      "LEA_P": 74.1,
+      "LEA_R": 16.96,
+      "LEA_F1": 27.61,
+      "MUC_P": 92.29,
+      "MUC_R": 30.82,
+      "MUC_F1": 46.21,
+      "B3_P": 75.74,
+      "B3_R": 17.59,
+      "B3_F1": 28.55,
+      "CEAFe_P": 51.47,
+      "CEAFe_R": 12.01,
+      "CEAFe_F1": 19.48,
+      "CoNLL_F1": 31.41,
+      "pred_links": 27321,
+      "false_merge_links": 6083,
+      "gold_links": 140878,
+      "split_links": 119640,
+      "false_merge_per_100_pred_links": 22.265,
+      "split_per_100_gold_links": 84.925,
+      "links_with_unaligned": 481,
+      "linked_aligned_mentions": 1518,
+      "n_gold_mentions": 5981,
+      "linking_coverage_pct": 25.38,
+      "proxy_wrong_mentions": 226,
+      "proxy_linked_mentions": 1518,
+      "proxy_wrong_per_100_linked": 14.888,
+      "conditioned_LEA_P": 76.41,
+      "conditioned_LEA_R": 16.96,
+      "conditioned_LEA_F1": 27.76,
+      "n_system_mentions_scored": 1548,
+      "n_gold_entities_scored": 467
+     },
+     "scope_views": {
+      "strict": {
+       "LEA_P": 74.1,
+       "LEA_R": 16.96,
+       "LEA_F1": 27.61,
+       "CoNLL_F1": 31.41,
+       "false_merge_per_100_pred_links": 22.265,
+       "split_per_100_gold_links": 84.925,
+       "pred_links": 27321,
+       "linking_coverage_pct": 25.38,
+       "conditioned_LEA_F1": 27.76
+      },
+      "shared_person": {
+       "LEA_P": 74.1,
+       "LEA_R": 16.96,
+       "LEA_F1": 27.61,
+       "CoNLL_F1": 31.41,
+       "false_merge_per_100_pred_links": 22.265,
+       "split_per_100_gold_links": 84.925,
+       "pred_links": 27321,
+       "linking_coverage_pct": 25.38,
+       "conditioned_LEA_F1": 27.76
+      },
+      "gold_anchored": {
+       "LEA_P": 74.24,
+       "LEA_R": 16.96,
+       "LEA_F1": 27.62,
+       "CoNLL_F1": 31.43,
+       "false_merge_per_100_pred_links": 22.265,
+       "split_per_100_gold_links": 84.925,
+       "pred_links": 27321,
+       "linking_coverage_pct": 25.38,
+       "conditioned_LEA_F1": 27.76
+      }
+     },
+     "sensitivity": {
+      "strict_exact_alignment": {
+       "LEA_F1": 26.89190193071714,
+       "false_merge_per_100_pred_links": 22.231,
+       "split_per_100_gold_links": 85.034,
+       "conditioned_LEA_F1": 27.177933963419164
+      }
+     },
+     "score_s": 0.0
+    },
+    "fcoref_raw": {
+     "alignment_before_scope": {
+      "pred_mentions": 5269,
+      "pred_exact_pct": 78.16,
+      "pred_partial_pct": 2.77,
+      "pred_lost_pct": 19.07,
+      "gold_mentions": 5981,
+      "gold_exact_pct": 68.85,
+      "gold_partial_pct": 2.44,
+      "gold_missed_pct": 28.71
+     },
+     "headline_view": "strict",
+     "scoped_metrics": {
+      "LEA_P": 60.74,
+      "LEA_R": 59.77,
+      "LEA_F1": 60.25,
+      "MUC_P": 79.78,
+      "MUC_R": 82.57,
+      "MUC_F1": 81.15,
+      "B3_P": 62.26,
+      "B3_R": 61.59,
+      "B3_F1": 61.92,
+      "CEAFe_P": 34.66,
+      "CEAFe_R": 60.05,
+      "CEAFe_F1": 43.95,
+      "CoNLL_F1": 62.34,
+      "pred_links": 125799,
+      "false_merge_links": 23581,
+      "gold_links": 140878,
+      "split_links": 38660,
+      "false_merge_per_100_pred_links": 18.745,
+      "split_per_100_gold_links": 27.442,
+      "links_with_unaligned": 3779,
+      "linked_aligned_mentions": 4206,
+      "n_gold_mentions": 5981,
+      "linking_coverage_pct": 70.32,
+      "proxy_wrong_mentions": 599,
+      "proxy_linked_mentions": 4206,
+      "proxy_wrong_per_100_linked": 14.242,
+      "conditioned_LEA_P": 78.23,
+      "conditioned_LEA_R": 59.77,
+      "conditioned_LEA_F1": 67.77,
+      "n_system_mentions_scored": 5269,
+      "n_gold_entities_scored": 467
+     },
+     "scope_views": {
+      "strict": {
+       "LEA_P": 60.74,
+       "LEA_R": 59.77,
+       "LEA_F1": 60.25,
+       "CoNLL_F1": 62.34,
+       "false_merge_per_100_pred_links": 18.745,
+       "split_per_100_gold_links": 27.442,
+       "pred_links": 125799,
+       "linking_coverage_pct": 70.32,
+       "conditioned_LEA_F1": 67.77
+      },
+      "shared_person": {
+       "LEA_P": 60.74,
+       "LEA_R": 59.77,
+       "LEA_F1": 60.25,
+       "CoNLL_F1": 62.34,
+       "false_merge_per_100_pred_links": 18.745,
+       "split_per_100_gold_links": 27.442,
+       "pred_links": 125799,
+       "linking_coverage_pct": 70.32,
+       "conditioned_LEA_F1": 67.77
+      },
+      "gold_anchored": {
+       "LEA_P": 71.39,
+       "LEA_R": 59.77,
+       "LEA_F1": 65.07,
+       "CoNLL_F1": 70.27,
+       "false_merge_per_100_pred_links": 18.745,
+       "split_per_100_gold_links": 27.442,
+       "pred_links": 125799,
+       "linking_coverage_pct": 70.32,
+       "conditioned_LEA_F1": 67.77
+      }
+     },
+     "sensitivity": {
+      "strict_exact_alignment": {
+       "LEA_F1": 57.16771424848337,
+       "false_merge_per_100_pred_links": 18.238,
+       "split_per_100_gold_links": 29.088,
+       "conditioned_LEA_F1": 66.070645549793
+      }
+     },
+     "score_s": 0.1
+    },
+    "hybrid_high_coverage": {
+     "alignment_before_scope": {
+      "pred_mentions": 3434,
+      "pred_exact_pct": 95.08,
+      "pred_partial_pct": 1.69,
+      "pred_lost_pct": 3.23,
+      "gold_mentions": 5981,
+      "gold_exact_pct": 54.59,
+      "gold_partial_pct": 0.97,
+      "gold_missed_pct": 44.44
+     },
+     "headline_view": "strict",
+     "scoped_metrics": {
+      "LEA_P": 70.74,
+      "LEA_R": 21.35,
+      "LEA_F1": 32.8,
+      "MUC_P": 92.35,
+      "MUC_R": 37.27,
+      "MUC_F1": 53.11,
+      "B3_P": 72.44,
+      "B3_R": 22.06,
+      "B3_F1": 33.82,
+      "CEAFe_P": 53.94,
+      "CEAFe_R": 13.17,
+      "CEAFe_F1": 21.17,
+      "CoNLL_F1": 36.03,
+      "pred_links": 38751,
+      "false_merge_links": 10069,
+      "gold_links": 140878,
+      "split_links": 112196,
+      "false_merge_per_100_pred_links": 25.984,
+      "split_per_100_gold_links": 79.641,
+      "links_with_unaligned": 530,
+      "linked_aligned_mentions": 1826,
+      "n_gold_mentions": 5981,
+      "linking_coverage_pct": 30.53,
+      "proxy_wrong_mentions": 322,
+      "proxy_linked_mentions": 1826,
+      "proxy_wrong_per_100_linked": 17.634,
+      "conditioned_LEA_P": 72.5,
+      "conditioned_LEA_R": 21.35,
+      "conditioned_LEA_F1": 32.98,
+      "n_system_mentions_scored": 1853,
+      "n_gold_entities_scored": 467
+     },
+     "scope_views": {
+      "strict": {
+       "LEA_P": 70.74,
+       "LEA_R": 21.35,
+       "LEA_F1": 32.8,
+       "CoNLL_F1": 36.03,
+       "false_merge_per_100_pred_links": 25.984,
+       "split_per_100_gold_links": 79.641,
+       "pred_links": 38751,
+       "linking_coverage_pct": 30.53,
+       "conditioned_LEA_F1": 32.98
+      },
+      "shared_person": {
+       "LEA_P": 70.74,
+       "LEA_R": 21.35,
+       "LEA_F1": 32.8,
+       "CoNLL_F1": 36.03,
+       "false_merge_per_100_pred_links": 25.984,
+       "split_per_100_gold_links": 79.641,
+       "pred_links": 38751,
+       "linking_coverage_pct": 30.53,
+       "conditioned_LEA_F1": 32.98
+      },
+      "gold_anchored": {
+       "LEA_P": 70.86,
+       "LEA_R": 21.35,
+       "LEA_F1": 32.81,
+       "CoNLL_F1": 36.06,
+       "false_merge_per_100_pred_links": 25.984,
+       "split_per_100_gold_links": 79.641,
+       "pred_links": 38751,
+       "linking_coverage_pct": 30.53,
+       "conditioned_LEA_F1": 32.98
+      }
+     },
+     "sensitivity": {
+      "strict_exact_alignment": {
+       "LEA_F1": 32.00534876663219,
+       "false_merge_per_100_pred_links": 25.998,
+       "split_per_100_gold_links": 79.797,
+       "conditioned_LEA_F1": 32.37362959376304
+      }
+     },
+     "score_s": 0.1
+    },
+    "wp5_gate": {
+     "alignment_before_scope": {
+      "pred_mentions": 3440,
+      "pred_exact_pct": 95.06,
+      "pred_partial_pct": 1.69,
+      "pred_lost_pct": 3.26,
+      "gold_mentions": 5981,
+      "gold_exact_pct": 54.67,
+      "gold_partial_pct": 0.97,
+      "gold_missed_pct": 44.36
+     },
+     "headline_view": "strict",
+     "scoped_metrics": {
+      "LEA_P": 76.01,
+      "LEA_R": 30.35,
+      "LEA_F1": 43.38,
+      "MUC_P": 93.63,
+      "MUC_R": 47.74,
+      "MUC_F1": 63.23,
+      "B3_P": 77.42,
+      "B3_R": 31.14,
+      "B3_F1": 44.41,
+      "CEAFe_P": 54.85,
+      "CEAFe_R": 15.5,
+      "CEAFe_F1": 24.17,
+      "CoNLL_F1": 43.94,
+      "pred_links": 80125,
+      "false_merge_links": 10219,
+      "gold_links": 140878,
+      "split_links": 70972,
+      "false_merge_per_100_pred_links": 12.754,
+      "split_per_100_gold_links": 50.378,
+      "links_with_unaligned": 543,
+      "linked_aligned_mentions": 2298,
+      "n_gold_mentions": 5981,
+      "linking_coverage_pct": 38.42,
+      "proxy_wrong_mentions": 328,
+      "proxy_linked_mentions": 2298,
+      "proxy_wrong_per_100_linked": 14.273,
+      "conditioned_LEA_P": 77.67,
+      "conditioned_LEA_R": 30.35,
+      "conditioned_LEA_F1": 43.65,
+      "n_system_mentions_scored": 2329,
+      "n_gold_entities_scored": 467
+     },
+     "scope_views": {
+      "strict": {
+       "LEA_P": 76.01,
+       "LEA_R": 30.35,
+       "LEA_F1": 43.38,
+       "CoNLL_F1": 43.94,
+       "false_merge_per_100_pred_links": 12.754,
+       "split_per_100_gold_links": 50.378,
+       "pred_links": 80125,
+       "linking_coverage_pct": 38.42,
+       "conditioned_LEA_F1": 43.65
+      },
+      "shared_person": {
+       "LEA_P": 76.01,
+       "LEA_R": 30.35,
+       "LEA_F1": 43.38,
+       "CoNLL_F1": 43.94,
+       "false_merge_per_100_pred_links": 12.754,
+       "split_per_100_gold_links": 50.378,
+       "pred_links": 80125,
+       "linking_coverage_pct": 38.42,
+       "conditioned_LEA_F1": 43.65
+      },
+      "gold_anchored": {
+       "LEA_P": 76.1,
+       "LEA_R": 30.35,
+       "LEA_F1": 43.4,
+       "CoNLL_F1": 43.97,
+       "false_merge_per_100_pred_links": 12.754,
+       "split_per_100_gold_links": 50.378,
+       "pred_links": 80125,
+       "linking_coverage_pct": 38.42,
+       "conditioned_LEA_F1": 43.65
+      }
+     },
+     "sensitivity": {
+      "strict_exact_alignment": {
+       "LEA_F1": 42.593356562392664,
+       "false_merge_per_100_pred_links": 12.713,
+       "split_per_100_gold_links": 50.539,
+       "conditioned_LEA_F1": 43.10559607611149
+      }
+     },
+     "score_s": 0.1
+    },
+    "wp5_max_coverage": {
+     "alignment_before_scope": {
+      "pred_mentions": 3981,
+      "pred_exact_pct": 92.49,
+      "pred_partial_pct": 1.83,
+      "pred_lost_pct": 5.68,
+      "gold_mentions": 5981,
+      "gold_exact_pct": 61.56,
+      "gold_partial_pct": 1.22,
+      "gold_missed_pct": 37.22
+     },
+     "headline_view": "strict",
+     "scoped_metrics": {
+      "LEA_P": 71.08,
+      "LEA_R": 37.36,
+      "LEA_F1": 48.98,
+      "MUC_P": 88.73,
+      "MUC_R": 57.55,
+      "MUC_F1": 69.82,
+      "B3_P": 73.23,
+      "B3_R": 38.73,
+      "B3_F1": 50.66,
+      "CEAFe_P": 49.45,
+      "CEAFe_R": 34.95,
+      "CEAFe_F1": 40.95,
+      "CoNLL_F1": 53.81,
+      "pred_links": 84493,
+      "false_merge_links": 12773,
+      "gold_links": 140878,
+      "split_links": 69158,
+      "false_merge_per_100_pred_links": 15.117,
+      "split_per_100_gold_links": 49.091,
+      "links_with_unaligned": 834,
+      "linked_aligned_mentions": 2936,
+      "n_gold_mentions": 5981,
+      "linking_coverage_pct": 49.09,
+      "proxy_wrong_mentions": 432,
+      "proxy_linked_mentions": 2936,
+      "proxy_wrong_per_100_linked": 14.714,
+      "conditioned_LEA_P": 76.88,
+      "conditioned_LEA_R": 37.36,
+      "conditioned_LEA_F1": 50.28,
+      "n_system_mentions_scored": 3125,
+      "n_gold_entities_scored": 467
+     },
+     "scope_views": {
+      "strict": {
+       "LEA_P": 71.08,
+       "LEA_R": 37.36,
+       "LEA_F1": 48.98,
+       "CoNLL_F1": 53.81,
+       "false_merge_per_100_pred_links": 15.117,
+       "split_per_100_gold_links": 49.091,
+       "pred_links": 84493,
+       "linking_coverage_pct": 49.09,
+       "conditioned_LEA_F1": 50.28
+      },
+      "shared_person": {
+       "LEA_P": 71.08,
+       "LEA_R": 37.36,
+       "LEA_F1": 48.98,
+       "CoNLL_F1": 53.81,
+       "false_merge_per_100_pred_links": 15.117,
+       "split_per_100_gold_links": 49.091,
+       "pred_links": 84493,
+       "linking_coverage_pct": 49.09,
+       "conditioned_LEA_F1": 50.28
+      },
+      "gold_anchored": {
+       "LEA_P": 72.81,
+       "LEA_R": 37.36,
+       "LEA_F1": 49.38,
+       "CoNLL_F1": 54.6,
+       "false_merge_per_100_pred_links": 15.117,
+       "split_per_100_gold_links": 49.091,
+       "pred_links": 84493,
+       "linking_coverage_pct": 49.09,
+       "conditioned_LEA_F1": 50.28
+      }
+     },
+     "sensitivity": {
+      "strict_exact_alignment": {
+       "LEA_F1": 47.74971680556894,
+       "false_merge_per_100_pred_links": 15.086,
+       "split_per_100_gold_links": 49.282,
+       "conditioned_LEA_F1": 49.46167729510187
+      }
+     },
+     "score_s": 0.1
+    },
+    "booknlp_local": {
+     "alignment_before_scope": {
+      "pred_mentions": 5843,
+      "pred_exact_pct": 89.42,
+      "pred_partial_pct": 2.48,
+      "pred_lost_pct": 8.1,
+      "gold_mentions": 5981,
+      "gold_exact_pct": 87.36,
+      "gold_partial_pct": 2.42,
+      "gold_missed_pct": 10.22
+     },
+     "headline_view": "strict",
+     "scoped_metrics": {
+      "LEA_P": 70.8,
+      "LEA_R": 44.3,
+      "LEA_F1": 54.5,
+      "MUC_P": 86.86,
+      "MUC_R": 77.33,
+      "MUC_F1": 81.82,
+      "B3_P": 73.31,
+      "B3_R": 46.87,
+      "B3_F1": 57.18,
+      "CEAFe_P": 40.46,
+      "CEAFe_R": 53.19,
+      "CEAFe_F1": 45.96,
+      "CoNLL_F1": 61.65,
+      "pred_links": 94282,
+      "false_merge_links": 14822,
+      "gold_links": 140878,
+      "split_links": 61418,
+      "false_merge_per_100_pred_links": 15.721,
+      "split_per_100_gold_links": 43.597,
+      "links_with_unaligned": 1789,
+      "linked_aligned_mentions": 4219,
+      "n_gold_mentions": 5981,
+      "linking_coverage_pct": 70.54,
+      "proxy_wrong_mentions": 644,
+      "proxy_linked_mentions": 4219,
+      "proxy_wrong_per_100_linked": 15.264,
+      "conditioned_LEA_P": 76.01,
+      "conditioned_LEA_R": 44.3,
+      "conditioned_LEA_F1": 55.97,
+      "n_system_mentions_scored": 4450,
+      "n_gold_entities_scored": 467
+     },
+     "scope_views": {
+      "strict": {
+       "LEA_P": 70.8,
+       "LEA_R": 44.3,
+       "LEA_F1": 54.5,
+       "CoNLL_F1": 61.65,
+       "false_merge_per_100_pred_links": 15.721,
+       "split_per_100_gold_links": 43.597,
+       "pred_links": 94282,
+       "linking_coverage_pct": 70.54,
+       "conditioned_LEA_F1": 55.97
+      },
+      "shared_person": {
+       "LEA_P": 70.8,
+       "LEA_R": 44.3,
+       "LEA_F1": 54.5,
+       "CoNLL_F1": 61.65,
+       "false_merge_per_100_pred_links": 15.721,
+       "split_per_100_gold_links": 43.597,
+       "pred_links": 94282,
+       "linking_coverage_pct": 70.54,
+       "conditioned_LEA_F1": 55.97
+      },
+      "gold_anchored": {
+       "LEA_P": 71.52,
+       "LEA_R": 44.3,
+       "LEA_F1": 54.71,
+       "CoNLL_F1": 62.06,
+       "false_merge_per_100_pred_links": 15.721,
+       "split_per_100_gold_links": 43.597,
+       "pred_links": 94282,
+       "linking_coverage_pct": 70.54,
+       "conditioned_LEA_F1": 55.97
+      }
+     },
+     "sensitivity": {
+      "strict_exact_alignment": {
+       "LEA_F1": 53.498837756027676,
+       "false_merge_per_100_pred_links": 15.643,
+       "split_per_100_gold_links": 43.775,
+       "conditioned_LEA_F1": 55.42495099873174
+      }
+     },
+     "score_s": 0.1
+    },
+    "booknlp_local_small": {
+     "alignment_before_scope": {
+      "pred_mentions": 5843,
+      "pred_exact_pct": 89.42,
+      "pred_partial_pct": 2.48,
+      "pred_lost_pct": 8.1,
+      "gold_mentions": 5981,
+      "gold_exact_pct": 87.36,
+      "gold_partial_pct": 2.42,
+      "gold_missed_pct": 10.22
+     },
+     "headline_view": "strict",
+     "scoped_metrics": {
+      "LEA_P": 70.8,
+      "LEA_R": 44.3,
+      "LEA_F1": 54.5,
+      "MUC_P": 86.86,
+      "MUC_R": 77.33,
+      "MUC_F1": 81.82,
+      "B3_P": 73.31,
+      "B3_R": 46.87,
+      "B3_F1": 57.18,
+      "CEAFe_P": 40.46,
+      "CEAFe_R": 53.19,
+      "CEAFe_F1": 45.96,
+      "CoNLL_F1": 61.65,
+      "pred_links": 94282,
+      "false_merge_links": 14822,
+      "gold_links": 140878,
+      "split_links": 61418,
+      "false_merge_per_100_pred_links": 15.721,
+      "split_per_100_gold_links": 43.597,
+      "links_with_unaligned": 1789,
+      "linked_aligned_mentions": 4219,
+      "n_gold_mentions": 5981,
+      "linking_coverage_pct": 70.54,
+      "proxy_wrong_mentions": 644,
+      "proxy_linked_mentions": 4219,
+      "proxy_wrong_per_100_linked": 15.264,
+      "conditioned_LEA_P": 76.01,
+      "conditioned_LEA_R": 44.3,
+      "conditioned_LEA_F1": 55.97,
+      "n_system_mentions_scored": 4450,
+      "n_gold_entities_scored": 467
+     },
+     "scope_views": {
+      "strict": {
+       "LEA_P": 70.8,
+       "LEA_R": 44.3,
+       "LEA_F1": 54.5,
+       "CoNLL_F1": 61.65,
+       "false_merge_per_100_pred_links": 15.721,
+       "split_per_100_gold_links": 43.597,
+       "pred_links": 94282,
+       "linking_coverage_pct": 70.54,
+       "conditioned_LEA_F1": 55.97
+      },
+      "shared_person": {
+       "LEA_P": 70.8,
+       "LEA_R": 44.3,
+       "LEA_F1": 54.5,
+       "CoNLL_F1": 61.65,
+       "false_merge_per_100_pred_links": 15.721,
+       "split_per_100_gold_links": 43.597,
+       "pred_links": 94282,
+       "linking_coverage_pct": 70.54,
+       "conditioned_LEA_F1": 55.97
+      },
+      "gold_anchored": {
+       "LEA_P": 71.52,
+       "LEA_R": 44.3,
+       "LEA_F1": 54.71,
+       "CoNLL_F1": 62.06,
+       "false_merge_per_100_pred_links": 15.721,
+       "split_per_100_gold_links": 43.597,
+       "pred_links": 94282,
+       "linking_coverage_pct": 70.54,
+       "conditioned_LEA_F1": 55.97
+      }
+     },
+     "sensitivity": {
+      "strict_exact_alignment": {
+       "LEA_F1": 53.498837756027676,
+       "false_merge_per_100_pred_links": 15.643,
+       "split_per_100_gold_links": 43.775,
+       "conditioned_LEA_F1": 55.42495099873174
+      }
+     },
+     "score_s": 0.1
+    }
+   },
+   "pending": [],
+   "paired_comparisons": {
+    "wp5_max_coverage-booknlp_local": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": -5.4396,
+      "n_units": 20,
+      "p_two_sided": 0.07,
+      "draws": 2000
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": -1.2348,
+      "n_units": 20,
+      "p_two_sided": 0.6812,
+      "draws": 2000
+     },
+     "paired_halfsample": {
+      "LEA_F1": {
+       "point_diff": -5.521,
+       "sd": 2.124,
+       "ci95": [
+        -9.685,
+        -1.357
+       ]
+      },
+      "false_merge_per_100_pred_links": {
+       "point_diff": -0.604,
+       "sd": 2.345,
+       "ci95": [
+        -5.2,
+        3.992
+       ]
+      },
+      "split_per_100_gold_links": {
+       "point_diff": 5.494,
+       "sd": 3.595,
+       "ci95": [
+        -1.551,
+        12.539
+       ]
+      },
+      "conditioned_LEA_F1": {
+       "point_diff": -5.691,
+       "sd": 2.193,
+       "ci95": [
+        -9.99,
+        -1.392
+       ]
+      }
+     }
+    },
+    "egis_none-booknlp_local": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": -39.2935,
+      "n_units": 20,
+      "p_two_sided": 0.0005,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.002
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": 2.875,
+      "n_units": 20,
+      "p_two_sided": 0.8141,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.9076
+     }
+    },
+    "egis_experimental-booknlp_local": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": -26.9533,
+      "n_units": 20,
+      "p_two_sided": 0.0005,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.002
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": 8.7071,
+      "n_units": 20,
+      "p_two_sided": 0.4538,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.9076
+     }
+    },
+    "hybrid_high_coverage-booknlp_local": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": -21.7523,
+      "n_units": 20,
+      "p_two_sided": 0.001,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.002
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": 12.6646,
+      "n_units": 20,
+      "p_two_sided": 0.1319,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.5276
+     }
+    },
+    "wp5_gate-booknlp_local": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": -10.9421,
+      "n_units": 20,
+      "p_two_sided": 0.0045,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.0045
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": -3.9778,
+      "n_units": 20,
+      "p_two_sided": 0.1539,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.5276
+     }
+    },
+    "wp5_max_coverage-fcoref_raw": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": -11.1584,
+      "n_units": 20,
+      "p_two_sided": 0.001,
+      "draws": 2000
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": -5.1755,
+      "n_units": 20,
+      "p_two_sided": 0.1019,
+      "draws": 2000
+     },
+     "paired_halfsample": {
+      "LEA_F1": {
+       "point_diff": -11.276,
+       "sd": 2.202,
+       "ci95": [
+        -15.592,
+        -6.96
+       ]
+      },
+      "false_merge_per_100_pred_links": {
+       "point_diff": -3.628,
+       "sd": 1.914,
+       "ci95": [
+        -7.379,
+        0.123
+       ]
+      },
+      "split_per_100_gold_links": {
+       "point_diff": 21.649,
+       "sd": 4.967,
+       "ci95": [
+        11.915,
+        31.383
+       ]
+      },
+      "conditioned_LEA_F1": {
+       "point_diff": -17.483,
+       "sd": 2.213,
+       "ci95": [
+        -21.821,
+        -13.144
+       ]
+      }
+     }
+    },
+    "egis_none-fcoref_raw": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": -45.0124,
+      "n_units": 20,
+      "p_two_sided": 0.0005,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.002
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": -1.0658,
+      "n_units": 20,
+      "p_two_sided": 0.92,
+      "draws": 2000,
+      "holm_p_secondary_family": 1.0
+     }
+    },
+    "egis_experimental-fcoref_raw": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": -32.6722,
+      "n_units": 20,
+      "p_two_sided": 0.0005,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.002
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": 4.7664,
+      "n_units": 20,
+      "p_two_sided": 0.6552,
+      "draws": 2000,
+      "holm_p_secondary_family": 1.0
+     }
+    },
+    "hybrid_high_coverage-fcoref_raw": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": -27.4712,
+      "n_units": 20,
+      "p_two_sided": 0.0005,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.002
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": 8.7239,
+      "n_units": 20,
+      "p_two_sided": 0.3018,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.9054
+     }
+    },
+    "wp5_gate-fcoref_raw": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": -16.661,
+      "n_units": 20,
+      "p_two_sided": 0.0005,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.002
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": -7.9186,
+      "n_units": 20,
+      "p_two_sided": 0.015,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.06
+     }
+    },
+    "wp5_max_coverage-egis_experimental": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": 21.5138,
+      "n_units": 20,
+      "p_two_sided": 0.001,
+      "draws": 2000
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": -9.9419,
+      "n_units": 20,
+      "p_two_sided": 0.4288,
+      "draws": 2000
+     },
+     "paired_halfsample": {
+      "LEA_F1": {
+       "point_diff": 21.371,
+       "sd": 4.637,
+       "ci95": [
+        12.282,
+        30.46
+       ]
+      },
+      "false_merge_per_100_pred_links": {
+       "point_diff": -7.148,
+       "sd": 6.213,
+       "ci95": [
+        -19.326,
+        5.03
+       ]
+      },
+      "split_per_100_gold_links": {
+       "point_diff": -35.834,
+       "sd": 12.312,
+       "ci95": [
+        -59.965,
+        -11.703
+       ]
+      },
+      "conditioned_LEA_F1": {
+       "point_diff": 22.521,
+       "sd": 4.724,
+       "ci95": [
+        13.261,
+        31.781
+       ]
+      }
+     }
+    },
+    "egis_none-egis_experimental": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": -12.3401,
+      "n_units": 20,
+      "p_two_sided": 0.0005,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.0015
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": -5.8321,
+      "n_units": 20,
+      "p_two_sided": 0.5007,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.5277
+     }
+    },
+    "hybrid_high_coverage-egis_experimental": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": 5.201,
+      "n_units": 20,
+      "p_two_sided": 0.001,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.002
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": 3.9575,
+      "n_units": 20,
+      "p_two_sided": 0.1759,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.5277
+     }
+    },
+    "wp5_gate-egis_experimental": {
+     "permutation_LEA_F1": {
+      "mean_unit_diff": 16.0112,
+      "n_units": 20,
+      "p_two_sided": 0.0015,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.002
+     },
+     "permutation_false_merge": {
+      "mean_unit_diff": -12.685,
+      "n_units": 20,
+      "p_two_sided": 0.2319,
+      "draws": 2000,
+      "holm_p_secondary_family": 0.5277
+     }
+    }
+   },
+   "contamination_note": "BookNLP was trained on LitBank: excluded from LitBank headline claims; shown for reference only"
+  }
+ },
+ "provenance": {
+  "booknlp_local": {
+   "training": "LitBank (+PreCo) coref model per BookNLP README (docs/research/NOVELTY_SUPPORT.md); per-doc split not published",
+   "litbank_contaminated": true
+  },
+  "booknlp_local_big": {
+   "training": "BookNLP 'big' model: LitBank (+PreCo) per README",
+   "litbank_contaminated": true
+  },
+  "booknlp_local_small": {
+   "training": "BookNLP 'small' model: LitBank (+PreCo) per README",
+   "litbank_contaminated": true
+  },
+  "booknlp_precomputed": {
+   "training": "same model as booknlp_local (BOOKCOREF authors' run)",
+   "litbank_contaminated": true
+  },
+  "booknlp_characters": {
+   "training": "same model; BookNLP 'characters' dict (named-character clusters)",
+   "litbank_contaminated": true
+  },
+  "fcoref_raw": {
+   "training": "biu-nlp/f-coref: distilled from LingMess, OntoNotes (model card, not available offline: unverified)",
+   "litbank_contaminated": false
+  },
+  "maverick_xl_ft": {
+   "training": "predictions/finetuned_bookcoref: fine-tuned on BOOKCOREF silver train (in-domain; not LitBank per dir name)",
+   "litbank_contaminated": "no (BOOKCOREF train); README of the local repo does not state the base checkpoint's corpus"
+  },
+  "longdoc_ft": {
+   "training": "predictions/finetuned_bookcoref: fine-tuned on BOOKCOREF silver train",
+   "litbank_contaminated": "no (BOOKCOREF train); base checkpoint corpus not stated locally"
+  },
+  "dualcache_ft": {
+   "training": "predictions/finetuned_bookcoref: fine-tuned on BOOKCOREF silver train",
+   "litbank_contaminated": "no (BOOKCOREF train); base checkpoint corpus not stated locally"
+  },
+  "maverick_xl": {
+   "training": "BOOKCOREF off-the-shelf Maverick; variants exist trained on OntoNotes and on LitBank (maverick-mes-litbank): which one the BOOKCOREF authors ran is UNKNOWN here",
+   "litbank_contaminated": "unknown"
+  },
+  "longdoc": {
+   "training": "predictions/off_the_shelf = NOT fine-tuned on BOOKCOREF; local README/dataset card say nothing about the source corpus and the paper text is not local (checked data/external/bookcoref/README.md): LitBank vs OntoNotes UNKNOWN, treat as possibly LitBank-contaminated",
+   "litbank_contaminated": "unknown"
+  },
+  "dualcache": {
+   "training": "predictions/off_the_shelf = NOT fine-tuned on BOOKCOREF; source corpus not stated locally: UNKNOWN, treat as possibly LitBank-contaminated",
+   "litbank_contaminated": "unknown"
+  },
+  "egis": {
+   "training": "no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer)",
+   "litbank_contaminated": false
+  },
+  "egis_none": {
+   "training": "no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer)",
+   "litbank_contaminated": false
+  },
+  "egis_experimental": {
+   "training": "no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer)",
+   "litbank_contaminated": false
+  },
+  "hybrid_high_coverage": {
+   "training": "no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer)",
+   "litbank_contaminated": false
+  },
+  "wp5_gate": {
+   "training": "no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer)",
+   "litbank_contaminated": false
+  },
+  "wp5_max_coverage": {
+   "training": "no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer)",
+   "litbank_contaminated": false
+  },
+  "wp11_attach_fc": {
+   "training": "no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer)",
+   "litbank_contaminated": false
+  },
+  "wp11_attach_bn": {
+   "training": "no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer)",
+   "litbank_contaminated": false
+  },
+  "wp11_attach_both": {
+   "training": "no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer)",
+   "litbank_contaminated": false
+  },
+  "wp11_tier_precision": {
+   "training": "no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer)",
+   "litbank_contaminated": false
+  },
+  "wp11_tier_coverage": {
+   "training": "no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer)",
+   "litbank_contaminated": false
+  },
+  "wp13_g_gbdt": {
+   "training": "no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer)",
+   "litbank_contaminated": false
+  },
+  "wp13_h_greedy": {
+   "training": "no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer)",
+   "litbank_contaminated": false
+  },
+  "wp13_h_beam": {
+   "training": "no neural coref trained by us; f-coref (OntoNotes) as evidence; scorers fitted on BOOKCOREF-derived labels (P&P dev) and LitBank-80 (WP5 chain scorer)",
+   "litbank_contaminated": false
+  }
+ },
+ "tuned_on": {
+  "egis_none": [
+   "P&P dev ch1-20 (config design)",
+   "LitBank-80 (E1 development)"
+  ],
+  "egis_experimental": [
+   "P&P dev ch1-20 (discourse config)",
+   "LitBank-80"
+  ],
+  "hybrid_high_coverage": [
+   "P&P dev ch1-20 (scorer fit + threshold)"
+  ],
+  "wp5_gate": [
+   "P&P dev ch1-20",
+   "LitBank-80 (chain scorer fit + threshold)"
+  ],
+  "wp5_max_coverage": [
+   "P&P dev ch1-20",
+   "LitBank-80 (chain scorer fit + threshold)"
+  ],
+  "wp11_attach_fc": [
+   "P&P dev ch1-20",
+   "LitBank-80 (WP11 operating point on dev, frozen before scoring)"
+  ],
+  "wp11_attach_bn": [
+   "P&P dev ch1-20",
+   "LitBank-80 (WP11 operating point on dev, frozen before scoring)"
+  ],
+  "wp11_attach_both": [
+   "P&P dev ch1-20",
+   "LitBank-80 (WP11 operating point on dev, frozen before scoring)"
+  ],
+  "wp11_tier_precision": [
+   "P&P dev ch1-20",
+   "LitBank-80 (WP11 operating point on dev, frozen before scoring)"
+  ],
+  "wp11_tier_coverage": [
+   "P&P dev ch1-20",
+   "LitBank-80 (WP11 operating point on dev, frozen before scoring)"
+  ],
+  "wp13_g_gbdt": [
+   "P&P dev ch1-20",
+   "LitBank-80 (WP13 scorer cross-fit / decoder weights / threshold on dev, frozen before scoring)"
+  ],
+  "wp13_h_greedy": [
+   "P&P dev ch1-20",
+   "LitBank-80 (WP13 scorer cross-fit / decoder weights / threshold on dev, frozen before scoring)"
+  ],
+  "wp13_h_beam": [
+   "P&P dev ch1-20",
+   "LitBank-80 (WP13 scorer cross-fit / decoder weights / threshold on dev, frozen before scoring)"
+  ]
+ },
+ "bias_checklist": [
+  {
+   "id": "B1",
+   "bias": "tuning asymmetry",
+   "evidence": "Partly. Headline = P&P test + LitBank-20 holdout; LitBank-80 and P&P dev labelled EGIS-tuned. LitBank-20 holdout scored once (final_holdout_litbank20.json); P&P test is exposed, so the book-scale claim stays labelled exposed.",
+   "status": "partial"
+  },
+  {
+   "id": "B2",
+   "bias": "training contamination",
+   "evidence": "Provenance table per system; BookNLP flagged contaminated on LitBank (trained on LitBank) and excluded from LitBank headline; Maverick/longdoc/dualcache training corpus UNKNOWN offline, flagged unknown.",
+   "status": "satisfied with unknowns"
+  },
+  {
+   "id": "B3",
+   "bias": "mention-scope asymmetry",
+   "evidence": "Three views for every system: strict (no filter), shared_person (HEADLINE: gold-free rule, one spaCy en_core_web_sm NER pass, keep cluster iff PERSON-tagged or gendered-pronoun mention and no non-person tag dominates; LitBank all-entities = strict), gold_anchored (lenient, reads gold, optimistic). BookNLP characters dict also shown.",
+   "status": "satisfied"
+  },
+  {
+   "id": "B4",
+   "bias": "proxy wrong-merge",
+   "evidence": "Exact pairwise false-merge / split counts are primary; majority proxy kept as a secondary column; unit test test_B4_majority_proxy_undercounts_big_wrong_cluster demonstrates the undercount.",
+   "status": "satisfied"
+  },
+  {
+   "id": "B5",
+   "bias": "multiple comparisons",
+   "evidence": "One primary config (wp5_max_coverage) declared before scoring; secondary configs Holm-adjusted per baseline; P&P test labelled exposed.",
+   "status": "satisfied"
+  },
+  {
+   "id": "B6",
+   "bias": "alignment loss",
+   "evidence": "One alignment function (exact then IoU>=0.5 one-to-one); predicted exact/partial/lost % and gold exact/partial/missed % per system; strict-exact sensitivity.",
+   "status": "satisfied"
+  },
+  {
+   "id": "B7",
+   "bias": "coverage asymmetry",
+   "evidence": "linking_coverage_pct and pred_links beside every false-merge rate; no matched-coverage claim made (BookNLP/Maverick have no confidence).",
+   "status": "satisfied"
+  },
+  {
+   "id": "B8",
+   "bias": "mention detection",
+   "evidence": "End-to-end and gold-mention-conditioned LEA (only aligned system mentions) both reported.",
+   "status": "satisfied"
+  },
+  {
+   "id": "B9",
+   "bias": "model resources",
+   "evidence": "Timing table (wallclock, peak RSS where recorded) for EGIS stages, f-coref and BookNLP-local (when run); precomputed systems 'not measured locally'. Peak RSS for f-coref/hhc not recorded; VRAM not measured.",
+   "status": "partial"
+  },
+  {
+   "id": "B10",
+   "bias": "precomputed vs local runs",
+   "evidence": "Local BookNLP small (big skipped for memory) run on P&P, LitBank-80 and LitBank-20; it is LitBank-contaminated, reference only on LitBank.",
+   "status": "satisfied with limits"
+  },
+  {
+   "id": "B11",
+   "bias": "unit of resampling",
+   "evidence": "Paired half-sampling (100 draws, sd x sqrt(0.5), centred on the full estimate) and paired sign-flip permutation (2000 draws) over chapters/docs; with-replacement bootstrap not used.",
+   "status": "satisfied"
+  },
+  {
+   "id": "B12",
+   "bias": "reporting selection",
+   "evidence": "All metrics for every system incl. where EGIS loses; results markdown is generated from the JSON by code.",
+   "status": "satisfied"
+  }
+ ],
+ "biases_found": [
+  "Scope (B3): the old LitBank scoring counted every non-person cluster of raw f-coref as spurious. The gold-anchored rule (lenient, reads gold, optimistic) swings that to 68.7 LEA F1, but it deletes spurious clusters for free. Under the gold-free shared NER rule (headline) f-coref scores 58.6 and wp5_max_coverage 43.6 (strict, no filter: 60.9 / 52.8; old harness 53.3 / 45.1). The shared rule is itself lossy for EGIS (-9 LEA vs strict on LitBank: spaCy misses person clusters EGIS found), so all three views are reported. f-coref leads EGIS by 15.0 LEA on LitBank-80 (EGIS-tuned) under the headline view.",
+  "Omitted baselines: WP5/hybrid compared only BookNLP and Maverick. Under the headline view on P&P test longdoc scores LEA F1 58.1 with 19.5 false merges per 100 links and dual-cache 45.2 / 19.0, versus primary EGIS 39.5 / 33.2; BOOKCOREF-fine-tuned longdoc 58.7 / 24.4. Off-the-shelf longdoc/dual-cache beat EGIS on both co-primary metrics.",
+  "Resampling unit (B11): earlier permutation tests scored each chapter in isolation (chapter-local LEA), not the book-wide metric: f-coref vs EGIS on P&P dev read -1.8 LEA per chapter but about +31 pooled. This harness uses jackknife pseudo-values of the pooled metric.",
+  "Headline P&P test numbers move little (wp5_max_coverage LEA F1 36.1 old -> 39.5, BookNLP-precomputed 37.0 -> 40.9): EGIS minus BookNLP is -1.0 LEA F1 (half-sample CI [-4.4, +1.5], permutation p 0.65), parity. Exact pairwise false-merge 33.2 vs 37.5 per 100 links, not significant (p 0.46).",
+  "Proxy (B4): the majority-gold proxy understates wrong links by 1.3-1.5x on large-cluster systems (Maverick-XL 51.8 proxy vs 66.4 pairwise per 100). EGIS-vs-BookNLP ordering unchanged.",
+  "Tuning asymmetry (B1) and contamination (B2) are unchanged by re-scoring: LitBank-80 and P&P dev stay EGIS-tuned (labelled), BookNLP is trained on LitBank; the off-the-shelf Maverick/longdoc/dual-cache source corpus is not stated in any local file (README, dataset card), so they are treated as possibly LitBank-contaminated."
+ ],
+ "timing_b9": {
+  "fcoref_raw": {
+   "wallclock_s": {
+    "P&P dev ch1-20": 37.1,
+    "P&P test ch21-61": 86.4
+   },
+   "device": "cpu",
+   "peak_rss_mb": "not recorded",
+   "source": "scratch/final/fcoref_*_clusters.json"
+  },
+  "hybrid_high_coverage": {
+   "wallclock_s": {
+    "P&P dev (proposals+scorer fit)": 4.7,
+    "P&P test": 230.6
+   },
+   "peak_rss_mb": "not recorded",
+   "source": "eval/replan/hybrid_*.json (include f-coref time)"
+  },
+  "wp5_max_coverage": {
+   "wallclock_s": {
+    "P&P dev": 66.6,
+    "P&P test": 56.2
+   },
+   "peak_rss_mb": "not recorded",
+   "source": "eval/replan/wp5_*.json (chain stage on top of hhc)"
+  },
+  "egis_new_stages_P&P_dev": {
+   "frame_segmentation": {
+    "wallclock_s": 0.9,
+    "peak_rss_mb": 47
+   },
+   "event_extraction": {
+    "wallclock_s": 10.3,
+    "peak_rss_mb": 620
+   },
+   "designation_typing": {
+    "wallclock_s": 0.9,
+    "peak_rss_mb": 69
+   },
+   "continuity_proposer": {
+    "wallclock_s": 1.0,
+    "peak_rss_mb": 70
+   },
+   "proposal_checker": {
+    "wallclock_s": 1.7,
+    "peak_rss_mb": 70
+   },
+   "revelation_repair": {
+    "wallclock_s": 0.7,
+    "peak_rss_mb": 58
+   }
+  },
+  "booknlp_local_small": {
+   "wallclock_s": {
+    "P&P whole book": 265.7
+   },
+   "peak_rss_mb": 3951,
+   "source": "booknlp_runs/pnp_*.json"
+  },
+  "booknlp_precomputed": {
+   "wallclock_s": "not measured locally (precomputed BOOKCOREF outputs)",
+   "peak_rss_mb": "not measured locally"
+  },
+  "maverick_xl": {
+   "wallclock_s": "not measured locally (precomputed BOOKCOREF outputs)",
+   "peak_rss_mb": "not measured locally"
+  },
+  "longdoc": {
+   "wallclock_s": "not measured locally (precomputed BOOKCOREF outputs)",
+   "peak_rss_mb": "not measured locally"
+  },
+  "dualcache": {
+   "wallclock_s": "not measured locally (precomputed BOOKCOREF outputs)",
+   "peak_rss_mb": "not measured locally"
+  }
+ },
+ "final_holdout": {
+  "scored_once": true,
+  "env": "ECHOTALES_FINAL_HOLDOUT=1",
+  "primary": "wp5_max_coverage",
+  "booknlp": "contaminated: trained on LitBank, reference only"
+ },
+ "risk_coverage": {
+  "operating_points": {
+   "litbank20_person": {
+    "label": "LitBank-20 holdout (scored once); view=person",
+    "view": "shared_person",
+    "points": {
+     "egis_none": {
+      "coverage_pct": 15.72,
+      "false_merge_per_100_pred_links": 15.392,
+      "LEA_F1": 17.04
+     },
+     "egis_experimental": {
+      "coverage_pct": 30.47,
+      "false_merge_per_100_pred_links": 22.247,
+      "LEA_F1": 30.65
+     },
+     "fcoref_raw": {
+      "coverage_pct": 58.68,
+      "false_merge_per_100_pred_links": 18.806,
+      "LEA_F1": 57.84
+     },
+     "hybrid_high_coverage": {
+      "coverage_pct": 36.69,
+      "false_merge_per_100_pred_links": 25.962,
+      "LEA_F1": 36.31
+     },
+     "wp5_gate": {
+      "coverage_pct": 42.82,
+      "false_merge_per_100_pred_links": 13.841,
+      "LEA_F1": 43.94
+     },
+     "wp5_max_coverage": {
+      "coverage_pct": 45.78,
+      "false_merge_per_100_pred_links": 14.274,
+      "LEA_F1": 45.14
+     },
+     "booknlp_local": {
+      "coverage_pct": 52.85,
+      "false_merge_per_100_pred_links": 28.038,
+      "LEA_F1": 42.94
+     },
+     "booknlp_local_small": {
+      "coverage_pct": 52.85,
+      "false_merge_per_100_pred_links": 28.038,
+      "LEA_F1": 42.94
+     }
+    }
+   },
+   "litbank20_all": {
+    "label": "LitBank-20 holdout (scored once); view=all",
+    "view": "strict",
+    "points": {
+     "egis_none": {
+      "coverage_pct": 13.56,
+      "false_merge_per_100_pred_links": 15.271,
+      "LEA_F1": 15.34
+     },
+     "egis_experimental": {
+      "coverage_pct": 25.38,
+      "false_merge_per_100_pred_links": 22.265,
+      "LEA_F1": 27.61
+     },
+     "fcoref_raw": {
+      "coverage_pct": 70.32,
+      "false_merge_per_100_pred_links": 18.745,
+      "LEA_F1": 60.25
+     },
+     "hybrid_high_coverage": {
+      "coverage_pct": 30.53,
+      "false_merge_per_100_pred_links": 25.984,
+      "LEA_F1": 32.8
+     },
+     "wp5_gate": {
+      "coverage_pct": 38.42,
+      "false_merge_per_100_pred_links": 12.754,
+      "LEA_F1": 43.38
+     },
+     "wp5_max_coverage": {
+      "coverage_pct": 49.09,
+      "false_merge_per_100_pred_links": 15.117,
+      "LEA_F1": 48.98
+     },
+     "booknlp_local": {
+      "coverage_pct": 70.54,
+      "false_merge_per_100_pred_links": 15.721,
+      "LEA_F1": 54.5
+     },
+     "booknlp_local_small": {
+      "coverage_pct": 70.54,
+      "false_merge_per_100_pred_links": 15.721,
+      "LEA_F1": 54.5
+     }
+    }
+   }
+  }
+ }
+}
