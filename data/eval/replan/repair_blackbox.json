@@ -1,0 +1,2604 @@
+{
+ "n_cases": 60,
+ "summary": {
+  "overall": {
+   "n": 60,
+   "passed": 44,
+   "pass_rate": 0.733,
+   "repair_precision": 0.746,
+   "repair_recall": 1.0,
+   "unnecessary_rows_changed": 32,
+   "incorrect_rows_remaining": 32,
+   "belief_violations": 0,
+   "crashes": 0
+  },
+  "by_type": {
+   "identity_revelation": {
+    "n": 4,
+    "passed": 4,
+    "pass_rate": 1.0,
+    "repair_precision": 1.0,
+    "repair_recall": 1.0,
+    "unnecessary_rows_changed": 0,
+    "incorrect_rows_remaining": 0,
+    "belief_violations": 0,
+    "crashes": 0
+   },
+   "false_identity": {
+    "n": 4,
+    "passed": 4,
+    "pass_rate": 1.0,
+    "repair_precision": 1.0,
+    "repair_recall": 1.0,
+    "unnecessary_rows_changed": 0,
+    "incorrect_rows_remaining": 0,
+    "belief_violations": 0,
+    "crashes": 0
+   },
+   "title_holder_changed": {
+    "n": 4,
+    "passed": 4,
+    "pass_rate": 1.0,
+    "repair_precision": 1.0,
+    "repair_recall": 1.0,
+    "unnecessary_rows_changed": 0,
+    "incorrect_rows_remaining": 0,
+    "belief_violations": 0,
+    "crashes": 0
+   },
+   "claim_contradicted": {
+    "n": 4,
+    "passed": 4,
+    "pass_rate": 1.0,
+    "repair_precision": 1.0,
+    "repair_recall": 1.0,
+    "unnecessary_rows_changed": 0,
+    "incorrect_rows_remaining": 0,
+    "belief_violations": 0,
+    "crashes": 0
+   },
+   "event_reinterpreted": {
+    "n": 4,
+    "passed": 4,
+    "pass_rate": 1.0,
+    "repair_precision": 1.0,
+    "repair_recall": 1.0,
+    "unnecessary_rows_changed": 0,
+    "incorrect_rows_remaining": 0,
+    "belief_violations": 0,
+    "crashes": 0
+   },
+   "frame_reassigned": {
+    "n": 4,
+    "passed": 4,
+    "pass_rate": 1.0,
+    "repair_precision": 1.0,
+    "repair_recall": 1.0,
+    "unnecessary_rows_changed": 0,
+    "incorrect_rows_remaining": 0,
+    "belief_violations": 0,
+    "crashes": 0
+   },
+   "interacting": {
+    "n": 8,
+    "passed": 8,
+    "pass_rate": 1.0,
+    "repair_precision": 1.0,
+    "repair_recall": 1.0,
+    "unnecessary_rows_changed": 0,
+    "incorrect_rows_remaining": 0,
+    "belief_violations": 0,
+    "crashes": 0
+   },
+   "false_corrective_clue": {
+    "n": 8,
+    "passed": 0,
+    "pass_rate": 0.0,
+    "repair_precision": 0.0,
+    "repair_recall": null,
+    "unnecessary_rows_changed": 16,
+    "incorrect_rows_remaining": 16,
+    "belief_violations": 0,
+    "crashes": 0
+   },
+   "non_primary_revelation": {
+    "n": 8,
+    "passed": 0,
+    "pass_rate": 0.0,
+    "repair_precision": 0.0,
+    "repair_recall": null,
+    "unnecessary_rows_changed": 16,
+    "incorrect_rows_remaining": 16,
+    "belief_violations": 0,
+    "crashes": 0
+   },
+   "title_overlap": {
+    "n": 6,
+    "passed": 6,
+    "pass_rate": 1.0,
+    "repair_precision": 1.0,
+    "repair_recall": 1.0,
+    "unnecessary_rows_changed": 0,
+    "incorrect_rows_remaining": 0,
+    "belief_violations": 0,
+    "crashes": 0
+   },
+   "observer_historical": {
+    "n": 6,
+    "passed": 6,
+    "pass_rate": 1.0,
+    "repair_precision": 1.0,
+    "repair_recall": 1.0,
+    "unnecessary_rows_changed": 0,
+    "incorrect_rows_remaining": 0,
+    "belief_violations": 0,
+    "crashes": 0
+   }
+  }
+ },
+ "failures": [
+  {
+   "id": "false_clue_1",
+   "type": "false_corrective_clue",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:visitor1->RealName"
+    ],
+    "extra": [
+     "identity:visitor1->FalseName"
+    ]
+   }
+  },
+  {
+   "id": "false_clue_2",
+   "type": "false_corrective_clue",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:visitor2->RealName"
+    ],
+    "extra": [
+     "identity:visitor2->FalseName"
+    ]
+   }
+  },
+  {
+   "id": "false_clue_3",
+   "type": "false_corrective_clue",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:visitor3->RealName"
+    ],
+    "extra": [
+     "identity:visitor3->FalseName"
+    ]
+   }
+  },
+  {
+   "id": "false_clue_4",
+   "type": "false_corrective_clue",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:visitor4->RealName"
+    ],
+    "extra": [
+     "identity:visitor4->FalseName"
+    ]
+   }
+  },
+  {
+   "id": "false_clue_5",
+   "type": "false_corrective_clue",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:visitor5->RealName"
+    ],
+    "extra": [
+     "identity:visitor5->FalseName"
+    ]
+   }
+  },
+  {
+   "id": "false_clue_6",
+   "type": "false_corrective_clue",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:visitor6->RealName"
+    ],
+    "extra": [
+     "identity:visitor6->FalseName"
+    ]
+   }
+  },
+  {
+   "id": "false_clue_7",
+   "type": "false_corrective_clue",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:visitor7->RealName"
+    ],
+    "extra": [
+     "identity:visitor7->FalseName"
+    ]
+   }
+  },
+  {
+   "id": "false_clue_8",
+   "type": "false_corrective_clue",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:visitor8->RealName"
+    ],
+    "extra": [
+     "identity:visitor8->FalseName"
+    ]
+   }
+  },
+  {
+   "id": "nonprimary_1",
+   "type": "non_primary_revelation",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:matter0->Original"
+    ],
+    "extra": [
+     "identity:matter0->Alternative"
+    ]
+   }
+  },
+  {
+   "id": "nonprimary_2",
+   "type": "non_primary_revelation",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:matter1->Original"
+    ],
+    "extra": [
+     "identity:matter1->Alternative"
+    ]
+   }
+  },
+  {
+   "id": "nonprimary_3",
+   "type": "non_primary_revelation",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "title:matter2->Original"
+    ],
+    "extra": [
+     "title:matter2->Alternative"
+    ]
+   }
+  },
+  {
+   "id": "nonprimary_4",
+   "type": "non_primary_revelation",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "claimfact:matter3->Original"
+    ],
+    "extra": [
+     "claimfact:matter3->Alternative"
+    ]
+   }
+  },
+  {
+   "id": "nonprimary_5",
+   "type": "non_primary_revelation",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "event:matter4->Original"
+    ],
+    "extra": [
+     "event:matter4->Alternative"
+    ]
+   }
+  },
+  {
+   "id": "nonprimary_6",
+   "type": "non_primary_revelation",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "event:matter5->Original"
+    ],
+    "extra": [
+     "event:matter5->Alternative"
+    ]
+   }
+  },
+  {
+   "id": "nonprimary_7",
+   "type": "non_primary_revelation",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:matter6->Original"
+    ],
+    "extra": [
+     "identity:matter6->Alternative"
+    ]
+   }
+  },
+  {
+   "id": "nonprimary_8",
+   "type": "non_primary_revelation",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:matter7->Original"
+    ],
+    "extra": [
+     "identity:matter7->Alternative"
+    ]
+   }
+  }
+ ],
+ "cases": [
+  {
+   "id": "identity_revelation_a",
+   "type": "identity_revelation",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "identity_revelation_b",
+   "type": "identity_revelation",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "identity_revelation_c",
+   "type": "identity_revelation",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 1,
+   "made": 1,
+   "correct": 1,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "identity_revelation_d",
+   "type": "identity_revelation",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 3,
+   "made": 3,
+   "correct": 3,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "false_identity_a",
+   "type": "false_identity",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "false_identity_b",
+   "type": "false_identity",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "false_identity_c",
+   "type": "false_identity",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 1,
+   "made": 1,
+   "correct": 1,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "false_identity_d",
+   "type": "false_identity",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 3,
+   "made": 3,
+   "correct": 3,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "title_holder_changed_a",
+   "type": "title_holder_changed",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "title_holder_changed_b",
+   "type": "title_holder_changed",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "title_holder_changed_c",
+   "type": "title_holder_changed",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 1,
+   "made": 1,
+   "correct": 1,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "title_holder_changed_d",
+   "type": "title_holder_changed",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 3,
+   "made": 3,
+   "correct": 3,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "claim_contradicted_a",
+   "type": "claim_contradicted",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "claim_contradicted_b",
+   "type": "claim_contradicted",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "claim_contradicted_c",
+   "type": "claim_contradicted",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 1,
+   "made": 1,
+   "correct": 1,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "claim_contradicted_d",
+   "type": "claim_contradicted",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 3,
+   "made": 3,
+   "correct": 3,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "event_reinterpreted_a",
+   "type": "event_reinterpreted",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "event_reinterpreted_b",
+   "type": "event_reinterpreted",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "event_reinterpreted_c",
+   "type": "event_reinterpreted",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 1,
+   "made": 1,
+   "correct": 1,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "event_reinterpreted_d",
+   "type": "event_reinterpreted",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 3,
+   "made": 3,
+   "correct": 3,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "frame_reassigned_a",
+   "type": "frame_reassigned",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 1,
+   "made": 1,
+   "correct": 1,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "frame_reassigned_b",
+   "type": "frame_reassigned",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 1,
+   "made": 1,
+   "correct": 1,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "frame_reassigned_c",
+   "type": "frame_reassigned",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 1,
+   "made": 1,
+   "correct": 1,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "frame_reassigned_d",
+   "type": "frame_reassigned",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "interact_independent_1",
+   "type": "interacting",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    },
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 4,
+   "made": 4,
+   "correct": 4,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "interact_independent_2",
+   "type": "interacting",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    },
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 4,
+   "made": 4,
+   "correct": 4,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "interact_independent_3",
+   "type": "interacting",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    },
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 4,
+   "made": 4,
+   "correct": 4,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "interact_independent_4",
+   "type": "interacting",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    },
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 4,
+   "made": 4,
+   "correct": 4,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "interact_chain_1",
+   "type": "interacting",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 3,
+   "made": 3,
+   "correct": 3,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "interact_chain_2",
+   "type": "interacting",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 3,
+   "made": 3,
+   "correct": 3,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "interact_partial_1",
+   "type": "interacting",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 3,
+   "made": 3,
+   "correct": 3,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "interact_partial_2",
+   "type": "interacting",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 3,
+   "made": 3,
+   "correct": 3,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "false_clue_1",
+   "type": "false_corrective_clue",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:visitor1->RealName"
+    ],
+    "extra": [
+     "identity:visitor1->FalseName"
+    ]
+   }
+  },
+  {
+   "id": "false_clue_2",
+   "type": "false_corrective_clue",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:visitor2->RealName"
+    ],
+    "extra": [
+     "identity:visitor2->FalseName"
+    ]
+   }
+  },
+  {
+   "id": "false_clue_3",
+   "type": "false_corrective_clue",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:visitor3->RealName"
+    ],
+    "extra": [
+     "identity:visitor3->FalseName"
+    ]
+   }
+  },
+  {
+   "id": "false_clue_4",
+   "type": "false_corrective_clue",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:visitor4->RealName"
+    ],
+    "extra": [
+     "identity:visitor4->FalseName"
+    ]
+   }
+  },
+  {
+   "id": "false_clue_5",
+   "type": "false_corrective_clue",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:visitor5->RealName"
+    ],
+    "extra": [
+     "identity:visitor5->FalseName"
+    ]
+   }
+  },
+  {
+   "id": "false_clue_6",
+   "type": "false_corrective_clue",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:visitor6->RealName"
+    ],
+    "extra": [
+     "identity:visitor6->FalseName"
+    ]
+   }
+  },
+  {
+   "id": "false_clue_7",
+   "type": "false_corrective_clue",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:visitor7->RealName"
+    ],
+    "extra": [
+     "identity:visitor7->FalseName"
+    ]
+   }
+  },
+  {
+   "id": "false_clue_8",
+   "type": "false_corrective_clue",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:visitor8->RealName"
+    ],
+    "extra": [
+     "identity:visitor8->FalseName"
+    ]
+   }
+  },
+  {
+   "id": "nonprimary_1",
+   "type": "non_primary_revelation",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:matter0->Original"
+    ],
+    "extra": [
+     "identity:matter0->Alternative"
+    ]
+   }
+  },
+  {
+   "id": "nonprimary_2",
+   "type": "non_primary_revelation",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:matter1->Original"
+    ],
+    "extra": [
+     "identity:matter1->Alternative"
+    ]
+   }
+  },
+  {
+   "id": "nonprimary_3",
+   "type": "non_primary_revelation",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "title:matter2->Original"
+    ],
+    "extra": [
+     "title:matter2->Alternative"
+    ]
+   }
+  },
+  {
+   "id": "nonprimary_4",
+   "type": "non_primary_revelation",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "claimfact:matter3->Original"
+    ],
+    "extra": [
+     "claimfact:matter3->Alternative"
+    ]
+   }
+  },
+  {
+   "id": "nonprimary_5",
+   "type": "non_primary_revelation",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "event:matter4->Original"
+    ],
+    "extra": [
+     "event:matter4->Alternative"
+    ]
+   }
+  },
+  {
+   "id": "nonprimary_6",
+   "type": "non_primary_revelation",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "event:matter5->Original"
+    ],
+    "extra": [
+     "event:matter5->Alternative"
+    ]
+   }
+  },
+  {
+   "id": "nonprimary_7",
+   "type": "non_primary_revelation",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:matter6->Original"
+    ],
+    "extra": [
+     "identity:matter6->Alternative"
+    ]
+   }
+  },
+  {
+   "id": "nonprimary_8",
+   "type": "non_primary_revelation",
+   "passed": false,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 0,
+   "made": 2,
+   "correct": 0,
+   "unnecessary_rows_changed": 2,
+   "incorrect_rows_remaining": 2,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": false,
+   "diff": {
+    "missing": [
+     "identity:matter7->Original"
+    ],
+    "extra": [
+     "identity:matter7->Alternative"
+    ]
+   }
+  },
+  {
+   "id": "title_overlap_1",
+   "type": "title_overlap",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "title_overlap_2",
+   "type": "title_overlap",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 1,
+   "made": 1,
+   "correct": 1,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "title_overlap_3",
+   "type": "title_overlap",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 1,
+   "made": 1,
+   "correct": 1,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "title_overlap_4",
+   "type": "title_overlap",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 1,
+   "made": 1,
+   "correct": 1,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "title_overlap_5",
+   "type": "title_overlap",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 4,
+   "made": 4,
+   "correct": 4,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "title_overlap_6",
+   "type": "title_overlap",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 1,
+   "made": 1,
+   "correct": 1,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "observer_historical_1",
+   "type": "observer_historical",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "observer_historical_2",
+   "type": "observer_historical",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "observer_historical_3",
+   "type": "observer_historical",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "observer_historical_4",
+   "type": "observer_historical",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "observer_historical_5",
+   "type": "observer_historical",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 2,
+   "made": 2,
+   "correct": 2,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  },
+  {
+   "id": "observer_historical_6",
+   "type": "observer_historical",
+   "passed": true,
+   "error": null,
+   "results": [
+    {
+     "status": "repaired",
+     "reason": "",
+     "unhandled": []
+    }
+   ],
+   "needed": 1,
+   "made": 1,
+   "correct": 1,
+   "unnecessary_rows_changed": 0,
+   "incorrect_rows_remaining": 0,
+   "beliefs_unchanged": true,
+   "hypothesis_status_ok": true,
+   "diff": {
+    "missing": [],
+    "extra": []
+   }
+  }
+ ],
+ "encoding_b_target_frame_type": {
+  "note": "same 16 frame/clue cases, frame also passed as Revelation.target_frame_type",
+  "summary": {
+   "overall": {
+    "n": 16,
+    "passed": 0,
+    "pass_rate": 0.0,
+    "repair_precision": 0.0,
+    "repair_recall": null,
+    "unnecessary_rows_changed": 31,
+    "incorrect_rows_remaining": 31,
+    "belief_violations": 0,
+    "crashes": 0
+   },
+   "by_type": {
+    "false_corrective_clue": {
+     "n": 8,
+     "passed": 0,
+     "pass_rate": 0.0,
+     "repair_precision": 0.0,
+     "repair_recall": null,
+     "unnecessary_rows_changed": 16,
+     "incorrect_rows_remaining": 16,
+     "belief_violations": 0,
+     "crashes": 0
+    },
+    "non_primary_revelation": {
+     "n": 8,
+     "passed": 0,
+     "pass_rate": 0.0,
+     "repair_precision": 0.0,
+     "repair_recall": null,
+     "unnecessary_rows_changed": 15,
+     "incorrect_rows_remaining": 15,
+     "belief_violations": 0,
+     "crashes": 0
+    }
+   }
+  },
+  "failures": [
+   {
+    "id": "false_clue_1",
+    "type": "false_corrective_clue",
+    "passed": false,
+    "error": null,
+    "results": [
+     {
+      "status": "repaired",
+      "reason": "",
+      "unhandled": []
+     }
+    ],
+    "needed": 0,
+    "made": 2,
+    "correct": 0,
+    "unnecessary_rows_changed": 2,
+    "incorrect_rows_remaining": 2,
+    "beliefs_unchanged": true,
+    "hypothesis_status_ok": false,
+    "diff": {
+     "missing": [
+      "identity:visitor1->RealName"
+     ],
+     "extra": [
+      "identity:visitor1->FalseName"
+     ]
+    }
+   },
+   {
+    "id": "false_clue_2",
+    "type": "false_corrective_clue",
+    "passed": false,
+    "error": null,
+    "results": [
+     {
+      "status": "repaired",
+      "reason": "",
+      "unhandled": []
+     }
+    ],
+    "needed": 0,
+    "made": 2,
+    "correct": 0,
+    "unnecessary_rows_changed": 2,
+    "incorrect_rows_remaining": 2,
+    "beliefs_unchanged": true,
+    "hypothesis_status_ok": false,
+    "diff": {
+     "missing": [
+      "identity:visitor2->RealName"
+     ],
+     "extra": [
+      "identity:visitor2->FalseName"
+     ]
+    }
+   },
+   {
+    "id": "false_clue_3",
+    "type": "false_corrective_clue",
+    "passed": false,
+    "error": null,
+    "results": [
+     {
+      "status": "repaired",
+      "reason": "",
+      "unhandled": []
+     }
+    ],
+    "needed": 0,
+    "made": 2,
+    "correct": 0,
+    "unnecessary_rows_changed": 2,
+    "incorrect_rows_remaining": 2,
+    "beliefs_unchanged": true,
+    "hypothesis_status_ok": false,
+    "diff": {
+     "missing": [
+      "identity:visitor3->RealName"
+     ],
+     "extra": [
+      "identity:visitor3->FalseName"
+     ]
+    }
+   },
+   {
+    "id": "false_clue_4",
+    "type": "false_corrective_clue",
+    "passed": false,
+    "error": null,
+    "results": [
+     {
+      "status": "repaired",
+      "reason": "",
+      "unhandled": []
+     }
+    ],
+    "needed": 0,
+    "made": 2,
+    "correct": 0,
+    "unnecessary_rows_changed": 2,
+    "incorrect_rows_remaining": 2,
+    "beliefs_unchanged": true,
+    "hypothesis_status_ok": false,
+    "diff": {
+     "missing": [
+      "identity:visitor4->RealName"
+     ],
+     "extra": [
+      "identity:visitor4->FalseName"
+     ]
+    }
+   },
+   {
+    "id": "false_clue_5",
+    "type": "false_corrective_clue",
+    "passed": false,
+    "error": null,
+    "results": [
+     {
+      "status": "repaired",
+      "reason": "",
+      "unhandled": []
+     }
+    ],
+    "needed": 0,
+    "made": 2,
+    "correct": 0,
+    "unnecessary_rows_changed": 2,
+    "incorrect_rows_remaining": 2,
+    "beliefs_unchanged": true,
+    "hypothesis_status_ok": false,
+    "diff": {
+     "missing": [
+      "identity:visitor5->RealName"
+     ],
+     "extra": [
+      "identity:visitor5->FalseName"
+     ]
+    }
+   },
+   {
+    "id": "false_clue_6",
+    "type": "false_corrective_clue",
+    "passed": false,
+    "error": null,
+    "results": [
+     {
+      "status": "repaired",
+      "reason": "",
+      "unhandled": []
+     }
+    ],
+    "needed": 0,
+    "made": 2,
+    "correct": 0,
+    "unnecessary_rows_changed": 2,
+    "incorrect_rows_remaining": 2,
+    "beliefs_unchanged": true,
+    "hypothesis_status_ok": false,
+    "diff": {
+     "missing": [
+      "identity:visitor6->RealName"
+     ],
+     "extra": [
+      "identity:visitor6->FalseName"
+     ]
+    }
+   },
+   {
+    "id": "false_clue_7",
+    "type": "false_corrective_clue",
+    "passed": false,
+    "error": null,
+    "results": [
+     {
+      "status": "repaired",
+      "reason": "",
+      "unhandled": []
+     }
+    ],
+    "needed": 0,
+    "made": 2,
+    "correct": 0,
+    "unnecessary_rows_changed": 2,
+    "incorrect_rows_remaining": 2,
+    "beliefs_unchanged": true,
+    "hypothesis_status_ok": false,
+    "diff": {
+     "missing": [
+      "identity:visitor7->RealName"
+     ],
+     "extra": [
+      "identity:visitor7->FalseName"
+     ]
+    }
+   },
+   {
+    "id": "false_clue_8",
+    "type": "false_corrective_clue",
+    "passed": false,
+    "error": null,
+    "results": [
+     {
+      "status": "repaired",
+      "reason": "",
+      "unhandled": []
+     }
+    ],
+    "needed": 0,
+    "made": 2,
+    "correct": 0,
+    "unnecessary_rows_changed": 2,
+    "incorrect_rows_remaining": 2,
+    "beliefs_unchanged": true,
+    "hypothesis_status_ok": false,
+    "diff": {
+     "missing": [
+      "identity:visitor8->RealName"
+     ],
+     "extra": [
+      "identity:visitor8->FalseName"
+     ]
+    }
+   },
+   {
+    "id": "nonprimary_1",
+    "type": "non_primary_revelation",
+    "passed": false,
+    "error": null,
+    "results": [
+     {
+      "status": "repaired",
+      "reason": "",
+      "unhandled": []
+     }
+    ],
+    "needed": 0,
+    "made": 2,
+    "correct": 0,
+    "unnecessary_rows_changed": 2,
+    "incorrect_rows_remaining": 2,
+    "beliefs_unchanged": true,
+    "hypothesis_status_ok": false,
+    "diff": {
+     "missing": [
+      "identity:matter0->Original"
+     ],
+     "extra": [
+      "identity:matter0->Alternative"
+     ]
+    }
+   },
+   {
+    "id": "nonprimary_2",
+    "type": "non_primary_revelation",
+    "passed": false,
+    "error": null,
+    "results": [
+     {
+      "status": "repaired",
+      "reason": "",
+      "unhandled": []
+     }
+    ],
+    "needed": 0,
+    "made": 2,
+    "correct": 0,
+    "unnecessary_rows_changed": 2,
+    "incorrect_rows_remaining": 2,
+    "beliefs_unchanged": true,
+    "hypothesis_status_ok": false,
+    "diff": {
+     "missing": [
+      "identity:matter1->Original"
+     ],
+     "extra": [
+      "identity:matter1->Alternative"
+     ]
+    }
+   },
+   {
+    "id": "nonprimary_3",
+    "type": "non_primary_revelation",
+    "passed": false,
+    "error": null,
+    "results": [
+     {
+      "status": "repaired",
+      "reason": "",
+      "unhandled": []
+     }
+    ],
+    "needed": 0,
+    "made": 2,
+    "correct": 0,
+    "unnecessary_rows_changed": 2,
+    "incorrect_rows_remaining": 2,
+    "beliefs_unchanged": true,
+    "hypothesis_status_ok": false,
+    "diff": {
+     "missing": [
+      "title:matter2->Original"
+     ],
+     "extra": [
+      "title:matter2->Alternative"
+     ]
+    }
+   },
+   {
+    "id": "nonprimary_4",
+    "type": "non_primary_revelation",
+    "passed": false,
+    "error": null,
+    "results": [
+     {
+      "status": "repaired",
+      "reason": "",
+      "unhandled": []
+     }
+    ],
+    "needed": 0,
+    "made": 2,
+    "correct": 0,
+    "unnecessary_rows_changed": 2,
+    "incorrect_rows_remaining": 2,
+    "beliefs_unchanged": true,
+    "hypothesis_status_ok": false,
+    "diff": {
+     "missing": [
+      "claimfact:matter3->Original"
+     ],
+     "extra": [
+      "claimfact:matter3->Alternative"
+     ]
+    }
+   },
+   {
+    "id": "nonprimary_5",
+    "type": "non_primary_revelation",
+    "passed": false,
+    "error": null,
+    "results": [
+     {
+      "status": "repaired",
+      "reason": "",
+      "unhandled": []
+     }
+    ],
+    "needed": 0,
+    "made": 2,
+    "correct": 0,
+    "unnecessary_rows_changed": 2,
+    "incorrect_rows_remaining": 2,
+    "beliefs_unchanged": true,
+    "hypothesis_status_ok": false,
+    "diff": {
+     "missing": [
+      "event:matter4->Original"
+     ],
+     "extra": [
+      "event:matter4->Alternative"
+     ]
+    }
+   },
+   {
+    "id": "nonprimary_6",
+    "type": "non_primary_revelation",
+    "passed": false,
+    "error": null,
+    "results": [
+     {
+      "status": "repaired",
+      "reason": "",
+      "unhandled": []
+     }
+    ],
+    "needed": 0,
+    "made": 1,
+    "correct": 0,
+    "unnecessary_rows_changed": 1,
+    "incorrect_rows_remaining": 1,
+    "beliefs_unchanged": true,
+    "hypothesis_status_ok": false,
+    "diff": {
+     "missing": [
+      "event:matter5->Original"
+     ],
+     "extra": []
+    }
+   },
+   {
+    "id": "nonprimary_7",
+    "type": "non_primary_revelation",
+    "passed": false,
+    "error": null,
+    "results": [
+     {
+      "status": "repaired",
+      "reason": "",
+      "unhandled": []
+     }
+    ],
+    "needed": 0,
+    "made": 2,
+    "correct": 0,
+    "unnecessary_rows_changed": 2,
+    "incorrect_rows_remaining": 2,
+    "beliefs_unchanged": true,
+    "hypothesis_status_ok": false,
+    "diff": {
+     "missing": [
+      "identity:matter6->Original"
+     ],
+     "extra": [
+      "identity:matter6->Alternative"
+     ]
+    }
+   },
+   {
+    "id": "nonprimary_8",
+    "type": "non_primary_revelation",
+    "passed": false,
+    "error": null,
+    "results": [
+     {
+      "status": "repaired",
+      "reason": "",
+      "unhandled": []
+     }
+    ],
+    "needed": 0,
+    "made": 2,
+    "correct": 0,
+    "unnecessary_rows_changed": 2,
+    "incorrect_rows_remaining": 2,
+    "beliefs_unchanged": true,
+    "hypothesis_status_ok": false,
+    "diff": {
+     "missing": [
+      "identity:matter7->Original"
+     ],
+     "extra": [
+      "identity:matter7->Alternative"
+     ]
+    }
+   }
+  ]
+ },
+ "note": "precision/recall over signed row operations (retract/project) vs pre-declared expectations; null = no ops made/needed"
+}
