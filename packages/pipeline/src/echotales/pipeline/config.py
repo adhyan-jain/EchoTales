@@ -216,6 +216,10 @@ class Settings(BaseSettings):
     #: ~55-75% accurate (`data/eval/pronoun_discourse_ablation_dev.json`), so non-negotiable 9 keeps it opt-in until the
     #: gold-calibrated threshold exists. Evidence-only and reversible (`retract_discourse_links`).
     discourse_pronouns: bool = False
+    #: Hybrid pronoun linking (`anaphora/proposal_checker.py`): f-coref clusters + discourse as checked, scored proposals,
+    #: linked with `ResolutionMethod.PRONOUN_PROPOSAL`. Off by default and not wired into any job: enabling it needs the
+    #: frozen-test gate in data/eval/replan/NARRATIVE_RND_PROGRESS.md (rows B checker / G scorer) to be met.
+    hybrid_pronoun_proposals: bool = False
     #: A HF repo id or a local directory (GLiNER.from_pretrained takes either), so an offline box can pin a revision.
     mentions_gliner_model: str = "urchade/gliner_medium-v2.1"
     #: Ollama model for the hybrid context classifier (`Task.NER_CLASSIFY`); qwen3:8b won the D69 bake-off. It only

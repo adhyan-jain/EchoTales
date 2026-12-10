@@ -378,6 +378,9 @@ class ResolutionMethod(StrEnum):
     #: Pronoun attached to an existing Self from dialogue speaker/addressee or discourse salience
     #: (`anaphora/discourse.py`). Reversible by clearing the mention target; never writes alias_binding.
     PRONOUN_DISCOURSE = "PRONOUN_DISCOURSE"
+    #: Pronoun attached to an existing Self from a checked external-coreference proposal promoted through
+    #: `Store.promote_hypothesis` (`anaphora/proposal_checker.py`). Reversible (`retract_proposal_links`); never alias_binding.
+    PRONOUN_PROPOSAL = "PRONOUN_PROPOSAL"
     LLM_ADJUDICATED = "LLM_ADJUDICATED"
     DEFERRED_RERESOLVED = "DEFERRED_RERESOLVED"
     MANUAL = "MANUAL"
