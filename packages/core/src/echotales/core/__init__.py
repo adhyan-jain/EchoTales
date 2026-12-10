@@ -21,6 +21,7 @@ from echotales.core.enums import (
     EdgeStatus,
     EventType,
     FrameType,
+    HypothesisStatus,
     Modality,
     NarrativeLayer,
     ObservationKind,
@@ -63,10 +64,12 @@ from echotales.core.readset import (
     hash_read_set,
 )
 from echotales.core.representation import (
+    HYPOTHESIS_TOP_K,
     ArgumentRef,
     ClaimObservation,
     ContinuityEdge,
     EventObservation,
+    Hypothesis,
     LedgerObservation,
     claim_projectable_to_world,
 )
@@ -94,6 +97,7 @@ from echotales.core.visual_memory import (
 )
 
 __all__ = [
+    "HYPOTHESIS_TOP_K",
     "MAIN_TIMELINE",
     "OBSERVER_READER",
     "OBSERVER_SYSTEM",
@@ -130,6 +134,8 @@ __all__ = [
     "FrameType",
     "FuzzyInterval",
     "GenerationState",
+    "Hypothesis",
+    "HypothesisStatus",
     "LedgerObservation",
     "Mention",
     "Modality",

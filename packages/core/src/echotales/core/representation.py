@@ -8,7 +8,15 @@ state, so an identity decision made later never has to rewrite what was read.
 
 from __future__ import annotations
 
-from echotales.core.enums import ClaimTruth, ContinuityKind, EdgeStatus, Modality, ObservationKind, TargetKind
+from echotales.core.enums import (
+    ClaimTruth,
+    ContinuityKind,
+    EdgeStatus,
+    HypothesisStatus,
+    Modality,
+    ObservationKind,
+    TargetKind,
+)
 from echotales.core.interval import FuzzyInterval
 from echotales.core.models import MAIN_TIMELINE, DiscoursePosition
 from pydantic import BaseModel, Field, model_validator
@@ -101,6 +109,28 @@ class ContinuityEdge(BaseModel):
     source_row_id: int | None = None
 
 
+#: Active hypotheses kept per (kind, subject). The replan fixes k=3: more candidates than that is retrieval noise the
+#: scorer should already have cut, and an unbounded list is how a hypothesis table turns into a second clustering.
+HYPOTHESIS_TOP_K = 3
+
+
+class Hypothesis(BaseModel):
+    """A scored, revisable guess that `subject_id` is, or relates to, `candidate_id`. Never canonical by itself."""
+
+    id: str
+    novel_id: str
+    kind: str
+    subject_id: str
+    candidate_id: str
+    score: float
+    status: HypothesisStatus = HypothesisStatus.ACTIVE
+    support: list[str] = Field(default_factory=list)
+    contradict: list[str] = Field(default_factory=list)
+    dependency: list[str] = Field(default_factory=list)
+    created_pos: DiscoursePosition = DiscoursePosition(chapter=0)
+    revised_pos: DiscoursePosition | None = None
+
+
 def claim_projectable_to_world(modality: Modality, frame_type: str) -> bool:
     """Whether a claim may ever be proposed for world truth.
 
@@ -113,11 +143,13 @@ def claim_projectable_to_world(modality: Modality, frame_type: str) -> bool:
 
 
 __all__ = [
+    "HYPOTHESIS_TOP_K",
     "ArgumentRef",
     "ClaimObservation",
     "ClaimTruth",
     "ContinuityEdge",
     "EventObservation",
+    "Hypothesis",
     "LedgerObservation",
     "claim_projectable_to_world",
 ]

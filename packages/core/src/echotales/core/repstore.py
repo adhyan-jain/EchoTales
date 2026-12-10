@@ -12,7 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 from echotales.core.enums import (
     ClaimTruth,
@@ -20,6 +20,7 @@ from echotales.core.enums import (
     EdgeStatus,
     EventType,
     FrameType,
+    HypothesisStatus,
     Modality,
     ObservationKind,
     TargetKind,
@@ -27,10 +28,12 @@ from echotales.core.enums import (
 from echotales.core.interval import FuzzyInterval
 from echotales.core.models import DiscoursePosition, ResolutionEvent
 from echotales.core.representation import (
+    HYPOTHESIS_TOP_K,
     ArgumentRef,
     ClaimObservation,
     ContinuityEdge,
     EventObservation,
+    Hypothesis,
     LedgerObservation,
 )
 
@@ -103,6 +106,32 @@ CREATE TABLE IF NOT EXISTS continuity_edge (
 );
 CREATE INDEX IF NOT EXISTS ix_continuity_src ON continuity_edge(novel_id, src_id);
 CREATE INDEX IF NOT EXISTS ix_continuity_dst ON continuity_edge(novel_id, dst_id);
+
+-- Phase I. Extraction proposes here; only a promotion gate writes canonical rows.
+CREATE TABLE IF NOT EXISTS hypothesis (
+    id TEXT PRIMARY KEY,
+    novel_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    subject_id TEXT NOT NULL,
+    candidate_id TEXT NOT NULL,
+    score REAL NOT NULL,
+    status TEXT NOT NULL,
+    support_json TEXT NOT NULL DEFAULT '[]',
+    contradict_json TEXT NOT NULL DEFAULT '[]',
+    dependency_json TEXT NOT NULL DEFAULT '[]',
+    created_chapter INTEGER NOT NULL,
+    created_offset INTEGER NOT NULL,
+    revised_chapter INTEGER,
+    revised_offset INTEGER
+);
+CREATE INDEX IF NOT EXISTS ix_hypothesis_subject ON hypothesis(novel_id, kind, subject_id, status);
+
+CREATE TABLE IF NOT EXISTS projection_support (
+    canonical_ref TEXT NOT NULL,
+    hypothesis_id TEXT NOT NULL,
+    evidence_ref TEXT NOT NULL,
+    PRIMARY KEY (canonical_ref, hypothesis_id, evidence_ref)
+);
 
 CREATE TRIGGER IF NOT EXISTS ledger_observation_immutable
 BEFORE UPDATE ON ledger_observation
@@ -467,3 +496,160 @@ class RepresentationMixin:
 
     def set_continuity_edge_status(self, edge_id: int, status: EdgeStatus) -> None:
         self.conn.execute("UPDATE continuity_edge SET status=? WHERE id=?", (status.value, edge_id))
+
+    # ---- Phase I: hypotheses ------------------------------------------
+
+    def add_hypothesis(self, h: Hypothesis) -> None:
+        self.conn.execute(
+            "INSERT INTO hypothesis(id, novel_id, kind, subject_id, candidate_id, score, status, support_json,"
+            " contradict_json, dependency_json, created_chapter, created_offset, revised_chapter, revised_offset)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                h.id,
+                h.novel_id,
+                h.kind,
+                h.subject_id,
+                h.candidate_id,
+                h.score,
+                h.status.value,
+                json.dumps(h.support),
+                json.dumps(h.contradict),
+                json.dumps(h.dependency),
+                h.created_pos.chapter,
+                h.created_pos.offset,
+                h.revised_pos.chapter if h.revised_pos else None,
+                h.revised_pos.offset if h.revised_pos else None,
+            ),
+        )
+        self._enforce_hypothesis_top_k(h.novel_id, h.kind, h.subject_id)
+
+    def _enforce_hypothesis_top_k(self, novel_id: str, kind: str, subject_id: str) -> None:
+        """Keep the best HYPOTHESIS_TOP_K active candidates; demote the rest to SUPERSEDED, never delete them.
+
+        Enforced in the store rather than asked of callers: every producer
+        (retrieval, scorer, collective inference) writes here, and one that
+        forgot the bound would silently grow an unranked candidate list.
+        """
+        rows = self.conn.execute(
+            "SELECT id FROM hypothesis WHERE novel_id=? AND kind=? AND subject_id=? AND status='ACTIVE'"
+            " ORDER BY score DESC, id",
+            (novel_id, kind, subject_id),
+        ).fetchall()
+        for r in rows[HYPOTHESIS_TOP_K:]:
+            self.conn.execute("UPDATE hypothesis SET status='SUPERSEDED' WHERE id=?", (r["id"],))
+
+    def get_hypothesis(self, hyp_id: str) -> Hypothesis | None:
+        r = self.conn.execute("SELECT * FROM hypothesis WHERE id=?", (hyp_id,)).fetchone()
+        return self._hypothesis_from_row(r) if r else None
+
+    @staticmethod
+    def _hypothesis_from_row(r: sqlite3.Row) -> Hypothesis:
+        return Hypothesis(
+            id=r["id"],
+            novel_id=r["novel_id"],
+            kind=r["kind"],
+            subject_id=r["subject_id"],
+            candidate_id=r["candidate_id"],
+            score=r["score"],
+            status=HypothesisStatus(r["status"]),
+            support=json.loads(r["support_json"]),
+            contradict=json.loads(r["contradict_json"]),
+            dependency=json.loads(r["dependency_json"]),
+            created_pos=DiscoursePosition(chapter=r["created_chapter"], offset=r["created_offset"]),
+            revised_pos=DiscoursePosition(chapter=r["revised_chapter"], offset=r["revised_offset"] or 0)
+            if r["revised_chapter"] is not None
+            else None,
+        )
+
+    def list_hypotheses(
+        self,
+        novel_id: str,
+        *,
+        kind: str | None = None,
+        subject_id: str | None = None,
+        status: HypothesisStatus | None = None,
+    ) -> list[Hypothesis]:
+        sql = "SELECT * FROM hypothesis WHERE novel_id=?"
+        params: list[object] = [novel_id]
+        for col, val in (("kind", kind), ("subject_id", subject_id), ("status", status.value if status else None)):
+            if val is not None:
+                sql += f" AND {col}=?"
+                params.append(val)
+        sql += " ORDER BY score DESC, id"
+        return [self._hypothesis_from_row(r) for r in self.conn.execute(sql, params)]
+
+    def revise_hypothesis(
+        self,
+        hyp_id: str,
+        *,
+        score: float,
+        at: DiscoursePosition,
+        support: list[str] | None = None,
+        contradict: list[str] | None = None,
+    ) -> None:
+        """Re-score in place (evidence arrived) and re-apply the top-k bound."""
+        h = self.get_hypothesis(hyp_id)
+        if h is None:
+            raise KeyError(hyp_id)
+        self.conn.execute(
+            "UPDATE hypothesis SET score=?, support_json=?, contradict_json=?, revised_chapter=?, revised_offset=?"
+            " WHERE id=?",
+            (
+                score,
+                json.dumps(h.support if support is None else support),
+                json.dumps(h.contradict if contradict is None else contradict),
+                at.chapter,
+                at.offset,
+                hyp_id,
+            ),
+        )
+        self._enforce_hypothesis_top_k(h.novel_id, h.kind, h.subject_id)
+
+    def set_hypothesis_status(self, hyp_id: str, status: HypothesisStatus, at: DiscoursePosition | None = None) -> None:
+        h = self.get_hypothesis(hyp_id)
+        if h is None:
+            raise KeyError(hyp_id)
+        self.conn.execute(
+            "UPDATE hypothesis SET status=?, revised_chapter=COALESCE(?, revised_chapter),"
+            " revised_offset=COALESCE(?, revised_offset) WHERE id=?",
+            (status.value, at.chapter if at else None, at.offset if at else None, hyp_id),
+        )
+        if status is HypothesisStatus.ACTIVE:
+            self._enforce_hypothesis_top_k(h.novel_id, h.kind, h.subject_id)
+
+    def promote_hypothesis(
+        self, hyp_id: str, writer: Callable[[Hypothesis], str], at: DiscoursePosition
+    ) -> str:
+        """Promote an ACTIVE hypothesis: `writer` writes the canonical row through existing store APIs and returns its ref.
+
+        The hypothesis table never becomes canonical state by itself (replan
+        "Canonical projection only via promotion gates"); `projection_support`
+        is what lets a later revelation find every canonical row that rested
+        on a hypothesis and repair it by dependency.
+        """
+        h = self.get_hypothesis(hyp_id)
+        if h is None:
+            raise KeyError(hyp_id)
+        if h.status is not HypothesisStatus.ACTIVE:
+            raise ValueError(f"only an ACTIVE hypothesis can be promoted; {hyp_id} is {h.status.value}")
+        canonical_ref = writer(h)
+        self.set_hypothesis_status(hyp_id, HypothesisStatus.PROMOTED, at)
+        for sib in self.list_hypotheses(h.novel_id, kind=h.kind, subject_id=h.subject_id, status=HypothesisStatus.ACTIVE):
+            self.set_hypothesis_status(sib.id, HypothesisStatus.SUPERSEDED, at)
+        for ev in h.support or [""]:
+            self.conn.execute(
+                "INSERT OR IGNORE INTO projection_support(canonical_ref, hypothesis_id, evidence_ref) VALUES (?,?,?)",
+                (canonical_ref, hyp_id, ev),
+            )
+        return canonical_ref
+
+    def projection_support_for(self, canonical_ref: str) -> list[tuple[str, str]]:
+        """(hypothesis id, evidence ref) pairs that justified this canonical row."""
+        return [
+            (r["hypothesis_id"], r["evidence_ref"])
+            for r in self.conn.execute(
+                "SELECT hypothesis_id, evidence_ref FROM projection_support WHERE canonical_ref=?"
+                " ORDER BY hypothesis_id, evidence_ref",
+                (canonical_ref,),
+            )
+        ]

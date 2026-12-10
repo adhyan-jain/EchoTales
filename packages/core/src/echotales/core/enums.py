@@ -379,6 +379,20 @@ class ResolutionMethod(StrEnum):
     MANUAL = "MANUAL"
 
 
+class HypothesisStatus(StrEnum):
+    """Lifecycle of an identity or role hypothesis (replan Phase I).
+
+    A hypothesis is never canonical. PROMOTED means a gate wrote a canonical
+    row from it and recorded why; REJECTED and SUPERSEDED keep the record so
+    a later revelation can be repaired by dependency rather than re-run.
+    """
+
+    ACTIVE = "ACTIVE"
+    PROMOTED = "PROMOTED"
+    REJECTED = "REJECTED"
+    SUPERSEDED = "SUPERSEDED"
+
+
 class DesignationType(StrEnum):
     """What kind of designation a binding is (replan "An alias is not one thing").
 
