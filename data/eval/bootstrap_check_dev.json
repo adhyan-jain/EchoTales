@@ -1,0 +1,50 @@
+{
+ "metric": "LEA_F1",
+ "n_draws": 60,
+ "n_chapters": 20,
+ "point": {
+  "booknlp": 37.05,
+  "egis_discourse": 34.3
+ },
+ "schemes": {
+  "chapter_bootstrap_with_replacement": {
+   "booknlp": {
+    "mean": 38.93,
+    "offset_from_point": 1.88,
+    "sd": 1.95
+   },
+   "egis_discourse": {
+    "mean": 39.45,
+    "offset_from_point": 5.15,
+    "sd": 3.18
+   },
+   "paired_egis_minus_booknlp": {
+    "mean": 0.51,
+    "sd": 2.75
+   }
+  },
+  "half_sampling_without_replacement": {
+   "booknlp": {
+    "mean": 38.11,
+    "offset_from_point": 1.06,
+    "sd": 1.15
+   },
+   "egis_discourse": {
+    "mean": 34.7,
+    "offset_from_point": 0.4,
+    "sd": 2.23
+   },
+   "paired_egis_minus_booknlp": {
+    "mean": -3.41,
+    "sd": 2.42
+   }
+  }
+ },
+ "point_diff_egis_minus_booknlp": -2.75,
+ "limitations": [
+  "effective sample is the number of chapters (20 dev, 41 test), and chapters share characters, so they are not independent",
+  "with-replacement resampling duplicates mentions inside book-wide clusters: see offset_from_point for the resulting bias",
+  "half-sampling keeps real cross-chapter links but with only 10 of 20 chapters per draw its spread is rescaled by m/n, an approximation",
+  "intervals cover sampling of chapters only, not the tuning done on dev; dev intervals are not evidence of generalisation"
+ ]
+}

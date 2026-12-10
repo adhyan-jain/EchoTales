@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import statistics
 import sys
 import time
 from pathlib import Path
@@ -133,6 +134,24 @@ def bootstrap(gold, meta, spans, chapters, n, seed=7):
     return draws
 
 
+def halfsample(gold, meta, spans_by_sys: dict[str, list], chapters: list[int], n: int, seed: int = 11):
+    """Duplicate-free resampling: score each system on a random half of the chapters, n times (shared draws).
+
+    Why: with-replacement chapter resampling duplicates mentions inside book-wide clusters and was measured
+    (data/eval/bootstrap_check_dev.json) to bias LEA F1 upward by +1.9 (BookNLP) and +5.2 (EGIS), enough to flip
+    the sign of the paired difference. Half-sampling keeps real cross-chapter links; the spread is rescaled by
+    sqrt(m/n) = sqrt(0.5) and the interval is centred on the full-data estimate.
+    """
+    rng = random.Random(seed)
+    out: dict[str, list[dict]] = {k: [] for k in spans_by_sys}
+    for _ in range(n):
+        keep = set(rng.sample(chapters, len(chapters) // 2))
+        g = GoldSet(novel_id=gold.novel_id, mentions=[m for m in gold.mentions if int(m.chapter) in keep])
+        for k, sp in spans_by_sys.items():
+            out[k].append(_score(g, meta, [x for x in sp if int(x[0]) in keep]))
+    return out
+
+
 def _ci(vals):
     v = sorted(vals)
     return [round(v[int(0.025 * (len(v) - 1))], 2), round(v[int(0.975 * (len(v) - 1))], 2)]
@@ -170,6 +189,17 @@ def run(systems: dict[str, list], split: str, n_boot: int) -> dict:
         out["systems"][name] = entry
     names = list(systems)
     if n_boot and len(names) > 1:
+        hs = halfsample(gold, meta, systems, chs, max(n_boot // 2, 40))
+        out["paired_diff_halfsample"] = {}
+        for other in names[1:]:
+            ent = {}
+            for k in ("LEA_F1", "CoNLL_F1", "wrong_per_100_gold", "linked_coverage_pct"):
+                d = [a[k] - b[k] for a, b in zip(hs[names[0]], hs[other], strict=True)]
+                sd = statistics.stdev(d) * 0.5**0.5
+                pd = out["systems"][names[0]]["point"][k] - out["systems"][other]["point"][k]
+                ent[k] = {"point": round(pd, 2), "sd": round(sd, 2), "ci95": [round(pd - 1.96 * sd, 2), round(pd + 1.96 * sd, 2)]}
+            out["paired_diff_halfsample"][f"{names[0]}-{other}"] = ent
+        out["interval_note"] = "paired_diff_halfsample is the primary interval; with-replacement bootstrap is biased on cross-chapter clusters (bootstrap_check_dev.json)"
         out["paired_diff_vs_first"] = {}
         for other in names[1:]:
             out["paired_diff_vs_first"][f"{names[0]}-{other}"] = {
