@@ -16,10 +16,14 @@
    "section": "Identity is a graph of continuities",
    "requirement": "Typed continuity edges (13 kinds) instead of same_entity; only CONTINUITY_OF_SELF near identity, timeline-scoped",
    "step": "E",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "implemented_unverified",
+   "evidence": [
+    "packages/core/src/echotales/core/enums.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_designation_continuity.py"
+   ],
+   "notes": "14 kinds, timeline scope, no merge; transmigration recogniser (R002) not in core scope"
   },
   {
    "id": "R002",
@@ -46,50 +50,70 @@
    "section": "An alias is not one thing",
    "requirement": "DesignationBinding with designation_type, story/discourse intervals, audience_scope, asserted_by, evidence_ids, status; alias becomes a subtype",
    "step": "E",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "packages/core/src/echotales/core/models.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_designation_continuity.py"
+   ],
+   "notes": "designation_type/audience_scope/asserted_by_id; 19 types; AliasType mapping total"
   },
   {
    "id": "R005",
    "section": "An alias is not one thing",
    "requirement": "Designation vocabulary covers the 15 alias meanings and the prompt list",
    "step": "E",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "packages/core/src/echotales/core/models.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_designation_continuity.py"
+   ],
+   "notes": "designation_type/audience_scope/asserted_by_id; 19 types; AliasType mapping total"
   },
   {
    "id": "R006",
    "section": "Events must exist before identity is settled",
    "requirement": "Event participants refer to mentions; identity is a hypothesis; events survive identity changes",
    "step": "C",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "packages/core/src/echotales/core/repstore.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_ledger.py"
+   ],
+   "notes": "participants are mentions; merge does not rewrite ledger"
   },
   {
    "id": "R007",
    "section": "Truth must be a layered object",
    "requirement": "Claim with proposition, source, asserted_at, applies_to, observer_scope, modality (7), evidence_ids, truth_status (SUPPORTED/REFUTED/UNRESOLVED)",
    "step": "C",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "implemented_unverified",
+   "evidence": [
+    "packages/core/src/echotales/core/representation.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_ledger.py"
+   ],
+   "notes": "claim fields and derived truth built; evidence_ids carried as evidence_hash; no extractor yet"
   },
   {
    "id": "R008",
    "section": "Truth must be a layered object",
    "requirement": "Refuting a claim never deletes the fact that someone believed it",
    "step": "K",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "packages/core/src/echotales/core/repstore.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_ledger.py"
+   ],
+   "notes": "refute appends CLAIM_REFUTE; claim row kept"
   },
   {
    "id": "R009",
@@ -106,30 +130,42 @@
    "section": "Narrative frame is as important as timeline",
    "requirement": "Frame classes (union of both lists, 19+) as first-class interpretive structure, hierarchical",
    "step": "D",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "packages/core/src/echotales/core/enums.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_frames.py"
+   ],
+   "notes": "19 frame types, nesting via parent_segment_id"
   },
   {
    "id": "R011",
    "section": "Narrative frame is as important as timeline",
    "requirement": "Document/diary statements are document claims; divination is an information event with reliability; dreams may be memory intrusion",
    "step": "D",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "implemented_unverified",
+   "evidence": [
+    "packages/core/src/echotales/core/models.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_frames.py"
+   ],
+   "notes": "frame_reliability field and round trip; no divination extractor"
   },
   {
    "id": "R012",
    "section": "Narrative frame is as important as timeline",
    "requirement": "Memory/prediction/document statements never project automatically into current-world truth",
    "step": "D",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "packages/core/src/echotales/core/state.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_frames.py"
+   ],
+   "notes": "claims in non-PRIMARY frames shown as claims, never in attributes"
   },
   {
    "id": "R013",
@@ -166,40 +202,56 @@
    "section": "World rules",
    "requirement": "Rule(antecedent, consequent, scope, validity, source_claim, exceptions, confidence), evidence-backed and defeasible; no symbolic engine assuming universality",
    "step": "M",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "packages/core/src/echotales/core/repstore.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_world_rules.py"
+   ],
+   "notes": "world_rule table; rules never create facts"
   },
   {
    "id": "R017",
    "section": "Type versus instance",
    "requirement": "EntityType/EntityInstance plus INSTANCE_OF, DERIVED_FROM, OWNED_BY, POSSESSED_BY, CONTROLLED_BY, LOCATED_AT, USED_IN, CREATED_BY, DESTROYED_AT",
    "step": "L",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "implemented_unverified",
+   "evidence": [
+    "packages/core/src/echotales/core/enums.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_type_instance.py"
+   ],
+   "notes": "TargetKind.ENTITY_TYPE plus relation-key constants; no pipeline producer yet"
   },
   {
    "id": "R018",
    "section": "Type versus instance",
    "requirement": "Never infer same-instance from same surface form",
    "step": "L",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "packages/core/src/echotales/core/store.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_type_instance.py"
+   ],
+   "notes": "same surface bound to two instances stays two"
   },
   {
    "id": "R019",
    "section": "Type versus instance",
    "requirement": "Distinguish type, instance, office, role, organisation, object, ability/rule/formula; no genre-specific classes",
    "step": "L",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "implemented_unverified",
+   "evidence": [
+    "packages/core/src/echotales/core/enums.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_type_instance.py"
+   ],
+   "notes": "TargetKind.ENTITY_TYPE plus relation-key constants; no pipeline producer yet"
   },
   {
    "id": "R020",
@@ -360,30 +412,42 @@
    "section": "Architecture",
    "requirement": "Observation ledger: immutable except extractor-version supersession; id, span, frame, predicate, args by mention, modality, extractor, confidence, evidence_hash",
    "step": "C",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "packages/core/src/echotales/core/repstore.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_ledger.py"
+   ],
+   "notes": "ledger tables + triggers; rows immutable except superseded_by; identity change leaves rows untouched"
   },
   {
    "id": "R036",
    "section": "Architecture",
    "requirement": "Hypothesis table: kind, subject, candidate, score, status, support, contradict, dependency ids; top-k (k=3)",
    "step": "I",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "packages/core/src/echotales/core/repstore.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_hypotheses.py"
+   ],
+   "notes": "top-3 ACTIVE enforced in store"
   },
   {
    "id": "R037",
    "section": "Architecture",
    "requirement": "Canonical projection only via promotion gates; projection records hypotheses and evidence",
    "step": "I",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "implemented_unverified",
+   "evidence": [
+    "packages/core/src/echotales/core/repstore.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_hypotheses.py"
+   ],
+   "notes": "promote_hypothesis + projection_support exist; no pipeline caller yet"
   },
   {
    "id": "R038",
@@ -800,30 +864,42 @@
    "section": "Prompt: Phase C",
    "requirement": "Versioned Observation, EventObservation, ClaimObservation, ArgumentRef; each with source span, discourse position, frame id, extractor/version, confidence, evidence hash; never rewritten on identity change",
    "step": "C",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "packages/core/src/echotales/core/repstore.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_ledger.py"
+   ],
+   "notes": "ledger tables + triggers; rows immutable except superseded_by; identity change leaves rows untouched"
   },
   {
    "id": "R080",
    "section": "Prompt: Phase D",
    "requirement": "Frame classes support hierarchy; discourse, story and observer-knowledge time kept separate",
    "step": "D",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "packages/core/src/echotales/core/enums.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_frames.py"
+   ],
+   "notes": "19 frame types, nesting via parent_segment_id"
   },
   {
    "id": "R081",
    "section": "Prompt: Phase E",
    "requirement": "Generalise alias handling into typed designation bindings without breaking AliasBinding consumers",
    "step": "E",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "packages/core/src/echotales/core/store.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_designation_continuity.py"
+   ],
+   "notes": "AliasBinding consumers unchanged; pipeline store/alias/resolve subset passed"
   },
   {
    "id": "R082",
@@ -860,10 +936,14 @@
    "section": "Prompt: Phase I",
    "requirement": "Hypothesis records subject, candidate, support, contradiction, dependencies, confidence, status, creation/revision positions; every canonical binding/fact points to justifying evidence/hypotheses",
    "step": "I",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "packages/core/src/echotales/core/repstore.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_hypotheses.py"
+   ],
+   "notes": "top-3 ACTIVE enforced in store"
   },
   {
    "id": "R086",
@@ -880,30 +960,42 @@
    "section": "Prompt: Phase K",
    "requirement": "knows, believes, suspects, intends, claims, communicates, withholds, learns, forgets; no reader->character copy; no belief->world truth; spoiler-leak tests at observer=READER",
    "step": "K",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "packages/core/src/echotales/core/state.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_epistemic.py"
+   ],
+   "notes": "9 attitudes, beliefs_of, no reader->character copy, spoiler test"
   },
   {
    "id": "R088",
    "section": "Prompt: Phase L",
    "requirement": "Ownership, possession, control, transfer and destruction events",
    "step": "L",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "implemented_unverified",
+   "evidence": [
+    "packages/core/src/echotales/core/representation.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_type_instance.py"
+   ],
+   "notes": "relation-key constants only; no event extraction"
   },
   {
    "id": "R089",
    "section": "Prompt: Phase M",
    "requirement": "Rules: IF/THEN possible consequence, scope, source, validity, exceptions, certainty; exposition not authoritative; inference support only",
    "step": "M",
-   "status": "todo",
-   "evidence": [],
-   "tests": [],
-   "notes": ""
+   "status": "verified",
+   "evidence": [
+    "packages/core/src/echotales/core/repstore.py"
+   ],
+   "tests": [
+    "packages/core/tests/test_world_rules.py"
+   ],
+   "notes": "world_rule table; rules never create facts"
   },
   {
    "id": "R090",
