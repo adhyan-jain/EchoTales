@@ -3,127 +3,897 @@
  "novels": {
   "lotm": {
    "novel_id": "lord-of-the-mysteries",
-   "chapters": 25,
+   "chapters": 6,
    "points": {
     "high_precision": {
-     "pronouns_seen": 0,
-     "linked": 0,
-     "link_rate_pct": 0.0,
-     "by_rule": {},
-     "abstained_low_confidence": 0,
-     "abstained_no_speaker": 0,
-     "abstained_ambiguous": 0
+     "pronouns_seen": 312,
+     "linked": 47,
+     "link_rate_pct": 15.1,
+     "by_rule": {
+      "third_person_salience": 25,
+      "first_person_speaker": 22
+     },
+     "abstained_low_confidence": 39,
+     "abstained_no_speaker": 72,
+     "abstained_ambiguous": 14
     },
     "balanced": {
-     "pronouns_seen": 0,
-     "linked": 0,
-     "link_rate_pct": 0.0,
-     "by_rule": {},
-     "abstained_low_confidence": 0,
-     "abstained_no_speaker": 0,
-     "abstained_ambiguous": 0
+     "pronouns_seen": 312,
+     "linked": 84,
+     "link_rate_pct": 26.9,
+     "by_rule": {
+      "third_person_salience": 59,
+      "first_person_speaker": 22,
+      "second_person_addressee": 3
+     },
+     "abstained_low_confidence": 6,
+     "abstained_no_speaker": 72,
+     "abstained_ambiguous": 10
     },
     "experimental": {
-     "pronouns_seen": 0,
-     "linked": 0,
-     "link_rate_pct": 0.0,
-     "by_rule": {},
+     "pronouns_seen": 312,
+     "linked": 90,
+     "link_rate_pct": 28.8,
+     "by_rule": {
+      "third_person_salience": 59,
+      "second_person_addressee": 9,
+      "first_person_speaker": 22
+     },
      "abstained_low_confidence": 0,
-     "abstained_no_speaker": 0,
-     "abstained_ambiguous": 0
+     "abstained_no_speaker": 72,
+     "abstained_ambiguous": 10
     }
    },
    "alias_bindings_unchanged": true,
    "method_counts": {
-    "SCORED": 284,
-    "DECLARATION": 23,
-    "GAZETTEER_EXACT": 1983,
-    "NAME_CONTAINMENT": 43,
-    "RELATIONAL_COPRESENCE": 1
+    "SCORED": 594,
+    "GAZETTEER_EXACT": 4391,
+    "PRONOUN_DISCOURSE": 90,
+    "DECLARATION": 11,
+    "NAME_CONTAINMENT": 39,
+    "RELATIONAL_COPRESENCE": 3
    },
-   "spot_check_sample": []
+   "spot_check_sample": [
+    {
+     "chapter": 5.0,
+     "pronoun": "she",
+     "entity": "lord-of-the-mysteries:self:8f906ddc75",
+     "confidence": 0.637,
+     "evidence": {
+      "category": "third_subject",
+      "gender_checked": false,
+      "margin": 1.4,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 1.4,
+      "sent_dist": 0,
+      "subject": true
+     },
+     "context": " going lower and lower as she spoke, “This card symbolizes your past.”"
+    },
+    {
+     "chapter": 6.0,
+     "pronoun": "her",
+     "entity": "lord-of-the-mysteries:self:4afd3a0760",
+     "confidence": 0.653,
+     "evidence": {
+      "category": "third_her",
+      "gender_checked": false,
+      "margin": 1.0,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 1.0,
+      "sent_dist": 0,
+      "subject": true
+     },
+     "context": "ey puffed her cheeks subconsciously and looked around in a fluster. Af"
+    },
+    {
+     "chapter": 6.0,
+     "pronoun": "you",
+     "entity": "lord-of-the-mysteries:self:7db3d3709a",
+     "confidence": 0.355,
+     "evidence": {
+      "category": "second_core",
+      "depth": 0,
+      "quote": 0,
+      "rule": "second_person_addressee",
+      "src": "vocative"
+     },
+     "context": "n to tell you that Beyonders still exist in courts, tribunals, and exe"
+    },
+    {
+     "chapter": 4.0,
+     "pronoun": "you",
+     "entity": "lord-of-the-mysteries:self:4e4b97636f",
+     "confidence": 0.355,
+     "evidence": {
+      "category": "second_core",
+      "depth": 0,
+      "quote": 0,
+      "rule": "second_person_addressee",
+      "src": "vocative"
+     },
+     "context": ". Smyrin, you seem to be a young and energetic woman today.” All Zhou "
+    },
+    {
+     "chapter": 6.0,
+     "pronoun": "He",
+     "entity": "lord-of-the-mysteries:self:8f906ddc75",
+     "confidence": 0.635,
+     "evidence": {
+      "category": "third_subject",
+      "gender_checked": false,
+      "margin": 1.0,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 1.0,
+      "sent_dist": 1,
+      "subject": true
+     },
+     "context": "of trust. He could then take a wait-and-see approach and take advantag"
+    },
+    {
+     "chapter": 6.0,
+     "pronoun": "I",
+     "entity": "lord-of-the-mysteries:self:8f906ddc75",
+     "confidence": 0.792,
+     "evidence": {
+      "category": "first_core",
+      "depth": 0,
+      "quote": 0,
+      "rule": "first_person_speaker",
+      "src": "verb_adjacent"
+     },
+     "context": "id with deliberation, “I have two sets of Sequence 9 potion formulas.”"
+    },
+    {
+     "chapter": 6.0,
+     "pronoun": "he",
+     "entity": "lord-of-the-mysteries:self:8f906ddc75",
+     "confidence": 0.635,
+     "evidence": {
+      "category": "third_subject",
+      "gender_checked": false,
+      "margin": 0.6,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 0.6,
+      "sent_dist": 1,
+      "subject": true
+     },
+     "context": "ing. Once he became stronger or had a deeper understanding of the fogg"
+    },
+    {
+     "chapter": 6.0,
+     "pronoun": "I",
+     "entity": "lord-of-the-mysteries:self:110bc1f3e3",
+     "confidence": 0.838,
+     "evidence": {
+      "category": "first_core",
+      "depth": 0,
+      "quote": 1,
+      "rule": "first_person_speaker",
+      "src": "same_paragraph"
+     },
+     "context": "bilities. I believe you can understand what ‘spectator’ means from wat"
+    },
+    {
+     "chapter": 6.0,
+     "pronoun": "you",
+     "entity": "lord-of-the-mysteries:self:04566e7594",
+     "confidence": 0.355,
+     "evidence": {
+      "category": "second_core",
+      "depth": 0,
+      "quote": 0,
+      "rule": "second_person_addressee",
+      "src": "vocative"
+     },
+     "context": "bout what you just said; I even know more than that, including the Nig"
+    },
+    {
+     "chapter": 3.0,
+     "pronoun": "Your",
+     "entity": "lord-of-the-mysteries:self:0c2fdd4128",
+     "confidence": 0.368,
+     "evidence": {
+      "category": "second_possessive",
+      "depth": 0,
+      "quote": 0,
+      "rule": "second_person_addressee",
+      "src": "vocative"
+     },
+     "context": "peas too. Your interview is soon. I’ll make you mutton stewed with pea"
+    },
+    {
+     "chapter": 1.0,
+     "pronoun": "himself",
+     "entity": "lord-of-the-mysteries:self:0c2fdd4128",
+     "confidence": 0.64,
+     "evidence": {
+      "category": "third_reflexive",
+      "gender_checked": false,
+      "margin": 0.5,
+      "n_cand": 2,
+      "rule": "third_person_salience",
+      "score": 1.5,
+      "sent_dist": 0,
+      "subject": true
+     },
+     "context": "acrificed himself during a colonial conflict with the Southern Contine"
+    },
+    {
+     "chapter": 5.0,
+     "pronoun": "her",
+     "entity": "lord-of-the-mysteries:self:bb2075e359",
+     "confidence": 0.653,
+     "evidence": {
+      "category": "third_her",
+      "gender_checked": false,
+      "margin": 1.0,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 1.0,
+      "sent_dist": 0,
+      "subject": true
+     },
+     "context": "e name of the card with her grayish-blue eyes affixed on Zhou Mingrui."
+    },
+    {
+     "chapter": 6.0,
+     "pronoun": "he",
+     "entity": "lord-of-the-mysteries:self:8f906ddc75",
+     "confidence": 0.637,
+     "evidence": {
+      "category": "third_subject",
+      "gender_checked": false,
+      "margin": 1.0,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 1.0,
+      "sent_dist": 0,
+      "subject": true
+     },
+     "context": "vely, but he tried his best to present himself as paying little attent"
+    },
+    {
+     "chapter": 5.0,
+     "pronoun": "Her",
+     "entity": "lord-of-the-mysteries:self:8f906ddc75",
+     "confidence": 0.792,
+     "evidence": {
+      "category": "third_her",
+      "gender_checked": false,
+      "margin": 0.6,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 0.6,
+      "sent_dist": 1,
+      "subject": true
+     },
+     "context": " Mingrui. Her voice was going lower and lower as she spoke, “This card"
+    },
+    {
+     "chapter": 4.0,
+     "pronoun": "I",
+     "entity": "lord-of-the-mysteries:self:8f906ddc75",
+     "confidence": 0.792,
+     "evidence": {
+      "category": "first_core",
+      "depth": 0,
+      "quote": 0,
+      "rule": "first_person_speaker",
+      "src": "verb_adjacent"
+     },
+     "context": "and said, “If the... well... price is reasonable, I’ll give it a try.”"
+    }
+   ]
   },
   "orv": {
    "novel_id": "omniscient-readers-viewpoint",
-   "chapters": 25,
+   "chapters": 6,
    "points": {
     "high_precision": {
-     "pronouns_seen": 0,
-     "linked": 0,
-     "link_rate_pct": 0.0,
-     "by_rule": {},
-     "abstained_low_confidence": 0,
-     "abstained_no_speaker": 0,
-     "abstained_ambiguous": 0
+     "pronouns_seen": 725,
+     "linked": 11,
+     "link_rate_pct": 1.5,
+     "by_rule": {
+      "third_person_salience": 8,
+      "first_person_speaker": 3
+     },
+     "abstained_low_confidence": 10,
+     "abstained_no_speaker": 545,
+     "abstained_ambiguous": 4
     },
     "balanced": {
-     "pronouns_seen": 0,
-     "linked": 0,
-     "link_rate_pct": 0.0,
-     "by_rule": {},
-     "abstained_low_confidence": 0,
-     "abstained_no_speaker": 0,
-     "abstained_ambiguous": 0
+     "pronouns_seen": 725,
+     "linked": 20,
+     "link_rate_pct": 2.8,
+     "by_rule": {
+      "third_person_salience": 17,
+      "first_person_speaker": 3
+     },
+     "abstained_low_confidence": 3,
+     "abstained_no_speaker": 545,
+     "abstained_ambiguous": 2
     },
     "experimental": {
-     "pronouns_seen": 0,
-     "linked": 0,
-     "link_rate_pct": 0.0,
-     "by_rule": {},
+     "pronouns_seen": 725,
+     "linked": 23,
+     "link_rate_pct": 3.2,
+     "by_rule": {
+      "third_person_salience": 17,
+      "first_person_speaker": 3,
+      "second_person_addressee": 3
+     },
      "abstained_low_confidence": 0,
-     "abstained_no_speaker": 0,
-     "abstained_ambiguous": 0
+     "abstained_no_speaker": 545,
+     "abstained_ambiguous": 2
     }
    },
    "alias_bindings_unchanged": true,
    "method_counts": {
-    "SCORED": 2262,
-    "GAZETTEER_EXACT": 5
+    "SCORED": 657,
+    "GAZETTEER_EXACT": 3354,
+    "NAME_CONTAINMENT": 60,
+    "PRONOUN_DISCOURSE": 23,
+    "RELATIONAL_COPRESENCE": 17
    },
-   "spot_check_sample": []
+   "spot_check_sample": [
+    {
+     "chapter": 6.0,
+     "pronoun": "you",
+     "entity": "omniscient-readers-viewpoint:self:93a2bdf431",
+     "confidence": 0.355,
+     "evidence": {
+      "category": "second_core",
+      "depth": 0,
+      "quote": 0,
+      "rule": "second_person_addressee",
+      "src": "vocative"
+     },
+     "context": "ngil High School, 2nd year, Kim Namwoon. I have one question for you.\""
+    },
+    {
+     "chapter": 4.0,
+     "pronoun": "I",
+     "entity": "omniscient-readers-viewpoint:self:3f5124390a",
+     "confidence": 0.792,
+     "evidence": {
+      "category": "first_core",
+      "depth": 0,
+      "quote": 0,
+      "rule": "first_person_speaker",
+      "src": "verb_adjacent"
+     },
+     "context": "'m sorry. I am just an ordinary soldier and don't have a hotline to th"
+    },
+    {
+     "chapter": 5.0,
+     "pronoun": "his",
+     "entity": "omniscient-readers-viewpoint:self:224454c964",
+     "confidence": 0.818,
+     "evidence": {
+      "category": "third_possessive",
+      "gender_checked": false,
+      "margin": 0.6,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 0.6,
+      "sent_dist": 1,
+      "subject": true
+     },
+     "context": " hairs of his exposed wrist were standing up. \"Of course, I know what "
+    },
+    {
+     "chapter": 6.0,
+     "pronoun": "you",
+     "entity": "omniscient-readers-viewpoint:self:c1a591f58c",
+     "confidence": 0.355,
+     "evidence": {
+      "category": "second_core",
+      "depth": 0,
+      "quote": 0,
+      "rule": "second_person_addressee",
+      "src": "vocative"
+     },
+     "context": "\"H-Hey! Why would you do such a thi―\""
+    },
+    {
+     "chapter": 6.0,
+     "pronoun": "him",
+     "entity": "omniscient-readers-viewpoint:self:5b6bcc2bf2",
+     "confidence": 0.659,
+     "evidence": {
+      "category": "third_object",
+      "gender_checked": false,
+      "margin": 0.6,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 0.6,
+      "sent_dist": 1,
+      "subject": true
+     },
+     "context": "cial occasion. It is recommended that you don't get involved with him."
+    },
+    {
+     "chapter": 3.0,
+     "pronoun": "his",
+     "entity": "omniscient-readers-viewpoint:self:2e883b5763",
+     "confidence": 0.662,
+     "evidence": {
+      "category": "third_possessive",
+      "gender_checked": false,
+      "margin": 1.0,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 1.0,
+      "sent_dist": 0,
+      "subject": true
+     },
+     "context": "ulled out his business card as people cheered him on. It was the atmos"
+    },
+    {
+     "chapter": 2.0,
+     "pronoun": "She",
+     "entity": "omniscient-readers-viewpoint:self:e14bff89bb",
+     "confidence": 0.635,
+     "evidence": {
+      "category": "third_subject",
+      "gender_checked": false,
+      "margin": 0.6,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 0.6,
+      "sent_dist": 1,
+      "subject": true
+     },
+     "context": "ing home… She truly had a genre different from me. But where was she p"
+    },
+    {
+     "chapter": 2.0,
+     "pronoun": "she",
+     "entity": "omniscient-readers-viewpoint:self:e14bff89bb",
+     "confidence": 0.635,
+     "evidence": {
+      "category": "third_subject",
+      "gender_checked": false,
+      "margin": 0.6,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 0.6,
+      "sent_dist": 1,
+      "subject": true
+     },
+     "context": "me. Well, she was from HR… so she was probably aware of my work perfor"
+    },
+    {
+     "chapter": 2.0,
+     "pronoun": "her",
+     "entity": "omniscient-readers-viewpoint:self:e14bff89bb",
+     "confidence": 0.792,
+     "evidence": {
+      "category": "third_her",
+      "gender_checked": false,
+      "margin": 0.4,
+      "n_cand": 2,
+      "rule": "third_person_salience",
+      "score": 1.0,
+      "sent_dist": 1,
+      "subject": true
+     },
+     "context": " gazed at her for a while before returning to the novel. Everything ha"
+    },
+    {
+     "chapter": 2.0,
+     "pronoun": "her",
+     "entity": "omniscient-readers-viewpoint:self:e14bff89bb",
+     "confidence": 0.653,
+     "evidence": {
+      "category": "third_her",
+      "gender_checked": false,
+      "margin": 1.4,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 1.4,
+      "sent_dist": 0,
+      "subject": true
+     },
+     "context": "men found her attractive, but, ultimately, it didn't matter to me. The"
+    },
+    {
+     "chapter": 2.0,
+     "pronoun": "she",
+     "entity": "omniscient-readers-viewpoint:self:e14bff89bb",
+     "confidence": 0.637,
+     "evidence": {
+      "category": "third_subject",
+      "gender_checked": false,
+      "margin": 1.4,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 1.4,
+      "sent_dist": 0,
+      "subject": true
+     },
+     "context": "was from HR… so she was probably aware of my work performance already."
+    },
+    {
+     "chapter": 2.0,
+     "pronoun": "Her",
+     "entity": "omniscient-readers-viewpoint:self:e14bff89bb",
+     "confidence": 0.792,
+     "evidence": {
+      "category": "third_her",
+      "gender_checked": false,
+      "margin": 0.6,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 0.6,
+      "sent_dist": 1,
+      "subject": true
+     },
+     "context": "tty cool. Her face seemed to glow with a brilliant light, as though th"
+    },
+    {
+     "chapter": 2.0,
+     "pronoun": "her",
+     "entity": "omniscient-readers-viewpoint:self:e14bff89bb",
+     "confidence": 0.792,
+     "evidence": {
+      "category": "third_her",
+      "gender_checked": false,
+      "margin": 0.6,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 0.6,
+      "sent_dist": 1,
+      "subject": true
+     },
+     "context": "ame vacant. A subtle scent came from her shoulders, making me nervous."
+    },
+    {
+     "chapter": 2.0,
+     "pronoun": "her",
+     "entity": "omniscient-readers-viewpoint:self:e14bff89bb",
+     "confidence": 0.792,
+     "evidence": {
+      "category": "third_her",
+      "gender_checked": false,
+      "margin": 0.6,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 0.6,
+      "sent_dist": 1,
+      "subject": true
+     },
+     "context": "y. Seeing her this close, I could kind of understand why men found her"
+    },
+    {
+     "chapter": 3.0,
+     "pronoun": "him",
+     "entity": "omniscient-readers-viewpoint:self:2e883b5763",
+     "confidence": 0.625,
+     "evidence": {
+      "category": "third_object",
+      "gender_checked": false,
+      "margin": 1.4,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 1.4,
+      "sent_dist": 0,
+      "subject": false
+     },
+     "context": "e cheered him on. It was the atmosphere of a savior fighting against t"
+    }
+   ]
   },
   "ri": {
    "novel_id": "reverend-insanity",
-   "chapters": 25,
+   "chapters": 6,
    "points": {
     "high_precision": {
-     "pronouns_seen": 0,
-     "linked": 0,
-     "link_rate_pct": 0.0,
-     "by_rule": {},
-     "abstained_low_confidence": 0,
-     "abstained_no_speaker": 0,
-     "abstained_ambiguous": 0
+     "pronouns_seen": 431,
+     "linked": 89,
+     "link_rate_pct": 20.6,
+     "by_rule": {
+      "third_person_salience": 68,
+      "first_person_speaker": 20,
+      "second_person_addressee": 1
+     },
+     "abstained_low_confidence": 51,
+     "abstained_no_speaker": 64,
+     "abstained_ambiguous": 30
     },
     "balanced": {
-     "pronouns_seen": 0,
-     "linked": 0,
-     "link_rate_pct": 0.0,
-     "by_rule": {},
-     "abstained_low_confidence": 0,
-     "abstained_no_speaker": 0,
-     "abstained_ambiguous": 0
+     "pronouns_seen": 431,
+     "linked": 148,
+     "link_rate_pct": 34.3,
+     "by_rule": {
+      "third_person_salience": 124,
+      "first_person_speaker": 20,
+      "second_person_addressee": 4
+     },
+     "abstained_low_confidence": 2,
+     "abstained_no_speaker": 64,
+     "abstained_ambiguous": 21
     },
     "experimental": {
-     "pronouns_seen": 0,
-     "linked": 0,
-     "link_rate_pct": 0.0,
-     "by_rule": {},
+     "pronouns_seen": 431,
+     "linked": 150,
+     "link_rate_pct": 34.8,
+     "by_rule": {
+      "second_person_addressee": 6,
+      "third_person_salience": 124,
+      "first_person_speaker": 20
+     },
      "abstained_low_confidence": 0,
-     "abstained_no_speaker": 0,
-     "abstained_ambiguous": 0
+     "abstained_no_speaker": 64,
+     "abstained_ambiguous": 21
     }
    },
    "alias_bindings_unchanged": true,
    "method_counts": {
-    "SCORED": 977,
-    "NAME_CONTAINMENT": 98,
-    "TITLE_HOLDER": 30,
-    "GAZETTEER_EXACT": 9975,
-    "DECLARATION": 39,
-    "RELATIONAL_COPRESENCE": 3
+    "SCORED": 865,
+    "PRONOUN_DISCOURSE": 150,
+    "GAZETTEER_EXACT": 18726,
+    "TITLE_HOLDER": 150,
+    "NAME_CONTAINMENT": 411,
+    "RELATIONAL_COPRESENCE": 90,
+    "DECLARATION": 6
    },
-   "spot_check_sample": []
+   "spot_check_sample": [
+    {
+     "chapter": 1.0,
+     "pronoun": "his",
+     "entity": "reverend-insanity:self:610cd4abf5",
+     "confidence": 0.662,
+     "evidence": {
+      "category": "third_possessive",
+      "gender_checked": false,
+      "margin": 1.0,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 1.0,
+      "sent_dist": 0,
+      "subject": true
+     },
+     "context": " Ning Bing from the Bai clan, his natural talent is quite terrifying.”"
+    },
+    {
+     "chapter": 3.0,
+     "pronoun": "He",
+     "entity": "reverend-insanity:self:2e91ba2df2",
+     "confidence": 0.635,
+     "evidence": {
+      "category": "third_subject",
+      "gender_checked": false,
+      "margin": 0.6,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 0.6,
+      "sent_dist": 1,
+      "subject": true
+     },
+     "context": "onlessly. He had long been accustomed to this kind of discussion. His "
+    },
+    {
+     "chapter": 1.0,
+     "pronoun": "his",
+     "entity": "reverend-insanity:self:476821534c",
+     "confidence": 0.662,
+     "evidence": {
+      "category": "third_possessive",
+      "gender_checked": false,
+      "margin": 1.0,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 1.0,
+      "sent_dist": 0,
+      "subject": true
+     },
+     "context": "ad been silent as a sculpture the entire time, slowly turned his body."
+    },
+    {
+     "chapter": 3.0,
+     "pronoun": "her",
+     "entity": "reverend-insanity:self:b1ef741901",
+     "confidence": 0.653,
+     "evidence": {
+      "category": "third_her",
+      "gender_checked": false,
+      "margin": 1.0,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 1.0,
+      "sent_dist": 0,
+      "subject": true
+     },
+     "context": "htness of her future, Fang Yuan’s possibility of having an A grade tal"
+    },
+    {
+     "chapter": 5.0,
+     "pronoun": "your",
+     "entity": "reverend-insanity:self:a39e272c42",
+     "confidence": 0.5,
+     "evidence": {
+      "category": "second_possessive",
+      "depth": 0,
+      "quote": 0,
+      "rule": "second_person_addressee",
+      "src": "prep_object"
+     },
+     "context": "s you use your life to provide us, we will help you through this diffi"
+    },
+    {
+     "chapter": 4.0,
+     "pronoun": "him",
+     "entity": "reverend-insanity:self:be0ad6619a",
+     "confidence": 0.659,
+     "evidence": {
+      "category": "third_object",
+      "gender_checked": false,
+      "margin": 1.0,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 1.0,
+      "sent_dist": 1,
+      "subject": true
+     },
+     "context": " blocking him suddenly felt softer. With this, Chen Bo gritted his tee"
+    },
+    {
+     "chapter": 4.0,
+     "pronoun": "his",
+     "entity": "reverend-insanity:self:6d62f8b46c",
+     "confidence": 0.818,
+     "evidence": {
+      "category": "third_possessive",
+      "gender_checked": false,
+      "margin": 0.6,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 0.6,
+      "sent_dist": 1,
+      "subject": true
+     },
+     "context": "tched out his hand and put it on the juvenile’s shoulder, closing his "
+    },
+    {
+     "chapter": 4.0,
+     "pronoun": "his",
+     "entity": "reverend-insanity:self:be0ad6619a",
+     "confidence": 0.662,
+     "evidence": {
+      "category": "third_possessive",
+      "gender_checked": false,
+      "margin": 1.4,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 1.4,
+      "sent_dist": 0,
+      "subject": true
+     },
+     "context": " mustered his strength, walking forward. He tried to force his way in "
+    },
+    {
+     "chapter": 6.0,
+     "pronoun": "his",
+     "entity": "reverend-insanity:self:476821534c",
+     "confidence": 0.662,
+     "evidence": {
+      "category": "third_possessive",
+      "gender_checked": false,
+      "margin": 1.0,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 1.0,
+      "sent_dist": 0,
+      "subject": true
+     },
+     "context": "ses after his own dreams. There is no need to ask others around you to"
+    },
+    {
+     "chapter": 4.0,
+     "pronoun": "his",
+     "entity": "reverend-insanity:self:6d62f8b46c",
+     "confidence": 0.662,
+     "evidence": {
+      "category": "third_possessive",
+      "gender_checked": false,
+      "margin": 1.4,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 1.4,
+      "sent_dist": 0,
+      "subject": true
+     },
+     "context": "retracted his hand and nodded, recording down on the paper: Gu Yue Mo "
+    },
+    {
+     "chapter": 2.0,
+     "pronoun": "he",
+     "entity": "reverend-insanity:self:476821534c",
+     "confidence": 0.635,
+     "evidence": {
+      "category": "third_subject",
+      "gender_checked": false,
+      "margin": 1.0,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 1.0,
+      "sent_dist": 1,
+      "subject": true
+     },
+     "context": "Even when he looked into the mirror sometimes, he would feel disgusted"
+    },
+    {
+     "chapter": 4.0,
+     "pronoun": "he",
+     "entity": "reverend-insanity:self:be0ad6619a",
+     "confidence": 0.637,
+     "evidence": {
+      "category": "third_subject",
+      "gender_checked": false,
+      "margin": 1.4,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 1.4,
+      "sent_dist": 0,
+      "subject": true
+     },
+     "context": "e did so, he could feel an invisible pressure as if there was a wall i"
+    },
+    {
+     "chapter": 2.0,
+     "pronoun": "his",
+     "entity": "reverend-insanity:self:476821534c",
+     "confidence": 0.636,
+     "evidence": {
+      "category": "third_possessive",
+      "gender_checked": false,
+      "margin": 0.75,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 0.75,
+      "sent_dist": 2,
+      "subject": true
+     },
+     "context": "l complicated. After thinking for a moment, his brows wrinkled deeper."
+    },
+    {
+     "chapter": 1.0,
+     "pronoun": "his",
+     "entity": "reverend-insanity:self:476821534c",
+     "confidence": 0.662,
+     "evidence": {
+      "category": "third_possessive",
+      "gender_checked": false,
+      "margin": 1.0,
+      "n_cand": 1,
+      "rule": "third_person_salience",
+      "score": 1.0,
+      "sent_dist": 0,
+      "subject": true
+     },
+     "context": " Fang Yuan sighed in his heart emotionally, yet there were no regrets."
+    },
+    {
+     "chapter": 5.0,
+     "pronoun": "I",
+     "entity": "reverend-insanity:self:a39e272c42",
+     "confidence": 0.792,
+     "evidence": {
+      "category": "first_core",
+      "depth": 0,
+      "quote": 0,
+      "rule": "first_person_speaker",
+      "src": "verb_adjacent"
+     },
+     "context": "ied, “Gu, I don’t have anything else left. See, the strength and wisdo"
+    }
+   ]
   }
  }
 }
