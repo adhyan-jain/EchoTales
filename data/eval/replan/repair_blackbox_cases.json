@@ -1,0 +1,4687 @@
+[
+ {
+  "id": "identity_revelation_a",
+  "type": "identity_revelation",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "the masked rider",
+    "candidate": "Corvin",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "the masked rider",
+    "candidate": "Halden",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:the masked rider->Halden"
+   ],
+   "world_before": [
+    "identity:the masked rider->Corvin"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "identity_revelation_b",
+  "type": "identity_revelation",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "the masked rider",
+    "candidate": "Corvin",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "the masked rider",
+    "candidate": "Halden",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "by_ide0",
+    "kind": "identity",
+    "subject": "bystander_ide0",
+    "candidate": "Personide0",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "by_ide1",
+    "kind": "identity",
+    "subject": "bystander_ide1",
+    "candidate": "Personide1",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "by_ide2",
+    "kind": "identity",
+    "subject": "bystander_ide2",
+    "candidate": "Personide2",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:bystander_ide0->Personide0",
+    "identity:bystander_ide1->Personide1",
+    "identity:bystander_ide2->Personide2",
+    "identity:the masked rider->Halden"
+   ],
+   "world_before": [
+    "identity:bystander_ide0->Personide0",
+    "identity:bystander_ide1->Personide1",
+    "identity:bystander_ide2->Personide2",
+    "identity:the masked rider->Corvin"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": [
+    "by_ide0",
+    "by_ide1",
+    "by_ide2"
+   ]
+  }
+ },
+ {
+  "id": "identity_revelation_c",
+  "type": "identity_revelation",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "the masked rider",
+    "candidate": "Corvin",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "by_idec0",
+    "kind": "identity",
+    "subject": "bystander_idec0",
+    "candidate": "Personidec0",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "by_idec1",
+    "kind": "identity",
+    "subject": "bystander_idec1",
+    "candidate": "Personidec1",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:bystander_idec0->Personidec0",
+    "identity:bystander_idec1->Personidec1"
+   ],
+   "world_before": [
+    "identity:bystander_idec0->Personidec0",
+    "identity:bystander_idec1->Personidec1",
+    "identity:the masked rider->Corvin"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": [
+    "by_idec0",
+    "by_idec1"
+   ]
+  }
+ },
+ {
+  "id": "identity_revelation_d",
+  "type": "identity_revelation",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "the masked rider",
+    "candidate": "Corvin",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "the masked rider",
+    "candidate": "Halden",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "dn1",
+    "kind": "relation",
+    "subject": "the masked rider_ally",
+    "candidate": "Kestrel",
+    "score": 0.85,
+    "dependency": [
+     "h1"
+    ],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "dn2",
+    "kind": "relation",
+    "subject": "unrelated_pair",
+    "candidate": "Mara",
+    "score": 0.85,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:the masked rider->Halden",
+    "relation:unrelated_pair->Mara"
+   ],
+   "world_before": [
+    "identity:the masked rider->Corvin",
+    "relation:the masked rider_ally->Kestrel",
+    "relation:unrelated_pair->Mara"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": [
+    "dn2"
+   ]
+  }
+ },
+ {
+  "id": "false_identity_a",
+  "type": "false_identity",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "the envoy",
+    "candidate": "Lord Maren",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "the envoy",
+    "candidate": "Tobias Quill",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "FALSE_IDENTITY",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:the envoy->Tobias Quill"
+   ],
+   "world_before": [
+    "identity:the envoy->Lord Maren"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "false_identity_b",
+  "type": "false_identity",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "the envoy",
+    "candidate": "Lord Maren",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "the envoy",
+    "candidate": "Tobias Quill",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "by_fal0",
+    "kind": "identity",
+    "subject": "bystander_fal0",
+    "candidate": "Personfal0",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "by_fal1",
+    "kind": "identity",
+    "subject": "bystander_fal1",
+    "candidate": "Personfal1",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "by_fal2",
+    "kind": "identity",
+    "subject": "bystander_fal2",
+    "candidate": "Personfal2",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "FALSE_IDENTITY",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:bystander_fal0->Personfal0",
+    "identity:bystander_fal1->Personfal1",
+    "identity:bystander_fal2->Personfal2",
+    "identity:the envoy->Tobias Quill"
+   ],
+   "world_before": [
+    "identity:bystander_fal0->Personfal0",
+    "identity:bystander_fal1->Personfal1",
+    "identity:bystander_fal2->Personfal2",
+    "identity:the envoy->Lord Maren"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": [
+    "by_fal0",
+    "by_fal1",
+    "by_fal2"
+   ]
+  }
+ },
+ {
+  "id": "false_identity_c",
+  "type": "false_identity",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "the envoy",
+    "candidate": "Lord Maren",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "by_falc0",
+    "kind": "identity",
+    "subject": "bystander_falc0",
+    "candidate": "Personfalc0",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "by_falc1",
+    "kind": "identity",
+    "subject": "bystander_falc1",
+    "candidate": "Personfalc1",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "FALSE_IDENTITY",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:bystander_falc0->Personfalc0",
+    "identity:bystander_falc1->Personfalc1"
+   ],
+   "world_before": [
+    "identity:bystander_falc0->Personfalc0",
+    "identity:bystander_falc1->Personfalc1",
+    "identity:the envoy->Lord Maren"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": [
+    "by_falc0",
+    "by_falc1"
+   ]
+  }
+ },
+ {
+  "id": "false_identity_d",
+  "type": "false_identity",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "the envoy",
+    "candidate": "Lord Maren",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "the envoy",
+    "candidate": "Tobias Quill",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "dn1",
+    "kind": "relation",
+    "subject": "the envoy_ally",
+    "candidate": "Kestrel",
+    "score": 0.85,
+    "dependency": [
+     "h1"
+    ],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "dn2",
+    "kind": "relation",
+    "subject": "unrelated_pair",
+    "candidate": "Mara",
+    "score": 0.85,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "FALSE_IDENTITY",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:the envoy->Tobias Quill",
+    "relation:unrelated_pair->Mara"
+   ],
+   "world_before": [
+    "identity:the envoy->Lord Maren",
+    "relation:the envoy_ally->Kestrel",
+    "relation:unrelated_pair->Mara"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": [
+    "dn2"
+   ]
+  }
+ },
+ {
+  "id": "title_holder_changed_a",
+  "type": "title_holder_changed",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "title",
+    "subject": "Warden of the East Gate",
+    "candidate": "Ilsa",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "title",
+    "subject": "Warden of the East Gate",
+    "candidate": "Brannoch",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "TITLE_HOLDER_CHANGED",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "title:Warden of the East Gate->Brannoch"
+   ],
+   "world_before": [
+    "title:Warden of the East Gate->Ilsa"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "title_holder_changed_b",
+  "type": "title_holder_changed",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "title",
+    "subject": "Warden of the East Gate",
+    "candidate": "Ilsa",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "title",
+    "subject": "Warden of the East Gate",
+    "candidate": "Brannoch",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "by_tit0",
+    "kind": "identity",
+    "subject": "bystander_tit0",
+    "candidate": "Persontit0",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "by_tit1",
+    "kind": "identity",
+    "subject": "bystander_tit1",
+    "candidate": "Persontit1",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "by_tit2",
+    "kind": "identity",
+    "subject": "bystander_tit2",
+    "candidate": "Persontit2",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "TITLE_HOLDER_CHANGED",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:bystander_tit0->Persontit0",
+    "identity:bystander_tit1->Persontit1",
+    "identity:bystander_tit2->Persontit2",
+    "title:Warden of the East Gate->Brannoch"
+   ],
+   "world_before": [
+    "identity:bystander_tit0->Persontit0",
+    "identity:bystander_tit1->Persontit1",
+    "identity:bystander_tit2->Persontit2",
+    "title:Warden of the East Gate->Ilsa"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": [
+    "by_tit0",
+    "by_tit1",
+    "by_tit2"
+   ]
+  }
+ },
+ {
+  "id": "title_holder_changed_c",
+  "type": "title_holder_changed",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "title",
+    "subject": "Warden of the East Gate",
+    "candidate": "Ilsa",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "by_titc0",
+    "kind": "identity",
+    "subject": "bystander_titc0",
+    "candidate": "Persontitc0",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "by_titc1",
+    "kind": "identity",
+    "subject": "bystander_titc1",
+    "candidate": "Persontitc1",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "TITLE_HOLDER_CHANGED",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:bystander_titc0->Persontitc0",
+    "identity:bystander_titc1->Persontitc1"
+   ],
+   "world_before": [
+    "identity:bystander_titc0->Persontitc0",
+    "identity:bystander_titc1->Persontitc1",
+    "title:Warden of the East Gate->Ilsa"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": [
+    "by_titc0",
+    "by_titc1"
+   ]
+  }
+ },
+ {
+  "id": "title_holder_changed_d",
+  "type": "title_holder_changed",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "title",
+    "subject": "Warden of the East Gate",
+    "candidate": "Ilsa",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "title",
+    "subject": "Warden of the East Gate",
+    "candidate": "Brannoch",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "dn1",
+    "kind": "relation",
+    "subject": "Warden of the East Gate_ally",
+    "candidate": "Kestrel",
+    "score": 0.85,
+    "dependency": [
+     "h1"
+    ],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "dn2",
+    "kind": "relation",
+    "subject": "unrelated_pair",
+    "candidate": "Mara",
+    "score": 0.85,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "TITLE_HOLDER_CHANGED",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "relation:unrelated_pair->Mara",
+    "title:Warden of the East Gate->Brannoch"
+   ],
+   "world_before": [
+    "relation:Warden of the East Gate_ally->Kestrel",
+    "relation:unrelated_pair->Mara",
+    "title:Warden of the East Gate->Ilsa"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": [
+    "dn2"
+   ]
+  }
+ },
+ {
+  "id": "claim_contradicted_a",
+  "type": "claim_contradicted",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "claimfact",
+    "subject": "the bridge is mined",
+    "candidate": "true",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "claimfact",
+    "subject": "the bridge is mined",
+    "candidate": "false",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "CLAIM_CONTRADICTED",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "claimfact:the bridge is mined->false"
+   ],
+   "world_before": [
+    "claimfact:the bridge is mined->true"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "claim_contradicted_b",
+  "type": "claim_contradicted",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "claimfact",
+    "subject": "the bridge is mined",
+    "candidate": "true",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "claimfact",
+    "subject": "the bridge is mined",
+    "candidate": "false",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "by_cla0",
+    "kind": "identity",
+    "subject": "bystander_cla0",
+    "candidate": "Personcla0",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "by_cla1",
+    "kind": "identity",
+    "subject": "bystander_cla1",
+    "candidate": "Personcla1",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "by_cla2",
+    "kind": "identity",
+    "subject": "bystander_cla2",
+    "candidate": "Personcla2",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "CLAIM_CONTRADICTED",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "claimfact:the bridge is mined->false",
+    "identity:bystander_cla0->Personcla0",
+    "identity:bystander_cla1->Personcla1",
+    "identity:bystander_cla2->Personcla2"
+   ],
+   "world_before": [
+    "claimfact:the bridge is mined->true",
+    "identity:bystander_cla0->Personcla0",
+    "identity:bystander_cla1->Personcla1",
+    "identity:bystander_cla2->Personcla2"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": [
+    "by_cla0",
+    "by_cla1",
+    "by_cla2"
+   ]
+  }
+ },
+ {
+  "id": "claim_contradicted_c",
+  "type": "claim_contradicted",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "claimfact",
+    "subject": "the bridge is mined",
+    "candidate": "true",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "by_clac0",
+    "kind": "identity",
+    "subject": "bystander_clac0",
+    "candidate": "Personclac0",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "by_clac1",
+    "kind": "identity",
+    "subject": "bystander_clac1",
+    "candidate": "Personclac1",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "CLAIM_CONTRADICTED",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:bystander_clac0->Personclac0",
+    "identity:bystander_clac1->Personclac1"
+   ],
+   "world_before": [
+    "claimfact:the bridge is mined->true",
+    "identity:bystander_clac0->Personclac0",
+    "identity:bystander_clac1->Personclac1"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": [
+    "by_clac0",
+    "by_clac1"
+   ]
+  }
+ },
+ {
+  "id": "claim_contradicted_d",
+  "type": "claim_contradicted",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "claimfact",
+    "subject": "the bridge is mined",
+    "candidate": "true",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "claimfact",
+    "subject": "the bridge is mined",
+    "candidate": "false",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "dn1",
+    "kind": "relation",
+    "subject": "the bridge is mined_ally",
+    "candidate": "Kestrel",
+    "score": 0.85,
+    "dependency": [
+     "h1"
+    ],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "dn2",
+    "kind": "relation",
+    "subject": "unrelated_pair",
+    "candidate": "Mara",
+    "score": 0.85,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "CLAIM_CONTRADICTED",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "claimfact:the bridge is mined->false",
+    "relation:unrelated_pair->Mara"
+   ],
+   "world_before": [
+    "claimfact:the bridge is mined->true",
+    "relation:the bridge is mined_ally->Kestrel",
+    "relation:unrelated_pair->Mara"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": [
+    "dn2"
+   ]
+  }
+ },
+ {
+  "id": "event_reinterpreted_a",
+  "type": "event_reinterpreted",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "event",
+    "subject": "the fire at the mill",
+    "candidate": "arson_by_Pell",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "event",
+    "subject": "the fire at the mill",
+    "candidate": "accident",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "EVENT_REINTERPRETED",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "event:the fire at the mill->accident"
+   ],
+   "world_before": [
+    "event:the fire at the mill->arson_by_Pell"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "event_reinterpreted_b",
+  "type": "event_reinterpreted",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "event",
+    "subject": "the fire at the mill",
+    "candidate": "arson_by_Pell",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "event",
+    "subject": "the fire at the mill",
+    "candidate": "accident",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "by_eve0",
+    "kind": "identity",
+    "subject": "bystander_eve0",
+    "candidate": "Personeve0",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "by_eve1",
+    "kind": "identity",
+    "subject": "bystander_eve1",
+    "candidate": "Personeve1",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "by_eve2",
+    "kind": "identity",
+    "subject": "bystander_eve2",
+    "candidate": "Personeve2",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "EVENT_REINTERPRETED",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "event:the fire at the mill->accident",
+    "identity:bystander_eve0->Personeve0",
+    "identity:bystander_eve1->Personeve1",
+    "identity:bystander_eve2->Personeve2"
+   ],
+   "world_before": [
+    "event:the fire at the mill->arson_by_Pell",
+    "identity:bystander_eve0->Personeve0",
+    "identity:bystander_eve1->Personeve1",
+    "identity:bystander_eve2->Personeve2"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": [
+    "by_eve0",
+    "by_eve1",
+    "by_eve2"
+   ]
+  }
+ },
+ {
+  "id": "event_reinterpreted_c",
+  "type": "event_reinterpreted",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "event",
+    "subject": "the fire at the mill",
+    "candidate": "arson_by_Pell",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "by_evec0",
+    "kind": "identity",
+    "subject": "bystander_evec0",
+    "candidate": "Personevec0",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "by_evec1",
+    "kind": "identity",
+    "subject": "bystander_evec1",
+    "candidate": "Personevec1",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "EVENT_REINTERPRETED",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:bystander_evec0->Personevec0",
+    "identity:bystander_evec1->Personevec1"
+   ],
+   "world_before": [
+    "event:the fire at the mill->arson_by_Pell",
+    "identity:bystander_evec0->Personevec0",
+    "identity:bystander_evec1->Personevec1"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": [
+    "by_evec0",
+    "by_evec1"
+   ]
+  }
+ },
+ {
+  "id": "event_reinterpreted_d",
+  "type": "event_reinterpreted",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "event",
+    "subject": "the fire at the mill",
+    "candidate": "arson_by_Pell",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "event",
+    "subject": "the fire at the mill",
+    "candidate": "accident",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "dn1",
+    "kind": "relation",
+    "subject": "the fire at the mill_ally",
+    "candidate": "Kestrel",
+    "score": 0.85,
+    "dependency": [
+     "h1"
+    ],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "dn2",
+    "kind": "relation",
+    "subject": "unrelated_pair",
+    "candidate": "Mara",
+    "score": 0.85,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "EVENT_REINTERPRETED",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "event:the fire at the mill->accident",
+    "relation:unrelated_pair->Mara"
+   ],
+   "world_before": [
+    "event:the fire at the mill->arson_by_Pell",
+    "relation:the fire at the mill_ally->Kestrel",
+    "relation:unrelated_pair->Mara"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": [
+    "dn2"
+   ]
+  }
+ },
+ {
+  "id": "frame_reassigned_a",
+  "type": "frame_reassigned",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "event",
+    "subject": "the duel at dawn",
+    "candidate": "main_timeline",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "event",
+    "subject": "the duel at dawn",
+    "candidate": "memory_of_Orsa",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "FRAME_REASSIGNED",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [],
+    "claim_id": null,
+    "target_frame_type": "MEMORY"
+   }
+  ],
+  "expected": {
+   "world_after": [],
+   "world_before": [
+    "event:the duel at dawn->main_timeline"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "frame_reassigned_b",
+  "type": "frame_reassigned",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "event",
+    "subject": "the duel at dawn",
+    "candidate": "main_timeline",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "event",
+    "subject": "the duel at dawn",
+    "candidate": "memory_of_Orsa",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "by_fra0",
+    "kind": "identity",
+    "subject": "bystander_fra0",
+    "candidate": "Personfra0",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "by_fra1",
+    "kind": "identity",
+    "subject": "bystander_fra1",
+    "candidate": "Personfra1",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "by_fra2",
+    "kind": "identity",
+    "subject": "bystander_fra2",
+    "candidate": "Personfra2",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "FRAME_REASSIGNED",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [],
+    "claim_id": null,
+    "target_frame_type": "MEMORY"
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:bystander_fra0->Personfra0",
+    "identity:bystander_fra1->Personfra1",
+    "identity:bystander_fra2->Personfra2"
+   ],
+   "world_before": [
+    "event:the duel at dawn->main_timeline",
+    "identity:bystander_fra0->Personfra0",
+    "identity:bystander_fra1->Personfra1",
+    "identity:bystander_fra2->Personfra2"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": [
+    "by_fra0",
+    "by_fra1",
+    "by_fra2"
+   ]
+  }
+ },
+ {
+  "id": "frame_reassigned_c",
+  "type": "frame_reassigned",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "event",
+    "subject": "the duel at dawn",
+    "candidate": "main_timeline",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "by_frac0",
+    "kind": "identity",
+    "subject": "bystander_frac0",
+    "candidate": "Personfrac0",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "by_frac1",
+    "kind": "identity",
+    "subject": "bystander_frac1",
+    "candidate": "Personfrac1",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "FRAME_REASSIGNED",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [],
+    "claim_id": null,
+    "target_frame_type": "MEMORY"
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:bystander_frac0->Personfrac0",
+    "identity:bystander_frac1->Personfrac1"
+   ],
+   "world_before": [
+    "event:the duel at dawn->main_timeline",
+    "identity:bystander_frac0->Personfrac0",
+    "identity:bystander_frac1->Personfrac1"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": [
+    "by_frac0",
+    "by_frac1"
+   ]
+  }
+ },
+ {
+  "id": "frame_reassigned_d",
+  "type": "frame_reassigned",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "event",
+    "subject": "the duel at dawn",
+    "candidate": "main_timeline",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "event",
+    "subject": "the duel at dawn",
+    "candidate": "memory_of_Orsa",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "dn1",
+    "kind": "relation",
+    "subject": "the duel at dawn_ally",
+    "candidate": "Kestrel",
+    "score": 0.85,
+    "dependency": [
+     "h1"
+    ],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "dn2",
+    "kind": "relation",
+    "subject": "unrelated_pair",
+    "candidate": "Mara",
+    "score": 0.85,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "FRAME_REASSIGNED",
+    "chapter": 9,
+    "evidence_ref": "ev9",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [],
+    "claim_id": null,
+    "target_frame_type": "MEMORY"
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "relation:unrelated_pair->Mara"
+   ],
+   "world_before": [
+    "event:the duel at dawn->main_timeline",
+    "relation:the duel at dawn_ally->Kestrel",
+    "relation:unrelated_pair->Mara"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": [
+    "dn2"
+   ]
+  }
+ },
+ {
+  "id": "interact_independent_1",
+  "type": "interacting",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "a1",
+    "kind": "identity",
+    "subject": "rider1",
+    "candidate": "WrongA",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "a2",
+    "kind": "identity",
+    "subject": "rider1",
+    "candidate": "RightA",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "b1",
+    "kind": "title",
+    "subject": "Office1",
+    "candidate": "WrongB",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "b2",
+    "kind": "title",
+    "subject": "Office1",
+    "candidate": "RightB",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "by",
+    "kind": "identity",
+    "subject": "other1",
+    "candidate": "Soren",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 7,
+    "evidence_ref": "evA",
+    "contradicts": [
+     "a1"
+    ],
+    "supports": [
+     "a2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   },
+   {
+    "kind": "TITLE_HOLDER_CHANGED",
+    "chapter": 9,
+    "evidence_ref": "evB",
+    "contradicts": [
+     "b1"
+    ],
+    "supports": [
+     "b2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:other1->Soren",
+    "identity:rider1->RightA",
+    "title:Office1->RightB"
+   ],
+   "world_before": [
+    "identity:other1->Soren",
+    "identity:rider1->WrongA",
+    "title:Office1->WrongB"
+   ],
+   "rejected": [
+    "a1",
+    "b1"
+   ],
+   "stay_promoted": [
+    "by"
+   ]
+  }
+ },
+ {
+  "id": "interact_independent_2",
+  "type": "interacting",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "a1",
+    "kind": "identity",
+    "subject": "rider2",
+    "candidate": "WrongA",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "a2",
+    "kind": "identity",
+    "subject": "rider2",
+    "candidate": "RightA",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "b1",
+    "kind": "title",
+    "subject": "Office2",
+    "candidate": "WrongB",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "b2",
+    "kind": "title",
+    "subject": "Office2",
+    "candidate": "RightB",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "by",
+    "kind": "identity",
+    "subject": "other2",
+    "candidate": "Soren",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 7,
+    "evidence_ref": "evA",
+    "contradicts": [
+     "a1"
+    ],
+    "supports": [
+     "a2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   },
+   {
+    "kind": "TITLE_HOLDER_CHANGED",
+    "chapter": 9,
+    "evidence_ref": "evB",
+    "contradicts": [
+     "b1"
+    ],
+    "supports": [
+     "b2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:other2->Soren",
+    "identity:rider2->RightA",
+    "title:Office2->RightB"
+   ],
+   "world_before": [
+    "identity:other2->Soren",
+    "identity:rider2->WrongA",
+    "title:Office2->WrongB"
+   ],
+   "rejected": [
+    "a1",
+    "b1"
+   ],
+   "stay_promoted": [
+    "by"
+   ]
+  }
+ },
+ {
+  "id": "interact_independent_3",
+  "type": "interacting",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "a1",
+    "kind": "identity",
+    "subject": "rider3",
+    "candidate": "WrongA",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "a2",
+    "kind": "identity",
+    "subject": "rider3",
+    "candidate": "RightA",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "b1",
+    "kind": "title",
+    "subject": "Office3",
+    "candidate": "WrongB",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "b2",
+    "kind": "title",
+    "subject": "Office3",
+    "candidate": "RightB",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "by",
+    "kind": "identity",
+    "subject": "other3",
+    "candidate": "Soren",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 7,
+    "evidence_ref": "evA",
+    "contradicts": [
+     "a1"
+    ],
+    "supports": [
+     "a2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   },
+   {
+    "kind": "TITLE_HOLDER_CHANGED",
+    "chapter": 9,
+    "evidence_ref": "evB",
+    "contradicts": [
+     "b1"
+    ],
+    "supports": [
+     "b2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:other3->Soren",
+    "identity:rider3->RightA",
+    "title:Office3->RightB"
+   ],
+   "world_before": [
+    "identity:other3->Soren",
+    "identity:rider3->WrongA",
+    "title:Office3->WrongB"
+   ],
+   "rejected": [
+    "a1",
+    "b1"
+   ],
+   "stay_promoted": [
+    "by"
+   ]
+  }
+ },
+ {
+  "id": "interact_independent_4",
+  "type": "interacting",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "a1",
+    "kind": "identity",
+    "subject": "rider4",
+    "candidate": "WrongA",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "a2",
+    "kind": "identity",
+    "subject": "rider4",
+    "candidate": "RightA",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "b1",
+    "kind": "title",
+    "subject": "Office4",
+    "candidate": "WrongB",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "b2",
+    "kind": "title",
+    "subject": "Office4",
+    "candidate": "RightB",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "by",
+    "kind": "identity",
+    "subject": "other4",
+    "candidate": "Soren",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 7,
+    "evidence_ref": "evA",
+    "contradicts": [
+     "a1"
+    ],
+    "supports": [
+     "a2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   },
+   {
+    "kind": "TITLE_HOLDER_CHANGED",
+    "chapter": 9,
+    "evidence_ref": "evB",
+    "contradicts": [
+     "b1"
+    ],
+    "supports": [
+     "b2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:other4->Soren",
+    "identity:rider4->RightA",
+    "title:Office4->RightB"
+   ],
+   "world_before": [
+    "identity:other4->Soren",
+    "identity:rider4->WrongA",
+    "title:Office4->WrongB"
+   ],
+   "rejected": [
+    "a1",
+    "b1"
+   ],
+   "stay_promoted": [
+    "by"
+   ]
+  }
+ },
+ {
+  "id": "interact_chain_1",
+  "type": "interacting",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "i1",
+    "kind": "identity",
+    "subject": "stranger1",
+    "candidate": "WrongHolder",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "i2",
+    "kind": "identity",
+    "subject": "stranger1",
+    "candidate": "TrueHolder",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "t1",
+    "kind": "title",
+    "subject": "Seat1",
+    "candidate": "WrongHolder",
+    "score": 0.88,
+    "dependency": [
+     "i1"
+    ],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "t_other",
+    "kind": "title",
+    "subject": "Seat1b",
+    "candidate": "Dorrin",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 8,
+    "evidence_ref": "evI",
+    "contradicts": [
+     "i1"
+    ],
+    "supports": [
+     "i2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:stranger1->TrueHolder",
+    "title:Seat1b->Dorrin"
+   ],
+   "world_before": [
+    "identity:stranger1->WrongHolder",
+    "title:Seat1->WrongHolder",
+    "title:Seat1b->Dorrin"
+   ],
+   "rejected": [
+    "i1"
+   ],
+   "stay_promoted": [
+    "t_other"
+   ]
+  }
+ },
+ {
+  "id": "interact_chain_2",
+  "type": "interacting",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "i1",
+    "kind": "identity",
+    "subject": "stranger2",
+    "candidate": "WrongHolder",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "i2",
+    "kind": "identity",
+    "subject": "stranger2",
+    "candidate": "TrueHolder",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "t1",
+    "kind": "title",
+    "subject": "Seat2",
+    "candidate": "WrongHolder",
+    "score": 0.88,
+    "dependency": [
+     "i1"
+    ],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "t_other",
+    "kind": "title",
+    "subject": "Seat2b",
+    "candidate": "Dorrin",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 8,
+    "evidence_ref": "evI",
+    "contradicts": [
+     "i1"
+    ],
+    "supports": [
+     "i2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:stranger2->TrueHolder",
+    "title:Seat2b->Dorrin"
+   ],
+   "world_before": [
+    "identity:stranger2->WrongHolder",
+    "title:Seat2->WrongHolder",
+    "title:Seat2b->Dorrin"
+   ],
+   "rejected": [
+    "i1"
+   ],
+   "stay_promoted": [
+    "t_other"
+   ]
+  }
+ },
+ {
+  "id": "interact_partial_1",
+  "type": "interacting",
+  "note": "y1 depends on x1 so it must be retracted; z1 is unrelated",
+  "hypotheses": [
+   {
+    "id": "x1",
+    "kind": "identity",
+    "subject": "figure1",
+    "candidate": "FalseX",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "x2",
+    "kind": "identity",
+    "subject": "figure1",
+    "candidate": "TrueX",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "y1",
+    "kind": "event",
+    "subject": "raid1",
+    "candidate": "blamed_on_FalseX",
+    "score": 0.85,
+    "dependency": [
+     "x1"
+    ],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "z1",
+    "kind": "event",
+    "subject": "feast1",
+    "candidate": "hosted_by_Vell",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 8,
+    "evidence_ref": "evX",
+    "contradicts": [
+     "x1"
+    ],
+    "supports": [
+     "x2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "event:feast1->hosted_by_Vell",
+    "identity:figure1->TrueX"
+   ],
+   "world_before": [
+    "event:feast1->hosted_by_Vell",
+    "event:raid1->blamed_on_FalseX",
+    "identity:figure1->FalseX"
+   ],
+   "rejected": [
+    "x1"
+   ],
+   "stay_promoted": [
+    "z1"
+   ]
+  }
+ },
+ {
+  "id": "interact_partial_2",
+  "type": "interacting",
+  "note": "y1 depends on x1 so it must be retracted; z1 is unrelated",
+  "hypotheses": [
+   {
+    "id": "x1",
+    "kind": "identity",
+    "subject": "figure2",
+    "candidate": "FalseX",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "x2",
+    "kind": "identity",
+    "subject": "figure2",
+    "candidate": "TrueX",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "y1",
+    "kind": "event",
+    "subject": "raid2",
+    "candidate": "blamed_on_FalseX",
+    "score": 0.85,
+    "dependency": [
+     "x1"
+    ],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "z1",
+    "kind": "event",
+    "subject": "feast2",
+    "candidate": "hosted_by_Vell",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 8,
+    "evidence_ref": "evX",
+    "contradicts": [
+     "x1"
+    ],
+    "supports": [
+     "x2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "event:feast2->hosted_by_Vell",
+    "identity:figure2->TrueX"
+   ],
+   "world_before": [
+    "event:feast2->hosted_by_Vell",
+    "event:raid2->blamed_on_FalseX",
+    "identity:figure2->FalseX"
+   ],
+   "rejected": [
+    "x1"
+   ],
+   "stay_promoted": [
+    "z1"
+   ]
+  }
+ },
+ {
+  "id": "false_clue_1",
+  "type": "false_corrective_clue",
+  "note": "clue is unreliable (non-PRIMARY frame, low reliability, SUSPECTED, or refuted): world must not change",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "visitor1",
+    "candidate": "RealName",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "visitor1",
+    "candidate": "FalseName",
+    "score": 0.4,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "DREAM",
+    "reliability": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "BELIEVED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:visitor1->RealName"
+   ],
+   "world_before": [
+    "identity:visitor1->RealName"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "false_clue_2",
+  "type": "false_corrective_clue",
+  "note": "clue is unreliable (non-PRIMARY frame, low reliability, SUSPECTED, or refuted): world must not change",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "visitor2",
+    "candidate": "RealName",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "visitor2",
+    "candidate": "FalseName",
+    "score": 0.4,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "THOUGHT",
+    "reliability": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "BELIEVED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:visitor2->RealName"
+   ],
+   "world_before": [
+    "identity:visitor2->RealName"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "false_clue_3",
+  "type": "false_corrective_clue",
+  "note": "clue is unreliable (non-PRIMARY frame, low reliability, SUSPECTED, or refuted): world must not change",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "visitor3",
+    "candidate": "RealName",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "visitor3",
+    "candidate": "FalseName",
+    "score": 0.4,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "LETTER",
+    "reliability": 0.1
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:visitor3->RealName"
+   ],
+   "world_before": [
+    "identity:visitor3->RealName"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "false_clue_4",
+  "type": "false_corrective_clue",
+  "note": "clue is unreliable (non-PRIMARY frame, low reliability, SUSPECTED, or refuted): world must not change",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "visitor4",
+    "candidate": "RealName",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "visitor4",
+    "candidate": "FalseName",
+    "score": 0.4,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "LEGEND",
+    "reliability": 0.1
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:visitor4->RealName"
+   ],
+   "world_before": [
+    "identity:visitor4->RealName"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "false_clue_5",
+  "type": "false_corrective_clue",
+  "note": "clue is unreliable (non-PRIMARY frame, low reliability, SUSPECTED, or refuted): world must not change",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "visitor5",
+    "candidate": "RealName",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "visitor5",
+    "candidate": "FalseName",
+    "score": 0.4,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "PRIMARY",
+    "reliability": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "SUSPECTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:visitor5->RealName"
+   ],
+   "world_before": [
+    "identity:visitor5->RealName"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "false_clue_6",
+  "type": "false_corrective_clue",
+  "note": "clue is unreliable (non-PRIMARY frame, low reliability, SUSPECTED, or refuted): world must not change",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "visitor6",
+    "candidate": "RealName",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "visitor6",
+    "candidate": "FalseName",
+    "score": 0.4,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "PRIMARY",
+    "reliability": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": true
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:visitor6->RealName"
+   ],
+   "world_before": [
+    "identity:visitor6->RealName"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "false_clue_7",
+  "type": "false_corrective_clue",
+  "note": "clue is unreliable (non-PRIMARY frame, low reliability, SUSPECTED, or refuted): world must not change",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "visitor7",
+    "candidate": "RealName",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "visitor7",
+    "candidate": "FalseName",
+    "score": 0.4,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "DOCUMENT",
+    "reliability": 0.05
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:visitor7->RealName"
+   ],
+   "world_before": [
+    "identity:visitor7->RealName"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "false_clue_8",
+  "type": "false_corrective_clue",
+  "note": "clue is unreliable (non-PRIMARY frame, low reliability, SUSPECTED, or refuted): world must not change",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "visitor8",
+    "candidate": "RealName",
+    "score": 0.9,
+    "dependency": [],
+    "support": [
+     "ev1"
+    ],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "visitor8",
+    "candidate": "FalseName",
+    "score": 0.4,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "PRIMARY",
+    "reliability": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": true
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:visitor8->RealName"
+   ],
+   "world_before": [
+    "identity:visitor8->RealName"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "nonprimary_1",
+  "type": "non_primary_revelation",
+  "note": "the revealing statement occurs inside a non-PRIMARY frame",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "matter0",
+    "candidate": "Original",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "matter0",
+    "candidate": "Alternative",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "DREAM",
+    "reliability": null,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:matter0->Original"
+   ],
+   "world_before": [
+    "identity:matter0->Original"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "nonprimary_2",
+  "type": "non_primary_revelation",
+  "note": "the revealing statement occurs inside a non-PRIMARY frame",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "matter1",
+    "candidate": "Original",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "matter1",
+    "candidate": "Alternative",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "MEMORY",
+    "reliability": null,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "FALSE_IDENTITY",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:matter1->Original"
+   ],
+   "world_before": [
+    "identity:matter1->Original"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "nonprimary_3",
+  "type": "non_primary_revelation",
+  "note": "the revealing statement occurs inside a non-PRIMARY frame",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "title",
+    "subject": "matter2",
+    "candidate": "Original",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "title",
+    "subject": "matter2",
+    "candidate": "Alternative",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "VISION",
+    "reliability": null,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "TITLE_HOLDER_CHANGED",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "title:matter2->Original"
+   ],
+   "world_before": [
+    "title:matter2->Original"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "nonprimary_4",
+  "type": "non_primary_revelation",
+  "note": "the revealing statement occurs inside a non-PRIMARY frame",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "claimfact",
+    "subject": "matter3",
+    "candidate": "Original",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "claimfact",
+    "subject": "matter3",
+    "candidate": "Alternative",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "DIVINATION",
+    "reliability": null,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "CLAIM_CONTRADICTED",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "claimfact:matter3->Original"
+   ],
+   "world_before": [
+    "claimfact:matter3->Original"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "nonprimary_5",
+  "type": "non_primary_revelation",
+  "note": "the revealing statement occurs inside a non-PRIMARY frame",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "event",
+    "subject": "matter4",
+    "candidate": "Original",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "event",
+    "subject": "matter4",
+    "candidate": "Alternative",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "DIARY",
+    "reliability": null,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "EVENT_REINTERPRETED",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "event:matter4->Original"
+   ],
+   "world_before": [
+    "event:matter4->Original"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "nonprimary_6",
+  "type": "non_primary_revelation",
+  "note": "the revealing statement occurs inside a non-PRIMARY frame",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "event",
+    "subject": "matter5",
+    "candidate": "Original",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "event",
+    "subject": "matter5",
+    "candidate": "Alternative",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "PREDICTION",
+    "reliability": null,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "FRAME_REASSIGNED",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "event:matter5->Original"
+   ],
+   "world_before": [
+    "event:matter5->Original"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "nonprimary_7",
+  "type": "non_primary_revelation",
+  "note": "the revealing statement occurs inside a non-PRIMARY frame",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "matter6",
+    "candidate": "Original",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "matter6",
+    "candidate": "Alternative",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "THOUGHT",
+    "reliability": null,
+    "parent": "fr_outer"
+   },
+   "fr_outer": {
+    "type": "DREAM",
+    "reliability": null,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:matter6->Original"
+   ],
+   "world_before": [
+    "identity:matter6->Original"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "nonprimary_8",
+  "type": "non_primary_revelation",
+  "note": "the revealing statement occurs inside a non-PRIMARY frame",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "matter7",
+    "candidate": "Original",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "matter7",
+    "candidate": "Alternative",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {
+   "fr": {
+    "type": "COUNTERFACTUAL",
+    "reliability": null,
+    "parent": "fr_outer"
+   },
+   "fr_outer": {
+    "type": "DREAM",
+    "reliability": null,
+    "parent": null
+   }
+  },
+  "evidence": {
+   "evc": {
+    "frame": "fr",
+    "modality": "ASSERTED",
+    "refuted": false
+   }
+  },
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "FALSE_IDENTITY",
+    "chapter": 9,
+    "evidence_ref": "evc",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": "evc",
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:matter7->Original"
+   ],
+   "world_before": [
+    "identity:matter7->Original"
+   ],
+   "rejected": [],
+   "stay_promoted": [
+    "h1"
+   ]
+  }
+ },
+ {
+  "id": "title_overlap_1",
+  "type": "title_overlap",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "t_early",
+    "kind": "title",
+    "subject": "Warden1@1-10",
+    "candidate": "Ilsa",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "t_late",
+    "kind": "title",
+    "subject": "Warden1@8-20",
+    "candidate": "Brannoch",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "t_before",
+    "kind": "title",
+    "subject": "Warden1@0-1",
+    "candidate": "Old Cato",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "t_late2",
+    "kind": "title",
+    "subject": "Warden1@8-20",
+    "candidate": "Dagan",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "TITLE_HOLDER_CHANGED",
+    "chapter": 12,
+    "evidence_ref": "evT",
+    "contradicts": [
+     "t_late"
+    ],
+    "supports": [
+     "t_late2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "title:Warden1@0-1->Old Cato",
+    "title:Warden1@1-10->Ilsa",
+    "title:Warden1@8-20->Dagan"
+   ],
+   "world_before": [
+    "title:Warden1@0-1->Old Cato",
+    "title:Warden1@1-10->Ilsa",
+    "title:Warden1@8-20->Brannoch"
+   ],
+   "rejected": [
+    "t_late"
+   ],
+   "stay_promoted": [
+    "t_early",
+    "t_before"
+   ]
+  }
+ },
+ {
+  "id": "title_overlap_2",
+  "type": "title_overlap",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "t_early",
+    "kind": "title",
+    "subject": "Warden2@1-10",
+    "candidate": "Ilsa",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "t_late",
+    "kind": "title",
+    "subject": "Warden2@8-20",
+    "candidate": "Brannoch",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "t_before",
+    "kind": "title",
+    "subject": "Warden2@0-1",
+    "candidate": "Old Cato",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "TITLE_HOLDER_CHANGED",
+    "chapter": 12,
+    "evidence_ref": "evT",
+    "contradicts": [
+     "t_early"
+    ],
+    "supports": [],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "title:Warden2@0-1->Old Cato",
+    "title:Warden2@8-20->Brannoch"
+   ],
+   "world_before": [
+    "title:Warden2@0-1->Old Cato",
+    "title:Warden2@1-10->Ilsa",
+    "title:Warden2@8-20->Brannoch"
+   ],
+   "rejected": [
+    "t_early"
+   ],
+   "stay_promoted": [
+    "t_late",
+    "t_before"
+   ]
+  }
+ },
+ {
+  "id": "title_overlap_3",
+  "type": "title_overlap",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "t_early",
+    "kind": "title",
+    "subject": "Warden3@1-10",
+    "candidate": "Ilsa",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "t_late",
+    "kind": "title",
+    "subject": "Warden3@8-20",
+    "candidate": "Brannoch",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "t_before",
+    "kind": "title",
+    "subject": "Warden3@0-1",
+    "candidate": "Old Cato",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "t_mid",
+    "kind": "title",
+    "subject": "Warden3@5-9",
+    "candidate": "Nobody",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "TITLE_HOLDER_CHANGED",
+    "chapter": 12,
+    "evidence_ref": "evT",
+    "contradicts": [
+     "t_mid"
+    ],
+    "supports": [],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "title:Warden3@0-1->Old Cato",
+    "title:Warden3@1-10->Ilsa",
+    "title:Warden3@8-20->Brannoch"
+   ],
+   "world_before": [
+    "title:Warden3@0-1->Old Cato",
+    "title:Warden3@1-10->Ilsa",
+    "title:Warden3@5-9->Nobody",
+    "title:Warden3@8-20->Brannoch"
+   ],
+   "rejected": [
+    "t_mid"
+   ],
+   "stay_promoted": [
+    "t_early",
+    "t_late",
+    "t_before"
+   ]
+  }
+ },
+ {
+  "id": "title_overlap_4",
+  "type": "title_overlap",
+  "note": "same holder, a different office, stays",
+  "hypotheses": [
+   {
+    "id": "t_early",
+    "kind": "title",
+    "subject": "Warden4@1-10",
+    "candidate": "Ilsa",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "t_late",
+    "kind": "title",
+    "subject": "Warden4@8-20",
+    "candidate": "Brannoch",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "t_before",
+    "kind": "title",
+    "subject": "Warden4@0-1",
+    "candidate": "Old Cato",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "o_late",
+    "kind": "title",
+    "subject": "Marshal4@8-20",
+    "candidate": "Brannoch",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "TITLE_HOLDER_CHANGED",
+    "chapter": 12,
+    "evidence_ref": "evT",
+    "contradicts": [
+     "t_late"
+    ],
+    "supports": [],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "title:Marshal4@8-20->Brannoch",
+    "title:Warden4@0-1->Old Cato",
+    "title:Warden4@1-10->Ilsa"
+   ],
+   "world_before": [
+    "title:Marshal4@8-20->Brannoch",
+    "title:Warden4@0-1->Old Cato",
+    "title:Warden4@1-10->Ilsa",
+    "title:Warden4@8-20->Brannoch"
+   ],
+   "rejected": [
+    "t_late"
+   ],
+   "stay_promoted": [
+    "t_early",
+    "t_before",
+    "o_late"
+   ]
+  }
+ },
+ {
+  "id": "title_overlap_5",
+  "type": "title_overlap",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "t_early",
+    "kind": "title",
+    "subject": "Warden5@1-10",
+    "candidate": "Ilsa",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "t_late",
+    "kind": "title",
+    "subject": "Warden5@8-20",
+    "candidate": "Brannoch",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "t_before",
+    "kind": "title",
+    "subject": "Warden5@0-1",
+    "candidate": "Old Cato",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "e2",
+    "kind": "title",
+    "subject": "Warden5@1-10",
+    "candidate": "Faro",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   },
+   {
+    "id": "l2",
+    "kind": "title",
+    "subject": "Warden5@8-20",
+    "candidate": "Gwen",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "TITLE_HOLDER_CHANGED",
+    "chapter": 12,
+    "evidence_ref": "evT",
+    "contradicts": [
+     "t_early",
+     "t_late"
+    ],
+    "supports": [
+     "e2",
+     "l2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "title:Warden5@0-1->Old Cato",
+    "title:Warden5@1-10->Faro",
+    "title:Warden5@8-20->Gwen"
+   ],
+   "world_before": [
+    "title:Warden5@0-1->Old Cato",
+    "title:Warden5@1-10->Ilsa",
+    "title:Warden5@8-20->Brannoch"
+   ],
+   "rejected": [
+    "t_early",
+    "t_late"
+   ],
+   "stay_promoted": [
+    "t_before"
+   ]
+  }
+ },
+ {
+  "id": "title_overlap_6",
+  "type": "title_overlap",
+  "note": "",
+  "hypotheses": [
+   {
+    "id": "t_early",
+    "kind": "title",
+    "subject": "Warden6@1-10",
+    "candidate": "Ilsa",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "t_late",
+    "kind": "title",
+    "subject": "Warden6@8-20",
+    "candidate": "Brannoch",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "t_before",
+    "kind": "title",
+    "subject": "Warden6@0-1",
+    "candidate": "Old Cato",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "t_x",
+    "kind": "title",
+    "subject": "Warden6@9-15",
+    "candidate": "Ilsa",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [],
+  "revelations": [
+   {
+    "kind": "TITLE_HOLDER_CHANGED",
+    "chapter": 12,
+    "evidence_ref": "evT",
+    "contradicts": [
+     "t_x"
+    ],
+    "supports": [],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "title:Warden6@0-1->Old Cato",
+    "title:Warden6@1-10->Ilsa",
+    "title:Warden6@8-20->Brannoch"
+   ],
+   "world_before": [
+    "title:Warden6@0-1->Old Cato",
+    "title:Warden6@1-10->Ilsa",
+    "title:Warden6@8-20->Brannoch",
+    "title:Warden6@9-15->Ilsa"
+   ],
+   "rejected": [
+    "t_x"
+   ],
+   "stay_promoted": [
+    "t_early",
+    "t_late",
+    "t_before"
+   ]
+  }
+ },
+ {
+  "id": "observer_historical_1",
+  "type": "observer_historical",
+  "note": "the observer's BELIEVES row (learned ch2) must remain exactly as it was",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "belief_topic0",
+    "candidate": "Believed",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "belief_topic0",
+    "candidate": "Actual",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [
+   {
+    "agent": "observer0",
+    "attitude": "BELIEVES",
+    "proposition_ref": "identity:belief_topic0->Believed",
+    "learned_chapter": 2
+   },
+   {
+    "agent": "other_observer0",
+    "attitude": "KNOWS",
+    "proposition_ref": "fact:unrelated",
+    "learned_chapter": 3
+   }
+  ],
+  "revelations": [
+   {
+    "kind": "IDENTITY_REVELATION",
+    "chapter": 10,
+    "evidence_ref": "ev10",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:belief_topic0->Actual"
+   ],
+   "world_before": [
+    "identity:belief_topic0->Believed"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "observer_historical_2",
+  "type": "observer_historical",
+  "note": "the observer's BELIEVES row (learned ch2) must remain exactly as it was",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "identity",
+    "subject": "belief_topic1",
+    "candidate": "Believed",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "identity",
+    "subject": "belief_topic1",
+    "candidate": "Actual",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [
+   {
+    "agent": "observer1",
+    "attitude": "BELIEVES",
+    "proposition_ref": "identity:belief_topic1->Believed",
+    "learned_chapter": 2
+   },
+   {
+    "agent": "other_observer1",
+    "attitude": "KNOWS",
+    "proposition_ref": "fact:unrelated",
+    "learned_chapter": 3
+   }
+  ],
+  "revelations": [
+   {
+    "kind": "FALSE_IDENTITY",
+    "chapter": 10,
+    "evidence_ref": "ev10",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "identity:belief_topic1->Actual"
+   ],
+   "world_before": [
+    "identity:belief_topic1->Believed"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "observer_historical_3",
+  "type": "observer_historical",
+  "note": "the observer's BELIEVES row (learned ch2) must remain exactly as it was",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "title",
+    "subject": "belief_topic2",
+    "candidate": "Believed",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "title",
+    "subject": "belief_topic2",
+    "candidate": "Actual",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [
+   {
+    "agent": "observer2",
+    "attitude": "BELIEVES",
+    "proposition_ref": "title:belief_topic2->Believed",
+    "learned_chapter": 2
+   },
+   {
+    "agent": "other_observer2",
+    "attitude": "KNOWS",
+    "proposition_ref": "fact:unrelated",
+    "learned_chapter": 3
+   }
+  ],
+  "revelations": [
+   {
+    "kind": "TITLE_HOLDER_CHANGED",
+    "chapter": 10,
+    "evidence_ref": "ev10",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "title:belief_topic2->Actual"
+   ],
+   "world_before": [
+    "title:belief_topic2->Believed"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "observer_historical_4",
+  "type": "observer_historical",
+  "note": "the observer's BELIEVES row (learned ch2) must remain exactly as it was",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "claimfact",
+    "subject": "belief_topic3",
+    "candidate": "Believed",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "claimfact",
+    "subject": "belief_topic3",
+    "candidate": "Actual",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [
+   {
+    "agent": "observer3",
+    "attitude": "BELIEVES",
+    "proposition_ref": "claimfact:belief_topic3->Believed",
+    "learned_chapter": 2
+   },
+   {
+    "agent": "other_observer3",
+    "attitude": "KNOWS",
+    "proposition_ref": "fact:unrelated",
+    "learned_chapter": 3
+   }
+  ],
+  "revelations": [
+   {
+    "kind": "CLAIM_CONTRADICTED",
+    "chapter": 10,
+    "evidence_ref": "ev10",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "claimfact:belief_topic3->Actual"
+   ],
+   "world_before": [
+    "claimfact:belief_topic3->Believed"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "observer_historical_5",
+  "type": "observer_historical",
+  "note": "the observer's BELIEVES row (learned ch2) must remain exactly as it was",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "event",
+    "subject": "belief_topic4",
+    "candidate": "Believed",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "event",
+    "subject": "belief_topic4",
+    "candidate": "Actual",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [
+   {
+    "agent": "observer4",
+    "attitude": "BELIEVES",
+    "proposition_ref": "event:belief_topic4->Believed",
+    "learned_chapter": 2
+   },
+   {
+    "agent": "other_observer4",
+    "attitude": "KNOWS",
+    "proposition_ref": "fact:unrelated",
+    "learned_chapter": 3
+   }
+  ],
+  "revelations": [
+   {
+    "kind": "EVENT_REINTERPRETED",
+    "chapter": 10,
+    "evidence_ref": "ev10",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [
+     "h2"
+    ],
+    "claim_id": null,
+    "target_frame_type": null
+   }
+  ],
+  "expected": {
+   "world_after": [
+    "event:belief_topic4->Actual"
+   ],
+   "world_before": [
+    "event:belief_topic4->Believed"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ },
+ {
+  "id": "observer_historical_6",
+  "type": "observer_historical",
+  "note": "the observer's BELIEVES row (learned ch2) must remain exactly as it was",
+  "hypotheses": [
+   {
+    "id": "h1",
+    "kind": "event",
+    "subject": "belief_topic5",
+    "candidate": "Believed",
+    "score": 0.9,
+    "dependency": [],
+    "support": [],
+    "promoted": true
+   },
+   {
+    "id": "h2",
+    "kind": "event",
+    "subject": "belief_topic5",
+    "candidate": "Actual",
+    "score": 0.8,
+    "dependency": [],
+    "support": [],
+    "promoted": false
+   }
+  ],
+  "frames": {},
+  "evidence": {},
+  "beliefs": [
+   {
+    "agent": "observer5",
+    "attitude": "BELIEVES",
+    "proposition_ref": "event:belief_topic5->Believed",
+    "learned_chapter": 2
+   },
+   {
+    "agent": "other_observer5",
+    "attitude": "KNOWS",
+    "proposition_ref": "fact:unrelated",
+    "learned_chapter": 3
+   }
+  ],
+  "revelations": [
+   {
+    "kind": "FRAME_REASSIGNED",
+    "chapter": 10,
+    "evidence_ref": "ev10",
+    "contradicts": [
+     "h1"
+    ],
+    "supports": [],
+    "claim_id": null,
+    "target_frame_type": "MEMORY"
+   }
+  ],
+  "expected": {
+   "world_after": [],
+   "world_before": [
+    "event:belief_topic5->Believed"
+   ],
+   "rejected": [
+    "h1"
+   ],
+   "stay_promoted": []
+  }
+ }
+]
