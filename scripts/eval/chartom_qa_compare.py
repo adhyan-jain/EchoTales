@@ -107,13 +107,14 @@ def parse_letter(text: str) -> str | None:
 
 # ---------------------------------------------------------------- system c
 
+NUM_PREDICT = {1: 700, 2: 900}  # attempt 1 truncated JSON on 14 of 23 DEV passages at 700 tokens
 C_PROMPTS = {
     1: ('Read the passage and extract JSON: {"characters": [names], "events": [{"actor": name, "action": short phrase, "witnesses": [names]}], '
         '"mental_states": [{"agent": name, "attitude": one of "believes","knows","suspects","intends","desires","feels", "content": short phrase}]}. '
         'Record what each named character thinks, intends, wants or feels, as stated or clearly implied in the passage.\n\nPassage:\n'),
     2: ('Extract JSON from the passage: {"characters": [names], "events": [{"actor": name, "action": short phrase, "witnesses": [names]}], '
         '"mental_states": [{"agent": name, "attitude": "believes"|"knows"|"suspects"|"intends"|"desires"|"feels", "content": short phrase}]}. '
-        'Cover each named character: their beliefs, plans, wishes and emotions with the reason when given.\n\nPassage:\n'),
+        'At most 6 events and 8 mental_states, each phrase under 10 words, for the characters the passage dwells on. Output must be complete valid JSON.\n\nPassage:\n'),
 }
 
 
@@ -228,7 +229,7 @@ def cmd_run(split: str, att: dict[str, int], tag: str) -> None:
             continue
         t0 = time.time()
         try:
-            out, _ = W.chat(W.EXTRACT_SYSTEM, C_PROMPTS[att["c"]] + text, num_predict=700, json_mode=True)
+            out, _ = W.chat(W.EXTRACT_SYSTEM, C_PROMPTS[att["c"]] + text, num_predict=NUM_PREDICT[att["c"]], json_mode=True)
             ex = clean(W.parse_json(out))
             exc[p] = {"ok": ex is not None, "data": ex}
         except Exception as e:
@@ -318,7 +319,7 @@ def cmd_report(split: str, tag: str, dev_log: str | None) -> None:
         "fairness": {"model": W.LLM, "num_ctx": W.NUM_CTX, "temperature": 0, "seed": W.SEED, "answer_prompt": "one shared system prompt and template",
                      "a_evidence": f"passage window up to {PASSAGE_CHARS} chars", "b_c_evidence_budget_chars": EVIDENCE_CHARS,
                      "note_a_vs_b_c": "a sees the whole passage window; b and c are limited to the retrieval budget, as the retrieval systems would be in a book-length setting",
-                     "extraction_budget": "one qwen3:8b JSON extraction per passage for c, num_predict 700, no retry",
+                     "extraction_budget": "one qwen3:8b JSON extraction per passage for c, no retry; num_predict per attempt (see NUM_PREDICT)",
                      "option_order": "shuffled per row with a pre-registered permutation", "dev_attempts": "max 3 per system; see dev_log", "dev_log": dev_log,
                      "ci_method": "passage-cluster bootstrap 4000", "test_method": "paired sign-flip permutation per passage, 20000 flips, Holm over 2 primary tests",
                      "chance": 0.25},

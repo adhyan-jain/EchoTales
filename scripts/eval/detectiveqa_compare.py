@@ -132,7 +132,7 @@ def cmd_run(split: str, att: dict[str, int], tag: str) -> None:
             if key not in exc:
                 t0 = time.time()
                 try:
-                    out, _ = W.chat(W.EXTRACT_SYSTEM, C.C_PROMPTS[att["c"]] + text, num_predict=700, json_mode=True)
+                    out, _ = W.chat(W.EXTRACT_SYSTEM, C.C_PROMPTS[att["c"]] + text, num_predict=C.NUM_PREDICT[att["c"]], json_mode=True)
                     ex = C.clean(W.parse_json(out))
                     exc[key] = {"ok": ex is not None, "data": ex}
                 except Exception as e:
