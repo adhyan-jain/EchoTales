@@ -94,6 +94,12 @@ class DiscourseConfig:
     turn_gap_chars: int = (
         90  # text allowed between adjacent quotes for them to count as consecutive turns
     )
+    # Replan WP2: replace the hand-ordered speaker routes with the logistic model in `speaker_model.py`
+    # (heuristic pick and route enter it as features). Off by default: it is only enabled after the
+    # frozen-test gate in data/eval/replan/NARRATIVE_RND_PROGRESS.md, never because dev improved.
+    learned_speaker: bool = False
+    learned_speaker_min_p: float = 0.0  # below this the heuristic's own attribution is kept
+    speaker_model: object | None = None  # a SpeakerModel or CrossFitModel; None loads the shipped weights
 
 
 # Operating points from the cross-fitted risk-coverage curve on P&P dev ch 1-20
@@ -361,6 +367,7 @@ def _link_block(
     last_referent: dict[str, str] = {}  # gender -> target of previous third-person pronoun link
     speaker: dict[int, str] = {}
     addressee: dict[int, str] = {}
+    learned_p: dict[int, float] = {}
     src: dict[tuple[str, int], str] = {}
     depth: dict[tuple[str, int], int] = {}  # attribution hops from a directly stated speaker/addressee
 
@@ -369,6 +376,9 @@ def _link_block(
         feats = {"category": category, **feats}
         route = feats.get("src") or f"d{feats.get('sent_dist')}s{int(bool(feats.get('subject')))}"
         cal = calibrated_confidence(category, route, int(feats.get("depth", 0)))
+        if route == "learned" and feats.get("quote") in learned_p:
+            # The learned route has no calibration cell; its own probability is the reliability estimate.
+            cal = round(learned_p[feats["quote"]], 3)
         if cal < cfg.min_confidence:
             rep.abstained_low_confidence += 1
             return False
@@ -606,6 +616,42 @@ def _link_block(
                 addressee[qi] = speaker[qi - 1]
                 src[("a", qi)] = "alt_prev_speaker"
                 depth[("a", qi)] = 1 + depth.get(("s", qi - 1), 0)
+
+    if cfg.learned_speaker or ov.get("speaker_sink") is not None:
+        from echotales.pipeline.anaphora import speaker_model as sm
+
+        rows_by_q = sm.candidate_rows(text, quotes, persons, speaker, addressee, src, depth, _SPEECH_RE)
+        sink = ov.get("speaker_sink")
+        if sink is not None:
+            for qi, rows in rows_by_q.items():
+                sink.append(
+                    {
+                        "chapter": chapter,
+                        "block": block,
+                        "quote": qi,
+                        "heur_speaker": speaker.get(qi),
+                        "heur_src": src.get(("s", qi)),
+                        "rows": rows,
+                    }
+                )
+        model = sm.resolve_model(cfg.speaker_model, chapter, sm.SpeakerModel.load) if cfg.learned_speaker else None
+        if model is not None:
+            for qi, rows in rows_by_q.items():
+                if src.get(("s", qi)) == "override":
+                    continue
+                pick = model.choose(rows)
+                # Agreement keeps the heuristic's own route/depth, so its calibrated confidence still gates the
+                # link: only a disagreement changes anything (dev: replacing every pick lowered LEA F1 at balanced).
+                if pick is None or pick[1] < cfg.learned_speaker_min_p or pick[0] == speaker.get(qi):
+                    continue
+                if qi not in speaker:
+                    rep.quotes_attributed += 1
+                speaker[qi] = pick[0]
+                src[("s", qi)] = "learned"
+                depth[("s", qi)] = 0
+                learned_p[qi] = pick[1]
+                if addressee.get(qi) == pick[0]:
+                    del addressee[qi]  # a speaker is not their own addressee
 
     # ---- pass 2: first/second person from the speaker table, then in-quote third person ------
     for m in deferred:
