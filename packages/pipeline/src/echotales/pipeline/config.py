@@ -295,6 +295,9 @@ class Settings(BaseSettings):
     #: v68 Stage A baseline toggles — ALL OFF by default so heuristic fallbacks and untrusted artifacts
     #: never alter story identity, location cards, or rendering silently.
     storyboard_forward_cast_completion: bool = False
+    #: WP12: a narrator reveal also writes a ClaimObservation (frame, reliability from the enclosing segment) and repairs
+    #: through `apply_revelation`, so the weak-clue gate is reached in production. OFF until measured on real volumes.
+    reveal_ledger_repair: bool = False
     storyboard_ledger_attire_injection: bool = False
     storyboard_location_hint_keywords: bool = False
     render_use_untrusted_loras: bool = False

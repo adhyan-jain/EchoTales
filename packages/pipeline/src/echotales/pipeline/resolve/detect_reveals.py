@@ -24,7 +24,8 @@ from __future__ import annotations
 
 import logging
 import re
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, field
 
 from echotales.core.enums import OBSERVER_READER, EventType, ResolutionMethod, SpanType
 from echotales.core.models import DiscoursePosition, ResolutionEvent
@@ -82,6 +83,9 @@ class RevealReport:
     resolved: int = 0
     unresolved_name: int = 0
     already_logged: int = 0
+    #: WP12 ledger path (off by default): claims written, and `apply_revelation` outcomes by status.
+    ledger_claims: int = 0
+    repairs: dict[str, int] = field(default_factory=dict)
 
     def summary(self) -> str:
         return (
@@ -183,7 +187,13 @@ def find_reveals(store: Store, novel_id: str) -> list[Reveal]:
     return out
 
 
-def detect_reveals(store: Store, novel_id: str) -> RevealReport:
+def detect_reveals(
+    store: Store,
+    novel_id: str,
+    *,
+    ledger_repair: bool | None = None,
+    writers: dict[str, Callable] | None = None,
+) -> RevealReport:
     """Find reveal patterns and log each as a `ResolutionEvent` for
     `OBSERVER_READER`.
 
@@ -238,9 +248,10 @@ def detect_reveals(store: Store, novel_id: str) -> RevealReport:
                 logged.add(key)
 
                 offset = int(row["start"]) + match.start()
+                event_id = f"reveal:{novel_id}:{chapter:g}:{block_index}:{offset}:{target_id}"
                 store.append_event(
                     ResolutionEvent(
-                        id=f"reveal:{novel_id}:{chapter:g}:{block_index}:{offset}:{target_id}",
+                        id=event_id,
                         seq=store.next_seq(),
                         type=EventType.LINK,
                         payload={
@@ -258,9 +269,72 @@ def detect_reveals(store: Store, novel_id: str) -> RevealReport:
                     )
                 )
                 report.resolved += 1
+                if ledger_repair:
+                    _ledger_repair(store, novel_id, event_id, chapter, offset, target_id, writers, report)
 
     store.conn.commit()
     return report
+
+
+#: Hypothesis kind a reveal can overturn. A reveal names who a placeholder subject really is, so only identity
+#: hypotheses whose candidate is the revealed Self are supported, and the promoted sibling guesses are contradicted.
+IDENTITY_KIND = "identity"
+
+
+def _enclosing_frame(store: Store, novel_id: str, chapter: float, offset: int) -> str | None:
+    """Innermost narrative segment containing the reveal position (latest start wins), None when unsegmented."""
+    pos = (chapter, offset)
+    inside = [
+        s for s in store.get_segments(novel_id, chapter)
+        if (s.chapter_from, s.offset_from) <= pos <= (s.chapter_to, s.offset_to)
+    ]
+    if not inside:
+        return None
+    return max(inside, key=lambda s: (s.chapter_from, s.offset_from)).id
+
+
+def _ledger_repair(
+    store: Store,
+    novel_id: str,
+    event_id: str,
+    chapter: float,
+    offset: int,
+    target_id: str,
+    writers: dict[str, Callable] | None,
+    report: RevealReport,
+) -> None:
+    from echotales.core.enums import HypothesisStatus, Modality
+    from echotales.core.representation import ClaimObservation
+    from echotales.pipeline.resolve.revelation import Revelation, RevelationKind, apply_revelation
+
+    pos = DiscoursePosition(chapter=chapter, offset=offset)
+    claim_id = f"claim:{event_id}"
+    if store.get_ledger_observation(claim_id) is None:
+        store.add_ledger_observation(ClaimObservation(
+            id=claim_id, novel_id=novel_id, chapter_from=chapter, offset_from=offset, discourse_pos=pos,
+            frame_id=_enclosing_frame(store, novel_id, chapter, offset), predicate="reveals_identity",
+            modality=Modality.ASSERTED, extractor="detect_reveals", extractor_version="1", source_ref="narrator",
+            applies_to=target_id, value=target_id,
+        ))
+        report.ledger_claims += 1
+    hyps = [h for h in store.list_hypotheses(novel_id) if h.kind == IDENTITY_KIND]
+    supports = [h for h in hyps if h.candidate_id == target_id and h.status is not HypothesisStatus.REJECTED]
+    subjects = {h.subject_id for h in supports}
+    contradicts = [
+        h.id for h in hyps
+        if h.subject_id in subjects and h.candidate_id != target_id and h.status is HypothesisStatus.PROMOTED
+    ]
+    if not contradicts:
+        return
+    res = apply_revelation(
+        store, novel_id,
+        Revelation(kind=RevelationKind.IDENTITY_REVELATION, at=pos, evidence_ref=claim_id, contradicts=contradicts,
+                   supports=[h.id for h in supports], claim_id=claim_id),
+        # The hypothesis table is the revisable layer; the reader-scoped LINK event above stays the canonical record,
+        # so the default writer only reports the ref a re-projection would carry.
+        writers=writers or {IDENTITY_KIND: lambda h: f"{h.kind}:{h.subject_id}->{h.candidate_id}"},
+    )
+    report.repairs[res.status] = report.repairs.get(res.status, 0) + 1
 
 
 def reveal_target_for_block(
