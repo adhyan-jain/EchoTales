@@ -268,4 +268,5 @@ def main():
                 time.sleep(60)
 
 
-main()
+if __name__ == "__main__":  # importable so frontier_gold_driver.py can reuse Run's CDP helpers
+    main()

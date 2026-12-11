@@ -401,8 +401,10 @@ class AnnotationStudioState:
     def chapter_list(self) -> list[dict[str, Any]]:
         ws = load_workspace(self.out_dir, self.novel_id)
         counts = _counts(ws)["by_chapter"]
-        dev_set = set(RECOMMENDED_SPLIT["dev"])
-        test_set = set(RECOMMENDED_SPLIT["test"])
+        # The recommended split was drawn for RI only; labelling another novel's chapters dev/test would be wrong.
+        is_ri = self.novel_id == "reverend-insanity"
+        dev_set = set(RECOMMENDED_SPLIT["dev"]) if is_ri else set()
+        test_set = set(RECOMMENDED_SPLIT["test"]) if is_ri else set()
         out: list[dict[str, Any]] = []
         for ch in self.store.iter_chapters(self.novel_id):
             split = "dev" if int(ch.number) in dev_set else ("test" if int(ch.number) in test_set else "")
@@ -417,7 +419,27 @@ class AnnotationStudioState:
         return out
 
 
-def make_handler(state: AnnotationStudioState):
+def discover_states(db_path: Path, novel_id: str, out_dir: Path, db_dir: Path = Path("data/db")) -> dict[str, AnnotationStudioState]:
+    """The primary novel plus every other novel with candidate files in `out_dir` and a Store DB in `db_dir`.
+
+    The primary novel is first so it stays the default; a novel whose DB is missing is skipped rather than
+    served with no chapters, because evidence offsets could not be checked against it.
+    """
+    states = {novel_id: AnnotationStudioState(db_path, novel_id, out_dir)}
+    for f in sorted(out_dir.glob("*-candidates*.jsonl")):
+        other = f.name.split("-candidates", 1)[0]
+        # A DB in <out_dir>/db/ is a longer ingest made for this Studio (shared DBs can stop at chapter 40).
+        db = next((d for d in (out_dir / "db" / f"{other}.db", db_dir / f"{other}.db") if d.is_file()), db_dir / f"{other}.db")
+        if other not in states and db.is_file():
+            states[other] = AnnotationStudioState(db, other, out_dir)
+    return states
+
+
+def make_handler(states: dict[str, AnnotationStudioState] | AnnotationStudioState):
+    if isinstance(states, AnnotationStudioState):
+        states = {states.novel_id: states}
+    default = next(iter(states.values()))
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
             log.debug(format, *args)
@@ -443,6 +465,16 @@ def make_handler(state: AnnotationStudioState):
             self.end_headers()
             self.wfile.write(raw)
 
+        def _state(self, parsed: Any) -> AnnotationStudioState | None:
+            """`?novel=<id>` on every request; absent means the primary novel, unknown is a 404."""
+            want = parse_qs(parsed.query).get("novel", [""])[0]
+            if not want:
+                return default
+            st = states.get(want)
+            if st is None:
+                self._send_json({"error": f"unknown novel {want!r}"}, HTTPStatus.NOT_FOUND)
+            return st
+
         def do_GET(self) -> None:  # noqa: N802
             parsed = urlparse(self.path)
             if parsed.path == "/" or parsed.path == "/index.html":
@@ -451,11 +483,16 @@ def make_handler(state: AnnotationStudioState):
             if parsed.path in ("/style.css", "/app.js"):
                 self._send_file(STATIC_DIR / parsed.path.lstrip("/"))
                 return
+            if parsed.path.startswith("/api/"):
+                state = self._state(parsed)
+                if state is None:
+                    return
             if parsed.path == "/api/meta":
                 ws = load_workspace(state.out_dir, state.novel_id)
                 self._send_json(
                     {
                         "novel_id": state.novel_id,
+                        "novels": list(states),
                         "db_path": str(state.db_path),
                         "out_dir": str(state.out_dir),
                         "recommended_split": RECOMMENDED_SPLIT,
@@ -516,6 +553,9 @@ def make_handler(state: AnnotationStudioState):
             if parsed.path not in ("/api/annotations", "/api/review"):
                 self.send_error(HTTPStatus.NOT_FOUND)
                 return
+            state = self._state(parsed)
+            if state is None:
+                return
             length = int(self.headers.get("Content-Length", "0"))
             raw = self.rfile.read(length)
             try:
@@ -544,16 +584,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--port", type=int, default=8791)
     args = ap.parse_args(argv)
 
-    state = AnnotationStudioState(Path(args.db), args.novel, Path(args.out_dir))
-    server = ThreadingHTTPServer((args.host, args.port), make_handler(state))
-    print(f"EchoTales Annotation Studio running at http://{args.host}:{args.port}/ (novel={args.novel})")
+    states = discover_states(Path(args.db), args.novel, Path(args.out_dir))
+    server = ThreadingHTTPServer((args.host, args.port), make_handler(states))
+    print(f"EchoTales Annotation Studio running at http://{args.host}:{args.port}/ (novels={", ".join(states)})")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
         server.server_close()
-        state.close()
+        for st in states.values():
+            st.close()
     return 0
 
 

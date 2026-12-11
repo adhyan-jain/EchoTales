@@ -35,8 +35,14 @@
       .replaceAll('"', '&quot;');
   }
 
+  // The novel selector reloads the page with ?novel=<id>; every API call carries it so the server picks the right DB.
+  const NOVEL = new URLSearchParams(location.search).get('novel') || '';
+  function withNovel(url) {
+    return NOVEL ? `${url}${url.includes('?') ? '&' : '?'}novel=${encodeURIComponent(NOVEL)}` : url;
+  }
+
   async function apiGet(url) {
-    const res = await fetch(url);
+    const res = await fetch(withNovel(url));
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
   }
@@ -46,7 +52,7 @@
     $('saveStatus').style.color = 'var(--warn)';
     state.workspace.annotator = $('annotatorInput').value.trim() || 'owner';
     try {
-      const res = await fetch('/api/annotations', {
+      const res = await fetch(withNovel('/api/annotations'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(state.workspace),
@@ -67,7 +73,6 @@
   async function refreshMetaChapters() {
     const meta = await apiGet('/api/meta');
     state.meta = meta;
-    $('novelPill').textContent = meta.novel_id;
     renderChapters();
   }
 
@@ -798,7 +803,7 @@
     const list = visibleCandidates().map((c) => c.cand_id);
     const idx = list.indexOf(cid);
     await apiSave(); // flush unsaved human edits first: the server returns the authoritative workspace
-    const res = await fetch('/api/review', {
+    const res = await fetch(withNovel('/api/review'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ cand_id: cid, action, edited, seconds_on_item: seconds, reviewer: $('annotatorInput').value.trim() || 'owner' }),
@@ -860,10 +865,26 @@
     renderAiReview();
   }
 
+  function renderNovelSelector(meta) {
+    const pill = $('novelPill');
+    pill.textContent = meta.novel_id;
+    if ((meta.novels || []).length < 2) return;
+    const sel = document.createElement('select');
+    sel.id = 'novelSelect';
+    sel.className = pill.className;
+    sel.setAttribute('aria-label', 'Novel');
+    for (const id of meta.novels) sel.add(new Option(id, id, false, id === meta.novel_id));
+    sel.addEventListener('change', () => {
+      location.search = `?novel=${encodeURIComponent(sel.value)}`;
+    });
+    pill.replaceWith(sel);
+  }
+
   async function init() {
     wireEvents();
     const [meta, ws] = await Promise.all([apiGet('/api/meta'), apiGet('/api/annotations')]);
     state.meta = meta;
+    renderNovelSelector(meta);
     state.workspace = Object.assign(state.workspace, ws);
     if (state.workspace.annotator) $('annotatorInput').value = state.workspace.annotator;
     renderCharacters();

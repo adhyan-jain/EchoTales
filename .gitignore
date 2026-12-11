@@ -59,6 +59,9 @@ data/gold/*.jsonl
 data/gold/_unusable/*.jsonl
 data/gold/ri_studio/
 data/gold/ri_owner_20261211/
+# Frontier-drafted candidates: zips and extractions hold evidence quotes; only the status note is tracked.
+data/gold/frontier_gpt/*
+!data/gold/frontier_gpt/PROVENANCE.md
 
 # Lexicons: induced ones and NER caches regenerate; the seed and the
 # hand-written archive are the only authored inputs.
