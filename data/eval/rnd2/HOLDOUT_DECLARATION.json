@@ -1,0 +1,345 @@
+{
+ "declared": "2026-12-12",
+ "declared_before": "any R1 (our own models) training, tuning or scoring; this file is committed before anyone trains on anything",
+ "decision_refs": [
+  "D84",
+  "data/eval/rnd2/RND2_PROGRESS.md"
+ ],
+ "rule": {
+  "scored_once": "Each final-holdout item is scored once, at the very end of Stage 2b, by one pre-declared configuration per component. No config change, threshold change, seed search or re-run after seeing a holdout number; a failed holdout is reported as failed.",
+  "never_used_for": [
+   "training",
+   "hyper-parameter or threshold selection",
+   "prompt design",
+   "error analysis that feeds back into design",
+   "early stopping or model selection",
+   "distillation targets"
+  ],
+  "allowed_before_end": [
+   "tokenisation/format sanity checks that read no labels",
+   "file hash verification"
+  ],
+  "pool_discipline": "All training, tuning and model selection use the training/dev pool only, with leave-books-out cross-validation (never random mention or window splits within a book).",
+  "frontier_runs": "Frontier LLMs run on the holdout only as measured opponents, once, same prompts as on the pool, public-domain text only and only after owner approval for paid calls; they never train anything on holdout books.",
+  "contamination_caveat": "All holdout books are public domain and almost certainly present in the pretraining corpora of frontier LLMs and of pretrained backbones (ModernBERT, qwen3, f-coref). Holdout results therefore measure 'unseen by EchoTales design and fine-tuning', not 'unseen by the backbone'. The no-context control from the mechanism study applies here too.",
+  "exposure_ledger": "Anything exposed so far is listed under spent_or_exposed and is excluded from the final holdout."
+ },
+ "final_holdout": {
+  "coref_identity_mention": {
+   "component": [
+    "mention/span detector (person characters)",
+    "identity resolver",
+    "evidence scorer (link labels)"
+   ],
+   "dataset": "BOOKCOREF gold test split (BookCoref_gold), full-book configuration",
+   "source": "https://huggingface.co/datasets/sapienzanlp/bookcoref ; https://github.com/sapienzanlp/bookcoref ; Martinelli et al., ACL 2025 (aclanthology.org/2025.acl-long.1197)",
+   "licence": "HF dataset card: CC BY-SA 4.0. GitHub README (data and software): CC BY-NC-SA 4.0. Treated as the stricter: research use only, attribution, no redistribution, no commercial use. Annotations only; book text comes from Project Gutenberg (public domain in the US) except Animal Farm, whose tokens are embedded in the gold file.",
+   "books": [
+    {
+     "id": "siddhartha_2500",
+     "gutenberg": "2500",
+     "tokens_approx": null,
+     "why": "whole translated novel, 3rd/1st mixed narration, unrelated to every EchoTales design set; never opened in any EchoTales script, doc or result (grep-verified 2026-12-12)",
+     "text_file": "data/gold/external/bookcoref_test_raw/2500.txt.utf-8",
+     "text_sha256": "c20665c653ba6877fbdcb9550abce2d9933078a558aaa17dd66c2afc0661192a",
+     "text_source": "web.archive.org snapshot 20250406105821 of gutenberg.org/ebooks/2500.txt.utf-8 (the snapshot the dataset loader itself uses)",
+     "text_status": "raw text acquired; token-offset reconstruction with the dataset loader (spacy tokenisation plus gutenberg_delta.json) is NOT yet done and must be verified (token count and a few mention strings) before use"
+    },
+    {
+     "id": "animal_farm_0",
+     "gutenberg": "0 (not on Gutenberg; tokens embedded in the gold file, 34,979 tokens)",
+     "why": "whole novella, animal characters and collective entities (a hard identity case), never used in any EchoTales design set (grep-verified 2026-12-12)",
+     "text_file": "embedded in full/test.jsonl",
+     "text_status": "complete in gold file"
+    }
+   ],
+   "gold_file": "data/external/bookcoref/annotations/bookcoref_annotations/full/test.jsonl",
+   "gold_sha256": "c4d426a722d3901489bf7bfcb3554d734db29a689876fcff269719ec7288dc9a",
+   "excluded_from_this_test_split": {
+    "pride_and_prejudice_1342": "spent: P&P dev ch1-20 tuned on, ch21-61 exposed test (EVOLUTION/D78-D83). Stays a dev/regression set, never a final holdout."
+   },
+   "scope_note": "BOOKCOREF gold marks person characters only (named-character clusters, no singletons, no non-person entities). It tests the identity resolver and person-mention detection against book-scale clusters; it cannot test non-person mention detection or singletons.",
+   "compare_with": "precomputed Maverick/longdoc/dual-cache/BookNLP predictions in data/external/bookcoref/predictions cover these three gold books (research ceilings, CC BY-NC-SA)"
+  },
+  "quote_speaker": {
+   "component": [
+    "quote speaker model"
+   ],
+   "dataset": "RiQuA (Papay and Pado, LREC 2020), merged annotations, 7 of 15 passages",
+   "source": "https://www.ims.uni-stuttgart.de/en/research/resources/corpora/riqua (riqua.tar.gz, version 0.1)",
+   "licence": "NOT STATED: no LICENSE file in the archive, the download page gives no terms; the LREC abstract says 'publicly available for use, modification, and experimentation'. Treated as research-use only, no redistribution, never committed (data/gold/external/ is gitignored). Verify with the authors before any publication that redistributes data.",
+   "docs": [
+    "chekhov_lady",
+    "chekhov_monk",
+    "chekhov_steppe",
+    "dickens_xmas",
+    "flaubert_bovary_1",
+    "flaubert_bovary_2",
+    "doyle_boscombe"
+   ],
+   "why": "Chekhov (3 works), Dickens A Christmas Carol, Flaubert Madame Bovary (2 passages) and Doyle The Boscombe Valley Mystery are not in PDNC, not in LitBank excerpts and not in any EchoTales design set; external to the PDNC-trained ModernBookNLP too. Speakers, addressees and cues are annotated, so the metric is speaker accuracy per quote.",
+   "excluded_from_riqua": {
+    "austen_emma_1..3": "Emma is in PDNC (training pool) and LitBank",
+    "twain_sawyer_1..2": "Tom Sawyer is in LitBank (excerpt) so exposed to EchoTales evaluation",
+    "doyle_scandal": "EchoTales benchmark used the opening of A Scandal in Bohemia (EVOLUTION entry on speaker__sherlock-holmes-adventures); exposed",
+    "doyle_identity, doyle_league": "The Case of Identity and The Red-Headed League were source works of the PD reveal benchmark (docs/research/preregistrations/PD_events_v1.json); exposed to design as a reveal benchmark, so kept out"
+   },
+   "gold_files_sha256": {
+    "chekhov_lady": {
+     "ann": "33d587401b6fd1284d8563cf8cf25986ecaa12814d716577fcaada973917c028",
+     "txt": "799c3d2e8f3234c229750ac7cfafdc6f8129de432aa50b90b209f98228d89357"
+    },
+    "chekhov_monk": {
+     "ann": "897cfd50dcf7a7956812de93161e44db61ffe0aacf0710806e4bf47f3263d2d0",
+     "txt": "679836c99819190edbb8a74c827c66f5acdc3e7987752c0161d68d479a259445"
+    },
+    "chekhov_steppe": {
+     "ann": "a0e60e1e8aee7644597e8d91e76f0f4aba44f5138d69a5750f78a54f0310be66",
+     "txt": "e7be1c7298e7f325680fd52f0da8978037be53d2a58b58d929e7bead1357ca59"
+    },
+    "dickens_xmas": {
+     "ann": "014e71e737a7a4959b146439c0ea02e86fd0444619e5e7b793222b7dc89c8934",
+     "txt": "d0f772203974af1937a17e5efcbf88ed44281bfefce549151d0c72406f966c1f"
+    },
+    "flaubert_bovary_1": {
+     "ann": "65fa9d7b16efc5a41939da8da27758377fe12138f0602315fe65f4581e25f334",
+     "txt": "7c0b340afedbd33c424791400fea2a4f2f1fda4755a8f5cf4d5c8063714cc733"
+    },
+    "flaubert_bovary_2": {
+     "ann": "6cee4d1c4233c9897eaf743337da82c2002f4385580636d22ece613e726522c0",
+     "txt": "5b45f5752b01651e23230d6505bcc10434db7ec401c58be64adcbb08531a40a4"
+    },
+    "doyle_boscombe": {
+     "ann": "481eca6e67de2a96ae036e98ad4f87c259738de8e412a94e17bed5fc49d81ced",
+     "txt": "4c6e4c939421b70635dad2406bcb7291442a0f00b171f21592aca594dcec7c2a"
+    }
+   },
+   "archive_sha256": "6c3bb5361650e1007819f50f9763a05cee85b5340cf2ecb629fa7ab2970c64ed",
+   "limits": "passage-level (some whole short stories, some passages), small (hundreds of quotes per doc); translated works (Chekhov, Flaubert) differ in register from web novels. Report with Wilson intervals."
+  },
+  "quote_speaker_secondary_exposed": {
+   "component": [
+    "quote speaker model (secondary, labelled EXPOSED)"
+   ],
+   "dataset": "PDNC, the six novels added 2023 that are absent from ModernBookNLP_QA's 22-novel 5-fold splits",
+   "source": "https://github.com/Priya22/project-dialogism-novel-corpus ; Vishnubhotla et al., LREC 2022",
+   "licence": "CC BY 4.0 (ReadMe: 'PDNC is free to use under the CC-BY 4.0 License')",
+   "books": [
+    "MansfieldPark",
+    "HardTimes",
+    "OliverTwist",
+    "APassageToIndia",
+    "WhereAngelsFearToTread",
+    "WinnieThePooh"
+   ],
+   "exposure": "EXPOSED, weaker claim: the rule-based speaker ladder and research-arena hypotheses (H-CAL, H-XDIS family, DECISION_LOG) were evaluated on all 28 PDNC novels with no fitted parameters on them, but design choices (alias handling, known-names lists) were informed by PDNC outputs. Reported separately from RiQuA and never pooled with it. Useful because ModernBookNLP's released checkpoint cannot have trained on these six.",
+   "gold_files_sha256_aggregate": "dd2891e79b009aeb4406df6949a5873993a42f2ed57d4a2734b9d13b9dc6cec3"
+  }
+ },
+ "training_dev_pool": {
+  "rule": "Everything below may be used to train, tune and select. Leave-books-out folds. Exposure to earlier EchoTales evaluation is recorded and irrelevant for the pool.",
+  "sources": [
+   {
+    "id": "litbank_80",
+    "what": "LitBank coref/entities/events/quotations, 80 of 100 excerpts (sorted brat file index i%5!=0)",
+    "licence": "CC BY 4.0",
+    "source": "https://github.com/dbamman/litbank",
+    "n_docs": 80,
+    "docs": [
+     "105_persuasion",
+     "1064_the_masque_of_the_red_death",
+     "110_tess_of_the_durbervilles_a_pure_woman",
+     "11231_bartleby_the_scrivener_a_story_of_wallstreet",
+     "1155_the_secret_adversary",
+     "11_alices_adventures_in_wonderland",
+     "1206_the_flying_u_ranch",
+     "120_treasure_island",
+     "1260_jane_eyre_an_autobiography",
+     "12677_personality_plus_some_experiences_of_emma_mcchesney_and_her_son_jock",
+     "1327_elizabeth_and_her_german_garden",
+     "1342_pride_and_prejudice",
+     "145_middlemarch",
+     "15265_the_quest_of_the_silver_fleece_a_novel",
+     "155_the_moonstone",
+     "158_emma",
+     "16357_mary_a_fiction",
+     "1661_the_adventures_of_sherlock_holmes",
+     "1695_the_man_who_was_thursday_a_nightmare",
+     "171_charlotte_temple",
+     "18581_adrift_in_new_york_tom_and_florence_braving_the_world",
+     "2005_piccadilly_jim",
+     "2084_the_way_of_all_flesh",
+     "208_daisy_miller_a_study",
+     "209_the_turn_of_the_screw",
+     "215_the_call_of_the_wild",
+     "2166_king_solomons_mines",
+     "217_sons_and_lovers",
+     "233_sister_carrie_a_novel",
+     "238_dear_enemy",
+     "2489_moby_dick",
+     "24_o_pioneers",
+     "271_black_beauty",
+     "2775_the_good_soldier",
+     "27_far_from_the_madding_crowd",
+     "2807_to_have_and_to_hold",
+     "2852_the_hound_of_the_baskervilles",
+     "2891_howards_end",
+     "3268_the_mysteries_of_udolpho",
+     "32_herland",
+     "3457_the_man_of_the_forest",
+     "345_dracula",
+     "351_of_human_bondage",
+     "367_country_of_the_pointed_firs",
+     "4051_lady_bridget_in_the_nevernever_land_a_story_of_australian_life",
+     "41286_miss_marjoribanks",
+     "41_the_legend_of_sleepy_hollow",
+     "4217_a_portrait_of_the_artist_as_a_young_man",
+     "4300_ulysses",
+     "432_the_ambassadors",
+     "434_the_circular_staircase",
+     "44_the_song_of_the_lark",
+     "472_the_house_behind_the_cedars",
+     "502_desert_gold",
+     "514_little_women",
+     "521_the_life_and_adventures_of_robinson_crusoe",
+     "5348_ragged_dick_or_street_life_in_new_york_with_the_bootblacks",
+     "541_the_age_of_innocence",
+     "543_main_street",
+     "550_silas_marner",
+     "6053_evelina_or_the_history_of_a_young_ladys_entrance_into_the_world",
+     "60_the_scarlet_pimpernel",
+     "62_a_princess_of_mars",
+     "6593_history_of_tom_jones_a_foundling",
+     "730_oliver_twist",
+     "73_the_red_badge_of_courage_an_episode_of_the_american_civil_war",
+     "74_the_adventures_of_tom_sawyer",
+     "766_david_copperfield",
+     "76_adventures_of_huckleberry_finn",
+     "77_the_house_of_the_seven_gables",
+     "78_tarzan_of_the_apes",
+     "805_this_side_of_paradise",
+     "84_frankenstein_or_the_modern_prometheus",
+     "876_life_in_the_ironmills_or_the_korl_woman",
+     "8867_the_magnificent_ambersons",
+     "932_the_fall_of_the_house_of_usher",
+     "95_the_prisoner_of_zenda",
+     "969_the_tenant_of_wildfell_hall",
+     "974_the_secret_agent_a_simple_tale",
+     "9830_the_beautiful_and_damned"
+    ],
+    "gold_sha256_aggregate": "c5564a1dfe8b0a6084a2e0fd815bb7c5644a04ac2c27c218b66d552347b40ad5",
+    "note": "was development data for WP5/WP11 (frozen configs scored once); fine as training pool for R1. Excerpts of about 2,000 words, so no book-level signal."
+   },
+   {
+    "id": "pdnc_22_pool",
+    "what": "PDNC novels with speaker/addressee/mention annotations, 22 novels (all except the six secondary-holdout novels, includes Pride and Prejudice)",
+    "licence": "CC BY 4.0",
+    "source": "https://github.com/Priya22/project-dialogism-novel-corpus",
+    "books": [
+     "AHandfulOfDust",
+     "ARoomWithAView",
+     "AlicesAdventuresInWonderland",
+     "AnneOfGreenGables",
+     "DaisyMiller",
+     "Emma",
+     "HowardsEnd",
+     "NightAndDay",
+     "NorthangerAbbey",
+     "Persuasion",
+     "PrideAndPrejudice",
+     "SenseAndSensibility",
+     "TheAgeOfInnocence",
+     "TheAwakening",
+     "TheGambler",
+     "TheInvisibleMan",
+     "TheManWhoWasThursday",
+     "TheMysteriousAffairAtStyles",
+     "ThePictureOfDorianGray",
+     "TheSignOfTheFour",
+     "TheSportOfTheGods",
+     "TheSunAlsoRises"
+    ],
+    "gold_sha256_aggregate": "917f493bb36c1bef96bde80a592b3a08e46f06c75516f22690c011128466ee0d",
+    "note": "use leave-novel-out CV, not ModernBookNLP's published folds as a holdout. Pride and Prejudice is the P&P dev/test set for coreference and stays a regression set."
+   },
+   {
+    "id": "bookcoref_silver_train",
+    "what": "BOOKCOREF silver train, 45 pipeline-annotated Gutenberg books (annotations only; text via Gutenberg)",
+    "licence": "HF card CC BY-SA 4.0 / GitHub README CC BY-NC-SA 4.0 (treat as NC-SA; research only)",
+    "source": "https://huggingface.co/datasets/sapienzanlp/bookcoref",
+    "file": "data/gold/external/bookcoref_silver/train.jsonl",
+    "gold_sha256": "4a3f41357e35451a954d8d20debc710ca113871fa59c9268788161e7a74e5436",
+    "quality": "SILVER (machine labels, Maverick-derived pipeline); pretraining/noisy supervision only, never a metric. Contains Emma, Persuasion, Sense and Sensibility, Northanger Abbey, The Awakening (also PDNC) and Middlemarch, Bleak House, Jane Eyre etc. (also LitBank excerpts); none of the holdout books."
+   },
+   {
+    "id": "bookcoref_silver_validation",
+    "what": "BOOKCOREF silver validation, 5 books: the_boxcar_children_42796, moll_flanders_370, my_antonia_19810, the_hound_of_the_baskervilles_2852, the_way_of_all_flesh_2084",
+    "licence": "as above",
+    "file": "data/external/bookcoref/annotations/bookcoref_annotations/full/validation.jsonl",
+    "gold_sha256": "4028b113a150794f7a160e6e1f52d820ec7f3c360a6014c530ca068bf93ea0d3",
+    "quality": "silver; model selection / early stopping for R1 only"
+   },
+   {
+    "id": "riqua_exposed_passages",
+    "what": "RiQuA passages excluded from the holdout: austen_emma_1-3, twain_sawyer_1-2, doyle_scandal, doyle_identity, doyle_league",
+    "licence": "not stated (research use)",
+    "docs": [
+     "austen_emma_1",
+     "austen_emma_2",
+     "austen_emma_3",
+     "twain_sawyer_1",
+     "twain_sawyer_2",
+     "doyle_scandal",
+     "doyle_identity",
+     "doyle_league"
+    ],
+    "gold_sha256_aggregate": "2d5e9bd1f67d893a2bd99a3ef4260adcaa0000e5707b5f132e883998cfe94458",
+    "note": "dev only for quote attribution"
+   },
+   {
+    "id": "pride_and_prejudice_bookcoref",
+    "what": "P&P full-book BOOKCOREF gold: dev ch1-20 for tuning; ch21-61 exposed test used as a regression check only",
+    "licence": "as BOOKCOREF gold",
+    "note": "never a final-holdout number"
+   },
+   {
+    "id": "echotales_studio_human_verified",
+    "what": "human-verified Studio corpus (never machine_candidate)",
+    "licence": "owner",
+    "note": "grows over time; promotions after this declaration go to the pool only"
+   }
+  ]
+ },
+ "owner_ri_gpt62_set": {
+  "what": "Owner's RI ch1-35 contextual gold from GPT-6.2 (cumulative zip)",
+  "file": "data/gold/ri_owner_20261211/raw/data/reverend-insanity-contextual.jsonl",
+  "gold_sha256": "7e6613c033674076ef0e4796bab122184902cffd57378fa3346dc659c126f9d9",
+  "zip_sha256": "83b48973e55c5e5665051ce1e3480579a49819fce5f3081307121b5c400f07dd",
+  "status": "owner_brief_review: NOT truth until human_verified. Every record still carries status machine_candidate, review_required true, model gpt-6.2. Owner has only skimmed it.",
+  "dev": {
+   "chapters": "1-20",
+   "use": "training and frontier-agreement reference"
+  },
+  "test": {
+   "chapters": "21-35",
+   "status": "FROZEN",
+   "use": "frontier-agreement only, scored once; it measures agreement with a frontier labeller, not accuracy; never used for training, prompts, thresholds or error analysis. Treated as a development corpus for generalisation claims, never as an independent holdout (one novel, one labeller family).",
+   "scored_once": true
+  },
+  "promotion": "A record becomes truth only when promoted to human_verified in Studio; a promoted ch21-35 record stays in the frozen test split."
+ },
+ "spent_or_exposed": {
+  "litbank_20": "spent: docs i%5==0 scored once (final_holdout_litbank20.json, D78). Not reusable as a holdout.",
+  "pride_and_prejudice": "P&P BOOKCOREF/PDNC: dev tuned, test exposed.",
+  "pdnc_28_novels": "exposed to rule-based evaluation in the research arena (see secondary holdout caveat).",
+  "RI_LotM_ORV": "development/challenge material only, never a generalisation claim",
+  "sherlock_scandal_in_bohemia": "used in the EchoTales speaker benchmark (opening)",
+  "opentom_chartom_detectiveqa_maven": "QA/event gold used by the replan gates (D80-D83); they are not coreference or quote holdouts and are not declared here"
+ },
+ "unresolved_gaps": [
+  "No clean held-out gold exists for the evidence scorer on non-person entities or for relations/events extractors; BOOKCOREF person-only and RiQuA quote-only are the clean sets. Relation/event extractors, if built, report on pool CV only and say so.",
+  "Siddhartha token offsets must be reconstructed with the dataset loader and verified before the first scoring.",
+  "RiQuA licence is unstated; confirm with the authors before publishing any table that implies redistribution of its text.",
+  "QuoteLi3 (Muzny et al. 2017) and Columbia Quoted Speech Attribution Corpus (Elson and McKeown 2010) were considered; no confirmed download or licence found in this pass, so they are not declared."
+ ]
+}

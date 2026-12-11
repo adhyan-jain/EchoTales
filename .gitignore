@@ -131,3 +131,7 @@ scripts/review/disclosure_validation_app/cases.json
 
 # generated end-to-end run output (audio, logs); regenerable, too large for git
 data/eval/e2e_*/
+
+# External gold (third-party corpora, licences vary: RiQuA terms unstated, BOOKCOREF CC BY-NC-SA).
+# Local research use only; never committed or redistributed. Declaration: data/eval/rnd2/HOLDOUT_DECLARATION.json
+data/gold/external/
