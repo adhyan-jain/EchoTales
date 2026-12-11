@@ -1,0 +1,20 @@
+/home/adhyan/Desktop/EchoTales/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py:189: UserWarning: The `resume_download` argument is deprecated and ignored in `snapshot_download`. Downloads always resume whenever possible.
+  warnings.warn(
+model backend: ollama
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 2053.82it/s]
+
+=== pipeline run: omniscient-readers-viewpoint ===
+  0 ingest                     0.1s   omniscient-readers-viewpoint: 3 chapters, 260 blocks
+  2 segment                    0.0s   omniscient-readers-viewpoint: 3 segments over 3 chapters
+  3 mentions                  95.4s   omniscient-readers-viewpoint: 77 mentions over 3 chapters
+  4 speakers                  60.4s   omniscient-readers-viewpoint: 81/123 speech spans attributed (65.9%)
+  5 anaphora                   0.1s   omniscient-readers-viewpoint: 23 local groups over 3 chapters
+  6 resolve                    0.3s   omniscient-readers-viewpoint: 26 groups -> 17 entities, 0 escalated to review (0.00%)
+  6b reader                  272.9s   reader pass: 3 chapters, 93 quotes read -> 74 named, 8 unnamed-by-role (4 later matched to a name), 8 unknown (8 legacy guesses cleared), 0 not speech, 0 name not in cast, 0 with no dialogue span; 0 tags re-asked, 0 never answered
+  7 personas                   8.0s   omniscient-readers-viewpoint: 12 personas, 12 bindings
+  7a gender                    8.1s   gender pass omniscient-readers-viewpoint: 5 unknown characters examined, 0 by title cue, 0 by own pronouns, 2 by model reading (0 of them confirmed by pronouns rather than the quote); left unknown: 3 without gendered text, 0 model unknown, 0 hedged, 0 bad quote, 0 errors; 1 already known, 0 set by a reviewer, 0 without a persona
+  7b appearance               13.7s   omniscient-readers-viewpoint: 0 appearance attributes from 1 model calls
+  TOTAL                      459.0s
+
+graph written to: data/scratch/e2e_baseline_20261211/omniscient-readers-viewpoint.db
+review it with:   uv run echotales review --novel omniscient-readers-viewpoint

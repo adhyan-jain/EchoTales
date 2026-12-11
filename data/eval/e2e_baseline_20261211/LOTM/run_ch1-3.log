@@ -1,0 +1,20 @@
+/home/adhyan/Desktop/EchoTales/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py:189: UserWarning: The `resume_download` argument is deprecated and ignored in `snapshot_download`. Downloads always resume whenever possible.
+  warnings.warn(
+model backend: ollama
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 2277.53it/s]
+
+=== pipeline run: lord-of-the-mysteries ===
+  0 ingest                     0.0s   lord-of-the-mysteries: 3 chapters, 218 blocks
+  2 segment                    0.0s   lord-of-the-mysteries: 3 segments over 3 chapters
+  3 mentions                 105.8s   lord-of-the-mysteries: 161 mentions over 3 chapters
+  4 speakers                  22.0s   lord-of-the-mysteries: 86/95 speech spans attributed (90.5%)
+  5 anaphora                   0.1s   lord-of-the-mysteries: 39 local groups over 3 chapters
+  6 resolve                    0.5s   lord-of-the-mysteries: 41 groups -> 25 entities, 0 escalated to review (0.00%)
+  6b reader                  286.8s   reader pass: 3 chapters, 17 quotes read -> 15 named, 0 unnamed-by-role (0 later matched to a name), 1 unknown (1 legacy guesses cleared), 0 not speech, 0 name not in cast, 0 with no dialogue span; 0 tags re-asked, 0 never answered
+  7 personas                  10.4s   lord-of-the-mysteries: 10 personas, 10 bindings
+  7a gender                    0.0s   gender pass lord-of-the-mysteries: 3 unknown characters examined, 0 by title cue, 1 by own pronouns, 0 by model reading (0 of them confirmed by pronouns rather than the quote); left unknown: 2 without gendered text, 0 model unknown, 0 hedged, 0 bad quote, 0 errors; 7 already known, 0 set by a reviewer, 0 without a persona
+  7b appearance                4.2s   lord-of-the-mysteries: 3 appearance attributes from 1 model calls
+  TOTAL                      429.8s
+
+graph written to: data/scratch/e2e_baseline_20261211/lord-of-the-mysteries.db
+review it with:   uv run echotales review --novel lord-of-the-mysteries

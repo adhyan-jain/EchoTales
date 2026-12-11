@@ -1,0 +1,29 @@
+{
+  "label": "run_ch1-3",
+  "cmd": [
+    "echotales",
+    "--db",
+    "data/scratch/e2e_baseline_20261211/omniscient-readers-viewpoint.db",
+    "run",
+    "--novel",
+    "omniscient-readers-viewpoint",
+    "--chapters",
+    "1-3",
+    "--ner",
+    "hybrid"
+  ],
+  "started_utc": "2026-12-11T17:49:58.809526+00:00",
+  "wall_s": 472.2,
+  "returncode": 0,
+  "oom_suspected": false,
+  "samples": 93,
+  "interval_s": 5.0,
+  "peak": {
+    "vram_used_mib": 6840,
+    "ram_used_mib": 14357,
+    "swap_used_mib": 17450,
+    "tree_rss_mib": 7098
+  },
+  "min_ram_available_mib": 1329,
+  "note": "vram is device-wide (includes ollama runners); tree_rss excludes the ollama daemon"
+}
