@@ -1,0 +1,252 @@
+{
+ "date": "2026-12-12",
+ "method": "physical lines of .py files (incl. blanks/comments), __pycache__ excluded",
+ "packages": {
+  "core": {
+   "files": 15,
+   "lines": 9269
+  },
+  "pipeline": {
+   "files": 356,
+   "lines": 117306
+  },
+  "research": {
+   "files": 57,
+   "lines": 6895
+  },
+  "ecrdt": {
+   "files": 10,
+   "lines": 1535
+  }
+ },
+ "pipeline_subpackages": {
+  "anaphora": {
+   "files": 12,
+   "lines": 4152
+  },
+  "assets": {
+   "files": 6,
+   "lines": 1698
+  },
+  "bible": {
+   "files": 5,
+   "lines": 839
+  },
+  "comic": {
+   "files": 13,
+   "lines": 2294
+  },
+  "compositor": {
+   "files": 7,
+   "lines": 1169
+  },
+  "engines": {
+   "files": 2,
+   "lines": 331
+  },
+  "eval": {
+   "files": 30,
+   "lines": 9829
+  },
+  "ingest": {
+   "files": 13,
+   "lines": 2429
+  },
+  "keyframes": {
+   "files": 3,
+   "lines": 1129
+  },
+  "knowledge": {
+   "files": 19,
+   "lines": 7331
+  },
+  "llm": {
+   "files": 7,
+   "lines": 1601
+  },
+  "mentions": {
+   "files": 20,
+   "lines": 5385
+  },
+  "pages": {
+   "files": 15,
+   "lines": 4466
+  },
+  "persona": {
+   "files": 23,
+   "lines": 9604
+  },
+  "reader": {
+   "files": 7,
+   "lines": 2321
+  },
+  "render": {
+   "files": 45,
+   "lines": 16202
+  },
+  "resolve": {
+   "files": 25,
+   "lines": 8876
+  },
+  "screenplay": {
+   "files": 4,
+   "lines": 883
+  },
+  "segment": {
+   "files": 20,
+   "lines": 4962
+  },
+  "spans": {
+   "files": 4,
+   "lines": 929
+  },
+  "speakers": {
+   "files": 4,
+   "lines": 1338
+  },
+  "storyboard": {
+   "files": 16,
+   "lines": 5318
+  },
+  "video": {
+   "files": 7,
+   "lines": 1614
+  },
+  "voice": {
+   "files": 14,
+   "lines": 4603
+  },
+  "world": {
+   "files": 4,
+   "lines": 721
+  }
+ },
+ "pipeline_toplevel_modules": {
+  "files": 31,
+  "lines": 17282
+ },
+ "tests": {
+  "core": {
+   "files": 26,
+   "lines": 4854
+  },
+  "pipeline": {
+   "files": 328,
+   "lines": 57074
+  },
+  "research": {
+   "files": 11,
+   "lines": 733
+  },
+  "ecrdt": {
+   "files": 6,
+   "lines": 1629
+  }
+ },
+ "scripts": {
+  "art": {
+   "files": 2,
+   "lines": 282
+  },
+  "assets": {
+   "files": 1,
+   "lines": 115
+  },
+  "ceiling": {
+   "files": 51,
+   "lines": 17452
+  },
+  "chimera": {
+   "files": 72,
+   "lines": 14749
+  },
+  "demo": {
+   "files": 2,
+   "lines": 532
+  },
+  "diagnostic": {
+   "files": 71,
+   "lines": 15052
+  },
+  "eval": {
+   "files": 135,
+   "lines": 21385
+  },
+  "figures": {
+   "files": 1,
+   "lines": 461
+  },
+  "maintenance": {
+   "files": 6,
+   "lines": 511
+  },
+  "paper": {
+   "files": 15,
+   "lines": 4210
+  },
+  "prefix_audit": {
+   "files": 20,
+   "lines": 2396
+  },
+  "review": {
+   "files": 18,
+   "lines": 3810
+  }
+ },
+ "image_pipelines": {
+  "P1_render_panels_py": {
+   "files": 45,
+   "lines": 16202
+  },
+  "P2_storyboard": {
+   "files": 16,
+   "lines": 5318
+  },
+  "P2_pages": {
+   "files": 15,
+   "lines": 4466
+  },
+  "P3_scripts_ceiling": {
+   "files": 51,
+   "lines": 17452
+  }
+ },
+ "flags": {
+  "settings_fields_total": 72,
+  "settings_default_off": [
+   "render_storyboard",
+   "discourse_pronouns",
+   "frame_segmentation",
+   "designation_typing",
+   "continuity_proposals",
+   "hybrid_pronoun_proposals",
+   "provisional_chain_entities",
+   "chain_nominal_attach",
+   "learned_pronoun_scorer",
+   "collective_inference",
+   "mentions_llm_may_propose",
+   "speaker_use_model_confidence",
+   "facts_use_model_confidence",
+   "storyboard_forward_cast_completion",
+   "reveal_ledger_repair",
+   "storyboard_ledger_attire_injection",
+   "storyboard_location_hint_keywords",
+   "render_use_untrusted_loras"
+  ],
+  "settings_default_off_count": 18,
+  "env_flags_distinct": 62,
+  "env_default_off_experiment_flags": [
+   "ECHOTALES_REPLAN",
+   "ECHOTALES_STYLE_LOCK",
+   "ECHOTALES_STAGING_SPEC",
+   "ECHOTALES_BODY_STATE",
+   "ECHOTALES_CROWD_VARIETY",
+   "ECHOTALES_ACTION_POSE",
+   "ECHOTALES_CONTINUITY",
+   "ECHOTALES_FALLBACK_LADDER"
+  ],
+  "env_default_off_count": 8,
+  "default_off_total": 26,
+  "note": "settings_default_off counts bool False and str 'off' fields; mentions_llm_may_propose is a no-op reserved flag; env_flags_distinct includes credentials/paths/providers, not only toggles"
+ }
+}
