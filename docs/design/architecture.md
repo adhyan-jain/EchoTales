@@ -768,13 +768,13 @@ measures self-consistency rather than accuracy.
 
 ## 11. Non-negotiables
 
-1. No clustering — incremental resolution with evidence accumulation
+1. ~~No clustering — incremental resolution with evidence accumulation~~ **RETIRED by D84 (2026-12-11):** global and cluster-level coreference is allowed.
 2. Chapter ≠ time — three-axis temporal model
 3. Self ≠ persona
-4. Generic descriptors never enter the graph
+4. ~~Generic descriptors never enter the graph~~ **RETIRED by D84:** unnamed and descriptor-only characters may become entities.
 5. Retraction ≠ interval end
 6. Volume-first processing
-7. **High-precision automation with a bounded, measurable review queue.** The
+7. **High-precision automation with a bounded, measurable review queue.** *(D84 retires the high-precision constraint; the review queue stays a reported metric, not a constraint.)* The
    escalation rate — the share of decisions routed to human review — is a
    *reported metric*, not a failure mode. (This replaces the earlier "full
    automation, no human in the loop" framing, which contradicted the correction
@@ -782,5 +782,7 @@ measures self-consistency rather than accuracy.
    the translator-handoff confirmation step — all of which are in the
    architecture. The bounded-queue claim is both truer and stronger.)
 8. The gazetteer compounds
-9. Precision over recall in local resolution
+9. ~~Precision over recall in local resolution~~ **RETIRED by D84:** optimise absolute F1 and downstream quality, and report coverage.
 10. Delivery markers override scene sentiment
+
+D84 (2026-12-11) kept 2, 3, 5, 6, 8, 10 plus no tuning on test, no novel-specific rules, read-only gold, local-only runtime and no novel text to external providers without approval. The opponent is now frontier LLMs, measured but never used at runtime; the budget is the 8 GB local runtime.

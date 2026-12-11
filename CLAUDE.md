@@ -101,17 +101,19 @@ real data without touching the canonical `data/db/<novel-id>.db`.
 
 ## Non-negotiables (docs/design/architecture.md Section 11)
 
-1. No clustering — incremental resolution with evidence accumulation
+1. ~~No clustering~~ RETIRED by D84 (2026-12-11)
 2. Chapter ≠ time — three-axis temporal model
 3. Self ≠ persona (continuity of consciousness vs. a body/identity)
-4. Generic descriptors never enter the graph
+4. ~~Generic descriptors never enter the graph~~ RETIRED by D84
 5. Retraction ≠ interval end
 6. Volume-first processing
-7. High-precision automation with a bounded, measurable review queue —
+7. ~~High-precision automation~~ (retired by D84) with a bounded, measurable review queue —
    escalation rate is a reported metric, not a failure mode
 8. The gazetteer compounds (gets cheaper and more accurate deeper into a volume)
-9. Precision over recall in local resolution
+9. ~~Precision over recall in local resolution~~ RETIRED by D84
 10. Delivery markers override scene sentiment
+
+D84 (2026-12-11): the opponent is now frontier LLMs (measured, never a runtime component) under the 8 GB local runtime (<= 8 GB VRAM, no CPU offload, local models only). Own trained models, ensembles and heavy test-time compute are allowed within 8 GB. Kept: no tuning on test, no novel-specific rules, gold read-only, no novel text to external providers without approval. Retired rules are permitted, not switched on; defaults are unchanged.
 
 ## Conventions this codebase actually follows
 

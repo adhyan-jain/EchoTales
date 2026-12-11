@@ -97,7 +97,7 @@ casting — consumes that query. **The graph is the research contribution.** Aud
 and visual are demonstration surface.
 
 The pipeline, in order: EPUB to chapters and blocks, spans, mentions (name list plus NER), identity resolution
-(incremental, with evidence accumulation, no clustering), a reader pass for speakers and appearance facts, personas
+(incremental, with evidence accumulation; the earlier "no clustering" rule was retired by D84), a reader pass for speakers and appearance facts, personas
 (a body or identity, kept apart from the self), panel direction and image generation, voice casting and synthesis,
 then a per-chapter video. Each engine in it is declared once, with its licence, memory need and measured speed, in
 `packages/pipeline/src/echotales/pipeline/engines/registry.py`; adding a model is one entry there.
