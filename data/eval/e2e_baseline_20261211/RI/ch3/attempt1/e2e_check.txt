@@ -1,0 +1,3 @@
+usage: e2e_check.py [-h] --code CODE --chapter CHAPTER --version-dir
+                    VERSION_DIR [--root ROOT]
+e2e_check.py: error: argument --version-dir: expected one argument

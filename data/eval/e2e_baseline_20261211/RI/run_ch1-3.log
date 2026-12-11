@@ -1,0 +1,20 @@
+/home/adhyan/Desktop/EchoTales/.venv/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py:189: UserWarning: The `resume_download` argument is deprecated and ignored in `snapshot_download`. Downloads always resume whenever possible.
+  warnings.warn(
+model backend: ollama
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 3258.98it/s]
+
+=== pipeline run: reverend-insanity ===
+  0 ingest                     0.1s   reverend-insanity: 3 chapters, 208 blocks
+  2 segment                    0.0s   reverend-insanity: 3 segments over 3 chapters
+  3 mentions                 110.1s   reverend-insanity: 135 mentions over 3 chapters
+  4 speakers                  72.7s   reverend-insanity: 59/61 speech spans attributed (96.7%)
+  5 anaphora                   0.1s   reverend-insanity: 26 local groups over 3 chapters
+  6 resolve                    0.5s   reverend-insanity: 36 groups -> 17 entities, 2 escalated to review (5.56%)
+  6b reader                  519.9s   reader pass: 3 chapters, 57 quotes read -> 28 named, 1 unnamed-by-role (0 later matched to a name), 22 unknown (22 legacy guesses cleared), 0 not speech, 5 name not in cast, 0 with no dialogue span; 0 tags re-asked, 0 never answered
+  7 personas                  11.9s   reverend-insanity: 11 personas, 11 bindings
+  7a gender                    9.8s   gender pass reverend-insanity: 3 unknown characters examined, 0 by title cue, 0 by own pronouns, 1 by model reading (0 of them confirmed by pronouns rather than the quote); left unknown: 2 without gendered text, 0 model unknown, 0 hedged, 0 bad quote, 0 errors; 3 already known, 0 set by a reviewer, 0 without a persona
+  7b appearance               19.2s   reverend-insanity: 1 appearance attributes from 2 model calls
+  TOTAL                      744.2s
+
+graph written to: data/scratch/e2e_baseline_20261211/reverend-insanity.db
+review it with:   uv run echotales review --novel reverend-insanity

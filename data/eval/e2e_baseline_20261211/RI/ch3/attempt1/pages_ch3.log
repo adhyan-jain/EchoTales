@@ -1,0 +1,1 @@
+refusing: no panel version of chapter 3 has a panel_plan.jsonl under data/novels/RI/panels/ch3. Renders made before the panel plan existed have none: render the chapter again (`echotales render --novel reverend-insanity --chapters 3`) to write one.

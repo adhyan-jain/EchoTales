@@ -1,0 +1,30 @@
+compute: local-high; images: noobai; language: ollama; scenes per chapter: 70
+output version: v74_e2e-baseline-20261211
+model backend: ollama
+phase 1/2: directing panels via ollama ...
+Traceback (most recent call last):
+  File "/home/adhyan/Desktop/EchoTales/.venv/bin/echotales", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/adhyan/Desktop/EchoTales/packages/pipeline/src/echotales/pipeline/cli.py", line 1119, in main
+    return dispatch(args)
+           ^^^^^^^^^^^^^^
+  File "/home/adhyan/Desktop/EchoTales/packages/pipeline/src/echotales/pipeline/commands.py", line 2632, in dispatch
+    return handler(args)
+           ^^^^^^^^^^^^^
+  File "/home/adhyan/Desktop/EchoTales/packages/pipeline/src/echotales/pipeline/commands.py", line 1222, in cmd_render
+    report = render_panels_directed(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/adhyan/Desktop/EchoTales/packages/pipeline/src/echotales/pipeline/commands.py", line 2000, in render_panels_directed
+    direction_report = render_fn(
+                       ^^^^^^^^^^
+  File "/home/adhyan/Desktop/EchoTales/packages/pipeline/src/echotales/pipeline/render/panels.py", line 3270, in render_panels
+    engine.generate(_panel_request)
+  File "/home/adhyan/Desktop/EchoTales/packages/pipeline/src/echotales/pipeline/render/panels.py", line 334, in generate
+    write_solid_png(request.out_path, request.width, request.height, colour)
+  File "/home/adhyan/Desktop/EchoTales/packages/pipeline/src/echotales/pipeline/render/_png.py", line 36, in write_solid_png
+    path.write_bytes(png)
+  File "/home/adhyan/.local/share/uv/python/cpython-3.12.13-linux-x86_64-gnu/lib/python3.12/pathlib.py", line 1037, in write_bytes
+    return f.write(view)
+           ^^^^^^^^^^^^^
+OSError: [Errno 122] Disk quota exceeded

@@ -1,0 +1,14 @@
+OK      version/panel_plan.jsonl
+OK      version/prompt_cache.json
+OK      version/manifest.jsonl
+OK      version/vision_check.jsonl
+MISSING version/render_artifact.jsonl
+OK      version/run_stats.json
+MISSING version/references/
+OK      pages/*.png
+OK      pages/*.pdf
+OK      pages/*.cbz
+OK      eval/*.summary.json
+OK      eval/*.monitor.jsonl
+OK      eval/e2e_dump_ch*.json
+{"missing": ["version/render_artifact.jsonl", "version/references/"]}

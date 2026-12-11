@@ -1,0 +1,31 @@
+{
+  "label": "pages_ch1",
+  "cmd": [
+    "echotales",
+    "--db",
+    "data/scratch/e2e_baseline_20261211/reverend-insanity.db",
+    "pages",
+    "--novel",
+    "reverend-insanity",
+    "--chapters",
+    "1",
+    "--format",
+    "webtoon",
+    "--export",
+    "png,pdf,cbz"
+  ],
+  "started_utc": "2026-12-11T16:11:50.054791+00:00",
+  "wall_s": 100.5,
+  "returncode": 0,
+  "oom_suspected": false,
+  "samples": 21,
+  "interval_s": 5.0,
+  "peak": {
+    "vram_used_mib": 15,
+    "ram_used_mib": 10266,
+    "swap_used_mib": 16588,
+    "tree_rss_mib": 932
+  },
+  "min_ram_available_mib": 5420,
+  "note": "vram is device-wide (includes ollama runners); tree_rss excludes the ollama daemon"
+}

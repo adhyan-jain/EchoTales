@@ -1,0 +1,9 @@
+{"t": 0.0, "vram_used_mib": 15, "vram_total_mib": 8188, "gpu_util": 0, "ram_available_mib": 9984, "ram_used_mib": 5702, "swap_used_mib": 13706, "tree_rss_mib": 14}
+{"t": 5.0, "vram_used_mib": 15, "vram_total_mib": 8188, "gpu_util": 0, "ram_available_mib": 9635, "ram_used_mib": 6051, "swap_used_mib": 13700, "tree_rss_mib": 537}
+{"t": 10.0, "vram_used_mib": 15, "vram_total_mib": 8188, "gpu_util": 0, "ram_available_mib": 9414, "ram_used_mib": 6272, "swap_used_mib": 13523, "tree_rss_mib": 537}
+{"t": 15.1, "vram_used_mib": 15, "vram_total_mib": 8188, "gpu_util": 0, "ram_available_mib": 9480, "ram_used_mib": 6206, "swap_used_mib": 13535, "tree_rss_mib": 557}
+{"t": 20.1, "vram_used_mib": 15, "vram_total_mib": 8188, "gpu_util": 0, "ram_available_mib": 9462, "ram_used_mib": 6224, "swap_used_mib": 13530, "tree_rss_mib": 557}
+{"t": 25.1, "vram_used_mib": 15, "vram_total_mib": 8188, "gpu_util": 0, "ram_available_mib": 9470, "ram_used_mib": 6216, "swap_used_mib": 13517, "tree_rss_mib": 557}
+{"t": 30.1, "vram_used_mib": 15, "vram_total_mib": 8188, "gpu_util": 0, "ram_available_mib": 9169, "ram_used_mib": 6517, "swap_used_mib": 13243, "tree_rss_mib": 557}
+{"t": 35.2, "vram_used_mib": 15, "vram_total_mib": 8188, "gpu_util": 0, "ram_available_mib": 9077, "ram_used_mib": 6609, "swap_used_mib": 13182, "tree_rss_mib": 557}
+{"t": 40.2, "vram_used_mib": 15, "vram_total_mib": 8188, "gpu_util": 0, "ram_available_mib": 9541, "ram_used_mib": 6145, "swap_used_mib": 13171, "tree_rss_mib": 0}
