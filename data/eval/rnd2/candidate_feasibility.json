@@ -1,0 +1,89 @@
+{
+ "checked": "2026-12-12",
+ "method": "licence files and model cards read online (GitHub raw, HF API); local .venv inspected; no GPU job run (a render is using the 8 GB card); no model loaded, no novel text sent anywhere",
+ "hardware": "RTX 4060 Laptop 8188 MiB (about 2.7 GB already used by desktop/render at check time), 15.7 GB RAM",
+ "local_stack": {
+  "torch": "2.6.0+cu124",
+  "transformers": "5.15.0",
+  "peft": "0.20.0",
+  "bitsandbytes": "0.50.2 (imports OK on CPU)",
+  "accelerate": "1.14.0",
+  "diffusers": "0.39.0",
+  "gguf": "0.19.0",
+  "datasets": "4.8.5",
+  "trl": "not installed",
+  "scallopy": "not installed",
+  "unsloth": "not installed"
+ },
+ "candidates": {
+  "ModernBookNLP_QA": {
+   "role": "R1 quote speaker model: architecture and baseline (joint and direct scorers over ModernBERT-large, T=2000 S=512 windows)",
+   "code_licence": "MIXED. Repo root and PDNC_experiments/ (training/eval code, splits, preprocessed PDNC) carry NO LICENSE file (GitHub API: license null), so no licence is granted for them; ModernBookNLP/ (the BookNLP fork) has ModernBookNLP/LICENSE = MIT (David Bamman 2021). Ask the authors or reimplement the scorer; do not copy the PDNC_experiments code into the product.",
+   "weights": "published: huggingface.co/gasmichel/ModernBookNLP (ModernBERT_T2000.safetensors joint, Direct_ModernBERT_T2000.safetensors); card says license: mit (README is only the YAML header). Backbone answerdotai/ModernBERT-large (about 395M params, Apache-2.0).",
+   "training_folds": "PDNC_experiments/data/splits, 5 folds by NOVEL over 22 novels (the six 2023 PDNC additions are not in them). Test novels: fold0 AnneOfGreenGables, Emma, NorthangerAbbey, TheAwakening, TheGambler; fold1 AgeOfInnocence, HowardsEnd, Persuasion, TheMysteriousAffairAtStyles, ThePictureOfDorianGray; fold2 AliceInWonderland, NightAndDay, SignOfFour, TheManWhoWasThursday; fold3 HandfulOfDust, PrideAndPrejudice, TheInvisibleMan, TheSportOfTheGods; fold4 ARoomWithAView, DaisyMiller, SenseAndSensibility, TheSunAlsoRises.",
+   "pride_and_prejudice": "IN the folds: test in fold 3, train/val in folds 0, 1, 2 and 4. Which fold or whether all novels trained the released checkpoint is NOT stated (empty model card), so the released weights must be assumed to have seen P&P. Do not score them on P&P as an independent result; for P&P retrain fold-3-style without it.",
+   "holdout_consequence": "None of the declared final-holdout books (RiQuA Chekhov/Dickens/Flaubert/Doyle-Boscombe, BOOKCOREF Siddhartha/Animal Farm) is a PDNC novel, so the released checkpoint is valid as a reference opponent on the holdout; it is contaminated on P&P and on the PDNC pool.",
+   "reported": "LitBank quote attribution CoNLL 77.5 (joint) vs BookNLP 68.1; paper title 'Fast and Accurate Quotation Attribution in Literary Texts'. Plan figure 93.5% on PDNC at 4.1 GB (peak inference) is from the earlier scout, not re-measured here.",
+   "vram_8gb": "inference: yes (about 395M params; scout figure 4.1 GB peak with T=2000 windows, to be re-measured). Training: README trains with batch 16 on multi-GPU; on 8 GB use bf16, gradient checkpointing, 8-bit Adam, micro-batch 1-2 with accumulation, T=2000 (fits by estimate: weights 0.8 GB + optimizer about 1.6 GB + checkpointed activations).",
+   "verdict": "GO (as the R1 quote-speaker baseline and architecture to retrain locally on the pool; released weights as a labelled reference opponent, never as a P&P result). Licence action: resolve the missing repo licence before reusing code."
+  },
+  "xCoRe": {
+   "role": "R1/E3 research-only proposal source or distillation teacher for coreference",
+   "code_licence": "CC BY-NC-SA 4.0 (README: 'The data and software are licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0'); GitHub API reports no SPDX; pip package xcore-coref 0.1.2.",
+   "weights": "published: sapienzanlp/xcore-litbank (cc-by-nc-sa-4.0, weights.ckpt 2.05 GB, DeBERTa-large based, LitBank CoNLL-F1 78.2), xcore-ecb, xcore-scico. A BOOKCOREF-trained model is commented out in the card (not released).",
+   "contamination": "xcore-litbank is trained on LitBank: contaminated on LitBank-20/80. Clean on the declared holdout (Siddhartha, Animal Farm). Do not use it to label or distil from BOOKCOREF holdout books.",
+   "vram_8gb": "yes: DeBERTa-large about 435M params, checkpoint 2.05 GB, inference with max_length 4000 in well under 8 GB (not load-tested; installing xcore-coref in an isolated venv is a 5-minute step).",
+   "verdict": "GO for research-only comparison and as an upper-bound proposal source; NO-GO as a shipped component or as training-data generator for anything released commercially (NC-SA share-alike would also bind derived weights)."
+  },
+  "FLUX2_klein_4B_GGUF": {
+   "role": "renderer: multi-reference editing for two-shots (character reference images)",
+   "code_licence": "Apache-2.0 (black-forest-labs/FLUX.2-klein-4B and unsloth/w3ss GGUF repos all apache-2.0). The 9B klein is a different, non-commercial licence: not used.",
+   "weights": "published: BFL transformer 7.75 GB bf16 (3.88B params) plus Qwen3-4B text encoder (8.0 GB bf16) plus flux2-vae; GGUF quants (unsloth, w3ss): Q2_K 1.83, Q4_K_M 2.60, Q5_K_M 3.07, Q6_K 3.41, Q8_0 4.30 GB. leejet also hosts flux.2-klein-base-4b GGUF for stable-diffusion.cpp.",
+   "vram_8gb": "Official card: 'as little as 13 GB' (bf16, no quant) = NO-GO unquantised. Community: ComfyUI docs list qwen_3_4b.safetensors encoder; a Civitai report runs Q8 GGUF on an 8 GB AMD card for text-to-image; Comfy blog about 8.4 GB for the distilled model on a 5090 (single image, bf16 transformer). No source tests Q4_K_M with multi-reference on 8 GB. Estimate: Q4_K_M transformer 2.6 GB + VAE 0.3 GB + latents/attention for 1024x1024 with 2-3 reference images (each adds about 4096 tokens) 1.5-3 GB, with the Qwen3-4B encoder run first and fully released (sequential unload, not CPU offload of live weights) = about 5-6.5 GB. Unverified.",
+   "verdict": "CONDITIONAL GO: one VRAM probe on GPU when the render is done (Q4_K_M or Q5_K_M, 1024x1024, 1/2/3 references, encoder released before denoising). Abandon if peak exceeds 7.5 GB or needs CPU offload. diffusers 0.39 is installed (Flux2KleinPipeline, GGUF single-file loading); no new dependency expected.",
+   "caution": "Whether GGUF files preserve multi-reference editing quality is unreported; compare on the D3 two-shot sentinels against Z-Image 0/8 baseline."
+  },
+  "Magi_v2": {
+   "role": "verification: identity/speaker judge on manga pages (character clustering, text-to-character association)",
+   "code_licence": "ragavsachdeva/magi: no LICENSE file (GitHub API none); README: 'The provided models and datasets are available for academic research purposes only.'",
+   "weights": "published: ragavsachdeva/magiv2 (pytorch_model.bin 2.06 GB, about 0.5B params, no licence tag on the card), ragavsachdeva/magiv3 (model.safetensors 1.67 GB, 833M params, no licence tag, LLM-style captioning/grounding). Both research-only by the README statement.",
+   "vram_8gb": "yes by size (about 2-3 GB fp32 for v2; v3 1.7 GB fp16). Not load-tested.",
+   "fit_risk": "trained on and demoed with grayscale manga (all example code converts to L); colour webtoon/manhua faces are out of distribution, which is the same failure that sank CCIP and SFace. Must be tested on the owner-flagged G06/G50/G61 pairs before any adoption.",
+   "verdict": "GO for a research-only offline evaluation judge on the labelled pairs (cheap, CPU or small GPU); NO-GO as a shipped runtime component (academic-only licence)."
+  },
+  "Scallop": {
+   "role": "R2/R3 differentiable-datalog provenance for reveal/retraction and H-pred bookkeeping (CPU)",
+   "code_licence": "MIT (scallop-lang/scallop, GitHub API spdx MIT, last push 2026-06-26)",
+   "weights": "none (a Rust datalog engine with Python binding scallopy)",
+   "install": "PyPI scallopy 0.1.0 has only a macOS arm64 cp39 wheel; no Linux wheel, and pip finds no match for Python 3.14. Needs a source build with maturin (cargo and rustc present at ~/.cargo/bin; python3.10 and 3.12 available via uv/.local) inside an isolated venv; the build was NOT attempted (heavy, RAM) in this pass.",
+   "vram_8gb": "n/a (CPU)",
+   "verdict": "GO, conditional on a successful isolated source build in Python 3.10/3.12 (maturin). Start only if the ledger shows state or continuity errors, as the plan says; a plain Python datalog fallback (the existing truth-maintenance cascade) is the escape."
+  },
+  "QLoRA_qwen3_8b": {
+   "role": "R1 adapters on the 8B reader/speaker model; distillation target",
+   "stack": "peft 0.20.0, bitsandbytes 0.50.2, transformers 5.15.0, accelerate 1.14.0, torch 2.6.0+cu124 are already in .venv (bnb imports on CPU). trl and unsloth are not installed (optional; plain transformers Trainer or a 60-line loop suffices). All Apache-2.0/MIT.",
+   "base_weights": "Qwen/Qwen3-8B on HF (apache-2.0, 8.19B params, 36 layers, hidden 4096, vocab 151936, untied lm_head, GQA 32/8 heads). NOT in the HF cache: the 16.4 GB bf16 download is needed (the ollama qwen3:8b is a Q4_K_M GGUF and cannot be trained). Adapter serving: convert the LoRA with llama.cpp convert_lora_to_gguf and attach through an ollama Modelfile ADAPTER line (train on NF4 of the bf16 model, serve on Q4_K_M: small train/serve mismatch to measure).",
+   "memory_estimate_gb": {
+    "nf4_linear_layers_6.95B": 3.6,
+    "embedding_bf16": 1.24,
+    "lm_head_bf16": 1.24,
+    "lora_r16_all_linear_plus_adam": 0.6,
+    "static_total": 6.7,
+    "cuda_context_and_fragmentation": 0.4,
+    "free_for_activations_on_8188MiB": "about 1.0 if the desktop uses 0.5 GB; less if the display server uses more"
+   },
+   "max_sequence_length": "Estimated 1,024-1,536 tokens, batch 1, gradient checkpointing, flash/SDPA attention, with the loss computed only on the answer tokens (slice hidden states before lm_head; a full-sequence fp32 logit tensor costs 152k x seq x 6 B = 0.9 GB at 1,024 and would OOM). 2,048 is the stretch target only with that slicing plus 8-bit paged Adam. 4,096 is not credible on 8 GB. Passage windows of the quote-speaker task (about 600-1,200 tokens) fit; whole-chapter prompts do not.",
+   "fallback": "Qwen3-4B (the Z-Image encoder family; about 4.0B, static about 3.6 GB) lifts the limit to roughly 4k tokens; Qwen3-1.7B for routing-policy experiments.",
+   "cannot_co_run": "ollama inference and any GPU render: one GPU job at a time; training needs the card empty (about 2.7 GB is currently held).",
+   "verdict": "GO (stack present). First step is a 20-step probe at seq 1,024 on the empty GPU recording peak memory; stop rule if the peak exceeds 7.6 GB at seq 1,024 with answer-only loss: drop to Qwen3-4B."
+  }
+ },
+ "summary": {
+  "ModernBookNLP_QA": "GO",
+  "xCoRe": "GO (research only)",
+  "FLUX2_klein_4B_GGUF": "CONDITIONAL GO (probe)",
+  "Magi_v2": "GO (offline research judge only)",
+  "Scallop": "GO conditional on source build",
+  "QLoRA_qwen3_8b": "GO (seq <= 1-1.5k tokens, probe first)"
+ }
+}
