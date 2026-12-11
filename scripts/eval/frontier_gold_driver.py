@@ -296,19 +296,34 @@ def make_runner_class():
             if not names:
                 return None
             name = ([n for n in names if n.lower().startswith("echotales_cumulative")] or names)[-1]
-            loc = s.pg.locator("main").get_by_text(re.compile(re.escape(name))).last  # innermost element showing the name
             (GOLD / "zips").mkdir(parents=True, exist_ok=True)
             dst = GOLD / "zips" / f"{tag}__{name}"
-            for attempt in range(3):  # save_as hit ENOENT once on a temp artifact the browser had already dropped (2026-12-12)
-                s.pace()
-                try:
-                    with s.pg.expect_download(timeout=120000) as d:
-                        loc.click()
-                    d.value.save_as(str(dst))
-                    if dst.exists() and zipfile.is_zipfile(dst):
-                        return dst
-                except Exception as e:
-                    s.say(f"download attempt {attempt + 1} failed: {type(e).__name__}: {str(e)[:120]}")
+            # Clicking the file-name span of the card does nothing in the b002_ORV_4-8 chat (3x120 s timeouts, 2026-12-12);
+            # the card's role=link "Download ... ZIP" span is what fires the download, so it is tried first.
+            def targets():
+                main = s.pg.locator("main")
+                yield main.get_by_role("link", name=re.compile(r"download", re.I)).last
+                yield main.locator("[role=link]").filter(has_text=re.compile(r"\.zip|download", re.I)).last
+                yield main.get_by_text(re.compile(re.escape(name))).last  # innermost element showing the name
+                yield main.get_by_role("button", name=re.compile(r"download", re.I)).last
+            for attempt in range(4):  # save_as hit ENOENT once on a temp artifact the browser had already dropped (2026-12-12)
+                for loc in targets():
+                    if loc.count() == 0:
+                        continue
+                    s.pace()
+                    got = []
+                    s.pg.context.on("page", got.append)  # a download can open as a popup; expect_download on the context-level event covers it
+                    try:
+                        loc.scroll_into_view_if_needed(timeout=5000)
+                        with s.pg.context.expect_event("download", timeout=40000) as d:
+                            loc.click()
+                        d.value.save_as(str(dst))
+                        if dst.exists() and zipfile.is_zipfile(dst):
+                            return dst
+                    except Exception as e:
+                        s.say(f"download attempt {attempt + 1} failed: {type(e).__name__}: {str(e)[:120]}")
+                    finally:
+                        s.pg.context.remove_listener("page", got.append)
             raise RuntimeError(f"could not download {name}")
 
         def finish_wait(s):
