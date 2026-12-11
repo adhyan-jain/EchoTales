@@ -377,6 +377,14 @@
       <h4>AI candidates <span class="muted" id="aiSummary"></span></h4>
       <p class="muted">Machine drafts are not annotations. Approve or correct to record them as
         <code>human_verified</code>; reject keeps them only for accuracy stats.</p>
+      <p class="muted small">Keys: <kbd>j</kbd>/<kbd>k</kbd> next/previous, <kbd>a</kbd> approve, <kbd>c</kbd> correct, <kbd>u</kbd> uncertain, <kbd>r</kbd> reject. Click a card to see its evidence in the text.</p>
+      <label class="inline-field"><span>Layer</span>
+        <select id="aiLayerFilter">
+          <option value="all">all layers</option><option value="mentions">mentions</option><option value="claims">claims</option>
+          <option value="probes">probes</option><option value="characters">characters</option><option value="cannot_link">cannot_link</option>
+          <option value="events">events</option><option value="offices">offices</option>
+        </select></label>
+      <div id="aiProgress"></div>
       <div id="aiList"></div>
     </div>
 

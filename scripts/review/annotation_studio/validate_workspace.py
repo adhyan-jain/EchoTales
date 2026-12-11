@@ -20,7 +20,7 @@ from typing import Any
 
 from echotales.pipeline.eval.annotation_records import (
     LAYERS,
-    STATUS_MACHINE,
+    PENDING_STATUSES,
     is_human,
     load_workspace_data,
     read_candidates,
@@ -115,7 +115,7 @@ def validate_workspace(
     human = {k: [r for r in ws.get(k) or [] if is_human(r)] for k in LAYERS}
     ev_issues, unchecked = check_evidence(human, story)
     cands = read_candidates(out_dir, novel_id)
-    pending = [c for c in cands if c.get("status") == STATUS_MACHINE]
+    pending = [c for c in cands if c.get("status") in PENDING_STATUSES]
     report: dict[str, Any] = {
         "novel_id": novel_id,
         "evidence": {"mismatches": ev_issues, "unchecked": unchecked},

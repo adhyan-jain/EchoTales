@@ -192,7 +192,10 @@
     container.classList.toggle('hide-highlights', !$('showHighlightsToggle').checked);
 
     container.innerHTML = state.chapter.blocks.map((blk) => {
-      const localMentions = [...chMentions, ...candidateMentions(chNum)]
+      const ev = activeEvidence(chNum);
+      const evSpan = ev && Math.max(ev.start, blk.start) < Math.min(ev.end, blk.end)
+        ? [{ offset: Math.max(ev.start, blk.start), surface: 'x'.repeat(Math.min(ev.end, blk.end) - Math.max(ev.start, blk.start)), evidence: ev.cid }] : [];
+      const localMentions = [...evSpan, ...chMentions, ...candidateMentions(chNum)]
         .filter((m) => m.offset >= blk.start && m.offset + m.surface.length <= blk.end)
         .sort((a, b) => a.offset - b.offset || b.surface.length - a.surface.length);
 
@@ -204,19 +207,24 @@
         const relEnd = relStart + m.surface.length;
         if (relStart < cursor) continue; // skip overlapping inner span in display
         html += escapeHtml(text.slice(cursor, relStart));
+        if (m.evidence) {
+          html += `<span class="hl hl-evidence" data-cid="${escapeHtml(m.evidence)}" title="Evidence cited by the AI record">${escapeHtml(text.slice(relStart, relEnd))}</span>`;
+          cursor = relEnd;
+          continue;
+        }
         const cls = m.kind === 'not_an_entity' ? 'cat-not_an_entity' : `cat-${m.mention_category || 'proper'}`;
         const unresCls = m.is_unresolved ? ' hl-unresolved' : '';
         const title = m.is_unresolved ? 'Unresolved' : (m.identity || m.kind);
         const machine = m.status === 'machine_candidate';
         const attr = machine ? `data-cid="${escapeHtml(m.cand_id)}"` : `data-mid="${escapeHtml(m.id)}"`;
-        html += `<span class="hl ${cls}${unresCls}${machine ? ' hl-machine' : ''}" ${attr} title="${escapeHtml(machine ? 'AI candidate: ' + title : title)}">${escapeHtml(text.slice(relStart, relEnd))}</span>`;
+        html += `<span class="hl ${cls}${unresCls}${machine ? ' hl-machine' : ''}${machine && m.cand_id === state.activeCand ? ' hl-active' : ''}" ${attr} title="${escapeHtml(machine ? 'AI candidate: ' + title : title)}">${escapeHtml(text.slice(relStart, relEnd))}</span>`;
         cursor = relEnd;
       }
       html += escapeHtml(text.slice(cursor));
       return `<p class="prose-block" data-block-index="${blk.block_index}" data-block-start="${blk.start}"><span class="block-num">#${blk.block_index}</span><span class="block-body">${html}</span></p>`;
     }).join('');
 
-    container.querySelectorAll('.hl-machine').forEach((el) => {
+    container.querySelectorAll('.hl-machine, .hl-evidence').forEach((el) => {
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         switchTab('aireview');
@@ -398,6 +406,7 @@
     $('evStoryCh').value = data.chapter;
     $('evLearnedCh').value = data.chapter;
     $('pChapter').value = data.chapter;
+    await loadCandidates(data.chapter);
     renderChapters();
     renderProse();
     renderChapterLists();
@@ -652,6 +661,8 @@
         apiSave();
       } else if (e.key === 'Escape') {
         $('selPopover').hidden = true;
+      } else {
+        onReviewKey(e);
       }
     });
   }
@@ -667,9 +678,31 @@
     return v === undefined || v === null ? null : Number(v);
   }
 
+  const PENDING = ['machine_candidate', 'uncertain_machine'];
+  const isPending = (c) => PENDING.includes(c.status);
+  // Fields worth showing per layer on the card (everything is still editable via Correct).
+  const CARD_FIELDS = {
+    claims: ['category', 'truth_status', 'subject', 'key', 'value', 'observer', 'asserted_by', 'witnesses', 'retracted_at_chapter'],
+    probes: ['probe_type', 'observer', 'question', 'gold_answer'],
+    characters: ['name', 'kind', 'aliases', 'identity_status', 'note'],
+    cannot_link: ['entity_a', 'entity_b', 'reason', 'is_hard'],
+    events: ['event_type', 'self_identity', 'persona', 'observers', 'learned_chapter', 'note'],
+    offices: ['title', 'org', 'holder', 'valid_from', 'valid_until', 'observed_at_chapter'],
+  };
+  let layerFilter = 'all';
+  const CARD_CAP = 150;
+
   function candidateMentions(chNum) {
     if (isBlind()) return [];
-    return state.candidates.filter((c) => c.layer === 'mentions' && c.status === 'machine_candidate' && Number(c.chapter) === Number(chNum));
+    return state.candidates.filter((c) => c.layer === 'mentions' && isPending(c) && Number(c.chapter) === Number(chNum));
+  }
+
+  // The focused non-mention record's evidence span, so the owner sees exactly what the machine cited.
+  function activeEvidence(chNum) {
+    if (isBlind() || !state.activeCand) return null;
+    const c = state.candidates.find((x) => x.cand_id === state.activeCand);
+    if (!c || c.layer === 'mentions' || Number(c.evidence_chapter ?? candChapter(c)) !== Number(chNum)) return null;
+    return c.evidence_start == null ? null : { cid: c.cand_id, start: Number(c.evidence_start), end: Number(c.evidence_end) };
   }
 
   // Focus time per item: a card counts only while it is the active one and the page is visible.
@@ -685,43 +718,75 @@
     state.focus.t0 = performance.now();
     state.activeCand = cid;
     renderAiReview();
+    renderProse();
     document.querySelector(`.ai-card[data-cid="${CSS.escape(cid)}"]`)?.scrollIntoView({ block: 'nearest' });
+    document.querySelector('.hl-evidence, .hl-active')?.scrollIntoView({ block: 'center' });
   }
 
   function candSummary(c) {
     if (c.layer === 'mentions') return `${c.surface}${c.identity ? ' -> ' + c.identity : ''}`;
-    return Object.entries(c).filter(([k]) => !CAND_HIDDEN.includes(k) && !k.startsWith('evidence_'))
-      .slice(0, 4).map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`).join(' | ');
+    const keys = CARD_FIELDS[c.layer] || Object.keys(c).filter((k) => !CAND_HIDDEN.includes(k) && !k.startsWith('evidence_'));
+    return keys.filter((k) => c[k] !== undefined && c[k] !== null && c[k] !== '' && !(Array.isArray(c[k]) && !c[k].length))
+      .map((k) => `${k}: ${typeof c[k] === 'object' ? JSON.stringify(c[k]) : c[k]}`).join(' | ');
+  }
+
+  function visibleCandidates() {
+    const chNum = state.chapter ? Number(state.chapter.chapter) : null;
+    return state.candidates
+      .filter((c) => isPending(c) && candChapter(c) === chNum && (layerFilter === 'all' || c.layer === layerFilter))
+      .sort((a, b) => (a.evidence_start ?? 0) - (b.evidence_start ?? 0) || a.layer.localeCompare(b.layer));
+  }
+
+  async function loadProgress() {
+    state.progress = await apiGet('/api/review_progress');
+    renderProgress();
+  }
+
+  function renderProgress() {
+    const el = $('aiProgress');
+    if (!el || !state.progress) return;
+    const chNum = state.chapter ? String(Number(state.chapter.chapter)) : '';
+    const here = state.progress.by_chapter[chNum] || {};
+    const cell = (d) => (d ? `${d.reviewed}/${d.total}${d.uncertain ? ` (${d.uncertain}?)` : ''}` : '-');
+    const layers = [...new Set([...Object.keys(state.progress.total)])].sort();
+    el.innerHTML = `<table class="ai-progress"><thead><tr><th>layer</th><th>this chapter</th><th>all</th></tr></thead><tbody>${
+      layers.map((l) => `<tr><td>${escapeHtml(l)}</td><td>${cell(here[l])}</td><td>${cell(state.progress.total[l])}</td></tr>`).join('')
+    }</tbody></table><div class="muted small">reviewed / total; (n?) = marked uncertain, still open</div>`;
   }
 
   function renderAiReview() {
-    const pending = state.candidates.filter((c) => c.status === 'machine_candidate');
-    $('aiPendingBadge').textContent = String(pending.length);
+    const pendingAll = state.meta?.pending_candidates ?? state.candidates.filter(isPending).length;
+    $('aiPendingBadge').textContent = String(pendingAll);
+    renderProgress();
     if (isBlind()) {
-      $('aiSummary').textContent = `(${pending.length} hidden: blind mode)`;
+      $('aiSummary').textContent = `(${pendingAll} hidden: blind mode)`;
       $('aiList').innerHTML = '<p class="muted">Blind mode is on. Turn it off in the top bar to see AI drafts.</p>';
       return;
     }
-    const chNum = state.chapter ? Number(state.chapter.chapter) : null;
-    const here = pending.filter((c) => candChapter(c) === chNum);
-    $('aiSummary').textContent = `(${here.length} in this chapter, ${pending.length} total)`;
-    $('aiList').innerHTML = here.slice(0, 200).map((c) => {
+    const here = visibleCandidates();
+    $('aiSummary').textContent = `(${here.length} open in this chapter, ${pendingAll} total)`;
+    $('aiList').innerHTML = here.slice(0, CARD_CAP).map((c) => {
       const ev = c.evidence_ok === true ? '<span class="ev-ok">evidence matches</span>'
         : c.evidence_ok === false ? '<span class="ev-bad">evidence does NOT match source</span>' : '<span class="muted">evidence unchecked</span>';
       const mp = c.machine_provenance || {};
+      const dup = c.duplicate_key ? `<span class="ev-bad" title="Same chapter and offset as ${c.duplicate_count - 1} other mention(s). Approve one, reject the rest.">DUPLICATE x${c.duplicate_count} @${escapeHtml(c.duplicate_key)}</span> ` : '';
+      const unc = c.status === 'uncertain_machine' ? '<span class="ai-badge">uncertain</span> ' : '';
       return `<div class="ai-card${state.activeCand === c.cand_id ? ' active' : ''}" data-cid="${escapeHtml(c.cand_id)}">
-        <span class="ai-badge">AI</span> <strong>${escapeHtml(c.layer)}</strong> ${escapeHtml(candSummary(c))}
+        <span class="ai-badge">AI</span> ${unc}${dup}<strong>${escapeHtml(c.layer)}</strong> ${escapeHtml(candSummary(c))}
         <div class="muted">${ev} - ${escapeHtml(mp.model_id || '')}</div>
         <div class="muted">"${escapeHtml(String(c.evidence_quote || '').slice(0, 120))}"</div>
         <div class="ai-actions">
-          <button class="btn primary" data-act="approve">Approve</button>
-          <button class="btn ghost" data-act="correct">Correct</button>
-          <button class="btn ghost" data-act="reject">Reject</button>
+          <button class="btn primary" data-act="approve" title="a">Approve</button>
+          <button class="btn ghost" data-act="correct" title="c">Correct</button>
+          <button class="btn ghost" data-act="uncertain" title="u">Uncertain</button>
+          <button class="btn ghost" data-act="reject" title="r">Reject</button>
         </div></div>`;
-    }).join('') || '<p class="muted">No pending AI candidates in this chapter.</p>';
+    }).join('') + (here.length > CARD_CAP ? `<p class="muted">Showing first ${CARD_CAP} of ${here.length}; review these and the rest appear.</p>` : '')
+      || '<p class="muted">No open AI candidates here.</p>';
+    if (!here.length) $('aiList').innerHTML = '<p class="muted">No open AI candidates here.</p>';
     $('aiList').querySelectorAll('.ai-card').forEach((card) => {
       const cid = card.dataset.cid;
-      card.addEventListener('mouseenter', () => { if (state.focus.id !== cid) focusCandidate(cid); });
+      card.addEventListener('click', (e) => { if (!e.target.closest('button,textarea') && state.focus.id !== cid) focusCandidate(cid); });
       card.querySelectorAll('button[data-act]').forEach((b) => b.addEventListener('click', () => onCandidateAction(cid, b.dataset.act, card)));
     });
   }
@@ -729,6 +794,9 @@
   async function postReview(cid, action, edited) {
     focusTick();
     const seconds = state.focus.acc[cid] || 0;
+    // Where the cursor goes next: the card after this one in the current list.
+    const list = visibleCandidates().map((c) => c.cand_id);
+    const idx = list.indexOf(cid);
     await apiSave(); // flush unsaved human edits first: the server returns the authoritative workspace
     const res = await fetch('/api/review', {
       method: 'POST',
@@ -740,15 +808,20 @@
     state.workspace = Object.assign(state.workspace, data.workspace);
     state.candidates = state.candidates.map((c) => (c.cand_id === cid ? data.candidate : c));
     delete state.focus.acc[cid];
-    renderCharacters(); renderCoverage(); renderProse(); renderChapterLists(); renderAiReview();
     await refreshMetaChapters();
+    await loadProgress();
+    const after = list.slice(idx + 1).find((id) => id !== cid) ?? list.slice(0, idx).pop() ?? null;
+    state.activeCand = after;
+    state.focus.id = after; state.focus.t0 = after ? performance.now() : 0;
+    renderCharacters(); renderCoverage(); renderProse(); renderChapterLists(); renderAiReview();
+    if (after) document.querySelector(`.ai-card[data-cid="${CSS.escape(after)}"]`)?.scrollIntoView({ block: 'nearest' });
   }
 
   async function onCandidateAction(cid, action, card) {
     if (action === 'correct') {
       if (card.querySelector('textarea')) return;
       const c = state.candidates.find((x) => x.cand_id === cid);
-      const editable = Object.fromEntries(Object.entries(c).filter(([k]) => !CAND_HIDDEN.includes(k)));
+      const editable = Object.fromEntries(Object.entries(c).filter(([k]) => !CAND_HIDDEN.includes(k) && k !== 'machine_provenance'));
       const ta = document.createElement('textarea');
       ta.value = JSON.stringify(editable, null, 2);
       const apply = document.createElement('button');
@@ -757,13 +830,33 @@
         try { await postReview(cid, 'correct', JSON.parse(ta.value)); } catch (e) { alert(e.message); }
       });
       card.append(ta, apply);
+      ta.focus();
       return;
     }
     try { await postReview(cid, action); } catch (e) { alert(e.message); }
   }
 
-  async function loadCandidates() {
-    state.candidates = (await apiGet('/api/candidates?all=1')).candidates;
+  // Keys on the AI Review tab: j/k move, a approve, c correct, u uncertain, r reject (ignored while typing).
+  function onReviewKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || $('tab-aireview').hidden || isBlind()) return;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+    const list = visibleCandidates().map((c) => c.cand_id);
+    if (!list.length) return;
+    const idx = list.indexOf(state.activeCand);
+    const k = e.key.toLowerCase();
+    if (k === 'j' || k === 'arrowdown') focusCandidate(list[Math.min(idx + 1, list.length - 1)]);
+    else if (k === 'k' || k === 'arrowup') focusCandidate(list[Math.max(idx - 1, 0)]);
+    else if (idx >= 0 && ['a', 'c', 'u', 'r'].includes(k)) {
+      const act = { a: 'approve', c: 'correct', u: 'uncertain', r: 'reject' }[k];
+      onCandidateAction(list[idx], act, document.querySelector(`.ai-card[data-cid="${CSS.escape(list[idx])}"]`));
+    } else return;
+    e.preventDefault();
+  }
+
+  async function loadCandidates(chNum) {
+    if (chNum === undefined || chNum === null) return;
+    state.candidates = (await apiGet(`/api/candidates?all=1&chapter=${encodeURIComponent(chNum)}`)).candidates;
+    if (!state.candidates.some((c) => c.cand_id === state.activeCand)) state.activeCand = null;
     renderAiReview();
   }
 
@@ -777,12 +870,13 @@
     renderCoverage();
     renderChapters();
     $('blindModeToggle').checked = localStorage.getItem('studioBlind') !== '0';
+    $('aiLayerFilter').addEventListener('change', (e) => { layerFilter = e.target.value; renderAiReview(); });
     $('blindModeToggle').addEventListener('change', () => {
       localStorage.setItem('studioBlind', isBlind() ? '1' : '0');
       renderProse(); renderAiReview();
     });
     document.addEventListener('visibilitychange', focusTick);
-    await loadCandidates();
+    await loadProgress();
     const firstCh = meta.chapters.find((c) => c.split === 'dev')?.number ?? meta.chapters[0]?.number;
     if (firstCh !== undefined) await loadChapter(firstCh);
   }

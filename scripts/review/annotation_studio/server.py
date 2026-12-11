@@ -29,11 +29,13 @@ from echotales.core.enums import AliasType
 from echotales.core.store import Store
 from echotales.pipeline.eval.annotation_records import (
     LAYERS,
+    PENDING_STATUSES,
     SCHEMA_VERSION,
     STATUS_INDEPENDENT,
-    STATUS_MACHINE,
     STATUS_REJECTED,
+    STATUS_UNCERTAIN,
     STATUS_VERIFIED,
+    candidate_chapter,
     edit_diff,
     load_workspace_data,
     read_candidates,
@@ -313,16 +315,23 @@ def apply_review(out_dir: Path, store: Store, novel_id: str, body: dict[str, Any
     (it is machine-side, ours to update); the human workspace v1 file is never touched.
     """
     action = str(body.get("action", ""))
-    if action not in ("approve", "reject", "correct"):
+    if action not in ("approve", "reject", "correct", "uncertain"):
         raise ReviewError(f"unknown action {action!r}")
     reviewer = str(body.get("reviewer", "")).strip() or "owner"
     cands = read_candidates(out_dir, novel_id)
     cand = next((c for c in cands if c.get("cand_id") == body.get("cand_id")), None)
     if cand is None:
         raise ReviewError("unknown cand_id")
-    if cand.get("status") != STATUS_MACHINE:
+    # An "uncertain" record is still open: the owner can come back and approve or reject it.
+    if cand.get("status") not in PENDING_STATUSES:
         raise ReviewError(f"candidate already {cand.get('status')}")
     seconds = float(body.get("seconds_on_item", 0) or 0)
+
+    if action == "uncertain":
+        cand["status"] = STATUS_UNCERTAIN
+        cand["review"] = review_provenance(reviewer, {}, seconds)
+        write_candidates(out_dir, novel_id, cands)
+        return {"candidate": cand, "workspace": load_workspace(out_dir, novel_id)}
 
     if action == "reject":
         cand["status"] = STATUS_REJECTED
@@ -333,6 +342,14 @@ def apply_review(out_dir: Path, store: Store, novel_id: str, body: dict[str, Any
     merged = {**cand, **(body.get("edited") or {})} if action == "correct" else dict(cand)
     diff = edit_diff(cand, merged)
     layer = str(cand["layer"])
+    if layer == "mentions":
+        # Two human mentions at one (chapter, offset) trip the adapter's duplicate_key error, so a flagged
+        # duplicate can only be approved if its twin was not (reject one, or correct the offset).
+        key = (float(merged["chapter"]), int(merged["offset"]))
+        twin = next((m for m in load_workspace(out_dir, novel_id).get("mentions", [])
+                     if (float(m["chapter"]), int(m["offset"])) == key), None)
+        if twin is not None:
+            raise ReviewError(f"duplicate: a human mention already exists at chapter {key[0]:g} offset {key[1]}; reject this one or correct its offset")
     rec = {k: v for k, v in merged.items() if k not in _CANDIDATE_ONLY}
     rec["id"] = f"v_{cand['cand_id']}"
     rec["from_candidate"] = cand["cand_id"]
@@ -347,6 +364,28 @@ def apply_review(out_dir: Path, store: Store, novel_id: str, body: dict[str, Any
     save_workspace_and_export(out_dir, store, novel_id, ws)
     write_candidates(out_dir, novel_id, cands)
     return {"candidate": cand, "workspace": load_workspace(out_dir, novel_id)}
+
+
+def review_progress(out_dir: Path, novel_id: str) -> dict[str, Any]:
+    """Per-chapter, per-layer `{reviewed, uncertain, total}` over the candidate files.
+
+    reviewed = approved/corrected/rejected; uncertain counts as still open. Derived from the candidates
+    file alone (every candidate keeps its record after review), so it cannot drift from what was saved.
+    """
+    by_ch: dict[str, dict[str, dict[str, int]]] = {}
+    total: dict[str, dict[str, int]] = {}
+    for c in read_candidates(out_dir, novel_id):
+        ch = candidate_chapter(c)
+        slot = by_ch.setdefault("" if ch is None else f"{ch:g}", {}).setdefault(
+            c["layer"], {"reviewed": 0, "uncertain": 0, "total": 0})
+        tot = total.setdefault(c["layer"], {"reviewed": 0, "uncertain": 0, "total": 0})
+        for d in (slot, tot):
+            d["total"] += 1
+            if c.get("status") == STATUS_UNCERTAIN:
+                d["uncertain"] += 1
+            elif c.get("status") not in PENDING_STATUSES:
+                d["reviewed"] += 1
+    return {"by_chapter": by_ch, "total": total}
 
 
 class AnnotationStudioState:
@@ -424,7 +463,7 @@ def make_handler(state: AnnotationStudioState):
                         "counts": _counts(ws),
                         "pending_candidates": sum(
                             1 for r in read_candidates(state.out_dir, state.novel_id)
-                            if r.get("status") == STATUS_MACHINE
+                            if r.get("status") in PENDING_STATUSES
                         ),
                     }
                 )
@@ -457,10 +496,17 @@ def make_handler(state: AnnotationStudioState):
             if parsed.path == "/api/entities":
                 self._send_json(EntityRegistry.load(state.out_dir, state.novel_id).entities)
                 return
+            if parsed.path == "/api/review_progress":
+                self._send_json(review_progress(state.out_dir, state.novel_id))
+                return
             if parsed.path == "/api/candidates":
                 recs = read_candidates(state.out_dir, state.novel_id)
+                # ~17 MB for the whole RI set, so the UI asks for one chapter at a time.
+                if "chapter" in parse_qs(parsed.query):
+                    want = float(parse_qs(parsed.query)["chapter"][0])
+                    recs = [r for r in recs if candidate_chapter(r) == want]
                 if "all" not in parse_qs(parsed.query):
-                    recs = [r for r in recs if r.get("status") == STATUS_MACHINE]
+                    recs = [r for r in recs if r.get("status") in PENDING_STATUSES]
                 self._send_json({"candidates": recs})
                 return
             self.send_error(HTTPStatus.NOT_FOUND)
