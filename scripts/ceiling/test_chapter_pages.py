@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from scripts.ceiling.chapter_pages import build_derived_storyboard
+from scripts.ceiling.chapter_pages import assign_blocks, build_derived_storyboard
 
 
 def _sb_panel(pid: str, blocks: list[int], texts: list[str], shape: str = "standard") -> dict:
@@ -38,3 +38,10 @@ def test_letters_mapped_once_and_cards_kept() -> None:
     assert h3["visual"] == "C"
     sizes = [len(p["letters"]) for p in out["panels"] if p["panel_id"].startswith("n:1:h")]
     assert sizes[0] >= 1 and sizes[1] >= 1  # three letters split over the two panels sharing a beat
+
+
+def test_assign_blocks_covers_every_block_once() -> None:
+    out = assign_blocks(14, [(0, 5), (0, 5), (6, 11)])
+    flat = sorted(b for x in out for b in x)
+    assert flat == list(range(14))  # blocks 12-13 past every range still land somewhere
+    assert out[0] and out[1] and 6 in out[2]

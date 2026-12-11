@@ -87,6 +87,56 @@ def build_derived_storyboard(
     return {**storyboard, "panels": [d for _, _, d in derived]}, images
 
 
+def assign_blocks(n_blocks: int, ranges: list[tuple[int, int]]) -> list[list[int]]:
+    """Partition blocks 0..n_blocks-1 over harness panels by beat range (same rule as the storyboard mapping).
+
+    Why: `pages --format comic|webtoon` letters a panel with the spans of its `block_indexes`, so the panel plan must cover
+    every block exactly once or text is dropped or doubled.
+    """
+    groups: dict[tuple[int, ...], list[int]] = {}
+    for b in range(n_blocks):
+        dist = [_distance(b, r) for r in ranges]
+        best = min(dist)
+        groups.setdefault(tuple(i for i, d in enumerate(dist) if d == best), []).append(b)
+    out: list[list[int]] = [[] for _ in ranges]
+    for cands, blocks in groups.items():
+        for k, b in enumerate(blocks):
+            out[cands[min(len(cands) - 1, k * len(cands) // len(blocks))]].append(b)
+    return [sorted(x) for x in out]
+
+
+def _slot_kind(faces: int) -> str:
+    # the report keeps no shot type; faces drawn is the only record of how the frame reads
+    return "establishing" if faces == 0 else ("crowd" if faces >= 3 else "scene")
+
+
+def build_panel_plan_rows(
+    novel_id: str,
+    chapter: int,
+    harness_panels: list[dict[str, Any]],
+    ranges: list[tuple[int, int]],
+    blocks: list[list[int]],
+    id_prefix: str,
+) -> list[dict[str, Any]]:
+    """panel_plan.jsonl rows (schema_version 1) so the packaged `pages --format ...` route can page harness panels."""
+    from PIL import Image
+
+    scenes = list(dict.fromkeys(h["scene_id"] for h in harness_panels))
+    rows = []
+    for i, h in enumerate(harness_panels):
+        pid = f"{id_prefix}:h{i + 1:03d}"
+        with Image.open(h["path"]) as im:
+            w, ht = im.size
+        rows.append({
+            "schema_version": 1, "novel_id": novel_id, "chapter": float(chapter), "panel_seq": i + 1, "panel_id": pid,
+            "scene_index": scenes.index(h["scene_id"]), "slot_kind": _slot_kind(int(h.get("faces", 1))),
+            "lead_block": blocks[i][0] if blocks[i] else ranges[i][0], "block_indexes": blocks[i],
+            "prompt": h.get("caption_summary", ""), "engine": "zimage-v7-harness", "width": w, "height": ht, "seed": 0,
+            "image_path": f"{pid}.png", "cache_key": pid, "provenance": "generated",
+        })
+    return rows
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--report", required=True, help="autonomous_suite_report.json from run_autonomous_suite --chapter")
@@ -95,6 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--chapter", type=int, required=True)
     ap.add_argument("--images-out", required=True, help="panel version folder: gets <derived panel_id>.png and manifest.json")
     ap.add_argument("--out-storyboard", required=True)
+    ap.add_argument("--db", required=True, help="for the chapter's block count (panel_plan.jsonl covers every block once)")
     args = ap.parse_args(argv)
 
     job = json.loads(Path(args.report).read_text(encoding="utf-8"))[0]
@@ -109,6 +160,16 @@ def main(argv: list[str] | None = None) -> int:
     for pid, src in images.items():
         shutil.copyfile(src, out / f"{pid}.png")
     (out / "manifest.json").write_text(json.dumps(images, indent=1), encoding="utf-8")
+    import sqlite3
+
+    con = sqlite3.connect(f"file:{Path(args.db).resolve()}?mode=ro", uri=True)
+    n_blocks = len(json.loads(con.execute("SELECT blocks_json FROM chapter WHERE novel_id=? AND number=?", (sb["novel_id"], args.chapter)).fetchone()[0]))
+    con.close()
+    hp = job["panels"]
+    ranges = [_beat_range(bds[h["scene_id"]], int(h.get("beat_index", 0))) for h in hp]
+    blocks = assign_blocks(n_blocks, ranges)
+    rows = build_panel_plan_rows(sb["novel_id"], args.chapter, hp, ranges, blocks, f"{sb['novel_id']}:{args.chapter}")
+    (out / "panel_plan.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
     Path(args.out_storyboard).write_text(json.dumps(derived, indent=1, ensure_ascii=False), encoding="utf-8")
     n_letters_in = sum(len(p.get("letters", [])) for p in sb["panels"])
     n_letters_out = sum(len(p.get("letters", [])) for p in derived["panels"])
