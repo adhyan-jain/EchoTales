@@ -298,12 +298,18 @@ def make_runner_class():
             name = ([n for n in names if n.lower().startswith("echotales_cumulative")] or names)[-1]
             loc = s.pg.locator("main").get_by_text(re.compile(re.escape(name))).last  # innermost element showing the name
             (GOLD / "zips").mkdir(parents=True, exist_ok=True)
-            s.pace()
-            with s.pg.expect_download(timeout=120000) as d:
-                loc.click()
             dst = GOLD / "zips" / f"{tag}__{name}"
-            d.value.save_as(str(dst))
-            return dst
+            for attempt in range(3):  # save_as hit ENOENT once on a temp artifact the browser had already dropped (2026-12-12)
+                s.pace()
+                try:
+                    with s.pg.expect_download(timeout=120000) as d:
+                        loc.click()
+                    d.value.save_as(str(dst))
+                    if dst.exists() and zipfile.is_zipfile(dst):
+                        return dst
+                except Exception as e:
+                    s.say(f"download attempt {attempt + 1} failed: {type(e).__name__}: {str(e)[:120]}")
+            raise RuntimeError(f"could not download {name}")
 
         def finish_wait(s):
             """exchange() returns after one 25 min wait; a long drafting turn can take hours, keep waiting while busy."""
@@ -369,9 +375,9 @@ def make_runner_class():
                     s.send_and_collect(key, "(resume)", None)
             st["cur_url"] = s.pg.url; s.save()
             s.finish_batch(key, batch, tag)
-            # A clean prefix is what the prompt allows; ask in the same chat for the rest (twice at most) instead
+            # A clean prefix is what the prompt allows; ask in the same chat for the rest (each turn may cover only one or two chapters) instead
             # of leaving the range to a later round, because the chat already holds the chapters' context.
-            for more in (1, 2):
+            for more in range(1, 6):
                 if st["gold_progress"][nid] >= batch[2]:
                     break
                 sub = (nid, st["gold_progress"][nid] + 1, batch[2])
