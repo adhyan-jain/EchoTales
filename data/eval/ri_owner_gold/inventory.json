@@ -1,0 +1,397 @@
+{
+ "source": "EchoTales_cumulative_RI_ch035.zip",
+ "provenance": "owner_brief_review",
+ "inventory": {
+  "records": 12559,
+  "layers": {
+   "claims": 4305,
+   "events": 9,
+   "probes": 218,
+   "mentions": 7895,
+   "cannot_link": 43,
+   "offices": 5,
+   "characters": 84
+  },
+  "status": {
+   "machine_candidate": 12559
+  },
+  "model_id": {
+   "gpt-6.2-contextual-draft": 46,
+   "gpt-6.2": 12513
+  },
+  "review_required": {
+   "True": 12559
+  },
+  "per_chapter": {
+   "1": {
+    "mentions": 2,
+    "events": 1,
+    "claims": 23,
+    "probes": 3
+   },
+   "2": {
+    "mentions": 2,
+    "cannot_link": 1,
+    "claims": 11,
+    "probes": 3
+   },
+   "3": {
+    "characters": 6,
+    "mentions": 225,
+    "cannot_link": 3,
+    "offices": 1,
+    "claims": 85,
+    "probes": 6
+   },
+   "4": {
+    "characters": 12,
+    "mentions": 223,
+    "cannot_link": 3,
+    "offices": 1,
+    "events": 1,
+    "claims": 149,
+    "probes": 6
+   },
+   "5": {
+    "characters": 2,
+    "mentions": 174,
+    "claims": 79,
+    "probes": 4
+   },
+   "6": {
+    "characters": 1,
+    "mentions": 194,
+    "cannot_link": 2,
+    "offices": 1,
+    "claims": 129,
+    "probes": 6
+   },
+   "7": {
+    "characters": 1,
+    "mentions": 190,
+    "cannot_link": 1,
+    "claims": 105,
+    "probes": 5
+   },
+   "8": {
+    "characters": 3,
+    "mentions": 266,
+    "claims": 116,
+    "probes": 4
+   },
+   "9": {
+    "characters": 2,
+    "mentions": 307,
+    "cannot_link": 1,
+    "offices": 1,
+    "claims": 155,
+    "probes": 5
+   },
+   "10": {
+    "mentions": 172,
+    "claims": 89,
+    "probes": 4
+   },
+   "11": {
+    "characters": 3,
+    "mentions": 286,
+    "cannot_link": 1,
+    "events": 1,
+    "claims": 138,
+    "probes": 5
+   },
+   "12": {
+    "characters": 5,
+    "mentions": 299,
+    "cannot_link": 2,
+    "claims": 163,
+    "probes": 5
+   },
+   "13": {
+    "characters": 1,
+    "mentions": 183,
+    "claims": 99,
+    "probes": 4
+   },
+   "14": {
+    "characters": 5,
+    "mentions": 226,
+    "claims": 135,
+    "probes": 4
+   },
+   "15": {
+    "characters": 5,
+    "mentions": 241,
+    "cannot_link": 3,
+    "events": 2,
+    "claims": 119,
+    "probes": 7
+   },
+   "16": {
+    "characters": 1,
+    "mentions": 197,
+    "claims": 91,
+    "probes": 7
+   },
+   "17": {
+    "characters": 1,
+    "mentions": 269,
+    "cannot_link": 1,
+    "claims": 140,
+    "probes": 6
+   },
+   "18": {
+    "characters": 1,
+    "mentions": 462,
+    "cannot_link": 3,
+    "claims": 221,
+    "probes": 12
+   },
+   "19": {
+    "mentions": 175,
+    "cannot_link": 1,
+    "claims": 90,
+    "probes": 4
+   },
+   "20": {
+    "characters": 2,
+    "mentions": 258,
+    "cannot_link": 2,
+    "events": 1,
+    "claims": 115,
+    "probes": 5
+   },
+   "21": {
+    "characters": 3,
+    "mentions": 245,
+    "cannot_link": 2,
+    "events": 1,
+    "claims": 137,
+    "probes": 4
+   },
+   "22": {
+    "characters": 7,
+    "mentions": 241,
+    "cannot_link": 1,
+    "claims": 157,
+    "probes": 8
+   },
+   "23": {
+    "characters": 2,
+    "mentions": 277,
+    "claims": 165,
+    "probes": 9
+   },
+   "24": {
+    "characters": 5,
+    "mentions": 196,
+    "cannot_link": 1,
+    "claims": 127,
+    "probes": 8
+   },
+   "25": {
+    "mentions": 204,
+    "cannot_link": 1,
+    "claims": 119,
+    "probes": 7
+   },
+   "26": {
+    "mentions": 151,
+    "claims": 100,
+    "probes": 7
+   },
+   "27": {
+    "characters": 3,
+    "mentions": 212,
+    "cannot_link": 2,
+    "claims": 119,
+    "probes": 5
+   },
+   "28": {
+    "characters": 2,
+    "mentions": 319,
+    "cannot_link": 2,
+    "offices": 1,
+    "claims": 187,
+    "probes": 8
+   },
+   "29": {
+    "characters": 2,
+    "mentions": 216,
+    "cannot_link": 1,
+    "claims": 160,
+    "probes": 11
+   },
+   "30": {
+    "characters": 1,
+    "mentions": 223,
+    "cannot_link": 3,
+    "claims": 135,
+    "probes": 10
+   },
+   "31": {
+    "characters": 4,
+    "mentions": 246,
+    "cannot_link": 2,
+    "events": 1,
+    "claims": 137,
+    "probes": 10
+   },
+   "32": {
+    "characters": 3,
+    "mentions": 299,
+    "cannot_link": 2,
+    "events": 1,
+    "claims": 145,
+    "probes": 7
+   },
+   "33": {
+    "mentions": 294,
+    "cannot_link": 1,
+    "claims": 133,
+    "probes": 6
+   },
+   "34": {
+    "mentions": 215,
+    "cannot_link": 1,
+    "claims": 102,
+    "probes": 7
+   },
+   "35": {
+    "characters": 1,
+    "mentions": 206,
+    "claims": 130,
+    "probes": 6
+   }
+  },
+  "mentions_unresolved_identity_blank": 2833,
+  "mentions_is_unresolved": 2833,
+  "mentions_with_speaker": 2594,
+  "mentions_address": 677,
+  "mentions_with_known_by_offset": 1260,
+  "claims_by_category": {
+   "appearance_canon": 119,
+   "fact": 4117,
+   "relationship": 69
+  },
+  "claims_truth_status": {
+   "TRUE": 3052,
+   "CLAIMED": 1205,
+   "UNKNOWN": 48
+  },
+  "claims_with_observer": 4056,
+  "claims_with_witnesses": 0,
+  "claims_retracted": 0,
+  "entities_named": 96,
+  "top20_entities_by_mentions": [
+   [
+    "Fang Yuan",
+    2102
+   ],
+   [
+    "Fang Zheng",
+    553
+   ],
+   [
+    "Gu Yue Mo Yan",
+    219
+   ],
+   [
+    "Liquor Worm",
+    199
+   ],
+   [
+    "academy elder",
+    177
+   ],
+   [
+    "Shen Cui",
+    169
+   ],
+   [
+    "Gao Wan",
+    136
+   ],
+   [
+    "Flower Wine Monk",
+    129
+   ],
+   [
+    "Gu Yue Mo Bei",
+    104
+   ],
+   [
+    "fourth generation clan head",
+    79
+   ],
+   [
+    "Spring Autumn Cicada",
+    79
+   ],
+   [
+    "Ren Zu",
+    74
+   ],
+   [
+    "Gu Yue Chi Cheng",
+    68
+   ],
+   [
+    "Moonlight Gu",
+    58
+   ],
+   [
+    "Gu Yue Dong Tu",
+    57
+   ],
+   [
+    "Gu Yue Chi Lian",
+    55
+   ],
+   [
+    "Gu Yue Chi Chen",
+    49
+   ],
+   [
+    "unidentified corner man",
+    49
+   ],
+   [
+    "Gu Yue Mo Chen",
+    48
+   ],
+   [
+    "Jiang Ya",
+    48
+   ]
+  ]
+ },
+ "loader": {
+  "workspace_layer_counts": {
+   "challenge_frames": 0,
+   "challenge_participants": 0,
+   "challenge_designations": 0,
+   "challenge_claim_sources": 0,
+   "challenge_observer_knowledge": 0,
+   "challenge_temporal_state": 0
+  },
+  "goldset_mentions": 0,
+  "excluded_machine": 7895,
+  "machine_rows_total": 12559
+ },
+ "evidence": {
+  "checked": 12559,
+  "unchecked": 0,
+  "mismatch_by_layer": {},
+  "mismatch_chapters": {}
+ },
+ "vs_ri_studio_candidates": {
+  "new_mentions": 7895,
+  "old_mentions": 7879,
+  "old_in_new_chapters": 2086,
+  "shared_key": 1096,
+  "shared_same_identity": 984,
+  "old_only_in_new_chapters": 990,
+  "new_only": 6799
+ }
+}
