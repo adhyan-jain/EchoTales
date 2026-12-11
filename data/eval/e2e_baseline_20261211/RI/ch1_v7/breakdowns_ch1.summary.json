@@ -1,0 +1,30 @@
+{
+  "label": "breakdowns_ch1",
+  "cmd": [
+    "python",
+    "-m",
+    "scripts.maintenance.chapter_breakdowns",
+    "--db",
+    "data/scratch/e2e_baseline_20261211/reverend-insanity.db",
+    "--novel",
+    "reverend-insanity",
+    "--chapter",
+    "1",
+    "--out",
+    "data/scratch/e2e_baseline_20261211/v7/ch1/bd"
+  ],
+  "started_utc": "2026-12-11T18:15:02.803169+00:00",
+  "wall_s": 803.7,
+  "returncode": 0,
+  "oom_suspected": false,
+  "samples": 161,
+  "interval_s": 5.0,
+  "peak": {
+    "vram_used_mib": 6875,
+    "ram_used_mib": 10662,
+    "swap_used_mib": 15201,
+    "tree_rss_mib": 63
+  },
+  "min_ram_available_mib": 5024,
+  "note": "vram is device-wide (includes ollama runners); tree_rss excludes the ollama daemon"
+}

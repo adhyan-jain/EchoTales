@@ -1,0 +1,27 @@
+model backend: ollama
+=== storyboard reverend-insanity chapter 1 ===
+  6 scenes: b0-18, b19-24, b25-30, b31-37, b38-79, b80-85
+  window b0-13: 9 panels (39s)
+  window b14-18: 6 panels (29s)
+  window b19-24: 5 panels (23s)
+  window b25-30: 7 panels (21s)
+  window b31-37: 5 panels (23s)
+  window b38-51: 13 panels (52s)
+  window b52-65: 7 panels (47s)
+  window b66-79: 6 panels (52s)
+  window b80-85: 6 panels (27s)
+78 panels, 6 scenes, model qwen3:8b
+| Row | Ours | Reference |
+|---|---|---|
+| Panels | 78 | 84 |
+| Cold open | True | True |
+| Layers used | 4 | 4 |
+| Letter kinds | 6 | 8 |
+| SFX letters | 17 | 10 |
+| Inserts + extreme close-ups | 1 | 10 |
+| Crowd individuals | 0 | 5 |
+| Referenced insets | 0 | 2 |
+| Panel shapes used | 4 | 5 |
+| Scene cuts signalled (director's own segments) | 4 of 5 | 3 of 3 |
+rule violations before repair: 126 {'speech_lost': 15, 'name_not_in_cast': 29, 'invented_no_reason': 8, 'card_empty': 1, 'visual_names_absent': 2, 'panel_overstuffed': 3, 'speaker_not_present': 3, 'referenced_in_room': 1, 'visual_repeat': 1, 'shape_variety': 1, 'layer_mismatch': 21, 'cast_outside_present': 30, 'invented_no_evidence': 8, 'parallel_cut_unmatched': 3}
+rule violations after repair:  22 {'invented_speech': 8, 'card_empty': 1, 'visual_names_absent': 2, 'visual_repeat': 7, 'cut_unsignalled': 1, 'emotion_missing': 3}
