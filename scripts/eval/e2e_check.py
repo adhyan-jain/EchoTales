@@ -14,17 +14,23 @@ import sys
 from pathlib import Path
 
 VERSION_FILES = [
-    "panel_plan.jsonl", "prompt_cache.json", "manifest.jsonl", "vision_check.jsonl", "render_artifact.jsonl",
-    "run_stats.json",
+    "panel_plan.jsonl", "prompt_cache.json", "manifest.jsonl", "vision_check.jsonl", "run_stats.json",
 ]
+# render_artifact.jsonl is only written when the generate branch appends a RenderArtifact (panels.py ~3352/3455);
+# the v74 RI baseline production run produced none, so its absence is not a failure.
+OPTIONAL_VERSION_FILES = ["render_artifact.jsonl"]
 
 
 def check(code: str, chapter: int, version_dir: Path, root: Path) -> dict[str, bool]:
     res: dict[str, bool] = {}
     for f in VERSION_FILES:
         res[f"version/{f}"] = (version_dir / f).is_file()
-    refs = version_dir / "references"
-    res["version/references/"] = refs.is_dir() and any(refs.iterdir())
+    for f in OPTIONAL_VERSION_FILES:
+        res[f"version/{f} (optional)"] = (version_dir / f).is_file()
+    # Character reference sheets are novel-level (character_ref.py: paths.asset_dir(novel, "references")), not
+    # per-version, so the per-version references/ dir never exists.
+    refs = root / "data" / "novels" / code / "references"
+    res["novel/references/"] = refs.is_dir() and any(refs.iterdir())
     pages = root / "data" / "novels" / code / "pages" / f"ch{chapter}"
     for ext in ("png", "pdf", "cbz"):
         res[f"pages/*.{ext}"] = pages.is_dir() and any(pages.rglob(f"*.{ext}"))
@@ -45,7 +51,7 @@ def main() -> int:
     res = check(a.code, a.chapter, a.version_dir, a.root)
     for k, ok in res.items():
         print(f"{'OK     ' if ok else 'MISSING'} {k}")
-    missing = [k for k, ok in res.items() if not ok]
+    missing = [k for k, ok in res.items() if not ok and "(optional)" not in k]
     print(json.dumps({"missing": missing}))
     return 1 if missing else 0
 
