@@ -250,7 +250,10 @@ def run_chapter_scenes(
             picks=picks,
             spec_key_map=spec_key_map,
         )
-        for item in res:
+        for item, pnl in zip(res, panels, strict=True):
+            # beat_index/scene_id let a pages step map a panel back to its beat's blocks (storyboard lettering)
+            item["scene_id"] = sc_id
+            item["beat_index"] = pnl.beat_index
             p = Path(item["path"])
             qa = _vlm_check(p, f"{sc_id} ({wb.genre_label})", ["speech bubble", "text box", "giant monster"])
             item["vlm_qa"] = qa
@@ -272,10 +275,33 @@ def run_chapter_scenes(
     }
 
 
+def chapter_window_job(
+    novel_id: str,
+    db_path: Path,
+    chapter: int,
+    breakdowns_dir: Path,
+    max_panels: int,
+    picks: dict[str, str] | None,
+    spec_map: dict[str, str] | None,
+    name: str = "",
+) -> tuple[Any, ...]:
+    """One whole-chapter job from block-window breakdowns (scripts/maintenance/chapter_breakdowns.py), like `lotm_ch01_full`.
+
+    Why: the built-in RI jobs render only the hand-gold scenes (ch1: 3 scenes, blocks 0-85) or one held-out breakdown, so no
+    RI chapter was ever rendered end to end; windows cover every block.
+    """
+    paths = sorted(Path(breakdowns_dir).glob("w*.json"))
+    return (name or f"ri_ch{chapter:02d}_windows", novel_id, Path(db_path), chapter, paths, max_panels, picks, spec_map, None)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Run autonomous panel suite across RI Ch1, RI Ch20/150, LotM Ch1, ORV Ch1")
     ap.add_argument("--out", default="data/scratch/ceiling/auto_suite")
     ap.add_argument("--only", nargs="*", default=[], help="Optional subset of job names to run")
+    ap.add_argument("--chapter", type=int, default=None, help="Run ONLY one whole RI chapter from --breakdowns-dir windows instead of the built-in jobs")
+    ap.add_argument("--breakdowns-dir", default="", help="With --chapter: folder of w*.json window breakdowns")
+    ap.add_argument("--db", default="data/db/reverend-insanity.db", help="With --chapter: database for prose, facts and cast cues")
+    ap.add_argument("--max-panels", type=int, default=5, help="With --chapter: panels planned per window")
     args = ap.parse_args(argv)
     out_root = Path(args.out)
     out_root.mkdir(parents=True, exist_ok=True)
@@ -377,6 +403,11 @@ def main(argv: list[str] | None = None) -> int:
             },
         ),
     ]
+
+    if args.chapter is not None:
+        if not args.breakdowns_dir:
+            ap.error("--chapter needs --breakdowns-dir")
+        jobs = [chapter_window_job("reverend-insanity", Path(args.db), args.chapter, Path(args.breakdowns_dir), args.max_panels, ri_entity_picks, ri_spec_keys)]
 
     summary: list[dict[str, Any]] = []
     for name, novel_id, db_p, ch_num, bd_paths, max_p, picks, spec_map, wb_ov in jobs:
