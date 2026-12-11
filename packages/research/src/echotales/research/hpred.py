@@ -50,6 +50,7 @@ class PrefixView:
 
     def __init__(self, names: Iterable[NameMention], horizon: int) -> None:
         self.horizon = horizon
+        self._memo: dict[tuple, object] = {}  # per-view caches; a view is immutable so they cannot go stale
         self._by_ch: dict[int, list[NameMention]] = collections.defaultdict(list)
         for n in names:
             if n.chapter <= horizon:
@@ -62,6 +63,22 @@ class PrefixView:
 
     def chapters(self) -> range:
         return range(1, self.horizon + 1)
+
+    def counts(self) -> dict[int, collections.Counter]:
+        if ("counts",) not in self._memo:
+            self._memo[("counts",)] = {t: collections.Counter(n.self_id for n in self.chapter(t)) for t in self.chapters()}
+        return self._memo[("counts",)]  # type: ignore[return-value]
+
+    def pairs(self, t: int) -> set[frozenset[str]]:
+        if ("pairs", t) not in self._memo:
+            self._memo[("pairs", t)] = _pairs(self.chapter(t))
+        return self._memo[("pairs", t)]  # type: ignore[return-value]
+
+    def title_genders(self) -> dict[str, str | None]:
+        if ("tg",) not in self._memo:
+            allnames = [n for t in self.chapters() for n in self.chapter(t)]
+            self._memo[("tg",)] = {s: title_gender(allnames, s) for s in {n.self_id for n in allnames}}
+        return self._memo[("tg",)]  # type: ignore[return-value]
 
 
 class Book:
@@ -111,17 +128,13 @@ def _bucket(n: int) -> int:
     return 0 if n <= 1 else 1 if n <= 3 else 2 if n <= 7 else 3
 
 
-def _counts(prefix: PrefixView, upto: int) -> dict[int, collections.Counter]:
-    return {t: collections.Counter(n.self_id for n in prefix.chapter(t)) for t in range(1, upto + 1)}
-
-
 def presence_q(prefix: PrefixView, self_id: str, c: int, extra: int = 1) -> float:
     """P(s named in c+1 | the hypothesis makes s active in c), from transitions seen inside chapters <= c.
 
     Class = (named in c-1?, activity bucket in c including the hypothesis' own mention when it is not already a name row: `extra`). Laplace-smoothed, so a class with no
     history returns 0.5 rather than a confident guess. Transitions are only counted where both chapters are in the prefix.
     """
-    cnt = _counts(prefix, c)
+    cnt = prefix.counts()
     num: dict[tuple[int, int], list[int]] = collections.defaultdict(lambda: [0, 0])
     selves = {s for ch in cnt.values() for s in ch}
     for t in range(2, c):  # (t-1, t) -> t+1 with t+1 <= c-... all in the prefix
@@ -168,18 +181,17 @@ def predict(prefix: PrefixView, c: int, pos: int, text: str, self_id: str, extra
 
     `extra` is 1 for a pronoun link (its mention is not a name row, so the hypothesis adds one to s's activity) and 0 for a name row.
     """
-    if prefix.horizon < c:
-        raise FutureAccessError("prefix horizon is before the mention's chapter")
+    if prefix.horizon != c:  # a longer view would let the presence/knowledge statistics see chapters after c
+        raise FutureAccessError(f"prefix horizon {prefix.horizon} is not the mention's chapter {c}")
     cur = prefix.chapter(c)
     near = co_present(cur, pos, self_id)
     met: set[str] = set()
     for t in range(1, c):
-        for pr in _pairs(prefix.chapter(t)):
+        for pr in prefix.pairs(t):
             if self_id in pr:
                 met |= pr - {self_id}
-    allnames = [n for t in prefix.chapters() for n in prefix.chapter(t)]
     return Prediction(self_id, presence_q(prefix, self_id, c, extra), frozenset(near), frozenset(near & met),
-                      title_gender(allnames, self_id), surface_gender(text))
+                      prefix.title_genders().get(self_id), surface_gender(text))
 
 
 def errors(pred: Prediction, next_names: Sequence[NameMention]) -> dict[str, float]:

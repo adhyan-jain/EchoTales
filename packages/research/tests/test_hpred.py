@@ -87,3 +87,14 @@ def test_auc_matches_hand_value_and_ties():
     assert h.auc([1, 1, 0, 0], [0.9, 0.8, 0.2, 0.1]) == 1.0
     assert h.auc([1, 0, 1, 0], [0.5, 0.5, 0.5, 0.5]) == 0.5
     assert h.auc([1, 1], [0.1, 0.2]) is None
+
+
+def test_recorded_r2_run_passed_its_own_leakage_check():
+    import json
+    from pathlib import Path
+
+    f = Path(__file__).resolve().parents[3] / "data/eval/rnd2/r2_hpred.json"
+    if not f.exists():
+        pytest.skip("r2_hpred.json not produced yet")
+    d = json.loads(f.read_text())
+    assert d["leakage_test"]["pass"] and d["holdout_touched"] is False and d["dev_only"] is True
