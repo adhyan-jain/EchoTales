@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
@@ -139,6 +140,51 @@ def _cached_snapshot(model_id: str) -> str | None:
         if (snapshot / "model_index.json").exists():
             return str(snapshot)
     return None
+
+
+def _stats_worker(model_key: str) -> Any:
+    """The compiled-route worker for `model_key` (the same instance the batch uses), or None if it cannot be built."""
+    try:
+        from echotales.pipeline.render.compiled_route import worker_for
+
+        return worker_for(model_key)
+    except Exception:  # noqa: BLE001 - stats are a sidecar; never fail a render for them
+        return None
+
+
+def write_run_stats(
+    dirs: Any, image_stats: list[dict[str, Any]], *, model: str, render_wall_s: float, image_wall_s: float
+) -> None:
+    """Write `run_stats.json` (per-image seconds, peak VRAM, model, totals) into each panel version dir.
+
+    Why: `LocalZImageWorker.stats` lived only in memory, so the 2026-11-22 e2e run had to read VRAM peaks off nvidia-smi
+    by hand (data/eval/e2e_20261122/README.md). `non_image_wall_s` is the render's wall time outside the image batch:
+    director/LLM calls plus prompt assembly and the vision check, the cheapest honest split of the LLM phase.
+    """
+    images = [
+        {
+            "seed": r.get("seed"), "seconds": r.get("seconds"), "denoise_peak_gib": r.get("denoise_peak_gib"),
+            "encode_peak_gib": r.get("encode_peak_gib"), "width": r.get("width"), "height": r.get("height"),
+        }
+        for r in image_stats
+    ]
+    secs = [i["seconds"] for i in images if isinstance(i["seconds"], (int, float))]
+    peaks = [i["denoise_peak_gib"] for i in images if isinstance(i["denoise_peak_gib"], (int, float))]
+    doc = {
+        "model": model,
+        "images": images,
+        "totals": {
+            "image_count": len(images),
+            "image_seconds": round(sum(secs), 2),
+            "peak_vram_gib": max(peaks, default=None),
+            "image_batch_wall_s": round(image_wall_s, 2),
+            "render_wall_s": round(render_wall_s, 2),
+            "non_image_wall_s": round(max(render_wall_s - image_wall_s, 0.0), 2),
+        },
+    }
+    for d in dirs:
+        Path(d).mkdir(parents=True, exist_ok=True)
+        (Path(d) / "run_stats.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
 
 
 def _vision_skipped(reason: str) -> list[dict[str, Any]]:
@@ -1747,6 +1793,9 @@ def render_panels(
     # only buried the chapters one directory deeper.
     out_dir = Path(out_dir) if out_dir is not None else paths.asset_dir(novel_id, "panels")
     report = PanelReport(novel_id=novel_id, engine=engine.name)
+    _render_t0 = time.time()
+    _image_stats: list[dict[str, Any]] = []
+    _image_wall_s = 0.0
     from echotales.pipeline.compute import DENSITY_BLOCKS_PER_PANEL, density_error
 
     if (bad_density := density_error(density)) is not None:
@@ -3332,12 +3381,17 @@ def render_panels(
         if pending_batch:
             from echotales.pipeline.render.compiled_route import generate_compiled_batch
 
+            _model_key = get_settings().render_image_model
+            _stats_before = len(getattr(_stats_worker(_model_key), "stats", []))
+            _gen_t0 = time.time()
             _failed = generate_compiled_batch(
                 [req for req, _ in pending_batch],
                 [secs for _, secs in pending_batch],
-                get_settings().render_image_model,
+                _model_key,
                 greyscale=_panel_mode == "manga",
             )
+            _image_wall_s += time.time() - _gen_t0
+            _image_stats.extend(getattr(_stats_worker(_model_key), "stats", [])[_stats_before:])
             if _failed:
                 # The cache index and digest map were filled when each panel was queued, before the worker wrote
                 # anything; a panel that never got a file must not be served as a cache hit or a dedupe source later.
@@ -3402,6 +3456,12 @@ def render_panels(
         (out_dir / "render_artifact.jsonl").write_text(
             "\n".join(json.dumps(asdict(a), default=str) for a in render_artifacts) + "\n",
             encoding="utf-8",
+        )
+    if _image_wall_s:
+        _dirs = set(by_run_dir) or {out_dir}
+        write_run_stats(
+            _dirs, _image_stats, model=get_settings().render_image_model,
+            render_wall_s=time.time() - _render_t0, image_wall_s=_image_wall_s,
         )
     if cache_path is not None:
         dump_prompt_cache(cache_path, prompt_cache)

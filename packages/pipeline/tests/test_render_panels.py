@@ -672,3 +672,21 @@ def test_a_block_range_does_not_move_a_block_across_a_body_change(tmp_path) -> N
     plans = [json.loads(line) for p in (tmp_path / "panels").rglob("panel_plan.jsonl") for line in p.read_text().splitlines()]
     persona_ids = {c["persona_id"] for r in plans for c in r["cast"]}
     assert persona_ids == {"t:self1:body1"}, persona_ids
+
+
+def test_write_run_stats_persists_per_image_and_totals(tmp_path) -> None:
+    import json
+
+    from echotales.pipeline.render.panels import write_run_stats
+
+    stats = [
+        {"seed": 1, "seconds": 10.0, "denoise_peak_gib": 5.5, "encode_peak_gib": 4.0, "width": 832, "height": 1216},
+        {"seed": 2, "seconds": 12.5, "denoise_peak_gib": 6.1, "encode_peak_gib": 4.0, "width": 832, "height": 1216},
+    ]
+    write_run_stats([tmp_path / "v1"], stats, model="z-image-turbo", render_wall_s=100.0, image_wall_s=40.0)
+    doc = json.loads((tmp_path / "v1" / "run_stats.json").read_text())
+    assert doc["model"] == "z-image-turbo"
+    assert doc["totals"]["image_count"] == 2
+    assert doc["totals"]["image_seconds"] == 22.5
+    assert doc["totals"]["peak_vram_gib"] == 6.1
+    assert doc["totals"]["non_image_wall_s"] == 60.0
