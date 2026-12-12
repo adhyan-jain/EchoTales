@@ -26,8 +26,10 @@ from echotales.pipeline.pages.composer import (
     assign_roles,
     compose_pages,
 )
+from echotales.pipeline.pages.condense import condense_text
 from echotales.pipeline.pages.export import EXPORT_FORMATS, export_pages, split_strip
 from echotales.pipeline.pages.lettering import LetterItem, LetterKind, Overflow
+from echotales.pipeline.pages.metrics import lettering_metrics
 from echotales.pipeline.pages.render import render_page
 from echotales.pipeline.render.anime import latest_panels_version
 from echotales.pipeline.render.director import _delivery_intensity
@@ -96,7 +98,7 @@ def _position_of(plan: PanelPlan, span: Span) -> str | None:
 
 
 def panel_lettering(
-    plan: PanelPlan, spans_by_block: dict[int, list[Span]]
+    plan: PanelPlan, spans_by_block: dict[int, list[Span]], *, condense: bool = False
 ) -> tuple[list[LetterItem], PageFacts, list[Overflow]]:
     """The panel's lettering items, the facts the role rules need, and what was left out on purpose."""
     items: list[LetterItem] = []
@@ -128,6 +130,12 @@ def panel_lettering(
                     omitted.append(Overflow(s.id, "omitted", s.text))
             # Exposition, system windows and crowd noise are not drawn (`SpanType.is_renderable_visually`).
     facts = PageFacts(plan.scene_index, plan.slot_kind, intensity, dialogue)
+    if condense:
+        condensed: list[LetterItem] = []
+        for item in items:
+            for text in condense_text(item.text):
+                condensed.append(replace(item, text=text))
+        items = condensed
     return items, facts, omitted
 
 
@@ -143,6 +151,7 @@ def build_chapter_pages(
     suffix: str | None = None,
     panels_version: str | None = None,
     look: str = "colour",
+    condense: bool | None = None,
 ) -> ChapterPages:
     """Page one chapter from its latest rendered panels. Writes `<out_root>/chN/vN_<suffix>/`.
 
@@ -160,6 +169,10 @@ def build_chapter_pages(
     if not plans:
         raise ValueError(f"{version_dir} has an empty panel plan; render chapter {chapter:g} again")
 
+    if condense is None:
+        from echotales.pipeline.config import get_settings
+
+        condense = get_settings().lettering_condense
     spans_by_block: dict[int, list[Span]] = defaultdict(list)
     for s in store.get_spans(novel_id, chapter):
         spans_by_block[s.block_index].append(s)
@@ -168,13 +181,24 @@ def build_chapter_pages(
     lettering: dict[str, list[LetterItem]] = {}
     facts: list[PageFacts] = []
     omitted: list[Overflow] = []
+    metric_panels: list[dict] = []
     for plan in plans:
         image_path = version_dir / plan.image_path
         if not image_path.is_file():
             raise FileNotFoundError(f"panel image {image_path} named by the panel plan is missing; render chapter {chapter:g} again")
         images[plan.panel_id] = Image.open(image_path).convert("RGB")
-        items, f, om = panel_lettering(plan, spans_by_block)
+        # Preserve a local before/after ledger: Q1's gate compares the same
+        # page plan, so a source beat cannot disappear behind a condensed line.
+        before_items, f, om = panel_lettering(plan, spans_by_block, condense=False)
+        items = before_items
+        if condense:
+            items, _, _ = panel_lettering(plan, spans_by_block, condense=True)
         lettering[plan.panel_id] = items
+        metric_panels.append({
+            "source_blocks": list(plan.block_indexes),
+            "letters_before": [{"text": item.text} for item in before_items],
+            "letters": [{"text": item.text} for item in items],
+        })
         facts.append(f)
         omitted += om
     roles = assign_roles(facts)
@@ -187,7 +211,7 @@ def build_chapter_pages(
         # The strip's gutters depend on how much lettering each panel pushes off the picture, which
         # depends on the panel's size. Letter once with a generous strip to measure it, then lay the
         # strip out with exactly that much room (4.185).
-        _, probe = render_page(layouts[0], images, lettering, rtl=False, probe_gutters=True)
+        _, probe = render_page(layouts[0], images, lettering, rtl=False, probe_gutters=True, carry_overflow=condense)
         composer_panels = [
             replace(cp, letter_gap=probe[cp.panel_id].gutter_used if cp.panel_id in probe else 0) for cp in composer_panels
         ]
@@ -199,7 +223,7 @@ def build_chapter_pages(
     fonts: list[int] = []
     in_gutter = 0
     for layout in layouts:
-        page, results = render_page(layout, images, lettering, rtl=rtl, look=look)
+        page, results = render_page(layout, images, lettering, rtl=rtl, look=look, carry_overflow=condense)
         for panel_id, res in results.items():
             overflow += [_overflow_row(o, panel_id) for o in res.overflow]
             fonts += [p.font_size for p in res.placed if p.style != "sfx"]
@@ -218,6 +242,8 @@ def build_chapter_pages(
         series=novel_row.get("title", novel_id), number=f"{chapter:g}", manga=rtl,
     )
     manifest = out_dir / "pages.json"
+    metric_payload = lettering_metrics({"panels": metric_panels})
+    metric_payload["empty_last_page"] = not rendered or rendered[-1].width == 0 or rendered[-1].height == 0
     manifest.write_text(
         json.dumps(
             {
@@ -226,6 +252,8 @@ def build_chapter_pages(
                 # Legibility and placement as drawn: smallest font in px at the export size, and how many
                 # bubbles had no clear spot on the picture and went to the gutter instead.
                 "min_font_px": min(fonts) if fonts else None, "gutter_bubbles": in_gutter,
+                "lettering": {"panels": metric_panels},
+                "lettering_metrics": metric_payload,
             },
             indent=2,
         ),

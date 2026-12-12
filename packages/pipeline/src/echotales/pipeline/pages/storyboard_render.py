@@ -213,7 +213,7 @@ def _bg_colour_at(bg: np.ndarray, y: int) -> tuple[int, int, int]:
 
 def render_storyboard_strip(
     storyboard: Storyboard, images: Mapping[str, Path | Image.Image], style: StyleTable | None = None,
-    *, faces: FaceBoxes | None = None, drama_fx: bool = True,
+    *, faces: FaceBoxes | None = None, drama_fx: bool = True, carry_overflow: bool = False,
 ) -> StripResult:
     """`drama_fx` (default on for the storyboard path: the bake-off pictures read flat without it, ART_DRAMA; pass False for a plain
     page) adds the drama layer of `pages/drama_fx.py`: per-purpose speed
@@ -244,14 +244,14 @@ def render_storyboard_strip(
             h = min(s(style.shape_height["inset"]), int(width * 0.42))
         meas_w = max(w, int(width * 0.62))
         big_sfx = p.purpose == Purpose.COLD_OPEN or p.shape == Shape.BLEED
-        ms = [gl.measure(i, lt, style, layer, panel_w=meas_w, panel_h=h, big_sfx=big_sfx) for i, lt in enumerate(p.letters)]
+        ms = [gl.measure(i, lt, style, layer, panel_w=meas_w, panel_h=h, big_sfx=big_sfx, carry_overflow=carry_overflow) for i, lt in enumerate(p.letters)]
         text_h = sum(m.size[1] + s(34) for m in ms if m.kind != LetterKind.SFX)
         if p.shape == Shape.TEXT_ONLY:
             h = max(h, text_h + 2 * s(64))
         elif text_h:
             h = max(h, min(int(text_h / 0.55 + s(80)), int(h * 1.9)))
             # Re-measure against the final height so the font floor, not the old height, limits the fit.
-            ms = [gl.measure(i, lt, style, layer, panel_w=meas_w, panel_h=h, big_sfx=big_sfx) for i, lt in enumerate(p.letters)]
+            ms = [gl.measure(i, lt, style, layer, panel_w=meas_w, panel_h=h, big_sfx=big_sfx, carry_overflow=carry_overflow) for i, lt in enumerate(p.letters)]
         g = _gap(prev, p, style)
         if p.shape == Shape.DIAGONAL and prev is not None:
             g = max(g - s(style.diagonal_slant) // 2, s(20))
@@ -359,7 +359,8 @@ def render_storyboard_strip(
 
         def redo(m: gl.Measured, att: float, _gm=gm, _p=p, _layer=layer) -> gl.Measured:
             return gl.measure(m.idx, m.letter, style, _layer, panel_w=_gm["meas_w"], panel_h=_gm["rect"][3] - _gm["rect"][1],
-                              scale_down=att, big_sfx=_p.purpose == Purpose.COLD_OPEN or _p.shape == Shape.BLEED)
+                              scale_down=att, big_sfx=_p.purpose == Purpose.COLD_OPEN or _p.shape == Shape.BLEED,
+                              carry_overflow=carry_overflow)
 
         if p.shape == Shape.TEXT_ONLY:
             order = [m for m in ms if m.kind != LetterKind.SFX]
@@ -567,16 +568,16 @@ def find_empty_voids(
 
 def render_storyboard_webtoon(
     storyboard: Storyboard, images: Mapping[str, Path], out_dir: Path, style: StyleTable | None = None,
-    *, faces: FaceBoxes | None = None, drama_fx: bool = True,
+    *, faces: FaceBoxes | None = None, drama_fx: bool = True, carry_overflow: bool = False,
 ) -> list[Path]:
     """Slices `slice_001.png` ... plus `contact.png` and `layout.json` under `out_dir`; returns the slice paths."""
     import json
 
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    res = render_storyboard_strip(storyboard, images, style, faces=faces, drama_fx=drama_fx)
+    res = render_storyboard_strip(storyboard, images, style, faces=faces, drama_fx=drama_fx, carry_overflow=carry_overflow)
     bounds = [0, *res.cuts, res.strip.height]
-    slices = [res.strip.crop((0, a, res.strip.width, b)) for a, b in itertools.pairwise(bounds)]
+    slices = [res.strip.crop((0, a, res.strip.width, b)) for a, b in itertools.pairwise(bounds) if b > a]
     paths = []
     named_slices: list[tuple[str, Image.Image]] = []
     for i, im in enumerate(slices, 1):
@@ -591,7 +592,7 @@ def render_storyboard_webtoon(
         "voids": voids,
         "overflow": [o.__dict__ for o in res.overflow],
         "panels": [{"panel_id": p.panel_id, "rect": list(p.rect), "shape": p.shape, "layer": p.layer} for p in res.panels],
-        "letters": [{"panel_id": p.panel_id, "kind": p.kind, "box": p.box, "tail_tip": p.tail_tip, "font_px": p.font_px}
+        "letters": [{"panel_id": p.panel_id, "kind": p.kind, "box": p.box, "tail_tip": p.tail_tip, "font_px": p.font_px, "text": p.text}
                     for p in res.placed],
     }, indent=1))
     return paths

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import itertools
 import xml.etree.ElementTree as ET
 import zipfile
 from collections.abc import Sequence
@@ -33,7 +34,9 @@ def split_strip(strip: Image.Image, layout: PageLayout, max_height: int = WEBTOO
         nxt = min((r.y for r in layout.panels if r.y >= best), default=limit)
         cuts.append(min((best + nxt) // 2 if nxt > best else best, limit))
     cuts.append(strip.height)
-    return [strip.crop((0, a, strip.width, b)) for a, b in zip(cuts, cuts[1:], strict=False)]
+    # Duplicate cut points can arise when a panel ends exactly at a limit; an
+    # empty final export is a page-level defect, not a harmless placeholder.
+    return [strip.crop((0, a, strip.width, b)) for a, b in itertools.pairwise(cuts) if b > a]
 
 
 def _comic_info(title: str, series: str, number: str, pages: int, manga: bool) -> bytes:

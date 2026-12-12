@@ -360,22 +360,48 @@ def _sfx(img: Image.Image, rect: tuple[int, int, int, int], item: LetterItem) ->
 
 
 def _pieces(
-    text: str, style: str, max_w: float, max_h: float, base: int, floor: int, span_id: str, overflow: list[Overflow]
+    text: str, style: str, max_w: float, max_h: float, base: int, floor: int, span_id: str, overflow: list[Overflow],
+    *, carry_overflow: bool = False,
 ) -> list[tuple[str, _Fit]]:
-    """The text as one bubble, two bubbles, or a truncated bubble, recording which in `overflow`."""
+    """Fit text, retaining legacy truncation unless Q1's opt-in reflow is active."""
     fit = _fit(text, style, max_w, max_h, base, floor)
     if fit is not None:
         return [(text, fit)]
     words = text.split()
-    half = len(words) // 2
-    parts = [" ".join(words[:half]), " ".join(words[half:])] if half else [text]
-    fits = [_fit(p, style, max_w, max_h, base, floor) for p in parts]
-    if len(parts) == 2 and all(fits):
-        overflow.append(Overflow(span_id, "split"))
-        return [(p, f) for p, f in zip(parts, fits, strict=True) if f is not None]
-    if (cut := _truncate(words, style, max_w, max_h, base, floor)) is not None:
-        overflow.append(Overflow(span_id, "truncated", cut[2]))
-        return [(cut[0], cut[1])]
+    if not carry_overflow:
+        half = len(words) // 2
+        parts = [" ".join(words[:half]), " ".join(words[half:])] if half else [text]
+        fits = [_fit(p, style, max_w, max_h, base, floor) for p in parts]
+        if len(parts) == 2 and all(fits):
+            overflow.append(Overflow(span_id, "split"))
+            return [(p, f) for p, f in zip(parts, fits, strict=True) if f is not None]
+        if (cut := _truncate(words, style, max_w, max_h, base, floor)) is not None:
+            overflow.append(Overflow(span_id, "truncated", cut[2]))
+            return [(cut[0], cut[1])]
+        return []
+    # Q1: the 21% verbatim/clipped-balloon audit requires carry-forward
+    # bubbles, because an ellipsis silently loses the end of a spoken beat.
+    parts: list[tuple[str, _Fit]] = []
+    while words:
+        lo, hi, best = 1, len(words), None
+        while lo <= hi:
+            cut = (lo + hi) // 2
+            candidate = " ".join(words[:cut])
+            fit = _fit(candidate, style, max_w, max_h, base, floor)
+            if fit is not None:
+                best = (cut, candidate, fit)
+                lo = cut + 1
+            else:
+                hi = cut - 1
+        if best is None:
+            break
+        cut, candidate, fit = best
+        parts.append((candidate, fit))
+        words = words[cut:]
+    if parts and not words:
+        if len(parts) > 1:
+            overflow.append(Overflow(span_id, "split"))
+        return parts
     return []
 
 
@@ -387,6 +413,7 @@ def letter_panel(
     rtl: bool,
     subject: SubjectMap | None = None,
     gutter_below: int = 0,
+    carry_overflow: bool = False,
 ) -> LetterResult:
     """Draw `items` into `img` inside `rect` (x, y, w, h), in order. Mutates `img`.
 
@@ -418,12 +445,12 @@ def letter_panel(
         max_w = rw * (0.9 if style == "narration" else 0.62)
         # Captions are the quiet voice: a notch smaller than speech, never below the legibility floor.
         sbase = max(floor, round(base * 0.82)) if style == "narration" else base
-        pieces = _pieces(text, style, max_w, rh * 0.4, sbase, floor, item.span_id, result.overflow)
+        pieces = _pieces(text, style, max_w, rh * 0.4, sbase, floor, item.span_id, result.overflow, carry_overflow=carry_overflow)
         force_gutter = False
         if not pieces:
             if gutter_below > 0:
                 # No legible fit on the picture: the gutter is wider and taller, so the same text fits there.
-                pieces = _pieces(text, style, rw * 0.92, GUTTER_MAX_H, sbase, floor, item.span_id, result.overflow)
+                pieces = _pieces(text, style, rw * 0.92, GUTTER_MAX_H, sbase, floor, item.span_id, result.overflow, carry_overflow=carry_overflow)
                 force_gutter = bool(pieces)
             if not pieces:
                 result.overflow.append(Overflow(item.span_id, "unplaced", text))
@@ -483,3 +510,10 @@ def letter_panel(
             if spot.in_gutter:
                 result.gutter_used = max(result.gutter_used, box[3] + gutter_pad - (ry + rh))
     return result
+
+
+def lettering_metrics(pages):
+    """Compatibility entry point for the Q1 metrics API."""
+    from echotales.pipeline.pages.metrics import lettering_metrics as _metrics
+
+    return _metrics(pages)

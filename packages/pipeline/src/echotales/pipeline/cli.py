@@ -680,6 +680,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_pages.add_argument("--suffix", default=None, help="version suffix, e.g. v1_<suffix>; default: the format")
     p_pages.add_argument("--panel-dir", default=None, help="default: data/novels/<CODE>/panels")
     p_pages.add_argument("--out", default=None, help="default: data/novels/<CODE>/pages")
+    p_pages.add_argument("--condense-lettering", action="store_true", help="Q1 deterministic caption/balloon condensation (default off)")
     p_pages.add_argument(
         "--storyboard", default=None,
         help="render this Storyboard JSON as a grammar webtoon (panel shapes, layer gutters, lettering kinds; "

@@ -97,6 +97,15 @@ def test_extra_narration_is_reported_not_silently_dropped() -> None:
     assert [(o.kind, o.lost_text) for o in omitted] == [("omitted", "Second.")]
 
 
+def test_condensation_keeps_a_quoted_dialogue_beat_speaker_and_delivery() -> None:
+    quoted = "“I will return before dawn, and I will bring the map when the gate opens.”"
+    spans = [_span(5, 0, SpanType.DIALOGUE, quoted, "s1"), _span(5, 1, SpanType.NARRATION_ACTION, "she shouted.")]
+    items, _, omitted = panel_lettering(_plan(1, [5], direction=PanelDirection(characters=[CharacterDirection(name="Ann", position="right")])), _by_block(spans), condense=True)
+    assert omitted == []
+    assert " ".join(item.text for item in items) == "I will return before dawn, and I will bring the map when the gate opens."
+    assert all(item.speaker_position == "right" and item.shouted for item in items)
+
+
 def test_chapter_builds_pages_in_a_versioned_directory(tmp_path: Path) -> None:
     _render_panels(tmp_path)
     store = _store(tmp_path)

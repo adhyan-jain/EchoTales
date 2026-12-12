@@ -1480,6 +1480,13 @@ def _pages_from_storyboard(args: argparse.Namespace) -> int:
 
     try:
         sb = Storyboard.model_validate_json(Path(args.storyboard).read_text())
+        from echotales.pipeline.config import get_settings
+
+        condense_lettering = getattr(args, "condense_lettering", False) or get_settings().lettering_condense
+        if condense_lettering:
+            from echotales.pipeline.pages.condense import condense_storyboard
+
+            sb = condense_storyboard(sb)
         style = StyleTable.from_dict(json.loads(Path(args.style).read_text())) if args.style else DEFAULT_STYLE
         images = storyboard_dir_images(sb, Path(args.images)) if args.images else {}
         out = Path(args.out or paths.asset_dir(sb.novel_id, "pages")) / f"ch{sb.chapter:g}_storyboard"
@@ -1555,7 +1562,10 @@ def _pages_from_storyboard(args: argparse.Namespace) -> int:
             }
         # Save exact storyboard copy inside version folder for deterministic sentinel-eval alignment
         (out / f"storyboard_ch{sb.chapter:g}.json").write_text(sb.model_dump_json(indent=1), encoding="utf-8")
-        slices = render_storyboard_webtoon(sb, images, out, style, drama_fx=not getattr(args, "no_drama_fx", False))
+        slices = render_storyboard_webtoon(
+            sb, images, out, style, drama_fx=not getattr(args, "no_drama_fx", False),
+            carry_overflow=condense_lettering,
+        )
         files = [*slices, out / "contact.png"]
         exports = [e for e in parse_exports(args.export) if e != "png"]
         if exports:
@@ -1674,6 +1684,7 @@ def cmd_pages(args: argparse.Namespace) -> int:
         built = build_pages(
             store, args.novel, chapters, fmt=fmt, exports=exports,
             panel_dir=args.panel_dir, out_root=args.out, suffix=args.suffix, look=look,
+            condense=True if getattr(args, "condense_lettering", False) else None,
         )
     except (AnimeRefusal, ValueError, FileNotFoundError) as exc:
         print(f"refusing: {exc}", file=sys.stderr)

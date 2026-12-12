@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
+
+from echotales.pipeline.pages.condense import condense_text
 from echotales.pipeline.pages.lettering import LetterItem, LetterKind, letter_panel
 from PIL import Image
 
@@ -73,14 +76,32 @@ def test_long_text_shrinks_then_splits_and_keeps_every_word() -> None:
     assert set(text.split()) <= set(drawn) | set(lost)
 
 
-def test_text_that_cannot_fit_is_truncated_and_recorded() -> None:
+def test_text_that_cannot_fit_is_split_without_clipping() -> None:
     text = " ".join(f"word{i}" for i in range(400))
-    res = letter_panel(Image.new("RGB", (200, 150)), (0, 0, 200, 150), [_speech("a", text, "left")], rtl=False)
-    kinds = {o.kind for o in res.overflow}
-    assert "truncated" in kinds
-    trunc = next(o for o in res.overflow if o.kind == "truncated")
-    assert trunc.span_id == "a" and trunc.lost_text
-    assert any(p.text.endswith("…") for p in res.placed)
+    res = letter_panel(
+        Image.new("RGB", (200, 150)), (0, 0, 200, 150), [_speech("a", text, "left")], rtl=False,
+        carry_overflow=True,
+    )
+    assert all(not p.text.endswith("…") for p in res.placed)
+    assert all(o.kind != "truncated" for o in res.overflow)
+
+
+def test_condensation_keeps_quoted_line_and_caps_chunks() -> None:
+    text = '"Mira said, \'I will return before dawn, and I will bring the map.\'"'
+    chunks = condense_text(text)
+    assert "I will return before dawn" in " ".join(chunks)
+    assert "I will bring the map" in " ".join(chunks)
+    assert max(len(chunk.split()) for chunk in chunks) <= 20
+
+
+def test_default_lettering_remains_byte_compatible_when_condensing_is_off() -> None:
+    text = " ".join(f"word{i}" for i in range(400))
+    image = Image.new("RGB", (200, 150))
+    result = letter_panel(image, (0, 0, 200, 150), [_speech("a", text, "left")], rtl=False)
+    # Q1 is opt-in: the legacy page still truncates this fixture exactly as it
+    # did before carry-forward bubbles were introduced.
+    assert hashlib.sha256(image.tobytes()).hexdigest() == "87ee737e8bca44b4032d65e19cb9002aa4148e54c174505e817b9decc9dd90ea"
+    assert any(item.kind == "truncated" for item in result.overflow)
 
 
 def test_an_item_with_no_room_is_reported_unplaced() -> None:

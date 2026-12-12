@@ -49,6 +49,7 @@ def render_page(
     rtl: bool,
     probe_gutters: bool = False,
     look: str = "colour",
+    carry_overflow: bool = False,
 ) -> tuple[Image.Image, dict[str, LetterResult]]:
     """`probe_gutters` letters every panel with `GUTTER_PROBE` px of room below it whatever the layout
     gives, to read each panel's `gutter_used`; the page it returns is then thrown away.
@@ -87,6 +88,7 @@ def render_page(
             below = layout.panels[k + 1].y if k + 1 < len(layout.panels) else layout.height
             gutter = GUTTER_PROBE if probe_gutters else max(below - (r.y + r.h), 0)
         results[r.panel_id] = letter_panel(
-            page, (r.x, r.y, r.w, r.h), list(items), rtl=rtl, subject=subjects[r.panel_id], gutter_below=gutter
+            page, (r.x, r.y, r.w, r.h), list(items), rtl=rtl, subject=subjects[r.panel_id], gutter_below=gutter,
+            carry_overflow=carry_overflow,
         )
     return (page.convert("L").convert("RGB") if look == "bw" else page), results

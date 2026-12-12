@@ -149,6 +149,9 @@ class Settings(BaseSettings):
     #: text block. Off by default: the page composer that consumes it is built separately, so this only gates wiring.
     render_storyboard: bool = False
 
+    #: Q1 is opt-in: the measured defect was 21% verbatim dumps/clipped balloons, but defaults stay byte-compatible.
+    lettering_condense: bool = False
+
     #: Stage A panel rework (2026-11-15). `render.image_model` (config.json) / `ECHOTALES_RENDER_IMAGE_MODEL` picks a
     #: profile in `render/compiler.py::PROFILES` (`noobai-xl-1.1`, `anima`, `z-image-turbo`), so two checkpoints compare on the same panels.
     #: Z-Image Turbo since 2026-11-19: the owner judged the NoobAI panels unusable next to the Z-Image ones (D58), and

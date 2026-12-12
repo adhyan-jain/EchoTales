@@ -116,10 +116,9 @@ class Measured:
 
 def measure(
     idx: int, letter: Letter, style: StyleTable, layer: LayerStyle, *, panel_w: int, panel_h: int,
-    scale_down: float = 1.0, max_h: int | None = None, big_sfx: bool = False,
+    scale_down: float = 1.0, max_h: int | None = None, big_sfx: bool = False, carry_overflow: bool = False,
 ) -> Measured:
-    """Fit `letter` into a balloon: shrink the font to the legibility floor, then truncate (never silently:
-    `lost` carries the words dropped so the caller can report them)."""
+    """Fit `letter`, keeping legacy clipping unless Q1 carry-forward is requested."""
     kind = letter.kind
     s = style.s
     if kind == LetterKind.SFX:
@@ -150,12 +149,14 @@ def measure(
             break
         px = max(px - 2, floor)
     lost = ""
-    if th * inflate + 2 * pady > max_h:
+    if not carry_overflow and th * inflate + 2 * pady > max_h:
         keep = max(1, int((max_h - 2 * pady) / inflate // lh))
         lost = " ".join(lines[keep:])
         lines = lines[:keep]
         lines[-1] = lines[-1].rstrip(" ,.;") + "..."
         th = lh * len(lines)
+    # Q1's 21% clipped-balloon audit requires the opt-in path to grow/reflow
+    # instead of converting the tail of a beat into an ellipsis.
     tw = max(f.getlength(t) for t in lines)
     if sub_lines:
         tw = max(tw, max(font("reg", int(px * 0.78)).getlength(t) for t in sub_lines))
