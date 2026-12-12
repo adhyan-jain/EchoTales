@@ -1,40 +1,87 @@
 {
- "baseline_flags": {
-  "n": 40,
-  "extra_faces": 22,
-  "setting_fail": 2,
-  "prop_fail": 5,
-  "vlm_prop_fail": 0,
-  "collage_fail": 0,
-  "beats_covered": 25
+ "trial": "T1 short scene-state prompt",
+ "novel": "reverend-insanity ch1",
+ "verdict": "REJECTED (stop rule: one retry, both attempts failed the frozen gate)",
+ "lotm_sample": "not run (gate not passed)",
+ "attempt_1": {
+  "baseline_flags": {
+   "n": 40,
+   "extra_faces": 22,
+   "setting_fail": 2,
+   "prop_fail": 5,
+   "vlm_prop_fail": 0,
+   "collage_fail": 0,
+   "beats_covered": 25
+  },
+  "variant_flags": {
+   "n": 40,
+   "extra_faces": 4,
+   "setting_fail": 1,
+   "prop_fail": 0,
+   "vlm_prop_fail": 0,
+   "collage_fail": 1,
+   "beats_covered": 23
+  },
+  "preference": {
+   "variant": 3,
+   "baseline": 8,
+   "tie": 1
+  },
+  "gate": {
+   "extra_faces_le_14_of_40": true,
+   "setting_not_worse": true,
+   "beat_coverage_not_smaller": false,
+   "preference_ge_8_of_12": false
+  },
+  "passed": false,
+  "attempt": 1,
+  "resources": {
+   "render_wall_s": 5239.8,
+   "peak_vram_mib": 7867,
+   "min_ram_available_mib": 2585,
+   "peak_ram_used_mib": 13101
+  },
+  "note": "beat_coverage_not_smaller is the frozen metric (window,beat_index set): 23 vs 25 because the baseline planner numbered panels 4 and 5 in w02, which has 3 breakdown beats; against the 20 breakdown beats both cover 20/20. preference criterion judged by one judge from sealed-key contact sheets (data/scratch/t1/pairs)."
  },
- "variant_flags": {
-  "n": 40,
-  "extra_faces": 4,
-  "setting_fail": 1,
-  "prop_fail": 0,
-  "vlm_prop_fail": 0,
-  "collage_fail": 1,
-  "beats_covered": 23
- },
- "preference": {
-  "variant": 3,
-  "baseline": 8,
-  "tie": 1
- },
- "gate": {
-  "extra_faces_le_14_of_40": true,
-  "setting_not_worse": true,
-  "beat_coverage_not_smaller": false,
-  "preference_ge_8_of_12": false
- },
- "passed": false,
- "attempt": 1,
- "resources": {
-  "render_wall_s": 5239.8,
-  "peak_vram_mib": 7867,
-  "min_ram_available_mib": 2585,
-  "peak_ram_used_mib": 13101
- },
- "note": "beat_coverage_not_smaller is the frozen metric (window,beat_index set): 23 vs 25 because the baseline planner numbered panels 4 and 5 in w02, which has 3 breakdown beats; against the 20 breakdown beats both cover 20/20. preference criterion judged by one judge from sealed-key contact sheets (data/scratch/t1/pairs)."
+ "attempt_2": {
+  "baseline_flags": {
+   "n": 40,
+   "extra_faces": 22,
+   "setting_fail": 2,
+   "prop_fail": 5,
+   "vlm_prop_fail": 0,
+   "collage_fail": 0,
+   "beats_covered": 25
+  },
+  "variant_flags": {
+   "n": 40,
+   "extra_faces": 7,
+   "setting_fail": 2,
+   "prop_fail": 1,
+   "vlm_prop_fail": 0,
+   "collage_fail": 2,
+   "beats_covered": 23
+  },
+  "preference": {
+   "variant": 0,
+   "baseline": 8,
+   "tie": 4
+  },
+  "gate": {
+   "extra_faces_le_14_of_40": true,
+   "setting_not_worse": true,
+   "beat_coverage_not_smaller": false,
+   "preference_ge_8_of_12": false
+  },
+  "passed": false,
+  "attempt": 2,
+  "change": "token budget 77 -> 120 (ECHOTALES_SCENE_TOKEN_BUDGET=120), nothing else",
+  "resources": {
+   "render_wall_s": 4599.2,
+   "peak_vram_mib": 7869,
+   "min_ram_available_mib": 1543,
+   "peak_ram_used_mib": 14143
+  },
+  "note": "first launch of attempt 2 died at 519 s with a CUDA OOM (another process held 5.2 GiB), logs in data/scratch/t1/v77_crashed_oom; rerun from scratch with identical settings. Judge: one judge, sealed key (pair_key_r2.json)."
+ }
 }
