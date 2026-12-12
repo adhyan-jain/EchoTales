@@ -37,3 +37,10 @@
 - `scripts/ceiling/run_autonomous_suite.py`: `--chapter/--breakdowns-dir/--db/--max-panels` run one whole RI chapter; panel records also carry
   `scene_id` and `beat_index`. Default (built-in jobs) unchanged. Test: `scripts/ceiling/test_chapter_window_job.py`.
 - `scripts/ceiling/chapter_pages.py` (new) + `test_chapter_pages.py`.
+
+## Page export (owner request 2026-12-12: same panels both ways, comic first)
+
+`chapter_pages` also writes `panel_plan.jsonl` (schema 1, blocks of each chapter partitioned over the harness panels by beat range) into the
+panel folder, so the packaged route pages them: `echotales --db <db> pages --novel reverend-insanity --chapters N --format comic|webtoon --export png,pdf,cbz --suffix v7-<fmt>-20261211`
+(lettering from the chapter spans, as the e2e baseline pages). The storyboard-grammar webtoon (`pages --storyboard derived_storyboard.json --images <panel dir>`, lettering from the storyboard,
+needs `<out>/chN_storyboard/` to exist first, a pre-existing quirk without `--draw`) is a third export of the same panels. Slot kind in the plan is inferred from faces drawn (0 establishing, >=3 crowd, else scene).

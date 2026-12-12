@@ -1,0 +1,23 @@
+model backend: ollama
+=== storyboard reverend-insanity chapter 3 ===
+  3 scenes: b0-5, b6-27, b28-52
+  window b0-5: 5 panels (22s)
+  window b6-19: 8 panels (37s)
+  window b20-27: 5 panels (33s)
+  window b28-41: 8 panels (56s)
+  window b42-52: 4 panels (26s)
+37 panels, 3 scenes, model qwen3:8b
+| Row | Ours | Reference |
+|---|---|---|
+| Panels | 37 | 84 |
+| Cold open | True | True |
+| Layers used | 2 | 4 |
+| Letter kinds | 6 | 8 |
+| SFX letters | 1 | 10 |
+| Inserts + extreme close-ups | 0 | 10 |
+| Crowd individuals | 0 | 5 |
+| Referenced insets | 0 | 2 |
+| Panel shapes used | 4 | 5 |
+| Scene cuts signalled (director's own segments) | 2 of 2 | 3 of 3 |
+rule violations before repair: 38 {'speech_lost': 4, 'name_not_in_cast': 2, 'invented_no_reason': 1, 'panel_overstuffed': 3, 'visual_names_absent': 16, 'referenced_in_room': 2, 'shape_variety': 1, 'cast_outside_present': 4, 'invented_no_evidence': 1, 'withheld_not_ecu': 1, 'foreshadow_unanchored': 1, 'withheld_no_reveal': 1, 'cold_open_hero': 1}
+rule violations after repair:  5 {'speech_lost': 1, 'visual_names_absent': 2, 'visual_repeat': 1, 'withheld_has_cast': 1}

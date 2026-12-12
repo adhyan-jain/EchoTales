@@ -18,3 +18,8 @@
 
 ## RI ch3 render, attempt 2
 - Succeeded (rc 0, 2243.6 s). Version v1_e2e-baseline-20261211.
+
+## V7 whole-chapter runs (ch1-3)
+- No failed GPU step. ch1 waited about 3 h for the GPU (another agent's ORV/LotM jobs); waits were by `wait_idle.sh` (no echotales/run_monitor process, no ollama model, VRAM under 1500 MiB, RAM available at least 3000 MB, three checks in a row).
+- A `pages` command of mine briefly held the idle check for ch2 (the check matches any `echotales ... pages` process); ch2 started once it ended.
+- The storyboard-grammar `pages --storyboard` export without `--draw` fails if `<out>/chN_storyboard/` does not exist; created by hand. Its ch3 export hit my 100 s shell timeout once and was rerun in full (110 s).

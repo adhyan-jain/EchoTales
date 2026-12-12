@@ -1,0 +1,31 @@
+{
+  "label": "storyboard_ch3",
+  "cmd": [
+    "echotales",
+    "--db",
+    "data/scratch/e2e_baseline_20261211/reverend-insanity.db",
+    "storyboard",
+    "--novel",
+    "reverend-insanity",
+    "--chapters",
+    "3",
+    "--model",
+    "qwen3:8b",
+    "--data-root",
+    "data/scratch/e2e_baseline_20261211/sb"
+  ],
+  "started_utc": "2026-12-11T23:59:21.787198+00:00",
+  "wall_s": 394.6,
+  "returncode": 0,
+  "oom_suspected": false,
+  "samples": 79,
+  "interval_s": 5.0,
+  "peak": {
+    "vram_used_mib": 6079,
+    "ram_used_mib": 14494,
+    "swap_used_mib": 20104,
+    "tree_rss_mib": 551
+  },
+  "min_ram_available_mib": 1192,
+  "note": "vram is device-wide (includes ollama runners); tree_rss excludes the ollama daemon"
+}
