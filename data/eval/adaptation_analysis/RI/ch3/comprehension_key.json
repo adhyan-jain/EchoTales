@@ -1,0 +1,161 @@
+{
+ "chapter": 3,
+ "title": "(go aside and scram, paraphrased)",
+ "written_before_viewing_any_adaptation": true,
+ "beats": [
+  {
+   "id": "B1",
+   "summary": "Night watchman's clappers sound the pre-dawn hour; Fang Yuan wakes after about two hours of sleep, tired but with steel will.",
+   "present": [
+    "Fang Yuan",
+    "watchman (off-scene sound)"
+   ],
+   "knows_wants": "Wants to start the day.",
+   "emotional_turn": "fatigue -> resolve",
+   "subtext": "He planned all night.",
+   "info_for_reader": "It is the hour before dawn on ceremony day.",
+   "importance": 1,
+   "tone": "quiet, tired"
+  },
+  {
+   "id": "B2",
+   "summary": "He opens the window: the spring rain has stopped, fresh scents; the village of green bamboo-and-wood stilt houses is a sea of pale green; he and Fang Zheng live on the second floor.",
+   "present": [
+    "Fang Yuan"
+   ],
+   "knows_wants": "-",
+   "emotional_turn": "clarity",
+   "subtext": "-",
+   "info_for_reader": "Setting: stilt houses, dawn blue sky, rain over.",
+   "importance": 2,
+   "tone": "fresh, atmospheric"
+  },
+  {
+   "id": "B3",
+   "summary": "Servant Shen Cui comes up with a wash basin, a plain but well-dressed girl in green robe with pearl hairpin; she washes him, he cleans teeth with willow twig, and she dresses him while brushing against him.",
+   "present": [
+    "Fang Yuan",
+    "Shen Cui"
+   ],
+   "knows_wants": "Shen Cui wants to become his concubine; Fang Yuan knows she is aunt and uncle's spy and that she spurned him later in the first timeline.",
+   "emotional_turn": "her warmth vs his coldness",
+   "subtext": "Seduction on her side; calculation and no feeling on his; dramatic irony: he loved her last life.",
+   "info_for_reader": "Shen Cui's role and agenda; his immunity now.",
+   "importance": 3,
+   "tone": "intimate but cold"
+  },
+  {
+   "id": "B4",
+   "summary": "He brushes her hands away and tells her to leave without even looking at her; she pouts, is scared of his cold manner and retreats.",
+   "present": [
+    "Fang Yuan",
+    "Shen Cui"
+   ],
+   "knows_wants": "She is puzzled.",
+   "emotional_turn": "rejection",
+   "subtext": "Contrast with previous-life infatuation.",
+   "info_for_reader": "His change in behaviour.",
+   "importance": 3,
+   "tone": "cold, curt"
+  },
+  {
+   "id": "B5",
+   "summary": "Fang Zheng arrives in time to see Shen Cui smoothing his brother's clothes and is jealous; his own servant is a fat old woman; Fang Yuan once requested him a servant; Shen Cui's mother is an influential household caretaker so Fang Zheng does not dare slight her.",
+   "present": [
+    "Fang Zheng",
+    "Shen Cui",
+    "Fang Yuan"
+   ],
+   "knows_wants": "Fang Zheng desires Shen Cui but lacks courage.",
+   "emotional_turn": "envy",
+   "subtext": "Aunt and uncle's favouritism and manipulation seed the brothers' rift.",
+   "info_for_reader": "Favouritism; Mother Shen's authority.",
+   "importance": 2,
+   "tone": "jealous, awkward"
+  },
+  {
+   "id": "B6",
+   "summary": "Fang Yuan asks if Fang Zheng is ready; the younger brother stands at the door with head bowed and dark circles, awake since the fourth watch from nerves; they leave.",
+   "present": [
+    "Fang Yuan",
+    "Fang Zheng"
+   ],
+   "knows_wants": "Fang Zheng is nervous about the ceremony.",
+   "emotional_turn": "nervous",
+   "subtext": "Fang Yuan understands his thoughts but is indifferent.",
+   "info_for_reader": "They are heading to the ceremony.",
+   "importance": 2,
+   "tone": "tense, subdued"
+  },
+  {
+   "id": "B7",
+   "summary": "On the road at dawn many youths walk toward the ceremony and whisper: Fang Yuan is the poet with expressionless face; one is envious, another retorts; Fang Zheng walks behind with head low, feels in his brother's shadow, chest tight.",
+   "present": [
+    "Fang Yuan",
+    "Fang Zheng",
+    "crowd of youths"
+   ],
+   "knows_wants": "Fang Yuan reads their jealousy as the price of talent; Fang Zheng feels suffocated.",
+   "emotional_turn": "pressure",
+   "subtext": "Fang Yuan knows how these same people will treat him after the C grade announcement.",
+   "info_for_reader": "Fame, envy, shadow metaphor; the ceremony is the destination.",
+   "importance": 3,
+   "tone": "oppressive, observational"
+  },
+  {
+   "id": "B8",
+   "summary": "Fang Yuan realises the aunt and uncle deliberately gave the brothers unequal servants to divide them; he could suppress his brother, make Shen Cui his concubine or crush the elders, but chooses not to bother: as long as nobody blocks him they can go aside and scram.",
+   "present": [
+    "Fang Yuan (interior)"
+   ],
+   "knows_wants": "Wants immortality only; others are passers-by.",
+   "emotional_turn": "cold amusement -> indifference",
+   "subtext": "Menace: his mercy is just contempt; those in his way will be killed.",
+   "info_for_reader": "Protagonist's worldview; foreshadows ruthless choices.",
+   "importance": 3,
+   "tone": "cold, sardonic, menacing"
+  }
+ ],
+ "probes": [
+  {
+   "q": "What wakes Fang Yuan and what time is it?",
+   "a": "The night watchman's clappers; the hour before dawn."
+  },
+  {
+   "q": "How well did Fang Yuan sleep and how does he cope?",
+   "a": "About two hours; steel will overrides exhaustion."
+  },
+  {
+   "q": "What is the weather and how are the houses built?",
+   "a": "Spring rain just stopped; green bamboo/wood stilt houses."
+  },
+  {
+   "q": "Who is Shen Cui and what does she want?",
+   "a": "Fang Yuan's servant, spying for aunt/uncle; wants to be his concubine."
+  },
+  {
+   "q": "How does Fang Yuan treat her now vs the past?",
+   "a": "Cold dismissal now; he loved her in the past life and she later spurned him."
+  },
+  {
+   "q": "What does Fang Zheng feel on seeing them?",
+   "a": "Jealousy."
+  },
+  {
+   "q": "What kind of servant does Fang Zheng have?",
+   "a": "An old, fat woman."
+  },
+  {
+   "q": "Where are the brothers heading?",
+   "a": "To the Awakening Ceremony, joining other youths."
+  },
+  {
+   "q": "How do other youths regard Fang Yuan?",
+   "a": "Envy and resentment of his famous cold poet persona."
+  },
+  {
+   "q": "What does Fang Yuan conclude about his relatives?",
+   "a": "They are passers-by; he could crush them but will not bother unless they block him."
+  }
+ ]
+}

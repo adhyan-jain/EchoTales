@@ -1,0 +1,143 @@
+{
+ "chapter": 2,
+ "title": "(500 years of knowledge, paraphrased)",
+ "written_before_viewing_any_adaptation": true,
+ "beats": [
+  {
+   "id": "B1",
+   "summary": "World rule: legend of a river of time; the Cicada lets one travel upstream but costs the user's life and cultivation, and nobody knows if it works, so few dare use it.",
+   "present": [
+    "narration (Fang Yuan at window)"
+   ],
+   "knows_wants": "-",
+   "emotional_turn": "exposition",
+   "subtext": "Fang Yuan gambled where others would not because he was cornered.",
+   "info_for_reader": "Cicada = costly time reversal; Fang Yuan is a rare survivor of the gamble.",
+   "importance": 2,
+   "tone": "mythic exposition"
+  },
+  {
+   "id": "B2",
+   "summary": "Fang Yuan is now certain he was reborn; he regrets that the Cicada itself did not come back, but resolves to refine another since his real treasure is 500 years of memory.",
+   "present": [
+    "Fang Yuan"
+   ],
+   "knows_wants": "Wants to rebuild power and refine a new Cicada.",
+   "emotional_turn": "pity -> ambition",
+   "subtext": "Loss accepted because knowledge outweighs the Gu.",
+   "info_for_reader": "His advantage: foreknowledge of treasures, events, people.",
+   "importance": 3,
+   "tone": "ambitious, cold"
+  },
+  {
+   "id": "B3",
+   "summary": "He plans: treasures are far apart and time-gated, he is a mortal with an unopened Primeval Sea, must cultivate fast using clan resources, aim for third-level Gu Master to leave the mountain; village is a safe cage; the Awakening Ceremony is tomorrow.",
+   "present": [
+    "Fang Yuan"
+   ],
+   "knows_wants": "Needs foundation before treasure hunts; wants rank three.",
+   "emotional_turn": "calculation",
+   "subtext": "He tolerates the cage for safety.",
+   "info_for_reader": "Goal and constraint: rank three, Awakening Ceremony is the gate; the ceremony tests aptitude.",
+   "importance": 3,
+   "tone": "calculating"
+  },
+  {
+   "id": "B4",
+   "summary": "Teen boy enters, politely asks why big brother stands at the rain-open window; he is Fang Zheng, his thin slightly shorter twin who looks like him; Fang Yuan coldly acknowledges him.",
+   "present": [
+    "Fang Yuan",
+    "Fang Zheng"
+   ],
+   "knows_wants": "Fang Zheng is anxious and seeks approval; feels ordinary beside a genius brother and looks down at his toes.",
+   "emotional_turn": "cold greeting",
+   "subtext": "Fang Zheng's inferiority and resentment; Fang Yuan reads him like a book.",
+   "info_for_reader": "Twins; one cold and one withdrawn; uncle and aunt are watching.",
+   "importance": 3,
+   "tone": "awkward, cold, sad"
+  },
+  {
+   "id": "B5",
+   "summary": "Backstory: parents died on a clan mission when they were three; aunt and uncle seized the inheritance and treated them harshly; Fang Yuan used remembered Earth poems to show talent and adopted a cold mask, so treatment improved as an investment.",
+   "present": [
+    "Fang Yuan (memory)"
+   ],
+   "knows_wants": "-",
+   "emotional_turn": "bitter recall",
+   "subtext": "The cold face is a deliberate defence; kindness from relatives is calculated.",
+   "info_for_reader": "Why he is regarded as a genius poet; why he is cold.",
+   "importance": 2,
+   "tone": "bitter"
+  },
+  {
+   "id": "B6",
+   "summary": "Knowledge of the first timeline: at the Awakening Ceremony Fang Yuan tested C grade while Fang Zheng tested A grade; the twins' fortunes reversed, with hardship, cold eyes and contempt for Fang Yuan.",
+   "present": [
+    "Fang Yuan (memory)",
+    "Fang Zheng"
+   ],
+   "knows_wants": "-",
+   "emotional_turn": "foreboding",
+   "subtext": "Tomorrow he will fall again; clan's expectations (A grade) will be crushed. The reader now holds more knowledge than the elders in ch 1.",
+   "info_for_reader": "Fate reversal tomorrow; he is actually C grade.",
+   "importance": 3,
+   "tone": "fateful, ironic"
+  },
+  {
+   "id": "B7",
+   "summary": "Present calm: he feels no hatred anymore; strong eat weak; he seeks immortality on the demonic path; he states revenge is not his aim and dismisses Fang Zheng with a look like an ice blade; Fang Zheng feels naked and leaves.",
+   "present": [
+    "Fang Yuan",
+    "Fang Zheng"
+   ],
+   "knows_wants": "Fang Yuan wants immortality; Fang Zheng retreats.",
+   "emotional_turn": "dismissal",
+   "subtext": "Menace beneath calm; Fang Zheng senses danger without knowing why.",
+   "info_for_reader": "Protagonist philosophy; the brother relationship will not be revenge-driven.",
+   "importance": 3,
+   "tone": "cold, menacing, philosophical"
+  }
+ ],
+ "probes": [
+  {
+   "q": "What did it cost to use the Spring Autumn Cicada, and is the outcome guaranteed?",
+   "a": "The user's life and cultivation; outcome unknown."
+  },
+  {
+   "q": "Did the Cicada come back with Fang Yuan?",
+   "a": "No; he regrets it but plans to refine another."
+  },
+  {
+   "q": "What is Fang Yuan's greatest asset after rebirth?",
+   "a": "500 years of memories and experience."
+  },
+  {
+   "q": "Is Fang Yuan currently a Gu Master?",
+   "a": "No; a mortal with unopened Primeval Sea."
+  },
+  {
+   "q": "What is his short-term goal?",
+   "a": "Reach third-level Gu Master quickly using clan resources, then leave the mountain."
+  },
+  {
+   "q": "Who enters his room and what is their relationship?",
+   "a": "Fang Zheng, his twin younger brother."
+  },
+  {
+   "q": "How does Fang Zheng behave and feel?",
+   "a": "Meek, head bowed, resentful of his brother's talent."
+  },
+  {
+   "q": "What happened at the previous timeline's Awakening Ceremony?",
+   "a": "Fang Yuan got C grade, Fang Zheng A grade, fortunes reversed."
+  },
+  {
+   "q": "How does Fang Yuan now feel about those who wronged him?",
+   "a": "No hatred; revenge not his aim; indifferent and ruthless on his path."
+  },
+  {
+   "q": "How does the scene end?",
+   "a": "He coldly dismisses Fang Zheng, who feels exposed and leaves."
+  }
+ ]
+}

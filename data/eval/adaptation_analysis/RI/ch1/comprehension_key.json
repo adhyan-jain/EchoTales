@@ -1,0 +1,189 @@
+{
+ "chapter": 1,
+ "title": "(demon dies without regret / rebirth, paraphrased)",
+ "sources": [
+  "reverend-insanity.db chapter 1 blocks (read locally)",
+  "owner-gold data/gold/ri_owner_20261211 (machine_candidate, owner brief review)"
+ ],
+ "written_before_viewing_any_adaptation": true,
+ "beats": [
+  {
+   "id": "B1",
+   "summary": "Righteous-faction coalition has Fang Yuan cornered on a mountain and demands the Spring Autumn Cicada; several accusers shout that he killed thousands and an old victim's family.",
+   "present": [
+    "Fang Yuan (adult, pre-regression body)",
+    "coalition of elders and young heroes (many, unnamed)"
+   ],
+   "knows_wants": "Coalition wants the Gu and his death; Fang Yuan wants nothing from them, only the outcome of his gamble.",
+   "emotional_turn": "menace -> eerie calm",
+   "subtext": "He is the villain and he is the calmest person present; the crowd is afraid of a man who is already dying.",
+   "info_for_reader": "Fang Yuan is a hated demon-cultivator; the Cicada is a coveted Gu; he is hopelessly surrounded.",
+   "importance": 3,
+   "tone": "epic, tragic, menacing"
+  },
+  {
+   "id": "B2",
+   "summary": "Wounded, bloody, green robes torn, he stands motionless for six hours; the crowd dares not advance; at sunset he turns and they flinch back.",
+   "present": [
+    "Fang Yuan",
+    "coalition"
+   ],
+   "knows_wants": "He has already foreseen this end; they fear a final attack.",
+   "emotional_turn": "standoff tension",
+   "subtext": "Fear of a dying man; the sunset as fire on the mountain.",
+   "info_for_reader": "Time passes (six hours, to sunset); he is bleeding out; he is dangerous even now.",
+   "importance": 2,
+   "tone": "tense, still"
+  },
+  {
+   "id": "B3",
+   "summary": "At sunset he laughs and recites a fatalist poem; memories of a prior life on Earth and 500 years of life flash; he admits failure but has no regret; he hopes the freshly cultivated Cicada will let him be a demon again next life.",
+   "present": [
+    "Fang Yuan"
+   ],
+   "knows_wants": "He knows he lost; he gambles on rebirth through the Cicada.",
+   "emotional_turn": "calm -> defiant laughter",
+   "subtext": "Demon creed: merciless, no apology. The laughter is the crowd's cue to attack.",
+   "info_for_reader": "He is a transmigrator from Earth with 500 years of life; the Cicada enables rebirth; he is unrepentant.",
+   "importance": 3,
+   "tone": "defiant, grim, poetic"
+  },
+  {
+   "id": "B4",
+   "summary": "The coalition surges as he laughs; he is engulfed in a blinding burst of energy and the scene ends.",
+   "present": [
+    "Fang Yuan",
+    "coalition"
+   ],
+   "knows_wants": "Crowd fears a final move; the blast is his end or the Cicada's trigger.",
+   "emotional_turn": "climax -> cut",
+   "subtext": "The reader cannot tell if it is death or rebirth yet.",
+   "info_for_reader": "Death/transition by blinding light.",
+   "importance": 2,
+   "tone": "explosive"
+  },
+  {
+   "id": "B5",
+   "summary": "Scene cut (marked by an ellipsis break): rainy spring night on Qing Mao Mountain; thousands of lights of tall buildings of Gu Yue Village ring the slope.",
+   "present": [
+    "none (establishing)"
+   ],
+   "knows_wants": "-",
+   "emotional_turn": "violence -> peace",
+   "subtext": "A cage-like village of civilization after the battlefield; time jump of 500 years is not yet stated.",
+   "info_for_reader": "New place and time: Gu Yue Village on Qing Mao Mountain, night rain.",
+   "importance": 2,
+   "tone": "quiet, warm lights, rain"
+  },
+  {
+   "id": "B6",
+   "summary": "The Gu Yue clan head, middle-aged, graying sideburns, in white ceremonial robes, leads ancestor prayers before a tiered case of memorial tablets with elders kneeling behind; all kowtow.",
+   "present": [
+    "clan head",
+    "10+ elders in white"
+   ],
+   "knows_wants": "Wants talented new blood for the clan.",
+   "emotional_turn": "sober ritual",
+   "subtext": "Clan survival hinges on talent.",
+   "info_for_reader": "Clan culture of ancestors, annual ceremony.",
+   "importance": 1,
+   "tone": "solemn"
+  },
+  {
+   "id": "B7",
+   "summary": "Elders in the corridor chat: a year has passed; they hope for geniuses since the clan has had none for three years; rival village prodigy Bai Ning Bing (level-three Gu Master after two years) is worrying; Fang Yuan, the orphan raised by uncle and aunt who wrote famous poems, is the clan's best hope.",
+   "present": [
+    "elders",
+    "clan head (listening later)"
+   ],
+   "knows_wants": "Elders each want to win Fang Yuan into their line; clan head expects A or B grade.",
+   "emotional_turn": "worry -> hope",
+   "subtext": "Elders compete bitterly for geniuses; Fang Yuan is treated as a prize.",
+   "info_for_reader": "Ability grades A/B/C; Gu Masters have levels; rival clan genius; Fang Yuan is a boy genius orphan. This builds dramatic irony because the reader knows who he really is.",
+   "importance": 2,
+   "tone": "gossipy, anxious, hopeful"
+  },
+  {
+   "id": "B8",
+   "summary": "Clan head smiles at Fang Yuan's potential, tells the elders to rest and compete fairly with no tricks; they disperse thoughtfully.",
+   "present": [
+    "clan head",
+    "elders"
+   ],
+   "knows_wants": "Wants unity; knows they will fight.",
+   "emotional_turn": "hope -> caution",
+   "subtext": "The ban on tricks implies they will plot anyway.",
+   "info_for_reader": "Opening ceremony tomorrow; competition for children.",
+   "importance": 1,
+   "tone": "stern, calm"
+  },
+  {
+   "id": "B9",
+   "summary": "Clan head alone at a third-floor window looks across the village lights, sighing that this is the clan's hope.",
+   "present": [
+    "clan head"
+   ],
+   "knows_wants": "Hope for clan.",
+   "emotional_turn": "hope",
+   "subtext": "-",
+   "info_for_reader": "Whole village is awake with tension.",
+   "importance": 1,
+   "tone": "contemplative"
+  },
+  {
+   "id": "B10",
+   "summary": "REVEAL: a pair of clear eyes watches the same lights; it is Fang Yuan, in a young soft body at a window in the rain, realising the Cicada worked and he is 500 years in the past; he clenches his small pale hands; it is not a dream.",
+   "present": [
+    "Fang Yuan (young body)"
+   ],
+   "knows_wants": "He knows he is reborn with 500 years of knowledge.",
+   "emotional_turn": "disbelief -> grim embrace of truth",
+   "subtext": "The elders' hope (boy genius) is actually a 500-year-old demon; the cut from adult to child body is the hinge of the chapter.",
+   "info_for_reader": "Rebirth succeeded; Cicada rank 7 of Ten Mystical Gu; time reversal.",
+   "importance": 3,
+   "tone": "awe, dramatic irony, quiet triumph"
+  }
+ ],
+ "probes": [
+  {
+   "q": "Why are the crowd of cultivators attacking Fang Yuan at the start?",
+   "a": "They want the Spring Autumn Cicada and to kill the demon who killed many people."
+  },
+  {
+   "q": "How does Fang Yuan react to being surrounded and dying?",
+   "a": "Calm, laughs, no regret."
+  },
+  {
+   "q": "What does Fang Yuan hope will happen when he is killed?",
+   "a": "That the Cicada lets him be reborn as a demon again."
+  },
+  {
+   "q": "Is the start-of-chapter Fang Yuan the same body/age as the one at the village window?",
+   "a": "No: adult wounded man vs young boy."
+  },
+  {
+   "q": "Where and when is the second half set?",
+   "a": "Gu Yue Village on a rainy spring night, a clan ceremony eve, 500 years earlier."
+  },
+  {
+   "q": "What are the clan head and elders hoping for?",
+   "a": "Talented youths, especially a genius named Fang Yuan, at tomorrow's ceremony."
+  },
+  {
+   "q": "Who is the rival genius from another village the elders fear?",
+   "a": "Bai Ning Bing of the Bai clan."
+  },
+  {
+   "q": "What is Fang Yuan's family situation in the village?",
+   "a": "Orphan raised by uncle and aunt (with a twin to be revealed later; chapter 1 only says one of the two descendants of the bloodline)."
+  },
+  {
+   "q": "Who is the figure at the window at the end and what does he realise?",
+   "a": "Fang Yuan; the Cicada worked and he reborn 500 years ago."
+  },
+  {
+   "q": "What irony exists between what the elders believe and what the reader knows?",
+   "a": "They hope for a talented boy; he is a 500-year-old demon in a boy's body."
+  }
+ ]
+}

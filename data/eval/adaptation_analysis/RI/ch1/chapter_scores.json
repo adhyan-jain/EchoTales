@@ -1,0 +1,257 @@
+{
+ "chapter": 1,
+ "blind": true,
+ "dimensions": [
+  "beat_coverage",
+  "causality_clarity",
+  "character_interiority",
+  "subtext_tone",
+  "information_management",
+  "pacing",
+  "visual_continuity",
+  "page_scroll_flow",
+  "craft_aesthetics",
+  "adaptation_choices"
+ ],
+ "systems_by_blind_label": {
+  "A": {
+   "scores": {
+    "beat_coverage": 4,
+    "causality_clarity": 4,
+    "character_interiority": 4,
+    "subtext_tone": 4,
+    "information_management": 3,
+    "pacing": 3,
+    "visual_continuity": 4,
+    "page_scroll_flow": 4,
+    "craft_aesthetics": 5,
+    "adaptation_choices": 3
+   },
+   "mean": 3.8,
+   "probe": {
+    "right": 6,
+    "wrong": 3,
+    "cant_tell": 1,
+    "accuracy": 0.6
+   },
+   "defects_by_severity": {
+    "1": 5,
+    "2": 15,
+    "3": 3
+   },
+   "defect_kinds": {
+    "invented": 11,
+    "same_face": 2,
+    "missing_beat": 1,
+    "order": 1,
+    "wrong_setting": 1,
+    "wrong_body_age": 1,
+    "info_mgmt": 1,
+    "gender_swap": 1,
+    "duplicate": 3,
+    "subtext": 1
+   },
+   "evidence_panel_ids": "A-006,A-013..A-016 (B2/B3 staging); A-018,A-021..A-024 (errors, duplicates); A-027 (reveal)"
+  },
+  "B": {
+   "scores": {
+    "beat_coverage": 4,
+    "causality_clarity": 2,
+    "character_interiority": 2,
+    "subtext_tone": 2,
+    "information_management": 3,
+    "pacing": 2,
+    "visual_continuity": 2,
+    "page_scroll_flow": 3,
+    "craft_aesthetics": 3,
+    "adaptation_choices": 2
+   },
+   "mean": 2.5,
+   "probe": {
+    "right": 8,
+    "wrong": 1,
+    "cant_tell": 1,
+    "accuracy": 0.8
+   },
+   "defects_by_severity": {
+    "1": 1,
+    "2": 9,
+    "3": 4
+   },
+   "defect_kinds": {
+    "wrong_setting": 3,
+    "text_dump": 2,
+    "static_staging": 1,
+    "same_face": 4,
+    "missing_beat": 1,
+    "invented": 1,
+    "balloon_clip": 1,
+    "wrong_body_age": 1
+   },
+   "evidence_panel_ids": "B-s1..B-s5 (clan head and FY share a face; daytime settings; verbatim lettering)"
+  },
+  "C": {
+   "scores": {
+    "beat_coverage": 3,
+    "causality_clarity": 2,
+    "character_interiority": 2,
+    "subtext_tone": 2,
+    "information_management": 3,
+    "pacing": 2,
+    "visual_continuity": 1,
+    "page_scroll_flow": 2,
+    "craft_aesthetics": 2,
+    "adaptation_choices": 2
+   },
+   "mean": 2.1,
+   "probe": {
+    "right": 7,
+    "wrong": 1,
+    "cant_tell": 2,
+    "accuracy": 0.7
+   },
+   "defects_by_severity": {
+    "1": 6,
+    "2": 9,
+    "3": 1
+   },
+   "defect_kinds": {
+    "wrong_setting": 2,
+    "wrong_outfit": 2,
+    "text_dump": 2,
+    "static_staging": 1,
+    "same_face": 1,
+    "style_drift": 1,
+    "artifact": 2,
+    "balloon_clip": 2,
+    "wrong_body_age": 1,
+    "invented": 2
+   },
+   "evidence_panel_ids": "C-p1..C-p10 (hall for mountain, outfit/palette drift, clipped balloons, invented cicada boy)"
+  }
+ },
+ "notes": "Rows in panels.jsonl are grouped per page / strip segment (see ANALYSIS.md). Single judge. Probe answers use all page text, so verbatim text-dumps score on probes even when art is wrong.",
+ "key_opened_after_scores_saved": true,
+ "label_to_system": {
+  "A": "frontier",
+  "B": "p1",
+  "C": "v7"
+ },
+ "systems": {
+  "frontier": {
+   "scores": {
+    "beat_coverage": 4,
+    "causality_clarity": 4,
+    "character_interiority": 4,
+    "subtext_tone": 4,
+    "information_management": 3,
+    "pacing": 3,
+    "visual_continuity": 4,
+    "page_scroll_flow": 4,
+    "craft_aesthetics": 5,
+    "adaptation_choices": 3
+   },
+   "mean": 3.8,
+   "probe": {
+    "right": 6,
+    "wrong": 3,
+    "cant_tell": 1,
+    "accuracy": 0.6
+   },
+   "defects_by_severity": {
+    "1": 5,
+    "2": 15,
+    "3": 3
+   },
+   "defect_kinds": {
+    "invented": 11,
+    "same_face": 2,
+    "missing_beat": 1,
+    "order": 1,
+    "wrong_setting": 1,
+    "wrong_body_age": 1,
+    "info_mgmt": 1,
+    "gender_swap": 1,
+    "duplicate": 3,
+    "subtext": 1
+   },
+   "evidence_panel_ids": "A-006,A-013..A-016 (B2/B3 staging); A-018,A-021..A-024 (errors, duplicates); A-027 (reveal)"
+  },
+  "p1": {
+   "scores": {
+    "beat_coverage": 4,
+    "causality_clarity": 2,
+    "character_interiority": 2,
+    "subtext_tone": 2,
+    "information_management": 3,
+    "pacing": 2,
+    "visual_continuity": 2,
+    "page_scroll_flow": 3,
+    "craft_aesthetics": 3,
+    "adaptation_choices": 2
+   },
+   "mean": 2.5,
+   "probe": {
+    "right": 8,
+    "wrong": 1,
+    "cant_tell": 1,
+    "accuracy": 0.8
+   },
+   "defects_by_severity": {
+    "1": 1,
+    "2": 9,
+    "3": 4
+   },
+   "defect_kinds": {
+    "wrong_setting": 3,
+    "text_dump": 2,
+    "static_staging": 1,
+    "same_face": 4,
+    "missing_beat": 1,
+    "invented": 1,
+    "balloon_clip": 1,
+    "wrong_body_age": 1
+   },
+   "evidence_panel_ids": "B-s1..B-s5 (clan head and FY share a face; daytime settings; verbatim lettering)"
+  },
+  "v7": {
+   "scores": {
+    "beat_coverage": 3,
+    "causality_clarity": 2,
+    "character_interiority": 2,
+    "subtext_tone": 2,
+    "information_management": 3,
+    "pacing": 2,
+    "visual_continuity": 1,
+    "page_scroll_flow": 2,
+    "craft_aesthetics": 2,
+    "adaptation_choices": 2
+   },
+   "mean": 2.1,
+   "probe": {
+    "right": 7,
+    "wrong": 1,
+    "cant_tell": 2,
+    "accuracy": 0.7
+   },
+   "defects_by_severity": {
+    "1": 6,
+    "2": 9,
+    "3": 1
+   },
+   "defect_kinds": {
+    "wrong_setting": 2,
+    "wrong_outfit": 2,
+    "text_dump": 2,
+    "static_staging": 1,
+    "same_face": 1,
+    "style_drift": 1,
+    "artifact": 2,
+    "balloon_clip": 2,
+    "wrong_body_age": 1,
+    "invented": 2
+   },
+   "evidence_panel_ids": "C-p1..C-p10 (hall for mountain, outfit/palette drift, clipped balloons, invented cicada boy)"
+  }
+ }
+}
