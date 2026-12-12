@@ -1,0 +1,48 @@
+{
+ "note": "Storyboard-level measurement of RI ch1-3 (V7 derived storyboards), condenser off vs on, run locally 2026-12-12. Gate: median words/balloon <= 12, clipped = 0, no empty last page, beat coverage unchanged. NOT yet measured: render-time clipping on composed pages (the pages CLI path for --storyboard needs its own storyboard dir layout; first attempt failed on a missing storyboard_ch1.json), LotM ch1-3 (no storyboards), and a human look at before/after pages.",
+ "verdict": "storyboard-level gate PASS on RI ch1-3 (medians 15/18/14.5 -> 8/9/9); page-level and LotM checks open",
+ "chapters": {
+  "1": {
+   "off": {
+    "median_words_per_balloon": 15,
+    "clipped_balloon_count": 0,
+    "empty_last_page": false,
+    "beat_coverage": true
+   },
+   "on": {
+    "median_words_per_balloon": 8.0,
+    "clipped_balloon_count": 0,
+    "empty_last_page": false,
+    "beat_coverage": true
+   }
+  },
+  "2": {
+   "off": {
+    "median_words_per_balloon": 18,
+    "clipped_balloon_count": 0,
+    "empty_last_page": false,
+    "beat_coverage": true
+   },
+   "on": {
+    "median_words_per_balloon": 9.0,
+    "clipped_balloon_count": 0,
+    "empty_last_page": false,
+    "beat_coverage": true
+   }
+  },
+  "3": {
+   "off": {
+    "median_words_per_balloon": 14.5,
+    "clipped_balloon_count": 0,
+    "empty_last_page": false,
+    "beat_coverage": true
+   },
+   "on": {
+    "median_words_per_balloon": 9,
+    "clipped_balloon_count": 0,
+    "empty_last_page": false,
+    "beat_coverage": true
+   }
+  }
+ }
+}
