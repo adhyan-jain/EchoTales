@@ -13,14 +13,17 @@ Novel-derived output stays gitignored under data/eval/frontier_chatgpt/<CODE>/.
 """
 import argparse, base64, datetime, json, random, re, sys, time
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError:  # Allow importing pure helpers in test envs without Playwright
+    sync_playwright = None  # type: ignore[assignment]
 
 CDP = "http://127.0.0.1:9222"
 ASSIST = '[data-content-search-unit-key$=":assistant"]'
 SEND = "form button[aria-label='Send'], [data-testid='send-button']"
 STOP = "[data-testid='stop-button'], button[aria-label*='Stop']"
 BLOCK = re.compile(r"(unusual activity|verify (that )?you are (a )?human|are you a human|captcha|suspicious activity|confirm you.re human)", re.I)
-LIMIT = re.compile(r"(reached (the|our|your) .{0,50}limit|usage limit|too many requests|come back (later|in|after)|limit (resets|will reset)|hit the .{0,25}limit|can.t (create|generate) (any )?more images|image generation limit|try again (in|after|later))", re.I)
+LIMIT = re.compile(r"(reached (the|our|your) .{0,50}limit|usage limit|too many requests|come back (later|in|after)|limit (resets|will reset)|hit the .{0,25}limit|can.t (create|generate) (any )?more images|image generation limit|try again (in|after|later)|not enough usage|usage available|available after \d)", re.I)
 M1 = ("I'm benchmarking manhwa adaptation. Use the attached EPUB of {title}. We will adapt chapters {rng} into a full-colour vertical webtoon (manhwa), one chapter at a time, faithful to the text. For each chapter I will ask for these deliverables in order:\n"
       "A) Knowledge: one JSON block with characters present (name, aliases, gender, age, appearance, clothing, state at chapter end, what they know), relationships, locations and key events in order, each with a short evidence quote.\n"
       "B) Storyboard: one JSON block with scenes and numbered panels (shot type, characters in frame, action and pose, expression, setting, time of day, dialogue lines with speaker, narration boxes, SFX).\n"
@@ -28,9 +31,76 @@ M1 = ("I'm benchmarking manhwa adaptation. Use the attached EPUB of {title}. We 
       "D) The finished pages as images, with several panels per page, lettered with the dialogue and narration from B, in reading order, consistent with the design sheets. Produce as many pages as the chapter needs.\n"
       "E) If you can, a zip of all page images for the chapter.\n"
       "Reply 'ready' now. Don't start yet.")
+MAX_CONT_CHARS = 8000
 CONT = ("\nThis is a continuation of an earlier chat. The attached images are the canonical character design sheets; keep every character consistent with them. "
-        "Continuity summary of the previous chapter's knowledge JSON (truncated):\n{summary}")
+        "Continuity summary of the previous chapter's knowledge JSON:\n{summary}")
+CONT_TRUNCATED = ("\nThis is a continuation of an earlier chat. The attached images are the canonical character design sheets; keep every character consistent with them. "
+                  "Continuity summary of the previous chapter's knowledge JSON (truncated):\n{summary}")
 COMPACT = "Chapter {n}: do A and B as compact JSON (under 6,000 characters total), then start D pages (C only for new main characters). Go."
+
+
+def _record_loss(stage: str, **kwargs):
+    try:
+        from echotales.core.loss_audit import record_interstage_loss
+    except ImportError:
+        return None
+    return record_interstage_loss(stage, **kwargs)
+
+
+def extract_continuity_summary(txt: str, max_chars: int = MAX_CONT_CHARS) -> tuple[str, bool]:
+    """Extract Deliverable A (first JSON object) cleanly without blind 1500-char slicing."""
+    m = re.search(r"\{", txt or "")
+    if not m:
+        return "", False
+    try:
+        obj, _ = json.JSONDecoder().raw_decode(txt, m.start())
+    except json.JSONDecodeError:
+        raw = txt[m.start():]
+        out = raw[:max_chars]
+        _record_loss(
+            "frontier_chatgpt_driver.cont",
+            dropped_fields=["last_A_json_parse"],
+            reason=f"Deliverable A JSON incomplete/unparseable; raw slice kept ({len(out)}/{len(raw)} chars)",
+            kind="truncation",
+            context={"raw_chars": len(raw), "kept_chars": len(out), "max_chars": max_chars},
+        )
+        return out, True
+    if not isinstance(obj, dict):
+        raw = txt[m.start():]
+        out = raw[:max_chars]
+        _record_loss(
+            "frontier_chatgpt_driver.cont",
+            dropped_fields=["last_A_json_parse"],
+            reason=f"Deliverable A JSON root was {type(obj).__name__}, expected dict",
+            kind="fallback",
+            context={"raw_chars": len(raw), "kept_chars": len(out), "max_chars": max_chars},
+        )
+        return out, True
+    compact = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+    if len(compact) <= max_chars:
+        return compact, False
+    _record_loss(
+        "frontier_chatgpt_driver.cont",
+        dropped_fields=["last_A_tail"],
+        reason=f"Deliverable A JSON exceeded max_chars={max_chars} ({len(compact)} chars)",
+        kind="truncation",
+        context={"raw_chars": len(compact), "max_chars": max_chars},
+    )
+    return compact[:max_chars], True
+
+
+def format_continuation_prompt(last_a: str, *, truncated: bool | None = None) -> str:
+    """Format CONT header, marking '(truncated)' only when last_A was actually cut."""
+    if not last_a:
+        return ""
+    if truncated is None:
+        try:
+            json.loads(last_a)
+            truncated = False
+        except Exception:
+            truncated = True
+    tpl = CONT_TRUNCATED if truncated else CONT
+    return tpl.format(summary=last_a)
 
 
 def now(): return datetime.datetime.now().astimezone().isoformat(timespec="seconds")
@@ -63,7 +133,7 @@ class Run:
     def save(s):
         s.sf.write_text(json.dumps(s.st))
         meta = {k: s.st[k] for k in ("start", "sent", "chat_urls", "limits", "retries")}
-        meta.update(novel=s.a.novel, updated=now(), chapters={k: {x: v[x] for x in ("phase", "pages", "images", "zip") if x in v} for k, v in s.st["ch"].items()})
+        meta.update(novel=s.a.novel, updated=now(), not_before=s.st.get("not_before"), invalid_no_images=[k for k, v in s.st["ch"].items() if v.get("invalid_no_images")], chapters={k: {x: v[x] for x in ("phase", "pages", "images", "zip") if x in v} for k, v in s.st["ch"].items()})
         (s.out / "meta.json").write_text(json.dumps(meta, indent=1))
 
     def log(s, row):
@@ -185,7 +255,7 @@ class Run:
             s.goto("https://chatgpt.com/")
         hi = min(n + 4, s.a.last)
         text = M1.format(title=s.a.title, rng=f"{n} to {hi}")
-        if s.st["last_A"]: text += CONT.format(summary=s.st["last_A"])
+        if s.st["last_A"]: text += format_continuation_prompt(s.st["last_A"], truncated=s.st.get("last_A_truncated"))
         c = s.st["ch"].setdefault(f"setup{n}", {"phase": "start", "pages": 0, "images": 0, "noimg": 0})
         r = s.exchange(text, f"setup{n}", files)
         if s.pg.url not in s.st["chat_urls"]: s.st["chat_urls"].append(s.pg.url)
@@ -200,13 +270,19 @@ class Run:
         if c["phase"] == "done": return
         if c["phase"] == "start":
             r = s.exchange(COMPACT.format(n=n), n)
-            m = re.search(r"\{", r["txt"])
-            if m: s.st["last_A"] = r["txt"][m.start():m.start() + 1500]
+            summary, truncated = extract_continuity_summary(r["txt"])
+            if summary:
+                s.st["last_A"] = summary
+                s.st["last_A_truncated"] = truncated
             c["phase"] = "pages"; s.after_page(c, r); s.save()
         while c["phase"] == "pages":
             if c["pages"] >= 25 or c["noimg"] >= 4 or c.get("complete"):
                 c["phase"] = "E"; c["end_reason"] = "cap" if c["pages"] >= 25 else ("stalled" if c["noimg"] >= 4 else "complete"); s.save(); break
-            r = s.exchange("Next page.", n)
+            # A redo chapter (state "redo": images were blocked by the plan's image cap, so its first
+            # attempt is invalid_no_images) must name its chapter: the chat's latest A/B is a later chapter's.
+            txt = (f"Chapter {n}: image generation is available again. Continue with the next page of "
+                   f"Chapter {n}, starting from the first page not yet generated.") if c.get("redo") and c["pages"] == 0 else "Next page."
+            r = s.exchange(txt, n)
             s.after_page(c, r); s.save()
         if c["phase"] == "E":
             r = s.exchange(f"Chapter {n}: deliverable E.", n)
@@ -235,6 +311,13 @@ class Run:
             s.st["ch"][str(n)]["zip"] = f"click failed: {type(e).__name__}"
 
     def go(s):
+        # Redo pass first: chapters whose image phase was blocked by the cap re-run inside the chat that holds
+        # their knowledge/storyboard (never a fresh chat, never a resend of the compact message).
+        for n in sorted(int(k) for k, v in s.st["ch"].items() if k.isdigit() and v.get("redo") and v.get("phase") != "done"):
+            urls = s.st["chat_urls"]
+            if urls: s.goto(urls[min((n - 1) // 5, len(urls) - 1)])
+            s.chapter(n)
+            s.say(f"redo chapter {n} done: {s.st['ch'][str(n)]}")
         for n in range(s.a.first, s.a.last + 1):
             if s.st["ch"].get(str(n), {}).get("phase") == "done": continue
             cn = (n - 1) // 5
@@ -256,6 +339,12 @@ def main():
     ap.add_argument("--refs", help="comma list of design-sheet images relative to --out (default: first 5 of ch1)")
     a = ap.parse_args()
     a.first, a.last = map(int, a.chapters.split("-"))
+    if sync_playwright is None:
+        raise RuntimeError("playwright is required to run frontier_chatgpt_driver")
+    nb = (json.loads((Path(a.out) / "state.json").read_text()).get("not_before") if (Path(a.out) / "state.json").exists() else None)
+    while nb and datetime.datetime.fromisoformat(nb) > datetime.datetime.now(datetime.datetime.fromisoformat(nb).tzinfo):
+        # Image cap reset time ("more will be available after 11:30 PM", browser tz): do not poke the chat before it.
+        time.sleep(300)
     with sync_playwright() as pw:
         # A closed tab or dropped CDP link must not lose state: reopen a tab and resume from
         # state.json (a pending send is awaited, never resent). Verification stops (exit 3) are not retried.
