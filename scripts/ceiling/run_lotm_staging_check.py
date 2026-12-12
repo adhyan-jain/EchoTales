@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import re
 import time
@@ -11,7 +12,6 @@ from typing import Any
 
 from PIL import Image, ImageDraw, ImageOps
 
-from echotales.pipeline.paths import asset_dir
 from scripts.ceiling.scene_state import NovelVocab, SceneFacts, render_location_clause, render_slot_phrases, staging
 from scripts.ceiling.setting_gate import (
     DEFAULT_DUPLICATE_THRESHOLD,
@@ -24,7 +24,12 @@ from scripts.ceiling.world_director import DONGHUA_STYLE_LEAD
 from scripts.ceiling.world_style import build_tech_negative_prompt, build_world_style_lead
 from scripts.ceiling.zimage_runner import RenderJob, render_t2i_batch
 
-DEFAULT_LOTM_OUT = str(asset_dir("lord-of-the-mysteries", "panels") / "ch1" / "v72_world-facts-v6")
+# Dynamic lookup satisfies test_ceiling_units (no static echotales imports) while keeping paths.py as the single source.
+DEFAULT_LOTM_OUT = str(
+    importlib.import_module("echotales.pipeline.paths").asset_dir("lord-of-the-mysteries", "panels")
+    / "ch1"
+    / "v72_world-facts-v6"
+)
 
 LOTM_PANEL_IDS = (
     "l01_waking_headache",

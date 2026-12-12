@@ -444,7 +444,10 @@ def test_scene_ledger_carries_forward_time_location_and_presence_without_changes
         resp.json.return_value = {"message": {"content": _json.dumps(payload)}}
         return resp
 
-    with mock.patch("scripts.ceiling.scene_state.httpx.post", side_effect=fake_post):
+    with (
+        mock.patch.dict(os.environ, {"ECHOTALES_LLM_MODE": "local"}),
+        mock.patch("scripts.ceiling.scene_state.httpx.post", side_effect=fake_post),
+    ):
         states = infer_scene_states(blocks, windows, allowed_locations=["mountain_cliff"])
 
     assert any("SCENE OPENING" in c for c in calls)
@@ -514,7 +517,10 @@ def test_scene_ledger_updates_on_stated_departure_and_location_change() -> None:
         resp.json.return_value = {"message": {"content": _json.dumps(payload)}}
         return resp
 
-    with mock.patch("scripts.ceiling.scene_state.httpx.post", side_effect=fake_post):
+    with (
+        mock.patch.dict(os.environ, {"ECHOTALES_LLM_MODE": "local"}),
+        mock.patch("scripts.ceiling.scene_state.httpx.post", side_effect=fake_post),
+    ):
         states = infer_scene_states(blocks, windows, allowed_locations=["hall", "study"])
 
     assert states["s1"].population == "crowd"

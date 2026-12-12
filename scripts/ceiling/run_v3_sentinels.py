@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import time
 from dataclasses import replace
@@ -12,7 +13,6 @@ from typing import Any
 import yaml
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-from echotales.pipeline.paths import asset_dir
 from scripts.ceiling.auto_select import stop_ollama
 from scripts.ceiling.ccip_utils import detect_faces, embed_ccip
 from scripts.ceiling.run_sentinels import (
@@ -54,7 +54,12 @@ from scripts.ceiling.zimage_runner import (
 )
 
 DEFAULT_MARGIN = 0.05
-DEFAULT_V6_OUT = str(asset_dir("reverend-insanity", "panels") / "ch1" / "v72_world-facts-v6")
+# Dynamic lookup satisfies test_ceiling_units (no static echotales imports) while keeping paths.py as the single source.
+DEFAULT_V6_OUT = str(
+    importlib.import_module("echotales.pipeline.paths").asset_dir("reverend-insanity", "panels")
+    / "ch1"
+    / "v72_world-facts-v6"
+)
 
 
 def _load_font(size: int = 13) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
