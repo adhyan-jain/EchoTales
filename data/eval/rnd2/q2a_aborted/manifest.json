@@ -1,0 +1,20 @@
+{
+  "status": "aborted",
+  "control_references": "none",
+  "renders": [],
+  "aliases": {
+    "Asha": "3a675729ee3dcbdafe74057bc3a326169a14831113e47622905d657758089bb2",
+    "Bram": "3c598a01c942c585aec550ce317b71a4844cefcbc74e07f759410f8e48b6199f",
+    "preflight_3": "689fd583f7dd788b0e0d1eeb45afead3bd15c8a655f0bda4e8ee92b49bcfb4a4"
+  },
+  "steps": 4,
+  "guidance": 1.0,
+  "encoder": "bnb4",
+  "encoder_source": "prequantized",
+  "resources": {
+    "vram_mib": 117,
+    "swap_kib": 17835136,
+    "ram_available_kib": 7936204
+  },
+  "reason": "swap increased above baseline"
+}

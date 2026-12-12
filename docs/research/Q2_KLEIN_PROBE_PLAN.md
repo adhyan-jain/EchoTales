@@ -82,3 +82,9 @@ python scripts/eval/run_monitor.py --label q2_klein_ab --out data/eval/rnd2/klei
 | Distilled steps/guidance or exact GGUF filenames are wrong | Read downloaded local config/model card and GGUF metadata before freeze; record values/hashes, otherwise mark run invalid |
 | Any component/variant has a different licence | Read the licence shipped at each pinned revision; reject 9B/non-commercial or missing/ambiguous terms |
 | A/B key leaks or scorer sees engine names | Unit-test public manifest/image metadata, separate mode-0600 key, publish commitment before scoring |
+
+## Amendment A1 (2026-12-13, before any output was viewed or scored)
+
+The system-wide swap rule aborted an unscored attempt because swap changed for reasons unrelated to the probe. No images were rendered, viewed, or scored. Log that attempt as **Q2a (aborted, environmental, no images)**; the amended probe ID is **Q2b**.
+
+Replace the system-wide swap abort rule with a process-tree rule: sample `VmSwap` for the probe and its children, establish the baseline after imports, and abort if their combined swap grows by more than 256 MiB above that baseline. Record system-wide swap in the manifest for information only. The prompts, seeds, checks, thresholds, and gate otherwise stay frozen, including the device-wide VRAM limit, OOM and no-offload aborts.

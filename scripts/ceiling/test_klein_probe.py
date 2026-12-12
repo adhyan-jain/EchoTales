@@ -81,7 +81,8 @@ def test_picks_sorted_and_missing(tmp_path):
 def test_guard_aborts_and_writes_on_threshold():
     from scripts.ceiling.klein_probe import ResourceGuard
 
-    samples = iter([{'vram_mib': 10, 'swap_kib': 0}, {'vram_mib': 7681, 'swap_kib': 0}])
+    samples = iter([{'vram_mib': 10, 'swap_kib': 0, 'process_swap_kib': 0},
+                    {'vram_mib': 7681, 'swap_kib': 0, 'process_swap_kib': 0}])
     manifest = {}
     writes = []
     guard = ResourceGuard(manifest, lambda: writes.append(manifest.copy()), sampler=lambda: next(samples))
@@ -89,6 +90,34 @@ def test_guard_aborts_and_writes_on_threshold():
     assert not guard.check()
     assert writes[-1]['status'] == 'aborted'
     assert '7680' in writes[-1]['reason']
+
+
+def test_process_tree_swap_and_guard(tmp_path):
+    from scripts.ceiling.klein_probe import ResourceGuard, process_swap_kib
+
+    def process(pid, swap, children=''):
+        task = tmp_path / str(pid) / 'task' / str(pid)
+        task.mkdir(parents=True, exist_ok=True)
+        (task.parent.parent / 'status').write_text(f'Name:\ttest\nVmSwap:\t{swap} kB\n')
+        (task / 'children').write_text(children)
+
+    process(1, 100, '2')
+    process(2, 200, '3 999')
+    process(3, 300)
+    assert process_swap_kib(tmp_path, 1) == 600
+    samples = iter([
+        {'vram_mib': 10, 'swap_kib': 1000, 'process_swap_kib': process_swap_kib(tmp_path, 1)},
+        {'vram_mib': 10, 'swap_kib': 999999, 'process_swap_kib': 600 + 256 * 1024},
+        {'vram_mib': 10, 'swap_kib': 0, 'process_swap_kib': 601 + 256 * 1024},
+    ])
+    manifest = {}
+    writes = []
+    guard = ResourceGuard(manifest, lambda: writes.append(manifest.copy()), sampler=lambda: next(samples))
+    assert guard.check() and guard.check()
+    assert manifest['resources']['swap_kib'] == 999999
+    assert not guard.check()
+    assert manifest['process_swap_baseline_kib'] == 600
+    assert '256 MiB' in writes[-1]['reason']
 
 
 def test_no_forbidden_offload_calls():
@@ -155,6 +184,7 @@ def test_manifest_records_selected_encoder(tmp_path, monkeypatch):
         klein_probe.main()
     manifest = json.loads((tmp_path / 'out/manifest.json').read_text())
     assert manifest['encoder_source'] == 'prequantized'
+    assert manifest['probe_id'] == 'Q2b'
 
 
 def test_bnb_loader_uses_selected_checkpoint(tmp_path, monkeypatch):

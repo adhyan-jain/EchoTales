@@ -94,6 +94,38 @@ def picks_for_probe(path):
     return [Path(value) for value in paths[:3]]
 
 
+def process_swap_kib(proc=Path('/proc'), pid=None):
+    """Sum VmSwap for the probe and its current descendants, including threaded children."""
+    pending = [os.getpid() if pid is None else pid]
+    seen = set()
+    total = 0
+    while pending:
+        current = pending.pop()
+        if current in seen:
+            continue
+        seen.add(current)
+        directory = proc / str(current)
+        try:
+            status = (directory / 'status').read_text()
+            for line in status.splitlines():
+                if line.startswith('VmSwap:'):
+                    total += int(line.split()[1])
+                    break
+            else:
+                raise ValueError(f'Missing VmSwap for process {current}')
+            for task in (directory / 'task').iterdir():
+                try:
+                    pending.extend(int(child) for child in (task / 'children').read_text().split())
+                except FileNotFoundError:
+                    # A thread can exit between listing it and reading its children.
+                    continue
+        except FileNotFoundError:
+            if current == (os.getpid() if pid is None else pid) or directory.exists():
+                raise
+            # A child can exit between discovery and sampling.
+    return total
+
+
 def sample_resources():
     result = subprocess.run(
         ['nvidia-smi', '--query-gpu=memory.used', '--format=csv,noheader,nounits'],
@@ -107,6 +139,7 @@ def sample_resources():
         key, value = line.split(':', 1)
         mem[key] = int(value.split()[0])
     return {'vram_mib': values[0], 'swap_kib': mem['SwapTotal'] - mem['SwapFree'],
+            'process_swap_kib': process_swap_kib(),
             'ram_available_kib': mem['MemAvailable']}
 
 
@@ -120,14 +153,15 @@ class ResourceGuard:
     def check(self):
         sample = self.sampler()
         if self.baseline is None:
-            self.baseline = sample['swap_kib']
+            self.baseline = sample['process_swap_kib']
+            self.manifest['process_swap_baseline_kib'] = self.baseline
         self.manifest['resources'] = sample
         reason = None
         if sample['vram_mib'] > 7680:
             reason = 'device-wide VRAM exceeded 7680 MiB'
-        # The frozen gate is stricter than the 512 MiB emergency ceiling.
-        elif sample['swap_kib'] > self.baseline:
-            reason = 'swap increased above baseline'
+        # Desktop activity affects system swap; only the probe tree can trip this gate.
+        elif sample['process_swap_kib'] > self.baseline + 256 * 1024:
+            reason = 'probe process swap increased more than 256 MiB above baseline'
         if reason:
             self.manifest.update(status='aborted', reason=reason)
             self.write()
@@ -223,7 +257,7 @@ def main():
         p.error('--out is required for a render')
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    manifest = {'status': 'running', 'control_references': 'none', 'renders': [],
+    manifest = {'probe_id': 'Q2b', 'status': 'running', 'control_references': 'none', 'renders': [],
                 'aliases': {alias: hashlib.sha256(str(path).encode()).hexdigest()
                             for alias, path in zip(('Asha', 'Bram', 'preflight_3'), picks, strict=True)},
                 'steps': 4, 'guidance': 1.0, 'encoder': a.encoder, 'encoder_source': source}
