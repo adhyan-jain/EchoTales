@@ -188,4 +188,4 @@ Older state, still true: local models only (D71, `test_no_api_clients.py`); revi
 (D29-D32); `voice` default engine `chatterbox`; colour webtoon look by default, `--look bw` unit-tested only; mention detection
 is model-backed (D69, `run --ner`, EVOLUTION 4.201); research track state of record is `docs/research/DECISION_LOG.md`;
 Phase A reader and Phase B review gate (EVOLUTION 4.123/4.124), non-stub renders need a current bible lock. CI exists
-(`.github/workflows/ci.yml`) but has never run on GitHub. The session log is `docs/EVOLUTION.md` (latest 4.205 once added).
+(`.github/workflows/ci.yml`) but has never run on GitHub. The session log is `docs/EVOLUTION.md` (latest 4.206).

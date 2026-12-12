@@ -26,6 +26,12 @@
 - **Frozen until Part A-C ship:** `packages/ecrdt`, RunPod workers (removed in D71), `comic fetch`.
 
 ## Pick up here
+### Pick up here - 2026-12-13 (adds to 2026-12-12; details in section 22)
+- **Frontier baseline fidelity measured** (exploratory, OCR noise uncontrolled): knowledge-block evidence quotes match the EPUB 99% (RI ch1); storyboard dialogue exact 17% / fuzzy 29%; lettered image text closely matches the book for 17.5% of lines in ch1 vs 2.2% in ch2+. Reading: compact prompt and image-text rendering, not chapter load. Plan `docs/research/FRONTIER_PROMPT_V2_PLAN.md` is NOT applied to the live drivers.
+- **Q2 klein probe has no verdict.** Q2a and Q2b both aborted on swap, no scored images. Owner item: close Brave and VS Code before the rerun.
+- **Q3 partly built:** `epoch_traits.py`, label sheet and clan-head fix exist; NOT wired into `auto_panel_engine.py`.
+- **Codex policy:** only gpt-6-luna, gpt-6.1-terra, gpt-6.2-sol/gpt-6.1-sol; never 5.x or astra. Config default is `gpt-5.6-luna`, so always pass `--model`.
+
 ### Pick up here - 2026-12-12 (supersedes the focus of the items below; they stay as history)
 - **Goal:** D84. Opponent = frontier LLMs (measured baselines only); runtime = 8 GB VRAM, no CPU offload, local models <= 8B (`gemma2:9b` excepted). Target: ChatGPT-level adaptation, comic pages first (webtoon from the same panels), audio next, anime later; state what is unreachable. Owner priority: comic/manhwa pages, then audio.
 - **Measured gap:** blind RI ch1-3, ChatGPT 3.87 vs shipped CLI 2.47 vs harness 2.27 (`data/eval/adaptation_analysis/RI/SUMMARY.md`, one judge; section 19). Local defects by share: same face / wrong age or outfit 27%, wrong setting 24%, static staging and invented panels 24%, verbatim text dumps 21%. Scoreboard: `docs/results/RESULTS_2026-12.md`.
@@ -348,3 +354,11 @@ Applied `docs/research/ADAPTATION_ANALYSIS_PROTOCOL.md` to ChatGPT (frontier), V
 
 - **Result**: `v78_identity-datapath-fix` vs `v75`: cast-cue coverage 81.8% strict (bar 90%), extra_faces 20/40 (bar 14), setting FAIL 4/40 (bar 2), blind preference 4/12 (bar 8). Numbers in `data/eval/rnd2/t2_identity_datapath.json`; gate row in `data/eval/rnd2/RND2_PROGRESS.md`.
 - **Open defect**: `subject_ref` values like `clan head` (w06, w07) still do not resolve to a cast block, and subject_ref `fang_yuan` sometimes carries a `Gu Yue Clan Head` block (w04). The datapath fix stays committed (4550b3ef) but is not claimed as a quality win; no comic pages exported for v78.
+
+## 22. Frontier fidelity, Q2 klein probe, Q3 epoch traits, Q1 lettering (2026-12-13)
+
+- **Frontier dialogue fidelity** (`data/eval/frontier_fidelity/ocr_summary.json`, `ocr_all.json`, `ocr_ri_ch2_ch3.json`, `position_study.json`): knowledge-block evidence quotes match the EPUB 99% (RI ch1). Storyboard dialogue: exact 17%, fuzzy 29%. OCR of lettered image text: ch1 17.5% of lines closely match the book vs 2.2% for ch2+; no decline by chat position 2..7. Reading: the compact prompt and image-text rendering, not chapter load. Exploratory; OCR noise is not controlled. Tools: `scripts/eval/frontier_verify.py`, `frontier_extract_units.py`, `frontier_position_study.py`. Plan: `docs/research/FRONTIER_PROMPT_V2_PLAN.md`, not yet applied; the live drivers sleep about 23 h after the image cap. The gold driver stopped 2026-12-12 19:20 after 5 reopen failures at RI 70 / LotM 65 / ORV 65 chapters and was deliberately not restarted.
+- **Q2 klein probe:** weights in `~/.cache/echotales/flux2-klein-4b` (11 GB, pinned revisions, text encoder pre-quantized to 4-bit in `encoder_bnb4/`). Smoke render with 1/2/3 references worked (about 18/27/39 s); the 2-reference image was a clean two-shot (single image, unscored). Full probe Q2a aborted on system swap (no images; `data/eval/rnd2/q2a_aborted`). Amendment A1 changed the rule to per-process swap (+256 MiB) and the probe id to Q2b. Q2b also aborted (process swap 336 MiB; about 15 GB swap already in use, RAM pressure from browser and editor). No Q2 verdict exists. Owner: close Brave and VS Code before the rerun.
+- **Q3:** built `packages/core/src/echotales/core/epoch_traits.py` (prefix-causal age band and outfit per story time, with test), `scripts/eval/q3_label_sheet.py`, and the clan-head unique-descriptor fix in `scripts/ceiling/short_scene_prompt.py` (partly closes the `clan head` defect in section 21 for that prompt path). NOT done: wiring into `auto_panel_engine.py` (panels carry a beat index but no story time or persona identity, and the engine resolves traits at scene level, so correct wiring needs both carried per panel), the hop 10 leak fix, and unbound marking of ambiguous descriptors.
+- **Q1 lettering condense** (commit `4ea7b6df`): the storyboard-level gate passed; page-level and LotM checks are open.
+- **Codex model policy:** only gpt-6-luna, gpt-6.1-terra, gpt-6.2-sol/gpt-6.1-sol; never 5.x or astra. The config default is `gpt-5.6-luna`, so always pass `--model`.
