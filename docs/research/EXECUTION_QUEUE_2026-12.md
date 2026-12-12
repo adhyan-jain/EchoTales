@@ -31,6 +31,11 @@ Sources: `ADVERSARIAL_PLAN_REVIEW_2026-12.md`, `data/eval/adaptation_analysis/RI
 - Gate (deterministic, no judge): RI ch1-3 + LotM ch1-3 pages: median words/balloon <= 12, clipped balloons = 0, beat coverage unchanged (graph-checkable).
 - Show owner: before/after sheet of the same 10 pages.
 
+### Q1b - Director from ChatGPT's portrayal choices (CPU, 3-5 d) [owner observation 2026-12-12; "adaptation choices" 3.3 vs 1.7/2.0]
+- Do: mine ChatGPT's RI/LotM/ORV pages (valid chapters) for per-page decisions: panels per page, shot type, which beat gets the large panel, caption density, transitions. Build an exemplar bank keyed by scene type. Retrieve the 2-3 nearest exemplars into the local director prompt (ctx 4096). No fine-tuning.
+- Gate (plan-level, deterministic, no rendering): on held-out chapters (RI ch4-6 plans, LotM ch1-3), distance of the plan's shot-type distribution, panels-per-page, large-panel-on-key-beat rate and words/balloon to ChatGPT's; beat coverage not lower than baseline. Win = closer to ChatGPT than the current director on >= 4 of 5 metrics, counts reported.
+- Limit: this copies layout and emphasis; it may not transfer the reasons a moment matters. Invention is checked separately by Q4.
+
 ### Q2 - FLUX.2 klein 4B probe (GPU, 0.5 d) [tests whether the renderer is the ceiling]
 - Do: Q4 GGUF, multi-reference, 8 two-shot + 8 establishing prompts from the existing hard-shot list, same checklist as the Z-Image 0/8 measurement.
 - Gate: peak VRAM <= 7.5 GB, no CPU offload, >= 4/8 two-shots with two distinct named characters. Else stop: renderer stays Z-Image and shot planning uses the static capability table.
