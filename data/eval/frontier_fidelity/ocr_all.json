@@ -1,0 +1,202 @@
+[
+ {
+  "novel": "RI",
+  "chapter": 1,
+  "chat": 2,
+  "pos": 1,
+  "lines": 12,
+  "cov_ge_0.9": 4,
+  "cov_lt_0.6": 6,
+  "frac_ge_0.9": 0.333
+ },
+ {
+  "novel": "RI",
+  "chapter": 2,
+  "chat": 2,
+  "pos": 2,
+  "lines": 37,
+  "cov_ge_0.9": 0,
+  "cov_lt_0.6": 36,
+  "frac_ge_0.9": 0.0
+ },
+ {
+  "novel": "RI",
+  "chapter": 3,
+  "chat": 2,
+  "pos": 3,
+  "lines": 29,
+  "cov_ge_0.9": 0,
+  "cov_lt_0.6": 18,
+  "frac_ge_0.9": 0.0
+ },
+ {
+  "novel": "RI",
+  "chapter": 4,
+  "chat": 2,
+  "pos": 4,
+  "lines": 32,
+  "cov_ge_0.9": 0,
+  "cov_lt_0.6": 7,
+  "frac_ge_0.9": 0.0
+ },
+ {
+  "novel": "RI",
+  "chapter": 5,
+  "chat": 2,
+  "pos": 5,
+  "lines": 28,
+  "cov_ge_0.9": 0,
+  "cov_lt_0.6": 15,
+  "frac_ge_0.9": 0.0
+ },
+ {
+  "novel": "RI",
+  "chapter": 6,
+  "chat": 2,
+  "pos": 6,
+  "lines": 0,
+  "cov_ge_0.9": 0,
+  "cov_lt_0.6": 0,
+  "frac_ge_0.9": null
+ },
+ {
+  "novel": "LOTM",
+  "chapter": 1,
+  "chat": 1,
+  "pos": 1,
+  "lines": 46,
+  "cov_ge_0.9": 4,
+  "cov_lt_0.6": 37,
+  "frac_ge_0.9": 0.087
+ },
+ {
+  "novel": "LOTM",
+  "chapter": 2,
+  "chat": 1,
+  "pos": 2,
+  "lines": 0,
+  "cov_ge_0.9": 0,
+  "cov_lt_0.6": 0,
+  "frac_ge_0.9": null
+ },
+ {
+  "novel": "LOTM",
+  "chapter": 3,
+  "chat": 1,
+  "pos": 3,
+  "lines": 7,
+  "cov_ge_0.9": 0,
+  "cov_lt_0.6": 6,
+  "frac_ge_0.9": 0.0
+ },
+ {
+  "novel": "LOTM",
+  "chapter": 4,
+  "chat": 1,
+  "pos": 4,
+  "lines": 3,
+  "cov_ge_0.9": 0,
+  "cov_lt_0.6": 2,
+  "frac_ge_0.9": 0.0
+ },
+ {
+  "novel": "LOTM",
+  "chapter": 5,
+  "chat": 1,
+  "pos": 5,
+  "lines": 39,
+  "cov_ge_0.9": 2,
+  "cov_lt_0.6": 36,
+  "frac_ge_0.9": 0.051
+ },
+ {
+  "novel": "LOTM",
+  "chapter": 6,
+  "chat": 1,
+  "pos": 6,
+  "lines": 95,
+  "cov_ge_0.9": 0,
+  "cov_lt_0.6": 70,
+  "frac_ge_0.9": 0.0
+ },
+ {
+  "novel": "LOTM",
+  "chapter": 7,
+  "chat": 1,
+  "pos": 7,
+  "lines": 33,
+  "cov_ge_0.9": 2,
+  "cov_lt_0.6": 29,
+  "frac_ge_0.9": 0.061
+ },
+ {
+  "novel": "LOTM",
+  "chapter": 8,
+  "chat": 1,
+  "pos": 8,
+  "lines": 0,
+  "cov_ge_0.9": 0,
+  "cov_lt_0.6": 0,
+  "frac_ge_0.9": null
+ },
+ {
+  "novel": "ORV",
+  "chapter": 1,
+  "chat": 1,
+  "pos": 1,
+  "lines": 22,
+  "cov_ge_0.9": 6,
+  "cov_lt_0.6": 16,
+  "frac_ge_0.9": 0.273
+ },
+ {
+  "novel": "ORV",
+  "chapter": 2,
+  "chat": 1,
+  "pos": 2,
+  "lines": 43,
+  "cov_ge_0.9": 0,
+  "cov_lt_0.6": 35,
+  "frac_ge_0.9": 0.0
+ },
+ {
+  "novel": "ORV",
+  "chapter": 3,
+  "chat": 1,
+  "pos": 3,
+  "lines": 43,
+  "cov_ge_0.9": 2,
+  "cov_lt_0.6": 41,
+  "frac_ge_0.9": 0.047
+ },
+ {
+  "novel": "ORV",
+  "chapter": 4,
+  "chat": 1,
+  "pos": 4,
+  "lines": 50,
+  "cov_ge_0.9": 5,
+  "cov_lt_0.6": 43,
+  "frac_ge_0.9": 0.1
+ },
+ {
+  "novel": "ORV",
+  "chapter": 5,
+  "chat": 1,
+  "pos": 5,
+  "lines": 52,
+  "cov_ge_0.9": 0,
+  "cov_lt_0.6": 49,
+  "frac_ge_0.9": 0.0
+ },
+ {
+  "novel": "ORV",
+  "chapter": 6,
+  "chat": 2,
+  "pos": 1,
+  "lines": 0,
+  "cov_ge_0.9": 0,
+  "cov_lt_0.6": 0,
+  "frac_ge_0.9": null
+ }
+]

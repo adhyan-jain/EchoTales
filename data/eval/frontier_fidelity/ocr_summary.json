@@ -1,0 +1,18 @@
+{
+ "method": "OCR of lettered text in baseline images vs EPUB chapter; share of lines with >=0.9 longest-common-substring coverage; exploratory",
+ "ch1_vs_later": {
+  "ch1": 0.175,
+  "ch2plus": 0.022,
+  "lines_ch1": 80,
+  "lines_later": 491
+ },
+ "later_by_position_in_chat": {
+  "2": 0.0,
+  "3": 0.025,
+  "4": 0.059,
+  "5": 0.017,
+  "6": 0.0,
+  "7": 0.061
+ },
+ "reading": "Fidelity is low everywhere (<=0.33). Ch1, which used the full storyboard prompt, is higher than ch2+, which used the compact prompt; positions 2..7 show no downward gradient. Evidence leans to the prompt and image-text rendering, not chapter load. Confounded by chapter and OCR noise; n small."
+}
