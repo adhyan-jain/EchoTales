@@ -68,6 +68,20 @@ def next_batch(progress, batch=BATCH):
     return pick, a, min(a + batch - 1, cap)
 
 
+MAX_SUBREQ_PER_CHAT = 2  # a chat that needed this many "more" requests is long enough to degrade (HALTED x3, 2026-12-12)
+
+
+def decide(event, subreqs_in_chat=0, fresh_tried=False):
+    """Pure policy: 'continue' | 'fresh' | 'halt'. Deep into a long chat ChatGPT stops attaching ZIPs (ORV 4-8 twice,
+    7-11), which a fresh chat with the latest verified ZIP re-uploaded cured by hand each time; one automatic fresh
+    attempt replaces that, and only a failure of the fresh attempt halts."""
+    if event == "no_zip":
+        return "halt" if fresh_tried else "fresh"
+    if event == "more":
+        return "fresh" if subreqs_in_chat >= MAX_SUBREQ_PER_CHAT else "continue"
+    raise ValueError(event)
+
+
 def render(section, **kw):
     """Fill one section (PROMPT, FIX, MORE, CONTINUE) of frontier_gold_prompt.md."""
     parts = re.split(r"^---(PROMPT|FIX|MORE|CONTINUE)---\s*$", PROMPT_FILE.read_text(), flags=re.M)
@@ -378,7 +392,7 @@ def make_runner_class():
                     link = ensure_uploads() / s.zip_name()  # upload under the clean name the prompt quotes
                     link.unlink(missing_ok=True); link.symlink_to(Path(st["gold_zip"]).resolve())
                     files = [link] + [UPLOADS / v["epub"] for v in NOVELS.values()]
-                    st["chat_batches"] = 0
+                    st["chat_batches"] = 0; st["subreqs"] = 0
                 else:
                     s.ensure_chat_page(); files = None
                 s.send_and_collect(key, batch_text("PROMPT", batch, st["gold_progress"], s.zip_name()), files)
@@ -398,12 +412,36 @@ def make_runner_class():
                 sub = (nid, st["gold_progress"][nid] + 1, batch[2])
                 s.md("RETRIES.md", f"{tag}: ZIP covers only up to {st['gold_progress'][nid]}; asked to continue with {sub[1]}-{sub[2]} (request {more})")
                 st["retries"] += 1
-                s.send_and_collect(f"{key}more{more}", batch_text("MORE", sub, st["gold_progress"], s.zip_name()), None)
-                s.finish_batch(f"{key}more{more}", sub, f"{tag}_more{more}")
+                if decide("more", st.get("subreqs", 0)) == "fresh":
+                    s.md("RETRIES.md", f"{tag}: {st.get('subreqs', 0)} sub-requests in this chat; starting a fresh chat for {sub[1]}-{sub[2]}")
+                    s.fresh_chat_send(f"{key}more{more}F", sub, f"{tag}_more{more}F")
+                    s.finish_batch(f"{key}more{more}F", sub, f"{tag}_more{more}F", fresh_tried=True)
+                else:
+                    st["subreqs"] = st.get("subreqs", 0) + 1; s.save()
+                    s.send_and_collect(f"{key}more{more}", batch_text("MORE", sub, st["gold_progress"], s.zip_name()), None)
+                    s.finish_batch(f"{key}more{more}", sub, f"{tag}_more{more}")
             st["batches_done"] += 1; st["chat_batches"] += 1; st["cur_batch"] = None; s.save()  # one save: a crash cannot repeat an imported batch
 
-        def finish_batch(s, key, batch, tag):
-            """Download the returned ZIP, check and import it; one reminder if no ZIP, one fix request if checks fail, then HALT."""
+        def fresh_chat_send(s, key, batch, tag):
+            """Start one new chat (latest verified ZIP + EPUBs re-uploaded, as need_chat does) and ask `batch` again from gold_progress.
+            Safety: a key already in the transcript state is awaited, never resent."""
+            st = s.st
+            c = st["ch"].get(key, {})
+            if key in st["ch"] and not c.get("awaiting"):
+                s.ensure_chat_page(); return
+            if c.get("awaiting"):
+                s.ensure_chat_page(); s.send_and_collect(key, "(resume)", None); return
+            s.goto("https://chatgpt.com/")
+            link = ensure_uploads() / s.zip_name()
+            link.unlink(missing_ok=True); link.symlink_to(Path(st["gold_zip"]).resolve())
+            files = [link] + [UPLOADS / v["epub"] for v in NOVELS.values()]
+            st["chat_batches"] = 0; st["subreqs"] = 0; s.save()
+            s.send_and_collect(key, batch_text("PROMPT", batch, st["gold_progress"], s.zip_name()), files)
+            st["chat_urls"].append(s.pg.url); st["cur_url"] = s.pg.url; s.save()
+
+        def finish_batch(s, key, batch, tag, fresh_tried=False):
+            """Download the returned ZIP, check and import it; one reminder if no ZIP, one fix request if checks fail.
+            No ZIP after the reminder or the fix: one automatic fresh chat (decide), then HALT only if that also fails."""
             st = s.st
             zp = s.fetch_zip(tag)
             if zp is None:
@@ -411,6 +449,8 @@ def make_runner_class():
                 st["retries"] += 1
                 s.send_and_collect(key + "cont", batch_text("CONTINUE", batch, st["gold_progress"], s.zip_name()), None)
                 zp = s.fetch_zip(tag + "_cont")
+            if zp is None and s._no_zip_retry(key, batch, tag, fresh_tried, "reminder"):
+                return
             result = s.process(zp, batch, tag) if zp else dict(ok=False, errors=["no ZIP returned after one reminder"])
             if not result["ok"] and zp:
                 s.md("FAILURES.md", f"{tag}: {json.dumps(result['errors'])[:1500]}; zip kept at {zp}")
@@ -419,11 +459,24 @@ def make_runner_class():
                 errs = "\n".join(f"- {e}" for e in result["errors"])[:3000]
                 s.send_and_collect(key + "fix", batch_text("FIX", batch, st["gold_progress"], s.zip_name(), ERRORS=errs), None)
                 zp = s.fetch_zip(tag + "_fix")
+                if zp is None and s._no_zip_retry(key, batch, tag, fresh_tried, "fix"):
+                    return
                 result = s.process(zp, batch, tag + "_fix") if zp else dict(ok=False, errors=["no ZIP returned for the fix"])
             if not result["ok"]:
                 s.md("FAILURES.md", f"{tag}: still failing after one fix request: {json.dumps(result['errors'])[:1500]}")
                 (s.out / "HALTED.md").write_text(f"{now()} batch {tag} failed twice; loop stopped so a broken ZIP is not built on. See FAILURES.md and zips/.\n")
                 s.say("HALTED"); sys.exit(4)
+
+        def _no_zip_retry(s, key, batch, tag, fresh_tried, where):
+            """True when a fresh chat took over and finished the batch; False means fall through to the HALT path."""
+            if decide("no_zip", fresh_tried=fresh_tried) != "fresh":
+                return False
+            fb = (batch[0], s.st["gold_progress"][batch[0]] + 1, batch[2])  # re-ask only what is still missing
+            s.md("RETRIES.md", f"{tag}: no ZIP after the {where}; starting ONE fresh chat and re-asking {fb[1]}-{fb[2]}")
+            s.st["retries"] += 1
+            s.fresh_chat_send(key + "F", fb, tag + "_F")
+            s.finish_batch(key + "F", fb, tag + "_F", fresh_tried=True)
+            return True
 
         def process(s, zp, batch, tag):
             """Check, then import. On success this ZIP becomes the base for the next batch."""

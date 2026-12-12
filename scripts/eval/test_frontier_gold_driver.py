@@ -100,3 +100,13 @@ def test_studio_db_ingests_a_longer_copy_without_touching_the_shared_db(tmp_path
     own = d.studio_db(LOTM, 45)
     assert own == tmp_path / "db" / f"{LOTM}.db" and d.max_chapter(own, LOTM) >= 45
     assert shared.stat().st_mtime_ns == before
+
+
+def test_decide_continue_fresh_halt() -> None:
+    assert d.decide("no_zip") == "fresh"
+    assert d.decide("no_zip", fresh_tried=True) == "halt"
+    assert d.decide("more", 0) == "continue"
+    assert d.decide("more", 1) == "continue"
+    assert d.decide("more", 2) == "fresh"
+    with pytest.raises(ValueError):
+        d.decide("bogus")
