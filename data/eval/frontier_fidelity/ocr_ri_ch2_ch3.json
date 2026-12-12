@@ -1,0 +1,21 @@
+{
+ "note": "Exploratory, local, OCR (rapidocr) of ChatGPT baseline images vs EPUB chapter text; lines >=4 words, OCR conf>0.8; cov = longest common substring / line length after normalisation. OCR noise not controlled.",
+ "RI_ch2": {
+  "lines": 37,
+  "exact": 0,
+  "cov_ge_0.9": 0,
+  "cov_lt_0.6": 36
+ },
+ "RI_ch3": {
+  "lines": 29,
+  "exact": 0,
+  "cov_ge_0.9": 0,
+  "cov_lt_0.6": 18
+ },
+ "RI_ch1_script_dialogue": {
+  "exact_precision": 0.173,
+  "fuzzy_precision": 0.288,
+  "evidence_quote_precision": 0.993
+ },
+ "finding": "Deliverable A evidence quotes are verbatim (99%) but dialogue it writes into the storyboard/bubbles is mostly paraphrase or invented; ch2+ have no text script, so dialogue exists only in images."
+}

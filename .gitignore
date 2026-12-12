@@ -140,3 +140,4 @@ data/eval/e2e_*/
 # Local research use only; never committed or redistributed. Declaration: data/eval/rnd2/HOLDOUT_DECLARATION.json
 data/gold/external/
 data/eval/frontier_chatgpt/
+data/eval/frontier_fidelity/position_study.json
