@@ -1,12 +1,51 @@
 # EchoTales
 
-Turn a web-novel volume into a full-cast audiobook and a manga-style adaptation, driven by a
-**bitemporal narrative knowledge graph** that tracks who is who, and when, across the whole book.
+Turn a web-novel volume into colour comic pages (webtoon exported from the same panels) and a full-cast audiobook,
+driven by a **bitemporal narrative knowledge graph** that tracks who is who, and when, across the whole book.
 Everything runs on your own machine; the stub modes need no GPU and no network.
 
-## Demo
+## Goal (as of 2026-12-12)
 
-A demo video is coming. None has been recorded yet, so there is no link here on purpose.
+- **The opponent is frontier LLMs**, not BookNLP (D84, 2026-12-11, [`docs/design/decisions.md`](docs/design/decisions.md)).
+  Frontier models (ChatGPT Plus driven through Chrome) are measured baselines only, never runtime components.
+- **Runtime budget:** 8 GB VRAM, no CPU offload, local models only, models of 8B or smaller (`gemma2:9b` is the one exception).
+- **Target:** ChatGPT-level web-novel adaptation quality, comic pages first, audio next, anime later, using local models only.
+  Where that is not reachable, the docs say so. It is not reached today (table below).
+- **Research contribution:** the bitemporal graph and its evaluation against frontier models. Audio and visual are the demonstration surface.
+- **Narrow claim, not a general one:** a general 8B model will not match frontier reasoning (observer QA 0.44 vs 0.45 for the passage
+  alone, below). The bet is only that on specific tasks (speaker, appearance, scene state, spoiler-safe state) a fine-tuned 8B reader
+  plus persistent state may reach frontier quality at about $0. That has not been tested yet.
+- Retired by D84: no clustering, generic descriptors, precision over recall, and the high-precision part of non-negotiable 7.
+  Kept: chapter is not time, self is not persona, retraction is not interval end, delivery markers, no tuning on test,
+  no novel-specific rules, gold read-only, no novel text sent to external providers without approval.
+
+## Status
+
+| | What | Evidence |
+|---|---|---|
+| Works | Stub-mode pipeline end to end, no GPU; core+pipeline tests 3,810 passed on 2026-12-10 (not re-run after later commits) | `CLAUDE.md` Setup and testing |
+| Works | Spoiler-safe `state_of`: name leaks 31.57% (341/1080) to 2.16% (16/740) on P&P; human gold n=48: 4/48 to 1/48 | `docs/results/RESULTS_2026-12.md` |
+| Works | Speaker attribution, `gemma2:9b` reader: LotM 96.5%, RI 96.4%, ORV 89.7%, against model-drafted references, so regression numbers only | `data/eval/reader/bakeoff-gemma2-9b.json` |
+| Gap | Blind visual adaptation, RI ch1-3 (one judge, 0-5): ChatGPT 3.87, shipped CLI 2.47, research harness 2.27. Local defects by share: same face, wrong age or outfit 27%; wrong setting 24%; static staging and invented panels 24%; verbatim text dumps 21% | `data/eval/adaptation_analysis/RI/SUMMARY.md` |
+| Gap | Observer-specific QA (CharToM, n=100): EchoTales 0.44 vs the passage alone 0.45; target 0.85 failed | `docs/results/RESULTS_2026-12.md` |
+| Gap | Coreference on the LitBank-20 holdout: raw f-coref LEA F1 57.84 vs ours 45.14 (p 0.001); fewer wrong merges per 100 links was the only win | `docs/results/RESULTS_2026-12.md` |
+| Failed | R2 H-pred (hypothesis-error flags) rejected: AUC 0.650 vs 0.763 for the scorer's own confidence | `data/eval/rnd2/r2_hpred.json` |
+| Failed | T1 short scene-state prompt rejected (blind preference 3/12 and 0/12) | `data/eval/rnd2/t1_short_scene_state.json` |
+| Failed | T2 identity data-path fix failed its frozen gate (preference 4/12 against a bar of 8; extra_faces 20/40). Its bug fixes stay. The renderer ceiling (Z-Image two-shots 0/8, establishing 0/8), not prompt wording, is the lesson | `data/eval/rnd2/t2_identity_datapath.json` |
+| Done | Inter-stage loss audit: 15 hops (9 HIGH), 7 fixed, 6 instrumented, 8 awaiting design decisions | `docs/results/INTERSTAGE_LOSS_AUDIT.md` |
+| Next | QLoRA fine-tune of the 8B reader, then the director, from ChatGPT-drafted references (dev RI ch1-20, frozen test RI ch21-35). Not started | `docs/HANDOFF.md` |
+| Next | Continuity guard (attribute timelines, check each panel plan against `state_of`), shot planning that avoids shots the renderer cannot draw, merging the research harness into the shipped CLI and deleting the old render path | `docs/results/IMAGE_PIPELINE_MERGE_PLAN.md`, `docs/results/COMPONENT_LEDGER.md` |
+
+ChatGPT-drafted annotations are `machine_candidate`, not truth: the owner reviews them in the Annotation Studio
+(`data/gold/frontier_gpt/PROVENANCE.md`). Audio listening quality has never been tested blind.
+
+## Links
+
+[`docs/HANDOFF.md`](docs/HANDOFF.md) (current state, "Pick up here") |
+[`docs/results/RESULTS_2026-12.md`](docs/results/RESULTS_2026-12.md) (scoreboard, built by `scripts/eval/build_results.py`) |
+[`docs/design/decisions.md`](docs/design/decisions.md) |
+[`docs/design/master_plan.md`](docs/design/master_plan.md) |
+[`docs/EVOLUTION.md`](docs/EVOLUTION.md) | [`docs/README.md`](docs/README.md) (index)
 
 ## Quick start (no technical background needed)
 
@@ -53,8 +92,8 @@ for having the right to use what you download (EVOLUTION 4.191). `comic fetch` a
 ## Measured results
 
 Every number below comes from a committed record and names it. Where nothing was measured the cell says so.
-No other tool has been run on the same material, so this table compares EchoTales' own options, not competitors;
-that comparison needs the public benchmark (below) to be filled in by other people.
+This table compares EchoTales' own options. The comparison with a frontier model is in Status above and in
+`docs/results/RESULTS_2026-12.md`; the public benchmark (below) still needs other people to fill it in.
 
 | What | Result | Measured on | Source |
 |---|---|---|---|
