@@ -119,3 +119,78 @@ def test_explicit_recipe(monkeypatch):
 
     monkeypatch.setattr(torch, 'Generator', lambda device: Generator())
     assert render_klein(Pipe(), Embedding(), ['ref'], {'seed': 1}, 1024, 1024) == 'result'
+
+
+def test_encoder_source_requires_explicit_fallback(tmp_path):
+    import pytest
+
+    from scripts.ceiling.klein_probe import encoder_source
+
+    with pytest.raises(FileNotFoundError, match='allow-onthefly-quant'):
+        encoder_source(tmp_path, 'bnb4')
+    assert encoder_source(tmp_path, 'bnb4', True) == 'onthefly'
+    (tmp_path / 'encoder_bnb4').mkdir()
+    assert encoder_source(tmp_path, 'bnb4', True) == 'prequantized'
+    assert encoder_source(tmp_path, 'qwen3-4b-gguf') == 'qwen3-4b-gguf'
+
+
+def test_manifest_records_selected_encoder(tmp_path, monkeypatch):
+    import json
+
+    import pytest
+
+    from scripts.ceiling import klein_probe
+
+    (tmp_path / 'encoder_bnb4').mkdir()
+    monkeypatch.setenv('ECHOTALES_KLEIN_DIR', str(tmp_path))
+    monkeypatch.setattr(klein_probe, 'picks_for_probe', lambda _: [Path('a'), Path('b'), Path('c')])
+    monkeypatch.setattr(sys, 'argv', ['klein_probe', '--smoke', '--out', str(tmp_path / 'out')])
+
+    class StopGuard:
+        def __init__(self, *args):
+            raise RuntimeError('stop before GPU work')
+
+    monkeypatch.setattr(klein_probe, 'ResourceGuard', StopGuard)
+    with pytest.raises(RuntimeError, match='stop before GPU work'):
+        klein_probe.main()
+    manifest = json.loads((tmp_path / 'out/manifest.json').read_text())
+    assert manifest['encoder_source'] == 'prequantized'
+
+
+def test_bnb_loader_uses_selected_checkpoint(tmp_path, monkeypatch):
+    import types
+
+    from scripts.ceiling import klein_probe
+
+    calls = []
+
+    class Encoder:
+        def eval(self):
+            return self
+
+    class Loader:
+        @classmethod
+        def from_pretrained(cls, path, **kwargs):
+            calls.append((path, kwargs))
+            return Encoder()
+
+    class Tokenizer:
+        @classmethod
+        def from_pretrained(cls, path, **kwargs):
+            return object()
+
+    transformers = types.ModuleType('transformers')
+    transformers.AutoTokenizer = Tokenizer
+    transformers.BitsAndBytesConfig = lambda **kwargs: kwargs
+    transformers.Qwen3ForCausalLM = Loader
+    diffusers = types.ModuleType('diffusers')
+    diffusers.Flux2KleinPipeline = object
+    monkeypatch.setitem(sys.modules, 'transformers', transformers)
+    monkeypatch.setitem(sys.modules, 'diffusers', diffusers)
+    monkeypatch.setattr(klein_probe, 'encode_then_unload', lambda *args: [])
+    klein_probe.encode_prompts([], tmp_path, 'bnb4', 'prequantized')
+    klein_probe.encode_prompts([], tmp_path, 'bnb4', 'onthefly')
+    assert calls[0][0] == str(tmp_path / 'encoder_bnb4')
+    assert 'quantization_config' not in calls[0][1]
+    assert calls[1][0] == str(tmp_path / 'base/text_encoder')
+    assert calls[1][1]['quantization_config']['bnb_4bit_quant_type'] == 'nf4'

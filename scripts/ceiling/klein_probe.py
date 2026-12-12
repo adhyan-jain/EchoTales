@@ -39,7 +39,18 @@ def encode_then_unload(rows, encoder, tokenizer, encode, clear_cache):
     return embeddings
 
 
-def encode_prompts(rows, root, encoder_name):
+def encoder_source(root, encoder_name, allow_onthefly=False):
+    if encoder_name != 'bnb4':
+        return 'qwen3-4b-gguf'
+    if (root / 'encoder_bnb4').is_dir():
+        return 'prequantized'
+    if allow_onthefly:
+        return 'onthefly'
+    raise FileNotFoundError('Missing encoder_bnb4; run scripts/ceiling/klein_prequant_encoder.py '
+                            'or explicitly pass --allow-onthefly-quant')
+
+
+def encode_prompts(rows, root, encoder_name, source):
     import torch
     from diffusers import Flux2KleinPipeline
     from transformers import AutoTokenizer, BitsAndBytesConfig, Qwen3ForCausalLM
@@ -51,12 +62,14 @@ def encode_prompts(rows, root, encoder_name):
         from echotales.pipeline.workers_zimage import LocalZImageWorker
         encoder = LocalZImageWorker()._load_encoder()
     else:
-        config = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type='nf4',
-                                    bnb_4bit_compute_dtype=torch.bfloat16)
-        encoder = Qwen3ForCausalLM.from_pretrained(
-            str(root / 'base/text_encoder'), quantization_config=config,
-            torch_dtype=torch.bfloat16, local_files_only=True,
-        ).eval()
+        kwargs = {'torch_dtype': torch.bfloat16, 'local_files_only': True}
+        if source == 'prequantized':
+            path = root / 'encoder_bnb4'
+        else:
+            path = root / 'base/text_encoder'
+            kwargs['quantization_config'] = BitsAndBytesConfig(
+                load_in_4bit=True, bnb_4bit_quant_type='nf4', bnb_4bit_compute_dtype=torch.bfloat16)
+        encoder = Qwen3ForCausalLM.from_pretrained(str(path), **kwargs).eval()
 
     def run(model, tok, prompt):
         with torch.no_grad():
@@ -189,6 +202,7 @@ def main():
     p.add_argument('--dry-run', action='store_true')
     p.add_argument('--smoke', action='store_true')
     p.add_argument('--encoder', choices=['bnb4', 'qwen3-4b-gguf'], default='bnb4')
+    p.add_argument('--allow-onthefly-quant', action='store_true')
     a = p.parse_args()
     rows = validate(a.manifest)
     if a.dry_run:
@@ -197,6 +211,10 @@ def main():
     root = Path(os.environ.get('ECHOTALES_KLEIN_DIR', '~/.cache/echotales/flux2-klein-4b')).expanduser()
     if not root.is_dir():
         p.error(f'Missing klein weights at expected path: {root}')
+    try:
+        source = encoder_source(root, a.encoder, a.allow_onthefly_quant)
+    except FileNotFoundError as exc:
+        p.error(str(exc))
     try:
         picks = picks_for_probe(os.environ.get('ECHOTALES_CAST_PICKS', 'data/scratch/ceiling/cast_v2/picks.json'))
     except (OSError, ValueError) as exc:
@@ -208,7 +226,7 @@ def main():
     manifest = {'status': 'running', 'control_references': 'none', 'renders': [],
                 'aliases': {alias: hashlib.sha256(str(path).encode()).hexdigest()
                             for alias, path in zip(('Asha', 'Bram', 'preflight_3'), picks, strict=True)},
-                'steps': 4, 'guidance': 1.0, 'encoder': a.encoder}
+                'steps': 4, 'guidance': 1.0, 'encoder': a.encoder, 'encoder_source': source}
     write_lock = threading.Lock()
     def write():
         # The sampler may stop a render while the main thread is recording it.
@@ -241,7 +259,7 @@ def main():
                     del worker
                     gc.collect()
                     torch.cuda.empty_cache()
-            embeddings = encode_prompts(rows, root, a.encoder)
+            embeddings = encode_prompts(rows, root, a.encoder, source)
             pipe = load_klein(root)
             try:
                 images = []
