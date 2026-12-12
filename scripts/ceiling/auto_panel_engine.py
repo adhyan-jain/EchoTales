@@ -399,40 +399,178 @@ def extract_canon_cast_traits(
             "multi_epoch": len(_g(census_map.get(eid), "epochs", []) or []) > 1,
         }
 
-    # 2. Enrich from read-only SQLite DB (`attribute` + `self_entity`) scoped strictly to <= cur_chapter
+    # 2. Enrich from read-only SQLite DB (`attribute` + `self_entity` + `self_persona_binding`) scoped strictly to <= cur_chapter
     if db_path is not None and db_path.exists():
         conn = sqlite3.connect(f"file:{db_path.resolve()}?mode=ro", uri=True)
         try:
+            tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+            has_spb = "self_persona_binding" in tables
+            has_alias = "alias_binding" in tables
+            se_cols = {r[1] for r in conn.execute("PRAGMA table_info(self_entity)").fetchall()}
+            attr_cols = {r[1] for r in conn.execute("PRAGMA table_info(attribute)").fetchall()}
+            spb_cols = {r[1] for r in conn.execute("PRAGMA table_info(self_persona_binding)").fetchall()} if has_spb else set()
+            n_blocks = 0
+            if "chapter" in tables and cur_chapter < 999999:
+                ch_row = conn.execute(
+                    "SELECT blocks_json FROM chapter WHERE novel_id=? AND number=?",
+                    (novel_id, int(cur_chapter)),
+                ).fetchone()
+                if ch_row and ch_row[0]:
+                    try:
+                        n_blocks = len(json.loads(ch_row[0]))
+                    except Exception:
+                        n_blocks = 0
+
+            entry_blocks: dict[str, int] = {}
+            for p in _g(parts, "named", []) or []:
+                eb = _g(p, "entry_block", None)
+                if isinstance(eb, int):
+                    entry_blocks[str(_g(p, "entity_id"))] = eb
+            win = scene_window(breakdown)
+            mid_block = (win[0] + win[1]) / 2.0 if win is not None else None
+
+            _legacy_keys = ("appearance", "hair", "age", "attire", "build", "role", "rank")
+            _reader_keys = (
+                "age_stage", "age_estimate", "status", "gender", "hair_color", "hair_style",
+                "eye_color", "skin_tone", "height_build", "typical_attire", "distinguishing_features",
+                "current_condition", "age_band",
+            )
+            _all_keys = (*_legacy_keys, *_reader_keys)
+            _key_ph = ",".join("?" * len(_all_keys))
+            _stage_map = {
+                "middle_aged": "middle-aged",
+                "young_adult": "young adult",
+                "elder": "elderly",
+                "teen": "teenager",
+            }
+            _bad_attire = re.compile(r"^\s*(?:clothing|clothes|attire)\s+of\b", re.I)
+            _possessive = re.compile(r"\b\w+['’]s\b|\bof\b", re.I)
+            cert_sel = "attribute_certainty" if "attribute_certainty" in attr_cols else "''"
+            prov_sel = "provenance_tag" if "provenance_tag" in attr_cols else "''"
+            kind_clause = " AND kind='SELF'" if "kind" in se_cols else ""
+            multi_body_eids: set[str] = set()
+
             for _eid, info in traits.items():
-                # The DB attribute rows are not epoch-scoped: a multi-body character (RI's Fang Yuan) would get the adult's
-                # torn robe on the reborn boy (all three planner models flagged it, 2026-12-05 director comparison).
                 if len(_g(census_map.get(_eid), "epochs", []) or []) > 1:
                     continue
-                lbl = str(info["label"]).split("(")[0].strip()
-                row = conn.execute(
-                    "SELECT id FROM self_entity WHERE novel_id=? AND LOWER(canonical_label)=LOWER(?) LIMIT 1",
-                    (novel_id, lbl),
-                ).fetchone()
-                if row is not None:
-                    attrs = conn.execute(
-                        "SELECT key, value FROM attribute "
-                        "WHERE novel_id=? AND target_id=? "
-                        "AND learned_chapter <= ? AND (retracted_chapter IS NULL OR retracted_chapter > ?) "
-                        "AND key IN ('appearance','hair','age','attire','build','role','rank') "
-                        "ORDER BY learned_chapter DESC LIMIT 8",
-                        (novel_id, row[0], int(cur_chapter), int(cur_chapter)),
-                    ).fetchall()
-                    for k, v in attrs:
-                        fact = f"{k}: {v}"
-                        if fact not in info["cues"]:
-                            info["cues"].append(fact)
+                raw_lbl = str(info["label"])
+                cand_labels = [
+                    p.split("(")[0].strip()
+                    for p in (raw_lbl, *re.split(r"[/|]", raw_lbl))
+                    if p.split("(")[0].strip()
+                ]
+                self_row = None
+                for cand in dict.fromkeys(cand_labels):
+                    self_row = conn.execute(
+                        f"SELECT id FROM self_entity WHERE novel_id=? AND LOWER(canonical_label)=LOWER(?){kind_clause} LIMIT 1",
+                        (novel_id, cand),
+                    ).fetchone()
+                    if self_row is not None:
+                        break
+                if self_row is None and has_alias:
+                    for cand in dict.fromkeys(cand_labels):
+                        self_row = conn.execute(
+                            f"SELECT s.id FROM alias_binding a JOIN self_entity s ON s.id = a.target_id "
+                            f"WHERE a.novel_id=? AND a.alias_norm=LOWER(?) AND a.target_kind='SELF' AND s.novel_id=?{kind_clause.replace('kind', 's.kind')} LIMIT 1",
+                            (novel_id, cand, novel_id),
+                        ).fetchone()
+                        if self_row is not None:
+                            break
+                if self_row is None:
+                    continue
+
+                self_id = self_row[0]
+                target_ids: list[str] = [self_id]
+                if has_spb:
+                    total_bindings = conn.execute(
+                        "SELECT COUNT(*) FROM self_persona_binding WHERE self_id=?",
+                        (self_id,),
+                    ).fetchone()[0]
+                    if total_bindings > 1:
+                        multi_body_eids.add(_eid)
+                    eb = entry_blocks.get(_eid)
+                    blk = eb if eb is not None else mid_block
+                    story_pos = (int(cur_chapter) + blk / n_blocks) if (blk is not None and n_blocks > 0) else None
+                    if story_pos is not None and {"story_from_lb", "story_to_ub"} <= spb_cols:
+                        p_rows = conn.execute(
+                            "SELECT persona_id FROM self_persona_binding "
+                            "WHERE self_id=? AND story_from_lb <= ? AND (story_to_ub IS NULL OR story_to_ub >= ?)",
+                            (self_id, story_pos, story_pos),
+                        ).fetchall()
+                    else:
+                        p_rows = []
+                    if not p_rows:
+                        p_rows = conn.execute(
+                            "SELECT persona_id FROM self_persona_binding WHERE self_id=?",
+                            (self_id,),
+                        ).fetchall()
+                    for (pid,) in p_rows:
+                        if pid not in target_ids:
+                            target_ids.append(pid)
+
+                id_ph = ",".join("?" * len(target_ids))
+                attrs = conn.execute(
+                    f"SELECT key, value, {cert_sel}, {prov_sel} FROM attribute "
+                    f"WHERE novel_id=? AND target_id IN ({id_ph}) "
+                    "AND learned_chapter <= ? AND (retracted_chapter IS NULL OR retracted_chapter > ?) "
+                    f"AND key IN ({_key_ph}) ORDER BY learned_chapter DESC, rowid DESC LIMIT 16",
+                    (novel_id, *target_ids, int(cur_chapter), int(cur_chapter), *_all_keys),
+                ).fetchall()
+
+                # Dedup by key (latest learned row wins per key) while keeping distinct multi-value visual facts.
+                seen_kv: set[tuple[str, str]] = set()
+                for k, v, cert, prov in attrs:
+                    val = str(v).strip()
+                    low = val.lower()
+                    cert_low = str(cert or "").lower()
+                    prov_low = str(prov or "").lower()
+                    if not val or low in ("unknown", "none", "n/a") or cert_low == "unknown":
+                        continue
+                    # Never invent ages: omit designed/default age_band ('adult' / 'unknown') when age is unknown.
+                    if k == "age_band" and (low in ("adult", "unknown") or cert_low == "designed" or prov_low == "designed"):
+                        continue
+                    if (k, low) in seen_kv:
+                        continue
+                    seen_kv.add((k, low))
+
+                    if k == "age":
+                        info.setdefault("age", val)
+                        fact = f"{val} years old" if val.isdigit() else f"age {val}"
+                    elif k in ("age_stage", "age_band"):
+                        norm_stage = _stage_map.get(low, low)
+                        info.setdefault("age", low)
+                        fact = norm_stage
+                    elif k == "age_estimate":
+                        info.setdefault("age", val)
+                        fact = f"age {val}"
+                    elif k == "status":
+                        fact = f"{val} status"
+                    elif k == "gender":
+                        fact = low
+                    elif k == "hair_color":
+                        fact = val if "hair" in low else f"{val} hair"
+                    elif k == "skin_tone":
+                        fact = val if ("skin" in low or "complexion" in low) else f"{val} skin"
+                    elif k == "eye_color":
+                        fact = val if "eye" in low else f"{val} eyes"
+                    elif k == "typical_attire":
+                        if _bad_attire.search(val) or _possessive.search(val):
+                            continue
+                        fact = val
+                    elif k in ("hair_style", "height_build", "current_condition", "distinguishing_features"):
+                        fact = val
+                    else:
+                        fact = f"{k}: {val}"
+
+                    if fact and not any(fact.lower() == str(c).lower() for c in info["cues"]):
+                        info["cues"].append(fact)
 
             # 2b. Read-only `span` prose fallback for invariant physical traits (hair/face/build) missing from `attribute`
             has_span = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='span'").fetchone() is not None
             if has_span:
                 _phys_re = re.compile(r"\b(?:hair|beard|face|pockmark|horse-faced|wrinkle|hunched|short|tall|white|red|grey|scar|old man|old woman|boy|man|woman)\b", re.I)
                 for _eid, info in traits.items():
-                    if len(info["cues"]) >= 3 or len(_g(census_map.get(_eid), "epochs", []) or []) > 1:
+                    if len(info["cues"]) >= 3 or _eid in multi_body_eids or len(_g(census_map.get(_eid), "epochs", []) or []) > 1:
                         continue
                     lbl = str(info["label"]).split("(")[0].strip()
                     if len(lbl) < 3:
@@ -580,16 +718,19 @@ def plan_autonomous_panels(
             f"{known}\n"
         )
     res = _planner_result(sc_id, prompt, model)
+    from scripts.ceiling.short_scene_prompt import resolve_subject_ref
+
     out: list[AutoPanelSpec] = []
     for i, raw in enumerate(res.get("panels", [])[:max_panels], 1):
         w = max(640, min(1024, (int(raw.get("aspect_w", 768)) // 16) * 16))
         h = max(576, min(1152, (int(raw.get("aspect_h", 960)) // 16) * 16))
+        raw_ref = str(raw.get("subject_ref") or "none")
         out.append(AutoPanelSpec(
             panel_id=str(raw.get("panel_id") or f"{sc_id}_p{i:02d}"),
             beat_index=int(raw.get("beat_index", i)),
             shot_framing=str(raw.get("shot_framing") or "Medium dramatic webtoon shot"),
             time_grade=str(raw.get("time_grade") or _g(l_spec, "lighting_weather", "") or "Balanced atmospheric lighting"),
-            subject_ref=str(raw.get("subject_ref") or "none"),
+            subject_ref=resolve_subject_ref(raw_ref, cast_traits),
             subject_action_and_emotion=str(raw.get("subject_action_and_emotion") or "focused intensity"),
             gaze_direction=str(raw.get("gaze_direction") or "looking forward"),
             choreography=str(raw.get("choreography") or ""),
@@ -999,7 +1140,7 @@ def compile_autonomous_prompt(
     if panel.costume and not is_past:
         # the ledger's canonical costume goes in verbatim and replaces any other garment cue, so the outfit cannot drift
         raw_cues = [panel.costume, *[c for c in raw_cues if c != panel.costume and not _GARMENT_RE.search(str(c))]]
-    c_cues = _clean_prompt_fragment("; ".join(str(x) for x in raw_cues[:4]), all_fb)
+    c_cues = _clean_prompt_fragment("; ".join(str(x) for x in raw_cues[:6]), all_fb)
     spec_key = _resolve_world_spec_key(panel, c_info, spec_key_map)
     spec_dna = ""
     if spec_key is not None:

@@ -278,15 +278,35 @@ def resolve_subject_ref(subject_ref: str, traits: dict[str, dict[str, Any]]) -> 
     if subject_ref in traits or subject_ref.startswith("GROUP:") or subject_ref == "none":
         return subject_ref
     ref = _norm(subject_ref)
+    if not ref:
+        return subject_ref
     named = {k: v for k, v in traits.items() if not k.startswith("GROUP:") and v.get("tier") != "crowd"}
+
+    def _named_cands(k: str, v: dict[str, Any]) -> list[str]:
+        raw_lbl = str(v.get("label", "") or "")
+        parts = [p.split("(")[0].strip() for p in re.split(r"[/|]", raw_lbl) if p.strip()]
+        cands = [_norm(k), _norm(raw_lbl), *(_norm(p) for p in parts)]
+        return [c for c in dict.fromkeys(cands) if c]
+
     for k, v in named.items():
-        if ref in (_norm(k), _norm(v.get("label", ""))):
+        if ref in _named_cands(k, v):
             return k
-    hits = [(len(_norm(v.get("label", ""))), k) for k, v in named.items() if _norm(v.get("label", "")) and re.search(rf"\b{re.escape(_norm(v.get('label', '')))}\b", ref)]
+    hits: list[tuple[int, int, str]] = []
+    for k, v in named.items():
+        for cand in _named_cands(k, v):
+            if len(cand) < 3:
+                continue
+            m = re.search(rf"\b{re.escape(cand)}\b", ref)
+            if m:
+                hits.append((m.start(), -len(cand), k))
     if hits:
-        first = min(hits, key=lambda h: (ref.find(_norm(named[h[1]].get("label", ""))), -h[0]))
-        return first[1]
+        return min(hits)[2]
     for k, v in traits.items():
-        if k.startswith("GROUP:") and ref and ref in (_norm(v.get("label", "")), _norm(k[6:])):
+        if not k.startswith("GROUP:"):
+            continue
+        grp_cands = [c for c in (_norm(v.get("label", "")), _norm(k[6:])) if c]
+        if ref in grp_cands:
+            return k
+        if any(len(c) >= 3 and re.search(rf"\b{re.escape(c)}\b", ref) for c in grp_cands):
             return k
     return subject_ref
