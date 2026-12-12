@@ -1,0 +1,34 @@
+{
+  "label": "t1_ri_ch1_render",
+  "cmd": [
+    "python",
+    "-m",
+    "scripts.ceiling.run_autonomous_suite",
+    "--chapter",
+    "1",
+    "--breakdowns-dir",
+    "data/scratch/e2e_baseline_20261211/v7/ch1/bd",
+    "--db",
+    "data/scratch/e2e_baseline_20261211/reverend-insanity.db",
+    "--max-panels",
+    "5",
+    "--world-setting-json",
+    "data/scratch/ceiling/world_setting_ri.json",
+    "--out",
+    "data/scratch/t1/v76/suite"
+  ],
+  "started_utc": "2026-12-12T01:51:53.894428+00:00",
+  "wall_s": 5239.8,
+  "returncode": 0,
+  "oom_suspected": false,
+  "samples": 1028,
+  "interval_s": 5.0,
+  "peak": {
+    "vram_used_mib": 7867,
+    "ram_used_mib": 13101,
+    "swap_used_mib": 23366,
+    "tree_rss_mib": 11347
+  },
+  "min_ram_available_mib": 2585,
+  "note": "vram is device-wide (includes ollama runners); tree_rss excludes the ollama daemon"
+}
