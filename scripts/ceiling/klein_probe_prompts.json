@@ -1,0 +1,82 @@
+[
+  {
+    "id": "T01",
+    "seed": 42101,
+    "prompt": "Two-shot, Asha in a teal coat and Bram in an ochre jacket, seated opposite at a small cafe table, both faces unobstructed"
+  },
+  {
+    "id": "T02",
+    "seed": 42102,
+    "prompt": "Two-shot, Asha and Bram standing back-to-back beneath one streetlamp, full upper bodies visible"
+  },
+  {
+    "id": "T03",
+    "seed": 42103,
+    "prompt": "Two-shot, Asha hands Bram a closed red book in a doorway, one book only, both faces visible"
+  },
+  {
+    "id": "T04",
+    "seed": 42104,
+    "prompt": "Two-shot, Asha and Bram argue across a waist-high counter, distinct silhouettes, eye contact"
+  },
+  {
+    "id": "T05",
+    "seed": 42105,
+    "prompt": "Two-shot, Asha and Bram walk side by side under umbrellas, no other people"
+  },
+  {
+    "id": "T06",
+    "seed": 42106,
+    "prompt": "Two-shot, Asha kneels beside seated Bram and wraps his forearm, no extra limbs or helpers"
+  },
+  {
+    "id": "T07",
+    "seed": 42107,
+    "prompt": "Two-shot, Asha and Bram play chess across a square table, one board, both faces visible"
+  },
+  {
+    "id": "T08",
+    "seed": 42108,
+    "prompt": "Two-shot, Asha points left while Bram looks left, waist-up, both identities and outfits distinct"
+  },
+  {
+    "id": "E01",
+    "seed": 42201,
+    "prompt": "Wide establishing shot of an empty rain-wet train platform beneath a round clock; no people or readable text"
+  },
+  {
+    "id": "E02",
+    "seed": 42202,
+    "prompt": "Wide establishing shot of a vacant two-storey library with central stairs; no people or readable text"
+  },
+  {
+    "id": "E03",
+    "seed": 42203,
+    "prompt": "Wide establishing shot of an empty market square after rain, closed stalls; no people or vehicles"
+  },
+  {
+    "id": "E04",
+    "seed": 42204,
+    "prompt": "Wide establishing shot of an unoccupied hilltop observatory at dusk; no people or city skyline"
+  },
+  {
+    "id": "E05",
+    "seed": 42205,
+    "prompt": "Wide establishing shot of an empty stone courtyard with one dry fountain; no people or animals"
+  },
+  {
+    "id": "E06",
+    "seed": 42206,
+    "prompt": "Wide establishing shot of a deserted roadside diner before sunrise; no people or readable signs"
+  },
+  {
+    "id": "E07",
+    "seed": 42207,
+    "prompt": "Wide establishing shot inside a vacant glass greenhouse, central aisle; no people or animals"
+  },
+  {
+    "id": "E08",
+    "seed": 42208,
+    "prompt": "Wide establishing shot of an empty woodworking shop, benches and hand tools; no people or powered screens"
+  }
+]
