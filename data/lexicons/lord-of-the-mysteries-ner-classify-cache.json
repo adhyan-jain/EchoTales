@@ -1,0 +1,732 @@
+{
+"qwen3:8b:9b04e6c1:00afd8477250d59a": {
+"is_name": "0",
+"label": "organization",
+"reason": "describes a concept"
+},
+"qwen3:8b:9b04e6c1:011295de46e90045": {
+"is_name": "1",
+"label": "location",
+"reason": "A specific location"
+},
+"qwen3:8b:9b04e6c1:01a3d204d42d27a5": {
+"is_name": "0",
+"label": "character",
+"reason": "A generic role"
+},
+"qwen3:8b:9b04e6c1:051995876c4ced97": {
+"is_name": "0",
+"label": "organization",
+"reason": "Common noun phrase describing an educational institution"
+},
+"qwen3:8b:9b04e6c1:07847840f175e133": {
+"is_name": "1",
+"label": "organization",
+"reason": "It is a named deity in the list of gods."
+},
+"qwen3:8b:9b04e6c1:0a8b5e4c15fbed20": {
+"is_name": "1",
+"label": "organization",
+"reason": "It is a named deity in the list of gods."
+},
+"qwen3:8b:9b04e6c1:0b12d856229778aa": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:0e10730d4bac69f0": {
+"is_name": "1",
+"label": "item",
+"reason": "a named item or title"
+},
+"qwen3:8b:9b04e6c1:0ea5759ffd448504": {
+"is_name": "1",
+"label": "location",
+"reason": "specific place mentioned"
+},
+"qwen3:8b:9b04e6c1:0fd27ed643a626a1": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:13b384b1c7c5560b": {
+"is_name": "0",
+"label": "character",
+"reason": "A title with no name attached"
+},
+"qwen3:8b:9b04e6c1:144e0cfc58274f17": {
+"is_name": "1",
+"label": "item",
+"reason": "A specific item"
+},
+"qwen3:8b:9b04e6c1:18908ce830a75a62": {
+"is_name": "0",
+"label": "item",
+"reason": "Common noun describing a part of a watch"
+},
+"qwen3:8b:9b04e6c1:18ae5b894255e069": {
+"is_name": "0",
+"label": "character",
+"reason": "Pronoun referring to an object"
+},
+"qwen3:8b:9b04e6c1:18cd32d5a0113019": {
+"is_name": "1",
+"label": "item",
+"reason": "Specific weapon"
+},
+"qwen3:8b:9b04e6c1:18cedd862f3ec80d": {
+"is_name": "0",
+"label": "item",
+"reason": "describes an object"
+},
+"qwen3:8b:9b04e6c1:1b933a82dd561ddc": {
+"is_name": "0",
+"label": "item",
+"reason": "Common noun phrase describing an object"
+},
+"qwen3:8b:9b04e6c1:1ef04313947320c1": {
+"is_name": "0",
+"label": "character",
+"reason": "A generic role"
+},
+"qwen3:8b:9b04e6c1:21190aab67f38304": {
+"is_name": "0",
+"label": "organization",
+"reason": "describes a role"
+},
+"qwen3:8b:9b04e6c1:221991000313aa66": {
+"is_name": "0",
+"label": "location",
+"reason": "A generic location"
+},
+"qwen3:8b:9b04e6c1:22ed0d9161b94657": {
+"is_name": "0",
+"label": "item",
+"reason": "A descriptive phrase for an item"
+},
+"qwen3:8b:9b04e6c1:2324dd316d0d7757": {
+"is_name": "0",
+"label": "organization",
+"reason": "Common noun phrase describing an educational institution"
+},
+"qwen3:8b:9b04e6c1:2692f0e9ee8f85a0": {
+"is_name": "0",
+"label": "location",
+"reason": "describes a location"
+},
+"qwen3:8b:9b04e6c1:26b0a93a995b50c3": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:2aac9c95bb776956": {
+"is_name": "0",
+"label": "item",
+"reason": "describes an object"
+},
+"qwen3:8b:9b04e6c1:2c350664b7746f4f": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:2df9629d45bed496": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:2eb17042b4579abb": {
+"is_name": "0",
+"label": "location",
+"reason": "A generic location"
+},
+"qwen3:8b:9b04e6c1:2ff265ad0f772e81": {
+"is_name": "0",
+"label": "character",
+"reason": "A generic role"
+},
+"qwen3:8b:9b04e6c1:3116c63376c9188f": {
+"is_name": "0",
+"label": "location",
+"reason": "describes a location"
+},
+"qwen3:8b:9b04e6c1:335c129cf45c35b8": {
+"is_name": "0",
+"label": "character",
+"reason": "Pronoun referring to a person"
+},
+"qwen3:8b:9b04e6c1:34df21df3fecc51d": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:3644aa9c2c593432": {
+"is_name": "0",
+"label": "item",
+"reason": "Common noun describing a mechanical object"
+},
+"qwen3:8b:9b04e6c1:394b25f9aa679585": {
+"is_name": "0",
+"label": "item",
+"reason": "describes an object"
+},
+"qwen3:8b:9b04e6c1:3a62ff89b87b9150": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:3adf517937406976": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:3b171e49f42ba4d9": {
+"is_name": "1",
+"label": "item",
+"reason": "a named item"
+},
+"qwen3:8b:9b04e6c1:3c5df0d835ecfff1": {
+"is_name": "0",
+"label": "location",
+"reason": "A generic location"
+},
+"qwen3:8b:9b04e6c1:3cf3c0898b1f23a7": {
+"is_name": "0",
+"label": "location",
+"reason": "describes a location"
+},
+"qwen3:8b:9b04e6c1:3d34174d45925c9c": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:3db77a5dac441c23": {
+"is_name": "1",
+"label": "item",
+"reason": "a named book title"
+},
+"qwen3:8b:9b04e6c1:3df84121478e9be8": {
+"is_name": "1",
+"label": "item",
+"reason": "specific object mentioned"
+},
+"qwen3:8b:9b04e6c1:3ebb52a522d459df": {
+"is_name": "1",
+"label": "location",
+"reason": "specific place mentioned"
+},
+"qwen3:8b:9b04e6c1:422bf2d918caa0d1": {
+"is_name": "1",
+"label": "item",
+"reason": "A specific item"
+},
+"qwen3:8b:9b04e6c1:4239b5982a9d23a0": {
+"is_name": "0",
+"label": "character",
+"reason": "A direction"
+},
+"qwen3:8b:9b04e6c1:42b1a772245fd927": {
+"is_name": "1",
+"label": "item",
+"reason": "specific object mentioned"
+},
+"qwen3:8b:9b04e6c1:450f0ccc6717b304": {
+"is_name": "0",
+"label": "location",
+"reason": "A generic location"
+},
+"qwen3:8b:9b04e6c1:452a6217107df82e": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:4690ebfd95c7bad1": {
+"is_name": "1",
+"label": "item",
+"reason": "a named item or title"
+},
+"qwen3:8b:9b04e6c1:47ef33c385be0bde": {
+"is_name": "1",
+"label": "item",
+"reason": "a named item or title"
+},
+"qwen3:8b:9b04e6c1:4ad17e929f0ed6cb": {
+"is_name": "0",
+"label": "location",
+"reason": "A generic location"
+},
+"qwen3:8b:9b04e6c1:4dae326d30be3aab": {
+"is_name": "1",
+"label": "item",
+"reason": "Specific object"
+},
+"qwen3:8b:9b04e6c1:4eae9cc741ba8890": {
+"is_name": "1",
+"label": "item",
+"reason": "Specific weapon"
+},
+"qwen3:8b:9b04e6c1:51a02928e7f12720": {
+"is_name": "0",
+"label": "character",
+"reason": "Pronoun referring to an object"
+},
+"qwen3:8b:9b04e6c1:53755d85d5a4671a": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:540f1345477bcd84": {
+"is_name": "0",
+"label": "character",
+"reason": "A common word starting a sentence"
+},
+"qwen3:8b:9b04e6c1:5c0a9e5ba47700dc": {
+"is_name": "1",
+"label": "item",
+"reason": "Specific object"
+},
+"qwen3:8b:9b04e6c1:5c21ddb097017635": {
+"is_name": "1",
+"label": "item",
+"reason": "specific object mentioned"
+},
+"qwen3:8b:9b04e6c1:5cfcaf1b273c23f9": {
+"is_name": "1",
+"label": "organization",
+"reason": "It is a named deity in the list of gods."
+},
+"qwen3:8b:9b04e6c1:5f7c341c31c6a90a": {
+"is_name": "0",
+"label": "item",
+"reason": "describes an object"
+},
+"qwen3:8b:9b04e6c1:629923043836dbc1": {
+"is_name": "1",
+"label": "item",
+"reason": "Specific object"
+},
+"qwen3:8b:9b04e6c1:647c7e3307e936cc": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:65f1db25e9d7c20a": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:6b06dbe5ae447ffd": {
+"is_name": "1",
+"label": "organization",
+"reason": "Specific educational institution"
+},
+"qwen3:8b:9b04e6c1:6b743f2d9abc4d88": {
+"is_name": "1",
+"label": "item",
+"reason": "Specific object"
+},
+"qwen3:8b:9b04e6c1:6beb2b52a30dbf74": {
+"is_name": "0",
+"label": "item",
+"reason": "describes an object"
+},
+"qwen3:8b:9b04e6c1:6e68aff6dfb78744": {
+"is_name": "0",
+"label": "character",
+"reason": "Pronoun referring to a person"
+},
+"qwen3:8b:9b04e6c1:6e9a35f359fb17fa": {
+"is_name": "1",
+"label": "organization",
+"reason": "Specific educational institution"
+},
+"qwen3:8b:9b04e6c1:725d1993e2a27284": {
+"is_name": "0",
+"label": "location",
+"reason": "A generic location"
+},
+"qwen3:8b:9b04e6c1:72a6da1111a00481": {
+"is_name": "0",
+"label": "location",
+"reason": "describes a location"
+},
+"qwen3:8b:9b04e6c1:74fd6aa2ce1ce889": {
+"is_name": "0",
+"label": "location",
+"reason": "describes a location"
+},
+"qwen3:8b:9b04e6c1:750ef867fff37b26": {
+"is_name": "0",
+"label": "character",
+"reason": "It is a generic role without a name."
+},
+"qwen3:8b:9b04e6c1:7697c34474ecd619": {
+"is_name": "0",
+"label": "location",
+"reason": "describes a location"
+},
+"qwen3:8b:9b04e6c1:77ad0f4c384e92a5": {
+"is_name": "0",
+"label": "item",
+"reason": "Common noun describing a part of a watch"
+},
+"qwen3:8b:9b04e6c1:799fc435d37ea17a": {
+"is_name": "1",
+"label": "organization",
+"reason": "Title of a divine entity"
+},
+"qwen3:8b:9b04e6c1:7d8a956bb32ccbda": {
+"is_name": "0",
+"label": "location",
+"reason": "A generic location"
+},
+"qwen3:8b:9b04e6c1:7e3c1ad75f782c8f": {
+"is_name": "0",
+"label": "character",
+"reason": "Pronoun referring to a person"
+},
+"qwen3:8b:9b04e6c1:86df51b1985f4111": {
+"is_name": "0",
+"label": "location",
+"reason": "describes a location"
+},
+"qwen3:8b:9b04e6c1:875c3d1db3130c22": {
+"is_name": "0",
+"label": "item",
+"reason": "a common noun referring to workplace"
+},
+"qwen3:8b:9b04e6c1:88eb25a6ed9ec619": {
+"is_name": "1",
+"label": "organization",
+"reason": "Title of a divine entity"
+},
+"qwen3:8b:9b04e6c1:8a1ee802fb751e3c": {
+"is_name": "1",
+"label": "organization",
+"reason": "It is a named deity in the list of gods."
+},
+"qwen3:8b:9b04e6c1:8f734af499325f98": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:900f71bf4164e1b5": {
+"is_name": "1",
+"label": "item",
+"reason": "Specific object"
+},
+"qwen3:8b:9b04e6c1:902bdb018ef1466f": {
+"is_name": "0",
+"label": "item",
+"reason": "describes an object"
+},
+"qwen3:8b:9b04e6c1:909095adfcfd46e9": {
+"is_name": "1",
+"label": "item",
+"reason": "a named item or title"
+},
+"qwen3:8b:9b04e6c1:91b5e1298a59e2e1": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:935e40b5e8f7ae3b": {
+"is_name": "1",
+"label": "item",
+"reason": "Specific object"
+},
+"qwen3:8b:9b04e6c1:93888bf450b95363": {
+"is_name": "0",
+"label": "location",
+"reason": "A generic location"
+},
+"qwen3:8b:9b04e6c1:9482353415abcd4a": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:95fac4b374a66200": {
+"is_name": "0",
+"label": "item",
+"reason": "describes an object"
+},
+"qwen3:8b:9b04e6c1:97d06b2c3896d26e": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:9bbad89ca79d47b2": {
+"is_name": "0",
+"label": "organization",
+"reason": "describes a role"
+},
+"qwen3:8b:9b04e6c1:9d26f5d711322a96": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:9ff6cc64f373e54c": {
+"is_name": "1",
+"label": "item",
+"reason": "A specific item"
+},
+"qwen3:8b:9b04e6c1:a22129ba35e74fd6": {
+"is_name": "0",
+"label": "organization",
+"reason": "Common noun phrase describing an institution"
+},
+"qwen3:8b:9b04e6c1:a3a577df9b554036": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:a44ef7fc18884456": {
+"is_name": "0",
+"label": "location",
+"reason": "Common noun phrase describing a place"
+},
+"qwen3:8b:9b04e6c1:a91ae35e124b9421": {
+"is_name": "1",
+"label": "item",
+"reason": "A specific item"
+},
+"qwen3:8b:9b04e6c1:abe93d8fb25fbafb": {
+"is_name": "1",
+"label": "item",
+"reason": "Specific object"
+},
+"qwen3:8b:9b04e6c1:adccecf113300694": {
+"is_name": "0",
+"label": "location",
+"reason": "describes a location"
+},
+"qwen3:8b:9b04e6c1:af9f09660719103d": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:b15b7568c94d5ea1": {
+"is_name": "0",
+"label": "character",
+"reason": "Pronoun referring to an object"
+},
+"qwen3:8b:9b04e6c1:b250d4abe02c66bf": {
+"is_name": "0",
+"label": "location",
+"reason": "describes a location"
+},
+"qwen3:8b:9b04e6c1:b2a5c550a14fabe8": {
+"is_name": "1",
+"label": "character",
+"reason": "A specific character"
+},
+"qwen3:8b:9b04e6c1:b2e243f2783d29c8": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:b53c3549aeeaa735": {
+"is_name": "0",
+"label": "location",
+"reason": "describes a location"
+},
+"qwen3:8b:9b04e6c1:ba2ece2d0aab6b83": {
+"is_name": "0",
+"label": "location",
+"reason": "A generic location"
+},
+"qwen3:8b:9b04e6c1:ba475b15844e2291": {
+"is_name": "0",
+"label": "character",
+"reason": "describes a role"
+},
+"qwen3:8b:9b04e6c1:bb1ebb02a41d7e6f": {
+"is_name": "0",
+"label": "character",
+"reason": "An interjection"
+},
+"qwen3:8b:9b04e6c1:bb1f47acdc5d8a8b": {
+"is_name": "0",
+"label": "location",
+"reason": "Common noun phrase describing a place"
+},
+"qwen3:8b:9b04e6c1:bd5412f89a4b6095": {
+"is_name": "0",
+"label": "item",
+"reason": "describes an object"
+},
+"qwen3:8b:9b04e6c1:be65301b231e31b3": {
+"is_name": "0",
+"label": "location",
+"reason": "describes a location"
+},
+"qwen3:8b:9b04e6c1:bfc8e2b1dd0aac6a": {
+"is_name": "0",
+"label": "location",
+"reason": "A generic location"
+},
+"qwen3:8b:9b04e6c1:c0935895de21e0f5": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun referring to the subject"
+},
+"qwen3:8b:9b04e6c1:c180046598bb83d1": {
+"is_name": "1",
+"label": "location",
+"reason": "A specific location"
+},
+"qwen3:8b:9b04e6c1:c1f23bcdfb285773": {
+"is_name": "0",
+"label": "item",
+"reason": "describes an object"
+},
+"qwen3:8b:9b04e6c1:c5fa3e0fcf356578": {
+"is_name": "0",
+"label": "location",
+"reason": "describes a location"
+},
+"qwen3:8b:9b04e6c1:c5fbf7592c91e38d": {
+"is_name": "0",
+"label": "location",
+"reason": "Common noun phrase describing a place"
+},
+"qwen3:8b:9b04e6c1:cc0b621e9b8f5ba5": {
+"is_name": "1",
+"label": "item",
+"reason": "Specific object"
+},
+"qwen3:8b:9b04e6c1:cd3824dcba12f898": {
+"is_name": "0",
+"label": "organization",
+"reason": "Common noun phrase describing an institution"
+},
+"qwen3:8b:9b04e6c1:ced6d468244efa04": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:cf7df167c1d5b66d": {
+"is_name": "0",
+"label": "organization",
+"reason": "Common noun phrase describing an institution"
+},
+"qwen3:8b:9b04e6c1:cf809e59c65015a9": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:d073e4b3783a6070": {
+"is_name": "0",
+"label": "character",
+"reason": "interjection"
+},
+"qwen3:8b:9b04e6c1:d07920a90321bbf4": {
+"is_name": "0",
+"label": "location",
+"reason": "Common noun phrase describing a place"
+},
+"qwen3:8b:9b04e6c1:d1806144960cc35e": {
+"is_name": "0",
+"label": "item",
+"reason": "It is a generic role without a name."
+},
+"qwen3:8b:9b04e6c1:d8db360dde1e56cc": {
+"is_name": "1",
+"label": "item",
+"reason": "A specific item"
+},
+"qwen3:8b:9b04e6c1:dd62700d8af46127": {
+"is_name": "0",
+"label": "item",
+"reason": "describes an object"
+},
+"qwen3:8b:9b04e6c1:df6ae1b1e1802b53": {
+"is_name": "1",
+"label": "organization",
+"reason": "It is a named deity in the list of gods."
+},
+"qwen3:8b:9b04e6c1:dfe137fece84a506": {
+"is_name": "1",
+"label": "item",
+"reason": "Specific weapon"
+},
+"qwen3:8b:9b04e6c1:e020a8cd624bf938": {
+"is_name": "0",
+"label": "character",
+"reason": "Pronoun referring to an object"
+},
+"qwen3:8b:9b04e6c1:e377bfbfde06b6e8": {
+"is_name": "0",
+"label": "item",
+"reason": "describes an object"
+},
+"qwen3:8b:9b04e6c1:e3db3cd4aeab152b": {
+"is_name": "0",
+"label": "item",
+"reason": "describes an object"
+},
+"qwen3:8b:9b04e6c1:e86d9b1057090fff": {
+"is_name": "1",
+"label": "character",
+"reason": "A specific character"
+},
+"qwen3:8b:9b04e6c1:e9e5a947927d406c": {
+"is_name": "0",
+"label": "location",
+"reason": "describes a location"
+},
+"qwen3:8b:9b04e6c1:eee36b2440496ade": {
+"is_name": "1",
+"label": "organization",
+"reason": "Title of a divine entity"
+},
+"qwen3:8b:9b04e6c1:ef0a51a66a43c026": {
+"is_name": "1",
+"label": "organization",
+"reason": "A specific organization"
+},
+"qwen3:8b:9b04e6c1:f035d4e818970e21": {
+"is_name": "0",
+"label": "character",
+"reason": "Pronoun referring to a person"
+},
+"qwen3:8b:9b04e6c1:f0c0e3fafcbb1136": {
+"is_name": "0",
+"label": "character",
+"reason": "A title with no name attached"
+},
+"qwen3:8b:9b04e6c1:f5a79e7a74da7f81": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:f5e7854a5091a4f5": {
+"is_name": "0",
+"label": "item",
+"reason": "describes an object"
+},
+"qwen3:8b:9b04e6c1:f8dca983fdb3fca8": {
+"is_name": "0",
+"label": "location",
+"reason": "Common noun phrase describing a celestial body"
+},
+"qwen3:8b:9b04e6c1:f9e4155cb709f566": {
+"is_name": "0",
+"label": "location",
+"reason": "A generic location"
+},
+"qwen3:8b:9b04e6c1:fe9256be46e82d97": {
+"is_name": "1",
+"label": "item",
+"reason": "Specific object"
+},
+"qwen3:8b:9b04e6c1:ff71ce4d808bae51": {
+"is_name": "0",
+"label": "location",
+"reason": "A generic location"
+},
+"qwen3:8b:9b04e6c1:ffee45bd868b30f7": {
+"is_name": "0",
+"label": "location",
+"reason": "describes a location"
+}
+}

@@ -1,0 +1,682 @@
+{
+"qwen3:8b:9b04e6c1:009a1572b0858388": {
+"is_name": "0",
+"label": "character",
+"reason": "Common pronoun"
+},
+"qwen3:8b:9b04e6c1:01b8a137cc6748f8": {
+"is_name": "0",
+"label": "item",
+"reason": "a generic item, not a name"
+},
+"qwen3:8b:9b04e6c1:06e93b7ef6c1c03a": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:09fce06ea62384b5": {
+"is_name": "0",
+"label": "character",
+"reason": "Generic role"
+},
+"qwen3:8b:9b04e6c1:0c29301ae1c54d1e": {
+"is_name": "0",
+"label": "organization",
+"reason": "generic role"
+},
+"qwen3:8b:9b04e6c1:0d6f7b97f654a6dd": {
+"is_name": "1",
+"label": "item",
+"reason": "Title of a work"
+},
+"qwen3:8b:9b04e6c1:1337e03655fc38e7": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:160d3eda29c20309": {
+"is_name": "0",
+"label": "location",
+"reason": "common noun"
+},
+"qwen3:8b:9b04e6c1:1723439b483af285": {
+"is_name": "0",
+"label": "item",
+"reason": "a generic object used for business purposes"
+},
+"qwen3:8b:9b04e6c1:17e4a1f99323e6eb": {
+"is_name": "1",
+"label": "character",
+"reason": "specific role"
+},
+"qwen3:8b:9b04e6c1:1849bbaf6f551a3f": {
+"is_name": "0",
+"label": "character",
+"reason": "Common pronoun"
+},
+"qwen3:8b:9b04e6c1:19d2dfb003626825": {
+"is_name": "0",
+"label": "character",
+"reason": "Common pronoun starting a sentence"
+},
+"qwen3:8b:9b04e6c1:1aff98161af95763": {
+"is_name": "0",
+"label": "character",
+"reason": "Generic role"
+},
+"qwen3:8b:9b04e6c1:1cb26799b08c22f3": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:1e372864de4a09c9": {
+"is_name": "1",
+"label": "character",
+"reason": "specific role"
+},
+"qwen3:8b:9b04e6c1:1eb4cc6bf1336fab": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:204fbe0957283f59": {
+"is_name": "1",
+"label": "character",
+"reason": "Specific author"
+},
+"qwen3:8b:9b04e6c1:236cc7d29a6339d6": {
+"is_name": "0",
+"label": "organization",
+"reason": "Specific organization"
+},
+"qwen3:8b:9b04e6c1:28829406ba17dfc6": {
+"is_name": "1",
+"label": "item",
+"reason": "Title of a work"
+},
+"qwen3:8b:9b04e6c1:28c2261846235be3": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:2ab27f6bfe6d9876": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:2bfe7a6efe053b06": {
+"is_name": "0",
+"label": "location",
+"reason": "common noun"
+},
+"qwen3:8b:9b04e6c1:2d9fd1ed244fcf44": {
+"is_name": "1",
+"label": "character",
+"reason": "epithet"
+},
+"qwen3:8b:9b04e6c1:3339554e3276735a": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:33762fac6916521b": {
+"is_name": "0",
+"label": "character",
+"reason": "Generic role"
+},
+"qwen3:8b:9b04e6c1:36389fe0c8d515be": {
+"is_name": "1",
+"label": "item",
+"reason": "specific object"
+},
+"qwen3:8b:9b04e6c1:381e80ce3532bcdd": {
+"is_name": "1",
+"label": "item",
+"reason": "Title of a work"
+},
+"qwen3:8b:9b04e6c1:3cf0bd0cf30b353f": {
+"is_name": "1",
+"label": "character",
+"reason": "epithet"
+},
+"qwen3:8b:9b04e6c1:3e28d0869398d244": {
+"is_name": "0",
+"label": "character",
+"reason": "a punctuation mark"
+},
+"qwen3:8b:9b04e6c1:3f8e8624df83e786": {
+"is_name": "1",
+"label": "character",
+"reason": "specific name"
+},
+"qwen3:8b:9b04e6c1:41910e54e5f3df97": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:41e5ef2c021b6982": {
+"is_name": "1",
+"label": "item",
+"reason": "Title of a work"
+},
+"qwen3:8b:9b04e6c1:42cb9cd9f56eb3fb": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:497050916e53affe": {
+"is_name": "1",
+"label": "character",
+"reason": "epithet"
+},
+"qwen3:8b:9b04e6c1:4ce840a861a9725b": {
+"is_name": "1",
+"label": "character",
+"reason": "Specific author"
+},
+"qwen3:8b:9b04e6c1:50127cc964b905a5": {
+"is_name": "1",
+"label": "character",
+"reason": "epithet"
+},
+"qwen3:8b:9b04e6c1:50be00c1e1631112": {
+"is_name": "0",
+"label": "item",
+"reason": "common noun"
+},
+"qwen3:8b:9b04e6c1:5262898d7891569f": {
+"is_name": "0",
+"label": "item",
+"reason": "a game difficulty level"
+},
+"qwen3:8b:9b04e6c1:54d3415fa9e8b721": {
+"is_name": "1",
+"label": "character",
+"reason": "epithet"
+},
+"qwen3:8b:9b04e6c1:5967a31239f9d2be": {
+"is_name": "0",
+"label": "location",
+"reason": "a generic noun, not a name"
+},
+"qwen3:8b:9b04e6c1:5a8a4a7a7d9deb59": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:5c6265c78d044305": {
+"is_name": "1",
+"label": "item",
+"reason": "specific object"
+},
+"qwen3:8b:9b04e6c1:5d809d6056715d95": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:5d9e115147e81fa9": {
+"is_name": "0",
+"label": "item",
+"reason": "a physical feature of the dokkaebi"
+},
+"qwen3:8b:9b04e6c1:5ea9fe4abb5a3f13": {
+"is_name": "0",
+"label": "character",
+"reason": "a sound effect, not a name"
+},
+"qwen3:8b:9b04e6c1:618d589a04125cb2": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:61a949ae293c96bb": {
+"is_name": "1",
+"label": "character",
+"reason": "Specific author"
+},
+"qwen3:8b:9b04e6c1:65342d877ce98182": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:663ed323146ef1db": {
+"is_name": "0",
+"label": "character",
+"reason": "Generic title"
+},
+"qwen3:8b:9b04e6c1:68b6b6f1e526c131": {
+"is_name": "1",
+"label": "location",
+"reason": "common noun"
+},
+"qwen3:8b:9b04e6c1:690d2b7738122350": {
+"is_name": "0",
+"label": "location",
+"reason": "common noun"
+},
+"qwen3:8b:9b04e6c1:6c89d3cda3717e9e": {
+"is_name": "1",
+"label": "character",
+"reason": "epithet"
+},
+"qwen3:8b:9b04e6c1:6dc1f4f54ac4fe54": {
+"is_name": "0",
+"label": "character",
+"reason": "a generic title without a specific name"
+},
+"qwen3:8b:9b04e6c1:710f5a6d225b1b40": {
+"is_name": "1",
+"label": "character",
+"reason": "specific name"
+},
+"qwen3:8b:9b04e6c1:729105276959da36": {
+"is_name": "1",
+"label": "item",
+"reason": "specific object"
+},
+"qwen3:8b:9b04e6c1:740f0e5c84e5bb63": {
+"is_name": "1",
+"label": "item",
+"reason": "specific object"
+},
+"qwen3:8b:9b04e6c1:742230141113a81c": {
+"is_name": "1",
+"label": "character",
+"reason": "specific role"
+},
+"qwen3:8b:9b04e6c1:7541eeff5813edaa": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:75e716f1f5a3aac5": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:7f50ba1c79dfb6a3": {
+"is_name": "1",
+"label": "location",
+"reason": "common noun"
+},
+"qwen3:8b:9b04e6c1:804fa29ec84e835f": {
+"is_name": "0",
+"label": "character",
+"reason": "an onomatopoeic expression"
+},
+"qwen3:8b:9b04e6c1:819350f8aed515f7": {
+"is_name": "0",
+"label": "location",
+"reason": "common noun"
+},
+"qwen3:8b:9b04e6c1:856cf7a69ff51f77": {
+"is_name": "0",
+"label": "character",
+"reason": "empty string"
+},
+"qwen3:8b:9b04e6c1:8622973aac446e22": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:8700261dc1351946": {
+"is_name": "0",
+"label": "organization",
+"reason": "generic role"
+},
+"qwen3:8b:9b04e6c1:8862b6a57be95b16": {
+"is_name": "1",
+"label": "location",
+"reason": "specific title"
+},
+"qwen3:8b:9b04e6c1:8f9cf4533b187b25": {
+"is_name": "0",
+"label": "character",
+"reason": "Generic title"
+},
+"qwen3:8b:9b04e6c1:937a025b4e1dec4d": {
+"is_name": "1",
+"label": "character",
+"reason": "epithet"
+},
+"qwen3:8b:9b04e6c1:94b76255f949cedf": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:958c4a46d0a6eb42": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:95e79826dca0c73b": {
+"is_name": "1",
+"label": "item",
+"reason": "Title of a feature"
+},
+"qwen3:8b:9b04e6c1:976e02309d00d35a": {
+"is_name": "1",
+"label": "location",
+"reason": "specific title"
+},
+"qwen3:8b:9b04e6c1:9bae8e3e84680924": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:9c0a965b7f5f07c9": {
+"is_name": "0",
+"label": "character",
+"reason": "numeric identifier"
+},
+"qwen3:8b:9b04e6c1:a0544f8ab3980dc7": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:a183e85e835c4761": {
+"is_name": "1",
+"label": "location",
+"reason": "specific title"
+},
+"qwen3:8b:9b04e6c1:a4f3402faeb086ec": {
+"is_name": "0",
+"label": "item",
+"reason": "a common noun referring to a transportation system"
+},
+"qwen3:8b:9b04e6c1:ab886d0fd1114eb7": {
+"is_name": "1",
+"label": "location",
+"reason": "common noun"
+},
+"qwen3:8b:9b04e6c1:ae18139f88b808bd": {
+"is_name": "0",
+"label": "organization",
+"reason": "generic role"
+},
+"qwen3:8b:9b04e6c1:b2304d51eb2cd7d3": {
+"is_name": "0",
+"label": "character",
+"reason": "a pronoun, not a name"
+},
+"qwen3:8b:9b04e6c1:b31bfb278d06a09c": {
+"is_name": "0",
+"label": "character",
+"reason": "Common pronoun starting a sentence"
+},
+"qwen3:8b:9b04e6c1:b534cb27655da1ee": {
+"is_name": "0",
+"label": "character",
+"reason": "an onomatopoeic expression"
+},
+"qwen3:8b:9b04e6c1:b79a3ba00b684725": {
+"is_name": "1",
+"label": "character",
+"reason": "specific name"
+},
+"qwen3:8b:9b04e6c1:b7f39eab36f50998": {
+"is_name": "0",
+"label": "character",
+"reason": "Generic title"
+},
+"qwen3:8b:9b04e6c1:b90ef5bc3932c01e": {
+"is_name": "0",
+"label": "character",
+"reason": "an interjection, not a name"
+},
+"qwen3:8b:9b04e6c1:b996eea041c7573c": {
+"is_name": "1",
+"label": "character",
+"reason": "epithet"
+},
+"qwen3:8b:9b04e6c1:b9efe5e35fc942cb": {
+"is_name": "0",
+"label": "organization",
+"reason": "generic role"
+},
+"qwen3:8b:9b04e6c1:bbd41abf9531c8de": {
+"is_name": "1",
+"label": "location",
+"reason": "common noun"
+},
+"qwen3:8b:9b04e6c1:bcf68fd1d977b151": {
+"is_name": "1",
+"label": "item",
+"reason": "epithet"
+},
+"qwen3:8b:9b04e6c1:bd1d07676f36b929": {
+"is_name": "0",
+"label": "character",
+"reason": "Generic role"
+},
+"qwen3:8b:9b04e6c1:bd6d503a4a0468bb": {
+"is_name": "1",
+"label": "item",
+"reason": "Title of a work"
+},
+"qwen3:8b:9b04e6c1:bfad9688c6ba6b9f": {
+"is_name": "0",
+"label": "item",
+"reason": "common noun"
+},
+"qwen3:8b:9b04e6c1:c0a8bea68227fe9d": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:c29630db52834572": {
+"is_name": "1",
+"label": "character",
+"reason": "specific name"
+},
+"qwen3:8b:9b04e6c1:c4ce79a522261d9b": {
+"is_name": "1",
+"label": "character",
+"reason": "Specific author"
+},
+"qwen3:8b:9b04e6c1:c5916f0afa6855e6": {
+"is_name": "1",
+"label": "character",
+"reason": "specific name"
+},
+"qwen3:8b:9b04e6c1:c6b0836d8c8a98b0": {
+"is_name": "0",
+"label": "location",
+"reason": "common noun"
+},
+"qwen3:8b:9b04e6c1:c6fac969fc4a6eb4": {
+"is_name": "0",
+"label": "organization",
+"reason": "generic role"
+},
+"qwen3:8b:9b04e6c1:c7a8ee31218a2994": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:c85fa88ae52a2f30": {
+"is_name": "1",
+"label": "item",
+"reason": "a named item"
+},
+"qwen3:8b:9b04e6c1:c9794428da75a4bb": {
+"is_name": "0",
+"label": "character",
+"reason": "Common pronoun"
+},
+"qwen3:8b:9b04e6c1:cd42b4fb577cfeeb": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:ce81ebc853f332d4": {
+"is_name": "1",
+"label": "organization",
+"reason": "specific role"
+},
+"qwen3:8b:9b04e6c1:d125eeb9588ed01e": {
+"is_name": "1",
+"label": "character",
+"reason": "epithet"
+},
+"qwen3:8b:9b04e6c1:d315a0cecde05f55": {
+"is_name": "0",
+"label": "organization",
+"reason": "generic role"
+},
+"qwen3:8b:9b04e6c1:d52efc3eb5cd469b": {
+"is_name": "1",
+"label": "item",
+"reason": "Title of a work"
+},
+"qwen3:8b:9b04e6c1:d8a235d00a08a8e8": {
+"is_name": "1",
+"label": "character",
+"reason": "specific role"
+},
+"qwen3:8b:9b04e6c1:d9292136f89b1ba2": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:d9be8aaa4dbd82c2": {
+"is_name": "1",
+"label": "character",
+"reason": "a character's name with a suffix"
+},
+"qwen3:8b:9b04e6c1:da2939cae856b7ef": {
+"is_name": "0",
+"label": "organization",
+"reason": "generic role"
+},
+"qwen3:8b:9b04e6c1:da8768bfb1b6d861": {
+"is_name": "1",
+"label": "item",
+"reason": "Title of a work"
+},
+"qwen3:8b:9b04e6c1:db910fc35c70b473": {
+"is_name": "0",
+"label": "location",
+"reason": "Specific place"
+},
+"qwen3:8b:9b04e6c1:dbae56d42105ce18": {
+"is_name": "0",
+"label": "character",
+"reason": "Generic role"
+},
+"qwen3:8b:9b04e6c1:dd69d4e5911712cc": {
+"is_name": "0",
+"label": "location",
+"reason": "common noun"
+},
+"qwen3:8b:9b04e6c1:dee13d3b77920999": {
+"is_name": "0",
+"label": "character",
+"reason": "common noun phrase"
+},
+"qwen3:8b:9b04e6c1:e2c4278652884823": {
+"is_name": "1",
+"label": "location",
+"reason": "a named location"
+},
+"qwen3:8b:9b04e6c1:e3be58af1b993efb": {
+"is_name": "0",
+"label": "character",
+"reason": "Common pronoun"
+},
+"qwen3:8b:9b04e6c1:e569001689a0c6b3": {
+"is_name": "0",
+"label": "location",
+"reason": "common noun"
+},
+"qwen3:8b:9b04e6c1:e59ca43566f38439": {
+"is_name": "0",
+"label": "item",
+"reason": "common noun"
+},
+"qwen3:8b:9b04e6c1:e631accaad2de740": {
+"is_name": "0",
+"label": "character",
+"reason": "Generic title"
+},
+"qwen3:8b:9b04e6c1:e7ee0bfda3e57bfb": {
+"is_name": "0",
+"label": "character",
+"reason": "Common pronoun"
+},
+"qwen3:8b:9b04e6c1:ea9ef3b3ba7c4e6f": {
+"is_name": "0",
+"label": "item",
+"reason": "Generic item"
+},
+"qwen3:8b:9b04e6c1:eb55e31c5f796b4b": {
+"is_name": "1",
+"label": "character",
+"reason": "Specific author"
+},
+"qwen3:8b:9b04e6c1:ebeccd5cd1a7ec64": {
+"is_name": "0",
+"label": "character",
+"reason": "Common pronoun"
+},
+"qwen3:8b:9b04e6c1:ec9b933a8a462140": {
+"is_name": "0",
+"label": "character",
+"reason": "common noun"
+},
+"qwen3:8b:9b04e6c1:eec1b4be32bdee4f": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:efea3ccc93d800f6": {
+"is_name": "1",
+"label": "character",
+"reason": "Specific author"
+},
+"qwen3:8b:9b04e6c1:f0f9c2d13bf51019": {
+"is_name": "1",
+"label": "character",
+"reason": "specific role"
+},
+"qwen3:8b:9b04e6c1:f15004c2bc9fb8dd": {
+"is_name": "0",
+"label": "character",
+"reason": "pronoun"
+},
+"qwen3:8b:9b04e6c1:f2e0902b6250bfaa": {
+"is_name": "0",
+"label": "location",
+"reason": "a common noun referring to a transportation system"
+},
+"qwen3:8b:9b04e6c1:f527020b8a62b9c9": {
+"is_name": "1",
+"label": "character",
+"reason": "Specific author"
+},
+"qwen3:8b:9b04e6c1:f925b94d5756810d": {
+"is_name": "1",
+"label": "item",
+"reason": "Title of a work"
+},
+"qwen3:8b:9b04e6c1:f99f8051a8768f64": {
+"is_name": "0",
+"label": "character",
+"reason": "a generic title without a specific name"
+},
+"qwen3:8b:9b04e6c1:fabfe94e4a20ddc7": {
+"is_name": "0",
+"label": "location",
+"reason": "common noun"
+},
+"qwen3:8b:9b04e6c1:fe08aab30e26d4e9": {
+"is_name": "0",
+"label": "item",
+"reason": "common noun"
+},
+"qwen3:8b:9b04e6c1:fed90481a729831a": {
+"is_name": "0",
+"label": "location",
+"reason": "Specific place"
+}
+}
