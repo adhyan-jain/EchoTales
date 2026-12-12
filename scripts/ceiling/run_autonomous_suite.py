@@ -28,6 +28,7 @@ from scripts.ceiling.auto_panel_engine import (
     scene_window,
     scoped_prop_note,
 )
+from scripts.ceiling import short_scene_prompt
 from scripts.ceiling.run_sentinels import _vlm_check
 from scripts.ceiling.world_director import DONGHUA_STYLE_LEAD, LOTM_PALETTE
 
@@ -149,6 +150,27 @@ def _save_webtoon_pdf(
     return out_pdf
 
 
+def short_scene_style_lead(world_setting_json: Path | None) -> str:
+    """Genre-neutral anchor + era/material phrase induced from the novel's world_setting JSON (T1); anchor alone without one."""
+    from scripts.ceiling import style_lock
+    from scripts.ceiling.world_style import build_world_style_lead
+
+    if world_setting_json is None or not Path(world_setting_json).exists():
+        return style_lock.STYLE_LOCK_ANCHOR
+    raw = json.loads(Path(world_setting_json).read_text(encoding="utf-8"))
+    vis = raw.get("parts", {}).get("visual_style", {}).get("data") if "parts" in raw else None
+    ws = raw["parts"]["world_setting"].get("data") or raw if ("parts" in raw and "world_setting" in raw["parts"]) else raw
+    return build_world_style_lead(ws, style_anchor=style_lock.STYLE_LOCK_ANCHOR, visual_style=vis)
+
+
+def attach_persona_rows(traits: dict[str, dict[str, Any]], db_path: Path, novel_id: str, chapter_num: int) -> None:
+    """DB persona rows per cast member (T1). Multi-epoch characters keep window cues only: the rows are not epoch-scoped."""
+    for eid, info in traits.items():
+        if eid.startswith("GROUP:") or info.get("multi_epoch"):
+            continue
+        info["persona_rows"] = short_scene_prompt.persona_identity_rows(db_path, novel_id, str(info.get("label", "")), chapter_num)
+
+
 def _window_prose(lines: list[str], bd: dict[str, Any]) -> str:
     """Only this scene's own blocks: passing the whole chapter made every window re-plan the opening (m12)."""
     ranges = [(b.get("block_from"), b.get("block_to")) for b in bd.get("beats", []) or []]
@@ -173,6 +195,7 @@ def run_chapter_scenes(
     picks: dict[str, str] | None = None,
     spec_key_map: dict[str, str] | None = None,
     wb_overrides: dict[str, Any] | None = None,
+    world_setting_json: Path | None = None,
 ) -> dict[str, Any]:
     breakdowns = [json.loads(p.read_text(encoding="utf-8")) for p in breakdown_paths]
     from scripts.ceiling.world_state import is_aside
@@ -196,6 +219,9 @@ def run_chapter_scenes(
         # the compiler no longer falls back to a built-in lead (K3: 30/30 prompts carried the xianxia one)
         wb = dataclasses.replace(wb, style_lead=induced_style_lead(INDUCED_PROFILES[novel_id]))
 
+    if short_scene_prompt.enabled():
+        wb = dataclasses.replace(wb, style_lead=short_scene_style_lead(world_setting_json))
+
     # Prop ledger from the prose itself: first sighting per prop and the strongest interaction the text allows.
     # m15 drew the moon in every panel (revealed at block 26) and a brandished revolver (only ever looked at).
     from scripts.ceiling.prop_ledger import build_prop_ledger, first_perception_block
@@ -217,6 +243,8 @@ def run_chapter_scenes(
         traits = merge_fact_cues(
             mark_multi_epoch(extract_canon_cast_traits(db_path, novel_id, None, bd), breakdowns), facts, window=scene_window(bd)
         )
+        if short_scene_prompt.enabled():
+            attach_persona_rows(traits, db_path, novel_id, chapter_num)
         prop_note = scoped_prop_note(ledger, scene_window(bd))
         panels = plan_autonomous_panels(
             bd, wb, traits, _window_prose(raw_lines, bd) or prose, max_panels=max_panels_per_scene, facts=facts,
@@ -302,6 +330,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--breakdowns-dir", default="", help="With --chapter: folder of w*.json window breakdowns")
     ap.add_argument("--db", default="data/db/reverend-insanity.db", help="With --chapter: database for prose, facts and cast cues")
     ap.add_argument("--max-panels", type=int, default=5, help="With --chapter: panels planned per window")
+    ap.add_argument("--novel", default="reverend-insanity", help="With --chapter: novel id (RI anchors and spec keys are used only for reverend-insanity)")
+    ap.add_argument("--world-setting-json", default="", help="With ECHOTALES_SHORT_SCENE_STATE=1: induced world_setting JSON for the style lead")
     args = ap.parse_args(argv)
     out_root = Path(args.out)
     out_root.mkdir(parents=True, exist_ok=True)
@@ -407,7 +437,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.chapter is not None:
         if not args.breakdowns_dir:
             ap.error("--chapter needs --breakdowns-dir")
-        jobs = [chapter_window_job("reverend-insanity", Path(args.db), args.chapter, Path(args.breakdowns_dir), args.max_panels, ri_entity_picks, ri_spec_keys)]
+        is_ri = args.novel == "reverend-insanity"
+        jobs = [chapter_window_job(
+            args.novel, Path(args.db), args.chapter, Path(args.breakdowns_dir), args.max_panels,
+            ri_entity_picks if is_ri else None, ri_spec_keys if is_ri else None,
+            name=f"{'ri' if is_ri else args.novel.split('-')[0]}_ch{args.chapter:02d}_windows",
+        )]
 
     summary: list[dict[str, Any]] = []
     for name, novel_id, db_p, ch_num, bd_paths, max_p, picks, spec_map, wb_ov in jobs:
@@ -420,6 +455,7 @@ def main(argv: list[str] | None = None) -> int:
         res = run_chapter_scenes(
             name, novel_id, db_p, ch_num, bd_paths, out_root / name,
             max_panels_per_scene=max_p, picks=picks, spec_key_map=spec_map, wb_overrides=wb_ov,
+            world_setting_json=Path(args.world_setting_json) if args.world_setting_json else None,
         )
         summary.append(res)
         print(f"[auto_suite] Done {name} -> {res['sheet_path']} ({len(res['panels'])} panels)")

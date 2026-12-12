@@ -12,7 +12,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Iterable
 
-from scripts.ceiling import action_pose, body_state, crowd_variety, fallback_ladder, staging_spec, style_lock
+from scripts.ceiling import action_pose, body_state, crowd_variety, fallback_ladder, short_scene_prompt, staging_spec, style_lock
 from scripts.ceiling.ccip_utils import detect_faces, embed_ccip
 from scripts.ceiling.prop_ledger import strip_hidden
 from scripts.ceiling.run_sentinels import _vlm_check
@@ -1033,6 +1033,33 @@ def compile_autonomous_prompt(
     replacements = strip_hidden(world_bible.world_prop_replacements, panel.hidden_props)
     gaze_txt = _clean_prompt_fragment(panel.gaze_direction, all_fb)
 
+    if short_scene_prompt.enabled():
+        # T1: induced lead + DB identity codes + one scene-state line, instead of the hand-written lead/specs and long prompt.
+        is_group = panel.subject_ref.startswith("GROUP:") or c_info.get("tier") == "crowd"
+        anchor = style_lock.STYLE_LOCK_ANCHOR
+        lead_txt = style_lead.strip()
+        era_txt = lead_txt[len(anchor):].strip() if lead_txt.startswith(anchor) else ""
+        short_prompt, short_report = short_scene_prompt.compile_short_prompt(
+            style_lead=anchor if lead_txt.startswith(anchor) else lead_txt,
+            era_phrase=era_txt,
+            c_label=str(c_label),
+            c_info=c_info,
+            cues=[str(x) for x in raw_cues],
+            is_group=is_group,
+            costume="" if is_past else panel.costume,
+            shot=shot_txt,
+            action=action_txt,
+            gaze=gaze_txt,
+            setting=setting_txt,
+            time_grade=time_grade,
+            choreography=choreography,
+            other_labels=[str(v.get("label", "")) for k, v in cast_traits.items() if k != panel.subject_ref and v.get("tier") != "crowd"],
+        )
+        if negative_out is not None:
+            negative_out[:] = list(style_lock.STYLE_LOCK_NEGATIVE_TERMS)
+        short_scene_prompt.LAST_REPORTS[panel.panel_id] = short_report
+        return sanitize_cfg_free_prompt(short_prompt)
+
     use_style = style_lock.style_lock_enabled()
     use_staging = staging_spec.staging_spec_enabled()
     use_body = body_state.body_state_enabled()
@@ -1342,6 +1369,13 @@ def run_autonomous_scene_render(
             body_state_ledger=bs_ledger,
             negative_out=neg_terms,
         )
+        # The drawn prompt was never saved before T1 (the baseline report has no prompt), so a flag effect could not be traced.
+        with (out_dir / "prompts.jsonl").open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps({
+                "panel_id": pnl.panel_id, "prompt": prompt, "negative": neg_terms,
+                "short_scene_report": short_scene_prompt.LAST_REPORTS.get(pnl.panel_id) if short_scene_prompt.enabled() else None,
+                "subject_ref": pnl.subject_ref, "caption": pnl.caption_summary,
+            }) + "\n")
         c_tier = cast_traits.get(pnl.subject_ref, {}).get("tier", "B")
         active_lora = past_mc_lora_path if pnl.narrative_layer in ("past", "memory") else mc_lora_path
         use_mc = c_tier == "A" and active_lora is not None and active_lora.exists()
