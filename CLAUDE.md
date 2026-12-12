@@ -83,7 +83,7 @@ source .venv/bin/activate      # uv-managed venv already present at repo root
 python3 -m pytest packages/core/tests packages/pipeline/tests   # no GPU needed
 ```
 
-core+pipeline suite: 3,810 passed, 0 failed, 3 skipped, 1 xfailed (2026-12-10 on master, `ECHOTALES_LLM_MODE=stub`, `-o addopts=""`; ruff 170 vs baseline 202, so `test_lint_ratchet` passes; see HANDOFF 1); webview jest: 258 (29 suites); research: 29 is as of 2026-10-19 and was not re-run. Root `pyproject` testpaths lists only
+core+pipeline suite (not re-run after the 2026-12-12 commits 99ecca54 and 4550b3ef): 3,810 passed, 0 failed, 3 skipped, 1 xfailed (2026-12-10 on master, `ECHOTALES_LLM_MODE=stub`, `-o addopts=""`; ruff 170 vs baseline 202, so `test_lint_ratchet` passes; see HANDOFF 1); webview jest: 258 (29 suites); research: 29 is as of 2026-10-19 and was not re-run. Root `pyproject` testpaths lists only
 core and pipeline; pass `packages/research/tests` explicitly (and `-o addopts=""`) to include research.
 
 Everything is stub-first: `ECHOTALES_LLM_MODE=stub` and `--image-engine
@@ -167,32 +167,25 @@ D84 (2026-12-11): the opponent is now frontier LLMs (measured, never a runtime c
   implemented" was actually already half-written and broken). Skip it for
   trivial edits (typos, formatting, comment-only changes).
 
-## Current known issues
+## Current goal and known issues (2026-12-12)
 
-Product track (2026-11-22, EVOLUTION 4.168-4.195, decisions D60-D68): reviewer speaker decisions are stored as attribution method `HUMAN` and final everywhere (D29-D32); `voice` defaults to engine `chatterbox`, narrator `hifitts9136` (`config.json` `voice.narrator`); `render --density beat|dense`; one locked identity per character body plus a local vision check (D61); reader stays on `gemma2:9b` (D62: LotM 96.5, RI 96.4, ORV 89.7 on model-drafted silver references); colour webtoon look by default, `--look bw` black-and-white manga look on `render` and `pages` (4.188, unit-tested only); heavy work GPU-first with NVENC video encodes (4.189); `echotales comic fetch <url>` and the Studio's "Paste a chapter link" (4.191); P&P casting fixes: gender, merges, stable voices, first-name prior (4.190, 4.192, 4.193); panel round 8 (4.194, D68); `echotales pages` defaults to `--format webtoon`; single-panel redraw and candidates (4.179); `LICENSE` (Apache-2.0) exists. OPEN and owner-dependent items are in HANDOFF "Pick up here - 2026-11-22": the owner's listen/watch of the showcase in `data/exports/showcase_20261122/`, benchmark references not human-checked, gemma2:9b CPU spill, the deploy needs the owner. CI exists (`.github/workflows/ci.yml`) but has never run on GitHub.
+**Goal (D84, 2026-12-11):** the opponent is frontier LLMs (measured baselines only, never runtime parts), under the
+8 GB local runtime (<= 8 GB VRAM, no CPU offload, local models only, <= 8B except `gemma2:9b`). Target: ChatGPT-level
+adaptation quality, colour multi-panel comic pages first (webtoon exported from the same panels), then audio, anime later;
+say what is not reachable. Not reached: blind RI ch1-3 mean ChatGPT 3.87/5 vs shipped CLI 2.47 vs research harness 2.27
+(`data/eval/adaptation_analysis/RI/SUMMARY.md`, one judge). Scoreboard: `docs/results/RESULTS_2026-12.md`
+(built by `scripts/eval/build_results.py`). The BookNLP-as-opponent framing is gone.
 
-Local models only (2026-12-05, D71): every hosted provider (Anthropic, OpenAI-compatible, Gemini, OpenRouter, RunPod, ElevenLabs) and the `cloud` compute preset were removed, and `packages/pipeline/tests/test_no_api_clients.py` fails if one comes back; the earlier D65 cloud sentence is gone with them. Models are 8B class or smaller (D70) on 8 GB VRAM.
+Open and measured (details in `docs/HANDOFF.md` "Pick up here - 2026-12-12"):
+- Trials in `data/eval/rnd2/RND2_PROGRESS.md`: R2 H-pred REJECTED; T1 short scene-state prompt REJECTED; T2 identity data-path fix FAILED its frozen gate (its persona-join, `subject_ref` and no-default-"adult" fixes stay). Lesson: the renderer ceiling (Z-Image two-shots 0/8, establishing 0/8), not prompt wording.
+- Inter-stage loss audit, 15 hops: `docs/results/INTERSTAGE_LOSS_AUDIT.md` (shared `core/loss_audit.py`).
+- Planned, not built: QLoRA fine-tune of the 8B reader then director from ChatGPT-drafted references (dev RI ch1-20, frozen test RI ch21-35); continuity guard; renderer-aware shot planning; merging `scripts/ceiling` into the shipped CLI and deleting the old render path, the P2 art path and dead flags in the same change (`docs/results/IMAGE_PIPELINE_MERGE_PLAN.md`, `COMPONENT_LEDGER.md`). On an architectural shift, retire the old version in the same change.
+- Frontier baseline and drafts: `scripts/eval/frontier_chatgpt_driver.py` (outputs `data/eval/frontier_chatgpt/`), `scripts/eval/frontier_gold_driver.py` (`data/gold/frontier_gpt/PROVENANCE.md`). Frontier-drafted records are `machine_candidate`, NOT truth; the owner reviews them in the Studio.
+- Observer QA (CharToM) 0.44 vs 0.45 for the passage alone: the claim is narrow (specific tasks), not general reasoning.
+- Paused: Bedrock paid calls (needs owner approval, public-domain text only). agy quota out until about 2026-12-15; main plans, subagents implement and review.
 
-Name extraction (2026-11-27, branch claude/romanized-ner): mention detection is model-backed (`fast` GLiNER or `hybrid` GLiNER + spaCy + qwen3:8b classifier, chosen by `ECHOTALES_COMPUTE`, `run --ner`), D69; size-class model ceiling, D70 addendum; resolve gate no longer force-links titles; EVOLUTION 4.201.
-
-Research track: `docs/research/DECISION_LOG.md` is the state of record (EVOLUTION 4.101).
-
-Current work (2026-10-22): Phase A reader (default `gemma2:9b`) and Phase B
-review gate (`review_gate.py`, `bible_lock`, Studio tab `bible`) built
-(EVOLUTION 4.123/4.124). Gate A NOT met: best v11 speakers 85% overall (LotM
-95.4, RI 76.2, ORV 77.9), appearance 21/31, silver references. Non-stub
-renders need a current bible lock; `data/db/` DBs are unstamped (409). See docs/HANDOFF.md and docs/design/decisions.md.
-
-See docs/HANDOFF.md's "Pick up here" section for the actual current state — it
-changes every session (the numbered session log itself moved to
-docs/EVOLUTION.md, latest section 4.195). The NER-windowing re-run (EVOLUTION
-4.76) that an earlier session left unmeasured did run (4.84): the
-"`ollama` unreachable" blocker was a misdiagnosis — the daemon was simply
-not started — and the fix is now measured on real data (CEAF-e recall
-25.2%→48.9%). The current top finding is that the scorer cannot link by
-arithmetic (max probability 0.550 vs. the 0.80 threshold, `docs/results/
-EXPERIMENT_RESULTS.md`, SCORER_DIAGNOSIS section) and that hard cases are lost at mention detection,
-not retrieval (EVOLUTION 4.85/4.86). The render/direction pipeline work
-described in 4.51/4.52 is still open but is no longer the top priority;
-`.claude/agents/image-gen-debugger.md` is still scoped to it if you're
-picking up that thread specifically.
+Older state, still true: local models only (D71, `test_no_api_clients.py`); reviewer decisions are method `HUMAN` and final
+(D29-D32); `voice` default engine `chatterbox`; colour webtoon look by default, `--look bw` unit-tested only; mention detection
+is model-backed (D69, `run --ner`, EVOLUTION 4.201); research track state of record is `docs/research/DECISION_LOG.md`;
+Phase A reader and Phase B review gate (EVOLUTION 4.123/4.124), non-stub renders need a current bible lock. CI exists
+(`.github/workflows/ci.yml`) but has never run on GitHub. The session log is `docs/EVOLUTION.md` (latest 4.205 once added).
