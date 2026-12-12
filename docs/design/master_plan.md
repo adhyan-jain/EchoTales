@@ -2,6 +2,8 @@
 
 **Supersedes:** the v68 agent brief, `ECHOTALES_FIX_PLAN.md`, `ECHOTALES_PRODUCTION_PLAN.md` / `docs/design/studio_pipeline_plan.md`, and all earlier amendments.
 
+**Update 2026-12-12:** the goal is now D84/D85 (`decisions.md`): frontier LLMs are the measured opponent, comic pages first, then audio. Part A below is paused at Step 2c / Step 3 behind closing the measured gap (blind RI ch1-3: ChatGPT 3.87 vs shipped 2.47 vs harness 2.27, `data/eval/adaptation_analysis/RI/SUMMARY.md`). Where Section 0 says "no API anywhere" it still holds for the runtime; frontier models are baselines only. Image-path merge: `docs/results/IMAGE_PIPELINE_MERGE_PLAN.md` (plan only).
+
 **Status:** Part A = the Steps 0-9 currently being executed (keep going as is). Parts B-C start only after Part A's gates pass. Part D applies throughout.
 
 ---
