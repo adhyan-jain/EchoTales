@@ -81,3 +81,20 @@ Sources: `ADVERSARIAL_PLAN_REVIEW_2026-12.md`, `data/eval/adaptation_analysis/RI
 ## 6. First 2 weeks, what the owner sees
 - Week 1: Q1 before/after pages; Q2 klein sheet.
 - Week 2: Q4 invented-fact table; Q3 corrected-age sheet.
+
+## 7. Final order v2 (merged: Claude red-team review + Codex red/blue, `RED_BLUE_PLAN_CODEX_2026-12.md`)
+Both reviews agree: fine-tune last and conditional; lettering first; klein probe before any GPU-heavy work; no P1/V7 deletion without a same-plan, same-seed, 30+ pair, two-judge test; teacher-agreement is a diagnostic, never an accuracy claim.
+1. Freeze schemas, seeds, saved plan dumps and privacy checks (no novel text to any outside provider; Codex reads code and docs only).
+2. Q0 teacher audit (owner 20 min). Fine-tune cancelled if speaker CI < 90% or appearance CI < 70%.
+3. Q1 lettering (deterministic gates).
+4. Q2 klein probe (16 fixed prompts, <= 7.5 GiB, no offload; >= 4/8 two-shots).
+5. Q3 epoch age/outfit plumbing (RI + LotM labels, no sentinel regression).
+6. Q4 invented-fact/identity scoreboard (counts and CIs).
+7. Q1b retrieval director (held-out plan metrics, LotM held out).
+8. Q5 ChatGPT with vs without graph pack. **Needs explicit owner approval at run time**: the pack is facts derived from the novel and goes to the owner's ChatGPT.
+9. Q6 guard only if Q4 shows actionable contradictions.
+10. Q7 merge comparison, same-plan/seed, two judges.
+11. Q8 fine-tune, conditional (Q0, Q3, Q4), held-out human-checked rows.
+12. Q9 audio after a showable visual floor.
+Open disagreements and the cheap experiment that settles each: does klein materially improve quality (Q2 probe); does retrieval transfer beyond RI (Q1b on LotM held-out).
+Product seam to keep: graph/state local, image generation pluggable (local default).
