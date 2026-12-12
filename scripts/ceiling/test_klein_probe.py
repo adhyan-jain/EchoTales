@@ -63,3 +63,59 @@ def test_encode_releases_before_cache_clear():
     result = encode_then_unload([{'prompt': 'first'}, {'prompt': 'second'}], holder.pop(), None, encode, clear)
     assert len(result) == 2
     assert events == ['first', 'cpu', 'second', 'cpu', 'clear']
+
+
+def test_picks_sorted_and_missing(tmp_path):
+    import json
+
+    import pytest
+
+    from scripts.ceiling.klein_probe import picks_for_probe
+
+    with pytest.raises(FileNotFoundError, match='missing'):
+        picks_for_probe(tmp_path / 'missing')
+    (tmp_path / 'picks.json').write_text(json.dumps({'z': 'z.png', 'a': 'a.png', 'b': 'b.png'}))
+    assert [p.name for p in picks_for_probe(tmp_path)] == ['a.png', 'b.png', 'z.png']
+
+
+def test_guard_aborts_and_writes_on_threshold():
+    from scripts.ceiling.klein_probe import ResourceGuard
+
+    samples = iter([{'vram_mib': 10, 'swap_kib': 0}, {'vram_mib': 7681, 'swap_kib': 0}])
+    manifest = {}
+    writes = []
+    guard = ResourceGuard(manifest, lambda: writes.append(manifest.copy()), sampler=lambda: next(samples))
+    assert guard.check()
+    assert not guard.check()
+    assert writes[-1]['status'] == 'aborted'
+    assert '7680' in writes[-1]['reason']
+
+
+def test_no_forbidden_offload_calls():
+    content = Path(__file__).with_name('klein_probe.py').read_text()
+    for forbidden in ('enable_model_cpu_offload', 'enable_sequential_cpu_offload', 'device_map'):
+        assert forbidden not in content
+
+
+def test_explicit_recipe(monkeypatch):
+    import torch
+
+    from scripts.ceiling.klein_probe import render_klein
+
+    class Generator:
+        def manual_seed(self, seed):
+            return seed
+
+    class Embedding:
+        def to(self, device):
+            return self
+
+    class Pipe:
+        def __call__(self, **kwargs):
+            assert kwargs['num_inference_steps'] == 4
+            assert kwargs['guidance_scale'] == 1.0
+            assert kwargs['image'] == ['ref']
+            return type('Result', (), {'images': ['result']})()
+
+    monkeypatch.setattr(torch, 'Generator', lambda device: Generator())
+    assert render_klein(Pipe(), Embedding(), ['ref'], {'seed': 1}, 1024, 1024) == 'result'
