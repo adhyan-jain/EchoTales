@@ -429,29 +429,36 @@ def test_compiler_fit_and_panel_plan_telemetry_align_and_enforce_must_keep(
         condense_clause("very long waist-length midnight black hair, cold eyes, scar across left cheek", limit=8)
 
     # PanelPlan in compiler mode no longer leaks legacy fit counts (before_fit < prompt_tokens),
-    # and flags CLIP overflow if compiled prose exceeds 77 tokens on a CLIP engine like noobai.
+    # and routes via compiled_route (z-image-turbo) without false-positive CLIP-77 overflow flags.
+    from echotales.pipeline.pages.storyboard_art import StubZImageWorker
+    from echotales.pipeline.render import compiled_route
+
     monkeypatch.setattr(
         config,
         "_settings",
         config.Settings(render_prompt_compiler=True, render_image_model="z-image-turbo"),
     )
     store = build_store(tmp_path / "panels.db")
-    render_panels(
-        "t",
-        store,
-        engine=_FakeNoobaiEngine(),
-        out_dir=tmp_path / "out",
-        version="v_test",
-        max_panels=3,
-        client=FakeDirector(),
-    )
+    compiled_route.set_worker("z-image-turbo", StubZImageWorker())
+    try:
+        render_panels(
+            "t",
+            store,
+            engine=_FakeNoobaiEngine(),
+            out_dir=tmp_path / "out",
+            version="v_test",
+            max_panels=3,
+            client=FakeDirector(),
+        )
+    finally:
+        compiled_route.set_worker("z-image-turbo", None)
     rows = load_panel_plan(tmp_path / "out" / "ch1" / "v_test")
     assert rows
     for row in rows:
         assert row.prompt_tokens is not None
         assert row.prompt_tokens_before_fit == row.prompt_tokens
         assert row.dropped_clauses == []
-        assert row.dropped_fields and "clip_overflow_beyond_77" in row.dropped_fields
+        assert "clip_overflow_beyond_77" not in (row.dropped_fields or [])
 
 
 class _FakeNoobaiEngine:

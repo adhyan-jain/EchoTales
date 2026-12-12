@@ -3103,20 +3103,13 @@ def render_panels(
                     _prompt_sections = _compiled.section_texts()
                     # Clear legacy fit_to_budget stats so compiled PanelPlan rows reflect the actual compiled prompt
                     # (previously legacy _fit_before=66 and _fit_dropped remained alongside 250+ tok Z-Image prompts).
+                    # Note: compiled prompts bypass `engine.generate()` via `compiled_route.generate_compiled_batch`
+                    # using `render.image_model` (Z-Image/Anima or chunked-compel NoobAI), never CLIP-77 truncation.
                     _compiled_tokens = count_tokens(prompt)
                     _fit_before = _compiled_tokens
                     _fit_dropped = []
                     _dropped_fields = list(_compiled.dropped_fields)
-                    if (engine.name or "").lower() in ("sdxl", "manga", "illustrious", "refined", "noobai") and _compiled_tokens > 75:
-                        _dropped_fields.append("clip_overflow_beyond_77")
-                        record_interstage_loss(
-                            "render.panels",
-                            dropped_fields=_dropped_fields,
-                            reason=f"compiled prompt ({_compiled_tokens} tok) exceeds 77-tok CLIP window on engine {engine.name!r}",
-                            kind="truncation",
-                            context={"chapter": chapter_number, "block": lead, "engine": engine.name, "prompt_tokens": _compiled_tokens},
-                        )
-                    elif _dropped_fields:
+                    if _dropped_fields:
                         record_interstage_loss(
                             "render.panels",
                             dropped_fields=_dropped_fields,
