@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import ClassVar
@@ -34,8 +35,10 @@ from echotales.core.enums import (
     TruthStatus,
 )
 from echotales.core.interval import FuzzyInterval
+from echotales.core.loss_audit import record_interstage_loss
 from echotales.core.models import (
     AliasBinding,
+    Block,
     Candidate,
     DiscoursePosition,
     Mention,
@@ -239,11 +242,39 @@ class ResolveReport:
         )
 
 
-def _context_for(mention: Mention, chapter_text: str) -> str:
-    """Text around a mention, for declarations and context similarity."""
-    centre = chapter_text.find(mention.text)
-    if centre < 0:
-        return chapter_text[:_CONTEXT_WINDOW]
+def _context_for(
+    mention: Mention,
+    chapter_text: str,
+    *,
+    chapter_blocks: Sequence[Block] | None = None,
+) -> str:
+    """Text around a mention, anchored at ``(block_index, offset)`` when available.
+
+    Previously used ``chapter_text.find(mention.text)`` unconditionally, which
+    always jumped to the first occurrence in the chapter instead of the mention's
+    actual block position.
+    """
+    centre = -1
+    if chapter_blocks is not None and 0 <= mention.block_index < len(chapter_blocks):
+        cursor = 0
+        for idx, blk in enumerate(chapter_blocks):
+            if not blk.block_type.is_story_content:
+                continue
+            if idx == mention.block_index:
+                centre = cursor + max(0, mention.offset)
+                break
+            cursor += len(blk.text) + 2  # matches Chapter.story_text "\n\n" join
+    if centre < 0 or centre >= len(chapter_text):
+        centre = chapter_text.find(mention.text)
+        if centre < 0:
+            record_interstage_loss(
+                "resolve.context",
+                dropped_fields=["mention_local_context"],
+                reason=f"mention {mention.text!r} not located at block {mention.block_index}; fell back to chapter head",
+                kind="fallback",
+                context={"chapter": mention.chapter, "block_index": mention.block_index},
+            )
+            return chapter_text[:_CONTEXT_WINDOW]
     lo = max(0, centre - _CONTEXT_WINDOW // 2)
     return chapter_text[lo : lo + _CONTEXT_WINDOW]
 
@@ -502,6 +533,7 @@ class GlobalResolver:
         *,
         co_present: frozenset[str] = frozenset(),
         speaker: str | None = None,
+        chapter_blocks: Sequence[Block] | None = None,
     ) -> ResolutionOutcome:
         """Resolve one local mention group."""
         # Query with the group's strongest mention, not its first. RI ch93's
@@ -510,7 +542,7 @@ class GlobalResolver:
         # entity minted a second Gu Yue Chi Lian instead of an exact link.
         head = max(mentions, key=lambda m: (m.alias_type is AliasType.RIGID_NAME, len(m.text.split())))
         label = display_label(m.text for m in mentions)
-        context = _context_for(head, chapter_text)
+        context = _context_for(head, chapter_text, chapter_blocks=chapter_blocks)
 
         # Standalone generic descriptors / pronouns ("he", "she", "his", "a man") have
         # no global name identity and cannot found entities; leave them unresolved for
@@ -1210,7 +1242,9 @@ def resolve_novel(
             )
 
             for group in groups.values():
-                resolver.resolve_group(group, chapter_text, co_present=co_present)
+                resolver.resolve_group(
+                    group, chapter_text, co_present=co_present, chapter_blocks=chapter.blocks
+                )
                 resolver.report.groups += 1
 
             if mentions:

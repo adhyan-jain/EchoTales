@@ -21,6 +21,7 @@ import re
 import time
 
 import httpx
+from echotales.core.loss_audit import record_interstage_loss
 from echotales.pipeline.llm.base import (
     LLMProvider,
     LLMRequest,
@@ -118,6 +119,34 @@ class OllamaProvider(LLMProvider):
 
         data = resp.json()
         elapsed_ms = int((time.perf_counter() - started) * 1000)
+        prompt_tokens = int(data.get("prompt_eval_count", 0))
+        completion_tokens = int(data.get("eval_count", 0))
+        done_reason = str(data.get("done_reason", "") or "")
+        hit_length = done_reason == "length"
+        hit_ctx = self.num_ctx > 0 and prompt_tokens >= self.num_ctx
+        if hit_length or hit_ctx:
+            # Ollama stops on num_predict (done_reason="length") or silently slides/drops early prompt tokens at num_ctx.
+            dropped: list[str] = []
+            if hit_length:
+                dropped.append("completion")
+            if hit_ctx:
+                dropped.append("prompt_context")
+            record_interstage_loss(
+                "llm.ollama",
+                dropped_fields=dropped,
+                dropped_clauses=[schema.__name__],
+                reason=f"done_reason={done_reason!r} prompt_tokens={prompt_tokens} num_ctx={self.num_ctx}",
+                kind="truncation",
+                context={
+                    "model": self._model,
+                    "schema": schema.__name__,
+                    "done_reason": done_reason,
+                    "prompt_tokens": prompt_tokens,
+                    "completion_tokens": completion_tokens,
+                    "num_ctx": self.num_ctx,
+                    "max_tokens": request.max_tokens,
+                },
+            )
         # With think=true ollama returns the trace in a separate `thinking` field; some builds leave it inline.
         _trace, answer = split_think(data.get("response", ""))
         value = parse_into(schema, answer)
@@ -125,9 +154,12 @@ class OllamaProvider(LLMProvider):
             value=value,
             model=self._model,
             tier=self.tier,
-            prompt_tokens=int(data.get("prompt_eval_count", 0)),
-            completion_tokens=int(data.get("eval_count", 0)),
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
             latency_ms=elapsed_ms,
+            truncated=hit_length,
+            context_truncated=hit_ctx,
+            done_reason=done_reason,
         )
 
     def close(self) -> None:

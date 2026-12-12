@@ -15,6 +15,7 @@ import logging
 import re
 from typing import Protocol
 
+from echotales.core.loss_audit import record_interstage_loss
 from echotales.core.models import CharacterBibleEntry, StoryBibleSnapshot
 from echotales.pipeline.screenplay.schema import (
     CameraMove,
@@ -138,6 +139,15 @@ def _compile_rule_based(
     # 180-degree axis tracking: char A at -30.0, char B at +30.0
     speaker_angles: dict[str, float] = {}
     current_angle_toggle = -30.0
+
+    if len(paragraphs) > 25:
+        record_interstage_loss(
+            "screenplay.rule_based",
+            dropped_fields=["paragraphs[25:]"],
+            reason=f"rule-based compiler sliced {len(paragraphs)} paragraphs to 25",
+            kind="truncation",
+            context={"novel_id": novel_id, "episode": episode_number, "total_paragraphs": len(paragraphs)},
+        )
 
     for i, p in enumerate(paragraphs[:25]):  # compile first 25 paragraphs into episode
         clean_p = " ".join(p.split())
@@ -321,6 +331,15 @@ def _compile_with_llm(
         "You are an expert anime and manhwa screenplay director adapting web novel chapters into "
         "high-energy visual episodes. Output valid JSON adhering to the ScreenplayEpisode schema."
     )
+    if len(chapter_text) > 4000:
+        record_interstage_loss(
+            "screenplay.llm",
+            dropped_fields=["chapter_text[4000:]"],
+            reason=f"screenplay prompt sliced {len(chapter_text)} chars to 4000",
+            kind="truncation",
+            context={"novel_id": novel_id, "episode": episode_number, "total_chars": len(chapter_text)},
+        )
+
     prompt = (
         f"Adapt novel '{novel_id}' chapters {chapters} into an animated screenplay episode.\n"
         f"Characters available: {list(snapshot.characters.keys())}\n"

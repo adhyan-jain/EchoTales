@@ -47,6 +47,7 @@ from echotales.core.enums import (
     TruthStatus,
 )
 from echotales.core.interval import Certainty, StoryPos
+from echotales.core.loss_audit import record_interstage_loss
 from echotales.core.models import (
     MAIN_TIMELINE,
     AliasBinding,
@@ -856,6 +857,28 @@ def _fold_target(
         } | set(attrs)))
         for k, v in persona_facts:
             deps.add(fact_ref("attr", drawn, k, v))
+
+    dropped_state_fields: list[str] = []
+    if obs_res.roles:
+        dropped_state_fields.append("roles")
+    if obs_res.office_occupancy:
+        dropped_state_fields.append("office_occupancy")
+    if obs_res.claims:
+        dropped_state_fields.append("claims")
+    if obs_res.attribute_certainty:
+        dropped_state_fields.append("attribute_certainty")
+    if obs_res.unresolved_references:
+        dropped_state_fields.append("unresolved_references")
+    if len(obs_res.persona_ids) > 1:
+        dropped_state_fields.append("persona_ids[1:]")
+    if dropped_state_fields:
+        record_interstage_loss(
+            "core.state._fold_target",
+            dropped_fields=dropped_state_fields,
+            reason="TargetState drops epistemic certainty, claims, roles, offices, unresolved refs, and secondary personas",
+            kind="dropped_fields",
+            context={"self_id": tid, "observer_id": obs_res.observer_id},
+        )
 
     target = TargetState(
         self_id=tid,

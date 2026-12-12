@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from echotales.core.loss_audit import record_interstage_loss
 from echotales.core.models import ReviewItem
 from echotales.core.store import Store
 from echotales.pipeline.assets.approval import (
@@ -25,6 +26,7 @@ from echotales.pipeline.keyframes.qa import (
     KeyframeQAReport,
 )
 from echotales.pipeline.persona.prompt import fit_to_budget
+from echotales.pipeline.render.plan import dropped_clauses
 from echotales.pipeline.screenplay.schema import (
     CameraMove,
     ScreenplayShot,
@@ -126,25 +128,56 @@ def build_shot_prompt(
     char_descs: list[str] = []
     for c in shot.characters:
         name = c.self_id
+        extras: list[str] = []
+        outfit = c.outfit_id
         if bible_snapshot:
             char_entry = bible_snapshot.get_character(c.self_id)
             if char_entry:
-                name = char_entry.canonical_name
+                # CharacterBibleEntry stores `canonical_label` (previously read `canonical_name` -> AttributeError).
+                name = char_entry.canonical_label or name
+                outfit = outfit or char_entry.active_outfit
+                if char_entry.attributes:
+                    extras.extend(
+                        f"{k}: {v}"
+                        for k, v in sorted(char_entry.attributes.items())[:3]
+                        if v
+                    )
+        if outfit:
+            extras.append(f"wearing {outfit}")
+        traits = f", {', '.join(extras)}" if extras else ""
         char_descs.append(
-            f"{name} ({c.expression} expression, {c.pose} pose, positioned {c.screen_position})"
+            f"{name} ({c.expression} expression, {c.pose} pose, positioned {c.screen_position}{traits})"
         )
 
     chars_str = ", ".join(char_descs) if char_descs else "empty environmental scene"
     props_str = f", holding {', '.join(shot.props)}" if shot.props else ""
 
+    location_desc = shot.location_id
+    if bible_snapshot and shot.location_id in bible_snapshot.locations:
+        loc_entry = bible_snapshot.locations[shot.location_id]
+        location_desc = (
+            f"{loc_entry.canonical_name}, {loc_entry.description}"
+            if loc_entry.description
+            else loc_entry.canonical_name
+        )
+
     clauses = [
         f"{framing_desc}, {camera_desc}",
         f"{chars_str}{props_str}",
         f"action: {shot.action}",
-        f"location: {shot.location_id}",
+        f"location: {location_desc}",
         "crisp manhwa digital illustration, vibrant colors, dramatic lighting, highly detailed artwork",
     ]
     positive = fit_to_budget(clauses, limit=75)
+    drops = dropped_clauses(clauses, positive)
+    if drops:
+        record_interstage_loss(
+            "keyframes.prompt",
+            dropped_clauses=drops,
+            reason="CLIP 75-token budget dropped keyframe clauses",
+            kind="dropped_clauses",
+            context={"scene_id": shot.scene_id, "shot_index": shot.shot_index},
+        )
 
     negative = (
         "low quality, blurry, distorted hands, missing fingers, extra limbs, "

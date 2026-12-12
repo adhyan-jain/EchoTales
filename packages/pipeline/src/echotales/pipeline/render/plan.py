@@ -82,6 +82,8 @@ class PanelPlan(BaseModel):
     prompt_tokens_before_fit: int | None = None
     #: Whole clauses `fit_to_budget` left out. None means "not recorded", [] means none dropped.
     dropped_clauses: list[str] | None = None
+    #: Named fields suppressed or truncated across upstream compiler/engine hops.
+    dropped_fields: list[str] | None = None
     #: `(label, text)` per compiler section (`render/compiler.py`), so a report shows which section carried the setting, the
     #: cast, the action. None when the legacy assembly built the prompt (`render.prompt_compiler` off).
     prompt_sections: list[tuple[str, str]] | None = None
@@ -186,6 +188,7 @@ class CachedPrompt:
     direction_reason: str | None = None
     tokens_before_fit: int | None = None
     dropped: list[str] | None = None
+    dropped_fields: list[str] | None = None
 
     def to_json(self) -> dict:
         return {
@@ -195,6 +198,7 @@ class CachedPrompt:
             "direction_reason": self.direction_reason,
             "tokens_before_fit": self.tokens_before_fit,
             "dropped": self.dropped,
+            "dropped_fields": self.dropped_fields,
         }
 
     @classmethod
@@ -210,6 +214,7 @@ class CachedPrompt:
             direction_reason=raw.get("direction_reason"),
             tokens_before_fit=raw.get("tokens_before_fit"),
             dropped=raw.get("dropped"),
+            dropped_fields=raw.get("dropped_fields"),
         )
 
 

@@ -43,6 +43,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from echotales.core.loss_audit import record_interstage_loss
 from echotales.pipeline.workers_contract import ImageWorkerRequest, ImageWorkerResponse
 from echotales.pipeline.workers_local import fit_size, plan_chunks
 
@@ -210,6 +211,14 @@ class LocalZImageWorker:
                 out.append(hidden[0].to(torch.bfloat16).cpu())
                 plan = plan_chunks(tok, sections[i] if sections else [("prompt", r.prompt)], size=MAX_TOKENS, sep=" ")
                 plan["template_tokens"] = int(ids.shape[1])
+                if int(ids.shape[1]) > MAX_TOKENS:
+                    record_interstage_loss(
+                        "workers_zimage.encode",
+                        dropped_fields=["prompt_tokens_beyond_MAX_TOKENS"],
+                        reason=f"encoded template tokens ({int(ids.shape[1])}) exceeded MAX_TOKENS={MAX_TOKENS}",
+                        kind="truncation",
+                        context={"template_tokens": int(ids.shape[1]), "max_tokens": MAX_TOKENS},
+                    )
                 plans.append(plan)
                 logger.info("z-image prompt tokens=%s (+template %s) sections=%s", plan["tokens"], ids.shape[1], plan["sections"])
         del te

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import re
 
+from echotales.core.loss_audit import record_interstage_loss
 from echotales.pipeline.persona.attire import (
     hands_default_clause,
     manga_base,
@@ -589,6 +590,7 @@ def fit_tiers_to_budget(tiers: list[list[str]], limit: int = _USABLE_TOKENS) -> 
     spends tokens and steers toward whatever the fragment resembles.
     """
     kept: list[str] = []
+    dropped: list[str] = []
     for tier in tiers:
         for part in tier:
             if not part:
@@ -596,6 +598,16 @@ def fit_tiers_to_budget(tiers: list[list[str]], limit: int = _USABLE_TOKENS) -> 
             candidate = ", ".join([*kept, part])
             if count_tokens(candidate) <= limit:
                 kept.append(part)
+            else:
+                dropped.append(part)
+    if dropped:
+        record_interstage_loss(
+            "persona.fit_tiers_to_budget",
+            dropped_clauses=dropped,
+            reason=f"CLIP budget exceeded (limit={limit} tokens)",
+            kind="dropped_clauses",
+            context={"limit": limit, "kept_count": len(kept), "dropped_count": len(dropped)},
+        )
     return ", ".join(kept)
 
 
@@ -645,11 +657,21 @@ def condense_clause(clause: str, limit: int = _MAX_CHARACTER_TOKENS) -> str:
     ranked = sorted(enumerate(parts), key=lambda pair: (_identity_rank(pair[1]), pair[0]))
 
     kept: list[tuple[int, str]] = []
+    dropped_attrs: list[str] = []
     for index, part in ranked:
         candidate = ", ".join(p for _i, p in sorted([*kept, (index, part)]))
         if count_tokens(candidate) - 2 > limit:
+            dropped_attrs.append(part)
             continue
         kept.append((index, part))
+    if dropped_attrs:
+        record_interstage_loss(
+            "persona.condense_clause",
+            dropped_clauses=dropped_attrs,
+            reason=f"per-character appearance budget exceeded (limit={limit} tokens)",
+            kind="dropped_clauses",
+            context={"limit": limit, "kept_count": len(kept), "dropped_count": len(dropped_attrs)},
+        )
     # Re-emit in the clause's own order: the ranking decides what survives,
     # not what it reads like.
     return ", ".join(part for _i, part in sorted(kept))

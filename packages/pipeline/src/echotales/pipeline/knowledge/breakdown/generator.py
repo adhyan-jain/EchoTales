@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import httpx
+from echotales.core.loss_audit import record_interstage_loss
 from echotales.pipeline.knowledge.breakdown.context_pack import SceneContextPack
 from echotales.pipeline.knowledge.breakdown.few_shots import (
     PUBLIC_DOMAIN_FEW_SHOTS,
@@ -219,13 +220,38 @@ class LocalBreakdownClient:
         resp = self._client.post(endpoint, json=body)
         resp.raise_for_status()
         data = resp.json()
+        prompt_tokens = int(data.get("prompt_eval_count", 0))
+        eval_tokens = int(data.get("eval_count", 0))
+        done_reason = str(data.get("done_reason", "") or "")
+        hit_length = done_reason == "length"
+        hit_ctx = req_ctx > 0 and prompt_tokens >= req_ctx
+        if hit_length or hit_ctx:
+            dropped: list[str] = []
+            if hit_length:
+                dropped.append("completion")
+            if hit_ctx:
+                dropped.append("prompt_context")
+            record_interstage_loss(
+                "breakdown.llm",
+                dropped_fields=dropped,
+                reason=f"done_reason={done_reason!r} prompt_tokens={prompt_tokens} req_ctx={req_ctx}",
+                kind="truncation",
+                context={
+                    "model": self.model,
+                    "done_reason": done_reason,
+                    "prompt_tokens": prompt_tokens,
+                    "eval_tokens": eval_tokens,
+                    "req_ctx": req_ctx,
+                    "max_tokens": max_tokens,
+                },
+            )
         raw_resp = data["message"]["content"] if messages is not None else data.get("response", "")
         if not think:
             _trace, answer = split_think(raw_resp)
         else:
             thinking = (data["message"].get("thinking", "") if messages is not None else data.get("thinking", ""))
             answer = raw_resp.strip() or thinking.strip()
-        return answer, int(data.get("prompt_eval_count", 0)), int(data.get("eval_count", 0))
+        return answer, prompt_tokens, eval_tokens
 
     def unload(self) -> None:
         with contextlib.suppress(Exception):
@@ -265,7 +291,15 @@ def _parse_json_dict(raw: str) -> dict[str, Any]:
         cleaned = m.group(1).strip()
     try:
         val = json.loads(cleaned)
-        return val if isinstance(val, dict) else {}
+        if isinstance(val, dict):
+            return val
+        record_interstage_loss(
+            "breakdown.parse_json",
+            dropped_fields=["scene_breakdown"],
+            reason=f"parsed JSON was {type(val).__name__}, fell back to empty dict",
+            kind="fallback",
+        )
+        return {}
     except Exception:
         pass
     # Heal truncated JSON by walking back candidate truncation points if needed
@@ -277,9 +311,24 @@ def _parse_json_dict(raw: str) -> dict[str, Any]:
             healed = heal_json(sub, None)
             val = json.loads(healed)
             if isinstance(val, dict):
+                record_interstage_loss(
+                    "breakdown.parse_json",
+                    dropped_fields=["json_tail"],
+                    dropped_clauses=[f"trimmed_{len(cleaned) - len(sub)}_chars"],
+                    reason="repaired truncated breakdown JSON via heal_json",
+                    kind="truncation",
+                    context={"raw_len": len(cleaned), "kept_len": len(sub)},
+                )
                 return val
         except Exception:
             continue
+    record_interstage_loss(
+        "breakdown.parse_json",
+        dropped_fields=["scene_breakdown"],
+        reason="JSON parse and heal failed, fell back to empty dict",
+        kind="fallback",
+        context={"raw_len": len(cleaned)},
+    )
     return {}
 
 

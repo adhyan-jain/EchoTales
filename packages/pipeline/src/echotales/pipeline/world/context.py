@@ -30,6 +30,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from echotales.core.enums import ReferenceMode, TargetKind
+from echotales.core.loss_audit import record_interstage_loss
 from echotales.core.models import Mention
 from echotales.core.store import Store
 from echotales.pipeline.ingest.normalize import comparison_key
@@ -120,7 +121,18 @@ class StoryContext:
             lines += [f"  {e}" for e in self.recent_events]
 
         brief = "\n".join(lines)
-        return brief if len(brief) <= max_chars else brief[:max_chars].rsplit("\n", 1)[0]
+        if len(brief) <= max_chars:
+            return brief
+        kept = brief[:max_chars].rsplit("\n", 1)[0]
+        dropped_lines = [line.strip() for line in brief[len(kept) :].splitlines() if line.strip()]
+        record_interstage_loss(
+            "world.to_brief",
+            dropped_clauses=dropped_lines or ["trailing_lines"],
+            reason=f"StoryContext.to_brief truncated {len(brief)} chars to max_chars={max_chars}",
+            kind="truncation",
+            context={"total_chars": len(brief), "max_chars": max_chars, "kept_chars": len(kept)},
+        )
+        return kept
 
 
 def _facts_as_of(

@@ -26,6 +26,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
+from echotales.core.loss_audit import record_interstage_loss
 from echotales.core.store import Store
 from echotales.pipeline.config import get_settings
 from echotales.pipeline.llm.base import LLMError, LLMParseError, capability_scale
@@ -249,6 +250,13 @@ def _plan_range(
     )
     if extra and sbp.last_assembly["dropped"]:
         report.note("prompt_budget", "optional prompt parts dropped", f"b{b0}-{b1}: {', '.join(sbp.last_assembly['dropped'])}")
+        record_interstage_loss(
+            "storyboard.prompt_budget",
+            dropped_fields=list(sbp.last_assembly["dropped"]),
+            reason=f"storyboard prompt exceeded CONTEXT_TOKENS budget on blocks b{b0}-{b1}",
+            kind="truncation",
+            context={"b0": b0, "b1": b1, "budget": extra.get("budget_tokens")},
+        )
     try:
         plan = _ask(client, inp, prompt, LWindow, sbp.SYSTEM, report)
         if plan.panels:

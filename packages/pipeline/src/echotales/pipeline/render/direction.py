@@ -32,6 +32,7 @@ import re
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from echotales.core.loss_audit import record_interstage_loss
 from echotales.pipeline.render.framing import SENTENCE_SPLIT
 from echotales.pipeline.spans.scene import _MOB_ROLE_NOUNS
 from pydantic import BaseModel, Field
@@ -810,9 +811,33 @@ def direct_beat(
             fixed.grounding_rejects = [*fixed.grounding_rejects, "place retried"]
             direction = fixed
         else:
+            cleaned_comp = drop_place_conflicts(direction.composition, bad)
+            record_interstage_loss(
+                "render.direction",
+                dropped_clauses=bad,
+                reason="composition place conflicts stripped against staging Set:",
+                kind="dropped_clauses",
+            )
             direction = direction.model_copy(update={
-                "composition": drop_place_conflicts(direction.composition, bad),
+                "composition": cleaned_comp,
                 "grounding_rejects": [*direction.grounding_rejects, "place:" + ",".join(bad)]})
+    # Also scrub hallucinated place nouns from setting / location_detail when staging specifies `Set:`,
+    # since Z-Image / legacy prompt paths can carry composition or setting into the image prompt.
+    field_updates: dict[str, object] = {}
+    for _pf in ("setting", "location_detail"):
+        _val = getattr(direction, _pf, "")
+        if _val and (bad_f := place_conflicts(_val, staging, f"{beat_text} {context_brief}")):
+            field_updates[_pf] = drop_place_conflicts(_val, bad_f)
+            field_updates.setdefault("grounding_rejects", [*direction.grounding_rejects])
+            field_updates["grounding_rejects"] = [*field_updates["grounding_rejects"], f"{_pf}_place:" + ",".join(bad_f)]  # type: ignore[misc]
+            record_interstage_loss(
+                "render.direction",
+                dropped_clauses=bad_f,
+                reason=f"place conflicts stripped from direction.{_pf} against staging Set:",
+                kind="dropped_clauses",
+            )
+    if field_updates:
+        direction = direction.model_copy(update=field_updates)
     return Direction(
         direction=direction, cast=cast, novel_style=novel_style, conditions=conditions or {},
         novel_id=novel_id,

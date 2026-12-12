@@ -125,9 +125,14 @@ def get_panel_cast(
         persona_id = (persona_id_by_self or {}).get(name)
         if store is not None and persona_id:
             attrs = store.get_attributes(TargetKind.PERSONA, persona_id)  # type: ignore[attr-defined]
+            # Facts extractor writes standing clothing under `typical_attire` (APPEARANCE_KEYS); accept legacy `attire` too.
             explicit = next(
-                (a.value for a in attrs if a.key == "attire" and a.is_standing), None
+                (a.value for a in attrs if a.key == "typical_attire" and a.is_standing), None
             )
+            if explicit is None:
+                explicit = next(
+                    (a.value for a in attrs if a.key == "attire" and a.is_standing), None
+                )
         foreground.append(
             CharacterCast(
                 self_label=name,

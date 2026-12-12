@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from echotales.core.enums import OBSERVER_READER, ReferenceMode, SpanType
+from echotales.core.loss_audit import record_interstage_loss
 from echotales.core.models import Chapter, DiscoursePosition, Mention, Span
 from echotales.core.state import GenerationState, StateResolver
 from echotales.core.store import Store
@@ -2621,6 +2622,7 @@ def render_panels(
                 _direction_reason: str | None = None
                 _fit_before: int | None = None
                 _fit_dropped: list[str] | None = None
+                _dropped_fields: list[str] | None = None
 
                 if cached_prompt is not None:
                     # A direction pass already ran (`prompt_cache_path`) and
@@ -2637,6 +2639,7 @@ def render_panels(
                     _direction_reason = cached_prompt.direction_reason
                     _fit_before = cached_prompt.tokens_before_fit
                     _fit_dropped = cached_prompt.dropped
+                    _dropped_fields = cached_prompt.dropped_fields
                     report.prompt_cache_hits += 1
                 else:
                     # **Ask a model what this panel should show**, and only
@@ -3098,6 +3101,37 @@ def render_panels(
                     _panel_expectation = expectation_from_brief(_brief)
                     prompt, neg_prompt = _compiled.positive, _compiled.negative
                     _prompt_sections = _compiled.section_texts()
+                    # Clear legacy fit_to_budget stats so compiled PanelPlan rows reflect the actual compiled prompt
+                    # (previously legacy _fit_before=66 and _fit_dropped remained alongside 250+ tok Z-Image prompts).
+                    _compiled_tokens = count_tokens(prompt)
+                    _fit_before = _compiled_tokens
+                    _fit_dropped = []
+                    _dropped_fields = list(_compiled.dropped_fields)
+                    if (engine.name or "").lower() in ("sdxl", "manga", "illustrious", "refined", "noobai") and _compiled_tokens > 75:
+                        _dropped_fields.append("clip_overflow_beyond_77")
+                        record_interstage_loss(
+                            "render.panels",
+                            dropped_fields=_dropped_fields,
+                            reason=f"compiled prompt ({_compiled_tokens} tok) exceeds 77-tok CLIP window on engine {engine.name!r}",
+                            kind="truncation",
+                            context={"chapter": chapter_number, "block": lead, "engine": engine.name, "prompt_tokens": _compiled_tokens},
+                        )
+                    elif _dropped_fields:
+                        record_interstage_loss(
+                            "render.panels",
+                            dropped_fields=_dropped_fields,
+                            reason="compiled prompt suppressed brief fields",
+                            kind="dropped_fields",
+                            context={"chapter": chapter_number, "block": lead},
+                        )
+                elif _fit_dropped:
+                    record_interstage_loss(
+                        "render.panels",
+                        dropped_clauses=_fit_dropped,
+                        reason="legacy CLIP fit_to_budget dropped clauses",
+                        kind="dropped_clauses",
+                        context={"chapter": chapter_number, "block": lead, "tokens_before_fit": _fit_before},
+                    )
 
                 # **Visual Rendering Track Phase 1b/1c: real cache identity.**
                 # `cast_self_ids` mirrors whichever cast this beat actually
@@ -3324,6 +3358,7 @@ def render_panels(
                         prompt_tokens=count_tokens(prompt),
                         prompt_tokens_before_fit=_fit_before,
                         dropped_clauses=_fit_dropped,
+                        dropped_fields=_dropped_fields or None,
                         engine=engine.name,
                         look="bw" if _panel_mode == "manga" else "colour",
                         width=width,

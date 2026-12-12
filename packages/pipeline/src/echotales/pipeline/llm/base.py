@@ -20,6 +20,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import TypeVar
 
+from echotales.core.loss_audit import record_interstage_loss
 from pydantic import BaseModel, ValidationError
 
 SchemaT = TypeVar("SchemaT", bound=BaseModel)
@@ -55,6 +56,10 @@ class LLMResult[T: BaseModel]:
     # Set by the router when this result came from an escalated call.
     escalated: bool = False
     escalation_reason: str = ""
+    # Truncation/repair telemetry: populated by providers so downstream stages can spot cut replies.
+    truncated: bool = False
+    context_truncated: bool = False
+    done_reason: str = ""
 
     @property
     def total_tokens(self) -> int:
@@ -216,9 +221,23 @@ def extract_json(text: str, schema: type[BaseModel] | None = None) -> str:
             if depth == 0:
                 return text[start : i + 1]
     try:
-        return heal_json(text[start:], schema=schema)
+        healed = heal_json(text[start:], schema=schema)
     except Exception as exc:
         raise LLMParseError(f"unbalanced JSON object in response: {text[:200]!r}") from exc
+    # Log outside try/except so strict_loss_checks(MustKeepFieldDroppedError) is not swallowed as LLMParseError.
+    record_interstage_loss(
+        "llm.extract_json",
+        dropped_fields=["json_tail"],
+        dropped_clauses=[schema.__name__] if schema is not None else (),
+        reason="unbalanced JSON repaired via heal_json",
+        kind="truncation",
+        context={
+            "schema": schema.__name__ if schema is not None else "",
+            "raw_len": len(text[start:]),
+            "healed_len": len(healed),
+        },
+    )
+    return healed
 
 
 def parse_into[T: BaseModel](schema: type[T], text: str) -> T:

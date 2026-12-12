@@ -12,11 +12,13 @@ becomes a fact.
 
 from __future__ import annotations
 
+import logging
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
 from echotales.core.enums import AliasType, AssertedBy, TargetKind, TruthStatus
+from echotales.core.loss_audit import record_interstage_loss
 from echotales.core.models import AliasBinding, Attribute, Chapter, DiscoursePosition, FuzzyInterval
 from echotales.core.store import Store
 from echotales.pipeline.llm.client import ModelClient
@@ -25,6 +27,8 @@ from echotales.pipeline.persona.split import persona_at
 from echotales.pipeline.reader.speakers_pass import CastEntry, NameIndex, build_cast, windows
 from echotales.pipeline.resolve.appearance_extract import APPEARANCE_KEYS
 from pydantic import BaseModel, Field
+
+_log = logging.getLogger(__name__)
 
 OBSERVER_READER = "reader"
 #: Confidence of a fact one 7B reading produced and a validator accepted: below an explicit declaration (1.0).
@@ -84,6 +88,7 @@ class NamesOut(BaseModel):
 @dataclass(slots=True)
 class FactsReport:
     windows: int = 0
+    failed_windows: int = 0
     appearance: int = 0
     identities: int = 0
     ages: int = 0
@@ -425,7 +430,23 @@ def read_chapter_facts(store: Store, client: ModelClient, chapter: Chapter) -> F
                 if focus_names
                 else NamesOut()
             )
-        except Exception:
+        except Exception as exc:
+            report.failed_windows += 1
+            _log.warning(
+                "reader.facts_pass window %d failed for %s ch%s: %s",
+                report.windows,
+                novel_id,
+                number,
+                exc,
+            )
+            record_interstage_loss(
+                "reader.facts_pass",
+                dropped_fields=["window_appearance", "window_names"],
+                reason=f"window {report.windows} raised {type(exc).__name__}: {exc}",
+                kind="exception",
+                context={"novel_id": novel_id, "chapter": number, "window": report.windows},
+                logger=_log,
+            )
             continue
         for claim in appearance.appearance:
             _store_appearance(store, novel_id, number, pos, claim, text, index, report, n_blocks)

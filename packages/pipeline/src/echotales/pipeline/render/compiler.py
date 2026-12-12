@@ -40,6 +40,7 @@ import re
 from dataclasses import dataclass, field
 from enum import StrEnum
 
+from echotales.core.loss_audit import record_interstage_loss
 from echotales.pipeline.render.framing import rows_not_ring
 
 log = logging.getLogger(__name__)
@@ -305,6 +306,8 @@ class CompiledPrompt:
     appearance_written: dict[str, bool]
     #: Per character: the graph fields the demeanour came from.
     demeanour_fields: dict[str, list[str]]
+    #: Brief fields suppressed during compilation (e.g. location/setting under staged `Set:`).
+    dropped_fields: list[str] = field(default_factory=list)
 
     def section_texts(self) -> list[tuple[str, str]]:
         return [(s.label, s.text) for s in self.sections]
@@ -858,13 +861,24 @@ def _compile_composed(b: PanelBrief, profile: ModelProfile, appearance: Appearan
     # a cliff scene (RI ch1, 2026-11-19, panels 9-15).
     staged_set = bool(re.search(r"\bSet:", b.staging))
     staged_light = bool(re.search(r"\bLight:", b.staging))
+    suppressed_fields: list[str] = []
     if not staged_set:
         for x in [t.strip() for t in f"{_plain(_location_text(b))},{_plain(b.setting)}".split(",")]:
             if x and x.lower() not in said and x.lower() not in (y.lower() for y in clauses):
                 clauses.append(x)
+    else:
+        if _location_text(b):
+            suppressed_fields.append("location")
+        if b.setting:
+            suppressed_fields.append("setting")
     light = _plain(b.lighting)
     if light and light.lower() not in said and not staged_light:
         clauses.append(f"the light is {light}")
+    elif light and staged_light:
+        suppressed_fields.append("lighting")
+    for _unused_field in ("action", "mood", "camera", "key_objects"):
+        if getattr(b, _unused_field, None):
+            suppressed_fields.append(_unused_field)
     if clauses:
         s.append(PromptSection("setting", f"Setting: {'; '.join(clauses)}."))
     if b.narrative_function:
@@ -877,9 +891,16 @@ def _compile_composed(b: PanelBrief, profile: ModelProfile, appearance: Appearan
             s.append(PromptSection("flashback", "Monochromatic flashback wash, soft vignette halo, distant memory aesthetic."))
     if b.segment_palette:
         s.append(PromptSection("palette", f"Color palette keyed to {_plain(b.segment_palette)}."))
+    if suppressed_fields:
+        record_interstage_loss(
+            "render.compiler._compile_composed",
+            dropped_fields=suppressed_fields,
+            reason="composed prompt suppressed brief fields in favor of staging/composition",
+            kind="dropped_fields",
+        )
     return CompiledPrompt(
         positive=" ".join(x.text for x in s), negative="", sections=s, negative_sections=[], family=profile.family,
-        mode=b.mode, appearance_written=written, demeanour_fields=fields,
+        mode=b.mode, appearance_written=written, demeanour_fields=fields, dropped_fields=suppressed_fields,
     )
 
 
