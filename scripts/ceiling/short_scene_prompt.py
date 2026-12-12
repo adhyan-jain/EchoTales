@@ -229,14 +229,23 @@ def compile_short_prompt(
         code = identity_code(c_label, cues, rows, costume)
         subject = f"{c_label}, {identity_phrase(code)}" if identity_phrase(code) else str(c_label)
     fig = figure_count_phrase(str(c_label), is_group or not c_info, f"{action} {choreography}", other_labels)
+    # Priority = what a reader needs to see first: who (age, hair, outfit), where and when, what happens. Skin tone and
+    # a distinguishing mark follow the scene clauses so the identity codes cannot crowd out the setting (the first
+    # dry run kept 5 identity clauses and dropped setting, time and action in all 5 panels).
+    core = subject
+    extras = ""
+    if code:
+        core = ", ".join(p for p in (c_label, code["who"], code["hair"], _first_clause(code["outfit"], 4)) if p)
+        extras = ", ".join(p for p in (code["skin"], _first_clause(code["mark"], 4)) if p)
     parts: list[tuple[str, str]] = [
         ("lead", style_lead),
-        ("subject", subject),
+        ("subject", core),
         ("shot", _first_clause(shot, 5)),
-        ("action", _first_clause(action, 9)),
-        ("figures", fig),
         ("setting", _first_clause(setting, 8)),
+        ("action", _first_clause(action, 9)),
         ("time", _first_clause(time_grade, 5)),
+        ("figures", fig),
+        ("identity_extras", extras),
         ("era", era_phrase),
         ("gaze", _first_clause(gaze, 4)),
         ("choreo", _first_clause(choreography, 8)),
