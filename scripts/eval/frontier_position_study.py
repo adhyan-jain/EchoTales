@@ -34,6 +34,10 @@ def chat_positions(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         # Setup keys are not chapter numbers and must not consume a position.
         if not current_url or not re.fullmatch(r"(?:ch(?:apter)?[ _-]*)?\d+(?:\.\d+)?", key, re.I):
             continue
+        # Key "0" is a setup/reference turn in the real transcripts (the EPUB has no chapter 0,
+        # which crashed the first real run), so it must not consume a chat position.
+        if float(re.search(r"\d+(?:\.\d+)?", key).group()) < 1:
+            continue
         if key not in chapters:
             chapters.append(key)
             result.append({"chapter_key": key, "chapter_number": float(re.search(r"\d+(?:\.\d+)?", key).group()),
