@@ -147,3 +147,10 @@ def test_non_cast_subject_gets_label_only_and_underscored_time_is_spaced() -> No
         action="light filters in", gaze="", setting="a lair", time_grade="dim_mountain_light", choreography="", other_labels=[],
     )
     assert "person" not in prompt and "dim mountain light" in prompt and rep["identity"] == {}
+
+
+def test_descriptor_subject_resolves_only_when_unique() -> None:
+    traits = {"chief": {"label": "North Clan Head"}}
+    assert ssp.resolve_subject_ref("the clan head", traits) == "chief"
+    traits["other"] = {"label": "South Clan Head"}
+    assert ssp.resolve_subject_ref("the clan head", traits) == "the clan head"

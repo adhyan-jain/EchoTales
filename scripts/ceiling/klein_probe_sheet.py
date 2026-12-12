@@ -41,7 +41,7 @@ def create(render_dir, out, key_out):
             canvas.paste(images[1], (images[0].width, 40))
             ImageDraw.Draw(canvas).text((5, 5), f'{pair_id}  |  left / right  |  {commitment}', fill='black')
             canvas.save(out / f'{pair_id}.png')
-        (out / 'manifest.json').write_text(json.dumps({'commitment': commitment, 'pairs': [x[0] for x in pairs]}, indent=2))
+        (out / 'manifest.json').write_text(json.dumps({'probe_id': 'Q2b', 'commitment': commitment, 'pairs': [x[0] for x in pairs]}, indent=2))
         with (out / 'scores.csv').open('w', newline='') as f:
             writer = csv.writer(f)
             writer.writerow(['pair_id', 'side', 'identity', 'attire', 'must_not_show', 'shot_type_achieved'])

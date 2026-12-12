@@ -45,7 +45,7 @@ def evaluate(csv_path, key_path, manifest_path, resource_pass):
                         'd3_pass': d3, 'class_success': success})
     counts = {engine: {kind: sum(r['class_success'] for r in results if r['engine'] == engine and r['prompt_id'].startswith(kind))
                        for kind in ('T', 'E')} for engine in ('klein', 'zimage')}
-    return {'resource_pass': resource_pass, 'counts': counts,
+    return {'probe_id': 'Q2b', 'resource_pass': resource_pass, 'counts': counts,
             'comparison_unlocked': resource_pass and counts['klein']['T'] >= 4,
             'establishing_pass': resource_pass and counts['klein']['E'] >= 4,
             'results': results,

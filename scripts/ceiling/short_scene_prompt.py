@@ -291,6 +291,16 @@ def resolve_subject_ref(subject_ref: str, traits: dict[str, dict[str, Any]]) -> 
     for k, v in named.items():
         if ref in _named_cands(k, v):
             return k
+    # HANDOFF 21: the planner used "clan head" while the cast label included
+    # the clan name. Require a unique suffix so shared titles cannot misbind.
+    descriptor = re.sub(r"^(?:the|a|an)\s+", "", ref)
+    if len(descriptor.split()) >= 2:
+        matches = {
+            k for k, v in named.items()
+            if any(c.endswith(" " + descriptor) for c in _named_cands(k, v))
+        }
+        if len(matches) == 1:
+            return next(iter(matches))
     hits: list[tuple[int, int, str]] = []
     for k, v in named.items():
         for cand in _named_cands(k, v):
