@@ -1,0 +1,1109 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-12-12T03:57:43+00:00",
+  "tasks": [
+    {
+      "task_id": "visual_adaptation_ri_ch1_3",
+      "task_name": "Visual adaptation (RI ch1-3 blind study)",
+      "dataset_or_scope": "Reverend Insanity ch1-3",
+      "rows": [
+        {
+          "arm": "local_raw",
+          "system": "Shipped CLI (P1, v74 e2e)",
+          "quality": "Blind mean 2.47/5.0; probe 26/30; weighted defects 57",
+          "wall_time_s": 8580.5,
+          "wall_time_note": "render 8389.6s + pages across ch1-3",
+          "peak_vram_mib": 7091,
+          "cost": "$0 (local)",
+          "status": "baseline_measured"
+        },
+        {
+          "arm": "local_harness",
+          "system": "V7 research harness (ch1-3)",
+          "quality": "Blind mean 2.27/5.0; probe 24/30; weighted defects 63",
+          "wall_time_s": 15928.7,
+          "wall_time_note": "render 12689.6s + storyboard/breakdowns across ch1-3",
+          "peak_vram_mib": 7863,
+          "cost": "$0 (local)",
+          "status": "baseline_measured"
+        },
+        {
+          "arm": "local_harness_t1",
+          "system": "T1 short scene-state (RI ch1 only)",
+          "quality": "FAILED gate (attempt 1): extra_faces 22/40->4/40, setting 2->1, pref 3/12",
+          "wall_time_s": 5239.8,
+          "wall_time_note": "RI ch1 render only; retry budget=120 status: running_or_incomplete_no_summary",
+          "peak_vram_mib": 7867,
+          "cost": "$0 (local)",
+          "status": "failed_gate_attempt1"
+        },
+        {
+          "arm": "frontier_chatgpt",
+          "system": "ChatGPT web (interactive)",
+          "quality": "Blind mean 3.87/5.0; probe 24/30; weighted defects 65; 3-novel complete 10/20 ch (121 imgs)",
+          "wall_time_s": null,
+          "wall_time_note": "Interactive web session; rate-limited / stalled on ch4+ (RI/ORV) & ch6+ (LOTM)",
+          "peak_vram_mib": null,
+          "cost": "ChatGPT Plus subscription (not per-call)",
+          "status": "rate_limited"
+        }
+      ]
+    },
+    {
+      "task_id": "coref_litbank20_holdout",
+      "task_name": "Coreference resolution (LitBank-20 holdout)",
+      "dataset_or_scope": "LitBank-20 untouched holdout (shared_person)",
+      "rows": [
+        {
+          "arm": "local_raw",
+          "system": "raw f-coref (MIT, CPU)",
+          "quality": "LEA F1 57.84, CoNLL 60.07, false merges 18.81/100 at 58.68% cov",
+          "wall_time_s": null,
+          "wall_time_note": "CPU only (P&P dev 37.1s, P&P test 86.4s)",
+          "peak_vram_mib": 0,
+          "cost": "$0 (local)",
+          "status": "strongest_runnable_baseline"
+        },
+        {
+          "arm": "local_harness",
+          "system": "EGIS primary (wp5_max_coverage)",
+          "quality": "LEA F1 45.14 (diff -12.71, p=0.001), false merges 14.27/100 at 45.78% cov",
+          "wall_time_s": null,
+          "wall_time_note": "CPU only (P&P dev 66.6s, P&P test 56.2s, LitBank-80 105.2s)",
+          "peak_vram_mib": 0,
+          "cost": "$0 (local)",
+          "status": "failed_gate"
+        },
+        {
+          "arm": "frontier_chatgpt",
+          "system": "ChatGPT",
+          "quality": "Not run on LitBank-20; used only to draft machine_candidate annotations on RI/LOTM/ORV (RI 3/6, LOTM 5/8, ORV 2/6 visual ch)",
+          "wall_time_s": null,
+          "wall_time_note": "Not run on LitBank-20",
+          "peak_vram_mib": null,
+          "cost": "ChatGPT Plus subscription (not per-call)",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "task_id": "observer_qa_chartom",
+      "task_name": "Observer-specific knowledge QA (CharToM-QA)",
+      "dataset_or_scope": "CharToM-QA human gold (n=100, qwen3:8b)",
+      "rows": [
+        {
+          "arm": "local_raw",
+          "system": "Direct passage / RAG (qwen3:8b)",
+          "quality": "Passage 0.45 [0.3505, 0.5464]; RAG 0.42 [0.3232, 0.5155]",
+          "wall_time_s": 157.4,
+          "wall_time_note": "passage 157.4s; RAG 110.3s",
+          "peak_vram_mib": 5964,
+          "cost": "$0 (local)",
+          "status": "baseline_measured"
+        },
+        {
+          "arm": "local_harness",
+          "system": "EchoTales state_of + 8B reader",
+          "quality": "0.44 [0.34, 0.5361] vs 0.85 target (Holm p=1.0)",
+          "wall_time_s": 1432.5,
+          "wall_time_note": "extract 1338.3s + answer 94.2s",
+          "peak_vram_mib": 5964,
+          "cost": "$0 (local)",
+          "status": "failed_gate"
+        },
+        {
+          "arm": "frontier_chatgpt",
+          "system": "ChatGPT",
+          "quality": "Not run on CharToM-QA",
+          "wall_time_s": null,
+          "wall_time_note": "Not run",
+          "peak_vram_mib": null,
+          "cost": "ChatGPT Plus subscription (not per-call)",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "task_id": "temporal_qa_opentom_proxy",
+      "task_name": "Temporal-state QA (OpenToM proxy)",
+      "dataset_or_scope": "OpenToM LLM-drafted belief (n=480, qwen3:8b)",
+      "rows": [
+        {
+          "arm": "local_raw",
+          "system": "RAG / Flat KG (qwen3:8b)",
+          "quality": "RAG 0.525; Flat KG 0.463",
+          "wall_time_s": 453.8,
+          "wall_time_note": "RAG 453.8s; Flat KG 309.9s",
+          "peak_vram_mib": 5489,
+          "cost": "$0 (local)",
+          "status": "baseline_measured"
+        },
+        {
+          "arm": "local_harness",
+          "system": "EchoTales ledger + state_of",
+          "quality": "Belief 0.673 [0.6226, 0.7218] (oracle 0.865 vs 0.600)",
+          "wall_time_s": 477.0,
+          "wall_time_note": "qwen3:8b extraction + deterministic state_of",
+          "peak_vram_mib": 5489,
+          "cost": "$0 (local)",
+          "status": "verified_on_proxy_only"
+        },
+        {
+          "arm": "frontier_chatgpt",
+          "system": "ChatGPT",
+          "quality": "Not run on OpenToM",
+          "wall_time_s": null,
+          "wall_time_note": "Not run",
+          "peak_vram_mib": null,
+          "cost": "ChatGPT Plus subscription (not per-call)",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "task_id": "spoiler_safety",
+      "task_name": "Spoiler safety (prefix-causal state_of)",
+      "dataset_or_scope": "BOOKCOREF P&P dev + n=48 human gold",
+      "rows": [
+        {
+          "arm": "local_raw",
+          "system": "Flat dossier",
+          "quality": "BOOKCOREF name leak 31.57% (341/1080); human gold 4/48 (8.33%)",
+          "wall_time_s": null,
+          "wall_time_note": "CPU only (not separately timed)",
+          "peak_vram_mib": 0,
+          "cost": "$0 (local)",
+          "status": "baseline_measured"
+        },
+        {
+          "arm": "local_harness",
+          "system": "Prefix-causal state_of",
+          "quality": "BOOKCOREF name leak 2.16% (16/740); human gold 1/48 (2.08%, 0 spoilers)",
+          "wall_time_s": null,
+          "wall_time_note": "CPU only (not separately timed)",
+          "peak_vram_mib": 0,
+          "cost": "$0 (local)",
+          "status": "verified_leak_reduction"
+        },
+        {
+          "arm": "frontier_chatgpt",
+          "system": "ChatGPT",
+          "quality": "Not run on BOOKCOREF spoiler check",
+          "wall_time_s": null,
+          "wall_time_note": "Not run",
+          "peak_vram_mib": null,
+          "cost": "ChatGPT Plus subscription (not per-call)",
+          "status": "not_run"
+        }
+      ]
+    },
+    {
+      "task_id": "r2_hpred_error_detection",
+      "task_name": "R2 H-pred wrong-link detection & repair",
+      "dataset_or_scope": "P&P dev ch1-20 (CPU statistics, A1-A6)",
+      "rows": [
+        {
+          "arm": "local_raw",
+          "system": "Shipped scorer confidence",
+          "quality": "Wrong-link AUC 0.7627 (GBDT 0.6936)",
+          "wall_time_s": null,
+          "wall_time_note": "Baseline confidence score",
+          "peak_vram_mib": 0,
+          "cost": "$0 (local)",
+          "status": "baseline_measured"
+        },
+        {
+          "arm": "local_harness",
+          "system": "R2 H-pred (k=3, CPU stats)",
+          "quality": "AUC 0.6499 (diff -0.1128); combined 0.7647; LEA +0.07 (5 fixed / 3 broken); REJECTED",
+          "wall_time_s": 29.5,
+          "wall_time_note": "CPU only; leakage test passed 0 mismatches",
+          "peak_vram_mib": 0,
+          "cost": "$0 (local)",
+          "status": "rejected"
+        },
+        {
+          "arm": "frontier_chatgpt",
+          "system": "ChatGPT",
+          "quality": "Not run (prohibited by R2 gate)",
+          "wall_time_s": null,
+          "wall_time_note": "Not run",
+          "peak_vram_mib": null,
+          "cost": "ChatGPT Plus subscription (not per-call)",
+          "status": "not_run"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "blind_analysis": {
+      "n_chapters": 3,
+      "chapters": {
+        "ch1": {
+          "frontier": {
+            "mean": 3.8,
+            "probe_right": 6,
+            "probe_total": 10,
+            "weighted_defects": 44
+          },
+          "p1": {
+            "mean": 2.5,
+            "probe_right": 8,
+            "probe_total": 10,
+            "weighted_defects": 31
+          },
+          "v7": {
+            "mean": 2.1,
+            "probe_right": 7,
+            "probe_total": 10,
+            "weighted_defects": 27
+          }
+        },
+        "ch2": {
+          "frontier": {
+            "mean": 3.9,
+            "probe_right": 9,
+            "probe_total": 10,
+            "weighted_defects": 12
+          },
+          "p1": {
+            "mean": 2.5,
+            "probe_right": 9,
+            "probe_total": 10,
+            "weighted_defects": 12
+          },
+          "v7": {
+            "mean": 2.7,
+            "probe_right": 9,
+            "probe_total": 10,
+            "weighted_defects": 10
+          }
+        },
+        "ch3": {
+          "frontier": {
+            "mean": 3.9,
+            "probe_right": 9,
+            "probe_total": 10,
+            "weighted_defects": 9
+          },
+          "p1": {
+            "mean": 2.4,
+            "probe_right": 9,
+            "probe_total": 10,
+            "weighted_defects": 14
+          },
+          "v7": {
+            "mean": 2.0,
+            "probe_right": 8,
+            "probe_total": 10,
+            "weighted_defects": 26
+          }
+        }
+      },
+      "overall": {
+        "frontier": {
+          "mean": 3.87,
+          "probe_right": 24,
+          "probe_total": 30,
+          "weighted_defects": 65,
+          "dimension_means": {
+            "beat_coverage": 4.0,
+            "causality_clarity": 4.0,
+            "character_interiority": 4.0,
+            "subtext_tone": 3.67,
+            "information_management": 3.33,
+            "pacing": 3.33,
+            "visual_continuity": 4.0,
+            "page_scroll_flow": 4.0,
+            "craft_aesthetics": 5.0,
+            "adaptation_choices": 3.33
+          }
+        },
+        "p1": {
+          "mean": 2.47,
+          "probe_right": 26,
+          "probe_total": 30,
+          "weighted_defects": 57,
+          "dimension_means": {
+            "beat_coverage": 3.67,
+            "causality_clarity": 2.0,
+            "character_interiority": 2.0,
+            "subtext_tone": 2.0,
+            "information_management": 3.0,
+            "pacing": 2.0,
+            "visual_continuity": 2.0,
+            "page_scroll_flow": 3.0,
+            "craft_aesthetics": 3.0,
+            "adaptation_choices": 2.0
+          }
+        },
+        "v7": {
+          "mean": 2.27,
+          "probe_right": 24,
+          "probe_total": 30,
+          "weighted_defects": 63,
+          "dimension_means": {
+            "beat_coverage": 3.33,
+            "causality_clarity": 2.33,
+            "character_interiority": 2.33,
+            "subtext_tone": 2.33,
+            "information_management": 2.67,
+            "pacing": 2.0,
+            "visual_continuity": 1.33,
+            "page_scroll_flow": 2.67,
+            "craft_aesthetics": 2.0,
+            "adaptation_choices": 1.67
+          }
+        }
+      },
+      "local_defect_shares": [
+        {
+          "rank": "1",
+          "share": "27%",
+          "defect": "same face, wrong age, wrong outfit",
+          "stage": "persona/appearance and renderer. P1 style lead says \"adult proportions and mature faces\" for everyone, and its manifest prompt gives Fang Yuan Shen Cui's pearl hairpin and a \"thin silk blanket\" as clothing (appearance facts leak). V7_STATUS: the harness maps every `fang_yuan` window to one anchor."
+        },
+        {
+          "rank": "2",
+          "share": "24%",
+          "defect": "wrong or anachronistic setting (market for mountain, day for night, suits and sunglasses)",
+          "stage": "world and compiler. V7 `panel_plan.jsonl` prompt is a bare narrative sentence, no style lead, outfit or setting tokens (V7_RECIPE: the setting gate and style lead are not in this harness); P1 composes a crowd slot (34 of 52 ch3 prompts contain \"crowd\")."
+        },
+        {
+          "rank": "3",
+          "share": "24%",
+          "defect": "static staging, invented panels, missing beats",
+          "stage": "director. Seated or standing portrait panels for monologues; crowd stock panel reused."
+        },
+        {
+          "rank": "4",
+          "share": "21%",
+          "defect": "verbatim text dump, clipped balloons, empty final page",
+          "stage": "composition and lettering. Source sentences placed 79 of 79 into letters (v6 notes) with no condensation."
+        },
+        {
+          "rank": "5",
+          "share": "3%",
+          "defect": "artifacts",
+          "stage": "renderer."
+        }
+      ]
+    },
+    "t1": {
+      "attempts": [
+        {
+          "baseline_flags": {
+            "n": 40,
+            "extra_faces": 22,
+            "setting_fail": 2,
+            "prop_fail": 5,
+            "vlm_prop_fail": 0,
+            "collage_fail": 0,
+            "beats_covered": 25
+          },
+          "variant_flags": {
+            "n": 40,
+            "extra_faces": 4,
+            "setting_fail": 1,
+            "prop_fail": 0,
+            "vlm_prop_fail": 0,
+            "collage_fail": 1,
+            "beats_covered": 23
+          },
+          "preference": {
+            "variant": 3,
+            "baseline": 8,
+            "tie": 1
+          },
+          "gate": {
+            "extra_faces_le_14_of_40": true,
+            "setting_not_worse": true,
+            "beat_coverage_not_smaller": false,
+            "preference_ge_8_of_12": false
+          },
+          "passed": false,
+          "attempt": 1,
+          "resources": {
+            "render_wall_s": 5239.8,
+            "peak_vram_mib": 7867,
+            "min_ram_available_mib": 2585,
+            "peak_ram_used_mib": 13101
+          },
+          "note": "beat_coverage_not_smaller is the frozen metric (window,beat_index set): 23 vs 25 because the baseline planner numbered panels 4 and 5 in w02, which has 3 breakdown beats; against the 20 breakdown beats both cover 20/20. preference criterion judged by one judge from sealed-key contact sheets (data/scratch/t1/pairs).",
+          "_file": "data/eval/rnd2/t1_short_scene_state.json"
+        }
+      ],
+      "summaries": {
+        "t1_ri_ch1_render": {
+          "wall_s": 5239.8,
+          "returncode": 0,
+          "peak_vram_mib": 7867,
+          "peak_ram_used_mib": 13101,
+          "min_ram_available_mib": 2585
+        }
+      },
+      "retry_status": "running_or_incomplete_no_summary",
+      "retry_logs": [
+        "data/eval/rnd2/t1/t1_ri_ch1_retry_budget120.log"
+      ],
+      "progress_note": "token budget 77 -> 120 retry declared in RND2_PROGRESS.md"
+    },
+    "e2e_baseline": {
+      "ingest_ch1_3": {
+        "LOTM": {
+          "wall_s": 442.6,
+          "returncode": 0,
+          "peak_vram_mib": 6838,
+          "min_ram_available_mib": 1009
+        },
+        "ORV": {
+          "wall_s": 472.2,
+          "returncode": 0,
+          "peak_vram_mib": 6840,
+          "min_ram_available_mib": 1329
+        },
+        "RI": {
+          "wall_s": 763.1,
+          "returncode": 0,
+          "peak_vram_mib": 6838,
+          "min_ram_available_mib": 1172
+        }
+      },
+      "ri_p1": {
+        "chapters": {
+          "ch1": {
+            "render": {
+              "wall_s": 3765.6,
+              "returncode": 0,
+              "peak_vram_mib": 7089,
+              "min_ram_available_mib": 1077
+            },
+            "pages": {
+              "wall_s": 100.5,
+              "returncode": 0,
+              "peak_vram_mib": 15,
+              "min_ram_available_mib": 5420
+            }
+          },
+          "ch2": {
+            "render": {
+              "wall_s": 2380.4,
+              "returncode": 0,
+              "peak_vram_mib": 7091,
+              "min_ram_available_mib": 1246
+            },
+            "pages": {
+              "wall_s": 50.2,
+              "returncode": 0,
+              "peak_vram_mib": 15,
+              "min_ram_available_mib": 6920
+            }
+          },
+          "ch3": {
+            "render": {
+              "wall_s": 2243.6,
+              "returncode": 0,
+              "peak_vram_mib": 7089,
+              "min_ram_available_mib": 920
+            },
+            "pages": {
+              "wall_s": 40.2,
+              "returncode": 0,
+              "peak_vram_mib": 15,
+              "min_ram_available_mib": 9077
+            }
+          }
+        },
+        "render_wall_s": 8389.6,
+        "total_wall_s": 8580.5,
+        "peak_vram_mib": 7091
+      },
+      "ri_v7": {
+        "chapters": {
+          "ch1": {
+            "storyboard": {
+              "wall_s": 604.3,
+              "returncode": 0,
+              "peak_vram_mib": 6081,
+              "min_ram_available_mib": 1366
+            },
+            "breakdowns": {
+              "wall_s": 803.7,
+              "returncode": 0,
+              "peak_vram_mib": 6875,
+              "min_ram_available_mib": 5024
+            },
+            "render": {
+              "wall_s": 5735.7,
+              "returncode": 0,
+              "peak_vram_mib": 7863,
+              "min_ram_available_mib": 2179
+            }
+          },
+          "ch2": {
+            "storyboard": {
+              "wall_s": 371.4,
+              "returncode": 0,
+              "peak_vram_mib": 6079,
+              "min_ram_available_mib": 1362
+            },
+            "breakdowns": {
+              "wall_s": 482.4,
+              "returncode": 0,
+              "peak_vram_mib": 6875,
+              "min_ram_available_mib": 4698
+            },
+            "render": {
+              "wall_s": 3165.6,
+              "returncode": 0,
+              "peak_vram_mib": 7637,
+              "min_ram_available_mib": 3516
+            }
+          },
+          "ch3": {
+            "storyboard": {
+              "wall_s": 394.6,
+              "returncode": 0,
+              "peak_vram_mib": 6079,
+              "min_ram_available_mib": 1192
+            },
+            "breakdowns": {
+              "wall_s": 582.7,
+              "returncode": 0,
+              "peak_vram_mib": 6873,
+              "min_ram_available_mib": 3814
+            },
+            "render": {
+              "wall_s": 3788.3,
+              "returncode": 0,
+              "peak_vram_mib": 7863,
+              "min_ram_available_mib": 3452
+            }
+          }
+        },
+        "render_wall_s": 12689.6,
+        "total_wall_s": 15928.7,
+        "peak_vram_mib": 7863,
+        "qa_flags": {
+          "ch3": "extra_faces 19 of 25, forbidden prop 2, setting 4, collage 0, border 0, baked text 0.",
+          "ch2": "extra_faces 8 of 24, forbidden prop 0, setting 1, collage 0, border 0, baked text 0.",
+          "ch1": "extra_faces 22 of 40, forbidden prop 5, setting 2, collage 0, border 0, baked text 0."
+        }
+      }
+    },
+    "text_rnd": {
+      "coref": {
+        "dataset": "LitBank-20 untouched holdout (shared_person)",
+        "fcoref_lea_f1": 57.84,
+        "fcoref_conll_f1": 60.07,
+        "fcoref_false_merge_per_100": 18.81,
+        "fcoref_coverage_pct": 58.68,
+        "egis_lea_f1": 45.14,
+        "egis_conll_f1": 49.67,
+        "egis_false_merge_per_100": 14.27,
+        "egis_coverage_pct": 45.78,
+        "booknlp_lea_f1": 42.94,
+        "booknlp_contaminated": true,
+        "egis_minus_fcoref_lea": -12.71,
+        "egis_minus_fcoref_ci95": [
+          -16.59,
+          -8.826
+        ],
+        "egis_minus_fcoref_p": 0.001,
+        "status": "failed_gate"
+      },
+      "chartom": {
+        "n_questions": 100,
+        "model": "qwen3:8b",
+        "chance": 0.25,
+        "target": 0.85,
+        "direct_passage_acc": 0.45,
+        "direct_passage_ci95": [
+          0.3505,
+          0.5464
+        ],
+        "rag_acc": 0.42,
+        "rag_ci95": [
+          0.3232,
+          0.5155
+        ],
+        "echotales_acc": 0.44,
+        "echotales_ci95": [
+          0.34,
+          0.5361
+        ],
+        "holm_p_vs_passage": 1.0,
+        "runtime_s": {
+          "direct_passage": 157.4,
+          "rag": 110.3,
+          "echotales_total": 1432.5,
+          "echotales_extract": 1338.3,
+          "echotales_answer": 94.2
+        },
+        "peak_vram_mib": 5964,
+        "verdict": "failed_gate"
+      },
+      "opentom": {
+        "n_belief": 480,
+        "rag_acc": 0.525,
+        "flat_kg_acc": 0.4625,
+        "echotales_acc": 0.6729,
+        "echotales_ci95": [
+          0.6226,
+          0.7218
+        ],
+        "runtime_s": {
+          "rag": 453.8,
+          "flat_kg": 309.9,
+          "echotales": 477.0
+        },
+        "peak_vram_mib": 5489,
+        "verdict": "verified"
+      },
+      "spoiler": {
+        "human_gold_n": 48,
+        "human_gold_flat_leaks": 4,
+        "human_gold_flat_pct": 8.33,
+        "human_gold_state_of_leaks": 1,
+        "human_gold_state_of_pct": 2.08,
+        "bookcoref_flat_pct": 31.57,
+        "bookcoref_flat_counts": "341/1080",
+        "bookcoref_state_of_pct": 2.16,
+        "bookcoref_state_of_counts": "16/740"
+      },
+      "wp13": {
+        "dev_verdict_G": {
+          "scorer": "gbdt_packet",
+          "d_pooled_auc_vs_current": 0.0228,
+          "d_LEA_F1_vs_G_current": {
+            "pp_dev": -1.88,
+            "lb": -0.07
+          },
+          "note": "current is in-sample on P&P dev (fixed weights fitted on all of ch1-20), which favours it there"
+        },
+        "dev_verdict_H": {
+          "greedy_all": {
+            "d_LEA_F1": {
+              "pp_dev": -1.95,
+              "lb": 0.3
+            },
+            "d_catastrophic_merges": {
+              "pp_dev": -6,
+              "lb": -28
+            },
+            "accepted": false
+          },
+          "beam_agree": {
+            "d_LEA_F1": {
+              "pp_dev": -2.31,
+              "lb": 0.28
+            },
+            "d_catastrophic_merges": {
+              "pp_dev": -10,
+              "lb": -35
+            },
+            "accepted": false
+          }
+        },
+        "pooled_auc": {
+          "current": 0.7281,
+          "logistic_base": 0.7301,
+          "logistic_packet": 0.7364,
+          "gbdt_packet": 0.7509,
+          "xenc_deberta": 0.7227
+        }
+      },
+      "r2_hpred": {
+        "n_items": 2298,
+        "n_wrong": 707,
+        "conf_shipped_auc": 0.7627,
+        "conf_gbdt_auc": 0.6936,
+        "hpred_k3_auc": 0.6499,
+        "combined_k3_auc": 0.7647,
+        "hpred_minus_best_conf": {
+          "point": -0.1128,
+          "ci95": [
+            -0.2053,
+            -0.0477
+          ],
+          "draws": 2000
+        },
+        "combined_minus_best_conf": {
+          "point": 0.002,
+          "ci95": [
+            -0.0442,
+            0.0392
+          ],
+          "draws": 2000
+        },
+        "name_rows_auc_conf": 0.7011,
+        "name_rows_auc_hpred": 0.434,
+        "correction_flagged": 335,
+        "correction_fixed": 5,
+        "correction_broken": 3,
+        "base_lea_f1": 46.47,
+        "hpred_lea_f1": 46.54,
+        "delta_lea_f1": 0.07,
+        "delta_false_merge_per_100": 0.027,
+        "leakage_pass": true,
+        "leakage_items": 2617,
+        "wallclock_s": 29.5,
+        "verdict": {
+          "leakage_pass": true,
+          "gate_a_pass": false,
+          "gate_a_reject_rule_fired": true,
+          "gate_b_pass": false,
+          "gate_c_holdout": "not run (instruction); pending",
+          "overall": "REJECT (AUC gain < 0.03)"
+        }
+      },
+      "audit_counts": {
+        "todo": 0,
+        "in_progress": 0,
+        "verified": 63,
+        "implemented_unverified": 38,
+        "failed_gate": 7,
+        "rejected": 3,
+        "owner_dependent": 6,
+        "blocked": 0
+      }
+    },
+    "frontier_chatgpt": {
+      "LOTM": {
+        "sent": 56,
+        "retries": 7,
+        "chapters_attempted": 8,
+        "complete_chapters": 5,
+        "stalled_chapters": 3,
+        "other_chapters": 0,
+        "total_pages": 41,
+        "total_images": 30,
+        "total_noimg": 14,
+        "per_chapter": {
+          "1": {
+            "phase": "done",
+            "complete": true,
+            "end_reason": "complete",
+            "pages": 7,
+            "images": 9,
+            "noimg": 0
+          },
+          "2": {
+            "phase": "done",
+            "complete": true,
+            "end_reason": "complete",
+            "pages": 6,
+            "images": 5,
+            "noimg": 0
+          },
+          "3": {
+            "phase": "done",
+            "complete": true,
+            "end_reason": "complete",
+            "pages": 5,
+            "images": 6,
+            "noimg": 0
+          },
+          "4": {
+            "phase": "done",
+            "complete": true,
+            "end_reason": "complete",
+            "pages": 5,
+            "images": 4,
+            "noimg": 1
+          },
+          "5": {
+            "phase": "done",
+            "complete": true,
+            "end_reason": "complete",
+            "pages": 6,
+            "images": 6,
+            "noimg": 1
+          },
+          "6": {
+            "phase": "done",
+            "complete": false,
+            "end_reason": "stalled",
+            "pages": 4,
+            "images": 0,
+            "noimg": 4
+          },
+          "7": {
+            "phase": "done",
+            "complete": false,
+            "end_reason": "stalled",
+            "pages": 4,
+            "images": 0,
+            "noimg": 4
+          },
+          "8": {
+            "phase": "E",
+            "complete": false,
+            "end_reason": "stalled",
+            "pages": 4,
+            "images": 0,
+            "noimg": 4
+          }
+        }
+      },
+      "ORV": {
+        "sent": 67,
+        "retries": 7,
+        "chapters_attempted": 6,
+        "complete_chapters": 2,
+        "stalled_chapters": 4,
+        "other_chapters": 0,
+        "total_pages": 53,
+        "total_images": 37,
+        "total_noimg": 19,
+        "per_chapter": {
+          "1": {
+            "phase": "done",
+            "complete": true,
+            "end_reason": "complete",
+            "pages": 9,
+            "images": 8,
+            "noimg": 1
+          },
+          "2": {
+            "phase": "done",
+            "complete": true,
+            "end_reason": "complete",
+            "pages": 17,
+            "images": 15,
+            "noimg": 2
+          },
+          "3": {
+            "phase": "done",
+            "complete": false,
+            "end_reason": "stalled",
+            "pages": 15,
+            "images": 14,
+            "noimg": 4
+          },
+          "4": {
+            "phase": "done",
+            "complete": false,
+            "end_reason": "stalled",
+            "pages": 4,
+            "images": 0,
+            "noimg": 4
+          },
+          "5": {
+            "phase": "done",
+            "complete": false,
+            "end_reason": "stalled",
+            "pages": 4,
+            "images": 0,
+            "noimg": 4
+          },
+          "6": {
+            "phase": "E",
+            "complete": false,
+            "end_reason": "stalled",
+            "pages": 4,
+            "images": 0,
+            "noimg": 4
+          }
+        }
+      },
+      "RI": {
+        "sent": 74,
+        "retries": 7,
+        "chapters_attempted": 6,
+        "complete_chapters": 3,
+        "stalled_chapters": 3,
+        "other_chapters": 0,
+        "total_pages": 58,
+        "total_images": 54,
+        "total_noimg": 15,
+        "per_chapter": {
+          "1": {
+            "phase": "done",
+            "complete": true,
+            "end_reason": "complete",
+            "pages": 18,
+            "images": 27,
+            "noimg": 0
+          },
+          "2": {
+            "phase": "done",
+            "complete": true,
+            "end_reason": "complete",
+            "pages": 13,
+            "images": 14,
+            "noimg": 0
+          },
+          "3": {
+            "phase": "done",
+            "complete": true,
+            "end_reason": "complete",
+            "pages": 15,
+            "images": 13,
+            "noimg": 3
+          },
+          "4": {
+            "phase": "done",
+            "complete": false,
+            "end_reason": "stalled",
+            "pages": 4,
+            "images": 0,
+            "noimg": 4
+          },
+          "5": {
+            "phase": "done",
+            "complete": false,
+            "end_reason": "stalled",
+            "pages": 4,
+            "images": 0,
+            "noimg": 4
+          },
+          "6": {
+            "phase": "E",
+            "complete": false,
+            "end_reason": "stalled",
+            "pages": 4,
+            "images": 0,
+            "noimg": 4
+          }
+        }
+      }
+    },
+    "frontier_gold": {
+      "gold_progress": {
+        "reverend-insanity": 35,
+        "lord-of-the-mysteries": 18,
+        "omniscient-readers-viewpoint": 19
+      },
+      "total_chapters": 72,
+      "batches_done": 5,
+      "sent": 32,
+      "retries": 24,
+      "cur_batch": [
+        "omniscient-readers-viewpoint",
+        18,
+        22
+      ],
+      "provenance": "machine_candidate (gpt-6.2, review_required)"
+    },
+    "interstage_loss_audit": {
+      "total_hops": 15,
+      "severity_counts": {
+        "HIGH": 9,
+        "MEDIUM": 5,
+        "LOW": 1
+      },
+      "fixed_hops": 7,
+      "instrumented_hops": 6,
+      "design_decision_hops": 8,
+      "verification_note": "**Verification:** `ECHOTALES_LLM_MODE=stub` across all 12 targeted/neighbouring suites including `test_import_direction.py` and `test_lint_ratchet.py`: **124 passed, 1 skipped**; `ruff check` clean on touched changes",
+      "hops": [
+        {
+          "id": "1",
+          "hop": "`render.panels` -> `PanelPlan` / `prompt_cache.json` -> Image Engine",
+          "what_is_lost": "`render_prompt_compiler` replaces legacy `prompt` (`fit_to_budget`, 66 tok) with Z-Image prose (253-309 tok), but wrote stale `prompt_tokens_before_fit=66` and legacy `dropped_clauses` into `PanelPlan`, cached the discarded Danbooru string into `prompt_cache.json`, AND dispatched 253-309 tok Z-Image prompts to `noobai` (CLIP-77 truncates >77 tokens).",
+          "severity": "HIGH",
+          "status": "**FIXED (telemetry alignment)** + **DESIGN DECISION**: `PanelPlan` & `CachedPrompt` now carry `dropped_fields`, clear stale legacy `before_fit`/`dropped_clauses` when `render_prompt_compiler=True`, and flag `clip_overflow_beyond_77` when >75 tok prose hits CLIP-77 engines (`noobai`/`sdxl`/`manga`/`illustrious`/`refined`). Deciding how `prompt_cache.json` and `render.image_model` vs active engine profile align requires a design decision."
+        },
+        {
+          "id": "2",
+          "hop": "`render.staging` / `render.direction` -> `render.compiler`",
+          "what_is_lost": "Hallucinated `\"stall\"` / `\"marketplace\"` / `\"booth\"` in `direction.composition`, `setting`, and `location_detail` bypassed `place_conflicts` (missing `\"stall\"`/`\"booth\"`, and only `composition` was checked against `Set:`). Simultaneously, `_compile_composed` suppressed `location`, `location_description`, `setting`, `lighting` whenever `Set:`/`Light:` existed in `staging`, and ignored `action`, `mood`, `camera`, `key_objects`.",
+          "severity": "HIGH",
+          "status": "**FIXED (place guard)** + **INSTRUMENTED** + **DESIGN DECISION**: Added `\"stall\"`, `\"booth\"` to `_PLACE_NOUNS`; scrubbed & logged conflicting places in `direction.setting` and `location_detail`; added `CompiledPrompt.dropped_fields` to log suppressed brief fields (`location`, `setting`, `lighting`, `action`, `mood`, `camera`, `key_objects`). Fusing `mood`/`action`/`key_objects`/`location` cleanly with `staging` needs a design decision."
+        },
+        {
+          "id": "3",
+          "hop": "`screenplay` / `StoryBibleSnapshot` -> `keyframes/engine.py`",
+          "what_is_lost": "`build_shot_prompt` accessed `char_entry.canonical_name` on `CharacterBibleEntry` (whose field is `canonical_label`, raising `AttributeError`), ignored `char_entry.attributes`, `char_entry.active_outfit`, `c.outfit_id`, and `LocationBibleEntry` (`canonical_name`/`description`), then silently dropped clauses via `fit_to_budget(clauses, limit=75)`.",
+          "severity": "HIGH",
+          "status": "**FIXED**: Uses `canonical_label`, resolves `LocationBibleEntry` (`canonical_name` + `description`), injects outfit (`c.outfit_id` / `active_outfit`) and up to 3 `attributes`, and logs `dropped_clauses` via `keyframes.prompt`."
+        },
+        {
+          "id": "4",
+          "hop": "`OllamaProvider` / `LocalBreakdownClient` -> `extract_json` / `heal_json` -> callers",
+          "what_is_lost": "`OllamaProvider.complete` and `LocalBreakdownClient.generate_text` ignored `done_reason == \"length\"` and `prompt_eval_count >= num_ctx`. `extract_json` -> `heal_json` and `_parse_json_dict` silently closed/chopped partial JSON arrays/objects (or fell back to `{}`) without signaling loss. `LocalBreakdownClient` caps `req_ctx=8192` under 20k chars and `cards.py` hardcodes `CONTEXT_TOKENS=4096`.",
+          "severity": "HIGH",
+          "status": "**FIXED (truncation flags & telemetry)** + **DESIGN DECISION**: `LLMResult` now exposes `truncated`, `context_truncated`, `done_reason`; `llm.ollama`, `llm.extract_json`, `breakdown.llm`, `breakdown.parse_json`, and `storyboard.prompt_budget` emit `record_interstage_loss`. Raising `CONTEXT_TOKENS=4096` dynamically from active `num_ctx` / handling retries when `done_reason==\"length\"` needs a design decision."
+        },
+        {
+          "id": "5",
+          "hop": "`core/state.py` (`state_of`) -> `_fold_target` -> `GenerationState` -> `build_render_plan`",
+          "what_is_lost": "`_fold_target` reads `StateOfResult` and discards `roles`, `office_occupancy`, `claims`, `attribute_certainty`, `unresolved_references`, and `obs_res.persona_ids[1:]` (only `persona_ids[0]` enters `persona_attrs`/`persona_facts` and `plan_builder.py` uses `persona_for` = first binding). `beliefs_of()` (`core/state.py:447`) and `UncertaintyRepairBudget`/`SceneGraphContract` (`knowledge/dossier.py:681-694`) have zero render/storyboard consumers.",
+          "severity": "HIGH",
+          "status": "**INSTRUMENTED** + **DESIGN DECISION**: `_fold_target` now records dropped `roles`, `office_occupancy`, `claims`, `attribute_certainty`, `unresolved_references`, `persona_ids[1:]`. Surfacing certainty/claims/beliefs/secondary personas into `GenerationState` and prompt compilation requires a design decision (changes digests)."
+        },
+        {
+          "id": "6",
+          "hop": "`reader/facts_pass` (`typical_attire`) -> `persona/runner` (`get_panel_cast`)",
+          "what_is_lost": "`facts_pass.py` stores clothing under `key=\"typical_attire\"` (`APPEARANCE_KEYS`), while `persona/runner.py` queried `a.key == \"attire\"`, silently missing persona attire and falling back to the novel's house-style default.",
+          "severity": "HIGH",
+          "status": "**FIXED**: `persona/runner.py` now checks `\"typical_attire\"` first, falling back to `\"attire\"`."
+        },
+        {
+          "id": "7",
+          "hop": "`reader/facts_pass` window loop",
+          "what_is_lost": "`except Exception: continue` silently skipped malformed/failed LLM windows with zero counter increment or log entry, dropping whole passages' appearance, age, status, and alias facts.",
+          "severity": "HIGH",
+          "status": "**FIXED**: Added `FactsReport.failed_windows`, `log.warning(...)`, and `record_interstage_loss(\"reader.facts_pass\", kind=\"exception\")`."
+        },
+        {
+          "id": "8",
+          "hop": "`mentions` (`block_index`, `offset`) -> `resolve/runner` (`_context_for`)",
+          "what_is_lost": "`_context_for` called `chapter_text.find(mention.text)`, always jumping to the **first** occurrence in the chapter rather than the mention's actual `(block_index, offset)` (or chapter head on miss).",
+          "severity": "HIGH",
+          "status": "**FIXED**: `resolve_novel` passes `chapter_blocks=chapter.blocks` into `resolve_group` -> `_context_for`; computes exact offset from `block_index` + `offset`, keeping `.find()` + logged fallback only when block lookup misses."
+        },
+        {
+          "id": "9",
+          "hop": "`persona/prompt` (`fit_tiers_to_budget`, `condense_clause`) -> CLIP-77",
+          "what_is_lost": "When combined prompt exceeds CLIP-77 (`_USABLE_TOKENS=75`) or per-character limit (`_MAX_CHARACTER_TOKENS=20`), trailing clauses/attributes are dropped without structured logging.",
+          "severity": "MEDIUM",
+          "status": "**INSTRUMENTED**: Both functions now emit `dropped_clauses` via `record_interstage_loss` (preserving non-fatal default behavior and raising under `strict_loss_checks`)."
+        },
+        {
+          "id": "10",
+          "hop": "`persona/looks` / `persona/build` -> `PanelBrief` (`character:Fang Yuan`)",
+          "what_is_lost": "Narrative dialogue/action fragments extracted into attributes or ungrounded slots leak into appearance prompts; `persona/build.py` writes `designed` `age_band=\"adult\"` to all persona bodies including newborn/child reincarnations.",
+          "severity": "HIGH",
+          "status": "**DESIGN DECISION**: Grounding/regex filtering of extracted look phrases and epoch-specific `age_band` seeding in `persona/build.py` need design rules so valid poetic descriptions are not over-filtered."
+        },
+        {
+          "id": "11",
+          "hop": "`Store` attributes -> `knowledge/dossier.py` (`dossier_at`) -> `context_pack`",
+          "what_is_lost": "`_is_kb(attr)` rejects attributes written by `reader/facts_pass` or `appearance_extract`; `context_pack.py` defaults to `whole_novel=True`, slices `ordered_tids[:18]`, `roles[:3]`, and emits `aliases[:6]` without filtering by `learned_at_pos` / `retracted_at`.",
+          "severity": "MEDIUM",
+          "status": "**DESIGN DECISION**: Deciding whether `dossier_at` accepts vetted `facts_pass`/`appearance_extract` attributes and enforcing causal aliasing on `context_pack` needs a knowledge-policy decision."
+        },
+        {
+          "id": "12",
+          "hop": "`world/context.py` (`_facts_as_of`, `to_brief`) -> `direction`",
+          "what_is_lost": "`StoryContext.to_brief(max_chars=1800)` slices tail lines (`[:max_chars]`), `_MAX_FACTS_PER_ENTITY=6` caps facts, and location assignment keeps only the first location.",
+          "severity": "MEDIUM",
+          "status": "**INSTRUMENTED**: `StoryContext.to_brief` logs omitted lines and char counts via `world.to_brief`."
+        },
+        {
+          "id": "13",
+          "hop": "`screenplay/compiler.py` (`_compile_rule_based`, `_compile_with_llm`)",
+          "what_is_lost": "Rule-based path slices `paragraphs[:25]` and LLM path slices `chapter_text[:4000]`; failed LLM validation silently falls back to `_compile_rule_based`.",
+          "severity": "MEDIUM",
+          "status": "**INSTRUMENTED** + **DESIGN DECISION**: Both slices emit `record_interstage_loss` (`screenplay.rule_based`, `screenplay.llm`). Chunked multi-window screenplay compilation needs a design decision."
+        },
+        {
+          "id": "14",
+          "hop": "`workers_zimage.py` (`MAX_TOKENS=512`) -> DiT encoder",
+          "what_is_lost": "`plan_chunks` plans chunks against `MAX_TOKENS=512`, while `ids.shape[1]` over 512 tokens had only an `INFO` log line without structured loss flagging.",
+          "severity": "LOW",
+          "status": "**INSTRUMENTED**: `workers_zimage.encode` now emits `record_interstage_loss` when `ids.shape[1] > MAX_TOKENS`."
+        },
+        {
+          "id": "15",
+          "hop": "Fixed local context caps: `MAX_SENTENCE_CHARS=300`, `WINDOW_CHARS=2600`, `MAX_CAST=14`, `adjudicate` `context[:1200*scale]`",
+          "what_is_lost": "Text windows and surrounding-text excerpts clip long sentences/contexts to 4k-era token budgets (note `director_num_ctx` in `client.py:170` also clamps `PANEL_DIRECTION` under `local-low`).",
+          "severity": "MEDIUM",
+          "status": "**DESIGN DECISION**: Requires tuning/eval runs on real chapters before raising caps or changing `capability_scale`."
+        }
+      ]
+    }
+  }
+}
