@@ -67,7 +67,7 @@ def test_adult_band_only_when_nothing_more_specific(tmp_path: Path) -> None:
     rows = ssp.persona_identity_rows(_db(tmp_path), "n", "Old Tam", 3)
     assert ssp.identity_code("Old Tam", [], rows)["who"] == "adult man"
     assert ssp.identity_code("Old Tam", ["white-haired, wrinkled elder"], rows)["who"] == "elderly man"
-    assert ssp.identity_code("Nobody", [], {})["who"] == "person"
+    assert ssp.identity_code("Nobody", [], {})["who"] == ""
 
 
 def test_cues_supply_hair_outfit_and_mark_without_db_rows() -> None:
@@ -122,3 +122,28 @@ def test_compile_autonomous_prompt_uses_short_path_under_flag(monkeypatch: pytes
     count_tokens = importlib.import_module("echotales.pipeline.persona.prompt").count_tokens
 
     assert count_tokens(pr) <= 77
+
+
+def test_planner_label_resolves_to_cast_entity_and_places_stay_unresolved() -> None:
+    traits = {
+        "fang_yuan": {"label": "Fang Yuan", "tier": "A"},
+        "fang_zhi": {"label": "Fang Zhi", "tier": "B"},
+        "GROUP:elders": {"label": "Gu Yue Clan Elders", "tier": "crowd"},
+    }
+    r = ssp.resolve_subject_ref
+    assert r("fang_yuan", traits) == "fang_yuan"
+    assert r("Fang Yuan", traits) == "fang_yuan"
+    assert r("Fang Yuan’s feet and lower legs", traits) == "fang_yuan"
+    assert r("Fang Yuan and the surrounding siege forces", traits) == "fang_yuan"
+    assert r("The siege forces and Fang Zhi", traits) == "fang_zhi"
+    assert r("The cavernous chamber and its surroundings", traits) == "The cavernous chamber and its surroundings"
+    assert r("GROUP:elders", traits) == "GROUP:elders"
+    assert r("none", traits) == "none"
+
+
+def test_non_cast_subject_gets_label_only_and_underscored_time_is_spaced() -> None:
+    prompt, rep = ssp.compile_short_prompt(
+        style_lead="lead", era_phrase="", c_label="The cavern", c_info={}, cues=[], is_group=False, costume="", shot="wide",
+        action="light filters in", gaze="", setting="a lair", time_grade="dim_mountain_light", choreography="", other_labels=[],
+    )
+    assert "person" not in prompt and "dim mountain light" in prompt and rep["identity"] == {}

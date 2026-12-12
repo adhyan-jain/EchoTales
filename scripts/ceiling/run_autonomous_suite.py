@@ -250,6 +250,8 @@ def run_chapter_scenes(
             bd, wb, traits, _window_prose(raw_lines, bd) or prose, max_panels=max_panels_per_scene, facts=facts,
             already_shown="\n".join(shown[-12:]), prop_note=prop_note,
         )
+        if short_scene_prompt.enabled():
+            panels = [dataclasses.replace(p, subject_ref=short_scene_prompt.resolve_subject_ref(p.subject_ref, traits)) for p in panels]
         panels = apply_prop_ledger(panels, bd, ledger, perception)
         # Same subject + props + framing more than twice is a failed plan: re-plan once naming the overused shots,
         # then drop whatever still repeats (a repeat adds no story, only another identical image).
@@ -261,6 +263,8 @@ def run_chapter_scenes(
                 already_shown="\n".join([*shown[-12:], f"Compositions already used too often, choose different subjects, props or framings: {used}"]),
                 prop_note=prop_note,
             )
+            if short_scene_prompt.enabled():
+                panels = [dataclasses.replace(p, subject_ref=short_scene_prompt.resolve_subject_ref(p.subject_ref, traits)) for p in panels]
             panels = apply_prop_ledger(panels, bd, ledger, perception)
             dropped = {p.panel_id for p in over_limit(panels, seen, list(ledger))}
             # never empty a beat: a beat with one panel keeps it, a missing beat is worse than a repeated shot

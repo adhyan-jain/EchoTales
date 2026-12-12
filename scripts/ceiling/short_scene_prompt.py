@@ -162,7 +162,8 @@ def identity_code(label: str, cues: list[str], rows: dict[str, list[str]], costu
             mark = str(cand).strip() if len(str(cand).split()) <= 6 else m.group(0)
             break
     noun = _noun(gender, band)
-    who = f"{band} {noun}" if band and band != noun else noun
+    # no evidence at all -> no claim: a bare "person" is a default face, which is what T1 is trying to remove
+    who = "" if not (gender or band) else (f"{band} {noun}" if band and band != noun else noun)
     return {"who": who, "hair": hair, "skin": skin, "outfit": outfit, "mark": mark}
 
 
@@ -171,7 +172,8 @@ def identity_phrase(code: dict[str, str]) -> str:
 
 
 def _first_clause(text: str, max_words: int) -> str:
-    text = re.split(r"[.;:]", str(text or ""), maxsplit=1)[0].strip()
+    text = str(text or "").replace("_", " ")
+    text = re.split(r"[.;:]", text, maxsplit=1)[0].strip()
     parts = [p.strip() for p in text.split(",") if p.strip()]
     kept: list[str] = []
     for p in parts:
@@ -216,13 +218,17 @@ def compile_short_prompt(
     count_tokens, fit_to_budget = prompt_mod.count_tokens, prompt_mod.fit_to_budget
 
     rows = c_info.get("persona_rows") or {}
-    if is_group:
+    if not c_info:
+        # subject is a place or thing, not a cast member: label only
+        code = {}
+        subject = c_label
+    elif is_group:
         subject = ", ".join(p for p in (c_label, *[_first_clause(str(c), 6) for c in cues[:2]]) if p)
-        code: dict[str, str] = {}
+        code = {}
     else:
         code = identity_code(c_label, cues, rows, costume)
         subject = f"{c_label}, {identity_phrase(code)}" if identity_phrase(code) else str(c_label)
-    fig = figure_count_phrase(str(c_label), is_group, f"{action} {choreography}", other_labels)
+    fig = figure_count_phrase(str(c_label), is_group or not c_info, f"{action} {choreography}", other_labels)
     parts: list[tuple[str, str]] = [
         ("lead", style_lead),
         ("subject", subject),
@@ -248,3 +254,30 @@ def compile_short_prompt(
     prompt = fit_to_budget(kept, limit=limit)
     dropped = [n for n, t in parts if t.strip(" ,.") and n not in kept_names]
     return prompt, {"kept": kept_names, "dropped": dropped, "tokens": count_tokens(prompt), "identity": code}
+
+
+def _norm(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", str(text).lower()).strip()
+
+
+def resolve_subject_ref(subject_ref: str, traits: dict[str, dict[str, Any]]) -> str:
+    """Map a planner subject (entity id, label, or "<label> and the crowd" / "<label>'s feet") to a cast entity id.
+
+    Why: the planner wrote the label ("Fang Yuan") in 5 of 5 smoke panels instead of the cast key (`fang_yuan`), so the
+    cast lookup was empty and no cue, persona row or face anchor could attach. Unmatched subjects stay as they are.
+    """
+    if subject_ref in traits or subject_ref.startswith("GROUP:") or subject_ref == "none":
+        return subject_ref
+    ref = _norm(subject_ref)
+    named = {k: v for k, v in traits.items() if not k.startswith("GROUP:") and v.get("tier") != "crowd"}
+    for k, v in named.items():
+        if ref in (_norm(k), _norm(v.get("label", ""))):
+            return k
+    hits = [(len(_norm(v.get("label", ""))), k) for k, v in named.items() if _norm(v.get("label", "")) and re.search(rf"\b{re.escape(_norm(v.get('label', '')))}\b", ref)]
+    if hits:
+        first = min(hits, key=lambda h: (ref.find(_norm(named[h[1]].get("label", ""))), -h[0]))
+        return first[1]
+    for k, v in traits.items():
+        if k.startswith("GROUP:") and ref and ref in (_norm(v.get("label", "")), _norm(k[6:])):
+            return k
+    return subject_ref
