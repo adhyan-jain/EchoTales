@@ -43,3 +43,15 @@ Targeted unit tests added in:
 - [`packages/pipeline/tests/test_interstage_losses.py`](../../packages/pipeline/tests/test_interstage_losses.py)
 
 All targeted regression suites (`test_loss_audit.py`, `test_interstage_losses.py`, `test_panel_plan.py`, `test_prompt_compiler_switch.py`, `test_scene_staging.py`, `test_screenplay_compiler.py`, `test_persona.py`, `test_reader_facts.py`, `test_resolve_entity_labels.py`, `test_llm.py`) ran with `ECHOTALES_LLM_MODE=stub` (117 passed, 1 live-Ollama test skipped; `ruff check` clean on new files and touched imports). Full suite was intentionally not run per task constraints.
+
+---
+
+## Review
+
+Adversarial review of `8d15d8a9` and `3cd97afa`:
+
+- **Confirmed:** Stale legacy `before_fit=66`/`dropped_clauses` and discarded Danbooru `prompt_cache.json` entries in `v74` (Row 1); `place_conflicts` (`stall`/`booth` + `setting`/`location_detail` scrubbing, Row 2); `CharacterBibleEntry.canonical_label` crash (Row 3); `ch1.meta.json` `prompt_budget: 10` & `done_reason`/`heal_json` telemetry (Row 4); `typical_attire` lookup (Row 6); `facts_pass` error counter (Row 7); `_context_for` block-offset fix (Row 8); Rows 9, 12, 13, 14 telemetry.
+- **Disputed / Reverted:** Row 1's claim that `v74` dispatched 253–309 tok prompts to CLIP-77 `noobai` was a false positive. When `render_prompt_compiler=True`, `render_panels` bypasses `engine.generate()` and dispatches `pending_batch` via `compiled_route.generate_compiled_batch(..., render_image_model)` (`z-image-turbo` Qwen3-512 or chunked-compel NoobAI). `PanelPlan.engine` merely logged `engine.name` (`"noobai"`). The `clip_overflow_beyond_77` check in `render/panels.py` was reverted; `test_interstage_losses.py` had also timed out (exit 124) by omitting `compiled_route.set_worker("z-image-turbo", StubZImageWorker())`.
+- **Other Fixes:** Lowered `core.state._fold_target` loss logging to `DEBUG` to avoid hot-path `WARNING` spam. Note `CachedPrompt.dropped_fields` is never populated at write time, and `workers_zimage._encode` does not truncate `ids` at `MAX_TOKENS=512`.
+- **Missed Hops:** `scripts/ceiling/auto_panel_engine.py::_ollama_json` (`num_ctx=8192`, unflagged `done_reason` / JSON slicing), `scripts/ceiling/short_scene_prompt.py` (T1 `ECHOTALES_SHORT_SCENE_STATE` 77-tok path and `int(chapter)` query), `scripts/eval/frontier_chatgpt_driver.py` (`CONT` truncated continuity summary), `scripts/review/annotation_studio/import_candidates.py` (`problems[:20]`).
+- **Verification:** `ECHOTALES_LLM_MODE=stub` across all 12 targeted/neighbouring suites including `test_import_direction.py` and `test_lint_ratchet.py`: **124 passed, 1 skipped**; `ruff check` clean on touched changes.

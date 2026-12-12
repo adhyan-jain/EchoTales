@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 
@@ -878,6 +879,7 @@ def _fold_target(
             reason="TargetState drops epistemic certainty, claims, roles, offices, unresolved refs, and secondary personas",
             kind="dropped_fields",
             context={"self_id": tid, "observer_id": obs_res.observer_id},
+            level=logging.DEBUG,
         )
 
     target = TargetState(
