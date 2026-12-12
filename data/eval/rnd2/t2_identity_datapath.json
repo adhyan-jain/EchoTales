@@ -1,0 +1,53 @@
+{
+ "trial": "T2 identity datapath fix",
+ "novel": "reverend-insanity ch1",
+ "baseline": "v75_v7-fullchapter-20261211",
+ "variant": "v78_identity-datapath-fix",
+ "baseline_flags": {
+  "n": 40,
+  "extra_faces": 22,
+  "setting_fail": 2,
+  "prop_fail": 5,
+  "vlm_prop_fail": 0,
+  "collage_fail": 0,
+  "beats_covered": 25
+ },
+ "variant_flags": {
+  "n": 40,
+  "extra_faces": 20,
+  "setting_fail": 4,
+  "prop_fail": 2,
+  "vlm_prop_fail": 0,
+  "collage_fail": 1,
+  "beats_covered": 23
+ },
+ "cast_cue_coverage": {
+  "definition": "panels whose subject_ref is an individual character (excl. GROUP:* and plural elders) and whose prompts.jsonl prompt carries a '<Name>:' cast block matching that subject",
+  "named_panels": 33,
+  "strict_own_cue": 27,
+  "strict_pct": 81.8,
+  "lenient_any_cue": 29,
+  "lenient_pct": 87.9,
+  "baseline": "not measurable for v75 (no prompts.jsonl saved); pre-fix smoke had 0/5 resolved labels and 0 persona rows in prompts",
+  "misses": "w06 p1,p2,p4 and w07 p1 (subject label stays unresolved 'clan head', no cast block); w04 p1,p2 subject_ref fang_yuan but block is 'Gu Yue Clan Head' (mismatch, counted miss in strict)"
+ },
+ "preference": {
+  "variant": 4,
+  "baseline": 6,
+  "tie": 2,
+  "judge": "one judge (Claude), sealed key data/scratch/v78/pair_key.json; the pair 0 key row was glimpsed before judging; an earlier agy judging (verdicts_agy_prior.json) gave variant 6, baseline 6, tie 0"
+ },
+ "gate": {
+  "cast_cue_ge_90pct": false,
+  "extra_faces_le_14_of_40": false,
+  "setting_not_worse": false,
+  "preference_ge_8_of_12": false
+ },
+ "passed": false,
+ "resources": {
+  "render_wall_s": 5050.7,
+  "peak_vram_mib": 7863,
+  "min_ram_available_mib": 3908,
+  "within_ceiling": true
+ }
+}
