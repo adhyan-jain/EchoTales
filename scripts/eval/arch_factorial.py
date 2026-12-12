@@ -107,14 +107,19 @@ def experiment_rows() -> dict[str, list[dict]]:
     for name in man:
         e = name.split("__")[0]
         exp.setdefault({"longctx": "ceiling", "ceiling_e2": "ceiling", "ceiling_chartom": "ceiling"}.get(e, e), []).extend(load_pack(name))
-    # E3 round 2 (cross-block linking) cannot be built before round 1 outputs exist; sized here from candidate counts (about one
-    # entity per 12 candidates, ~40 prompt tokens and ~12 answer tokens per entity). `estimated_only` rows are never sent.
+    # E3 round 2 (cross-chunk linking) is built chunk by chunk from round-1 outputs, so it cannot exist yet; it is sized here from the
+    # candidate counts (about one entity per 12 candidates). Each call carries the growing KNOWN registry (book entities ~0.35 per chunk
+    # entity, capped at 250, ~30 tokens each) plus the chunk's entities (~70 tokens each) and answers ~10 tokens per entity.
+    # `estimated_only` rows are never sent.
     for sp in ("pp_test", "pp_dev"):
-        cands = sum(r["meta"]["candidates"] for r in exp.get("e3", []) if r["item_id"].startswith(sp))
-        ent = cands // 12
-        exp.setdefault("e3", []).append(P.row("e3", "D", f"{sp}_link", "pride_and_prejudice", E3.SYSTEM, "x" * int((ent * 40 + 300) * 3.2 / 1.15),
-                                              "E-id equivalences", ent * 12 + 100, rnd=2, evidence="exposed_test" if sp == "pp_test" else "development",
-                                              estimated_only=True, candidates=ent * 12 // 5))
+        seen = 0
+        for r in sorted((r for r in exp.get("e3", []) if r["item_id"].startswith(sp) and "_b" in r["item_id"]), key=lambda r: E3.chunk_index(r["item_id"])):
+            ent = max(1, r["meta"]["candidates"] // 12)
+            known = min(250, int(seen * 0.35))
+            seen += ent
+            tin = 250 + known * 30 + ent * 70
+            exp.setdefault("e3", []).append(P.row("e3", "D", f"{sp}_link{E3.chunk_index(r['item_id'])}", "pride_and_prejudice", E3.SYSTEM_LINK, "x" * int(tin * 3.2 / 1.15),
+                                                  "cK:En=Bn pairs", min(8_000, ent * 12 + 100), rnd=2, evidence=r["evidence"], estimated_only=True, candidates=(ent * 10 + 50) // 5))
     return exp
 
 
@@ -184,16 +189,11 @@ def cmd_estimate() -> None:
            "assumptions": ASSUMPTIONS + EST_ASSUMPTIONS, **res}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "estimate.json").write_text(json.dumps(out, indent=1))
-    p = res["plan"]
-    print(f"cap ${cap}  tax {tax}  retry {ledger.RETRY_SHARE}")
-    print("| stage | model | experiment | records | ctx-overflow | trunc-risk | input tok | expected out | worst-case out | gross $ | plan $ (x1.10) | coverage % | input |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|")
-    for t in res["table"]:
-        print(f"| {t['stage']} | {t['model']} | {t['experiment']} | {t['records']} | {t['ctx_overflow']} | {t['truncation_risk']} | {t['input_tokens']:,} | {t['expected_out']:,} | "
-              f"{t['worst_case_out']:,} | {t['gross']} | {t['plan_gross']} | {t['coverage_pct']} | {t['input_counting']} |")
-    print(json.dumps(p, indent=1))
+    md = EST.render_markdown(res, tax, cap)
+    (OUT / "ESTIMATE_TABLE.md").write_text(md)
+    print(md)
 
 
-# ---------------------------------------------------------------------------------------------------- prereg
 def cmd_prereg() -> None:
     packs = json.loads((OUT / "pack_manifest.json").read_text())
     exp = experiment_rows()
@@ -257,6 +257,76 @@ def cmd_run(a: argparse.Namespace, dev_only: bool) -> None:
     print("done", ledger.summary())
 
 
+def stage_rows() -> list[tuple[str, str, str, list[dict]]]:
+    """(stage, model, experiment, rows) in PRIORITY order: a DeepSeek core, b Qwen3, c Grok subset, d DeepSeek reasoning.
+
+    The sequential runner walks this list, and the ledger refuses the first reservation that would pass the cap, so an overrun cuts the
+    LAST stage (the reasoning probe) first. Rows that cannot run on a model (context overflow) are left out and reported, never trimmed."""
+    sub = json.loads((OUT / "estimate.json").read_text())["subsets"]
+    by = EST.by_exp(experiment_rows())
+    tk = EST.Tokens()
+
+    def real(n: str) -> list[dict]:
+        return [r for r in by.get(n, []) if not r["meta"].get("estimated_only")]
+
+    out: list[tuple[str, str, str, list[dict]]] = []
+    for stage, model, mk in (("a", DEEPSEEK, "ds"), ("b", QWEN, "q32")):
+        for n in ("e1_chartom", "e1_opentom", "e3", "e2", "e4", "longctx"):
+            out.append((stage, model, n, [r for r in real(n) if not EST.row_cost(mk, r, tk.count(r), expected_out)["overflow"]]))
+    for n in EST.SUBSET_EXPS:
+        out.append(("c", GROK, n, apply_subset(real(n), set(sub["grok_subset"][n]))))
+    for n in EST.UNRESTRICTED:
+        out.append(("d", DEEPSEEK, n, [dict(r, reasoning_probe=True) for r in real(n)]))
+    for n in EST.SUBSET_EXPS:
+        keep = set(sub["reasoning_probe_subset"][n])
+        out.append(("d", DEEPSEEK, n, [dict(r, reasoning_probe=True) for r in real(n) if r["arm"] == "D" and r["item_id"] in keep]))
+    return out
+
+
+def _execute(rows: list[dict], model: str, client: Any, tag: str, label: str) -> None:
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    counts = collections.Counter(r.get("cache_group") for r in rows)
+    for r in rows:
+        out = ondemand.run_row(r, model, client, use_cache=bool(r.get("cache_group") and counts[r["cache_group"]] >= 2))
+        with open(RESULTS / f"{label}__{model.replace(':', '_')}{tag}.jsonl", "a") as f:
+            f.write(json.dumps({**out, "model": model + tag, "arm": r["arm"], "item_id": r["item_id"], "evidence": r["evidence"]}) + "\n")
+
+
+def cmd_plan(execute: bool) -> None:
+    stages = stage_rows()
+    for st, model, n, rows in stages:
+        print(f"stage {st} {model:<26} {n:<12} {len(rows):>5} rows")
+    print("ledger", ledger.summary())
+    if not execute:
+        print("dry run (no --execute): nothing sent; the stages run in this order and the ledger stops the run at the first refused reservation")
+        return
+    client = _client()
+    for st, model, n, rows in stages:
+        _execute(rows, model, client, "#reasoning" if st == "d" else "", f"{st}_{n}")
+    print("done", ledger.summary())
+
+
+def cmd_link(split: str, model: str, execute: bool) -> None:
+    """E3 round 2 for one split and model: builds each linking prompt from that model's round-1 answers, chunk by chunk."""
+    ev = "exposed_test" if split == "pp_test" else "development"
+    chunks = [r for r in load_pack("e3__D") if r["item_id"].startswith(split)]
+    r1 = {x["item_id"]: x["text"] for x in load_results() if x.get("model") == model and x.get("item_id", "").startswith(split) and "_link" not in x["item_id"]}
+    print(f"{len(chunks)} chunks, {len(r1)} round-1 answers for {split}/{model}")
+    if not execute:
+        print("dry run (no --execute): nothing sent")
+        return
+    client = _client()
+
+    def ask(row: dict) -> str:
+        out = ondemand.run_row(row, model, client)
+        RESULTS.mkdir(parents=True, exist_ok=True)
+        with open(RESULTS / f"link_{split}__{model.replace(':', '_')}.jsonl", "a") as f:
+            f.write(json.dumps({**out, "model": model, "arm": "D", "item_id": row["item_id"], "evidence": ev}) + "\n")
+        return out["text"]
+
+    E3.run_link_round(split, ev, chunks, r1, ask)
+
+
 def load_results() -> list[dict]:
     return [json.loads(ln) for p in sorted(RESULTS.glob("*.jsonl")) for ln in p.read_text().splitlines()] if RESULTS.exists() else []
 
@@ -280,7 +350,11 @@ def score_structured(rows_by_id: dict[str, dict]) -> dict[str, Any]:
     import arch_factorial_score as S
 
     per: dict[str, dict[str, list]] = collections.defaultdict(lambda: {"e3": [], "e4": []})
+    links: dict[str, dict[str, list[str]]] = collections.defaultdict(lambda: collections.defaultdict(list))
     for res in load_results():
+        if "_link" in str(res.get("item_id", "")):  # round-2 rows are built at run time, so they are not in rows_by_id
+            links[res["model"]][res["item_id"].rsplit("_link", 1)[0]].append(res["text"])
+            continue
         r = rows_by_id.get(res["id"])
         if r and r["task"] in ("e3", "e4"):
             per[res["model"]][r["task"]].append((r, res["text"]))
@@ -288,7 +362,7 @@ def score_structured(rows_by_id: dict[str, dict]) -> dict[str, Any]:
     maven = S.load_maven() if any(v["e4"] for v in per.values()) else []
     for model, d in per.items():
         if d["e3"]:
-            out[f"e3|{model}"] = S.score_e3(d["e3"])
+            out[f"e3|{model}"] = S.score_e3(d["e3"], links.get(model))
         if d["e4"]:
             out[f"e4|{model}|exposed_test"] = S.summarize_e4([S.score_e4(maven[int(r["item_id"])], t) for r, t in d["e4"]])
     return out
@@ -338,6 +412,12 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     for n in ("packs", "prereg", "collect", "score", "report", "verify"):
         sub.add_parser(n)
+    pl = sub.add_parser("plan")
+    pl.add_argument("--execute", action="store_true", help="run every stage in priority order (also needs ECHOTALES_FRONTIER_PAID_OK=1)")
+    lk = sub.add_parser("link")
+    lk.add_argument("--split", choices=["pp_test", "pp_dev"], required=True)
+    lk.add_argument("--model", default=DEEPSEEK)
+    lk.add_argument("--execute", action="store_true")
     sub.add_parser("estimate")
     for n in ("pilot", "submit"):
         s = sub.add_parser(n)
@@ -349,7 +429,7 @@ def main() -> None:
     a = ap.parse_args()
     {"packs": cmd_packs, "prereg": cmd_prereg, "score": cmd_score, "report": cmd_report, "verify": cmd_verify,
      "collect": lambda: print("on-demand answers are written as they arrive; ledger", ledger.summary(), "results", len(load_results())),
-     "estimate": cmd_estimate, "pilot": lambda: cmd_run(a, True), "submit": lambda: cmd_run(a, False)}[a.cmd]()
+     "estimate": cmd_estimate, "plan": lambda: cmd_plan(a.execute), "link": lambda: cmd_link(a.split, a.model, a.execute), "pilot": lambda: cmd_run(a, True), "submit": lambda: cmd_run(a, False)}[a.cmd]()
 
 
 if __name__ == "__main__":

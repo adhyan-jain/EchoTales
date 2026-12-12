@@ -187,8 +187,8 @@
    "estimated_rows": 0
   },
   "e3__D": {
-   "records": 87,
-   "sha256": "8cb4213e5807e807a57dd5173eef15f6eea326b1ccd00aa9d977d9991932dc9f",
+   "records": 110,
+   "sha256": "ed2dbdf9505713089a98cbd2af53f62a5e7e3b51a30f39a171fec8df5c1f4de9",
    "evidence": [
     "development",
     "exposed_test"
@@ -198,7 +198,7 @@
     "pride_and_prejudice"
    ],
    "optional": false,
-   "max_tokens": 29388,
+   "max_tokens": 5900,
    "estimated_rows": 0
   },
   "longctx__D-native": {
@@ -259,15 +259,19 @@
  "candidate_recall": {
   "pp_test": {
    "gold_mentions": 11568,
-   "gold_overlapped_by_candidate": 11456,
-   "candidate_recall": 0.9903,
-   "dropped_overlap": 2236
+   "gold_overlapped_by_candidate": 11448,
+   "candidate_recall": 0.9896,
+   "dropped_overlap": 2236,
+   "dropped_crossing_paragraph": 4,
+   "chunks": 21
   },
   "pp_dev": {
    "gold_mentions": 4851,
    "gold_overlapped_by_candidate": 4820,
    "candidate_recall": 0.9936,
-   "dropped_overlap": 919
+   "dropped_overlap": 919,
+   "dropped_crossing_paragraph": 0,
+   "chunks": 9
   },
   "litbank80": {
    "gold_person_mentions": 19287,
@@ -293,7 +297,7 @@
   "E3 round 2 (cross-block linking) and E1 frontier-extraction-based E rounds are estimated until round 1 outputs exist.",
   "Ladder F rung: prompts were NOT captured (the reader/facts/claims passes need a populated P&P store and a recording provider); cost uses the plan's 0.25M in / 0.07M out, flagged.",
   "Long-context probe puts the book text first and the character last (E2 puts the character first) so cases cut at the same chapter share a cacheable prefix; question and schema are otherwise identical.",
-  "Token counts are LocalEstimate (x1.15 safety, flagged estimated) until `estimate --count-tokens` is run with a configured profile; expected output is from L-tier answer lengths, worst case is max_tokens x records.",
-  "Qwen3 M tier reuses the same packs; Qwen3 may emit thinking text by default, so its max_tokens may truncate answers (optional tier, price-verified only)."
+  "Expected output is from L-tier answer lengths; worst case is max_tokens (+ reasoning allowance) x records, clamped to the model max output.",
+  "Qwen3 32B reuses the same packs; it has hybrid thinking whose default is unverified until pilot, so a reasoning allowance is assumed."
  ]
 }

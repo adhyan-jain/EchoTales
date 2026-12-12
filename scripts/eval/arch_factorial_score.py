@@ -23,6 +23,7 @@ import maven_arg_eval as M
 KEYS = ("LEA_P", "LEA_R", "LEA_F1", "CoNLL_F1", "false_merge_per_100_pred_links", "split_per_100_gold_links", "pred_links", "linking_coverage_pct")
 _MARK = re.compile(r"<m(\d+)>(.*?)</m>", re.S)
 _PAIR = re.compile(r"m(\d+)\s*:\s*(E\d+|X)\b")
+_LINK = re.compile(r"c(\d+):E(\d+)\s*=\s*B(\d+)")
 
 
 # ---------------------------------------------------------------------------------------------------- E3
@@ -46,26 +47,35 @@ def answer_pairs(text: str) -> dict[int, str]:
     return {int(i): e for i, e in _PAIR.findall(text)}
 
 
-def to_units(row: dict, text: str, chapter_len: dict[int, int] | None = None) -> dict[Any, list[tuple[int, int, str]]]:
-    """One answered E3 row -> {unit: [(start, end, cluster)]} (unit = LitBank doc, or P&P chapter). `X` mentions are dropped."""
+def mapping_from_answers(texts: list[str]) -> dict[tuple[int, int], int]:
+    """Round-2 linking answers (`cK:En=Bn`) -> {(chunk, entity): book entity}. Unmapped chunk entities stay chunk-scoped."""
+    return {(int(c), int(e)): int(b) for t in texts for c, e, b in _LINK.findall(t)}
+
+
+def to_units(row: dict, text: str, mapping: dict[tuple[int, int], int] | None = None) -> dict[Any, list[tuple[int, int, str]]]:
+    """One answered E3 row -> {unit: [(start, end, cluster)]} (unit = LitBank doc, or P&P chapter). `X` mentions are dropped.
+    With a round-2 `mapping`, P&P entities are labelled by BOOK entity so clusters join across chunks (whole-book scoring)."""
     _, spans = parse_marked(row["messages"][0]["content"])
     pairs = answer_pairs(text)
     out: dict[Any, list] = collections.defaultdict(list)
-    chapters = row["meta"].get("chapters")
+    segs = row["meta"].get("segments")
     for i, ent in pairs.items():
         if ent == "X" or i not in spans:
             continue
         a, b = spans[i]
         label = f"{row['item_id']}:{ent}"
-        if not chapters:
+        if mapping is not None and segs:
+            k = int(row["item_id"].rsplit("_b", 1)[1])
+            label = f"book:B{mapping[(k, int(ent[1:]))]}" if (k, int(ent[1:])) in mapping else label
+        if not segs:
             out[row["item_id"]].append((a, b, label))
             continue
         off = 0
-        for ch in chapters:  # block text = chapters joined with a blank line, so map back to chapter-local offsets
-            if a < off + chapter_len[ch] + 2:
-                out[int(ch)].append((a - off, b - off, label))
+        for ch, s0, e0 in segs:  # chunk text = segments joined by a blank line, so map back to chapter-local offsets
+            if a < off + (e0 - s0) + 2:
+                out[int(ch)].append((s0 + a - off, s0 + b - off, label))
                 break
-            off += chapter_len[ch] + 2
+            off += (e0 - s0) + 2
     return out
 
 
@@ -79,37 +89,41 @@ def _metrics(run: Any, name: str) -> dict[str, Any]:
     return {"headline_view": run.headline, "views": res}
 
 
-def score_e3(answered: list[tuple[dict, str]]) -> dict[str, Any]:
-    """answered: [(pack row, model answer text)] for ONE model. Returns metrics per split with its evidence label."""
+def score_e3(answered: list[tuple[dict, str]], link_texts: dict[str, list[str]] | None = None) -> dict[str, Any]:
+    """answered: [(pack row, model answer text)] for ONE model. link_texts: {split: round-2 answer texts}. Returns metrics per split
+    with its evidence label; P&P splits report both round-1-only (chunk-scoped ids) and the linked whole-book score (headline)."""
     groups: dict[str, list[tuple[dict, str]]] = collections.defaultdict(list)
     for r, t in answered:
-        groups[r["item_id"].split("_b")[0] if r["item_id"].startswith("pp_") else "litbank"].append((r, t))
+        groups[r["item_id"].rsplit("_b", 1)[0] if r["item_id"].startswith("pp_") else "litbank"].append((r, t))
     out: dict[str, Any] = {}
     for split, items in groups.items():
         if split == "litbank":
             docs = sorted({r["item_id"] for r, _ in items})
             gold, parsed = F.lb_gold(docs, "person")
-            sysu: dict = collections.defaultdict(list)
-            for r, t in items:
-                for u, v in to_units(r, t).items():
-                    sysu[u] += v
             tag = F.make_tagger(parsed, F.ner_ents(parsed, "ner_lb_80.json"))
-            run = F.Run(gold, docs, singleton_rule=True, tag=tag)
+            variants = {"round1": None}
+            units, single = docs, True
         else:
             lo, hi = (1, 20) if split == "pp_dev" else (21, 61)
             doc, gold = F.pp_gold(lo, hi)
             chapters = F.split_into_chapters(doc.tokens)
-            clen = {int(c[0]): len(c[3]) for c in chapters}
             texts = {int(c[0]): c[3] for c in chapters if lo <= int(c[0]) <= hi}
-            sysu = collections.defaultdict(list)
-            for r, t in items:
-                for u, v in to_units(r, t, clen).items():
-                    sysu[u] += v
-            done = sorted({int(c) for r, _ in items for c in r["meta"]["chapters"]} & set(gold))
+            units = sorted({int(c) for r, _ in items for c in r["meta"]["chapters"]} & set(gold))
             tag = F.make_tagger(texts, F.ner_ents(texts, f"ner_{split}.json"))
-            run = F.Run(gold, done, singleton_rule=False, tag=tag)
-        run.add("m", dict(sysu))
-        out[split] = {"evidence": items[0][0]["evidence"], "n_units": len(run.units), **_metrics(run, "m")}
+            mp = mapping_from_answers((link_texts or {}).get(split, []))
+            variants = {"round1_only": None, **({"linked": mp} if mp else {})}
+            single = False
+        res: dict[str, Any] = {"evidence": items[0][0]["evidence"], "n_units": len(units)}
+        for name, mp in variants.items():
+            sysu: dict = collections.defaultdict(list)
+            for r, t in items:
+                for u, v in to_units(r, t, mp).items():
+                    sysu[u] += v
+            run = F.Run(gold, units, singleton_rule=single, tag=tag)
+            run.add("m", dict(sysu))
+            res[name] = _metrics(run, "m")
+        res["headline"] = "linked" if "linked" in res else next(iter(variants))
+        out[split] = res
     return out
 
 
