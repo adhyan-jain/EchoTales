@@ -1,0 +1,14 @@
+{
+ "probe": "B1 first real design-sheet render, LotM ch1 cast (3 characters x 3 candidates), 2026-12-13",
+ "pipeline": "design_bible.py (facts + local qwen2.5:7b gap fill with avoid list) -> design_sheet_render.py (Z-Image Turbo, 512-token budget, genre lead induced from the novel's text) ; contact sheet at data/scratch/q1_lotm/design_sheets_contact.png (images not committed)",
+ "observed_by_orchestrator_only": "three characters are visibly distinct (green/orange tweed with grimoire; burgundy/charcoal with silver locket; teal with magnifying glass on a chain), period-plausible dress, consistent clean cel-shaded style, full-body on neutral background",
+ "weaknesses": [
+  "faces are generic young men and nearly interchangeable across characters",
+  "the same brownish-yellow coat appears on all three (it comes straight from the induced dress list)",
+  "candidates within a character vary mostly in hair and small details",
+  "designs are mostly invented by a 7B model because extraction attests only hair and eye colour for one character and nothing for two (ch1 only)",
+  "age band, build and personality are not expressed"
+ ],
+ "limits": "one viewer (the orchestrator), no blind judging, no comparison with ChatGPT or hand specs, one chapter; the B1 gate (at least 45% wins vs hand specs on RI by two judges) is NOT run",
+ "verdict": "promising proof that facts to brief to sheet works end to end with distinct looks; not evidence of ChatGPT-level design"
+}
