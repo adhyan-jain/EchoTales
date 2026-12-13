@@ -1,0 +1,21 @@
+{
+ "probe": "Q4 first real-data run, RI ch1-3, local (V7 derived storyboard letters) vs ChatGPT baseline (ch1: its script dialogue; ch2-3: OCR of its images), scorer scripts/eval/invented_facts.py after the name-check fix, run locally 2026-12-13",
+ "unmatched_dialogue_units": {
+  "ch1": {
+   "local": "45/79",
+   "chatgpt": "85/100"
+  },
+  "ch2": {
+   "local": "14/33",
+   "chatgpt": "65/65"
+  },
+  "ch3": {
+   "local": "25/38",
+   "chatgpt": "47/47"
+  }
+ },
+ "names": "not informative: remaining flags are all-caps sound effects in local (THUD, DRIZZLE, BOOM) and OCR garbage or prompt vocabulary in ChatGPT (Iwill, Chapebr, Storyboard); a name-based invented-fact claim is not supported",
+ "kinship_ranks": "not informative without a per-chapter inventory of attested relations (every term counted as unsupported); inventory not built",
+ "win_rule": "NOT evaluated: needs 6 chapters, a working name/kinship check and no OCR confound; the comparison rate column is degenerate after the name fix (denominator counts only flagged items) and must be recomputed over units",
+ "reading": "Only the unmatched-dialogue rate carries signal: local storyboard lettering matches the book more often than ChatGPT's (42-66% unmatched vs 85-100%), but local lettering is also paraphrased, and ChatGPT ch2-3 numbers include OCR noise. Exploratory, no claim of a win."
+}
