@@ -8,15 +8,36 @@ turns long lines into clause-sized follow-up balloons without an LLM.
 from __future__ import annotations
 
 import re
+import string
 
 TARGET_WORDS = 12
 HARD_WORDS = 20
 
 _CLAUSE_END = re.compile(r"(?<=[,;:!?])\s+|\s+(?=(?:and|but|so|because|while|when|then)\s+)", re.IGNORECASE)
+_FUNCTION_WORDS = frozenset(["a", "an", "the", "of", "to", "and", "in", "on", "at", "his", "her", "my", "your", "their", "with", "for", "that", "as", "by"])
 
 
-def _word_chunks(words: list[str], limit: int) -> list[str]:
-    return [" ".join(words[i : i + limit]) for i in range(0, len(words), limit)]
+def _word_chunks(words: list[str], limit: int, hard_cap: int) -> list[list[str]]:
+    count = (len(words) + limit - 1) // limit
+    # A cap of two cannot partition an odd number of words without a singleton.
+    minimum = 1 if len(words) < count * 2 else 2
+    chunks = []
+    start = 0
+    for index in range(1, count):
+        ideal = round(index * len(words) / count)
+        remaining = count - index
+        low = max(start + minimum, len(words) - remaining * hard_cap, ideal - 3)
+        high = min(start + hard_cap, len(words) - remaining * minimum, ideal + 3)
+        # Prefer a natural ending near the balanced cut while leaving room for
+        # every remaining piece under the hard cap.
+        cut = min(
+            range(low, high + 1),
+            key=lambda pos: (words[pos - 1].strip(string.punctuation).lower() in _FUNCTION_WORDS, abs(pos - ideal)),
+        )
+        chunks.append(words[start:cut])
+        start = cut
+    chunks.append(words[start:])
+    return chunks
 
 
 def condense_text(text: str, *, target: int = TARGET_WORDS, hard_cap: int = HARD_WORDS) -> list[str]:
@@ -29,27 +50,44 @@ def condense_text(text: str, *, target: int = TARGET_WORDS, hard_cap: int = HARD
     if not clean:
         return []
     limit = min(target, hard_cap)
+    if limit < 2:
+        raise ValueError("target and hard_cap must be at least 2")
     clauses = [p.strip() for p in _CLAUSE_END.split(clean) if p.strip()]
-    chunks: list[str] = []
+    chunks: list[list[str]] = []
     current: list[str] = []
     for clause in clauses:
         words = clause.split()
         if len(words) > limit:
             if current:
-                chunks.append(" ".join(current))
+                chunks.append(current)
                 current = []
-            chunks.extend(_word_chunks(words, limit))
+            chunks.extend(_word_chunks(words, limit, hard_cap))
             continue
         if current and len(current) + len(words) > limit:
-            chunks.append(" ".join(current))
+            chunks.append(current)
             current = []
         current.extend(words)
         if len(current) >= limit:
-            chunks.append(" ".join(current))
+            chunks.append(current)
             current = []
     if current:
-        chunks.append(" ".join(current))
-    return chunks or _word_chunks(clean.split(), limit)
+        chunks.append(current)
+    # Clause boundaries can leave a singleton even when long clauses are balanced.
+    for index in range(len(chunks) - 1, -1, -1):
+        if len(chunks[index]) != 1 or len(chunks) == 1:
+            continue
+        neighbour = index - 1 if index else 1
+        if len(chunks[neighbour]) < hard_cap:
+            if neighbour < index:
+                chunks[neighbour].extend(chunks.pop(index))
+            else:
+                chunks[neighbour][:0] = chunks.pop(index)
+        elif len(chunks[neighbour]) > 2:
+            if neighbour < index:
+                chunks[index].insert(0, chunks[neighbour].pop())
+            else:
+                chunks[index].append(chunks[neighbour].pop(0))
+    return [" ".join(chunk) for chunk in chunks]
 
 
 def condense_storyboard(storyboard):
