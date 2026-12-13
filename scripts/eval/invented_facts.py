@@ -10,7 +10,7 @@ objects may explicitly list names, kinship and ranks assertions. Inventory:
 [{"term": "sister", "subject": "Mira", "object": "Sol"}], "ranks":
 [{"term": "captain", "subject": "Mira"}]}. Facts are chapter-scoped.
 Lexical term support does not establish who a relation belongs to; review quotes.
-Rates for facts use extracted assertion occurrences; unmatched uses readable units.
+Fact rates use flagged units / total units; unmatched uses readable units.
 A plan is JSONL with panel_id, prompt and cast [{self_id, label}]. Descriptors
 are attributed only in single-character panels, since multi-cast prompts are ambiguous.
 """
@@ -96,14 +96,20 @@ def evaluate(index, units, inventory):
                              value.casefold() in (names if key == "names" else terms[key]))
                 if not supported:
                     findings[key].append({"unit": i, "quote": value})
-    result = {key: {"count": len(values), "denominator": totals[key],
-                    "rate": len(values) / totals[key] if totals[key] else None, "quotes": values}
-              for key, values in findings.items()}
+    result = {}
+    for key, values in findings.items():
+        flagged = len({v["unit"] for v in values})
+        result[key] = {"count": len(values), "assertion_count": totals[key],
+                       "units_with_flag": flagged, "denominator": len(units),
+                       "rate": flagged / len(units) if units else None, "quotes": values}
     metrics = dialogue_metrics(index, units)
     unmatched = [{"unit": i, "quote": row["quote"]} for i, row in enumerate(metrics["units"]) if row["status"] == "unmatched"]
     readable = len(units) - metrics["counts"]["unreadable"]
     result["unmatched"] = {"count": len(unmatched), "denominator": readable,
-                           "rate": len(unmatched) / readable if readable else None, "quotes": unmatched}
+                           "units_with_flag": len(unmatched), "rate": len(unmatched) / readable if readable else None, "quotes": unmatched}
+    flagged_units = {v["unit"] for values in findings.values() for v in values} | {v["unit"] for v in unmatched}
+    result["any"] = {"count": len(flagged_units), "units_with_flag": len(flagged_units),
+                     "denominator": len(units), "rate": len(flagged_units) / len(units) if units else None}
     return result
 
 
@@ -124,20 +130,23 @@ def identity_consistency(rows):
 
 
 def comparison(chapters):
+    metrics = ("names", "kinship", "ranks", "unmatched", "any")
     rows = []
     for chapter in chapters:
-        scores = {}
-        for system, report in chapter["systems"].items():
-            facts = [report[k] for k in ("names", "kinship", "ranks")]
-            count = sum(f["count"] for f in facts)
-            denom = sum(f["denominator"] for f in facts)
-            scores[system] = {"count": count, "denominator": denom, "rate": count / denom if denom else None}
-        local, frontier = scores.get("local", {}), scores.get("frontier", {})
-        a, b = local.get("rate"), frontier.get("rate")
-        rows.append({"chapter": chapter["chapter"], "systems": scores,
-                     "local_lower": a < b if a is not None and b is not None else None})
-    wins = sum(r["local_lower"] is True for r in rows)
-    return {"rows": rows, "win_count": wins, "win": len(rows) == 6 and len({r["chapter"] for r in rows}) == 6 and wins >= 5}
+        scores = {system: {key: report[key] for key in metrics}
+                  for system, report in chapter["systems"].items()}
+        lower = {}
+        for key in metrics:
+            a = scores.get("local", {}).get(key, {}).get("rate")
+            b = scores.get("frontier", {}).get(key, {}).get("rate")
+            lower[key] = a < b if a is not None and b is not None else None
+        rows.append({"chapter": chapter["chapter"], "systems": scores, "local_lower": lower})
+    eligible = len(rows) == 6 and len({r["chapter"] for r in rows}) == 6
+    summary = {}
+    for key in metrics:
+        wins = sum(r["local_lower"][key] is True for r in rows)
+        summary[key] = {"win_count": wins, "win": eligible and wins >= 5}
+    return {"rows": rows, "metrics": summary}
 
 
 def main():

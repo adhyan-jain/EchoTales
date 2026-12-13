@@ -22,12 +22,19 @@ def test_empty_and_win_rule():
     result = evaluate({"blocks": []}, [], {})
     assert all(v["rate"] is None for v in result.values())
     assert identity_consistency([]) == {}
-    def report(n):
-        return {k: {"count": n, "denominator": 10} for k in ("names", "kinship", "ranks")}
-    chapters = [{"chapter": i, "systems": {"local": report(0 if i < 5 else 1), "frontier": report(1)}} for i in range(6)]
-    assert comparison(chapters)["win_count"] == 5
-    assert comparison(chapters)["win"]
-    assert not comparison(chapters[:5])["win"]
+    index = {"blocks": [{"index": 0, "text": "Mira said “Hello.”"}]}
+    clean = evaluate(index, [{"text": "Hello.", "names": []}], {})
+    worse = evaluate(index, [{"text": "Wrong.", "names": ["Zorvak"],
+                              "kinship": ["sister"], "ranks": ["king"]}], {})
+    assert all(clean[k]["rate"] == 0 for k in ("names", "kinship", "ranks", "unmatched", "any"))
+    chapters = [{"chapter": i, "systems": {"local": clean if i < 5 else worse,
+                                             "frontier": worse}} for i in range(6)]
+    scores = comparison(chapters)["metrics"]
+    assert all(v == {"win_count": 5, "win": True} for v in scores.values())
+    assert not comparison(chapters[:5])["metrics"]["any"]["win"]
+    chapters[4]["systems"]["local"] = worse
+    assert not comparison(chapters)["metrics"]["any"]["win"]
+
 
 
 def test_automatic_names_use_common_words_and_source():
@@ -36,7 +43,8 @@ def test_automatic_names_use_common_words_and_source():
              "Blood. Evening. Whether. Three. Since."]
     names = evaluate(index, units, {})["names"]
     assert names["quotes"] == [{"unit": 0, "quote": "Zorvak"}]
-    assert names["denominator"] == 1
+    assert names["denominator"] == 3
+    assert names["rate"] == 1 / 3
 
 
 def test_multiword_and_initial_names():
