@@ -145,3 +145,36 @@ def test_score_both_orders(tmp_path):
     assert result['pooled']['non_ties'] == 6
     assert result['inter_judge_agreement'] == pytest.approx(2 / 3)
     assert result['agreement_comparisons'] == 3
+
+
+def test_calibration(tmp_path, monkeypatch):
+    a, b, ids = setup_pair(tmp_path, 20)
+    sides = iter([0, 1] * 10)
+    monkeypatch.setattr(bp.secrets, 'randbelow', lambda _: next(sides))
+    out = tmp_path / 'out'
+    bp.build(a, b, ids, out, 'A', 'B')
+    key = out / 'key_SEALED.json'
+    mapping = json.loads(key.read_text())['left']
+    answers = tmp_path / 'answers.csv'
+    bp.make_known_answers(a, b, answers, 'A')
+    judgments = tmp_path / 'judgments.csv'
+    with judgments.open('w', newline='') as f:
+        writer = csv.writer(f)
+        writer.writerow(('id', 'judge', 'winner'))
+        for n, (ident, left) in enumerate(mapping.items()):
+            correct = 'left' if left == 'A' else 'right'
+            writer.writerow((ident, 'right', correct))
+            writer.writerow((ident, 'biased', 'left'))
+            writer.writerow((ident, 'ties', 'tie' if n < 4 else correct))
+    result = bp.calibrate(answers, judgments, key)['judges']
+    assert result['right'] == {'correct': 20, 'wrong': 0, 'tie': 0, 'total': 20,
+                               'correct_fraction': 1.0, 'passed': True}
+    assert result['biased']['correct'] == 10
+    assert not result['biased']['passed']
+    assert result['ties']['tie'] == 4
+    assert result['ties']['correct_fraction'] == 0.8
+    assert not result['ties']['passed']
+    assert bp.calibrate(answers, judgments, key, 0.8)['judges']['ties']['passed']
+    key.write_bytes(key.read_bytes() + b' ')
+    with pytest.raises(ValueError, match='commitment mismatch'):
+        bp.calibrate(answers, judgments, key)

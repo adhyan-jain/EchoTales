@@ -181,6 +181,63 @@ def score(manifest, judgements, key_path, allow_small=False):
             'note': 'Pooled votes include repeated judgments of the same pair; sign-test independence is not guaranteed.'}
 
 
+def make_known_answers(good_dir, damaged_dir, out, good_engine):
+    if not good_engine.strip() or good_engine == 'tie':
+        raise ValueError('Good engine label must be nonempty and not tie')
+    good = {p.name for p in Path(good_dir).glob('*.png') if p.is_file()}
+    damaged = {p.name for p in Path(damaged_dir).glob('*.png') if p.is_file()}
+    if not good or good != damaged:
+        raise ValueError('Directories must contain matching nonempty PNG sets')
+    with Path(out).open('w', newline='') as f:
+        writer = csv.writer(f)
+        writer.writerow(('id', 'correct_engine'))
+        writer.writerows((Path(name).stem, good_engine) for name in sorted(good))
+
+
+def calibrate(known_answers, judgements, key_path, min_correct_fraction=0.85):
+    if not 0 <= min_correct_fraction <= 1:
+        raise ValueError('Minimum correct fraction must be between 0 and 1')
+    key_path = Path(key_path)
+    raw = key_path.read_bytes()
+    commitment = (key_path.parent / 'key_commitment.txt').read_text().strip()
+    if not secrets.compare_digest(hashlib.sha256(raw).hexdigest(), commitment):
+        raise ValueError('Key commitment mismatch')
+    key = json.loads(raw)
+    labels, mapping = key['labels'], key['left']
+    with Path(known_answers).open(newline='') as f:
+        rows = list(csv.DictReader(f))
+    answers = {}
+    for row in rows:
+        ident, engine = (row.get(k, '').strip() for k in ('id', 'correct_engine'))
+        if not ident or ident in answers or engine not in labels:
+            raise ValueError('Invalid or duplicate known answer')
+        answers[ident] = engine
+    if (len(labels) != 2 or labels[0] == labels[1] or 'tie' in labels
+            or not answers or set(mapping) != set(answers)
+            or any(v not in labels for v in mapping.values())):
+        raise ValueError('Invalid key or key IDs do not match known answers')
+    votes = defaultdict(dict)
+    with Path(judgements).open(newline='') as f:
+        for row in csv.DictReader(f):
+            ident, judge, winner = (row.get(k, '').strip() for k in ('id', 'judge', 'winner'))
+            if ident not in answers or not judge or winner not in ('left', 'right', 'tie') or ident in votes[judge]:
+                raise ValueError('Invalid or duplicate judgment')
+            votes[judge][ident] = winner
+    if not votes or any(set(v) != set(answers) for v in votes.values()):
+        raise ValueError('Each judge must score every known answer exactly once')
+    results = {}
+    for judge, entries in votes.items():
+        ties = sum(w == 'tie' for w in entries.values())
+        correct = sum(w != 'tie' and ((w == 'left') == (mapping[i] == answers[i]))
+                      for i, w in entries.items())
+        total = len(entries)
+        fraction = correct / total
+        results[judge] = {'correct': correct, 'wrong': total - correct - ties, 'tie': ties,
+                          'total': total, 'correct_fraction': fraction,
+                          'passed': fraction >= min_correct_fraction}
+    return {'judges': results}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest='command', required=True)
@@ -192,11 +249,22 @@ def main():
     for arg in ('manifest', 'judgements', 'key'):
         s.add_argument('--' + arg, required=True)
     s.add_argument('--allow-small', action='store_true')
+    c = subs.add_parser('calibrate')
+    for arg in ('known-answers', 'judgements', 'key'):
+        c.add_argument('--' + arg, required=True)
+    c.add_argument('--min-correct-fraction', type=float, default=0.85)
+    m = subs.add_parser('make-known-answers')
+    for arg in ('good-dir', 'damaged-dir', 'out', 'good-engine'):
+        m.add_argument('--' + arg, required=True)
     args = parser.parse_args()
     if args.command == 'build':
         build(args.a_dir, args.b_dir, args.ids, args.out, args.label_a, args.label_b, args.both_orders)
-    else:
+    elif args.command == 'score':
         print(json.dumps(score(args.manifest, args.judgements, args.key, args.allow_small), indent=2))
+    elif args.command == 'calibrate':
+        print(json.dumps(calibrate(args.known_answers, args.judgements, args.key, args.min_correct_fraction), indent=2))
+    else:
+        make_known_answers(args.good_dir, args.damaged_dir, args.out, args.good_engine)
 
 
 if __name__ == '__main__':
