@@ -10,7 +10,7 @@ objects may explicitly list names, kinship and ranks assertions. Inventory:
 [{"term": "sister", "subject": "Mira", "object": "Sol"}], "ranks":
 [{"term": "captain", "subject": "Mira"}]}. Facts are chapter-scoped.
 Lexical term support does not establish who a relation belongs to; review quotes.
-Fact rates use flagged units / total units; unmatched uses readable units.
+Fact rates use flagged non-sfx units / non-sfx units; unmatched uses readable dialogue.
 A plan is JSONL with panel_id, prompt and cast [{self_id, label}]. Descriptors
 are attributed only in single-character panels, since multi-cast prompts are ambiguous.
 """
@@ -31,6 +31,7 @@ RANK = re.compile(r"\b(?:king|queen|prince|princess|emperor|empress|captain|gene
 NAME = re.compile(r"\b[A-Z][a-z]+(?:[-'][A-Z]?[a-z]+)*\b")
 WORD = re.compile(r"\b[A-Za-z]+(?:[-’'][A-Za-z]+)*\b")
 SUFFIX = re.compile(r"(?:['’](?:s|ve|ll|re|d|m)|n['’]t)$", re.I)
+SFX = re.compile(r"[A-Z]+(?:[-'’][A-Z]+)*(?:\s+[A-Z]+(?:[-'’][A-Z]+)*){0,2}[.!?]*")
 COMMON_WORDS = frozenset(
     word for line in Path(__file__).with_name("common_words.txt").read_text(encoding="utf-8").splitlines()
     if not line.startswith("#") for word in line.split()
@@ -46,6 +47,14 @@ def _text(unit):
     if isinstance(unit, str):
         return unit
     return " ".join(unit["parts"]) if "parts" in unit else unit.get("text") or ""
+
+
+def _unit_class(unit):
+    if isinstance(unit, str):
+        return "sfx" if SFX.fullmatch(unit.strip()) else "dialogue"
+    if unit.get("kind") == "sfx":
+        return "sfx"
+    return "narration" if unit.get("kind") in ("narration", "caption") else "dialogue"
 
 
 def _base(word):
@@ -82,7 +91,11 @@ def evaluate(index, units, inventory):
     terms = {key: {v["term"].casefold() for v in inventory.get(key, [])} for key in ("kinship", "ranks")}
     findings = {key: [] for key in ("names", "kinship", "ranks")}
     totals = dict.fromkeys(findings, 0)
+    classes = [_unit_class(unit) for unit in units]
+    scored_count = len(units) - classes.count("sfx")
     for i, unit in enumerate(units):
+        if classes[i] == "sfx":
+            continue
         text = _text(unit)
         explicit = unit if isinstance(unit, dict) else {}
         for key, pattern in (("names", NAME), ("kinship", KIN), ("ranks", RANK)):
@@ -100,16 +113,20 @@ def evaluate(index, units, inventory):
     for key, values in findings.items():
         flagged = len({v["unit"] for v in values})
         result[key] = {"count": len(values), "assertion_count": totals[key],
-                       "units_with_flag": flagged, "denominator": len(units),
-                       "rate": flagged / len(units) if units else None, "quotes": values}
-    metrics = dialogue_metrics(index, units)
-    unmatched = [{"unit": i, "quote": row["quote"]} for i, row in enumerate(metrics["units"]) if row["status"] == "unmatched"]
-    readable = len(units) - metrics["counts"]["unreadable"]
+                       "units_with_flag": flagged, "denominator": scored_count,
+                       "rate": flagged / scored_count if scored_count else None, "quotes": values}
+    # Match only dialogue, retaining original indexes for actionable quotes.
+    dialogue = [(i, unit) for i, unit in enumerate(units) if classes[i] == "dialogue"]
+    metrics = dialogue_metrics(index, [unit for _, unit in dialogue])
+    unmatched = [{"unit": i, "quote": row["quote"]} for (i, _), row in zip(dialogue, metrics["units"], strict=True) if row["status"] == "unmatched"]
+    readable = len(dialogue) - metrics["counts"]["unreadable"]
     result["unmatched"] = {"count": len(unmatched), "denominator": readable,
                            "units_with_flag": len(unmatched), "rate": len(unmatched) / readable if readable else None, "quotes": unmatched}
     flagged_units = {v["unit"] for values in findings.values() for v in values} | {v["unit"] for v in unmatched}
     result["any"] = {"count": len(flagged_units), "units_with_flag": len(flagged_units),
-                     "denominator": len(units), "rate": len(flagged_units) / len(units) if units else None}
+                     "denominator": scored_count, "rate": len(flagged_units) / scored_count if scored_count else None}
+    result["sfx_units"] = classes.count("sfx")
+    result["narration_units"] = classes.count("narration")
     return result
 
 
@@ -133,7 +150,7 @@ def comparison(chapters):
     metrics = ("names", "kinship", "ranks", "unmatched", "any")
     rows = []
     for chapter in chapters:
-        scores = {system: {key: report[key] for key in metrics}
+        scores = {system: {key: report[key] for key in (*metrics, "sfx_units", "narration_units")}
                   for system, report in chapter["systems"].items()}
         lower = {}
         for key in metrics:

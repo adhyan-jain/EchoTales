@@ -20,7 +20,7 @@ def test_counts_and_identity():
 
 def test_empty_and_win_rule():
     result = evaluate({"blocks": []}, [], {})
-    assert all(v["rate"] is None for v in result.values())
+    assert all(result[k]["rate"] is None for k in ("names", "kinship", "ranks", "unmatched", "any"))
     assert identity_consistency([]) == {}
     index = {"blocks": [{"index": 0, "text": "Mira said “Hello.”"}]}
     clean = evaluate(index, [{"text": "Hello.", "names": []}], {})
@@ -54,3 +54,41 @@ def test_multiword_and_initial_names():
     index["blocks"][0]["text"] = "aldric vane walked."
     assert evaluate(index, ["Aldric Vane arrived."], {})["names"]["count"] == 0
     assert evaluate(index, ['"Zorvak’s here."'], {})["names"]["count"] == 1
+
+
+def test_sfx_only_has_no_scored_units():
+    units = ["THUD", "CRACK!", "SHOUT...", "DRIZZLE", "KA-BOOM", "DON'T STOP!",
+             {"kind": "sfx", "text": "King Zorvak", "names": ["Zorvak"], "ranks": ["king"]}]
+    result = evaluate({"blocks": []}, units, {})
+    assert result["sfx_units"] == len(units)
+    assert result["narration_units"] == 0
+    for key in ("names", "kinship", "ranks", "unmatched", "any"):
+        assert result[key]["count"] == result[key]["denominator"] == 0
+        assert result[key]["rate"] is None
+
+
+def test_mixed_units_filter_dialogue_and_keep_original_indexes():
+    index = {"blocks": [{"index": 0, "text": 'Mira said “Hello there.”'}]}
+    units = ["THUD", {"kind": "narration", "text": "Zorvak met the king."},
+             {"kind": "caption", "text": "A quiet day."}, "Hello there.",
+             "Missing words.", {"kind": "dialogue", "text": "CRACK"}, "FOUR LOUD SOUND WORDS"]
+    result = evaluate(index, units, {})
+    assert (result["sfx_units"], result["narration_units"]) == (1, 2)
+    assert result["names"]["denominator"] == result["any"]["denominator"] == 6
+    assert result["ranks"]["quotes"] == [{"unit": 1, "quote": "king"}]
+    assert result["unmatched"]["denominator"] == 4
+    assert [row["unit"] for row in result["unmatched"]["quotes"]] == [4, 5, 6]
+    table = comparison([{"chapter": 1, "systems": {"local": result}}])["rows"][0]
+    assert table["systems"]["local"]["sfx_units"] == 1
+    assert table["systems"]["local"]["narration_units"] == 2
+
+
+def test_win_rule_uses_filtered_rates():
+    index = {"blocks": [{"index": 0, "text": 'Mira said “Hello there.”'}]}
+    local = evaluate(index, ["THUD", "Hello there."], {})
+    frontier = evaluate(index, ["CRACK", "Missing words."], {})
+    chapters = [{"chapter": i, "systems": {"local": local if i < 5 else frontier,
+                                              "frontier": frontier}} for i in range(6)]
+    assert comparison(chapters)["metrics"]["unmatched"] == {"win_count": 5, "win": True}
+    chapters[4]["systems"]["local"] = frontier
+    assert comparison(chapters)["metrics"]["unmatched"] == {"win_count": 4, "win": False}
