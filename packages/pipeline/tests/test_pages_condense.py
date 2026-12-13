@@ -43,3 +43,10 @@ def test_default_balloon_median_stays_within_target() -> None:
     words = ["the", "baker", "saw", "an", "enormous", "cloud", "of", "purple", "flour", "drifting", "past", "his", "window"] * 8
     pieces = condense_text(" ".join(words))
     assert statistics.median(len(piece.split()) for piece in pieces) <= 12
+
+
+def test_balloon_does_not_end_on_like() -> None:
+    text = "But why does it still feel like a blunt knife is slicing through my brains"
+    parts = condense_text(text)
+    assert all(part.split()[-1].lower().strip(".,!?") != "like" for part in parts)
+    assert " ".join(parts).split() == text.split()

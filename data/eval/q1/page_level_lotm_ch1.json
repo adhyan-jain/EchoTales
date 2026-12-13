@@ -1,0 +1,7 @@
+{
+ "probe": "Q1 page-level check on LotM ch1 (first LotM whole-chapter V7 render, no RI anchors), 2026-12-13",
+ "render": "30 harness panels, 32 derived panels, 47 letters mapped to 47 (none lost); storyboard-derived pages: 23 slices off, 26 slices with --condense-lettering",
+ "visual_check": "one slice inspected side by side: condensation turns two long balloons into three shorter ones that stay inside the frame and clear of the face",
+ "defect_found": "the balanced split ended a balloon on a dangling 'like' ('...STILL FEEL LIKE' / 'A BLUNT KNIFE...'); 'like' is not in the condense function-word list",
+ "limits": "one slice looked at, not all 26; no clipped-balloon counter exists, so 0 clipped is not claimed; LotM ch2-3 not rendered; second genre now has one chapter so the multi-genre check is thin"
+}
