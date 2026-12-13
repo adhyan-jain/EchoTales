@@ -82,3 +82,34 @@ def test_score_and_commitment(tmp_path):
     key_path.write_bytes(key_path.read_bytes() + b' ')
     with pytest.raises(ValueError, match='commitment mismatch'):
         bp.score(manifest, judgments, key_path, True)
+
+
+def test_both_orders(tmp_path, monkeypatch):
+    a, b, ids = setup_pair(tmp_path)
+    seen = set()
+    for seed in range(200):
+        monkeypatch.setattr(bp.secrets, 'randbelow', random.Random(seed).randrange)
+        out = tmp_path / str(seed)
+        bp.build(a, b, ids, out, 'A', 'B', both_orders=True)
+        left = json.loads((out / 'key_SEALED.json').read_text())['left']['p0']
+        seen.add(left)
+        with (out / 'blind_manifest.csv').open(newline='') as f:
+            assert list(csv.DictReader(f)) == [
+                {'id': 'p0', 'order': 'o1', 'sheet': 'pairs/p0__o1.png'},
+                {'id': 'p0', 'order': 'o2', 'sheet': 'pairs/p0__o2.png'},
+            ]
+        with Image.open(out / 'pairs/p0__o1.png') as first, Image.open(out / 'pairs/p0__o2.png') as second:
+            assert first.crop((0, 30, 20, 50)).tobytes() == second.crop((20, 30, 40, 50)).tobytes()
+            assert first.crop((20, 30, 40, 50)).tobytes() == second.crop((0, 30, 20, 50)).tobytes()
+            assert first.getpixel((1, 31)) == ((255, 0, 0) if left == 'A' else (0, 0, 255))
+            assert second.getpixel((1, 31)) == ((0, 0, 255) if left == 'A' else (255, 0, 0))
+    assert seen == {'A', 'B'}
+
+
+def test_flag_off_matches_default(tmp_path, monkeypatch):
+    a, b, ids = setup_pair(tmp_path)
+    for name, kwargs in [('default', {}), ('off', {'both_orders': False})]:
+        monkeypatch.setattr(bp.secrets, 'randbelow', random.Random(42).randrange)
+        bp.build(a, b, ids, tmp_path / name, 'A', 'B', **kwargs)
+    for path in ('pairs/p0.png', 'blind_manifest.csv', 'key_SEALED.json', 'key_commitment.txt'):
+        assert (tmp_path / 'default' / path).read_bytes() == (tmp_path / 'off' / path).read_bytes()

@@ -19,7 +19,7 @@ from PIL import Image, ImageDraw
 CAPTIONS = ('Left', 'Right')
 
 
-def build(a_dir, b_dir, ids_file, out, label_a, label_b):
+def build(a_dir, b_dir, ids_file, out, label_a, label_b, both_orders=False):
     if not label_a.strip() or not label_b.strip() or label_a == label_b or 'tie' in (label_a, label_b):
         raise ValueError('Engine labels must be distinct and nonempty')
     ids = Path(ids_file).read_text().splitlines()
@@ -43,14 +43,17 @@ def build(a_dir, b_dir, ids_file, out, label_a, label_b):
         paths = pair if left_a else pair[::-1]
         with Image.open(paths[0]) as first, Image.open(paths[1]) as second:
             images = [first.convert('RGB'), second.convert('RGB')]
-        canvas = Image.new('RGB', (sum(i.width for i in images), max(i.height for i in images) + 30), 'white')
-        draw = ImageDraw.Draw(canvas)
-        x = 0
-        for image, caption in zip(images, CAPTIONS, strict=True):
-            draw.text((x + 5, 5), caption, fill='black')
-            canvas.paste(image, (x, 30))
-            x += image.width
-        canvas.save(out / 'pairs' / f'{ident}.png')
+        orders = (('o1', images), ('o2', images[::-1])) if both_orders else (('', images),)
+        for order, ordered_images in orders:
+            canvas = Image.new('RGB', (sum(i.width for i in ordered_images), max(i.height for i in ordered_images) + 30), 'white')
+            draw = ImageDraw.Draw(canvas)
+            x = 0
+            for image, caption in zip(ordered_images, CAPTIONS, strict=True):
+                draw.text((x + 5, 5), caption, fill='black')
+                canvas.paste(image, (x, 30))
+                x += image.width
+            suffix = f'__{order}' if order else ''
+            canvas.save(out / 'pairs' / f'{ident}{suffix}.png')
     # Labels are committed along with assignments, including when all left sides match.
     key = {'labels': [label_a, label_b], 'left': mapping}
     raw = (json.dumps(key, sort_keys=True, indent=2) + '\n').encode()
@@ -60,8 +63,12 @@ def build(a_dir, b_dir, ids_file, out, label_a, label_b):
     (out / 'key_commitment.txt').write_text(hashlib.sha256(raw).hexdigest() + '\n')
     with (out / 'blind_manifest.csv').open('w', newline='') as f:
         writer = csv.writer(f)
-        writer.writerow(('id', 'sheet path'))
-        writer.writerows((i, f'pairs/{i}.png') for i in ids)
+        if both_orders:
+            writer.writerow(('id', 'order', 'sheet'))
+            writer.writerows((i, order, f'pairs/{i}__{order}.png') for i in ids for order in ('o1', 'o2'))
+        else:
+            writer.writerow(('id', 'sheet path'))
+            writer.writerows((i, f'pairs/{i}.png') for i in ids)
 
 
 def stats(rows, labels):
@@ -124,13 +131,14 @@ def main():
     b = subs.add_parser('build')
     for arg in ('a-dir', 'b-dir', 'ids', 'out', 'label-a', 'label-b'):
         b.add_argument('--' + arg, required=True)
+    b.add_argument('--both-orders', action='store_true')
     s = subs.add_parser('score')
     for arg in ('manifest', 'judgements', 'key'):
         s.add_argument('--' + arg, required=True)
     s.add_argument('--allow-small', action='store_true')
     args = parser.parse_args()
     if args.command == 'build':
-        build(args.a_dir, args.b_dir, args.ids, args.out, args.label_a, args.label_b)
+        build(args.a_dir, args.b_dir, args.ids, args.out, args.label_a, args.label_b, args.both_orders)
     else:
         print(json.dumps(score(args.manifest, args.judgements, args.key, args.allow_small), indent=2))
 
