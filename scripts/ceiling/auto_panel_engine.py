@@ -1,18 +1,31 @@
-"""100% Autonomous SceneBreakdown + VolumeCensus + DB -> WorldBible -> Emotion/Shot Plan -> Zero-LoRA-Minor Render."""
+"""100% Autonomous SceneBreakdown + VolumeCensus + DB -> WorldBible -> Emotion/Shot Plan -> Zero-LoRA-Minor Render.
+
+Flashback-safe story positions require a numeric position field from a future
+breakdown producer; chapter and block offsets currently represent discourse order.
+"""
 
 from __future__ import annotations
 
-import os
 import json
+import os
 import re
 import sqlite3
 import urllib.request
 from collections import Counter
+from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
-from scripts.ceiling import action_pose, body_state, crowd_variety, fallback_ladder, short_scene_prompt, staging_spec, style_lock
+from scripts.ceiling import (
+    action_pose,
+    body_state,
+    crowd_variety,
+    fallback_ladder,
+    short_scene_prompt,
+    staging_spec,
+    style_lock,
+)
 from scripts.ceiling.ccip_utils import detect_faces, embed_ccip
 from scripts.ceiling.prop_ledger import strip_hidden
 from scripts.ceiling.run_sentinels import _vlm_check
@@ -339,11 +352,49 @@ def scoped_prop_note(ledger: dict[str, Any], window: tuple[int, int] | None) -> 
     )
 
 
+def _apply_epoch_traits(conn: sqlite3.Connection, novel_id: str, persona_rows: list[Any],
+                        position: float, chapter: int, block: float | None, info: dict[str, Any]) -> None:
+    """Read temporal persona facts when the database has the complete temporal schema."""
+    from echotales.core.enums import TargetKind
+    from echotales.core.epoch_traits import epoch_traits
+    from echotales.core.models import DiscoursePosition
+    from echotales.core.store import Store
+
+    required = {"timeline_id", "story_from_lb", "story_from_ub", "story_to_lb", "story_to_ub",
+                "learned_offset", "observer_id", "asserted_by", "truth_status", "retracted_offset",
+                "evidence", "confidence"}
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(attribute)")}
+    if not required <= columns:
+        return
+    # Reuse the store's canonical row-to-Attribute conversion without opening or migrating the database.
+    store = Store.__new__(Store)
+    store.conn = conn
+    old_factory = conn.row_factory
+    conn.row_factory = sqlite3.Row
+    try:
+        for (persona_id,) in persona_rows:
+            allowed_ids = {r[0] for r in conn.execute("SELECT id FROM attribute WHERE novel_id=? AND target_id=?", (novel_id, persona_id))}
+            facts = [f for f in store.get_attributes(TargetKind.PERSONA, persona_id)
+                     if f.source_row_id in allowed_ids and f.key in ("age_band", "attire", "typical_attire", "outfit")]
+            result = epoch_traits(facts, persona_id, position,
+                                  knowledge_pos=DiscoursePosition(chapter=chapter, offset=int(block or 0)))
+            for key in ("age_band", "outfit"):
+                value = result[key]
+                if value and value.strip().lower() not in ("unknown", "none", "n/a"):
+                    info[key] = value
+                    if value not in info["cues"]:
+                        info["cues"].insert(0, value)
+    finally:
+        conn.row_factory = old_factory
+
+
 def extract_canon_cast_traits(
     db_path: Path | None,
     novel_id: str,
     census: Any | None,
     breakdown: Any,
+    *,
+    epoch_traits: bool = False,
 ) -> dict[str, dict[str, Any]]:
     """Aggregate visual traits scoped to current chapter & epoch (plus isolated past-life cues for flashbacks)."""
     def _g(obj: Any, k: str, default: Any = None) -> Any:
@@ -451,7 +502,7 @@ def extract_canon_cast_traits(
             multi_body_eids: set[str] = set()
 
             for _eid, info in traits.items():
-                if len(_g(census_map.get(_eid), "epochs", []) or []) > 1:
+                if len(_g(census_map.get(_eid), "epochs", []) or []) > 1 and not epoch_traits:
                     continue
                 raw_lbl = str(info["label"])
                 cand_labels = [
@@ -499,6 +550,7 @@ def extract_canon_cast_traits(
                         ).fetchall()
                     else:
                         p_rows = []
+                    matched_p_rows = p_rows
                     if not p_rows:
                         p_rows = conn.execute(
                             "SELECT persona_id FROM self_persona_binding WHERE self_id=?",
@@ -507,6 +559,8 @@ def extract_canon_cast_traits(
                     for (pid,) in p_rows:
                         if pid not in target_ids:
                             target_ids.append(pid)
+                    if epoch_traits and story_pos is not None:
+                        _apply_epoch_traits(conn, novel_id, matched_p_rows, story_pos, int(cur_chapter), blk, info)
 
                 id_ph = ",".join("?" * len(target_ids))
                 attrs = conn.execute(
@@ -520,6 +574,8 @@ def extract_canon_cast_traits(
                 # Dedup by key (latest learned row wins per key) while keeping distinct multi-value visual facts.
                 seen_kv: set[tuple[str, str]] = set()
                 for k, v, cert, prov in attrs:
+                    if epoch_traits and (info.get("age_band") or info.get("outfit")) and k in ("age_band", "typical_attire", "attire"):
+                        continue
                     val = str(v).strip()
                     low = val.lower()
                     cert_low = str(cert or "").lower()

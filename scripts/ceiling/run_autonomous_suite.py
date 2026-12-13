@@ -12,6 +12,7 @@ from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+from scripts.ceiling import short_scene_prompt
 from scripts.ceiling.auto_panel_engine import (
     OutfitLedger,
     apply_outfits,
@@ -28,7 +29,6 @@ from scripts.ceiling.auto_panel_engine import (
     scene_window,
     scoped_prop_note,
 )
-from scripts.ceiling import short_scene_prompt
 from scripts.ceiling.run_sentinels import _vlm_check
 from scripts.ceiling.world_director import DONGHUA_STYLE_LEAD, LOTM_PALETTE
 
@@ -183,6 +183,11 @@ def _window_prose(lines: list[str], bd: dict[str, Any]) -> str:
     return "\n".join(t for t in lines[a : z + 1] if not is_aside(t))
 
 
+def _record_epoch_availability(item: dict[str, Any], traits: dict[str, dict[str, Any]], enabled: bool) -> None:
+    if enabled and not any(info.get("age_band") or info.get("outfit") for info in traits.values()):
+        item["epoch_traits"] = "unavailable"
+
+
 def run_chapter_scenes(
     name: str,
     novel_id: str,
@@ -196,6 +201,7 @@ def run_chapter_scenes(
     spec_key_map: dict[str, str] | None = None,
     wb_overrides: dict[str, Any] | None = None,
     world_setting_json: Path | None = None,
+    epoch_traits: bool = False,
 ) -> dict[str, Any]:
     breakdowns = [json.loads(p.read_text(encoding="utf-8")) for p in breakdown_paths]
     from scripts.ceiling.world_state import is_aside
@@ -241,7 +247,7 @@ def run_chapter_scenes(
     for bd in breakdowns:
         sc_id = str(bd.get("scene_id", f"{novel_id}_ch{chapter_num}"))
         traits = merge_fact_cues(
-            mark_multi_epoch(extract_canon_cast_traits(db_path, novel_id, None, bd), breakdowns), facts, window=scene_window(bd)
+            mark_multi_epoch(extract_canon_cast_traits(db_path, novel_id, None, bd, epoch_traits=epoch_traits), breakdowns), facts, window=scene_window(bd)
         )
         if short_scene_prompt.enabled():
             attach_persona_rows(traits, db_path, novel_id, chapter_num)
@@ -282,6 +288,7 @@ def run_chapter_scenes(
         )
         for item, pnl in zip(res, panels, strict=True):
             # beat_index/scene_id let a pages step map a panel back to its beat's blocks (storyboard lettering)
+            _record_epoch_availability(item, traits, epoch_traits)
             item["scene_id"] = sc_id
             item["beat_index"] = pnl.beat_index
             p = Path(item["path"])
@@ -334,6 +341,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-panels", type=int, default=5, help="With --chapter: panels planned per window")
     ap.add_argument("--novel", default="reverend-insanity", help="With --chapter: novel id (RI anchors and spec keys are used only for reverend-insanity)")
     ap.add_argument("--world-setting-json", default="", help="With ECHOTALES_SHORT_SCENE_STATE=1: induced world_setting JSON for the style lead")
+    ap.add_argument("--epoch-traits", action="store_true", help="Use temporal persona age and outfit facts")
     args = ap.parse_args(argv)
     out_root = Path(args.out)
     out_root.mkdir(parents=True, exist_ok=True)
@@ -458,6 +466,7 @@ def main(argv: list[str] | None = None) -> int:
             name, novel_id, db_p, ch_num, bd_paths, out_root / name,
             max_panels_per_scene=max_p, picks=picks, spec_key_map=spec_map, wb_overrides=wb_ov,
             world_setting_json=Path(args.world_setting_json) if args.world_setting_json else None,
+            epoch_traits=args.epoch_traits,
         )
         summary.append(res)
         print(f"[auto_suite] Done {name} -> {res['sheet_path']} ({len(res['panels'])} panels)")
