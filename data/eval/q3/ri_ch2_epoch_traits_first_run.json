@@ -1,0 +1,14 @@
+{
+ "probe": "Q3 first real-data run: RI ch2 V7 whole-chapter render with --epoch-traits, 2026-12-13 (prompts only measured; images not judged)",
+ "baseline": "data/novels/RI/panels/ch2/v2_v7-fullchapter-20261211 (flag off): 24 panels, 0 carry an explicit age band for the main character (6 prompts contain age words only from story text such as 'as a child')",
+ "epoch_traits_on": "20 panels (5 windows): 15 carry 'younger 15-year-old teenage version of Fang Yuan' plus matching youthful face and neck cues; 5 carry none (unknown or multi-character scenes, omitted by rule)",
+ "correct_at_story_time": "ch2 present-day scenes: body is 15 (reborn), so the band is right for present panels",
+ "known_wrong": "beat_2_flashback_orphanhood is a childhood flashback but got the 15-year-old band: the chapter-position fallback cannot represent flashbacks; fix needs a story-position field from the breakdown producer",
+ "limits": [
+  "no human label sheet yet (q3_label_sheet.py needs a facts JSON per panel)",
+  "panel counts differ (24 vs 20) so rates are not paired",
+  "prompts only: whether the image model draws the band is not measured",
+  "one chapter, one novel; LotM not run (no LotM V7 anchors)"
+ ],
+ "verdict": "plumbing works on real data and fills the missing age cue; flashback correctness is the open defect; no quality claim"
+}
