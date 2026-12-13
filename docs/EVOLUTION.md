@@ -10075,3 +10075,6 @@ The Q1 lettering implementation is `packages/pipeline/src/echotales/pipeline/pag
 
 The operative plan remains `docs/research/EXECUTION_QUEUE_2026-12.md`. Q0 teacher audit, Q5, and Q7-Q9 have not started. The implementation policy is the 6.1/6.2 Codex series, never astra. No fine-tune, continuity guard, or research/shipped-path merge is complete.
 
+### 4.209 Q3 and Q6 first real-data runs, Q1b tooling, LotM page check *(2026-12-13)*
+
+Q3 `--epoch-traits` on RI ch2: 15 of 20 prompts carry the main character's age band (flag off: 0 of 24); present-day scenes are right, the childhood flashback panel is wrong because position is chapter-based. Q6 detector on RI ch1-3 flagged one soft outfit change that is an extraction defect. Q1b: page miner and CV panel counter built, ChatGPT pages run about 3-6 panels; the retrieval director is not built. Q1 on the first LotM whole-chapter render (no RI anchors): 23 to 26 slices with condensation, a dangling-`like` split fixed. Frontier prompt v2 core module committed, not wired. Data: `data/eval/q3/`, `data/eval/q6/`, `data/eval/q1b/`, `data/eval/q1/page_level_lotm_ch1.json`.
