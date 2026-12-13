@@ -1,5 +1,7 @@
 # Execution queue (planned 2026-12-12, after the adversarial review)
 
+> **2026-12-13:** the ordering below is partly superseded by `docs/research/NEXT_GOALS_2026-12-13.md` and D87 (visual direction first; Q0 and Q8 parked, Q5 dropped).
+
 Status: **plan only, nothing here is implemented.** Executed by agy (or Claude subagents) when quota returns; main session plans and reviews.
 Sources: `ADVERSARIAL_PLAN_REVIEW_2026-12.md`, `data/eval/adaptation_analysis/RI/SUMMARY.md`, `data/eval/rnd2/RND2_PROGRESS.md`, `docs/results/INTERSTAGE_LOSS_AUDIT.md`, `docs/results/COMPONENT_LEDGER.md`.
 
