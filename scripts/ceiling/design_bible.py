@@ -9,7 +9,7 @@ from pathlib import Path
 from echotales.core.design_brief import (
     build_design_brief,
     check_design_against_brief,
-    distinctness_conflicts,
+    distinctness_report,
     render_llm_request,
 )
 from echotales.core.enums import TargetKind
@@ -76,7 +76,12 @@ def build(db, novel, through, top, genre_lead=None, fill=False):
                     if fill and brief.gaps:
                         schema = create_model('DesignGaps', __config__=ConfigDict(extra='forbid'),
                                               **{slot: (str, ...) for slot in brief.gaps})
-                        prompt = render_llm_request(brief, genre_lead)
+                        # Prior choices counter the measured collapse to one generic design.
+                        prior = [b for b in all_briefs if b.character_id != character_id]
+                        avoid = [{'character_id': b.character_id, **{
+                            slot: b.design.get(slot, b.traits[slot].value if slot in b.traits else None)
+                            for slot in ('palette', 'silhouette', 'signature_item')}} for b in prior]
+                        prompt = render_llm_request(brief, genre_lead, avoid)
                         try:
                             for attempt in range(2):
                                 response = client.complete(Task.PANEL_DIRECTION, prompt, schema)
@@ -88,6 +93,16 @@ def build(db, novel, through, top, genre_lead=None, fill=False):
                                     prompt += '\nCorrect these contradictions: ' + '; '.join(contradictions)
                             if contradictions:
                                 status = 'contradiction'
+                            conflicts = distinctness_report([*prior, brief])
+                            slots = sorted({slot for entry in conflicts
+                                            if character_id in entry['pair']
+                                            for slot in entry['slots']})
+                            if slots:
+                                retry_prompt = prompt + '\nChange these conflicting slots: ' + ', '.join(slots)
+                                response = client.complete(Task.PANEL_DIRECTION, retry_prompt, schema)
+                                brief.design = response.value.model_dump()
+                                contradictions = check_design_against_brief(brief, brief.design)
+                                status = 'contradiction' if contradictions else 'ok'
                         except LLMError:
                             status = 'llm_failed'
                     epochs.append({'persona_id': persona, 'label': str(position), 'position': position,
@@ -100,10 +115,11 @@ def build(db, novel, through, top, genre_lead=None, fill=False):
                 'contradiction' if 'contradiction' in statuses else 'ok')
             records.append({'id': character_id, 'display_name': name, 'epochs': epochs,
                             'status': status, 'conflicts': []})
-        conflicts = distinctness_conflicts(all_briefs)
+        conflicts = distinctness_report(all_briefs)
         for record in records:
-            record['conflicts'] = sorted({b if a == record['id'] else a for a, b in conflicts
-                                          if record['id'] in (a, b)})
+            record['conflict_report'] = [entry for entry in conflicts if record['id'] in entry['pair']]
+            record['conflicts'] = sorted({other for entry in record['conflict_report']
+                                          for other in entry['pair'] if other != record['id']})
         return records
     finally:
         conn.close()

@@ -57,3 +57,39 @@ def test_contradiction_retry(tmp_path, monkeypatch):
     assert len(stub.calls) == 2
     assert 'contradicts attested hair' in stub.calls[1].prompt
     assert json.loads(out.read_text())[0]['status'] == 'contradiction'
+
+
+def test_distinctness_retry(tmp_path, monkeypatch):
+    monkeypatch.setenv('ECHOTALES_LLM_MODE', 'stub')
+    db, out = tmp_path / 'test.db', tmp_path / 'out.json'
+    fixture_db(db)
+    store = Store(db)
+    store.add_self(Self(id='b', novel_id='n', canonical_label='Bea',
+                        first_attested_pos=DiscoursePosition(chapter=1)))
+    store.conn.execute(
+        "INSERT INTO mention(id,novel_id,segment_id,chapter,offset,text,alias_type,span_type,"
+        "reference_mode,target_kind,target_id) VALUES ('m2','n','s',1,1,'Bea','NAME','NAME','NAME','SELF','b')"
+    )
+    store.conn.commit()
+    store.conn.close()
+    stub = StubProvider()
+
+    def respond(request, schema):
+        changed = 'Change these conflicting slots' in request.prompt
+        values = {'palette': 'blue green white' if changed else 'gold grey red',
+                  'silhouette': 'broad upright' if changed else 'narrow stoop',
+                  'signature_item': 'lantern' if changed else 'brooch', 'posture': 'upright'}
+        return json.dumps({key: values[key] for key in schema.model_fields})
+
+    stub.register('panel_direction', respond)
+    register_provider_override(stub)
+    try:
+        main(['--db', str(db), '--novel', 'n', '--through-chapter', '1', '--top', '2',
+              '--out', str(out), '--fill'])
+    finally:
+        clear_provider_override()
+    records = json.loads(out.read_text())
+    assert len(stub.calls) == 3
+    assert 'Must differ from these' in stub.calls[1].prompt
+    assert 'palette' in stub.calls[2].prompt and 'signature_item' in stub.calls[2].prompt
+    assert len(records) == 2 and all(not r['conflict_report'] for r in records)

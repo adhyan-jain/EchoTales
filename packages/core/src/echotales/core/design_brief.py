@@ -64,7 +64,9 @@ def build_design_brief(
     return DesignBrief(character_id, position, traits, gaps)
 
 
-def render_llm_request(brief: DesignBrief, genre_lead: str | None) -> str:
+def render_llm_request(
+    brief: DesignBrief, genre_lead: str | None, avoid: list[dict[str, Any]] | None = None
+) -> str:
     """Ask a local model for inferred slots without mixing them with evidence."""
     constraints = json.dumps({k: v.value for k, v in brief.traits.items()}, ensure_ascii=False)
     lead = f"\nStyle guidance: {genre_lead}" if genre_lead else ""
@@ -75,11 +77,15 @@ def render_llm_request(brief: DesignBrief, genre_lead: str | None) -> str:
         "Choices must be compatible with all hard constraints. "
         "Return a JSON object containing only the gap slots. "
         "Do not invent names or plot." + lead
+        + ("\nMust differ from these in palette, silhouette and signature item: "
+           + json.dumps(avoid, ensure_ascii=False) if avoid else "")
     )
 
 
 _COLOURS = frozenset(
     [
+        "burgundy",
+        "charcoal",
         "black",
         "brown",
         "blond",
@@ -154,30 +160,53 @@ def check_design_against_brief(
     return conflicts
 
 
-def distinctness_conflicts(briefs: Iterable[DesignBrief]) -> list[tuple[str, str]]:
-    """Compare designs supplied for the same scene; missing slots cannot establish similarity."""
+# The first real run repeated generic palettes, silhouettes and items across characters.
+_STOP_WORDS = frozenset(["a", "an", "the", "with", "and", "or", "of", "in", "on", "for", "to", "is", "wearing", "has"])
+_COLOUR_ALIASES = {"gray": "grey", "golden": "gold"}
+
+
+def distinctness_report(briefs: Iterable[DesignBrief]) -> list[dict[str, Any]]:
+    """Report each pair and every comparable slot that overlaps substantially."""
     items = list(briefs)
-    conflicts = []
+    report = []
+
+    def tokens(brief: DesignBrief, slot: str) -> set[str]:
+        value = brief.design.get(slot, brief.traits.get(slot))
+        if isinstance(value, AttestedTrait):
+            value = value.value
+        words = _words(str(value)) if value else set()
+        if slot == "palette":
+            return {_COLOUR_ALIASES.get(w, w) for w in words if w in _COLOURS}
+        return words - _STOP_WORDS
+
+    def head(brief: DesignBrief) -> str | None:
+        value = brief.design.get("signature_item", brief.traits.get("signature_item"))
+        if isinstance(value, AttestedTrait):
+            value = value.value
+        words = re.findall(r"[a-z]+", str(value).lower()) if value else []
+        # Descriptions commonly attach a qualifier after the item's noun.
+        for marker in ("with", "of", "in"):
+            if marker in words:
+                words = words[:words.index(marker)]
+        words = [w for w in words if w not in _STOP_WORDS]
+        return words[-1].removesuffix("s") if words else None
+
     for i, left in enumerate(items):
-        for right in items[i + 1 :]:
+        for right in items[i + 1:]:
             if left.character_id == right.character_id:
                 continue
+            slots = []
+            for slot in ("palette", "silhouette"):
+                a, b = tokens(left, slot), tokens(right, slot)
+                if a and b and len(a & b) / len(a | b) >= 0.5:
+                    slots.append(slot)
+            if head(left) and head(left) == head(right):
+                slots.append("signature_item")
+            if slots:
+                report.append({"pair": (left.character_id, right.character_id), "slots": slots})
+    return report
 
-            def tokens(brief: DesignBrief, slot: str) -> set[str]:
-                value = brief.design.get(slot, brief.traits.get(slot))
-                if isinstance(value, AttestedTrait):
-                    value = value.value
-                return _words(str(value)) if value else set()
 
-            ls, rs = tokens(left, "silhouette"), tokens(right, "silhouette")
-            lp, rp = tokens(left, "palette"), tokens(right, "palette")
-            if (
-                ls
-                and rs
-                and lp
-                and rp
-                and len(ls & rs) / len(ls | rs) >= 0.7
-                and len(lp & rp) / len(lp | rp) >= 0.7
-            ):
-                conflicts.append((left.character_id, right.character_id))
-    return conflicts
+def distinctness_conflicts(briefs: Iterable[DesignBrief]) -> list[tuple[str, str]]:
+    """Return conflicting pairs in the original API shape."""
+    return [entry["pair"] for entry in distinctness_report(briefs)]

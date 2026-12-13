@@ -59,3 +59,17 @@ def test_checks():
     brief.design = {"silhouette": "tall narrow", "palette": ["red", "blue", "gold"]}
     other.design = {"silhouette": "tall narrow", "palette": ["gold", "blue", "red"]}
     assert distinctness_conflicts([brief, other]) == [("a", "b")]
+
+
+def test_distinctness_slots_and_avoid_request():
+    from echotales.core.design_brief import distinctness_report
+
+    briefs = [build_design_brief([], name, 1) for name in ('a', 'b', 'c')]
+    for brief in briefs:
+        brief.design = {'palette': ['deep burgundy', 'muted gold', 'charcoal grey'],
+                        'silhouette': 'long, with a stoop', 'signature_item': 'silver brooch'}
+    report = distinctness_report(briefs)
+    assert len(report) == 3
+    assert all(set(item['slots']) == {'palette', 'silhouette', 'signature_item'} for item in report)
+    request = render_llm_request(briefs[0], None, [{'character_id': 'b', **briefs[1].design}])
+    assert 'Must differ from these' in request and 'silver brooch' in request
