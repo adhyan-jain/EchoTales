@@ -1,0 +1,139 @@
+"""Build and score sealed, blind pairwise image comparisons.
+
+Keep key_SEALED.json away from judges until their judgments are frozen. Publish
+key_commitment.txt before judging; verification alone cannot prove when it was published.
+"""
+import argparse
+import csv
+import hashlib
+import itertools
+import json
+import math
+import os
+import secrets
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+CAPTIONS = ('Left', 'Right')
+
+
+def build(a_dir, b_dir, ids_file, out, label_a, label_b):
+    if not label_a.strip() or not label_b.strip() or label_a == label_b or 'tie' in (label_a, label_b):
+        raise ValueError('Engine labels must be distinct and nonempty')
+    ids = Path(ids_file).read_text().splitlines()
+    if not ids or len(set(ids)) != len(ids) or any(
+        not i or i in ('.', '..') or Path(i).name != i or '\\' in i for i in ids
+    ):
+        raise ValueError('IDs must be unique, nonempty, and safe file names')
+    sources = [(Path(a_dir) / f'{i}.png', Path(b_dir) / f'{i}.png') for i in ids]
+    for pair in sources:
+        for path in pair:
+            if not path.is_file():
+                raise FileNotFoundError(f'Missing image: {path}')
+    out = Path(out)
+    # Refuse replacement: a rerun must not invalidate a published commitment.
+    out.mkdir(parents=True, exist_ok=False)
+    (out / 'pairs').mkdir()
+    mapping = {}
+    for ident, pair in zip(ids, sources, strict=True):
+        left_a = secrets.randbelow(2) == 0
+        mapping[ident] = label_a if left_a else label_b
+        paths = pair if left_a else pair[::-1]
+        with Image.open(paths[0]) as first, Image.open(paths[1]) as second:
+            images = [first.convert('RGB'), second.convert('RGB')]
+        canvas = Image.new('RGB', (sum(i.width for i in images), max(i.height for i in images) + 30), 'white')
+        draw = ImageDraw.Draw(canvas)
+        x = 0
+        for image, caption in zip(images, CAPTIONS, strict=True):
+            draw.text((x + 5, 5), caption, fill='black')
+            canvas.paste(image, (x, 30))
+            x += image.width
+        canvas.save(out / 'pairs' / f'{ident}.png')
+    # Labels are committed along with assignments, including when all left sides match.
+    key = {'labels': [label_a, label_b], 'left': mapping}
+    raw = (json.dumps(key, sort_keys=True, indent=2) + '\n').encode()
+    fd = os.open(out / 'key_SEALED.json', os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, 'wb') as f:
+        f.write(raw)
+    (out / 'key_commitment.txt').write_text(hashlib.sha256(raw).hexdigest() + '\n')
+    with (out / 'blind_manifest.csv').open('w', newline='') as f:
+        writer = csv.writer(f)
+        writer.writerow(('id', 'sheet path'))
+        writer.writerows((i, f'pairs/{i}.png') for i in ids)
+
+
+def stats(rows, labels):
+    counts = Counter(rows)
+    a, b = (counts[label] for label in labels)
+    n = a + b
+    p = min(1.0, 2 * sum(math.comb(n, k) for k in range(min(a, b) + 1)) / 2**n) if n else 1.0
+    return {'wins': {label: counts[label] for label in labels}, 'ties': counts['tie'],
+            'n': len(rows), 'non_ties': n,
+            'win_rate_excluding_ties': {labels[0]: a / n if n else None, labels[1]: b / n if n else None},
+            'sign_test_p': p}
+
+
+def score(manifest, judgements, key_path, allow_small=False):
+    with Path(manifest).open(newline='') as f:
+        manifest_rows = list(csv.DictReader(f))
+    ids = [r.get('id', '') for r in manifest_rows]
+    if not ids or any(not i for i in ids) or len(ids) != len(set(ids)):
+        raise ValueError('Manifest IDs must be unique and nonempty')
+    with Path(judgements).open(newline='') as f:
+        rows = list(csv.DictReader(f))
+    by_judge = defaultdict(dict)
+    for row in rows:
+        ident, judge, winner = (row.get(k, '').strip() for k in ('id', 'judge', 'winner'))
+        if ident not in ids or not judge or winner not in ('left', 'right', 'tie') or ident in by_judge[judge]:
+            raise ValueError('Invalid or duplicate judgment')
+        by_judge[judge][ident] = winner
+    if not by_judge or any(set(v) != set(ids) for v in by_judge.values()):
+        raise ValueError('Each judge must score every manifest ID exactly once')
+    non_tie_pairs = sum(any(v[i] != 'tie' for v in by_judge.values()) for i in ids)
+    underpowered = len(by_judge) < 2 or non_tie_pairs < 30
+    if underpowered and not allow_small:
+        raise ValueError('Pooled verdict refused: need at least 2 judges and 30 non-tie pairs; use --allow-small')
+    key_path = Path(key_path)
+    raw = key_path.read_bytes()
+    commitment = (Path(manifest).parent / 'key_commitment.txt').read_text().strip()
+    if not secrets.compare_digest(hashlib.sha256(raw).hexdigest(), commitment):
+        raise ValueError('Key commitment mismatch')
+    key = json.loads(raw)
+    labels, mapping = key['labels'], key['left']
+    if len(labels) != 2 or labels[0] == labels[1] or 'tie' in labels or set(mapping) != set(ids) or any(v not in labels for v in mapping.values()):
+        raise ValueError('Invalid key or key IDs do not match manifest')
+    results = {}
+    pooled = []
+    for judge, votes in by_judge.items():
+        resolved = [mapping[i] if w == 'left' else next(x for x in labels if x != mapping[i]) if w == 'right' else 'tie' for i, w in votes.items()]
+        results[judge] = stats(resolved, labels)
+        pooled.extend(resolved)
+    comparisons = [(a[i], b[i]) for a, b in itertools.combinations(by_judge.values(), 2) for i in ids]
+    agreement = sum(a == b for a, b in comparisons) / len(comparisons) if comparisons else None
+    return {'status': 'exploratory, underpowered' if underpowered else 'eligible', 'judges': results,
+            'pooled': stats(pooled, labels), 'distinct_non_tie_pairs': non_tie_pairs,
+            'inter_judge_agreement': agreement, 'agreement_comparisons': len(comparisons),
+            'note': 'Pooled votes include repeated judgments of the same pair; sign-test independence is not guaranteed.'}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    subs = parser.add_subparsers(dest='command', required=True)
+    b = subs.add_parser('build')
+    for arg in ('a-dir', 'b-dir', 'ids', 'out', 'label-a', 'label-b'):
+        b.add_argument('--' + arg, required=True)
+    s = subs.add_parser('score')
+    for arg in ('manifest', 'judgements', 'key'):
+        s.add_argument('--' + arg, required=True)
+    s.add_argument('--allow-small', action='store_true')
+    args = parser.parse_args()
+    if args.command == 'build':
+        build(args.a_dir, args.b_dir, args.ids, args.out, args.label_a, args.label_b)
+    else:
+        print(json.dumps(score(args.manifest, args.judgements, args.key, args.allow_small), indent=2))
+
+
+if __name__ == '__main__':
+    main()
