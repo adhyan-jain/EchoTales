@@ -1,0 +1,132 @@
+"""Deterministic chapter scoreboard (heuristics require human review).
+
+Manifest JSON: {"chapters": [{"chapter": 1, "epub": "book.epub",
+"adapter": "generic", "inventory": "inventory.json", "systems":
+{"local": {"units": "local.json", "plan": "plan.jsonl"},
+"frontier": {"units": "frontier.json"}}}]}. Paths are relative to the
+manifest. Units are a JSON list of strings or frontier_verify unit objects;
+objects may explicitly list names, kinship and ranks assertions. Inventory:
+{"entities": [{"name": "Mira", "aliases": ["M"]}], "kinship":
+[{"term": "sister", "subject": "Mira", "object": "Sol"}], "ranks":
+[{"term": "captain", "subject": "Mira"}]}. Facts are chapter-scoped.
+Lexical term support does not establish who a relation belongs to; review quotes.
+Rates for facts use extracted assertion occurrences; unmatched uses readable units.
+A plan is JSONL with panel_id, prompt and cast [{self_id, label}]. Descriptors
+are attributed only in single-character panels, since multi-cast prompts are ambiguous.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from pathlib import Path
+
+if __package__:
+    from scripts.eval.frontier_verify import build_chapter_index, dialogue_metrics
+else:
+    from frontier_verify import build_chapter_index, dialogue_metrics
+
+KIN = re.compile(r"\b(?:father|mother|brother|sister|uncle|aunt|grandfather|grandmother|son|daughter|parent|parents|husband|wife|cousin)\b", re.I)
+RANK = re.compile(r"\b(?:king|queen|prince|princess|emperor|empress|captain|general|commander|lord|lady|duke|duchess|chief|master|elder|baron|knight)\b", re.I)
+NAME = re.compile(r"\b[A-Z][a-z]+(?:[-'][A-Z]?[a-z]+)*\b")
+DESCRIPTORS = {
+    "age_band": re.compile(r"\b(?:child|young|teenager|teen|adult|elderly|old)\b", re.I),
+    "gender": re.compile(r"\b(?:male|female|man|woman|boy|girl)\b", re.I),
+    "hair": re.compile(r"\b(?:black|brown|blond|blonde|red|white|silver|gray|grey|blue|green)\s+hair\b", re.I),
+}
+
+
+def _text(unit):
+    if isinstance(unit, str):
+        return unit
+    return " ".join(unit["parts"]) if "parts" in unit else unit.get("text") or ""
+
+
+def evaluate(index, units, inventory):
+    names = {s.casefold() for e in inventory.get("entities", []) for s in [e["name"], *e.get("aliases", [])]}
+    source = " ".join(b["text"] for b in index["blocks"])
+    source_words = {m.group().casefold() for m in NAME.finditer(source)}
+    names |= source_words
+    # Individual components of attested multiword names should not be flagged.
+    names |= {m.group().casefold() for name in names for m in NAME.finditer(name.title())}
+    terms = {key: {v["term"].casefold() for v in inventory.get(key, [])} for key in ("kinship", "ranks")}
+    findings = {key: [] for key in ("names", "kinship", "ranks")}
+    totals = dict.fromkeys(findings, 0)
+    for i, unit in enumerate(units):
+        text = _text(unit)
+        explicit = unit if isinstance(unit, dict) else {}
+        for key, pattern in (("names", NAME), ("kinship", KIN), ("ranks", RANK)):
+            values = list(explicit.get(key, [])) if key in explicit else [m.group() for m in pattern.finditer(text)]
+            for value in values:
+                totals[key] += 1
+                supported = value.casefold() in (names if key == "names" else terms[key])
+                if not supported:
+                    findings[key].append({"unit": i, "quote": value})
+    result = {key: {"count": len(values), "denominator": totals[key],
+                    "rate": len(values) / totals[key] if totals[key] else None, "quotes": values}
+              for key, values in findings.items()}
+    metrics = dialogue_metrics(index, units)
+    unmatched = [{"unit": i, "quote": row["quote"]} for i, row in enumerate(metrics["units"]) if row["status"] == "unmatched"]
+    readable = len(units) - metrics["counts"]["unreadable"]
+    result["unmatched"] = {"count": len(unmatched), "denominator": readable,
+                           "rate": len(unmatched) / readable if readable else None, "quotes": unmatched}
+    return result
+
+
+def identity_consistency(rows):
+    characters = {}
+    for row in rows:
+        cast = row.get("cast", [])
+        if len(cast) != 1:
+            continue
+        person = cast[0]
+        key = person.get("self_id") or person["label"]
+        record = characters.setdefault(key, {"label": person.get("label", key), "values": {k: set() for k in DESCRIPTORS}})
+        for category, pattern in DESCRIPTORS.items():
+            record["values"][category].update(m.group().casefold() for m in pattern.finditer(row.get("prompt", "")))
+    return {key: {"label": value["label"], "values": {k: sorted(v) for k, v in value["values"].items()},
+                  "conflicts": [k for k, v in value["values"].items() if len(v) > 1]}
+            for key, value in characters.items()}
+
+
+def comparison(chapters):
+    rows = []
+    for chapter in chapters:
+        scores = {}
+        for system, report in chapter["systems"].items():
+            facts = [report[k] for k in ("names", "kinship", "ranks")]
+            count = sum(f["count"] for f in facts)
+            denom = sum(f["denominator"] for f in facts)
+            scores[system] = {"count": count, "denominator": denom, "rate": count / denom if denom else None}
+        local, frontier = scores.get("local", {}), scores.get("frontier", {})
+        a, b = local.get("rate"), frontier.get("rate")
+        rows.append({"chapter": chapter["chapter"], "systems": scores,
+                     "local_lower": a < b if a is not None and b is not None else None})
+    wins = sum(r["local_lower"] is True for r in rows)
+    return {"rows": rows, "win_count": wins, "win": len(rows) == 6 and len({r["chapter"] for r in rows}) == 6 and wins >= 5}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("manifest", type=Path)
+    args = parser.parse_args()
+    base = args.manifest.resolve().parent
+    manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
+    chapters = []
+    for item in manifest["chapters"]:
+        index = build_chapter_index(base / item["epub"], item["chapter"], item.get("adapter", "generic"))
+        inventory = json.loads((base / item["inventory"]).read_text(encoding="utf-8"))
+        systems = {}
+        for name, spec in item["systems"].items():
+            units = json.loads((base / spec["units"]).read_text(encoding="utf-8"))
+            report = evaluate(index, units, inventory)
+            if "plan" in spec:
+                lines = (base / spec["plan"]).read_text(encoding="utf-8").splitlines()
+                report["identity"] = identity_consistency([json.loads(line) for line in lines if line.strip()])
+            systems[name] = report
+        chapters.append({"chapter": item["chapter"], "systems": systems})
+    print(json.dumps({"chapters": chapters, "comparison": comparison(chapters)}, indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
