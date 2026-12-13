@@ -1,0 +1,13 @@
+{
+ "probe_id": "Q2d",
+ "date": "2026-12-13",
+ "what": "klein_scene_render.py on 16 real LotM ch1 V7 prompts that name a mapped character, each with the B1 design sheet of that character as reference (no-swap scope, no offload)",
+ "result": "16/16 rendered, manifest complete; one recognisable protagonist across all 16 panels (same face, same brown coat and waistcoat, brass revolver, red moon palette); expressions and staging vary per panel; clearly stronger identity continuity than the original V7 ch1 panels by orchestrator eye",
+ "limits": [
+  "single judge, not blind",
+  "only one character mapped in practice; two-shot panels not covered",
+  "text fidelity not scored",
+  "no gate run"
+ ],
+ "verdict": "provisional pass; next is the blind two-judge comparison vs V7 using scripts/eval/blind_pairs.py --both-orders"
+}
