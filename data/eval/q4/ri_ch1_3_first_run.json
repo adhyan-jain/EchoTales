@@ -17,5 +17,47 @@
  "names": "not informative: remaining flags are all-caps sound effects in local (THUD, DRIZZLE, BOOM) and OCR garbage or prompt vocabulary in ChatGPT (Iwill, Chapebr, Storyboard); a name-based invented-fact claim is not supported",
  "kinship_ranks": "not informative without a per-chapter inventory of attested relations (every term counted as unsupported); inventory not built",
  "win_rule": "NOT evaluated: needs 6 chapters, a working name/kinship check and no OCR confound; the comparison rate column is degenerate after the name fix (denominator counts only flagged items) and must be recomputed over units",
- "reading": "Only the unmatched-dialogue rate carries signal: local storyboard lettering matches the book more often than ChatGPT's (42-66% unmatched vs 85-100%), but local lettering is also paraphrased, and ChatGPT ch2-3 numbers include OCR noise. Exploratory, no claim of a win."
+ "reading": "Only the unmatched-dialogue rate carries signal: local storyboard lettering matches the book more often than ChatGPT's (42-66% unmatched vs 85-100%), but local lettering is also paraphrased, and ChatGPT ch2-3 numbers include OCR noise. Exploratory, no claim of a win.",
+ "second_run_2026-12-13": {
+  "setup": "scorer after unit-based rates and sound-effect exclusion; inventory exported from the RI database per chapter (prefix-causal); local = V7 derived storyboard letters, frontier = ChatGPT script (ch1) / OCR of images (ch2-3)",
+  "names_unit_rate": {
+   "local": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "chatgpt": [
+    0.07,
+    0.17,
+    0.179
+   ]
+  },
+  "unmatched_dialogue_rate": {
+   "local": [
+    0.443,
+    0.424,
+    0.649
+   ],
+   "chatgpt": [
+    0.85,
+    1.0,
+    1.0
+   ]
+  },
+  "kinship_unit_rate": {
+   "local": [
+    0.033,
+    0.303,
+    0.189
+   ],
+   "chatgpt": [
+    0.02,
+    0.151,
+    0.0
+   ],
+   "note": "not informative: the graph holds no kinship relations for these chapters, so every kinship term counts as unsupported"
+  },
+  "win_rule": "local lower on 3 of 3 chapters for names and unmatched dialogue; the rule needs 6 chapters (RI ch4-6 await the ChatGPT image redo); not a win yet",
+  "caveats": "ChatGPT ch2-3 numbers include OCR noise (garbled words count as unmatched and as odd names); local lettering is itself paraphrased; heuristics need review of the quoted items"
+ }
 }
