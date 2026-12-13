@@ -82,14 +82,70 @@ def stats(rows, labels):
             'sign_test_p': p}
 
 
+def score_both_orders(manifest, manifest_rows, rows, key_path, allow_small):
+    pairs = [(r.get('id', ''), r.get('order', '')) for r in manifest_rows]
+    ids = {ident for ident, _ in pairs}
+    if (not ids or '' in ids or len(pairs) != len(set(pairs))
+            or set(pairs) != set(itertools.product(ids, ('o1', 'o2')))):
+        raise ValueError('Manifest must contain both orders exactly once for each ID')
+    raw = Path(key_path).read_bytes()
+    commitment = (Path(manifest).parent / 'key_commitment.txt').read_text().strip()
+    if not secrets.compare_digest(hashlib.sha256(raw).hexdigest(), commitment):
+        raise ValueError('Key commitment mismatch')
+    key = json.loads(raw)
+    labels, mapping = key['labels'], key['left']
+    if len(labels) != 2 or labels[0] == labels[1] or 'tie' in labels or set(mapping) != ids or any(v not in labels for v in mapping.values()):
+        raise ValueError('Invalid key or key IDs do not match manifest')
+    votes = defaultdict(dict)
+    for row in rows:
+        ident, order, judge, axis, winner = (row.get(k, '').strip() for k in ('id', 'order', 'judge', 'axis', 'winner'))
+        group = (judge, axis, ident)
+        if (ident not in ids or order not in ('o1', 'o2') or not judge
+                or axis not in ('design', 'direction', 'flow', 'overall')
+                or winner not in ('left', 'right', 'tie') or order in votes[group]):
+            raise ValueError('Invalid or duplicate judgment')
+        left = mapping[ident] if order == 'o1' else next(x for x in labels if x != mapping[ident])
+        votes[group][order] = left if winner == 'left' else next(x for x in labels if x != left) if winner == 'right' else 'tie'
+    if not votes or any(set(v) != {'o1', 'o2'} for v in votes.values()):
+        raise ValueError('Each judgment must have both orders')
+    axes = {}
+    for axis in sorted({group[1] for group in votes}):
+        resolved = defaultdict(dict)
+        for (judge, vote_axis, ident), orders in votes.items():
+            if vote_axis == axis:
+                resolved[judge][ident] = orders['o1'] if orders['o1'] == orders['o2'] else 'order-inconsistent'
+        consistent = [v for judge in resolved.values() for v in judge.values() if v != 'order-inconsistent']
+        non_tie_ids = {ident for judge in resolved.values() for ident, v in judge.items() if v not in ('tie', 'order-inconsistent')}
+        underpowered = len(resolved) < 2 or len(non_tie_ids) < 30
+        if underpowered and not allow_small:
+            raise ValueError(f'Pooled verdict refused for {axis}: need at least 2 judges and 30 consistent non-tie IDs; use --allow-small')
+        comparisons = [(a[i], b[i]) for a, b in itertools.combinations(resolved.values(), 2)
+                       for i in a.keys() & b.keys() if a[i] not in ('tie', 'order-inconsistent') and b[i] not in ('tie', 'order-inconsistent')]
+        pooled = stats(consistent, labels)
+        pooled['inconsistent'] = sum(v == 'order-inconsistent' for judge in resolved.values() for v in judge.values())
+        axes[axis] = {'status': 'exploratory, underpowered' if underpowered else 'eligible',
+                      'judges': {judge: {**stats([v for v in values.values() if v != 'order-inconsistent'], labels),
+                                         'inconsistent': sum(v == 'order-inconsistent' for v in values.values())}
+                                 for judge, values in resolved.items()},
+                      'pooled': pooled, 'order_inconsistent': {judge: sorted(i for i, v in values.items() if v == 'order-inconsistent')
+                                                               for judge, values in resolved.items()},
+                      'distinct_non_tie_ids': len(non_tie_ids),
+                      'inter_judge_agreement': sum(a == b for a, b in comparisons) / len(comparisons) if comparisons else None,
+                      'agreement_comparisons': len(comparisons)}
+    return {'axes': axes, 'note': 'Pooled votes include repeated judgments of the same pair; sign-test independence is not guaranteed.'}
+
+
 def score(manifest, judgements, key_path, allow_small=False):
     with Path(manifest).open(newline='') as f:
         manifest_rows = list(csv.DictReader(f))
+    with Path(judgements).open(newline='') as f:
+        reader = csv.DictReader(f)
+        rows = list(reader)
+        if {'order', 'axis'} <= set(reader.fieldnames or []):
+            return score_both_orders(manifest, manifest_rows, rows, key_path, allow_small)
     ids = [r.get('id', '') for r in manifest_rows]
     if not ids or any(not i for i in ids) or len(ids) != len(set(ids)):
         raise ValueError('Manifest IDs must be unique and nonempty')
-    with Path(judgements).open(newline='') as f:
-        rows = list(csv.DictReader(f))
     by_judge = defaultdict(dict)
     for row in rows:
         ident, judge, winner = (row.get(k, '').strip() for k in ('id', 'judge', 'winner'))

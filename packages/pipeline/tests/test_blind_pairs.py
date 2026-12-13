@@ -113,3 +113,35 @@ def test_flag_off_matches_default(tmp_path, monkeypatch):
         bp.build(a, b, ids, tmp_path / name, 'A', 'B', **kwargs)
     for path in ('pairs/p0.png', 'blind_manifest.csv', 'key_SEALED.json', 'key_commitment.txt'):
         assert (tmp_path / 'default' / path).read_bytes() == (tmp_path / 'off' / path).read_bytes()
+
+
+def test_score_both_orders(tmp_path):
+    a, b, ids = setup_pair(tmp_path, 4)
+    out = tmp_path / 'out'
+    bp.build(a, b, ids, out, 'A', 'B', both_orders=True)
+    key = out / 'key_SEALED.json'
+    mapping = json.loads(key.read_text())['left']
+    judgments = tmp_path / 'judgments.csv'
+    with judgments.open('w', newline='') as f:
+        writer = csv.writer(f)
+        writer.writerow(['id', 'order', 'judge', 'axis', 'winner', 'reason'])
+        for n, (ident, left) in enumerate(mapping.items()):
+            for order in ('o1', 'o2'):
+                order_left = left if order == 'o1' else ('B' if left == 'A' else 'A')
+                for judge in ('first', 'second', 'biased'):
+                    target = 'tie' if n == 3 else ('B' if judge == 'second' and n == 2 else 'A')
+                    winner = 'left' if judge == 'biased' else 'tie' if target == 'tie' else 'left' if target == order_left else 'right'
+                    writer.writerow([ident, order, judge, 'design', winner, ''])
+    manifest = out / 'blind_manifest.csv'
+    with pytest.raises(ValueError, match='Pooled verdict refused'):
+        bp.score(manifest, judgments, key)
+    result = bp.score(manifest, judgments, key, True)['axes']['design']
+    assert result['status'] == 'exploratory, underpowered'
+    assert result['judges']['first']['wins'] == {'A': 3, 'B': 0}
+    assert result['judges']['first']['ties'] == 1
+    assert result['judges']['first']['sign_test_p'] == pytest.approx(0.25)
+    assert result['judges']['biased']['inconsistent'] == 4
+    assert len(result['order_inconsistent']['biased']) == 4
+    assert result['pooled']['non_ties'] == 6
+    assert result['inter_judge_agreement'] == pytest.approx(2 / 3)
+    assert result['agreement_comparisons'] == 3
