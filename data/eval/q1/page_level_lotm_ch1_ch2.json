@@ -8,5 +8,10 @@
   "render": "35 harness panels, 40 derived panels, 49 letters mapped to 49",
   "slices": "35 off, 35 with --condense-lettering (no change: ch2 lettering was already short enough that condensation split nothing at page level)",
   "limits": "words-per-balloon not computed for ch2 (condense_storyboard takes a model object, not the derived JSON); slices not inspected by eye"
+ },
+ "ch3": {
+  "render": "30 harness panels, 34 derived panels, 36 letters mapped to 36",
+  "slices": "28 off, 28 with --condense-lettering (no change)",
+  "summary": "across LotM ch1-3 condensation changed page slicing only in ch1 (23 to 26); ch2 and ch3 lettering was already short"
  }
 }
