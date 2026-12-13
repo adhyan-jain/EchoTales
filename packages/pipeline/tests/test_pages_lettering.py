@@ -3,12 +3,37 @@
 from __future__ import annotations
 
 import hashlib
+import random
 
+from echotales.pipeline.pages import lettering
 from echotales.pipeline.pages.condense import condense_text
 from echotales.pipeline.pages.lettering import LetterItem, LetterKind, letter_panel
 from PIL import Image
 
 RECT = (0, 0, 600, 500)
+
+
+def test_follow_up_splits_prefer_clauses_and_preserve_words(monkeypatch) -> None:
+    monkeypatch.setattr(lettering, "_fit", lambda text, *args: object() if len(text.split()) <= 9 else None)
+    text = "The baker wasted an absurd amount of flour, burning dozens of loaves, and endured many long nights."
+    pieces = lettering._pieces(text, "speech", 1, 1, 1, 1, "a", [], carry_overflow=True)
+    chunks = [part for part, _ in pieces]
+    assert chunks[0] == "The baker wasted an absurd amount of flour,"
+    assert " ".join(chunks).split() == text.split()
+    assert all(len(chunk.split()) >= 2 for chunk in chunks)
+    assert all(chunk.split()[-1].strip(",.;:!?—–-…\"'(").lower() not in {"a", "an", "the", "of", "to", "and", "in", "his", "her"} for chunk in chunks[:-1])
+
+
+def test_follow_up_splits_preserve_invented_word_sequences(monkeypatch) -> None:
+    rng = random.Random(42)
+    vocabulary = ["baker", "kneaded", "the", "dough,", "and", "watched", "bread", "rise;"]
+    for _ in range(100):
+        text = " ".join(rng.choices(vocabulary, k=rng.randint(10, 50))) + " finished."
+        monkeypatch.setattr(lettering, "_fit", lambda text, *args: object() if len(text.split()) <= 10 else None)
+        pieces = lettering._pieces(text, "speech", 1, 1, 1, 1, "a", [], carry_overflow=True)
+        assert " ".join(part for part, _ in pieces).split() == text.split()
+        assert all(len(part.split()) >= 2 for part, _ in pieces)
+        assert all(part.split()[-1].strip(",;").lower() not in {"a", "an", "the", "of", "to", "and", "in", "his", "her"} for part, _ in pieces)
 
 
 def _canvas() -> Image.Image:

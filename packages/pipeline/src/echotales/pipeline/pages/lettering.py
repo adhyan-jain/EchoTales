@@ -396,6 +396,27 @@ def _pieces(
         if best is None:
             break
         cut, candidate, fit = best
+        if cut < len(words):
+            dangling = {"a", "an", "the", "of", "to", "and", "in", "his", "her"}
+            valid = [
+                i for i in range(2, min(cut, len(words) - 2) + 1)
+                if words[i - 1].strip(".,;:!?—–-…\"'()[]{}“”‘’").lower() not in dangling
+            ]
+            if not valid:
+                break
+            clauses = [
+                i for i in valid
+                if i >= cut * 0.65
+                and (
+                    words[i - 1].rstrip("\"'’”)]}").endswith((",", ";", "—", "–", "-", "…", ".", "!", "?"))
+                    or words[i].strip("\"'‘“([{ ").lower() in {"and", "but", "which"}
+                )
+            ]
+            cut = max(clauses or valid)
+            candidate = " ".join(words[:cut])
+            fit = _fit(candidate, style, max_w, max_h, base, floor)
+            if fit is None:
+                break
         parts.append((candidate, fit))
         words = words[cut:]
     if parts and not words:
