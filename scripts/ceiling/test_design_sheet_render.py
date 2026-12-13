@@ -20,12 +20,29 @@ def test_priority_and_name():
     assert 'Zelda' not in prompt
 
 
+def test_all_design_details_survive():
+    data = fixture()
+    epoch = data[0]['epochs'][0]
+    epoch['attested_traits']['eye_colour'] = {'value': 'green eyes'}
+    epoch['filled_slots'].update(signature_item='silver brooch', silhouette='angular silhouette')
+    lead = 'Soft painted light, Zelda wears Victorian period dress and a high collar, muted background'
+    prompt = sheets.build_jobs(data, genre_lead=lead)[0]['prompt']
+    details = ('blue hair', 'green eyes', 'linen coat', 'Victorian period dress',
+               'colour palette: ochre', 'silver brooch', 'angular silhouette', 'upright posture',
+               sheets.STYLE_ANCHOR)
+    assert all(detail in prompt for detail in details)
+    assert [prompt.index(detail) for detail in details[3:]] == sorted(prompt.index(detail) for detail in details[3:])
+    assert 'Zelda' not in prompt
+    assert sheets._token_count(prompt) <= sheets.PROMPT_BUDGET
+
+
 def test_budget_drops_invented_first(monkeypatch):
     monkeypatch.setattr(sheets, '_token_count', lambda text: len(text.split()))
+    monkeypatch.setattr(sheets, 'PROMPT_BUDGET', 18)
     data = fixture()
-    data[0]['epochs'][0]['filled_slots']['posture'] = 'invented ' * 100
+    data[0]['epochs'][0]['filled_slots']['posture'] = 'invented posture'
     prompt = sheets.build_jobs(data)[0]['prompt']
-    assert 'blue hair' in prompt and 'linen coat' in prompt
+    assert 'hair:' in prompt and 'linen coat' in prompt
     assert 'invented' not in prompt
 
 

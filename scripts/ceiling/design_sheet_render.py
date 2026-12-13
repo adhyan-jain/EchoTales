@@ -1,8 +1,7 @@
 """Build reproducible design-sheet jobs from a design bible.
 
-The framing and style survive first, then complete attested clauses in slot
-order, then complete filled slots and finally the genre lead. Clauses that
-exceed the 75 usable CLIP tokens are skipped, never cut mid-phrase.
+Complete clauses are added in priority order and skipped if they exceed the
+prompt budget.
 """
 from __future__ import annotations
 
@@ -13,22 +12,20 @@ import re
 import time
 from pathlib import Path
 
-from scripts.ceiling.style_lock import STYLE_LOCK_ANCHOR, style_lock_negative_prompt
+from scripts.ceiling.style_lock import style_lock_negative_prompt
 
 ATTESTED = ('age_band', 'outfit', 'hair', 'eye_colour', 'build', 'signature_item',
             'silhouette', 'posture', 'palette')
-FILLED = ('silhouette', 'posture', 'signature_item', 'palette')
+FILLED = ('palette', 'signature_item', 'silhouette', 'posture')
+# auto_panel_engine.compile_autonomous_prompt uses the 512-token Qwen3 encoder.
+PROMPT_BUDGET = 512
+STYLE_ANCHOR = 'flat cel-shaded manhwa illustration, clean lineart'
 FRAMING = 'Single full-body standing figure, front three-quarter view, plain light neutral background'
 
 
 def _token_count(text):
-    # No model downloads during job planning. The fallback matches prompt.py's estimate.
-    try:
-        from transformers import CLIPTokenizer
-        tokenizer = CLIPTokenizer.from_pretrained('openai/clip-vit-large-patch14', local_files_only=True)
-        return len(tokenizer(text, verbose=False)['input_ids'])
-    except (ImportError, OSError):
-        return int(len(text.replace(',', ' , ').split()) * 1.3) + 2
+    # Conservative word-based estimate; the Qwen3 tokenizer is not loaded during planning.
+    return int(len(text.replace(',', ' , ').split()) * 1.3) + 2
 
 
 def _clean(value, names):
@@ -40,7 +37,7 @@ def _clean(value, names):
 
 
 def build_prompt(epoch, names=(), genre_lead=''):
-    parts = [FRAMING, STYLE_LOCK_ANCHOR]
+    parts = [FRAMING]
     traits = epoch.get('attested_traits') or {}
     filled = epoch.get('filled_slots') or {}
     for slot in ATTESTED:
@@ -49,20 +46,27 @@ def build_prompt(epoch, names=(), genre_lead=''):
             value = value.get('value')
         value = _clean(value, names)
         if value:
-            parts.append(('colour palette: ' if slot == 'palette' else '') + value)
+            parts.append({'palette': 'colour palette: ', 'hair': 'hair: ', 'eye_colour': 'eyes: '}.get(slot, '') + value)
+    lead = _clean(genre_lead, names)
+    # Genre leads contain several style clauses; retain the one describing dress or era.
+    dress_terms = r'\b(?:dress|attire|cloth(?:es|ing)?|costume|garments?|robes?|gowns?|coats?|fashion|era|period|century)\b'  # no title or genre words: the lead supplies them
+    # Split on ; and . only: a dress clause is a comma list and must not be cut after its first item.
+    for clause in re.split(r'[;.]', lead):
+        if re.search(dress_terms, clause, re.I):
+            parts.append(' '.join(clause.split()[:25]))
+            break
     for slot in FILLED:
         if slot in traits:
             continue
         value = _clean(filled.get(slot), names)
         if value:
             parts.append(('colour palette: ' if slot == 'palette' else '') + value)
-    lead = _clean(genre_lead, names)
-    if lead:
-        parts.append(lead)
+    parts.append(STYLE_ANCHOR)
     kept = []
     for part in parts:
-        if _token_count(', '.join([*kept, part])) <= 77:
-            kept.append(part)
+        if _token_count(', '.join([*kept, part])) > PROMPT_BUDGET:
+            break  # priority order: a lower-priority part must never leapfrog a dropped attested one
+        kept.append(part)
     return ', '.join(kept)
 
 
