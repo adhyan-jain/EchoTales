@@ -14,7 +14,7 @@ TARGET_WORDS = 12
 HARD_WORDS = 20
 
 _CLAUSE_END = re.compile(r"(?<=[,;:!?])\s+|\s+(?=(?:and|but|so|because|while|when|then)\s+)", re.IGNORECASE)
-_FUNCTION_WORDS = frozenset(["a", "an", "the", "of", "to", "and", "in", "on", "at", "his", "her", "my", "your", "their", "with", "for", "that", "as", "by", "like", "from", "into", "than", "or", "but", "if", "is", "was", "are"])  # "like" dangled at a balloon end in the LotM ch1 page check (data/eval/q1/page_level_lotm_ch1.json)
+_FUNCTION_WORDS = frozenset(["a", "an", "the", "of", "to", "and", "in", "on", "at", "his", "her", "my", "your", "their", "with", "for", "that", "as", "by", "like", "from", "into", "than", "or", "but", "if", "is", "was", "are"])  # "like" dangled at a balloon end in the LotM ch1 page check (data/eval/q1/page_level_lotm_ch1_ch2.json)
 
 
 def _word_chunks(words: list[str], limit: int, hard_cap: int) -> list[list[str]]:
