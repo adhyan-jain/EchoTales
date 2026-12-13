@@ -10069,3 +10069,9 @@ Measured, exploratory (OCR noise uncontrolled): in the ChatGPT baseline, knowled
 
 Measured, single judge. Q2b ran inside `systemd-run --user --scope -p MemorySwapMax=0` and completed: klein two-shot 4/8, establishing 6/8, VRAM peak 7637 of 7680 MiB; reference-free Z-Image controls 7/8 and 3/8 (not comparable to the earlier 0/8, which used identity anchors). Not blind, and a two-VLM second judge was uninformative (agreement 16/32, 20/32), so the verdict stays provisional; failures were pose/action adherence, not identity. Supersedes the "no verdict" part of 4.206. Q4 invented-fact scorer on RI ch1-3: local lower than ChatGPT on 3/3 chapters for names and unmatched dialogue; kinship uninformative; the 5-of-6 win rule awaits RI ch4-6. Q1 page-level condensation run on RI ch2 (24 -> 26 slices) with a split-defect fix; LotM not run (cast anchors keyed to RI). Details: HANDOFF section 22.
 
+### 4.208 Current queue and implementation-status correction *(2026-12-13)*
+
+The Q1 lettering implementation is `packages/pipeline/src/echotales/pipeline/pages/condense.py`: balanced clause splitting is behind `--condense-lettering`, which defaults off; the RI ch2 page-level check is the only completed page check. Q3 now has `scripts/eval/q3_label_sheet.py` and an opt-in `scripts/ceiling/auto_panel_engine.py --epoch-traits` path; it uses chapter-based position only, and flashback-safe position still needs a breakdown-producer field. Q4 remains exploratory: the 5-of-6 win rule has not been evaluated. The frontier prompt-v2 plan is not applied to live drivers.
+
+The operative plan remains `docs/research/EXECUTION_QUEUE_2026-12.md`. Q0 teacher audit, Q5, and Q7-Q9 have not started. The implementation policy is the 6.1/6.2 Codex series, never astra. No fine-tune, continuity guard, or research/shipped-path merge is complete.
+

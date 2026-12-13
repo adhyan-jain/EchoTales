@@ -4,7 +4,7 @@ Turn a web-novel volume into colour comic pages (webtoon exported from the same 
 driven by a **bitemporal narrative knowledge graph** that tracks who is who, and when, across the whole book.
 Everything runs on your own machine; the stub modes need no GPU and no network.
 
-## Goal (as of 2026-12-12)
+## Goal (as of 2026-12-13)
 
 - **The opponent is frontier LLMs**, not BookNLP (D84, 2026-12-11, [`docs/design/decisions.md`](docs/design/decisions.md)).
   Frontier models (ChatGPT Plus driven through Chrome) are measured baselines only, never runtime components.
@@ -33,6 +33,10 @@ Everything runs on your own machine; the stub modes need no GPU and no network.
 | Failed | T1 short scene-state prompt rejected (blind preference 3/12 and 0/12) | `data/eval/rnd2/t1_short_scene_state.json` |
 | Failed | T2 identity data-path fix failed its frozen gate (preference 4/12 against a bar of 8; extra_faces 20/40). Its bug fixes stay. The renderer ceiling (Z-Image two-shots 0/8, establishing 0/8), not prompt wording, is the lesson | `data/eval/rnd2/t2_identity_datapath.json` |
 | Done | Inter-stage loss audit: 15 hops (9 HIGH), 7 fixed, 6 instrumented, 8 awaiting design decisions | `docs/results/INTERSTAGE_LOSS_AUDIT.md` |
+| Done | Lettering condensation (`--condense-lettering`, default off): balloons split at clause boundaries; page-level check on RI ch2 (24 to 26 slices, balloons stay in frame); LotM ch1-3 not checked | `data/eval/q1/` |
+| Measured | ChatGPT baseline dialogue fidelity: evidence quotes match the book 99% (RI ch1) but lettered image text matches closely on 17.5% of lines in ch1 vs 2.2% in ch2+, with no decline by chat position; cause leans to the compact prompt and image-text rendering (exploratory, OCR noise). Prompt v2 plan written, not applied | `data/eval/frontier_fidelity/`, `docs/research/FRONTIER_PROMPT_V2_PLAN.md` |
+| Provisional | FLUX.2 klein 4B probe (Q2b): two-shot 4/8, establishing 6/8, peak VRAM 7,637 of 7,680 MiB, no offload; single judge, second-judge attempt with small local VLMs uninformative; reference-free Z-Image controls 7/8 and 3/8 (not comparable to the old 0/8) | `data/eval/rnd2/q2b_klein_probe.json` |
+| Built | Epoch age/outfit traits (`--epoch-traits`, default off, chapter-based position only; flashback-safe needs a breakdown-producer field); invented-fact scorer (RI ch1-3 first run: local lower than ChatGPT on names and unmatched dialogue on 3/3 chapters, exploratory, 5-of-6 rule not evaluated); continuity detector (first run on RI ch1-3 flagged one extraction defect) | `docs/HANDOFF.md` section 22, `data/eval/q4/`, `data/eval/q6/` |
 | Next | QLoRA fine-tune of the 8B reader, then the director, from ChatGPT-drafted references (dev RI ch1-20, frozen test RI ch21-35). Not started | `docs/HANDOFF.md` |
 | Next | Continuity guard (attribute timelines, check each panel plan against `state_of`), shot planning that avoids shots the renderer cannot draw, merging the research harness into the shipped CLI and deleting the old render path | `docs/results/IMAGE_PIPELINE_MERGE_PLAN.md`, `docs/results/COMPONENT_LEDGER.md` |
 

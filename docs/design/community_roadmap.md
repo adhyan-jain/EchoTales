@@ -1,8 +1,25 @@
-# EchoTales community roadmap: adapt any story yourself
+# EchoTales product requirements and community roadmap
 
-Written 2026-11-16 at the owner's request, as the plan to follow after that date by whichever model or
-person picks the work up. It is self-contained: read this, then `docs/HANDOFF.md`, then the last ten sections
-of `docs/EVOLUTION.md`.
+This is the product-framing/requirements document used as the PRD. It is self-contained: read this, then
+`docs/HANDOFF.md`, then the latest sections of `docs/EVOLUTION.md`.
+
+## Current product framing (2026-12-13)
+
+The first product target is local-only web-novel to colour comic pages, with webtoon export from the same
+panels. Audio follows; anime is later. The runtime budget is <=8 GB VRAM with no CPU offload and local models
+only. Frontier LLMs, especially ChatGPT, are measured opponents only and are never runtime components.
+
+The measured blind RI ch1-3 means are ChatGPT 3.87/5, shipped CLI 2.47, and research harness 2.27. The narrow
+engineering bet is that a local reader plus persistent graph/state can compete on speaker, appearance, scene
+state, spoiler-safe state, and invented-fact control; general frontier reasoning is not claimed.
+
+Current execution is governed by `docs/research/EXECUTION_QUEUE_2026-12.md`: Q1 lettering has a page-level RI
+ch2 result; Q2b klein is provisional; Q3 epoch traits are opt-in and chapter-position based; Q4 is exploratory.
+Q0, Q5, and Q7-Q9 have not started. Fine-tuning, the continuity guard, and the research/shipped-path merge are
+planned, not implemented. Frontier drafts remain `machine_candidate`, never truth.
+
+The remainder of this document is the earlier milestone roadmap and historical context; its statuses are not a
+replacement for the current handoff or execution queue.
 
 ## 0. Pick up here (handoff written 2026-11-16, when the session was stopped)
 

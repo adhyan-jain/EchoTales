@@ -167,7 +167,7 @@ D84 (2026-12-11): the opponent is now frontier LLMs (measured, never a runtime c
   implemented" was actually already half-written and broken). Skip it for
   trivial edits (typos, formatting, comment-only changes).
 
-## Current goal and known issues (2026-12-12)
+## Current goal and known issues (2026-12-13)
 
 **Goal (D84, 2026-12-11):** the opponent is frontier LLMs (measured baselines only, never runtime parts), under the
 8 GB local runtime (<= 8 GB VRAM, no CPU offload, local models only, <= 8B except `gemma2:9b`). Target: ChatGPT-level
@@ -176,16 +176,16 @@ say what is not reachable. Not reached: blind RI ch1-3 mean ChatGPT 3.87/5 vs sh
 (`data/eval/adaptation_analysis/RI/SUMMARY.md`, one judge). Scoreboard: `docs/results/RESULTS_2026-12.md`
 (built by `scripts/eval/build_results.py`). The BookNLP-as-opponent framing is gone.
 
-Open and measured (details in `docs/HANDOFF.md` "Pick up here - 2026-12-12"):
+Open and measured (details in `docs/HANDOFF.md` "Pick up here - 2026-12-13"):
 - Trials in `data/eval/rnd2/RND2_PROGRESS.md`: R2 H-pred REJECTED; T1 short scene-state prompt REJECTED; T2 identity data-path fix FAILED its frozen gate (its persona-join, `subject_ref` and no-default-"adult" fixes stay). Lesson: the renderer ceiling (Z-Image two-shots 0/8, establishing 0/8), not prompt wording.
 - Inter-stage loss audit, 15 hops: `docs/results/INTERSTAGE_LOSS_AUDIT.md` (shared `core/loss_audit.py`).
 - Planned, not built: QLoRA fine-tune of the 8B reader then director from ChatGPT-drafted references (dev RI ch1-20, frozen test RI ch21-35); continuity guard; renderer-aware shot planning; merging `scripts/ceiling` into the shipped CLI and deleting the old render path, the P2 art path and dead flags in the same change (`docs/results/IMAGE_PIPELINE_MERGE_PLAN.md`, `COMPONENT_LEDGER.md`). On an architectural shift, retire the old version in the same change.
 - Frontier baseline and drafts: `scripts/eval/frontier_chatgpt_driver.py` (outputs `data/eval/frontier_chatgpt/`), `scripts/eval/frontier_gold_driver.py` (`data/gold/frontier_gpt/PROVENANCE.md`). Frontier-drafted records are `machine_candidate`, NOT truth; the owner reviews them in the Studio.
 - Observer QA (CharToM) 0.44 vs 0.45 for the passage alone: the claim is narrow (specific tasks), not general reasoning.
-- Paused: Bedrock paid calls (needs owner approval, public-domain text only). agy quota out until about 2026-12-15; main plans, subagents implement and review.
+- Paused: Bedrock paid calls (needs owner approval, public-domain text only). ChatGPT baseline drivers sleep until the approximately 23:30 IST image-cap reset; main plans, subagents implement and review.
 
 Older state, still true: local models only (D71, `test_no_api_clients.py`); reviewer decisions are method `HUMAN` and final
 (D29-D32); `voice` default engine `chatterbox`; colour webtoon look by default, `--look bw` unit-tested only; mention detection
 is model-backed (D69, `run --ner`, EVOLUTION 4.201); research track state of record is `docs/research/DECISION_LOG.md`;
 Phase A reader and Phase B review gate (EVOLUTION 4.123/4.124), non-stub renders need a current bible lock. CI exists
-(`.github/workflows/ci.yml`) but has never run on GitHub. The session log is `docs/EVOLUTION.md` (latest 4.207).
+(`.github/workflows/ci.yml`) but has never run on GitHub. The session log is `docs/EVOLUTION.md` (latest 4.208).
