@@ -25,6 +25,9 @@
 ## Queue changes
 Q2 becomes B2; Q3 and Q6 fold into B1; Q1b promoted but aggregate-only; Q1 and Q4 are guardrails; Q7 after B2, then merge to one path and delete the RI hand specs in the same change; Q0 and Q8 parked; Q5 dropped; FRONTIER_PROMPT_V2 deprioritised (drivers only collect LotM/ORV test pages). Q4 RI ch4-6 waits for the baseline redo.
 
+## Rule: references must match the character (owner, 2026-12-13)
+Identity references (faces, anchors, LoRAs) are per character and per genre. Never reuse one novel's faces for a differently styled character (a cultivation warrior's face on a skinny modern man). So: B1 generates each character's own reference from its own description; B2's klein-vs-Z-Image test must use references generated for the test cast itself; the Q2b 4/8 is confounded by mismatched RI anchors and must be rerun that way before it counts.
+
 ## Risks and the owner's decisions
 - **ChatGPT terms (not legal advice, to be checked):** reuse of outputs for training, LoRA or shipped exemplars may breach OpenAI terms; the Chrome CDP driver may itself breach the no-automation term and risk the account. Lowest risk: aggregate statistics and evaluation. Nobody has checked this.
 - Copyright: ChatGPT pages are derivatives of the novels; do not publish them.

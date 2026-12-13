@@ -422,5 +422,6 @@
   "run launched inside systemd-run --user --scope -p MemorySwapMax=0 so the probe process itself could not swap (Amendment A1 rule satisfied by construction)",
   "klein failures were action/pose adherence (T02 side by side not back to back, T03 prompt-adjacent, T04 table not counter, T08 no pointing), not identity"
  ],
- "reading": "Pre-registered gate passed: klein two-shot 4/8 (>=4) and establishing 6/8 under no-offload; comparison (14-pair sentinel set) unlocked. Not a quality verdict versus the production path."
+ "reading": "Pre-registered gate passed: klein two-shot 4/8 (>=4) and establishing 6/8 under no-offload; comparison (14-pair sentinel set) unlocked. Not a quality verdict versus the production path.",
+ "confound_noted_2026-12-13": "Owner review: the probe fed RI cast anchor faces as identity references for invented modern characters (Asha, Bram), so the references did not match the described looks and clothing (warrior faces on modern characters). The klein two-shot 4/8 and the identity/attire checklist items are therefore confounded; only pose, composition and setting adherence are meaningful. The reference-free Z-Image controls are unaffected. A valid rerun needs references generated from each test character's own description."
 }
