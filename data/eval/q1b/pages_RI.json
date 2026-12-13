@@ -1,0 +1,993 @@
+{
+  "pages": [
+    {
+      "chapter": 1,
+      "page": 2,
+      "total_pages": 20,
+      "panels": 3,
+      "lettering_words": 16,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 1,
+      "page": 5,
+      "total_pages": 20,
+      "panels": 3,
+      "lettering_words": 19,
+      "dialogue_spans": 0,
+      "caption_lines": 1,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 3
+    },
+    {
+      "chapter": 1,
+      "page": 5,
+      "total_pages": 20,
+      "panels": 3,
+      "lettering_words": 19,
+      "dialogue_spans": 0,
+      "caption_lines": 1,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 0
+    },
+    {
+      "chapter": 1,
+      "page": 9,
+      "total_pages": 20,
+      "panels": null,
+      "lettering_words": 18,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 1,
+      "page": 10,
+      "total_pages": 20,
+      "panels": null,
+      "lettering_words": 26,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 0
+    },
+    {
+      "chapter": 1,
+      "page": 11,
+      "total_pages": 20,
+      "panels": null,
+      "lettering_words": 33,
+      "dialogue_spans": 0,
+      "caption_lines": 1,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 1,
+      "page": 12,
+      "total_pages": 20,
+      "panels": null,
+      "lettering_words": 34,
+      "dialogue_spans": 0,
+      "caption_lines": 1,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 1,
+      "page": 13,
+      "total_pages": 20,
+      "panels": null,
+      "lettering_words": 31,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 1,
+      "page": 14,
+      "total_pages": 20,
+      "panels": null,
+      "lettering_words": 28,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 1,
+      "page": 15,
+      "total_pages": 20,
+      "panels": null,
+      "lettering_words": 30,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 1,
+      "page": 16,
+      "total_pages": 20,
+      "panels": null,
+      "lettering_words": 27,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 1,
+      "page": 17,
+      "total_pages": 20,
+      "panels": null,
+      "lettering_words": 32,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 1,
+      "page": 18,
+      "total_pages": 20,
+      "panels": null,
+      "lettering_words": 36,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 1,
+      "page": 19,
+      "total_pages": 20,
+      "panels": null,
+      "lettering_words": 31,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 1,
+      "page": 20,
+      "total_pages": 20,
+      "panels": null,
+      "lettering_words": 45,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 2,
+      "page": 1,
+      "total_pages": 12,
+      "panels": null,
+      "lettering_words": 1192,
+      "dialogue_spans": 334,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 2
+    },
+    {
+      "chapter": 2,
+      "page": 2,
+      "total_pages": 12,
+      "panels": null,
+      "lettering_words": 26,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 2,
+      "page": 2,
+      "total_pages": 12,
+      "panels": 3,
+      "lettering_words": 30,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 2,
+      "page": 3,
+      "total_pages": 12,
+      "panels": 3,
+      "lettering_words": 18,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 2,
+      "page": 4,
+      "total_pages": 12,
+      "panels": 3,
+      "lettering_words": 18,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 2,
+      "page": 5,
+      "total_pages": 12,
+      "panels": 3,
+      "lettering_words": 16,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 2,
+      "page": 6,
+      "total_pages": 12,
+      "panels": 3,
+      "lettering_words": 24,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 2,
+      "page": 7,
+      "total_pages": 12,
+      "panels": 3,
+      "lettering_words": 21,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 2,
+      "page": 8,
+      "total_pages": 12,
+      "panels": 3,
+      "lettering_words": 22,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 2,
+      "page": 9,
+      "total_pages": 12,
+      "panels": 3,
+      "lettering_words": 19,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 2,
+      "page": 10,
+      "total_pages": 12,
+      "panels": null,
+      "lettering_words": 28,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 2,
+      "page": 11,
+      "total_pages": 12,
+      "panels": 3,
+      "lettering_words": 28,
+      "dialogue_spans": 0,
+      "caption_lines": 1,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 2,
+      "page": 12,
+      "total_pages": 12,
+      "panels": null,
+      "lettering_words": 46,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 3,
+      "page": 1,
+      "total_pages": 12,
+      "panels": null,
+      "lettering_words": 1189,
+      "dialogue_spans": 381,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": true,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 2
+    },
+    {
+      "chapter": 3,
+      "page": 1,
+      "total_pages": 12,
+      "panels": 3,
+      "lettering_words": 28,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 3,
+      "page": 2,
+      "total_pages": 12,
+      "panels": 3,
+      "lettering_words": 24,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 3,
+      "page": 3,
+      "total_pages": 12,
+      "panels": 3,
+      "lettering_words": 27,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 3,
+      "page": 4,
+      "total_pages": 12,
+      "panels": 3,
+      "lettering_words": 26,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 3,
+      "page": 5,
+      "total_pages": 12,
+      "panels": 3,
+      "lettering_words": 19,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 3,
+      "page": 6,
+      "total_pages": 12,
+      "panels": 3,
+      "lettering_words": 24,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 3,
+      "page": 7,
+      "total_pages": 12,
+      "panels": 3,
+      "lettering_words": 22,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 3,
+      "page": 8,
+      "total_pages": 12,
+      "panels": 3,
+      "lettering_words": 24,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 3,
+      "page": 9,
+      "total_pages": 12,
+      "panels": 6,
+      "lettering_words": 25,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 4,
+      "page": 3,
+      "total_pages": 12,
+      "panels": null,
+      "lettering_words": 24,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 4,
+      "page": 4,
+      "total_pages": 12,
+      "panels": null,
+      "lettering_words": 24,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 4,
+      "page": 6,
+      "total_pages": 12,
+      "panels": null,
+      "lettering_words": 10,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 4,
+      "page": 8,
+      "total_pages": 12,
+      "panels": null,
+      "lettering_words": 31,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 4,
+      "page": 10,
+      "total_pages": 12,
+      "panels": null,
+      "lettering_words": 22,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 4,
+      "page": 12,
+      "total_pages": 12,
+      "panels": null,
+      "lettering_words": 13,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 0
+    },
+    {
+      "chapter": 5,
+      "page": 1,
+      "total_pages": 12,
+      "panels": null,
+      "lettering_words": 21,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 5,
+      "page": 3,
+      "total_pages": 12,
+      "panels": null,
+      "lettering_words": 23,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 5,
+      "page": 11,
+      "total_pages": 12,
+      "panels": null,
+      "lettering_words": 6,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    },
+    {
+      "chapter": 5,
+      "page": 12,
+      "total_pages": 12,
+      "panels": null,
+      "lettering_words": 14,
+      "dialogue_spans": 0,
+      "caption_lines": 0,
+      "shot_keywords": {
+        "splash": false,
+        "full-page": false,
+        "wide": false,
+        "establishing": false,
+        "close-up": false,
+        "two-shot": false,
+        "over-the-shoulder": false
+      },
+      "images": 1
+    }
+  ],
+  "chapters": {
+    "1": {
+      "pages": 15,
+      "mean_panels_per_page": 3,
+      "median_panels_per_page": 3,
+      "mean_lettering_words_per_panel": 6.0,
+      "shot_keyword_counts": {
+        "splash": 0,
+        "full-page": 0,
+        "wide": 0,
+        "establishing": 0,
+        "close-up": 0,
+        "two-shot": 0,
+        "over-the-shoulder": 0
+      }
+    },
+    "2": {
+      "pages": 13,
+      "mean_panels_per_page": 3,
+      "median_panels_per_page": 3,
+      "mean_lettering_words_per_panel": 7.2592592592592595,
+      "shot_keyword_counts": {
+        "splash": 0,
+        "full-page": 0,
+        "wide": 0,
+        "establishing": 0,
+        "close-up": 0,
+        "two-shot": 0,
+        "over-the-shoulder": 0
+      }
+    },
+    "3": {
+      "pages": 10,
+      "mean_panels_per_page": 3.3333333333333335,
+      "median_panels_per_page": 3,
+      "mean_lettering_words_per_panel": 7.3,
+      "shot_keyword_counts": {
+        "splash": 0,
+        "full-page": 0,
+        "wide": 1,
+        "establishing": 0,
+        "close-up": 0,
+        "two-shot": 0,
+        "over-the-shoulder": 0
+      }
+    },
+    "4": {
+      "pages": 6,
+      "mean_panels_per_page": null,
+      "median_panels_per_page": null,
+      "mean_lettering_words_per_panel": null,
+      "shot_keyword_counts": {
+        "splash": 0,
+        "full-page": 0,
+        "wide": 0,
+        "establishing": 0,
+        "close-up": 0,
+        "two-shot": 0,
+        "over-the-shoulder": 0
+      }
+    },
+    "5": {
+      "pages": 4,
+      "mean_panels_per_page": null,
+      "median_panels_per_page": null,
+      "mean_lettering_words_per_panel": null,
+      "shot_keyword_counts": {
+        "splash": 0,
+        "full-page": 0,
+        "wide": 0,
+        "establishing": 0,
+        "close-up": 0,
+        "two-shot": 0,
+        "over-the-shoulder": 0
+      }
+    }
+  }
+}
