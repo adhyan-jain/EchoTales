@@ -1,0 +1,11 @@
+{
+ "probe": "Q1 page-level check, RI ch2 (V7 derived storyboard, 27 panel images), comic format, condenser off vs on, run locally 2026-12-13",
+ "slices": {
+  "off": 24,
+  "on": 26
+ },
+ "observed_slice_005": "off: two long thought balloons (10+ lines) one running past the left frame edge; on: four smaller balloons, all inside the frame, less of the face covered",
+ "defect": "the follow-up split can break mid-phrase ('...an absurd' / 'amount of effort,'); splits should prefer clause boundaries",
+ "status": "page-level improvement confirmed on one chapter by eye; clipped-balloon count not yet measured on rendered pages; LotM ch1-3 not run; flag stays default off",
+ "images": "data/scratch/q1pages/{off,on}/slice_*.png (local, gitignored)"
+}
