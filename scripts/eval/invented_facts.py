@@ -29,6 +29,12 @@ else:
 KIN = re.compile(r"\b(?:father|mother|brother|sister|uncle|aunt|grandfather|grandmother|son|daughter|parent|parents|husband|wife|cousin)\b", re.I)
 RANK = re.compile(r"\b(?:king|queen|prince|princess|emperor|empress|captain|general|commander|lord|lady|duke|duchess|chief|master|elder|baron|knight)\b", re.I)
 NAME = re.compile(r"\b[A-Z][a-z]+(?:[-'][A-Z]?[a-z]+)*\b")
+WORD = re.compile(r"\b[A-Za-z]+(?:[-’'][A-Za-z]+)*\b")
+SUFFIX = re.compile(r"(?:['’](?:s|ve|ll|re|d|m)|n['’]t)$", re.I)
+COMMON_WORDS = frozenset(
+    word for line in Path(__file__).with_name("common_words.txt").read_text(encoding="utf-8").splitlines()
+    if not line.startswith("#") for word in line.split()
+)
 DESCRIPTORS = {
     "age_band": re.compile(r"\b(?:child|young|teenager|teen|adult|elderly|old)\b", re.I),
     "gender": re.compile(r"\b(?:male|female|man|woman|boy|girl)\b", re.I),
@@ -42,10 +48,34 @@ def _text(unit):
     return " ".join(unit["parts"]) if "parts" in unit else unit.get("text") or ""
 
 
+def _base(word):
+    base = SUFFIX.sub("", word).casefold()
+    if word.casefold().endswith(("n't", "n’t")):
+        return {"ca": "can", "wo": "will", "sha": "shall"}.get(base, base)
+    return base
+
+
+def _name_candidates(text, source_words):
+    matches = list(WORD.finditer(text))
+    candidates = []
+    for match in matches:
+        word = match.group()
+        if word[0].isupper() and _base(word) not in source_words and _base(word) not in COMMON_WORDS:
+            candidates.append(match)
+    # Preserve adjacent name components as a single assertion.
+    result = []
+    for match in candidates:
+        if result and text[result[-1][-1].end():match.start()].isspace():
+            result[-1].append(match)
+        else:
+            result.append([match])
+    return [text[group[0].start():group[-1].end()] for group in result]
+
+
 def evaluate(index, units, inventory):
     names = {s.casefold() for e in inventory.get("entities", []) for s in [e["name"], *e.get("aliases", [])]}
     source = " ".join(b["text"] for b in index["blocks"])
-    source_words = {m.group().casefold() for m in NAME.finditer(source)}
+    source_words = {_base(m.group()) for m in WORD.finditer(source)}
     names |= source_words
     # Individual components of attested multiword names should not be flagged.
     names |= {m.group().casefold() for name in names for m in NAME.finditer(name.title())}
@@ -56,10 +86,14 @@ def evaluate(index, units, inventory):
         text = _text(unit)
         explicit = unit if isinstance(unit, dict) else {}
         for key, pattern in (("names", NAME), ("kinship", KIN), ("ranks", RANK)):
-            values = list(explicit.get(key, [])) if key in explicit else [m.group() for m in pattern.finditer(text)]
+            values = (list(explicit.get(key, [])) if key in explicit else
+                      _name_candidates(text, source_words | names) if key == "names" else
+                      [m.group() for m in pattern.finditer(text)])
             for value in values:
                 totals[key] += 1
-                supported = value.casefold() in (names if key == "names" else terms[key])
+                supported = (all(_base(m.group()) in names for m in WORD.finditer(value))
+                             if key == "names" and WORD.search(value) else
+                             value.casefold() in (names if key == "names" else terms[key]))
                 if not supported:
                     findings[key].append({"unit": i, "quote": value})
     result = {key: {"count": len(values), "denominator": totals[key],

@@ -28,3 +28,21 @@ def test_empty_and_win_rule():
     assert comparison(chapters)["win_count"] == 5
     assert comparison(chapters)["win"]
     assert not comparison(chapters[:5])["win"]
+
+
+def test_automatic_names_use_common_words_and_source():
+    index = {"blocks": [{"index": 0, "text": "A quiet garden."}]}
+    units = ["Stop. Your plan, Zorvak, will fail.", "You've arrived. Can't stop.",
+             "Blood. Evening. Whether. Three. Since."]
+    names = evaluate(index, units, {})["names"]
+    assert names["quotes"] == [{"unit": 0, "quote": "Zorvak"}]
+    assert names["denominator"] == 1
+
+
+def test_multiword_and_initial_names():
+    index = {"blocks": [{"index": 0, "text": "A quiet garden."}]}
+    assert evaluate(index, ["Aldric Vane arrived."], {})["names"]["quotes"] == [
+        {"unit": 0, "quote": "Aldric Vane"}]
+    index["blocks"][0]["text"] = "aldric vane walked."
+    assert evaluate(index, ["Aldric Vane arrived."], {})["names"]["count"] == 0
+    assert evaluate(index, ['"Zorvak’s here."'], {})["names"]["count"] == 1
