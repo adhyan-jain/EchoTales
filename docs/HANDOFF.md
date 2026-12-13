@@ -26,6 +26,26 @@
 - **Frozen until Part A-C ship:** `packages/ecrdt`, RunPod workers (removed in D71), `comic fetch`.
 
 ## Pick up here
+### RESUME HERE - end of 2026-12-13 session (read this first; written because usage was ending)
+
+**Goal (owner, 2026-12-13, D87):** reach ChatGPT's character design and image direction locally (8 GB, no offload); text fidelity is a separate guardrail. Plan: `docs/research/NEXT_GOALS_2026-12-13.md` (M0 measure, B1 design bible, B2 renderer decision, B3 page-first director, B4 acting/mood, B5 genre presets). Queue Q0/Q8 parked, Q5 dropped. Owner rules to keep: Codex implementation on `gpt-6.1-terra` only (planning `gpt-6.2-sol`; the `gpt-6.3-astra` medium use on 2026-12-13 was a one-off exception); Codex stalls on multi-step tasks, so give it ONE job per fresh task and say "you must edit files"; never feed Codex novel text or real data paths; commit and push each commit yourself, no Claude trailer; identity references (faces, anchors, LoRAs) must match the character, never reuse RI faces for other genres.
+
+**Committed and working (all pushed):** Q1 lettering condense (default off; LotM ch1 23 to 26 slices, ch2 and ch3 no change), Q3 `--epoch-traits` (default off, chapter-position only), Q4 invented-fact scorer, Q6 continuity detector, Q1b page miner and CV panel counter, `scripts/eval/blind_pairs.py` (both-orders sheets, per-axis order-consistent scoring, calibrate), `core/design_brief.py`, `scripts/ceiling/design_bible.py` (briefs plus LLM gap fill with avoid list and conflict retry), `scripts/ceiling/design_sheet_render.py` (prompt builder, jobs.json, `--render`), frontier prompt v2 core (not wired into the live drivers).
+
+**In flight / uncommitted:** a Codex task was editing `scripts/ceiling/design_sheet_render.py` to fix truncation (the first dry run dropped palette, signature item and period dress; fix = real Z-Image budget, shorter style anchor, better ordering). Check `git status`, run `scripts/ceiling/test_design_sheet_render.py`, ruff and the lint ratchet, then commit. If the edit is half-done, `git diff` it and finish or `git checkout` it.
+
+**Next steps, in order:**
+1. Finish and commit the design-sheet prompt fix, then dry-run: `python -m scripts.ceiling.design_sheet_render --bible data/scratch/q1_lotm/design_bible_ch1_v2.json --out-dir data/scratch/q1_lotm/design_sheets --genre-lead-json data/scratch/q1_lotm/genre_lead.json` and read a prompt (all of palette, item, era dress must survive).
+2. If the GPU is free (`nvidia-smi`; the ChatGPT drivers do not use it) render the 9 LotM ch1 design sheets (same command plus `--render`, inside `systemd-run --user --scope -p MemorySwapMax=0`), LOOK at the images, record an honest verdict in `data/eval/` (B1 gate is judged against hand specs on RI by two judges, not yet run).
+3. B1 on RI: generate design sheets from the RI facts and compare blind against the hand-written `WORLD_CHARACTER_SPECS` with `blind_pairs.py` (needs two judges; calibrate each first with `make-known-answers` and `calibrate`).
+4. Rerun the klein probe (B2) with references generated from each test character's own description (Q2b is confounded by mismatched RI anchors; see the entry above).
+5. At about 23:30 IST on 2026-12-13 the three ChatGPT drivers (PIDs 763720 RI, 766448 LOTM, 766552 ORV, python in `data/scratch/pw_venv`) wake and redo images; then run `scripts/eval/invented_facts.py` on RI ch4-6 for the Q4 six-chapter win rule. Do not kill them. Studio is on :8791 behind an ngrok tunnel started by the owner (credentials live in that process's arguments, not in the repo).
+6. Q1b exemplar retrieval and Q7 merge stay later; the open terms-of-use question on ChatGPT outputs and the CDP driver needs the owner.
+
+**Owner-only (list once):** a 15-minute 20-pair taste calibration; the decision on ChatGPT terms (exemplar or training use, the CDP driver); sign-off before any default changes; Q0 audit is parked.
+
+**Scratch state (not committed):** `data/scratch/q1_lotm/` holds LotM ch1-3 V7 renders (panels, pages_off/on, design_bible_ch1_v2.json, genre_lead.json built from `data/scratch/ceiling/world_setting_lotm.json`), `data/scratch/q3/ch2_epoch/` the RI ch2 epoch-trait render.
+
 ### Pick up here - 2026-12-13 (adds to 2026-12-12; details in section 22)
 - **Frontier baseline fidelity measured** (exploratory, OCR noise uncontrolled): knowledge-block evidence quotes match the EPUB 99% (RI ch1); storyboard dialogue exact 17% / fuzzy 29%; lettered image text closely matches the book for 17.5% of lines in ch1 vs 2.2% in ch2+. Reading: compact prompt and image-text rendering, not chapter load. Plan `docs/research/FRONTIER_PROMPT_V2_PLAN.md` is NOT applied to the live drivers.
 - **Q2b klein probe completed, verdict provisional** (section 22): two-shot 4/8, establishing 6/8, VRAM peak 7637 of 7680 MiB; single judge, second-judge attempt uninformative. Needs a real second judge before the 14-pair sentinel comparison.
