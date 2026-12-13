@@ -1,0 +1,31 @@
+{
+ "probe_id": "Q2c (manifest field still says Q2b: the script hard-codes it)",
+ "date": "2026-12-13",
+ "amendment": "A2 in docs/research/Q2_KLEIN_PROBE_PLAN.md, pre-registered before viewing",
+ "setup": "Same 16 frozen prompts and seeds as Q2b. References are generated from each test character's own description by the B1 pipeline (invented modern characters, matching the prompts); no RI faces. Both engines were re-run; the Z-Image arm is reference-free and has no style anchor so it renders photorealistic people with different faces each time (control only).",
+ "resources": {
+  "peak_vram_mib": 6293,
+  "process_swap_kib": 0,
+  "note": "no-swap scope, no offload; device VRAM sampled by the probe's own meter, not directly comparable to the 7637 MiB of Q2b"
+ },
+ "klein_two_shots_orchestrator_reading": {
+  "T01": "pass (cafe table, both seated, both faces, identities match references)",
+  "T02": "partial (side by side under the lamp, not back-to-back; identities and attire correct)",
+  "T03": "pass (book handed in doorway, one book)",
+  "T04": "pass (counter, two people; expressions soft)",
+  "T05": "pass (two umbrellas, no extra people)",
+  "T06": "pass-lenient (both kneeling instead of one seated; arm held)",
+  "T07": "pass (one board, both present; her face turned down)",
+  "T08": "fail (full body not waist-up; Bram does not look left)"
+ },
+ "klein_two_shot_score": "6/8 lenient (T02 partial, T08 fail); at least 5/8 strict; gate threshold 4/8 met",
+ "identity_and_attire": "all 8 klein two-shots show the same two recognisable characters in the reference clothing (teal coat with satchel; ochre jacket with wristwatch); the Z-Image control changed faces, clothing and style in every image",
+ "limits": [
+  "single judge, the orchestrator, not blind (engine obvious by style)",
+  "references steer the style: klein output is flat vector-like illustration, less painterly than ChatGPT pages",
+  "bodies and faces are simple; no comparison with the production pipeline yet",
+  "establishing shots unchanged by references and not re-scored",
+  "probe id string in the manifest is Q2b"
+ ],
+ "verdict": "provisional pass: with matched references klein keeps two characters consistent across eight different scenes, which Z-Image with the same budget could not; supersedes the confounded Q2b identity reading. Still needs a second judge and the B2 comparison against the full Z-Image path with identity anchors under the 30-pair blind protocol."
+}
