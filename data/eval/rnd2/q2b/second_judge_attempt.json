@@ -1,0 +1,26 @@
+{
+ "note": "Attempted independent non-Claude second judge with two small local vision models on the 32 Q2b images (yes/no checklist questions, temperature 0).",
+ "minicpm-v:latest": {
+  "klein": {
+   "two_shot": "0/8",
+   "establishing": "7/8"
+  },
+  "zimage": {
+   "two_shot": "0/8",
+   "establishing": "7/8"
+  },
+  "agreement_with_judge1_class_success": "16/32"
+ },
+ "qwen2.5vl:3b": {
+  "klein": {
+   "two_shot": "8/8",
+   "establishing": "8/8"
+  },
+  "zimage": {
+   "two_shot": "8/8",
+   "establishing": "8/8"
+  },
+  "agreement_with_judge1_class_success": "20/32"
+ },
+ "verdict": "Neither small VLM discriminates (one fails every two-shot, the other passes everything); agreement is near chance. They are not usable as a second judge. The Q2b verdict stays single-judge provisional; a human or frontier-grade second judge is still needed."
+}
