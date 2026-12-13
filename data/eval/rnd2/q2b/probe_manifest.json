@@ -1,0 +1,236 @@
+{
+  "probe_id": "Q2b",
+  "status": "complete",
+  "control_references": "none",
+  "renders": [
+    {
+      "engine": "zimage",
+      "id": "T01",
+      "seed": 42101
+    },
+    {
+      "engine": "zimage",
+      "id": "T02",
+      "seed": 42102
+    },
+    {
+      "engine": "zimage",
+      "id": "T03",
+      "seed": 42103
+    },
+    {
+      "engine": "zimage",
+      "id": "T04",
+      "seed": 42104
+    },
+    {
+      "engine": "zimage",
+      "id": "T05",
+      "seed": 42105
+    },
+    {
+      "engine": "zimage",
+      "id": "T06",
+      "seed": 42106
+    },
+    {
+      "engine": "zimage",
+      "id": "T07",
+      "seed": 42107
+    },
+    {
+      "engine": "zimage",
+      "id": "T08",
+      "seed": 42108
+    },
+    {
+      "engine": "zimage",
+      "id": "E01",
+      "seed": 42201
+    },
+    {
+      "engine": "zimage",
+      "id": "E02",
+      "seed": 42202
+    },
+    {
+      "engine": "zimage",
+      "id": "E03",
+      "seed": 42203
+    },
+    {
+      "engine": "zimage",
+      "id": "E04",
+      "seed": 42204
+    },
+    {
+      "engine": "zimage",
+      "id": "E05",
+      "seed": 42205
+    },
+    {
+      "engine": "zimage",
+      "id": "E06",
+      "seed": 42206
+    },
+    {
+      "engine": "zimage",
+      "id": "E07",
+      "seed": 42207
+    },
+    {
+      "engine": "zimage",
+      "id": "E08",
+      "seed": 42208
+    },
+    {
+      "engine": "klein",
+      "id": "preflight_1",
+      "seed": 42101,
+      "references": 1,
+      "seconds": 18.01353835198097
+    },
+    {
+      "engine": "klein",
+      "id": "preflight_2",
+      "seed": 42101,
+      "references": 2,
+      "seconds": 27.665867970092222
+    },
+    {
+      "engine": "klein",
+      "id": "preflight_3",
+      "seed": 42101,
+      "references": 3,
+      "seconds": 39.23654870619066
+    },
+    {
+      "engine": "klein",
+      "id": "T01",
+      "seed": 42101,
+      "references": 2,
+      "seconds": 27.97088029095903
+    },
+    {
+      "engine": "klein",
+      "id": "T02",
+      "seed": 42102,
+      "references": 2,
+      "seconds": 27.77199869393371
+    },
+    {
+      "engine": "klein",
+      "id": "T03",
+      "seed": 42103,
+      "references": 2,
+      "seconds": 27.857706314884126
+    },
+    {
+      "engine": "klein",
+      "id": "T04",
+      "seed": 42104,
+      "references": 2,
+      "seconds": 27.758298636879772
+    },
+    {
+      "engine": "klein",
+      "id": "T05",
+      "seed": 42105,
+      "references": 2,
+      "seconds": 27.85846225102432
+    },
+    {
+      "engine": "klein",
+      "id": "T06",
+      "seed": 42106,
+      "references": 2,
+      "seconds": 27.794121171114966
+    },
+    {
+      "engine": "klein",
+      "id": "T07",
+      "seed": 42107,
+      "references": 2,
+      "seconds": 27.79996093804948
+    },
+    {
+      "engine": "klein",
+      "id": "T08",
+      "seed": 42108,
+      "references": 2,
+      "seconds": 27.798442085972056
+    },
+    {
+      "engine": "klein",
+      "id": "E01",
+      "seed": 42201,
+      "references": 0,
+      "seconds": 9.54371756897308
+    },
+    {
+      "engine": "klein",
+      "id": "E02",
+      "seed": 42202,
+      "references": 0,
+      "seconds": 9.742014076793566
+    },
+    {
+      "engine": "klein",
+      "id": "E03",
+      "seed": 42203,
+      "references": 0,
+      "seconds": 9.603800559183583
+    },
+    {
+      "engine": "klein",
+      "id": "E04",
+      "seed": 42204,
+      "references": 0,
+      "seconds": 9.633234591921791
+    },
+    {
+      "engine": "klein",
+      "id": "E05",
+      "seed": 42205,
+      "references": 0,
+      "seconds": 9.491546866949648
+    },
+    {
+      "engine": "klein",
+      "id": "E06",
+      "seed": 42206,
+      "references": 0,
+      "seconds": 9.61795154795982
+    },
+    {
+      "engine": "klein",
+      "id": "E07",
+      "seed": 42207,
+      "references": 0,
+      "seconds": 9.53469074005261
+    },
+    {
+      "engine": "klein",
+      "id": "E08",
+      "seed": 42208,
+      "references": 0,
+      "seconds": 9.627574732992798
+    }
+  ],
+  "aliases": {
+    "Asha": "3a675729ee3dcbdafe74057bc3a326169a14831113e47622905d657758089bb2",
+    "Bram": "3c598a01c942c585aec550ce317b71a4844cefcbc74e07f759410f8e48b6199f",
+    "preflight_3": "689fd583f7dd788b0e0d1eeb45afead3bd15c8a655f0bda4e8ee92b49bcfb4a4"
+  },
+  "steps": 4,
+  "guidance": 1.0,
+  "encoder": "bnb4",
+  "encoder_source": "prequantized",
+  "process_swap_baseline_kib": 0,
+  "resources": {
+    "vram_mib": 5501,
+    "swap_kib": 17727312,
+    "process_swap_kib": 0,
+    "ram_available_kib": 5475164
+  }
+}
