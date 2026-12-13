@@ -1,0 +1,6 @@
+{
+ "probe": "Q6 detector first real-data run, RI scratch extraction DB (e2e baseline), chapters 1-3, read-only, 2026-12-13",
+ "flagged": 1,
+ "detail": "one soft outfit discontinuity for the main character body: ch1 'deep green robes' to ch3 'clothing of Fang Yuan's chest' with no event, transition or retraction between; the second value is a mis-extracted phrase, so the flag exposes an extraction defect, not a story change",
+ "limits": "graph holds few attribute facts for ch1-3 so recall cannot be assessed; detector orders by discourse time and is not yet story-time aware; event and designation explanation coverage is partial; no gold discontinuity list exists yet, so precision/recall (continuity_score.py) is not computed"
+}
