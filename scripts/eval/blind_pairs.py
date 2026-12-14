@@ -101,7 +101,7 @@ def score_both_orders(manifest, manifest_rows, rows, key_path, allow_small):
         ident, order, judge, axis, winner = (row.get(k, '').strip() for k in ('id', 'order', 'judge', 'axis', 'winner'))
         group = (judge, axis, ident)
         if (ident not in ids or order not in ('o1', 'o2') or not judge
-                or axis not in ('design', 'direction', 'flow', 'overall')
+                or axis not in ('fidelity', 'design', 'direction', 'flow', 'overall')
                 or winner not in ('left', 'right', 'tie') or order in votes[group]):
             raise ValueError('Invalid or duplicate judgment')
         left = mapping[ident] if order == 'o1' else next(x for x in labels if x != mapping[ident])
