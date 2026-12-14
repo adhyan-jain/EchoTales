@@ -100,7 +100,7 @@ describe('NarratorAudition', () => {
   test('a load failure is announced', async () => {
     api.voiceAudition.mockRejectedValue(Object.assign(new Error('x'), { status: 0 }));
     wrap(<NarratorAudition novelId="b" />);
-    expect(await screen.findByRole('alert')).toHaveTextContent(/reach the EchoTales server/);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/reach the Phantasia local server/);
   });
 });
 

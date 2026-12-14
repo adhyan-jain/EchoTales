@@ -149,7 +149,7 @@ describe('ProjectHome', () => {
         jest.advanceTimersByTime(2100);
       });
       expect(screen.getByText('Not yet')).toBeInTheDocument();
-      expect(screen.queryByText(/reach the EchoTales server/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/reach the Phantasia server/i)).not.toBeInTheDocument();
     } finally {
       jest.useRealTimers();
     }

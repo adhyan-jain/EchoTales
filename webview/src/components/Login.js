@@ -15,7 +15,7 @@ import { describeError } from '../lib/errors';
 // a field, a button.
 export default function Login({
   onLoggedIn,
-  title = 'EchoTales Review',
+  title = 'Phantasia Review',
   description = 'This review tool is password-protected.',
 }) {
   const [password, setPassword] = useState('');

@@ -137,6 +137,6 @@ describe('BibleReview', () => {
     api.reviewLines.mockResolvedValue({ total: 0, items: [] });
     api.characters.mockRejectedValue(Object.assign(new Error('x'), { status: 0 }));
     renderIt();
-    expect(await screen.findByText(/speaker choices will be incomplete|reach the EchoTales server/i)).toBeInTheDocument();
+    expect(await screen.findByText(/speaker choices will be incomplete|reach the Phantasia local server/i)).toBeInTheDocument();
   });
 });

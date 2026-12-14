@@ -16,7 +16,7 @@
 const LOOKS_INTERNAL = /traceback|\.py\b|sqlite|exception|errno|\bat \w+\.|line \d+|\[object/i;
 const NETWORK_TEXT = /failed to fetch|networkerror|load failed/i;
 
-const UNREACHABLE = 'Can’t reach the EchoTales server. Check that it is running, then try again.';
+const UNREACHABLE = 'Can’t reach the Phantasia local server. Check that it is running, then try again.';
 
 export function describeError(err, fallback = 'Something went wrong.') {
   const status = err && typeof err.status === 'number' ? err.status : undefined;

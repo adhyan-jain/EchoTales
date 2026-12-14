@@ -5,7 +5,7 @@ import { describeError, isNetworkError, isNotFound } from '../lib/errors';
 // 2026-09-26 found a 500 whose body was a Python traceback shown verbatim on
 // every page, and every non-network error labelled "can't reach the server".
 
-const UNREACHABLE = /can.t reach the echotales server/i;
+const UNREACHABLE = /can.t reach the phantasia local server/i;
 
 test('a network failure says the server is unreachable', () => {
   expect(describeError(new ApiError(0, ''))).toMatch(UNREACHABLE);
@@ -69,7 +69,7 @@ describe('request timeout', () => {
     const err = await caught;
     expect(err).toBeInstanceOf(ApiError);
     expect(err.status).toBe(0);
-    expect(describeError(err)).toMatch(/can.t reach the echotales server/i);
+    expect(describeError(err)).toMatch(/can.t reach the phantasia local server/i);
   });
 
   test('a body that never arrives is also bounded, not just the headers', async () => {

@@ -67,7 +67,7 @@ function LocalWorkspaceGate() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-bg px-6 text-center text-text">
       <section className="max-w-lg rounded-2xl border border-border bg-surface p-8">
-        <h1 className="font-display text-2xl font-bold">Run EchoTales on your computer</h1>
+        <h1 className="font-display text-2xl font-bold">Run Phantasia on your computer</h1>
         <p className="mt-3 text-sm text-muted">The hosted site is a public showcase. Importing novels and generating comics run in the local app, where your project files stay under your control.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <a href="https://github.com/adhyan-jain/EchoTales" target="_blank" rel="noreferrer" className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white">Install from GitHub</a>
@@ -83,7 +83,7 @@ function NotFound() {
     <main>
       <CenterMessage title="Page not found">
         <Link to="/" className="text-accent hover:underline">
-          Back to EchoTales
+          Back to Phantasia
         </Link>
       </CenterMessage>
     </main>

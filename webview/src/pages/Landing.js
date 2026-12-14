@@ -136,7 +136,7 @@ export default function Landing() {
               rel="noreferrer"
               className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-text px-4 text-sm font-semibold text-bg transition-opacity hover:opacity-90"
             >
-              Get EchoTales <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              Get Phantasia <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </nav>
@@ -167,7 +167,7 @@ export default function Landing() {
                 <span className="text-gradient block pb-2">A world you can see.</span>
               </h1>
               <p className="mt-6 max-w-xl text-lg text-muted">
-                EchoTales reads a whole novel, tracks its characters across the chapters, and generates a multi-voice
+                Phantasia reads a whole novel, tracks its characters across the chapters, and generates a multi-voice
                 audiobook and illustrated panels from it.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -177,7 +177,7 @@ export default function Landing() {
                   rel="noreferrer"
                   className="inline-flex h-12 items-center gap-2 rounded-xl bg-primary px-6 text-base font-semibold text-white shadow-glow transition-colors hover:bg-primary-2"
                 >
-                  Get EchoTales <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  Get Phantasia <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   to="/community"
@@ -307,7 +307,7 @@ export default function Landing() {
                 rel="noreferrer"
                 className="mt-10 inline-flex h-12 items-center gap-2 rounded-xl bg-primary px-7 text-base font-semibold text-white shadow-glow transition-colors hover:bg-primary-2"
               >
-                Get EchoTales <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                Get Phantasia <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           </div>

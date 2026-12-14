@@ -41,11 +41,11 @@ export default function AuthGate() {
     return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
   }, []);
 
-  if (!checked) return <main><CenterMessage>Connecting to the EchoTales server…</CenterMessage></main>;
+  if (!checked) return <main><CenterMessage>Connecting to the Phantasia server…</CenterMessage></main>;
   if (unreachable) {
     return (
       <main>
-      <CenterMessage title="Can’t reach the EchoTales server">
+      <CenterMessage title="Can’t reach the Phantasia server">
         <p>{unreachable}</p>
         <p className="mt-2">
           Start it with <code className="rounded bg-surface2 px-1.5 py-0.5 font-mono text-xs">uv run echotales webview-server --source …</code> and try again.
@@ -58,7 +58,7 @@ export default function AuthGate() {
     );
   }
   if (required && !authed) {
-    return <Login title="Sign in to EchoTales" description="Your projects are on this server." onLoggedIn={() => setAuthed(true)} />;
+    return <Login title="Sign in to Phantasia" description="Your projects are on this server." onLoggedIn={() => setAuthed(true)} />;
   }
   return <Outlet />;
 }

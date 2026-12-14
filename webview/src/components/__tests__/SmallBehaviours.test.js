@@ -37,7 +37,7 @@ describe('AuthGate', () => {
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(api.authStatus).toHaveBeenCalledTimes(2));
-    await waitFor(() => expect(screen.queryByText(/Can’t reach the EchoTales server/)).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText(/Can’t reach the Phantasia server/)).not.toBeInTheDocument());
   });
 });
 

@@ -37,7 +37,7 @@ export default function DesignGallery() {
       <div className="mx-auto max-w-4xl px-8 py-14">
         <header className="flex items-end justify-between border-b border-border pb-6">
           <div>
-            <div className="font-mono text-xs uppercase tracking-widest text-muted">EchoTales &middot; Design System</div>
+            <div className="font-mono text-xs uppercase tracking-widest text-muted">Phantasia &middot; Design System</div>
             <h1 className="mt-2 font-display text-4xl text-text">The Archive Instrument</h1>
           </div>
           <Button variant="secondary" size="sm" onClick={toggleTheme}>

@@ -6,13 +6,13 @@ import { applyTheme, getStoredTheme } from '../../theme';
 /** Wordmark + a sound-wave mark (story in, voice out). Pure SVG, no asset. */
 export function Logo({ to = '/', className = '' }) {
   return (
-    <Link to={to} className={`group inline-flex items-center gap-2.5 ${className}`} aria-label="EchoTales home">
+    <Link to={to} className={`group inline-flex items-center gap-2.5 ${className}`} aria-label="Phantasia home">
       <span className="relative flex h-8 w-8 items-center justify-center rounded-xl bg-accent-gradient shadow-glow">
         <svg viewBox="0 0 24 24" className="h-4 w-4 text-black" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
           <path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" />
         </svg>
       </span>
-      <span className="font-display text-lg font-bold tracking-tight text-text">EchoTales</span>
+      <span className="font-display text-lg font-bold tracking-tight text-text">Phantasia</span>
     </Link>
   );
 }
