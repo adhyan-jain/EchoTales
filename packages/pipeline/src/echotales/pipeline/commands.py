@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import math
 import re
 import sys
 import time
@@ -2591,7 +2592,143 @@ def cmd_sentinel_eval(args: argparse.Namespace) -> int:
     return 0 if report["overall_gate_passed"] else 1
 
 
+def cmd_adapt(args: argparse.Namespace) -> int:
+    from echotales.pipeline.adaptation import adapt_board
+    from echotales.pipeline.paths import storyboard_path
+    from echotales.pipeline.storyboard.schema import Storyboard
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", args.novel) or args.novel in (".", ".."):
+        print("error: unsafe novel ID", file=sys.stderr)
+        return 2
+    store = None
+    try:
+        db = Path(args.db)
+        selected = _chapter_range(args.chapters)
+        if db.is_file():
+            store = _open_store(args)
+            chapters = [c for c in store.chapter_numbers(args.novel) if c in selected]
+            if not chapters:
+                raise ValueError("one or more requested chapters are missing")
+            lower = selected.start if math.isfinite(selected.start) else min(chapters)
+            upper = selected.end if math.isfinite(selected.end) else max(chapters)
+            integer_count = max(0, math.floor(upper) - math.ceil(lower) + 1)
+            actual_integers = sum(1 for chapter in chapters if float(chapter).is_integer())
+            if (lower > upper or integer_count != actual_integers
+                    or (math.isfinite(selected.start) and selected.start not in chapters)
+                    or (math.isfinite(selected.end) and selected.end not in chapters)):
+                raise ValueError("one or more requested chapters are missing")
+        elif args.storyboard and (args.backend == 'stub' or args.plan_only):
+            draft = Storyboard.model_validate_json(Path(args.storyboard).read_text(encoding='utf-8'))
+            chapters = [draft.chapter] if draft.chapter in selected else []
+            if not chapters:
+                raise ValueError('storyboard chapter does not match request')
+        else:
+            raise ValueError(f"chapter database missing: {db}")
+        if args.storyboard and len(chapters) != 1:
+            raise ValueError("--storyboard requires exactly one chapter")
+        for chapter in chapters:
+            path = Path(args.storyboard) if args.storyboard else storyboard_path(args.novel, chapter, data_root=args.data_root)
+            source_metadata = None
+            board = None
+            cache_failure = None
+            if args.resume and not args.storyboard and store is not None:
+                from echotales.pipeline import paths
+                from echotales.pipeline.adaptation import _digest, verify_source
+                base = paths.asset_dir(args.novel, 'adaptations', data_root=args.data_root) / f'ch{chapter:g}'
+                versions = sorted((p for p in base.glob('v*') if p.name[1:].isdigit()), key=lambda p: int(p.name[1:]), reverse=True)
+                for candidate in versions:
+                    try:
+                        saved = Storyboard.model_validate_json((candidate / 'storyboard.json').read_text(encoding='utf-8'))
+                        metadata = json.loads((candidate / 'storyboard.meta.json').read_text(encoding='utf-8'))
+                        manifest = json.loads((candidate / 'manifest.json').read_text(encoding='utf-8'))
+                        if saved.novel_id != args.novel or saved.chapter != chapter:
+                            continue
+                        source_key = verify_source(saved, store, args.data_root, metadata)
+                        from echotales.pipeline.adaptation import automatic_cache_rejection
+                        rejection = automatic_cache_rejection(saved, metadata)
+                        if rejection:
+                            cache_failure = rejection
+                            continue
+                        digest = _digest({'schema': 1, 'board': saved.model_dump(mode='json'), 'source': source_key, 'quality': args.quality, 'backend': args.backend, 'source_metadata': metadata})
+                        if manifest.get('digest') != digest:
+                            continue
+                        board, source_metadata = saved, metadata
+                        break
+                    except (ValueError, OSError, KeyError, TypeError):
+                        continue
+            if board is None and path.exists() and not args.storyboard:
+                from echotales.pipeline.adaptation import verify_source
+                try:
+                    cached = Storyboard.model_validate_json(path.read_text(encoding="utf-8"))
+                    if cached.novel_id != args.novel or cached.chapter != chapter:
+                        raise ValueError('storyboard novel or chapter does not match request')
+                    verify_source(cached, store, args.data_root)
+                    from echotales.pipeline.adaptation import automatic_cache_rejection
+                    cached_meta = json.loads(path.with_suffix('.meta.json').read_text(encoding='utf-8'))
+                    rejection = automatic_cache_rejection(cached, cached_meta)
+                    if rejection:
+                        raise ValueError(rejection)
+                    board = cached
+                except (ValueError, OSError, KeyError, TypeError) as exc:
+                    cache_failure = str(exc)
+            if board is None and not args.storyboard:
+                from echotales.pipeline.storyboard.production import generate_board
+                board, source_metadata = generate_board(store, args.novel, chapter, deterministic=args.backend == 'stub' or getattr(args, 'deterministic_storyboard', False))
+                if cache_failure is not None:
+                    source_metadata['replaced_cache'] = {'reason': cache_failure}
+            elif board is None:
+                board = Storyboard.model_validate_json(path.read_text(encoding="utf-8"))
+            if board.novel_id != args.novel or board.chapter != chapter:
+                raise ValueError("storyboard novel or chapter does not match request")
+            result = adapt_board(board, data_root=args.data_root, quality=args.quality, backend=args.backend, fmt=args.format, resume=args.resume, plan_only=args.plan_only, store=store, source_metadata=source_metadata, automatic=not bool(args.storyboard), corrections_path=args.corrections)
+            sequence = result.get("plan")
+            if sequence is None:
+                sequence = json.loads((Path(result["out_dir"]) / "sequence.json").read_text(encoding="utf-8"))
+            summary = {
+                "novel": args.novel,
+                "chapter": chapter,
+                "out_dir": result["out_dir"],
+                "manifest": result["manifest"],
+                "status": result["status"],
+                "panel_count": len(sequence["panels"]),
+                "page_count": len(sequence["pages"]),
+                "source_verification": result["source_verification"],
+                "visual_verification": result["visual_verification"],
+                "factual_visual_audit_status": result.get("factual_visual_audit_status", "not_run"),
+                "backend": args.backend,
+            }
+            print(json.dumps(summary, ensure_ascii=False))
+        return 0
+    except (ValueError, OSError, RuntimeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    finally:
+        if store is not None:
+            store.close()
+
+
+def cmd_models(args: argparse.Namespace) -> int:
+    from echotales.pipeline.runtime.admission import verify_models
+    report = verify_models()
+    print(json.dumps(report, indent=2))
+    return 0 if report['ok'] else 1
+
+
+def cmd_inspect_run(args: argparse.Namespace) -> int:
+    path = Path(args.path)
+    if path.is_dir():
+        path = path / 'manifest.json'
+    try:
+        print(json.dumps(json.loads(path.read_text(encoding='utf-8')), indent=2, ensure_ascii=False))
+        return 0
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+
 _DISPATCH = {
+    "adapt": cmd_adapt,
+    "models": cmd_models,
+    "inspect-run": cmd_inspect_run,
     "benchmark": cmd_benchmark,
     "engines": cmd_engines,
     "voice-audition": cmd_voice_audition,

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 from echotales.pipeline.keyframes import qa
 from echotales.pipeline.persona.identity_lock import LockedIdentity
 from echotales.pipeline.render.compiler import CharacterBrief, CrowdBrief, OutputMode, PanelBrief
@@ -97,6 +98,11 @@ def test_installed_model_choice_prefers_the_ranked_list_and_says_so_when_none(mo
     assert "ollama pull" in qa.NO_VLM_MESSAGE
 
 
+def test_gpu_only_vision_request_disables_ollama_cpu_offload():
+    assert "num_gpu" not in qa.OllamaVLM("granite3.2-vision:2b")._request_options()
+    assert qa.OllamaVLM("granite3.2-vision:2b", gpu_only=True)._request_options()["num_gpu"] == 999
+
+
 def _brief(mode=OutputMode.COLOUR, crowd=None, chars=1) -> PanelBrief:
     lock = LockedIdentity("p", hair="long black hair tied up in a topknot", eyes="dark brown eyes", build="a lean build",
                           outfit="deep green robes")
@@ -139,3 +145,22 @@ def test_the_report_counts_checked_passed_rescued_and_extra_images(tmp_path) -> 
     qa.write_rows(p, rows)
     assert [json.loads(x)["panel"] for x in p.read_text().splitlines()] == list("abcd")
     assert isinstance(p, Path)
+
+
+@pytest.mark.parametrize('changed', [
+    {'people': '2'}, {'people': True}, {'people': -1},
+    {'main_person_visible': 'false'}, {'hair_colour': None}, {'outfit_colour': []},
+])
+def test_vlm_malformed_observations_abstain(monkeypatch, changed):
+    import httpx
+
+    payload = {'people': 2, 'main_person_visible': False, 'hair_colour': 'black', 'outfit_colour': 'blue'}
+    payload.update(changed)
+
+    def post(*args, **kwargs):
+        return httpx.Response(200, json={'message': {'content': json.dumps(payload)}},
+                              request=httpx.Request('POST', 'http://localhost/api/chat'))
+
+    monkeypatch.setattr(httpx, 'post', post)
+    monkeypatch.setattr(qa.OllamaVLM, '_encode', lambda self, path: 'synthetic')
+    assert qa.OllamaVLM('synthetic').look(Path('synthetic.png')) is None

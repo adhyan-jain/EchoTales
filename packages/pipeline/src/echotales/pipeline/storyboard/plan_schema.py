@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 
 class LLetter(BaseModel):
-    ref: str = Field(description="the line tag such as s12, copied from the passage; never the text itself")
+    ref: str = Field(description="exact line ID such as s12 from the passage, not dialogue text, block number, or span ID")
     kind: LetterKind
 
 
@@ -35,7 +35,7 @@ class LPanel(BaseModel):
     withheld: bool = Field(False, description="true when the text hides who this is yet: draw only the clue, no person")
     cut_signal: str = Field("", description="match on a transition panel that cuts to a parallel scene")
     beat: str = Field("", description="foreshadow or curiosity, only when the future brief says it and the text allows it")
-    evidence: str = Field("", description="the source tag or brief item that justifies an invented panel")
+    evidence: str = Field("", description="exact source line ID such as s12 when this panel is grounded in one line; never generated prose")
     camera_axis: str = Field("", description="front | three_quarter | profile | back")
     camera_pitch: str = Field("", description="eye | low | high | overhead")
     shot_reason: str = Field("", description="brief dramatic reason for this shot/angle choice")

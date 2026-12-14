@@ -314,3 +314,27 @@ def test_unparseable_window_is_bisected_not_dropped() -> None:
     _, report, _ = _run(calls)
     assert any(e["rule"] == "llm_bisect" for e in report.log)
     assert report.llm_failures == 0
+
+
+def test_invalid_letter_ref_only_recovers_exact_evidence_id():
+    from echotales.pipeline.storyboard.director import _convert, _Raw
+    from echotales.pipeline.storyboard.inputs import load_chapter
+    from echotales.pipeline.storyboard.schema import Segment
+    from echotales.pipeline.storyboard.validators import Report
+
+    store = _store()
+    inp = load_chapter(store, NOVEL, 1)
+    scene = inp.scenes[0]
+    segment = Segment(segment_id='seg', chapter=1, block_from=scene.block_from, block_to=scene.block_to, layer=scene.layer)
+    panel = _p(Purpose.DIALOGUE, letters=[LLetter(ref='invalid text', kind=LetterKind.SPEECH)], evidence='s2')
+    raw = _Raw(0, (scene.block_from, scene.block_to), scene, LWindow(panels=[panel]), set())
+    report = Report()
+    result, _ = _convert(store, inp, [raw], [segment], report)
+    assert report.conversion['ref_recovered_from_evidence'] == 1
+    assert result[0].panel.letters[0].source_span_id == inp.line('s2').span_id
+    panel.evidence = 's2 and something else'
+    report = Report()
+    result, _ = _convert(store, inp, [raw], [segment], report)
+    assert report.conversion['ref_recovery_refused'] == 1
+    assert not result[0].panel.letters
+    store.close()

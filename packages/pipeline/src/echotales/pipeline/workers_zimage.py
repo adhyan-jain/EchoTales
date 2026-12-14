@@ -34,6 +34,7 @@ Licence: Apache-2.0 for the model; the GGUF files inherit it. Unlike NoobAI this
 from __future__ import annotations
 
 import base64
+import contextlib
 import gc
 import io
 import logging
@@ -44,6 +45,7 @@ from pathlib import Path
 from typing import Any
 
 from echotales.core.loss_audit import record_interstage_loss
+from echotales.pipeline.runtime.admission import AdmissionError, verify_placement
 from echotales.pipeline.workers_contract import ImageWorkerRequest, ImageWorkerResponse
 from echotales.pipeline.workers_local import fit_size, plan_chunks
 
@@ -120,6 +122,13 @@ def hf_name(gguf_name: str) -> str | None:
     return f"layers.{i}.{_GGUF_TO_HF[key]}.{suffix}"
 
 
+def _verify_component(model: object, name: str) -> None:
+    try:
+        verify_placement(model)
+    except AdmissionError as exc:
+        raise AdmissionError(f'{name}: {exc}') from exc
+
+
 class LocalZImageWorker:
     """Generates images for `ImageWorkerRequest`s on the local GPU. Keeps transformer and VAE resident between calls."""
 
@@ -156,7 +165,7 @@ class LocalZImageWorker:
         from transformers import AutoConfig, Qwen3Model
         from transformers.models.qwen3.modeling_qwen3 import Qwen3RotaryEmbedding
 
-        cfg = AutoConfig.from_pretrained(str(self.root / "base/text_encoder"))
+        cfg = AutoConfig.from_pretrained(str(self.root / "base/text_encoder"), local_files_only=True)
         with torch.device("meta"):
             model = Qwen3Model(cfg)
 
@@ -188,7 +197,9 @@ class LocalZImageWorker:
                 setattr(mod, pname, torch.nn.Parameter(w.to("cuda"), requires_grad=False))
             del w, arr
         model.rotary_emb = Qwen3RotaryEmbedding(cfg).to("cuda")
-        return model.eval()
+        model = model.eval()
+        _verify_component(model, "Z-Image encoder")
+        return model
 
     def _encode(
         self, requests: list[ImageWorkerRequest], sections: list[list[tuple[str, str]]] | None = None
@@ -198,7 +209,11 @@ class LocalZImageWorker:
         import torch
         from transformers import AutoTokenizer
 
-        tok = AutoTokenizer.from_pretrained(str(self.root / "base/tokenizer"))
+        tok = AutoTokenizer.from_pretrained(str(self.root / "base/tokenizer"), local_files_only=True)
+        from echotales.pipeline.render.coverage import check_token_limit
+
+        for request in requests:
+            check_token_limit(tok, request.prompt, thinking=True, limit=MAX_TOKENS)
         started = time.time()
         te = self._load_encoder()
         out, plans = [], []
@@ -242,11 +257,13 @@ class LocalZImageWorker:
             base = str(self.root / "base")
             transformer = ZImageTransformer2DModel.from_single_file(
                 str(self.root / TRANSFORMER_FILE), config=base, subfolder="transformer",
-                quantization_config=GGUFQuantizationConfig(compute_dtype=torch.bfloat16), torch_dtype=torch.bfloat16,
+                quantization_config=GGUFQuantizationConfig(compute_dtype=torch.bfloat16), torch_dtype=torch.bfloat16, local_files_only=True, device="cuda",
             ).to("cuda")
-            vae = AutoencoderKL.from_pretrained(base, subfolder="vae", torch_dtype=torch.bfloat16).to("cuda")
+            vae = AutoencoderKL.from_pretrained(base, subfolder="vae", torch_dtype=torch.bfloat16, local_files_only=True).to("cuda")
+            _verify_component(transformer, "transformer")
+            _verify_component(vae, "VAE")
             vae.enable_tiling()
-            scheduler = FlowMatchEulerDiscreteScheduler.from_pretrained(base, subfolder="scheduler")
+            scheduler = FlowMatchEulerDiscreteScheduler.from_pretrained(base, subfolder="scheduler", local_files_only=True)
             self._pipe = ZImagePipeline(scheduler=scheduler, vae=vae, text_encoder=None, tokenizer=None, transformer=transformer)
             self._pipe_seconds = round(time.time() - started, 1)
         return self._pipe
@@ -259,13 +276,11 @@ class LocalZImageWorker:
         active_weights: list[float] = []
         loaded_char_sources: list[str] = []
         if hasattr(pipe, "unload_lora_weights"):
-            try:
+            with contextlib.suppress(Exception):
                 pipe.unload_lora_weights()
-            except Exception:
-                pass
         if env_style is not None:
             folder, weight_name, scale = env_style
-            pipe.load_lora_weights(folder, weight_name=weight_name, adapter_name="style")
+            pipe.load_lora_weights(folder, weight_name=weight_name, adapter_name="style", local_files_only=True)
             active_names.append("style")
             active_weights.append(scale)
         for idx, (alias, path_str, weight) in enumerate(group_loras):
@@ -273,7 +288,7 @@ class LocalZImageWorker:
             if not lp.exists():
                 continue
             adapter_name = f"char_{idx}_{alias}"
-            pipe.load_lora_weights(str(lp.parent), weight_name=lp.name, adapter_name=adapter_name)
+            pipe.load_lora_weights(str(lp.parent), weight_name=lp.name, adapter_name=adapter_name, local_files_only=True)
             active_names.append(adapter_name)
             active_weights.append(float(weight))
             loaded_char_sources.append(f"lora:{alias}")
@@ -320,6 +335,8 @@ class LocalZImageWorker:
         ordered_responses: list[ImageWorkerResponse | None] = [None] * len(requests)
         for group_loras, idxs in groups.items():
             conditioned, cond_source = self._apply_adapter_group(pipe, env_style, group_loras)
+            _verify_component(pipe.transformer, "transformer")
+            _verify_component(pipe.vae, "VAE")
             for idx in idxs:
                 r, plan, emb = requests[idx], plans[idx], embeds[idx]
                 width, height = fit_size(r.width, r.height)
@@ -412,8 +429,19 @@ class LocalZImageWorker:
                 "Z-Image-Turbo-Fun-Controlnet-Union-2.1-lite-2602-8steps.safetensors",
                 local_files_only=True,
             )
-            self._controlnet = ZImageControlNetModel.from_single_file(str(cpath), torch_dtype=torch.bfloat16).to("cuda")
+            # Reuse the validated lite-union layout from the P3 runner: three
+            # control blocks plus the two noise-refiner blocks. Diffusers'
+            # generic single-file defaults omit these and mismatch this checkpoint.
+            self._controlnet = ZImageControlNetModel.from_single_file(
+                str(cpath), control_layers_places=[0, 2, 4],
+                control_refiner_layers_places=[0, 1], control_in_dim=33,
+                add_control_noise_refiner="control_noise_refiner",
+                torch_dtype=torch.bfloat16, local_files_only=True, device="cuda",
+            ).to("cuda")
+            _verify_component(self._controlnet, "ControlNet")
             return self._controlnet
+        except AdmissionError:
+            raise
         except Exception as exc:
             logger.debug("ControlNet not active/cached: %s", exc)
             return None

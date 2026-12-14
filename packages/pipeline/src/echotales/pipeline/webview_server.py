@@ -49,6 +49,7 @@ does a merge look like."
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import hmac
 import json
@@ -1011,6 +1012,62 @@ def _with_genre(handle: NovelHandle, params: dict) -> dict:  # type: ignore[type
 _OUTPUT_KINDS = ("panels", "video", "audio", "references", "pages")
 
 
+def _adaptation_exports(root: Path) -> list[dict]:  # type: ignore[type-arg]
+    """Only finished exports named by a completed manifest are available to Studio."""
+    result: list[dict] = []  # type: ignore[type-arg]
+    base = root / "adaptations"
+    root_resolved = root.resolve()
+    for manifest_path in sorted(base.glob("ch*/v*/manifest.json")):
+        try:
+            # Do not follow a version or manifest symlink to another location.
+            version_dir = root_resolved / manifest_path.parent.relative_to(root)
+            if manifest_path.parent.resolve() != version_dir or manifest_path.is_symlink():
+                continue
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if manifest.get("status") != "complete":
+                continue
+            formats = manifest.get("exports", {}).get("formats", {})
+            verification = {
+                key: manifest[key]
+                for key in ("source_verification", "visual_verification", "factual_visual_audit_status")
+                if isinstance(manifest.get(key), str)
+            }
+            audit = manifest.get("factual_visual_audit")
+            if isinstance(audit, dict):
+                verification["factual_visual_calibration_status"] = audit.get("calibration_status", "unverified")
+            rows = audit.get("rows", []) if isinstance(audit, dict) else []
+            if isinstance(rows, list):
+                row_statuses = [row.get("status") for row in rows if isinstance(row, dict)]
+                verification.update({
+                    "factual_visual_check_count": len(row_statuses),
+                    "factual_visual_mismatch_count": row_statuses.count("checklist_mismatch"),
+                    "factual_visual_abstention_count": row_statuses.count("abstained"),
+                })
+            for kind in ("comic", "webtoon"):
+                format_dir = version_dir / kind
+                if format_dir.resolve() != format_dir:
+                    continue
+                for name in formats.get(kind, {}).get("paths", []):
+                    try:
+                        entry = Path(name)
+                        resolved = entry.resolve()
+                        if (
+                            resolved.parent != format_dir
+                            or entry.is_symlink()
+                            or resolved.suffix.lower() not in (".png", ".cbz")
+                            or not resolved.is_file()
+                        ):
+                            continue
+                        stat = resolved.stat()
+                        result.append({"path": str(resolved.relative_to(root_resolved)),
+                                       "size": stat.st_size, "mtime": stat.st_mtime, **verification})
+                    except (OSError, ValueError, TypeError):
+                        continue
+        except (OSError, ValueError, TypeError, AttributeError, KeyError):
+            continue
+    return result
+
+
 def _list_output(novel_id: str) -> dict:  # type: ignore[type-arg]
     root = paths.novel_root(novel_id)
     kinds: dict[str, list[dict]] = {}  # type: ignore[type-arg]
@@ -1027,6 +1084,7 @@ def _list_output(novel_id: str) -> dict:  # type: ignore[type-arg]
                     {"path": str(rel), "size": stat.st_size, "mtime": stat.st_mtime}
                 )
         kinds[kind] = entries
+    kinds["adaptations"] = _adaptation_exports(root)
     return {"novel_id": novel_id, "root": str(root), "kinds": kinds}
 
 
@@ -1041,10 +1099,8 @@ def _list_packs(novel_id: str) -> list[dict]:  # type: ignore[type-arg]
         if not f.is_file():
             continue
         report = None
-        try:
+        with contextlib.suppress(OSError, ValueError):
             report = json.loads(f.with_name(f.name + ".report.json").read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            pass
         if isinstance(report, dict):
             # `direction_dir` is a server path; the browser gets counts and reasons only.
             report = {"applied": report.get("applied", {}), "skipped": report.get("skipped", [])}
@@ -1119,6 +1175,14 @@ def _resolve_output_path(novel_id: str, rel: str) -> Path:
     candidate = (root / rel).resolve()
     if candidate != root and root not in candidate.parents:
         raise ValueError(f"path {rel!r} escapes the novel's output directory")
+    relative = candidate.relative_to(root)
+    requested = root / rel
+    if (
+        ((relative.parts and relative.parts[0] == "adaptations")
+         or requested.is_relative_to(root / "adaptations"))
+        and str(relative) not in {entry["path"] for entry in _adaptation_exports(root)}
+    ):
+        raise ValueError("adaptation file is not a completed export")
     return candidate
 
 
@@ -2890,6 +2954,22 @@ def make_handler(
                         return self._json(400, {"error": str(exc)})
                     if handle.store.count_unfinished_jobs() >= MAX_UNFINISHED_JOBS:
                         return self._json(429, {"error": f"{MAX_UNFINISHED_JOBS} jobs are already queued or running; wait for some to finish"})
+                    if kind == "adapt":
+                        allowed = {"chapter", "quality", "backend", "format", "resume"}
+                        if set(body) - allowed:
+                            return self._json(400, {"error": "unknown adaptation parameter"})
+                        chapter = body.get("chapter")
+                        if isinstance(chapter, bool) or not isinstance(chapter, (int, float)) or chapter not in handle.store.chapter_numbers(parts[2]):
+                            return self._json(400, {"error": "choose an existing chapter"})
+                        params = {"chapter": chapter, "quality": body.get("quality", "standard"),
+                                  "backend": body.get("backend", "stub"), "format": body.get("format", "both"),
+                                  "resume": body.get("resume", False),
+                                  "corrections_path": str(handle.corrections.path)}
+                        if (params["quality"] not in ("preview", "standard", "high")
+                                or params["backend"] not in ("stub", "zimage", "klein")
+                                or params["format"] not in ("both", "comic", "webtoon")
+                                or type(params["resume"]) is not bool):
+                            return self._json(400, {"error": "invalid adaptation options"})
                     if (
                         kind in ("render", "reference_gen")
                         and "engine" in params

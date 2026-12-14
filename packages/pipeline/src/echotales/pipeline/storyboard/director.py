@@ -94,6 +94,10 @@ _SFX_OK = re.compile(r"^[A-Za-z!?'\- ]{1,24}$")  # qwen3 once wrote `LETTERS [{.
 _CARD_STOP = {"the", "and", "later", "after", "before", "same", "time", "that", "with", "from", "this"}
 
 
+class PromptBudgetExceeded(ValueError):
+    """A protected storyboard prompt cannot fit; split the source window before falling back."""
+
+
 @dataclass(slots=True)
 class _Raw:
     idx: int
@@ -109,17 +113,18 @@ class _Know:
 
     cards: dict[int, list[Card]]
     brief: dict | None
+    production_safe: bool = False
+    store: Any = None
 
 
 #: The lookahead is two blocks of at most this many words: enough to show the model who a "pair of eyes" turns out to be
 #: (RI ch1 block 79 -> 80) without spending the window's budget on text it must not draw.
 LOOKAHEAD_BLOCKS = 2
-LOOKAHEAD_WORDS = 35
 
 
 def _lookahead(inp: ChapterInput, b1: int) -> str:
     nxt = [b for b in inp.block_ids if b > b1][:LOOKAHEAD_BLOCKS]
-    return "\n".join(f"[b{b}] " + " ".join(inp.blocks[b].split()[:LOOKAHEAD_WORDS]) for b in nxt)
+    return "\n".join(f"[b{b}] " + inp.blocks[b].strip() for b in nxt)
 
 
 def set_model(model: str) -> None:
@@ -202,6 +207,9 @@ def _plan_range(
     """One window's panel plan. On an unparseable answer the window is bisected and each half re-planned: qwen3:8b on RI
     ch1 blocks 31-44 ran to its token cap inside one string twice (186 s, no plan), where a half-size window answers."""
     b0, b1 = rng
+    system_prompt = (
+        sbp.PRODUCTION_SYSTEM if know is not None and know.production_safe else sbp.SYSTEM
+    )
     lines = [ln for ln in inp.lines if b0 <= ln.block <= b1]
     # a reader label naming someone not in `sc.present_ids` (or a line addressing the named speaker
     # directly, e.g. '"Fang Yuan, quietly hand over..."') is a reader error; blanking it keeps the
@@ -242,8 +250,18 @@ def _plan_range(
             "facts_block": know.facts_for(b0, b1) if hasattr(know, "facts_for") else "",
             "narration_directives": know.narr_for(lines) if hasattr(know, "narr_for") else "",
             "ledger_block": know.ledger_for(sc) if hasattr(know, "ledger_for") else "",
-            "budget_tokens": CONTEXT_TOKENS - ANSWER_RESERVE - estimate_tokens(sbp.SYSTEM),
+            "budget_tokens": CONTEXT_TOKENS - ANSWER_RESERVE - estimate_tokens(system_prompt),
         }
+    if know is not None and know.production_safe:
+        from echotales.pipeline.storyboard.context_memory import retrieve_context
+
+        memory, records = retrieve_context(know.store, inp, b0, b1, sc)
+        for record in records:
+            report.note("context_retrieval", record["scope"], json.dumps(record, ensure_ascii=False))
+        extra.update(cards=[], brief_block="", context_memory=memory, lookahead="", facts_block="", ledger_block="")
+        # Whole-scene metadata and roster can include facts disclosed later.
+        scene_line = "DISCLOSURE CONTROL: Do not reveal identities or events not established in the passage or prior source."
+        in_play, present_names, ref_names = [], [], []
     prompt = sbp.build_prompt(
         inp, lines, in_play, present_names, ref_names, chapter_start=first, fixed_presence=True, carry=carry, scene_line=scene_line,
         **extra,
@@ -258,10 +276,14 @@ def _plan_range(
             context={"b0": b0, "b1": b1, "budget": extra.get("budget_tokens")},
         )
     try:
-        plan = _ask(client, inp, prompt, LWindow, sbp.SYSTEM, report)
+        if extra and sbp.last_assembly["tokens"] > extra["budget_tokens"]:
+            raise PromptBudgetExceeded("storyboard prompt exceeds context budget with protected source and context")
+        plan = _ask(client, inp, prompt, LWindow, system_prompt, report)
         if plan.panels:
             return plan
         err: Exception = LLMParseError("model returned no panels")
+    except PromptBudgetExceeded as exc:
+        err = exc
     except LLMParseError as exc:
         report.llm_calls += 1
         err = exc
@@ -276,8 +298,11 @@ def _plan_range(
         left = _plan_range(client, inp, sc, (b0, story[story.index(mid) - 1]), carry, first, opens_cut, report, know)
         right = _plan_range(client, inp, sc, (mid, b1), _carry(left, 0), False, False, report, know)
         return LWindow(panels=[*left.panels, *right.panels], cut_lines=[*left.cut_lines, *right.cut_lines])
-    report.llm_failures += 1
-    report.note("llm_failure", "fallback plan used", f"blocks {b0}-{b1}: {str(err)[:120]}")
+    if isinstance(err, PromptBudgetExceeded):
+        report.note("prompt_budget_fallback", "source-preserving plan used", f"blocks {b0}-{b1}: {str(err)[:120]}")
+    else:
+        report.llm_failures += 1
+        report.note("llm_failure", "fallback plan used", f"blocks {b0}-{b1}: {str(err)[:120]}")
     return _fallback_plan(lines)
 
 
@@ -474,7 +499,7 @@ def _clean_group(name: str) -> str:
     return n if n and len(n.split()) <= 3 else ""
 
 
-def _segment_for(store: Store, inp: ChapterInput, sc: Scene, seg_id: str) -> Segment:
+def _segment_for(store: Store, inp: ChapterInput, sc: Scene, seg_id: str, *, production_safe: bool = False) -> Segment:
     by_id = {r.entity_id: r for r in inp.roster}
     labels = inp.labels
 
@@ -497,6 +522,8 @@ def _segment_for(store: Store, inp: ChapterInput, sc: Scene, seg_id: str) -> Seg
                 entity_id=eid, name=labels.get(eid, eid.split(":", 1)[-1].replace("-", " ").title()),
                 invented=eid.startswith("crowd:"),
             )
+        if production_safe:
+            return CastMember(entity_id=r.entity_id, name=r.name)
         _d, look_id, _ok = look_for(store, inp.novel_id, r, inp.chapter, sc.block_from)
         look_desc, look_src = (_d, "bible") if _d else ("", "")
         if not look_desc:
@@ -563,9 +590,8 @@ def _persona_for_panel(
     from echotales.pipeline.persona.split import bodies_of, persona_at
 
     bodies = bodies_of(store, entity_id)
-    if seg.layer is Layer.PAST:
-        if bodies:
-            return bodies[0][0]
+    if seg.layer is Layer.PAST and bodies:
+        return bodies[0][0]
     blk = min(blocks) if blocks else seg.block_from
     pos = float(chapter) + (blk / max(max_block + 1, 1))
     if str(seg.segment_id).endswith("_post"):
@@ -591,7 +617,7 @@ def _panel_allowed_present(
     return allowed
 
 
-def _resolve_cast(names: list[str], seg: Segment, inp: ChapterInput, store: Store, *, crowd_ok: bool = False) -> list[CastMember]:
+def _resolve_cast(names: list[str], seg: Segment, inp: ChapterInput, store: Store, *, crowd_ok: bool = False, production_safe: bool = False) -> list[CastMember]:
     out: list[CastMember] = []
     pool = [*seg.present_cast, *seg.referenced_cast]
     pool_roster = [RosterEntry(m.entity_id, m.name) for m in pool]
@@ -606,6 +632,9 @@ def _resolve_cast(names: list[str], seg: Segment, inp: ChapterInput, store: Stor
         hit = match_entry(n, inp.roster)
         if hit:
             r = hit
+            if production_safe:
+                out.append(CastMember(entity_id=r.entity_id, name=r.name))
+                continue
             _d, look_id, _ok = look_for(store, inp.novel_id, r, inp.chapter, seg.block_from)
             look_desc, look_src = (_d, "bible") if _d else ("", "")
             if not look_desc:
@@ -637,7 +666,7 @@ def _resolve_cast(names: list[str], seg: Segment, inp: ChapterInput, store: Stor
 
 def _convert(
     store: Store, inp: ChapterInput, raws: list[_Raw], segments: list[Segment], report: Report,
-    cards: dict[str, list[Card]] | None = None,
+    cards: dict[str, list[Card]] | None = None, *, production_safe: bool = False,
 ) -> tuple[list[WPanel], set[str]]:
     by_id = {ln.id: ln for ln in inp.lines}
     used: set[str] = set()
@@ -660,7 +689,15 @@ def _convert(
                     ln = by_id.get(ll.ref)
                     if ln is None or not (b0 <= ln.block <= b1):
                         report.conversion["bad_line_ref"] += 1
-                        continue
+                        # Recover only an exact source ID from this same window;
+                        # never infer a reference from generated prose or block order.
+                        evidence = lp.evidence.strip()
+                        candidate = by_id.get(evidence) if re.fullmatch(r"s[0-9]+", evidence) else None
+                        if candidate is None or not (b0 <= candidate.block <= b1) or candidate.id in used:
+                            report.conversion["ref_recovery_refused"] += 1
+                            continue
+                        ln = candidate
+                        report.conversion["ref_recovered_from_evidence"] += 1
                     if ln.id in used:
                         report.conversion["line_used_twice"] += 1
                         continue
@@ -710,7 +747,7 @@ def _convert(
         for (lp, blocks, letters), si in zip(pending, scene_of, strict=True):
             seg = segments[si if si is not None else 0]
             allowed_present = _panel_allowed_present(store, inp, seg, blocks, sub_pres_cache)
-            cast = _resolve_cast(lp.cast, seg, inp, store, crowd_ok=lp.purpose is Purpose.CROWD_INDIVIDUAL)
+            cast = _resolve_cast(lp.cast, seg, inp, store, crowd_ok=lp.purpose is Purpose.CROWD_INDIVIDUAL, production_safe=production_safe)
             # Ensure spoken dialogue speakers present in this scene are never omitted from cast
             for lt in letters:
                 sid = getattr(lt, "speaker_id", None)
@@ -835,18 +872,19 @@ def _stage_scenes(store: Store, inp: ChapterInput, analysis) -> list[Scene] | No
 
 
 def build_storyboard(
-    store: Store, client, novel_id: str, chapter: float, *, say=print, analysis=None
+    store: Store, client, novel_id: str, chapter: float, *, say=print, analysis=None, scoped_graph=False, production_safe=False
 ) -> tuple[Storyboard, Report, ChapterInput]:
     inp = load_chapter(store, novel_id, chapter)
     report = Report()
     scenes = _stage_scenes(store, inp, analysis)
     report.scenes_from_stage = scenes is not None
     if scenes is None:
-        scenes = _detect_scenes(client, inp, report)
+        scenes = inp.scenes if production_safe else _detect_scenes(client, inp, report)
     for sc in scenes:
-        _scene_presence(store, client, inp, sc, report)
+        if not production_safe:
+            _scene_presence(store, client, inp, sc, report)
     say(f"  {len(scenes)} scenes: " + ", ".join(f"b{sc.block_from}-{sc.block_to}" for sc in scenes))
-    brief = _load_brief(store, novel_id, chapter)
+    brief = None if scoped_graph or production_safe else _load_brief(store, novel_id, chapter)
     from echotales.pipeline.storyboard.story_grounding import (
         classify_narration,
         extract_scene_ledger,
@@ -854,7 +892,7 @@ def build_storyboard(
         tag_scene_speakers,
     )
 
-    llm_grounding = client if (client is not None and not hasattr(client, "plans") and type(client).__name__ != "FakeClient") else None
+    llm_grounding = client if (not production_safe and client is not None and not hasattr(client, "plans") and type(client).__name__ != "FakeClient") else None
     narration_tags = classify_narration(inp, client=llm_grounding)
     story_facts = extract_story_facts(inp, client=llm_grounding)
     speaker_tags = {}
@@ -890,7 +928,19 @@ def build_storyboard(
                 rows.append("  - env: " + ", ".join(led.required_environment[:6]))
             return ("SCENE LEDGER (strict):\n" + "\n".join(rows)) if rows else ""
 
-    know = _KnowP2({sc.block_from: build_cards(store, inp, sc, brief) for sc in scenes}, brief)
+    if scoped_graph or production_safe:
+        from echotales.pipeline.storyboard.cards import Card
+
+        roster = {r.entity_id: r for r in inp.roster}
+        def scoped_cards(sc):
+            return [Card(i, roster[i].name, status, look="" if production_safe else roster[i].look,
+                         look_source="" if production_safe else ('bible' if roster[i].look else ''))
+                    for status, ids in (('present', sc.present_ids), ('referenced', sc.referenced_ids))
+                    for i in ids if i in roster]
+        scene_cards = {sc.block_from: scoped_cards(sc) for sc in scenes}
+    else:
+        scene_cards = {sc.block_from: build_cards(store, inp, sc, brief) for sc in scenes}
+    know = _KnowP2(scene_cards, brief, production_safe, store)
     raws: list[_Raw] = []
     carry, n_panels = "", 0
     for si, sc in enumerate(scenes):
@@ -902,7 +952,7 @@ def build_storyboard(
             n_panels += len(plan.panels)
             carry = _carry(plan, n_panels)
 
-    segments = [_segment_for(store, inp, sc, f"{novel_id}:{chapter:g}:seg{i}") for i, sc in enumerate(scenes)]
+    segments = [_segment_for(store, inp, sc, f"{novel_id}:{chapter:g}:seg{i}", production_safe=production_safe) for i, sc in enumerate(scenes)]
     seg_cards = {seg.segment_id: know.cards.get(sc.block_from, []) for seg, sc in zip(segments, scenes, strict=True)}
     ledgers_by_seg = {}
     for seg, sc in zip(segments, scenes, strict=True):
@@ -910,19 +960,26 @@ def build_storyboard(
         if led is not None:
             led.segment_id = seg.segment_id
             ledgers_by_seg[seg.segment_id] = led
-    wps, cut_ok = _convert(store, inp, raws, segments, report, seg_cards)
+    wps, cut_ok = _convert(store, inp, raws, segments, report, seg_cards, production_safe=production_safe)
 
-    report.before = audit(wps, segments, inp, cut_ok) + audit_v2(wps, segments, inp, seg_cards, brief)
-    wps = repair(wps, segments, inp, cut_ok, report)
-    wps = repair_v2(wps, segments, inp, seg_cards, brief, report)
+    report.before = audit(wps, segments, inp, cut_ok, contextual_opening=production_safe) + audit_v2(
+        wps, segments, inp, seg_cards, brief, contextual_opening=production_safe
+    )
+    wps = repair(wps, segments, inp, cut_ok, report, contextual_opening=production_safe)
+    wps = repair_v2(
+        wps, segments, inp, seg_cards, brief,
+        report, contextual_opening=production_safe, preserve_sequence_choices=production_safe,
+    )
     from echotales.pipeline.storyboard.critic import run_storyboard_critic
 
     wps = run_storyboard_critic(
         wps, segments, inp, report,
         client=llm_grounding, store=store, story_facts=story_facts, narration_tags=narration_tags,
-        speaker_tags=speaker_tags, ledgers=ledgers_by_seg,
+        speaker_tags=speaker_tags, ledgers=ledgers_by_seg, contextual_direction=production_safe,
     )
-    report.after = audit(wps, segments, inp, cut_ok) + audit_v2(wps, segments, inp, seg_cards, brief)
+    report.after = audit(wps, segments, inp, cut_ok, contextual_opening=production_safe) + audit_v2(
+        wps, segments, inp, seg_cards, brief, contextual_opening=production_safe
+    )
 
     panels: list[Panel] = []
     for n, w in enumerate(wps):
@@ -964,7 +1021,7 @@ def run_chapter(
             return Storyboard.model_validate_json(path.read_text(encoding="utf-8")), meta, True
     sb, report, inp = build_storyboard(store, client, novel_id, chapter, say=say)
     meta = {
-        "cache_key": key, "model": model, "prompt_version": PROMPT_VERSION,
+        "cache_key": key, "model": model, "prompt_version": PROMPT_VERSION, "behavior_version": sbp.BEHAVIOR_VERSION,
         "presence_contract": inp.presence_contract, "look_contract": inp.look_contract, **report.as_dict(),
     }
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Clapperboard, FolderOpen, DollarSign, Palette, FileText, BookCheck } from 'lucide-react';
 import CharacterDashboard from '../../components/CharacterDashboard';
 import GenerationWorkspace from '../../components/GenerationWorkspace';
+import AdaptationPanel from '../../components/AdaptationPanel';
 import OutputLibrary from '../../components/OutputLibrary';
 import CostMeterWidget from '../../components/CostMeterWidget';
 import AssetStudio from '../../components/AssetStudio';
@@ -87,7 +88,7 @@ export function Studio() {
       </div>
       <div>
         {tab === 'library' && <OutputLibrary novelId={novelId} hideHeader />}
-        {tab === 'generate' && <GenerationWorkspace novelId={novelId} hideHeader />}
+        {tab === 'generate' && <><AdaptationPanel novelId={novelId} /><GenerationWorkspace novelId={novelId} hideHeader /></>}
         {tab === 'screenplay' && <ScreenplayEditor novelId={novelId} />}
         {tab === 'assets' && <AssetStudio novelId={novelId} />}
         {tab === 'bible' && <BibleReview novelId={novelId} />}

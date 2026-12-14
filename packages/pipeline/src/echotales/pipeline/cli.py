@@ -43,6 +43,23 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
+    p_adapt = sub.add_parser("adapt", help="adapt verified storyboards into comic and webtoon pages")
+    p_adapt.add_argument("--novel", required=True)
+    p_adapt.add_argument("--chapters", required=True)
+    p_adapt.add_argument("--quality", choices=("preview", "standard", "high"), default="standard")
+    p_adapt.add_argument("--format", choices=("both", "comic", "webtoon"), default="both")
+    p_adapt.add_argument("--backend", choices=("stub", "zimage", "klein"), default="stub")
+    p_adapt.add_argument("--resume", action="store_true")
+    p_adapt.add_argument("--plan-only", action="store_true")
+    p_adapt.add_argument("--data-root", default="data")
+    p_adapt.add_argument("--storyboard", default=None)
+    p_adapt.add_argument("--corrections", default=None, help="default: data/corrections/<db name>.jsonl")
+    p_adapt.add_argument("--deterministic-storyboard", action="store_true", help="use extractive source panels when no storyboard exists")
+    p_models = sub.add_parser("models", help="inspect local model integrity")
+    p_models.add_argument("action", choices=("verify",))
+    p_inspect = sub.add_parser("inspect-run", help="inspect an adaptation manifest")
+    p_inspect.add_argument("path", help="manifest file or run directory")
+
     # The verb most people want: every phase, in dependency order.
     p_run = sub.add_parser("run", help="run the whole pipeline end to end")
     p_run.add_argument("--novel", required=True)

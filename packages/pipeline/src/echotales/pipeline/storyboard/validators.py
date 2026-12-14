@@ -122,6 +122,21 @@ def _panel_segment(p: Panel, segments: list[Segment]) -> Segment:
     return next((s for s in segments if s.segment_id == p.segment_id), segments[0])
 
 
+def is_exact_source_block_narration(panel: Panel, letter: Letter, inp: ChapterInput) -> bool:
+    """Whether narration is an exact, panel-linked copy of one whole source block."""
+    return (
+        letter.kind is LetterKind.NARRATION
+        and not panel.invented
+        and letter.source_span_id is None
+        and bool(letter.text.strip())
+        and any(
+            not any(line.block == block for line in inp.lines)
+            and letter.text == inp.blocks.get(block, "").strip()
+            for block in panel.source_blocks
+        )
+    )
+
+
 def _content_tokens(text: str) -> set[str]:
     return {t for t in re.findall(r"[a-z]{3,}", text.lower()) if t not in _STOP}
 
@@ -136,6 +151,7 @@ def audit(
     segments: list[Segment],
     inp: ChapterInput,
     cut_ok: set[str],
+    *, contextual_opening: bool = False,
 ) -> Counter:
     """Count violations by rule. `cut_ok` is the set of line tags the model cut with a stated reason."""
     c: Counter = Counter()
@@ -166,7 +182,8 @@ def audit(
         if p.purpose is Purpose.TIME_PLACE_CARD and not any(lt.kind is LetterKind.TIME_PLACE for lt in p.letters):
             c["card_empty"] += 1
         for lt in p.letters:
-            if lt.source_span_id is None and lt.kind not in INVENTED_OK:
+            if (lt.source_span_id is None and lt.kind not in INVENTED_OK
+                    and not is_exact_source_block_narration(p, lt, inp)):
                 c["invented_speech"] += 1
             if lt.speaker_id and lt.speaker_id in refd and lt.speaker_id not in present:
                 c["speaker_not_present"] += 1
@@ -201,7 +218,7 @@ def audit(
         first = next((w.panel for w in wps if w.panel.segment_id == seg.segment_id), None)
         if first is None or first.purpose not in CUT_SIGNAL_PURPOSES:
             c["cut_unsignalled"] += 1
-    if wps and wps[0].panel.purpose is not Purpose.COLD_OPEN:
+    if not contextual_opening and wps and wps[0].panel.purpose is not Purpose.COLD_OPEN:
         c["no_cold_open"] += 1
     for i, w in enumerate(wps):
         if w.peak or any(lt.kind is LetterKind.SHOUT for lt in w.panel.letters):
@@ -232,6 +249,7 @@ def repair(
     inp: ChapterInput,
     cut_ok: set[str],
     report: Report,
+    *, contextual_opening: bool = False,
 ) -> list[WPanel]:
     """Fix what can be fixed without asking the model again. Returns the new panel list (inserts happen)."""
     roster_names = {r.entity_id: r.name for r in inp.roster}
@@ -446,7 +464,7 @@ def repair(
     wps = cleaned_wps
 
     # --- cold open ------------------------------------------------------------------------------------------------------
-    if wps and wps[0].panel.purpose is not Purpose.COLD_OPEN:
+    if not contextual_opening and wps and wps[0].panel.purpose is not Purpose.COLD_OPEN:
         first = wps[0].panel
         seg = _panel_segment(first, segments)
         # the hook is the chapter's first striking image: reuse the first picture the model already drew rather than
@@ -639,7 +657,10 @@ def _later_only_tokens(brief: dict | None, chapter_text: str) -> list[set[str]]:
     return out
 
 
-def audit_v2(wps: list[WPanel], segments: list[Segment], inp: ChapterInput, cards: dict[str, list], brief: dict | None) -> Counter:
+def audit_v2(
+    wps: list[WPanel], segments: list[Segment], inp: ChapterInput, cards: dict[str, list], brief: dict | None,
+    *, contextual_opening: bool = False,
+) -> Counter:
     """Violations of the director v2 rules. `cards` maps segment id to its knowledge cards."""
     c: Counter = Counter()
     panels = [w.panel for w in wps]
@@ -683,7 +704,7 @@ def audit_v2(wps: list[WPanel], segments: list[Segment], inp: ChapterInput, card
             for x in wps[i + 1 :]
         ):
             c["withheld_no_reveal"] += 1
-    if panels and not _cold_open_ok(panels[0]):
+    if not contextual_opening and panels and not _cold_open_ok(panels[0]):
         c["cold_open_hero"] += 1
     for si, seg in enumerate(segments):
         first = next((w.panel for w in wps if w.panel.segment_id == seg.segment_id), None)
@@ -788,7 +809,8 @@ def _detect_and_mark_withheld(wps: list[WPanel], segments: list[Segment], inp: C
 
 
 def repair_v2(
-    wps: list[WPanel], segments: list[Segment], inp: ChapterInput, cards: dict[str, list], brief: dict | None, report: Report
+    wps: list[WPanel], segments: list[Segment], inp: ChapterInput, cards: dict[str, list], brief: dict | None, report: Report,
+    *, contextual_opening: bool = False, preserve_sequence_choices: bool = False,
 ) -> list[WPanel]:
     """Fix what a pure rule can fix after v1's repair: layers, withheld panels, the cold open, match cuts, missing insets,
     citations, crowd individualization, poem lettering, and shot variety."""
@@ -827,7 +849,7 @@ def repair_v2(
     _move_withheld_into_reveal_segment(wps, segments, report)
 
     # --- cold open: a v1 hero hook is replaced, not kept beside the new one -----------------------------------------------
-    if wps and not _cold_open_ok(wps[0].panel):
+    if not contextual_opening and wps and not _cold_open_ok(wps[0].panel):
         first = wps[0].panel
         seg = _panel_segment(first, segments)
         v1_hook = first.purpose is Purpose.COLD_OPEN and "hook before exposition" in first.invented_reason
@@ -920,10 +942,13 @@ def repair_v2(
         has_crowd = any(m.invented or m.entity_id.startswith("crowd:") for w in in_seg for m in w.panel.cast)
         if not has_crowd:
             member = crowd_members[0]
-            cand = [w for w in in_seg if w.panel.purpose in (Purpose.DIALOGUE, Purpose.REACTION) and not _person_cast(w.panel)]
-            target_w = cand[0] if cand else next((w for w in in_seg if w.panel.purpose is Purpose.DIALOGUE), in_seg[0])
-            target_w.panel.cast = [member]
-            report.note("crowd_face", "crowd face added to panel", seg.segment_id)
+            target_w = next(
+                (w for w in in_seg if w.panel.purpose is Purpose.REACTION and not w.panel.cast and not w.panel.withheld),
+                None,
+            )
+            if target_w:
+                target_w.panel.cast = [member]
+                report.note("crowd_face", "crowd face added to panel", seg.segment_id)
 
     # --- poem lettering: verse and recitation lines lettered as poem ----------------------------------------------------
     _poem_cue_re = re.compile(r"\b(recite|recited|poem|verse|chanted|sang)\b", re.I)
@@ -948,18 +973,19 @@ def repair_v2(
                 report.note("poem_lettering", "lettering set to poem", txt[:40])
 
     # --- shot variety: no more than 2 consecutive identical shots ---------------------------------------------------
-    for i in range(2, len(wps)):
-        p0, p1, p2 = wps[i - 2].panel, wps[i - 1].panel, wps[i].panel
-        if p0.shot == p1.shot == p2.shot:
-            if p2.purpose in (Purpose.DIALOGUE, Purpose.REACTION):
-                p2.shot = Shot.CLOSE if p1.shot is Shot.MEDIUM else Shot.MEDIUM
-            elif p2.purpose is Purpose.BEAT:
-                p2.shot = Shot.LOW_ANGLE if p1.shot is not Shot.LOW_ANGLE else Shot.OVERHEAD
-            elif p2.purpose is Purpose.ESTABLISHING:
-                p2.shot = Shot.WIDE if p1.shot is not Shot.WIDE else Shot.EXTREME_WIDE
-            else:
-                p2.shot = Shot.MEDIUM_CLOSE if p1.shot is Shot.MEDIUM else Shot.MEDIUM
-            report.note("shot_variety", f"shot rotated from {p1.shot.value} to {p2.shot.value}", p2.panel_id or f"p{i}")
+    if not preserve_sequence_choices:
+        for i in range(2, len(wps)):
+            p0, p1, p2 = wps[i - 2].panel, wps[i - 1].panel, wps[i].panel
+            if p0.shot == p1.shot == p2.shot:
+                if p2.purpose in (Purpose.DIALOGUE, Purpose.REACTION):
+                    p2.shot = Shot.CLOSE if p1.shot is Shot.MEDIUM else Shot.MEDIUM
+                elif p2.purpose is Purpose.BEAT:
+                    p2.shot = Shot.LOW_ANGLE if p1.shot is not Shot.LOW_ANGLE else Shot.OVERHEAD
+                elif p2.purpose is Purpose.ESTABLISHING:
+                    p2.shot = Shot.WIDE if p1.shot is not Shot.WIDE else Shot.EXTREME_WIDE
+                else:
+                    p2.shot = Shot.MEDIUM_CLOSE if p1.shot is Shot.MEDIUM else Shot.MEDIUM
+                report.note("shot_variety", f"shot rotated from {p1.shot.value} to {p2.shot.value}", p2.panel_id or f"p{i}")
 
     # --- final cleanup: dedup time_place cards, restrict cold_open & insets, ensure dialogue cast ---
     seen_cards_v2: set[str] = set()
@@ -990,38 +1016,44 @@ def repair_v2(
                         continue
             else:
                 seen_cards_v2.add(p.segment_id)
-        if p.purpose in (Purpose.DIALOGUE, Purpose.CROWD_INDIVIDUAL) and not p.cast:
-            from echotales.pipeline.config import get_settings
+        if p.purpose in (Purpose.DIALOGUE, Purpose.CROWD_INDIVIDUAL) and not p.withheld:
+            def speaker_id(value: str | None) -> str:
+                value = (value or "").strip()
+                return "" if value.lower().startswith(("unresolved:", "unknown:")) else value
 
-            use_forward_completion = get_settings().storyboard_forward_cast_completion
-            # Prefer a speaker matched by speaker_id or explicitly named in the panel's source blocks
-            sp_ids = [lt.speaker_id for lt in p.letters if lt.speaker_id] + [
-                ln.speaker_id for ln in inp.lines if ln.block in (p.source_blocks or ()) and ln.speaker_id
-            ]
-            pool = [*seg.present_cast, *seg.referenced_cast]
-            matched = next((m for sid in sp_ids for m in pool if m.entity_id == sid), None)
-            if matched is None:
-                blk_txt = " ".join(inp.blocks.get(b, "") for b in (p.source_blocks or ())).lower()
-                matched = next((m for m in pool if not m.entity_id.startswith("crowd:") and m.name.lower() in blk_txt), None)
-            fallback = (
-                matched
-                or next((m for m in seg.present_cast if m.entity_id.startswith("crowd:")), None)
-                or (seg.present_cast[0] if (use_forward_completion and seg.present_cast) else None)
-            )
-            if fallback is None:
-                fallback = (
-                    CastMember(
-                        entity_id="crowd:bystander", name="Crowd Speaker", invented=True,
-                        look="period-attired bystander, expressive posture",
-                    )
-                    if use_forward_completion
-                    else CastMember(entity_id="unresolved:speaker", name="Unresolved Speaker", invented=True)
-                )
-                if not use_forward_completion:
-                    report.note("unresolved_cast", "second-pass dialogue panel left unresolved instead of guessing present_cast[0]", p.panel_id or "")
-            p.cast = [fallback]
-            if not p.visual.strip() or p.visual.strip() == seg.place:
-                p.visual = f"{fallback.name} speaks earnestly inside {seg.place or 'the scene'}"
+            chosen_ids: set[str] = set()
+            explicit = False
+            for lt in p.letters:
+                if lt.kind not in SPEECH_KINDS | {LetterKind.THOUGHT}:
+                    continue
+                linked = [ln for ln in inp.lines if lt.source_span_id and ln.span_id == lt.source_span_id
+                          and ln.kind in ("speech", "thought")]
+                ids = {speaker_id(ln.speaker_id) for ln in linked} - {""}
+                ids = ids or ({speaker_id(lt.speaker_id)} - {""})
+                if ids:
+                    explicit = True
+                    chosen_ids.update(ids)
+                    continue
+                names = {ln.speaker_name.strip().casefold() for ln in linked if ln.speaker_name.strip()}
+                if names:
+                    explicit = True
+                for name in names:
+                    matches = [m for m in seg.present_cast if m.name.strip().casefold() == name]
+                    if len(matches) == 1:
+                        chosen_ids.add(matches[0].entity_id)
+
+            if not explicit:
+                chosen_ids = _ids(p.cast) & _ids(seg.present_cast)
+                if p.purpose is Purpose.CROWD_INDIVIDUAL:
+                    existing_crowds = {eid for eid in chosen_ids if eid.startswith("crowd:")}
+                    crowd = next((m for m in seg.present_cast if m.entity_id in existing_crowds), None)
+                    crowd = crowd or next((m for m in seg.present_cast if m.entity_id.startswith("crowd:")), None)
+                    chosen_ids = {crowd.entity_id} if crowd else set()
+            canonical = {m.entity_id: m for m in seg.present_cast}
+            ordered_ids = list(dict.fromkeys(m.entity_id for m in [*p.cast, *seg.present_cast] if m.entity_id in chosen_ids and m.entity_id in canonical))
+            p.cast = [canonical[eid] for eid in ordered_ids]
+            if not p.cast:
+                report.note("unresolved_cast", "dialogue speaker is not grounded; left off-screen", p.panel_id or "")
         present_ids = _ids(seg.present_cast)
         ref_ids = _ids(seg.referenced_cast)
         if (

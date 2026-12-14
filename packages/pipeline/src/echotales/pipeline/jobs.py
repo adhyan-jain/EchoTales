@@ -31,7 +31,10 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import queue
+import subprocess
+import sys
 import threading
 import time
 import uuid
@@ -80,6 +83,7 @@ JOB_KINDS = (
     # segment, mentions, speakers and anaphora already ran and no job kind ran them, so a freshly uploaded book could
     # not be built from the Studio at all (audit B4).
     "pipeline",
+    "adapt",
     "ingest",
     "resolve",
     "reader",
@@ -653,7 +657,27 @@ def _dispatch(store: Store, job: Job, params: dict[str, Any]) -> str:
     #: unchanged.
     sources_path = params.get("sources_path", "data/sources.toml")
 
-    if job.kind == "pipeline":
+    if job.kind == "adapt":
+        def adapt() -> None:
+            command = [sys.executable, "-m", "echotales.pipeline.cli", "--db", store.path,
+                       "adapt", "--novel", novel_id, "--chapters", str(params["chapter"]),
+                       "--quality", params["quality"], "--backend", params["backend"],
+                       "--format", params["format"]]
+            if params.get("corrections_path"):
+                command.extend(["--corrections", str(params["corrections_path"])])
+            if params["resume"]:
+                command.append("--resume")
+            if params["backend"] != "stub":
+                command = ["systemd-run", "--user", "--scope", "-p", "MemorySwapMax=0", "--", *command]
+            env = os.environ.copy()
+            env.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", HF_DATASETS_OFFLINE="1")
+            result = subprocess.run(command, capture_output=True, text=True, env=env, check=False)
+            if result.returncode:
+                raise RuntimeError((result.stderr or result.stdout or "Adaptation failed")[-4000:])
+
+        run_stage(store, run_id=pipeline_run.run_id, stage_name="adapt", input_digest=input_digest,
+                  skip_if_succeeded=False, fn=adapt)
+    elif job.kind == "pipeline":
         pipeline_run = _run_pipeline(store, job.job_id, novel_id, params, sources_path)
     elif job.kind == "ingest":
         from echotales.pipeline.ingest import ingest_novel

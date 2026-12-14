@@ -112,8 +112,7 @@ def test_default_off_stops_cast_guessing_attire_leak_hints_and_loras(tmp_path: P
 
     out_v2 = repair_v2([WPanel(p_unknown.model_copy(update={"cast": []}))], [seg], inp, {}, None, Report())
     dlg_p = next(w.panel for w in out_v2 if w.panel.panel_id == "p_unk")
-    assert dlg_p.cast[0].entity_id.startswith("unresolved:")
-    assert dlg_p.cast[0].entity_id != "n:lead"
+    assert dlg_p.cast == []
 
     critic_out = deterministic_critic_pass(
         [WPanel(p_unknown.model_copy(update={"cast": []}))],

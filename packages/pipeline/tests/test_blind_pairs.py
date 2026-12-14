@@ -147,6 +147,28 @@ def test_score_both_orders(tmp_path):
     assert result['agreement_comparisons'] == 3
 
 
+def test_score_both_orders_accepts_separate_fidelity_axis(tmp_path):
+    a, b, ids = setup_pair(tmp_path)
+    out = tmp_path / 'out'
+    bp.build(a, b, ids, out, 'baseline', 'candidate', both_orders=True)
+    key = out / 'key_SEALED.json'
+    mapping = json.loads(key.read_text())['left']
+    judgments = tmp_path / 'judgments.csv'
+    with judgments.open('w', newline='') as f:
+        writer = csv.writer(f)
+        writer.writerow(['id', 'order', 'judge', 'axis', 'winner'])
+        for ident, first_left in mapping.items():
+            for order in ('o1', 'o2'):
+                left = first_left if order == 'o1' else ('candidate' if first_left == 'baseline' else 'baseline')
+                winner = 'left' if left == 'candidate' else 'right'
+                for judge in ('reviewer1', 'reviewer2'):
+                    writer.writerow([ident, order, judge, 'fidelity', winner])
+    result = bp.score(out / 'blind_manifest.csv', judgments, key, allow_small=True)
+    fidelity = result['axes']['fidelity']
+    assert fidelity['judges']['reviewer1']['wins'] == {'baseline': 0, 'candidate': 1}
+    assert fidelity['order_inconsistent'] == {'reviewer1': [], 'reviewer2': []}
+
+
 def test_calibration(tmp_path, monkeypatch):
     a, b, ids = setup_pair(tmp_path, 20)
     sides = iter([0, 1] * 10)

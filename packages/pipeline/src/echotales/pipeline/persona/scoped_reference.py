@@ -350,7 +350,7 @@ def emit_scoped_reference(
             )
         )
         if image_file.exists():
-            image_content_digest = hashlib.sha256(image_file.read_bytes()).hexdigest()[:16]
+            image_content_digest = hashlib.sha256(image_file.read_bytes()).hexdigest()
 
     record = VisualAssetRecord(
         asset_id=asset_id,

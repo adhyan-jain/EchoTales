@@ -1,0 +1,1182 @@
+"""Resumable storyboard adaptation using the unified rendering contract."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import shutil
+from pathlib import Path
+
+from echotales.pipeline import paths
+from echotales.pipeline.persistence import atomic_write as _atomic_write
+from echotales.pipeline.storyboard.sequence import plan_sequence
+
+
+def _digest(value):
+    return hashlib.sha256(
+        json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+
+def _write(path, value):
+    _atomic_write(path, json.dumps(value, indent=2, ensure_ascii=False))
+
+
+def _write_text(path, value):
+    _atomic_write(path, value)
+
+
+def verify_source(board, store, data_root, source_metadata=None):
+    """Require the director's cached source fingerprint to match the current store."""
+    if store is None:
+        raise ValueError("source verification requires a chapter store")
+    from echotales.pipeline.storyboard.director import _stage_scenes, cache_key
+    from echotales.pipeline.storyboard.inputs import load_chapter
+
+    if source_metadata is None:
+        path = paths.storyboard_path(board.novel_id, board.chapter, data_root=data_root)
+        meta_path = path.with_suffix(".meta.json")
+        if not path.is_file() or not meta_path.is_file():
+            raise ValueError("missing cached storyboard or source metadata")
+        from echotales.pipeline.storyboard.schema import Storyboard
+
+        cached = Storyboard.model_validate_json(path.read_text(encoding="utf-8"))
+        if cached != board:
+            raise ValueError("storyboard differs from verified cached storyboard")
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    else:
+        meta = source_metadata
+        if meta.get("model") != board.model_id:
+            raise ValueError("storyboard model does not match source metadata")
+    inp = load_chapter(store, board.novel_id, board.chapter)
+    if not inp.blocks or meta.get("cache_key") != cache_key(
+        inp, meta.get("model", ""), _stage_scenes(store, inp, None)
+    ):
+        raise ValueError("storyboard source is missing or stale")
+    from echotales.pipeline.storyboard.source_validation import source_link_failures
+
+    failures = source_link_failures(board, inp)
+    if failures:
+        raise ValueError("storyboard source verification failed: " + "; ".join(failures))
+    return meta["cache_key"]
+
+
+def automatic_cache_rejection(board, metadata):
+    """Explain why an automatically selected Qwen storyboard cannot be reused."""
+    from echotales.pipeline.storyboard.production import DIGEST, MODEL
+    from echotales.pipeline.storyboard.prompts import BEHAVIOR_VERSION
+
+    model = str(board.model_id or '').lower()
+    if model.startswith('qwen') and (
+        not isinstance(metadata, dict)
+        or metadata.get('model') != MODEL
+        or metadata.get('model_digest') != DIGEST
+        or metadata.get('quantization') != 'Q4_K_M'
+        or metadata.get('production_safe') is not True
+        or metadata.get('behavior_version') != BEHAVIOR_VERSION
+    ):
+        return 'automatic Qwen storyboard lacks the current production-safe behavior and checkpoint markers'
+    return None
+
+
+def _automatic_candidate_safe(candidate, store, data_root):
+    from echotales.pipeline.storyboard.schema import Storyboard
+
+    try:
+        board = Storyboard.model_validate_json((candidate / 'storyboard.json').read_text(encoding='utf-8'))
+        metadata = json.loads((candidate / 'storyboard.meta.json').read_text(encoding='utf-8'))
+        if automatic_cache_rejection(board, metadata) is not None:
+            return False
+        verify_source(board, store, data_root, metadata)
+        return True
+    except (OSError, ValueError, TypeError, KeyError):
+        return False
+
+
+def _gpu_worker(requests, backend, connection):
+    try:
+        from echotales.pipeline.render.engine import render_batch
+        from echotales.pipeline.runtime.admission import gpu_session
+
+        with gpu_session() as measurements:
+            receipts = render_batch(requests, backend=backend)
+        connection.send(("ok", receipts, measurements))
+    except Exception as exc:
+        connection.send(("error", str(exc), None))
+    finally:
+        connection.close()
+
+
+def _stop_gpu_worker(worker):
+    """Bound cleanup even if a GPU child stops responding during teardown."""
+    worker.join(timeout=5)
+    if worker.is_alive():
+        worker.terminate()
+        worker.join(timeout=5)
+    if worker.is_alive():
+        worker.kill()
+        worker.join(timeout=5)
+    if worker.is_alive():
+        raise RuntimeError("GPU worker could not be stopped")
+
+
+def _render(requests, backend):
+    from echotales.pipeline.render.engine import render_batch
+
+    if backend == "stub":
+        return render_batch(requests, backend=backend), None
+    if not requests:
+        return [], None
+    import multiprocessing
+
+    ctx = multiprocessing.get_context("spawn")
+    receiver, sender = ctx.Pipe(duplex=False)
+    worker = ctx.Process(target=_gpu_worker, args=(requests, backend, sender))
+    worker.start()
+    sender.close()
+    try:
+        try:
+            if not receiver.poll(1800):
+                worker.terminate()
+                raise RuntimeError("render worker timed out")
+            status, value, measurements = receiver.recv()
+        except EOFError as exc:
+            raise RuntimeError("render worker exited without a result") from exc
+    finally:
+        receiver.close()
+        _stop_gpu_worker(worker)
+    if worker.exitcode != 0:
+        raise RuntimeError(f"render worker failed (exit {worker.exitcode})")
+    if status != "ok":
+        raise RuntimeError(value)
+    return value, measurements
+
+
+def _embedding_worker(image_paths, connection):
+    try:
+        from echotales.pipeline.render.feedback import embed_batch
+        from echotales.pipeline.runtime.admission import gpu_session
+
+        with gpu_session() as measurements:
+            features = embed_batch(image_paths)
+        connection.send(("ok", features, measurements))
+    except Exception as exc:
+        message = str(exc)
+        # Only explicitly missing local model files are optional. Resource,
+        # placement, admission and malformed output errors must fail the run.
+        missing = message == "CLIP config is not available in the local cache" or (
+            isinstance(exc, OSError)
+            and ("local_files_only" in message or "couldn't find" in message.lower())
+            and "out of memory" not in message.lower()
+        )
+        connection.send(("missing" if missing else "error", message, None))
+    finally:
+        connection.close()
+
+
+def _embed(image_paths):
+    import multiprocessing
+
+    if not image_paths:
+        return [], None, None
+    ctx = multiprocessing.get_context("spawn")
+    receiver, sender = ctx.Pipe(duplex=False)
+    worker = ctx.Process(target=_embedding_worker, args=(image_paths, sender))
+    worker.start()
+    sender.close()
+    try:
+        try:
+            if not receiver.poll(1800):
+                worker.terminate()
+                raise RuntimeError("embedding worker timed out")
+            status, value, measurements = receiver.recv()
+        except EOFError as exc:
+            raise RuntimeError("embedding worker exited without a result") from exc
+    finally:
+        receiver.close()
+        _stop_gpu_worker(worker)
+    if worker.exitcode != 0:
+        raise RuntimeError(f"embedding worker failed (exit {worker.exitcode})")
+    if status == "missing":
+        return [], None, value
+    if status != "ok":
+        raise RuntimeError(f"embedding worker failed: {value}")
+    return value, measurements, None
+
+
+def _valid_feature(feature, digest):
+    import math
+
+    if not isinstance(feature, dict) or feature.get("image_sha256") != digest:
+        return False
+    vector = feature.get("vector")
+    return (
+        isinstance(feature.get("model"), str)
+        and bool(feature["model"])
+        and isinstance(feature.get("revision"), str)
+        and bool(feature["revision"])
+        and isinstance(vector, list)
+        and bool(vector)
+        and all(
+            isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+            for v in vector
+        )
+        and any(v != 0 for v in vector)
+    )
+
+
+def _version_candidates(base):
+    candidates = [p for p in base.glob("v*") if re.fullmatch(r"v[0-9]+", p.name)]
+    return sorted(candidates, key=lambda p: int(p.name[1:]), reverse=True)
+
+
+def _anchor_decision(panel, entry, reference_info, approved_ids, *, quality, backend):
+    """Choose one scoped, explicitly approved reference for a visible face."""
+    reason = None
+    refs = reference_info.get("references", [])
+    provenance = reference_info.get("provenance", [])
+    if backend != "zimage":
+        reason = "backend_does_not_use_zimage_anchor"
+    elif quality != "high":
+        reason = "anchor_requires_high_quality"
+    elif panel.withheld:
+        reason = "identity_withheld"
+    elif len(panel.cast) != 1 or panel.cast[0].invented:
+        reason = "requires_one_known_actor"
+    elif entry.get("shot") not in ("close", "medium_close", "extreme_close"):
+        reason = "shot_not_face_suitable"
+    elif re.search(
+        r"\b(?:back(?:s|wards)?|turned away|faceless|mask(?:ed)?|hood(?:ed)?|silhouette|obscur(?:ed|es)|hidden|conceal(?:ed)?)\b",
+        " ".join((panel.visual, panel.camera_axis, panel.camera_pitch)),
+        re.I,
+    ):
+        reason = "face_may_be_concealed"
+    elif not re.search(
+        r"\b(?:face|facial|portrait|expression|smil(?:e|es|ing)|eyes|looking (?:at|toward|towards))\b",
+        panel.visual,
+        re.I,
+    ):
+        reason = "visible_face_not_established"
+    elif (
+        len(refs) != 1
+        or len(provenance) != 1
+        or provenance[0].get("self_id") != panel.cast[0].entity_id
+    ):
+        reason = "reference_not_unique_or_scoped"
+    elif provenance[0].get("asset_id") not in approved_ids:
+        reason = "reference_not_explicitly_approved"
+    elif not reference_info.get("reference_hashes", {}).get(refs[0]):
+        reason = "reference_hash_missing"
+    if reason:
+        return {"applied": False, "reason": reason}
+    return {
+        "applied": True,
+        "reason": "approved_scoped_visible_face",
+        "reference": refs[0],
+        "sha256": reference_info["reference_hashes"][refs[0]],
+        "asset_id": provenance[0]["asset_id"],
+    }
+
+
+def _anchor_receipt_valid(receipt, anchor):
+    if not anchor["applied"]:
+        return True
+    conditioning = receipt.get("conditioning", {})
+    return conditioning.get("anchor") == "applied" and conditioning.get("references") == [
+        {"path": anchor["reference"], "sha256": anchor["sha256"]}
+    ]
+
+
+def _retry_request_matches(planned, executed):
+    """Accept only the one bounded retry adaptation may apply to a planned request."""
+    mutable = {"prompt", "seed"}
+    if any(planned.get(key) != executed.get(key) for key in planned.keys() | executed.keys() if key not in mutable):
+        return False
+    prompt = executed.get("prompt")
+    original_prompt = planned.get("prompt")
+    prompt_ok = prompt == original_prompt or prompt == original_prompt + ". distinct composition and camera framing from previous panels"
+    seed = executed.get("seed")
+    seed_ok = seed == planned.get("seed") or seed == (planned.get("seed", -2) + 1) % (2**32)
+    return prompt_ok and seed_ok
+
+
+def _receipt_matches_request(receipt, request):
+    matches = (
+        receipt.get("panel_id") == request.get("panel_id")
+        and receipt.get("output_path") == request.get("output_path")
+        and receipt.get("prompt") == request.get("prompt")
+        and receipt.get("seed") == request.get("seed")
+        and receipt.get("protected_coverage") == {key: True for key in request.get("protected", {})}
+    )
+    if not matches:
+        return False
+    renderer = receipt.get("renderer")
+    execution = receipt.get("execution")
+    prompt = request.get("prompt", "")
+    duration = execution.get("generation_seconds") if isinstance(execution, dict) else None
+    if (not isinstance(renderer, dict) or not renderer.get("backend")
+            or not isinstance(execution, dict)
+            or not isinstance(prompt, str)
+            or execution.get("prompt_characters") != len(prompt)
+            or type(duration) not in (int, float)):
+        return False
+    if request.get("control_image_b64"):
+        conditioning = receipt.get("conditioning", {})
+        return conditioning.get("applied") is True and "controlnet" in conditioning.get("source", "")
+    return True
+
+
+def _execution_digest(plan_digest, request, reference_hashes):
+    return _digest({
+        "planned_request_digest": plan_digest,
+        "request": {key: value for key, value in request.items() if key != "output_path"},
+        "reference_hashes": reference_hashes,
+    })
+
+
+def _narrative_render_cues(panel, modalities=()):
+    """Compile declared narrative layer/treatment into explicit, bounded renderer instructions."""
+    from echotales.pipeline.storyboard.schema import Layer, Purpose
+
+    layer_cues = {
+        Layer.PRESENT: "depict the present-time story scene",
+        Layer.PAST: "depict a flashback at its stated past story time, visually distinguish it from present events",
+        Layer.MEMORY: "depict a subjective memory or recollection, not a verified present event",
+        Layer.LORE: "illustrate narrated historical or world context, not a live present-time event",
+        Layer.IMAGINED: "depict an explicitly imagined representation, not a literal event",
+        Layer.DREAM: "depict subjective dream imagery, not a literal or verified event",
+    }
+    purpose_cues = {
+        Purpose.SYMBOLIC: "use visibly symbolic or metaphorical imagery; do not add literal plot events or unsupported labels",
+        Purpose.MONTAGE: "use a montage of only the source-linked events; do not invent additional events",
+    }
+    cues = [layer_cues[panel.layer]]
+    modalities = set(modalities)
+    if panel.purpose in purpose_cues:
+        cues.append(purpose_cues[panel.purpose])
+    modality_cues = {
+        "reported": "treat this as an attributed report or rumour, not confirmed present action",
+        "hypothetical": "visibly distinguish this possibility from factual events; do not show it as having happened",
+        "hypothesis": "visibly distinguish this imagined possibility from factual events; do not show it as having happened",
+        "abstract_mechanics": "use a clear symbolic visualization of only the stated mechanism; invent no components, values, or labels",
+        "strategy": "make only the stated strategic relationships visually legible; add no unstated actors or alliances",
+        "history": "illustrate only the stated historical context and distinguish it from present action",
+        "parallel_cut": "make the parallel scene transition legible while preserving its stated place and time",
+        "crosscut": "make the cross-cut legible while preserving the established scene order",
+        "diagram": "do not generate precise labels, numbers, or relationship graphs; keep source explanations in compositor-rendered lettering",
+    }
+    cues.extend(modality_cues[mode] for mode in sorted(modalities) if mode in modality_cues)
+    if panel.beat == "foreshadow":
+        cues.append("emphasize only the source-attested clue as foreshadowing; do not depict its future outcome")
+    elif panel.beat == "curiosity":
+        cues.append("emphasize the source-attested unresolved clue without inventing an explanation")
+    if panel.match_cut_anchor:
+        cues.append(f"carry this graphic-match motif across the cut: {panel.match_cut_anchor}")
+    return cues
+
+
+def _vision_audit_items(board, design, images):
+    """Create narrow factual checks only from present cast and attested appearance facts."""
+    from echotales.pipeline.keyframes.qa import colour_family
+    from echotales.pipeline.storyboard.schema import Shape
+
+    concepts = {
+        (row.get("panel_id"), row.get("self_id")): row
+        for row in design.get("concepts", [])
+        if isinstance(row, dict)
+    }
+    items = []
+    for panel in board.panels:
+        image = images.get(panel.panel_id)
+        if panel.shape == Shape.TEXT_ONLY or not image or not Path(image).is_file() or not panel.cast:
+            continue
+        expected = {"people": len(panel.cast), "people_at_least": True}
+        evidence = {"source_blocks": list(panel.source_blocks),
+                    "cast_entities": [member.entity_id for member in panel.cast]}
+        if len(panel.cast) == 1 and not panel.withheld and not panel.cast[0].invented:
+            expected["lead"] = "foreground character visible; identity not checked"
+            row = concepts.get((panel.panel_id, panel.cast[0].entity_id), {})
+            grounded = row.get("grounded_traits", {})
+            for trait, field in (("hair", "hair_colour"), ("outfit", "outfit_colour")):
+                item = grounded.get(trait, {}) if isinstance(grounded, dict) else {}
+                value = item.get("value") if isinstance(item, dict) else None
+                source_id = item.get("source_fact_id") if isinstance(item, dict) else None
+                if isinstance(value, str) and colour_family(value) and source_id is not None:
+                    expected[field] = value
+                    evidence[field] = {"source_fact_id": source_id, "self_id": panel.cast[0].entity_id}
+        items.append({"panel_id": panel.panel_id, "path": str(image),
+                      "expectation": expected, "evidence": evidence})
+    return items
+
+
+def _run_factual_visual_audit(items):
+    from echotales.pipeline.runtime.vision_audit import run_vision_audit
+
+    return run_vision_audit(items)
+
+
+def _check_pending_adaptation_reviews(store, corrections_path=None):
+    """Do not render from a locked graph while source/dialogue corrections wait unapplied."""
+    from echotales.pipeline.corrections import CorrectionLog
+
+    path = corrections_path or Path("data/corrections") / f"{Path(store.path).stem}.jsonl"
+    pending = CorrectionLog(path).summary()["pending_actionable"]
+    if pending:
+        raise ValueError(
+            f"{pending} review decision(s) are unapplied; apply them, rebuild and lock canon before rendering"
+        )
+
+
+def adapt_board(
+    board,
+    *,
+    data_root,
+    quality="standard",
+    backend="stub",
+    fmt="both",
+    resume=False,
+    plan_only=False,
+    store=None,
+    source_metadata=None,
+    automatic=False,
+    corrections_path=None,
+):
+    if (
+        quality not in ("preview", "standard", "high")
+        or backend not in ("stub", "zimage", "klein")
+        or fmt not in ("both", "comic", "webtoon")
+    ):
+        raise ValueError("invalid quality, backend or format")
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", board.novel_id) or board.novel_id in (".", ".."):
+        raise ValueError("unsafe novel ID")
+    ids = [p.panel_id for p in board.panels]
+    if (
+        not ids
+        or len(ids) != len(set(ids))
+        or any(not re.fullmatch(r"[A-Za-z0-9_.:-]+", x) or x in (".", "..") for x in ids)
+    ):
+        raise ValueError("empty, unsafe, or duplicate panel IDs")
+    if store is None and (backend == "stub" or plan_only):
+        source_key = "unverified"
+    else:
+        source_key = verify_source(board, store, data_root, source_metadata)
+    if automatic:
+        metadata = source_metadata
+        if metadata is None and store is not None:
+            path = paths.storyboard_path(board.novel_id, board.chapter, data_root=data_root)
+            metadata = json.loads(path.with_suffix('.meta.json').read_text(encoding='utf-8'))
+        rejection = automatic_cache_rejection(board, metadata)
+        if rejection:
+            raise ValueError(rejection)
+    renderer_integrity = None
+    if backend != "stub" and not plan_only:
+        from echotales.pipeline.review_gate import staleness_reason, unlocked_reason
+
+        reason = staleness_reason(store, board.novel_id) or unlocked_reason(store, board.novel_id)
+        if reason:
+            raise ValueError(str(reason))
+        _check_pending_adaptation_reviews(store, corrections_path)
+        from echotales.pipeline.runtime.admission import verify_models
+
+        verification = verify_models()
+        model = "z-image-turbo" if backend == "zimage" else "flux2-klein-4b-q4km"
+        if not verification["models"][model]["ok"]:
+            raise ValueError(
+                f"model verification failed: {verification['models'][model]['errors']}"
+            )
+        renderer_integrity = verification["models"][model]
+    digest = _digest(
+        {
+            "schema": 1,
+            "board": board.model_dump(mode="json"),
+            "source": source_key,
+            "quality": quality,
+            "backend": backend,
+            "source_metadata": source_metadata,
+        }
+    )
+    base = (
+        paths.asset_dir(board.novel_id, "adaptations", data_root=data_root) / f"ch{board.chapter:g}"
+    )
+    out = None
+    previous_manifests = []
+    if resume and base.exists():
+        for candidate in _version_candidates(base):
+            try:
+                if automatic and not _automatic_candidate_safe(candidate, store, data_root):
+                    continue
+                previous = json.loads((candidate / "manifest.json").read_text(encoding="utf-8"))
+                if previous.get("backend") == backend and previous.get("source_key") == source_key:
+                    previous_manifests.append(previous)
+            except (OSError, ValueError):
+                continue
+    if resume and base.exists():
+        for candidate in _version_candidates(base):
+            try:
+                if automatic and not _automatic_candidate_safe(candidate, store, data_root):
+                    continue
+                existing = json.loads((candidate / "manifest.json").read_text())
+                if existing.get("digest") == digest:
+                    out = candidate
+                    break
+            except (OSError, ValueError):
+                continue
+    if out is None:
+        out = base / paths.next_version(base)
+    manifest_path = out / "manifest.json"
+    manifest = {
+        "version": 1,
+        "digest": digest,
+        "backend": backend,
+        "source_key": source_key,
+        "status": "planning",
+        "panels": {},
+        "visual_verification": "unverified",
+        "source_verification": "unverified" if source_key == "unverified" else "verified",
+        "renderer_integrity": renderer_integrity or {"status": "not_checked"},
+    }
+    if resume and manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text())
+    if renderer_integrity is not None:
+        manifest["renderer_integrity"] = renderer_integrity
+    from echotales.pipeline.bible.design import build_design_plan
+    from echotales.pipeline.render.spatial import plan_spatial
+
+    design = build_design_plan(store, board, data_root=data_root, quality=quality)
+    from echotales.pipeline.bible.references import load_manifests
+
+    approved_ids = {
+        data.get("asset_id")
+        for data in load_manifests(paths.novel_root(board.novel_id, data_root=data_root))
+        if data.get("approved") is True
+    }
+    _write(out / "design.json", design)
+    plan = plan_sequence(board, quality="fast" if quality == "preview" else quality)
+    _write(out / "storyboard.json", board.model_dump(mode="json"))
+    if source_metadata is not None:
+        _write(out / "storyboard.meta.json", source_metadata)
+    _write(out / "sequence.json", plan)
+    if source_metadata is None and source_key != "unverified":
+        source_path = paths.storyboard_path(board.novel_id, board.chapter, data_root=data_root)
+        _write(
+            out / "storyboard.meta.json",
+            json.loads(source_path.with_suffix(".meta.json").read_text(encoding="utf-8")),
+        )
+    if plan_only:
+        from echotales.pipeline.workers_local import fit_size
+
+        dimensions = {"16:9": (1024, 576), "9:16": (576, 1024), "2:3": (512, 768)}
+        spatial_plans = {}
+        for panel, entry in zip(board.panels, plan["panels"], strict=True):
+            manifest.setdefault("anchors", {})[panel.panel_id] = _anchor_decision(
+                panel,
+                entry,
+                design["panels"][panel.panel_id],
+                approved_ids,
+                quality=quality,
+                backend=backend,
+            )
+            width, height = fit_size(*dimensions[entry["aspect_ratio"]])
+            spatial_plans[panel.panel_id] = plan_spatial(
+                board,
+                panel,
+                entry,
+                width=width,
+                height=height,
+                backend=backend,
+                # Structural maps remain an evaluated research capability. The
+                # one paired local sentinel changed a full-body shot to a close
+                # crop, so production remains prompt-only pending broader review.
+                enable_control=False,
+            )
+        _write(out / "spatial.json", spatial_plans)
+    manifest.update(design_plan="design.json", spatial_plan="spatial.json")
+    _write(manifest_path, manifest)
+    if plan_only:
+        return {
+            "out_dir": str(out),
+            "manifest": str(manifest_path),
+            "plan": plan,
+            "status": "planned",
+            "visual_verification": "unverified",
+            "source_verification": "unverified" if source_key == "unverified" else "verified",
+        }
+    if quality == "high" and backend == "klein":
+        from echotales.pipeline.bible.design_sheets import generate_design_sheets
+
+        sheet_result = generate_design_sheets(
+            store, board, design, data_root=data_root, run_dir=out, backend=backend, render=_render
+        )
+        sheets = sheet_result["sheets"]
+        manifest["design_sheets"] = sheets
+        if sheet_result["measurements"] is not None:
+            manifest.setdefault("design_sheet_gpu_sessions", []).append(
+                sheet_result["measurements"]
+            )
+        _write(manifest_path, manifest)
+        if sheets:
+            extra_manifests = []
+            for sheet in sheets:
+                manifest_file = Path(sheet["manifest_path"]).resolve()
+                image_file = Path(sheet["image_path"]).resolve()
+                if not manifest_file.is_relative_to(
+                    (out / "design_sheets").resolve()
+                ) or not image_file.is_relative_to((out / "design_sheets").resolve()):
+                    raise ValueError("design sheet escapes the current run")
+                if hashlib.sha256(image_file.read_bytes()).hexdigest() != sheet["sha256"]:
+                    raise ValueError("design sheet changed after rendering")
+                extra_manifests.append(json.loads(manifest_file.read_text(encoding="utf-8")))
+            design = build_design_plan(
+                store, board, data_root=data_root, quality=quality, extra_manifests=extra_manifests
+            )
+            _write(out / "design.json", design)
+    from echotales.pipeline.pages.adapt_export import export_adaptation
+    from echotales.pipeline.render.feedback import correction_decision, observe_panel
+    from echotales.pipeline.render.plan import PanelPlan
+
+    observations, images, projections, chosen = [], {}, [], []
+    embedding_enabled = quality == "high" and backend != "stub"
+    embedding_cache = {}
+    if embedding_enabled:
+        for previous in [*reversed(previous_manifests), manifest]:
+            for image_hash, feature in previous.get("embeddings", {}).items():
+                if _valid_feature(feature, image_hash):
+                    embedding_cache[image_hash] = feature
+    feature_history = []
+    feature_panel_ids = []
+    embedding_missing = None
+    manifest["embedding_status"] = "pending" if embedding_enabled else "disabled"
+    spatial_plans = {}
+    chapter_budget = {
+        "preview": 0,
+        "standard": max(1, len(board.panels) // 3),
+        "high": max(1, len(board.panels)),
+    }[quality]
+    history_path = out / "attempts.jsonl"
+    history = history_path.read_text(encoding="utf-8") if history_path.exists() else ""
+    corrections_used = sum(
+        1 for item in manifest.get("panels", {}).values() if item.get("refinement")
+    )
+    for start in range(0, len(board.panels), 3):
+        plan = plan_sequence(
+            board,
+            quality="fast" if quality == "preview" else quality,
+            observations=tuple(observations),
+        )
+        requests = []
+        all_requests = {}
+        for i in range(start, min(start + 3, len(board.panels))):
+            panel, entry = board.panels[i], plan["panels"][i]
+            chosen.append(entry)
+            if panel.shape.value == "text_only":
+                digest = _digest({
+                    "type": "compositor_text_panel",
+                    "source": source_key,
+                    "panel": panel.model_dump(mode="json"),
+                })
+                images[panel.panel_id] = None
+                manifest["panels"][panel.panel_id] = {
+                    "status": "composed_only",
+                    "request_digest": digest,
+                    "executed_request_digest": digest,
+                    "source_span_ids": [
+                        letter.source_span_id for letter in panel.letters if letter.source_span_id
+                    ],
+                }
+                blocks = panel.source_blocks
+                projections.append(PanelPlan(
+                    novel_id=board.novel_id,
+                    chapter=board.chapter,
+                    panel_seq=i,
+                    panel_id=panel.panel_id,
+                    scene_index=0,
+                    segment_id=panel.segment_id,
+                    slot_kind="scene",
+                    lead_block=blocks[0] if blocks else -1,
+                    block_indexes=blocks,
+                    cast=[
+                        {"self_id": m.entity_id, "persona_id": m.persona_id, "label": m.name}
+                        for m in panel.cast
+                    ],
+                    cast_source="present" if panel.cast else "none",
+                    location=entry["protected"].get("place", ""),
+                    prompt="",
+                    engine="compositor",
+                    width=1,
+                    height=1,
+                    seed=0,
+                    image_path="",
+                    execution_digest=digest,
+                    cache_key=digest,
+                    provenance="composed",
+                ).model_dump(mode="json"))
+                continue
+            # IDs, source linkage and letters are recorded separately, never sent to diffusion.
+            protected = {
+                k: v
+                for k, v in entry["protected"].items()
+                if k in ("visual", "place", "story_time") and v.strip()
+            }
+            # Extractive boards use the source line as visual; lettering is never a diffusion prompt.
+            for letter in panel.letters:
+                if (
+                    letter.kind.value in ("speech", "shout", "whisper", "dread", "thought", "memory")
+                    and letter.text
+                    and "visual" in protected
+                    and letter.text in protected["visual"]
+                ):
+                    protected["visual"] = protected["visual"].replace(letter.text, "").strip()
+            if not protected.get("visual"):
+                protected.pop("visual", None)
+            if panel.cast and not panel.withheld:
+                protected["cast"] = "present characters: " + ", ".join(
+                    m.name or m.entity_id for m in panel.cast
+                )
+                if len(panel.cast) > 1:
+                    protected["cast_count"] = (
+                        f"at least {len(panel.cast)} distinct present characters; "
+                        "preserve every listed character in the composition"
+                    )
+            protected["shot"] = f"{entry['shot'].replace('_', ' ')} shot"
+            narrative_cues = _narrative_render_cues(panel, entry.get("modalities", ()))
+            protected["layer"] = narrative_cues[0]
+            treatment_cues = narrative_cues[1:]
+            if treatment_cues:
+                protected["adaptation_treatment"] = ". ".join(treatment_cues)
+            if panel.withheld:
+                protected["concealment"] = "conceal the identity"
+            reference_info = design["panels"][panel.panel_id]
+            anchor = _anchor_decision(
+                panel, entry, reference_info, approved_ids, quality=quality, backend=backend
+            )
+            manifest.setdefault("anchors", {})[panel.panel_id] = anchor
+            _write(manifest_path, manifest)
+            if not panel.withheld:
+                protected.update(reference_info["design_clauses"])
+            for key, value in (
+                ("acting", entry["acting"]),
+                ("lighting", entry["lighting"]),
+                ("directing_rationale", entry.get("shot_reason", panel.shot_reason)),
+                ("match_cut_anchor", panel.match_cut_anchor),
+                ("camera_axis", panel.camera_axis),
+                ("camera_pitch", panel.camera_pitch),
+            ):
+                if value and value.strip():
+                    protected[key] = value
+            from echotales.pipeline.workers_local import fit_size
+
+            dimensions = {"16:9": (1024, 576), "9:16": (576, 1024), "2:3": (512, 768)}
+            width, height = fit_size(*dimensions[entry["aspect_ratio"]])
+            spatial = plan_spatial(
+                board,
+                panel,
+                entry,
+                width=width,
+                height=height,
+                backend=backend,
+                enable_control=False,
+            )
+            spatial_plans[panel.panel_id] = spatial
+            _write(out / "spatial.json", spatial_plans)
+            protected.update(spatial["protected"])
+            if panel.withheld:
+                # Withheld identities can also appear in free-form visual and camera text.
+                names = {
+                    value
+                    for member in panel.cast
+                    for value in (member.name, member.entity_id, member.persona_id)
+                    if value
+                }
+                for key, value in list(protected.items()):
+                    for name in sorted(names, key=len, reverse=True):
+                        value = re.sub(
+                            r"(?<!\w)" + re.escape(name) + r"(?!\w)",
+                            "concealed figure",
+                            value,
+                            flags=re.IGNORECASE,
+                        )
+                    protected[key] = value
+            prompt = ". ".join(
+                [
+                    *protected.values(),
+                    reference_info.get("world_style", {}).get(
+                        "lead", "manhwa comic art, clear visual storytelling"
+                    ),
+                    "no text, no lettering",
+                ]
+            )
+            seed_material = {
+                "panel_id": panel.panel_id,
+                "prompt": prompt,
+                "width": width,
+                "height": height,
+                "quality": quality,
+                "backend": backend,
+                "source_key": source_key,
+                "history": [o.get("descriptor", {}).get("sha256") for o in observations],
+            }
+            seed = int(_digest(seed_material)[:8], 16)
+            path = out / "images" / f"{i:04d}.png"
+            request = {
+                "panel_id": panel.panel_id,
+                "prompt": prompt,
+                "protected": protected,
+                "output_path": str(path),
+                "width": width,
+                "height": height,
+                "seed": seed,
+                "references": reference_info["references"]
+                if (backend == "klein" and not panel.withheld) or anchor["applied"]
+                else [],
+                "anchor": anchor["applied"],
+            }
+            all_requests[panel.panel_id] = request
+            reference_hashes = {
+                path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                for path in request["references"]
+            }
+            key = _digest(
+                {
+                    "request": {k: v for k, v in request.items() if k != "output_path"},
+                    "reference_hashes": reference_hashes,
+                    "context": seed_material,
+                }
+            )
+            if anchor["applied"] and reference_hashes.get(anchor["reference"]) != anchor["sha256"]:
+                raise ValueError("approved reference hash changed before rendering")
+            old = manifest["panels"].get(panel.panel_id, {})
+            manifest.setdefault("references", {})[panel.panel_id] = reference_info
+            executed = old.get("executed_request")
+            if not isinstance(executed, dict):
+                # Read legacy receipts only when they exactly match the original dispatch.
+                executed = request if _receipt_matches_request(old.get("receipt", {}), request) else None
+            valid = (
+                resume
+                and old.get("request_digest") == key
+                and executed is not None
+                and _retry_request_matches(request, executed)
+                and _receipt_matches_request(old.get("receipt", {}), executed)
+                and _anchor_receipt_valid(old.get("receipt", {}), anchor)
+                and path.is_file()
+                and hashlib.sha256(path.read_bytes()).hexdigest() == old.get("sha256")
+            )
+            if resume and not valid:
+                for previous in previous_manifests:
+                    cached = previous.get("panels", {}).get(panel.panel_id, {})
+                    receipt = cached.get("receipt", {})
+                    cached_path = Path(receipt.get("output_path", ""))
+                    if (
+                        cached.get("request_digest") == key
+                        and cached_path.is_file()
+                        and hashlib.sha256(cached_path.read_bytes()).hexdigest()
+                        == cached.get("sha256")
+                        and _anchor_receipt_valid(receipt, anchor)
+                        and receipt.get("prompt") == prompt
+                        and receipt.get("seed") == seed
+                        and receipt.get("protected_coverage") == {k: True for k in protected}
+                    ):
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        if cached_path != path:
+                            shutil.copyfile(cached_path, path)
+                        old = dict(cached, receipt=dict(receipt, output_path=str(path)))
+                        executed = request
+                        manifest["panels"][panel.panel_id] = old
+                        history += (
+                            json.dumps(
+                                {"request": request, "receipt": old["receipt"], "reused": True},
+                                ensure_ascii=False,
+                            )
+                            + "\n"
+                        )
+                        _write_text(history_path, history)
+                        valid = True
+                        break
+            if not valid:
+                requests.append(request)
+                dispatch_prompt, dispatch_seed = prompt, seed
+            else:
+                dispatch_prompt = executed["prompt"]
+                dispatch_seed = executed["seed"]
+            images[panel.panel_id] = path
+            blocks = panel.source_blocks
+            if (
+                resume
+                and old.get("request_digest") == key
+                and _anchor_receipt_valid(old.get("receipt", {}), anchor)
+                and old.get("sha256")
+                == (hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None)
+            ):
+                dispatch_seed = old.get("receipt", {}).get("seed", dispatch_seed)
+                dispatch_prompt = old.get("receipt", {}).get("prompt", dispatch_prompt)
+            dispatch_request = dict(request, prompt=dispatch_prompt, seed=dispatch_seed)
+            dispatch_digest = _execution_digest(key, dispatch_request, reference_hashes)
+            projections.append(
+                PanelPlan(
+                    novel_id=board.novel_id,
+                    chapter=board.chapter,
+                    panel_seq=i,
+                    panel_id=panel.panel_id,
+                    scene_index=0,
+                    segment_id=panel.segment_id,
+                    slot_kind="scene",
+                    lead_block=blocks[0] if blocks else -1,
+                    block_indexes=blocks,
+                    cast=[
+                        {"self_id": m.entity_id, "persona_id": m.persona_id, "label": m.name}
+                        for m in panel.cast
+                    ],
+                    cast_source="present" if panel.cast else "none",
+                    location=entry["protected"].get("place", ""),
+                    prompt=dispatch_prompt,
+                    engine=backend,
+                    width=width,
+                    height=height,
+                    seed=dispatch_seed,
+                    image_path=str(path.relative_to(out)),
+                    execution_digest=dispatch_digest,
+                    cache_key=key,
+                    provenance="generated",
+                ).model_dump(mode="json")
+            )
+        receipts, measurements = _render(requests, backend) if requests else ([], None)
+        if measurements is not None:
+            manifest.setdefault("gpu_sessions", []).append(measurements)
+        if len(receipts) != len(requests):
+            raise RuntimeError("renderer returned an unexpected number of receipts")
+        for request, receipt in zip(requests, receipts, strict=True):
+            if receipt["panel_id"] != request["panel_id"]:
+                raise RuntimeError("renderer returned mismatched panel ID")
+            actual = hashlib.sha256(Path(request["output_path"]).read_bytes()).hexdigest()
+            if (
+                receipt["sha256"] != actual
+                or receipt.get("prompt") != request["prompt"]
+                or receipt.get("seed") != request["seed"]
+                or receipt.get("protected_coverage") != {key: True for key in request["protected"]}
+            ):
+                raise RuntimeError("renderer receipt mismatch")
+            if not _anchor_receipt_valid(receipt, manifest["anchors"][request["panel_id"]]):
+                raise RuntimeError("renderer did not apply the approved anchor reference")
+            history += (
+                json.dumps({"request": request, "receipt": receipt}, ensure_ascii=False) + "\n"
+            )
+            _write_text(history_path, history)
+            projection = next(p for p in projections if p["panel_id"] == request["panel_id"])
+            manifest["panels"][request["panel_id"]] = {
+                "request_digest": projection["cache_key"],
+                "executed_request_digest": projection["execution_digest"],
+                "sha256": actual,
+                "receipt": receipt,
+                "executed_request": request,
+            }
+        for panel in board.panels[start : start + 3]:
+            if panel.shape.value == "text_only":
+                continue
+            observation = observe_panel(images[panel.panel_id], panel.panel_id, observations.copy())
+            entry = next(item for item in chosen if item["panel_id"] == panel.panel_id)
+            decision = correction_decision(
+                observation,
+                intentional_repetition=entry["repeat_intent"],
+                attempts=0,
+                max_attempts=1,
+            )
+            if decision.get("action") == "rerender" and corrections_used < chapter_budget:
+                # Retry once with a new seed while retaining every protected clause.
+                original = all_requests.get(panel.panel_id)
+                if original is not None:
+                    retry = dict(original, seed=(original["seed"] + 1) % (2**32))
+                    if decision["reason"] == "unintentional_duplicate":
+                        retry["prompt"] += (
+                            ". distinct composition and camera framing from previous panels"
+                        )
+                    retry_receipts, retry_measurements = _render([retry], backend)
+                    if retry_measurements is not None:
+                        manifest.setdefault("gpu_sessions", []).append(retry_measurements)
+                    receipt = retry_receipts[0]
+                    actual = hashlib.sha256(images[panel.panel_id].read_bytes()).hexdigest()
+                    if (
+                        receipt["panel_id"] != panel.panel_id
+                        or receipt["sha256"] != actual
+                        or receipt.get("prompt") != retry["prompt"]
+                        or receipt.get("seed") != retry["seed"]
+                        or receipt.get("protected_coverage")
+                        != {key: True for key in retry["protected"]}
+                    ):
+                        raise RuntimeError("renderer retry receipt mismatch")
+                    if not _anchor_receipt_valid(receipt, manifest["anchors"][panel.panel_id]):
+                        raise RuntimeError(
+                            "renderer retry did not apply the approved anchor reference"
+                        )
+                    history += (
+                        json.dumps(
+                            {"request": retry, "receipt": receipt, "decision": decision},
+                            ensure_ascii=False,
+                        )
+                        + "\n"
+                    )
+                    _write_text(history_path, history)
+                    manifest["panels"][panel.panel_id].update(
+                        sha256=actual, receipt=receipt, executed_request=retry, refinement=decision
+                    )
+                    corrections_used += 1
+                    projection = next(p for p in projections if p["panel_id"] == panel.panel_id)
+                    projection.update(seed=retry["seed"], prompt=retry["prompt"])
+                    retry_digest = _execution_digest(
+                        projection["cache_key"], retry,
+                        {ref: hashlib.sha256(Path(ref).read_bytes()).hexdigest() for ref in retry["references"]},
+                    )
+                    projection["execution_digest"] = retry_digest
+                    manifest["panels"][panel.panel_id]["executed_request_digest"] = retry_digest
+                    observation = observe_panel(
+                        images[panel.panel_id], panel.panel_id, observations.copy()
+                    )
+            observation["planned_shot"] = next(
+                item["shot"] for item in chosen if item["panel_id"] == panel.panel_id
+            )
+            observations.append(observation)
+            if observation.get("duplicates"):
+                manifest.setdefault("unverified_repetition", []).append(panel.panel_id)
+            if observation.get("hard_defects"):
+                manifest.update(
+                    status="failed",
+                    observations=observations,
+                    error=f"unresolved image defect in {panel.panel_id}",
+                )
+                _write(manifest_path, manifest)
+                raise RuntimeError(manifest["error"])
+        if embedding_enabled:
+            from echotales.pipeline.render.feedback import visual_neighbors
+
+            batch_ids = {panel.panel_id for panel in board.panels[start : start + 3]}
+            batch_observations = [o for o in observations if o.get("panel_id") in batch_ids]
+            missing_paths = {}
+            for observation in batch_observations:
+                digest = observation["descriptor"]["sha256"]
+                if digest not in embedding_cache:
+                    missing_paths.setdefault(digest, str(images[observation["panel_id"]]))
+            if missing_paths and embedding_missing is None:
+                features, measurements, embedding_missing = _embed(list(missing_paths.values()))
+                if measurements is not None:
+                    manifest.setdefault("embedding_gpu_sessions", []).append(measurements)
+                if embedding_missing is None:
+                    if len(features) != len(missing_paths):
+                        raise RuntimeError(
+                            "embedding worker returned an unexpected number of features"
+                        )
+                    for digest, feature in zip(missing_paths, features, strict=True):
+                        if not _valid_feature(feature, digest):
+                            raise RuntimeError("embedding worker returned an invalid feature")
+                        embedding_cache[digest] = feature
+            for observation in batch_observations:
+                digest = observation["descriptor"]["sha256"]
+                feature = embedding_cache.get(digest)
+                if feature is None:
+                    observation["visual_similarity"] = {
+                        "status": "unverified",
+                        "reason": embedding_missing,
+                    }
+                    continue
+                neighbor = visual_neighbors(feature, feature_history)
+                previous_index = neighbor.get("previous_index")
+                observation["visual_similarity"] = {
+                    **neighbor,
+                    "previous_panel_id": feature_panel_ids[previous_index]
+                    if previous_index is not None
+                    else None,
+                    "status": "unverified",
+                    "model": feature["model"],
+                    "revision": feature["revision"],
+                }
+                feature_history.append(feature)
+                feature_panel_ids.append(observation["panel_id"])
+            manifest["embeddings"] = embedding_cache
+            manifest["embedding_status"] = (
+                "unverified_missing_weights" if embedding_missing else "available_unverified"
+            )
+            if embedding_missing:
+                manifest["embedding_warning"] = embedding_missing
+        manifest["observations"] = observations
+        manifest["status"] = "rendering"
+        _write(manifest_path, manifest)
+    plan["panels"] = chosen
+    _write(out / "spatial.json", spatial_plans)
+    if source_metadata is not None:
+        _write(out / "storyboard.json", board.model_dump(mode="json"))
+        _write(out / "storyboard.meta.json", source_metadata)
+    _write(out / "sequence.json", plan)
+    _write_text(
+        out / "panel_plan.jsonl",
+        "".join(json.dumps(p, ensure_ascii=False) + "\n" for p in projections),
+    )
+    exports = export_adaptation(board, plan, images, out, fmt)
+    # Export receipts attest only to the exact source-linked letters actually placed.
+    letters = {(item["panel_id"], item["index"]): item for item in exports["letters"]}
+    lettering = []
+    for panel in board.panels:
+        spans = [
+            letter.source_span_id
+            for index, letter in enumerate(panel.letters)
+            if letter.source_span_id
+            and (item := letters.get((panel.panel_id, index)))
+            and item.get("text") == letter.text
+            and item.get("kind") == letter.kind.value
+        ]
+        lettering.append({"panel_id": panel.panel_id, "accepted": True, "lettered_span_ids": spans})
+    audience_plan = plan_sequence(
+        board,
+        quality="fast" if quality == "preview" else quality,
+        observations=tuple(observations + lettering),
+    )
+    for entry, audience in zip(plan["panels"], audience_plan["panels"], strict=True):
+        entry["audience"] = audience["audience"]
+    if backend == "stub":
+        visual_audit = {"status": "skipped", "reason": "stub renderer output is not an artwork candidate"}
+    else:
+        audit_items = _vision_audit_items(board, design, images)
+        try:
+            visual_audit = _run_factual_visual_audit(audit_items)
+        except Exception as exc:
+            visual_audit = {"status": "unavailable", "reason": f"{type(exc).__name__}: {exc}"}
+    manifest["factual_visual_audit_status"] = visual_audit["status"]
+    manifest["factual_visual_audit"] = visual_audit
+    rows = visual_audit.get("rows", [])
+    row_by_panel = {row["panel_id"]: row for row in rows if isinstance(row, dict) and row.get("panel_id")}
+    for panel_id, row in row_by_panel.items():
+        image_path = images.get(panel_id)
+        if image_path and Path(image_path).is_file():
+            row["image_sha256"] = hashlib.sha256(Path(image_path).read_bytes()).hexdigest()
+    for observation in observations:
+        row = row_by_panel.get(observation.get("panel_id"))
+        if row:
+            observation["factual_visual_check"] = row
+    for entry in plan["panels"]:
+        row = row_by_panel.get(entry["panel_id"])
+        if row:
+            entry["realized_factual_visual_check"] = row
+    manifest["observations"] = observations
+    _write(manifest_path, manifest)
+    _write(out / "sequence.json", plan)
+    _write(out / "lettering_receipts.json", lettering)
+    from echotales.pipeline.storyboard.visual_timeline import build_visual_timeline
+
+    _write(out / "visual_timeline.json", build_visual_timeline(board, manifest, plan, lettering))
+    manifest.update(
+        status="complete",
+        exports=exports,
+        design_plan="design.json",
+        spatial_plan="spatial.json",
+        lettering_receipts="lettering_receipts.json",
+        visual_timeline="visual_timeline.json",
+        visual_timeline_sha256=hashlib.sha256((out / "visual_timeline.json").read_bytes()).hexdigest(),
+    )
+    _write(manifest_path, manifest)
+    return {
+        "out_dir": str(out),
+        "manifest": str(manifest_path),
+        "status": "complete",
+        "exports": exports,
+        "visual_verification": "unverified",
+        "factual_visual_audit_status": visual_audit["status"],
+        "source_verification": "unverified" if source_key == "unverified" else "verified",
+    }

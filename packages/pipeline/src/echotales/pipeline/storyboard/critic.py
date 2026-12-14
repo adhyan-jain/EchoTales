@@ -2,7 +2,7 @@
 
 Runs deterministic Phase 1 + Phase 2 grounding/audit passes and optional lightweight LLM patch refinement:
 1. SFX prose grounding (drops ungrounded explosion/rain SFX; attaches BOOM only at attested surge/detonation blocks).
-2. Narration classification pruning (`drawable` -> visual, `actable` -> emotion/pose, `redundant` -> dropped, keeping captions <15%).
+2. Narration classification (`drawable` -> visual, `actable` -> emotion/pose, preserving needed exposition).
 3. Poem reciter staging + card punctuation cleanup + 3rd-person `THOUGHT` -> `NARRATION` + `<=25w` bubble split + light MTL polish.
 4. General Phase 2 audits via `qa_audits`: OTS >= 2 distinct cast, `<=2` identical consecutive Shot sizes,
    `<=3` identical expression streaks, MinorCastSheet distinct crowd slots, SceneStateLedger attribute/canon prop enforcement,
@@ -26,7 +26,7 @@ from echotales.pipeline.storyboard.schema import (
     Shape,
     Shot,
 )
-from echotales.pipeline.storyboard.validators import Report, WPanel
+from echotales.pipeline.storyboard.validators import Report, WPanel, is_exact_source_block_narration
 from pydantic import BaseModel, Field
 
 _BOOM_BLOCK_RE = re.compile(r"\b(boom|bang|explod\w*|self[- ]detonat\w*|blinding surge|shatter\w*|blast)\b", re.I)
@@ -108,6 +108,11 @@ def enforce_bubble_word_limit(
     speech_kinds = {LetterKind.SPEECH, LetterKind.SHOUT, LetterKind.WHISPER, LetterKind.DREAD, LetterKind.THOUGHT, LetterKind.MEMORY}
     out: list[Letter] = []
     for lt in letters:
+        # Source-linked wording is protected. Splitting or polishing would make
+        # its span ID refer to different text and can silently lose information.
+        if lt.source_span_id:
+            out.append(lt)
+            continue
         txt = _polish_mtl_text(lt.text)
         if lt.kind in (LetterKind.TIME_PLACE, LetterKind.NAME_CARD):
             out.append(lt.model_copy(update={"text": txt.rstrip(" ,;:")}))
@@ -129,8 +134,12 @@ def enforce_bubble_word_limit(
     return out
 
 
-def enforce_shot_variety(wps: list[WPanel], *, max_consecutive: int = 2, report: Report | None = None) -> int:
+def enforce_shot_variety(
+    wps: list[WPanel], *, max_consecutive: int = 2, report: Report | None = None, allow_repetition: bool = False,
+) -> int:
     """Break streaks of more than `max_consecutive` identical `Shot` values while keeping dramatic coherence."""
+    if allow_repetition:
+        return 0
     cycle = (Shot.MEDIUM_CLOSE, Shot.CLOSE, Shot.WIDE, Shot.LOW_ANGLE, Shot.MEDIUM)
     changed = 0
     prev_shot: Shot | None = None
@@ -188,6 +197,7 @@ def deterministic_critic_pass(
     narration_tags: dict[str, Any] | None = None,
     speaker_tags: dict[str, Any] | None = None,
     ledgers: dict[str, Any] | None = None,
+    contextual_direction: bool = False,
 ) -> list[WPanel]:
     """Novel-agnostic Phase 1 + Phase 2 critic pass (SFX grounding, narration pruning, cast/ledger/coverage/OTS audits)."""
     from echotales.pipeline.storyboard.qa_audits import (
@@ -298,7 +308,7 @@ def deterministic_critic_pass(
         for lt in p.letters:
             if lt.kind is not LetterKind.SFX:
                 norm_t = re.sub(r"\W+", "", lt.text.lower())[:90]
-                if norm_t and norm_t in seen_texts:
+                if norm_t and norm_t in seen_texts and not lt.source_span_id:
                     report.note("critic_dedup", "dropped duplicate letter", p.panel_id or str(idx))
                     continue
                 if norm_t:
@@ -317,6 +327,9 @@ def deterministic_critic_pass(
                     elif ncls == "drawable" and cue.lower() not in (p.visual or "").lower():
                         p.visual = f"{p.visual.rstrip('. ')}; {cue}".strip("; ")
                     report.note("critic_narrator", f"converted {ncls} narration to art/acting", p.panel_id or str(idx))
+                    continue
+                if ncls == "needed_exposition":
+                    pruned_letters.append(lt)
                     continue
                 if _STATIC_VISUAL_NARR_RE.search(txt) and p.cast:
                     if txt[:80].lower() not in (p.visual or "").lower():
@@ -367,8 +380,10 @@ def deterministic_critic_pass(
     # 7. General Phase 2 multi-panel audits (minor-cast slots, ledger props/clothes/posture, OTS >=2, shot & emotion variety, coverage, additions)
     apply_minor_cast_and_ledger(kept_wps, segments, store, inp, ledgers, speaker_tags, report)
     enforce_ots_two_cast_rule(kept_wps, report)
-    enforce_expression_variety(kept_wps, ledgers, speaker_tags, report, inp=inp)
-    enforce_shot_variety(kept_wps, max_consecutive=2, report=report)
+    enforce_expression_variety(
+        kept_wps, ledgers, speaker_tags, report, inp=inp, break_streaks=not contextual_direction,
+    )
+    enforce_shot_variety(kept_wps, max_consecutive=2, report=report, allow_repetition=contextual_direction)
     repair_missing_setup_facts(kept_wps, segments, inp, story_facts, report)
     audit_and_prune_additions(kept_wps, ledgers, inp, report)
     return kept_wps
@@ -386,12 +401,13 @@ def run_storyboard_critic(
     narration_tags: dict[str, Any] | None = None,
     speaker_tags: dict[str, Any] | None = None,
     ledgers: dict[str, Any] | None = None,
+    contextual_direction: bool = False,
 ) -> list[WPanel]:
     """Run general Phase 1+2 deterministic grounding critic + optional LLM scene refinement."""
     wps = deterministic_critic_pass(
         wps, segments, inp, report,
         store=store, story_facts=story_facts, narration_tags=narration_tags,
-        speaker_tags=speaker_tags, ledgers=ledgers,
+        speaker_tags=speaker_tags, ledgers=ledgers, contextual_direction=contextual_direction,
     )
     if client is None:
         return wps
@@ -420,7 +436,7 @@ def run_storyboard_critic(
                 target = wps[patch.panel_index].panel
                 if patch.emotion:
                     target.emotion = patch.emotion
-                if patch.visual_suffix:
+                if patch.visual_suffix and patch.visual_suffix.lower() in " ".join(inp.blocks.get(b, "") for b in target.source_blocks).lower():
                     target.visual = f"{target.visual.rstrip('. ')}; {patch.visual_suffix}"
                 if patch.remove_sfx:
                     target.letters = [lt for lt in target.letters if lt.kind is not LetterKind.SFX]
@@ -428,7 +444,12 @@ def run_storyboard_critic(
                     drop_set = set(patch.omit_narration_indices)
                     target.letters = [
                         lt for li, lt in enumerate(target.letters)
-                        if not (lt.kind is LetterKind.NARRATION and li in drop_set)
+                        if not (
+                            lt.kind is LetterKind.NARRATION
+                            and li in drop_set
+                            and not lt.source_span_id
+                            and not is_exact_source_block_narration(target, lt, inp)
+                        )
                     ]
         except Exception:
             continue

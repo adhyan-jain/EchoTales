@@ -1,7 +1,7 @@
 """General cross-chapter grounding extractors for Phase 2 (zero novel or chapter hardcodes).
 
 Provides pre-planning LLM passes (with deterministic structural fallbacks for offline/unit tests):
-1. Narration Classifier (`drawable` | `actable` | `needed_exposition` | `redundant`) -> targets <15% caption share.
+1. Narration Classifier (`drawable` | `actable` | `needed_exposition` | `redundant`).
 2. Semantic Story-Fact Extractor (`extract_story_facts`) & Setup Coverage Audit (`audit_story_coverage`).
 3. Speaker, Gender, Affect & Reaction Trigger Pre-Pass (`tag_scene_speakers`).
 4. Per-Scene Prop & Condition State Ledger (`extract_scene_ledger`) with whole-novel canon check via `Store`.
@@ -27,6 +27,7 @@ log = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 NarrationClass = Literal["drawable", "actable", "needed_exposition", "redundant"]
+NARRATION_TAG_BATCH_SIZE = 20
 
 _DRAWABLE_RE = re.compile(
     r"\b(?:stood|standing|knelt|kneeling|bowed|sat|sitting|turned|stepped back|recoiled|charged|rushed|clenched|"
@@ -63,7 +64,7 @@ _NARR_SYSTEM = """Classify each NARRATION line for a webtoon adapter:
 - "actable": emotion, inner demeanor, posture, laugh, sigh, glare -> facial acting/pose, NO caption.
 - "needed_exposition": world-building, backstory, rank/grade, setup needed for plot clarity -> short caption or visual inset.
 - "redundant": duplicates nearby dialogue or purely decorative filler -> drop.
-Target: keep under 15% of narration as captions."""
+Choose captions when they convey information the audience needs; do not apply a fixed quota."""
 
 
 def _deterministic_classify_narration(lines: list[Line]) -> dict[str, LNarrationTag]:
@@ -91,25 +92,33 @@ def _deterministic_classify_narration(lines: list[Line]) -> dict[str, LNarration
 def classify_narration(
     inp: ChapterInput, *, client: Any | None = None
 ) -> dict[str, LNarrationTag]:
-    """Classify every narration line cleanly before storyboard window planning."""
+    """Classify narration in bounded batches before storyboard window planning."""
     narr = [ln for ln in inp.lines if ln.kind == "narration"]
     if not narr:
         return {}
     fallback = _deterministic_classify_narration(narr)
     if client is None:
         return fallback
-    rows = [f"[b{ln.block}] {ln.id}: {ln.text.strip()[:220]}" for ln in narr]
-    prompt = "Classify every narration line:\n" + "\n".join(rows) + "\nOUTPUT JSON:"
-    try:
-        res = client.complete(Task.STORYBOARD, prompt, LNarrationTagList, system=_NARR_SYSTEM, novel_id=inp.novel_id, chapter=inp.chapter)
-        tagged = dict(fallback)
-        for item in getattr(res.value, "items", []) or []:
+    tagged = dict(fallback)
+    # The chapter-wide list can exceed the model's output-token cap even when
+    # its prompt fits. Small bounded batches keep completions parseable and
+    # preserve deterministic labels for any failed or omitted items.
+    for start in range(0, len(narr), NARRATION_TAG_BATCH_SIZE):
+        batch = narr[start : start + NARRATION_TAG_BATCH_SIZE]
+        rows = [f"[b{ln.block}] {ln.id}: {ln.text.strip()[:220]}" for ln in batch]
+        prompt = "Classify every narration line in this batch; return exactly one item per ID:\n" + "\n".join(rows) + "\nOUTPUT JSON:"
+        try:
+            res = client.complete(
+                Task.STORYBOARD, prompt, LNarrationTagList, system=_NARR_SYSTEM,
+                novel_id=inp.novel_id, chapter=inp.chapter,
+            )
+        except Exception as exc:
+            log.warning("narration classifier batch %d fell back to structural rules: %s", start // NARRATION_TAG_BATCH_SIZE, exc)
+            continue
+        for item in getattr(getattr(res, "value", None), "items", []) or []:
             if item.ref in tagged:
                 tagged[item.ref] = item
-        return tagged
-    except Exception as exc:
-        log.warning("narration classifier fell back to structural rules: %s", exc)
-        return fallback
+    return tagged
 
 
 def compute_narration_caption_share(panels: list[Panel], inp: ChapterInput) -> float:
@@ -145,7 +154,7 @@ class LStoryFactList(BaseModel):
 
 _FACT_SYSTEM = """Extract 15 to 30 concise narrative STORY FACTS from this chapter so no critical plot point or foreshadowing
 is dropped during panel adaptation. Mark `is_setup: true` for character introductions, power/rank facts, mysteries, or
-setups needed for later chapters. Always cite exact `source_blocks` numbers."""
+setups needed for later chapters. Always cite exact `source_blocks` numbers; identify hypotheticals and memories as such, never as factual present events."""
 
 
 def _deterministic_extract_facts(inp: ChapterInput) -> list[StoryFact]:
@@ -159,7 +168,7 @@ def _deterministic_extract_facts(inp: ChapterInput) -> list[StoryFact]:
         facts.append(StoryFact(
             fact_id=f"f{len(facts) + 1:02d}",
             source_blocks=[ln.block],
-            summary=ln.text.strip()[:140],
+            summary=ln.text.strip(),
             is_setup=is_setup,
             conveyance_hint="caption" if ln.kind == "narration" and _EXPOSITION_RE.search(ln.text) else "dialogue",
         ))
@@ -172,7 +181,7 @@ def extract_story_facts(inp: ChapterInput, *, client: Any | None = None) -> list
     """Extract 15-30 salient story facts (including setup facts) from the chapter."""
     if client is None:
         return _deterministic_extract_facts(inp)
-    rows = [f"[b{b}] {inp.blocks[b].strip()[:240]}" for b in inp.block_ids if inp.blocks[b].strip()]
+    rows = [f"[b{b}] {inp.blocks[b].strip()}" for b in inp.block_ids if inp.blocks[b].strip()]
     prompt = "CHAPTER BLOCKS:\n" + "\n".join(rows) + "\nExtract 15-30 key story facts as JSON:"
     try:
         res = client.complete(Task.STORYBOARD, prompt, LStoryFactList, system=_FACT_SYSTEM, novel_id=inp.novel_id, chapter=inp.chapter)

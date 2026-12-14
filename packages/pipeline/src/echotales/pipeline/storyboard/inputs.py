@@ -41,6 +41,7 @@ class Line:
     speaker_id: str | None = None
     speaker_name: str = ""
     span_id: str | None = None  # the DB span (or `<novel>:<chapter>:b<block>` for a block the span pass left whole)
+    source_type: str | None = None  # parsed span type; None means the block was not parsed
 
 
 @dataclass(slots=True)
@@ -311,7 +312,7 @@ def load_chapter(store: Store, novel_id: str, chapter: float) -> ChapterInput:
             stype = str(sp.span_type)
             kind = "speech" if stype in _SPEECH_KINDS else "thought" if stype in _THOUGHT_KINDS else "narration"
             sid, sname = speaker_of(sp.speaker_self_id) if kind != "narration" else (None, "")
-            lines.append(Line(f"s{k}", b, kind, sp.text.strip(), sid, sname, span_id=sp.id))
+            lines.append(Line(f"s{k}", b, kind, sp.text.strip(), sid, sname, span_id=sp.id, source_type=stype))
             k += 1
 
     scenes: list[Scene] = []

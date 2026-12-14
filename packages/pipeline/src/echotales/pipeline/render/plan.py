@@ -32,7 +32,7 @@ PANEL_PLAN_FILE = "panel_plan.jsonl"
 
 SlotKind = Literal["establishing", "closeup", "scene", "crowd"]
 CastSource = Literal["present", "carried", "none"]
-Provenance = Literal["generated", "deduped", "cached"]
+Provenance = Literal["generated", "deduped", "cached", "composed"]
 
 
 class PanelPlanSchemaError(ValueError):
@@ -95,8 +95,11 @@ class PanelPlan(BaseModel):
     width: int
     height: int
     seed: int
-    #: Relative to the directory this file sits in.
+    #: Relative to this file's directory; empty for `composed` text-only panels.
     image_path: str
+    #: Digest of the actual dispatched request (including any accepted bounded retry).
+    #: `cache_key` remains the digest used to decide whether the original planned request can be reused.
+    execution_digest: str = ""
     cache_key: str
     #: Joins this row to `render_artifact.jsonl`.
     plan_digest: str = ""

@@ -288,9 +288,6 @@ def test_deterministic_critic_pass_common_sense_fixes(tmp_path: Path) -> None:
     ]
     st = Store(str(tmp_path / "p2.db"))
     st.add_novel("generic_test", "Generic Novel", "g.epub", "generic")
-    inp_lines_map = {
-        "l1": ("sp1", 1, "speech", "You destroyed my home!"),
-    }
     from echotales.pipeline.storyboard.inputs import Line
     inp.lines = [Line(id="l1", block=1, kind="speech", text="You destroyed my home!", span_id="sp1")]
     facts = [StoryFact(fact_id="f_setup", source_blocks=[6], summary="Third-generation prodigy has A-grade talent", is_setup=True)]
@@ -401,7 +398,7 @@ def test_cicada_ancestral_ritual_twin_and_cut_guarantees(tmp_path: Path) -> None
     finally:
         store.close()
 
-    # Critic: cicada staging + ancestral tablets/incense + duplicate line removal + no raw speech leak into visual
+    # Critic: cicada staging + source-grounded environment cues + duplicate line removal + no raw speech leak into visual
     seg0 = Segment(segment_id="s0", chapter=1.0, layer=Layer.PAST, time_label="Sunset", place="Cliffside", block_from=0, block_to=1, present_cast=[CastMember(entity_id="fy", name="Fang Yuan")])
     seg1 = Segment(segment_id="s1", chapter=1.0, layer=Layer.PRESENT, time_label="Night", place="Ancestral hall", block_from=2, block_to=4, present_cast=[CastMember(entity_id="e1", name="Gu Yue Bo", look="elderly clan head")])
     inp = ChapterInput(
@@ -437,7 +434,11 @@ def test_cicada_ancestral_ritual_twin_and_cut_guarantees(tmp_path: Path) -> None
     }
     out = deterministic_critic_pass(wps, [seg0, seg1], inp, Report(), ledgers=test_ledgers)
     assert "cicada" in out[0].panel.visual.lower()
-    assert "memorial tablets" in out[1].panel.visual.lower() and "incense" in out[1].panel.visual.lower()
+    # The source asks the ancestors for a blessing but does not establish
+    # physical tablets or incense. The ledger's general environment label is
+    # not enough to inject those objects into the panel.
+    assert "memorial tablets" not in out[1].panel.visual.lower()
+    assert "incense" not in out[1].panel.visual.lower()
     assert "Listen carefully" not in out[2].panel.visual
     assert sum("listen carefully" in lt.text.lower() for w in out for lt in w.panel.letters) == 1
     assert len(out) == 3  # empty duplicate panel pruned

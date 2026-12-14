@@ -25,7 +25,7 @@ from echotales.pipeline.storyboard.cards import (
     title_meaning,
 )
 from echotales.pipeline.storyboard.director import build_storyboard
-from echotales.pipeline.storyboard.inputs import Scene, load_chapter
+from echotales.pipeline.storyboard.inputs import Line, Scene, load_chapter
 from echotales.pipeline.storyboard.plan_schema import LLetter, LWindow
 from echotales.pipeline.storyboard.prompts import build_prompt
 from echotales.pipeline.storyboard.schema import (
@@ -254,6 +254,226 @@ def test_withheld_panel_loses_its_cast_and_gets_an_extreme_close_and_reveal_is_c
     reveal = _pn("s0", Purpose.BEAT, (80,), cast=[HERO])
     _b, after2, _w, _r = _run_rules([op, held, reveal], segs)
     assert after2["withheld_no_reveal"] == 0
+
+
+
+@pytest.mark.parametrize("crowd", [False, True])
+def test_withheld_dialogue_keeps_letters_and_never_restores_person_cast(crowd: bool) -> None:
+    group = CastMember(entity_id="crowd:elders", name="Elders")
+    segs = [_seg(0, 0, 100, present=[HERO, *([group] if crowd else [])])]
+    op = _pn("s0", Purpose.COLD_OPEN, (0,), shape=Shape.TEXT_ONLY)
+    letter = Letter(kind=LetterKind.SPEECH, text="Who is there?", speaker_id=HERO.entity_id)
+    held = _pn("s0", Purpose.DIALOGUE, (3,), withheld=True, cast=[HERO, *([group] if crowd else [])],
+               letters=[letter])
+
+    _, after, wps, _ = _run_rules([op, held], segs)
+    result = next(w.panel for w in wps if w.panel is held)
+    assert [m.entity_id for m in result.cast] == ([group.entity_id] if crowd else [])
+    assert result.letters == [letter]
+    assert after["withheld_has_cast"] == 0
+
+
+@pytest.mark.parametrize("match_by", ["speaker_id", "source_text"])
+def test_dialogue_does_not_promote_absent_referenced_speaker(match_by: str) -> None:
+    segs = [_seg(0, 0, 100, present=[HERO], referenced=[BNB])]
+    op = _pn("s0", Purpose.COLD_OPEN, (0,), shape=Shape.TEXT_ONLY)
+    letter = Letter(kind=LetterKind.SPEECH, text="Hello", speaker_id=BNB.entity_id if match_by == "speaker_id" else None)
+    panel = _pn("s0", Purpose.DIALOGUE, (3,), letters=[letter])
+    inp = _inp()
+    inp.blocks[3] = "Bai Ning Bing spoke." if match_by == "source_text" else "A voice spoke."
+
+    wps = repair_v2(_wp([op, panel]), segs, inp, {}, None, Report())
+    result = next(w.panel for w in wps if w.panel is panel)
+    assert BNB.entity_id not in [m.entity_id for m in result.cast]
+    assert result.letters == [letter]
+    assert audit_v2(wps, segs, inp, {}, None)["cast_outside_present"] == 0
+
+
+@pytest.mark.parametrize("linked_source", [False, True])
+@pytest.mark.parametrize("initial_cast", [False, True])
+def test_absent_source_speaker_stays_offscreen_with_forward_completion(
+    monkeypatch: pytest.MonkeyPatch, linked_source: bool, initial_cast: bool
+) -> None:
+    from echotales.pipeline import config
+
+    monkeypatch.setattr(config, "get_settings", lambda: SimpleNamespace(storyboard_forward_cast_completion=True))
+    crowd = CastMember(entity_id="crowd:elders", name="Elders")
+    segs = [_seg(0, 0, 100, present=[HERO, crowd], referenced=[BNB])]
+    op = _pn("s0", Purpose.COLD_OPEN, (0,), shape=Shape.TEXT_ONLY)
+    letter = Letter(kind=LetterKind.SPEECH, text="Fang Yuan, listen!", source_span_id="span:1",
+                    speaker_id=None if linked_source else BNB.entity_id)
+    panel = _pn("s0", Purpose.DIALOGUE, (3,), letters=[letter], cast=[crowd] if initial_cast else [])
+    inp = _inp()
+    inp.blocks[3] = '"Fang Yuan, listen!" Another voice answered.'
+    inp.lines = [
+        Line(id="l1", block=3, kind="speech", text=letter.text, span_id="span:1", speaker_id=BNB.entity_id),
+        Line(id="l2", block=3, kind="speech", text="Another voice answered.", span_id="span:2", speaker_id=HERO.entity_id),
+    ]
+    original = letter.model_dump()
+
+    result = next(w.panel for w in repair_v2(_wp([op, panel]), segs, inp, {}, None, Report()) if w.panel is panel)
+    assert result.cast == []
+    assert [lt.model_dump() for lt in result.letters] == [original]
+
+
+
+@pytest.mark.parametrize("initial", ["empty", "wrong", "partial", "duplicates"])
+def test_all_linked_present_speakers_are_cast(initial: str) -> None:
+    segs = [_seg(0, 0, 100, present=[HERO, HEAD], referenced=[BNB])]
+    op = _pn("s0", Purpose.COLD_OPEN, (0,), shape=Shape.TEXT_ONLY)
+    letters = [
+        Letter(kind=LetterKind.SPEECH, text="First line.", source_span_id="span:1", speaker_id=HERO.entity_id),
+        Letter(kind=LetterKind.SPEECH, text="Second line.", source_span_id="span:2", speaker_id=HEAD.entity_id),
+        Letter(kind=LetterKind.SPEECH, text="Third line.", source_span_id="span:3", speaker_id=BNB.entity_id),
+    ]
+    casts = {"empty": [], "wrong": [BNB], "partial": [HEAD], "duplicates": [HEAD, HEAD, BNB]}
+    panel = _pn("s0", Purpose.DIALOGUE, (3,), letters=letters, cast=casts[initial])
+    inp = _inp()
+    inp.lines = [
+        Line(id=f"l{i}", block=3, kind="speech", text=letter.text, span_id=letter.source_span_id,
+             speaker_id=letter.speaker_id)
+        for i, letter in enumerate(letters, 1)
+    ]
+    original = [letter.model_dump() for letter in letters]
+
+    result = next(w.panel for w in repair_v2(_wp([op, panel]), segs, inp, {}, None, Report()) if w.panel is panel)
+    expected = [HEAD.entity_id, HERO.entity_id] if initial in ("partial", "duplicates") else [HERO.entity_id, HEAD.entity_id]
+    assert [member.entity_id for member in result.cast] == expected
+    assert [letter.model_dump() for letter in result.letters] == original
+
+
+def test_linked_speaker_is_cast_without_other_speakers_in_the_block(monkeypatch: pytest.MonkeyPatch) -> None:
+    from echotales.pipeline import config
+
+    monkeypatch.setattr(config, "get_settings", lambda: SimpleNamespace(storyboard_forward_cast_completion=True))
+    segs = [_seg(0, 0, 100, present=[HERO, HEAD])]
+    op = _pn("s0", Purpose.COLD_OPEN, (0,), shape=Shape.TEXT_ONLY)
+    letter = Letter(kind=LetterKind.SPEECH, text="Hello", source_span_id="span:1", speaker_id=HEAD.entity_id)
+    panel = _pn("s0", Purpose.DIALOGUE, (3,), letters=[letter])
+    inp = _inp()
+    inp.lines = [
+        Line(id="l1", block=3, kind="speech", text="Hello", span_id="span:1", speaker_id=HEAD.entity_id),
+        Line(id="l2", block=3, kind="speech", text="Goodbye", span_id="span:2", speaker_id=HERO.entity_id),
+    ]
+
+    result = next(w.panel for w in repair_v2(_wp([op, panel]), segs, inp, {}, None, Report()) if w.panel is panel)
+    assert [m.entity_id for m in result.cast] == [HEAD.entity_id]
+    assert result.letters == [letter]
+
+
+
+@pytest.mark.parametrize("speaker_name, expected", [("", None), ("Gu Yue Clan Head", "gh")])
+def test_no_id_dialogue_uses_only_linked_speaker_name(speaker_name: str, expected: str | None) -> None:
+    segs = [_seg(0, 0, 10, present=[HERO, HEAD])]
+    op = _pn("s0", Purpose.COLD_OPEN, (0,), shape=Shape.TEXT_ONLY)
+    letter = Letter(kind=LetterKind.SPEECH, text="Fang Yuan, listen!", source_span_id="span:1")
+    panel = _pn("s0", Purpose.DIALOGUE, (3,), letters=[letter])
+    inp = _inp()
+    inp.blocks[3] = '"Fang Yuan, listen!" a voice called.'
+    inp.lines = [Line(id="l1", block=3, kind="speech", text=letter.text, span_id="span:1", speaker_name=speaker_name)]
+
+    repair_v2(_wp([op, panel]), segs, inp, {}, None, Report())
+    assert [m.entity_id for m in panel.cast] == ([expected] if expected else [])
+
+
+def test_unattributed_dialogue_does_not_select_present_crowd_or_person(monkeypatch: pytest.MonkeyPatch) -> None:
+    from echotales.pipeline import config
+
+    monkeypatch.setattr(config, "get_settings", lambda: SimpleNamespace(storyboard_forward_cast_completion=True))
+    crowd = CastMember(entity_id="crowd:elders", name="Elders")
+    segs = [_seg(0, 0, 10, present=[HERO, crowd])]
+    op = _pn("s0", Purpose.COLD_OPEN, (0,), shape=Shape.TEXT_ONLY)
+    panel = _pn("s0", Purpose.DIALOGUE, (3,), letters=[Letter(kind=LetterKind.SPEECH, text="Listen!")])
+    repair_v2(_wp([op, panel]), segs, _inp(), {}, None, Report())
+    assert panel.cast == []
+
+
+def test_linked_source_id_casts_present_speaker() -> None:
+    segs = [_seg(0, 0, 10, present=[HERO, HEAD])]
+    op = _pn("s0", Purpose.COLD_OPEN, (0,), shape=Shape.TEXT_ONLY)
+    letter = Letter(kind=LetterKind.SPEECH, text="Listen!", source_span_id="span:1", speaker_id=HERO.entity_id)
+    panel = _pn("s0", Purpose.DIALOGUE, (3,), letters=[letter], cast=[HERO])
+    inp = _inp()
+    inp.lines = [Line(id="l1", block=3, kind="speech", text=letter.text, span_id="span:1", speaker_id=HEAD.entity_id)]
+    repair_v2(_wp([op, panel]), segs, inp, {}, None, Report())
+    assert [m.entity_id for m in panel.cast] == [HEAD.entity_id]
+
+
+def test_unattributed_crowd_individual_uses_present_crowd() -> None:
+    crowd = CastMember(entity_id="crowd:elders", name="Elders")
+    segs = [_seg(0, 0, 10, present=[HERO, crowd])]
+    op = _pn("s0", Purpose.COLD_OPEN, (0,), shape=Shape.TEXT_ONLY)
+    panel = _pn("s0", Purpose.CROWD_INDIVIDUAL, (3,), letters=[Letter(kind=LetterKind.SPEECH, text="Listen!")])
+    repair_v2(_wp([op, panel]), segs, _inp(), {}, None, Report())
+    assert [m.entity_id for m in panel.cast] == [crowd.entity_id]
+
+
+
+def test_speaker_attribution_is_per_letter_and_ignores_narration() -> None:
+    segs = [_seg(0, 0, 10, present=[HERO, HEAD])]
+    op = _pn("s0", Purpose.COLD_OPEN, (0,), shape=Shape.TEXT_ONLY)
+    panel = _pn("s0", Purpose.DIALOGUE, (3,), cast=[BNB], letters=[
+        Letter(kind=LetterKind.SPEECH, text="One", source_span_id="a", speaker_id=HERO.entity_id),
+        Letter(kind=LetterKind.THOUGHT, text="Two", source_span_id="b", speaker_id=HERO.entity_id),
+        Letter(kind=LetterKind.NARRATION, text="Three", source_span_id="c", speaker_id=BNB.entity_id),
+    ])
+    inp = _inp()
+    inp.lines = [Line(id="a", block=3, kind="speech", text="One", span_id="a", speaker_id=HEAD.entity_id),
+                 Line(id="b", block=3, kind="thought", text="Two", span_id="b"),
+                 Line(id="c", block=3, kind="narration", text="Three", span_id="c", speaker_id=BNB.entity_id)]
+    repair_v2(_wp([op, panel]), segs, inp, {}, None, Report())
+    assert panel.cast == [HERO, HEAD]
+    assert panel.cast[0] is segs[0].present_cast[0]
+    assert panel.cast[1] is segs[0].present_cast[1]
+
+
+def test_multiple_unique_speaker_names_and_sentinel_ids() -> None:
+    segs = [_seg(0, 0, 10, present=[HERO, HEAD])]
+    op = _pn("s0", Purpose.COLD_OPEN, (0,), shape=Shape.TEXT_ONLY)
+    panel = _pn("s0", Purpose.DIALOGUE, (3,), cast=[BNB], letters=[
+        Letter(kind=LetterKind.SPEECH, text="One", source_span_id="a", speaker_id="unresolved:pending"),
+        Letter(kind=LetterKind.THOUGHT, text="Two", source_span_id="b"),
+    ])
+    inp = _inp()
+    inp.lines = [Line(id="a", block=3, kind="speech", text="One", span_id="a", speaker_id="unknown:speaker", speaker_name=HEAD.name),
+                 Line(id="b", block=3, kind="thought", text="Two", span_id="b", speaker_name=HERO.name)]
+    repair_v2(_wp([op, panel]), segs, inp, {}, None, Report())
+    assert panel.cast == [HERO, HEAD]
+
+
+@pytest.mark.parametrize("offscreen_id", [False, True])
+def test_ambiguous_name_or_absent_id_does_not_choose_crowd(offscreen_id: bool) -> None:
+    duplicate = CastMember(entity_id="other", name=HERO.name)
+    crowd = CastMember(entity_id="crowd:elders", name="Elders")
+    segs = [_seg(0, 0, 10, present=[HERO, duplicate, crowd])]
+    op = _pn("s0", Purpose.COLD_OPEN, (0,), shape=Shape.TEXT_ONLY)
+    letter = Letter(kind=LetterKind.SPEECH, text="Hello", source_span_id="a")
+    panel = _pn("s0", Purpose.CROWD_INDIVIDUAL, (3,), letters=[letter], cast=[crowd])
+    inp = _inp()
+    inp.lines = [Line(id="a", block=3, kind="speech", text="Hello", span_id="a",
+                      speaker_id=BNB.entity_id if offscreen_id else None, speaker_name=HERO.name)]
+    repair_v2(_wp([op, panel]), segs, inp, {}, None, Report())
+    assert panel.cast == []
+
+
+def test_unattributed_crowd_prefers_existing_valid_crowd() -> None:
+    first = CastMember(entity_id="crowd:first", name="First")
+    second = CastMember(entity_id="crowd:second", name="Second")
+    segs = [_seg(0, 0, 10, present=[first, second])]
+    op = _pn("s0", Purpose.COLD_OPEN, (0,), shape=Shape.TEXT_ONLY)
+    panel = _pn("s0", Purpose.CROWD_INDIVIDUAL, (3,), cast=[second.model_copy()],
+                letters=[Letter(kind=LetterKind.SPEECH, text="Hello")])
+    repair_v2(_wp([op, panel]), segs, _inp(), {}, None, Report())
+    assert panel.cast == [second]
+    assert panel.cast[0] is segs[0].present_cast[1]
+
+
+def test_unattributed_dialogue_clears_nonpresent_initial_cast() -> None:
+    segs = [_seg(0, 0, 10, present=[HERO])]
+    op = _pn("s0", Purpose.COLD_OPEN, (0,), shape=Shape.TEXT_ONLY)
+    panel = _pn("s0", Purpose.DIALOGUE, (3,), cast=[BNB], letters=[Letter(kind=LetterKind.SPEECH, text="Hello")])
+    repair_v2(_wp([op, panel]), segs, _inp(), {}, None, Report())
+    assert panel.cast == []
 
 
 def test_parallel_cut_gets_a_match_transition() -> None:

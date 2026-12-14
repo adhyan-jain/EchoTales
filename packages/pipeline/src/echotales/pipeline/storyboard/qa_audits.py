@@ -18,7 +18,6 @@ from echotales.core.store import Store
 from echotales.pipeline.storyboard.inputs import ChapterInput, Line
 from echotales.pipeline.storyboard.minor_cast import allocate_minor_cast_slots
 from echotales.pipeline.storyboard.schema import (
-    CastMember,
     Letter,
     LetterKind,
     Panel,
@@ -92,6 +91,7 @@ def enforce_expression_variety(
     report: Report | None = None,
     *,
     inp: ChapterInput | None = None,
+    break_streaks: bool = True,
 ) -> int:
     """Apply speaker-tag affects cleanly and break >3 consecutive identical expressions unless text states stoicism."""
     # First align panel emotion with speaker pre-pass affect when blank or falsely neutral
@@ -107,11 +107,16 @@ def enforce_expression_variety(
                         break
             if tag is None and inp is not None:
                 tag = _bind_line_to_speaker_tag(p, speaker_tags, inp)
-            if tag and tag.emotion and (not p.emotion or p.emotion in ("calm", "neutral")):
-                if tag.emotion not in ("calm", "neutral"):
-                    p.emotion = tag.emotion
-                    if "laugh" in tag.emotion and "laugh" not in (p.visual or "").lower():
-                        p.visual = f"{p.visual.rstrip('. ')}; laughing defiantly, bared teeth, head tilted back".strip("; ")
+            if (tag and tag.emotion and (not p.emotion or p.emotion in ("calm", "neutral"))
+                    and tag.emotion not in ("calm", "neutral")):
+                p.emotion = tag.emotion
+                if "laugh" in tag.emotion and "laugh" not in (p.visual or "").lower():
+                    p.visual = f"{p.visual.rstrip('. ')}; laughing defiantly, bared teeth, head tilted back".strip("; ")
+
+    # Speaker-tag alignment above is evidence-based. Streak-breaking below is a legacy heuristic;
+    # contextual production sequences may intentionally repeat an expression across quiet beats.
+    if not break_streaks:
+        return 0
 
     # Track per-character streaks
     last_emo: dict[str, tuple[str, int]] = {}
@@ -171,6 +176,49 @@ def _strip_prop_clause(visual: str, prop_name: str) -> str:
     # Remove sentence fragments naming the forbidden prop
     sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", visual) if s.strip() and prop_name.lower() not in s.lower()]
     return " ".join(sents).strip() or "quiet moody framing"
+
+
+def _source_attested_environment(env_item: str, source: str) -> str | None:
+    """Return the longest source-exact noun phrase supported by an environment label.
+
+    Ledger descriptions can be normalized or singularized, while source blocks
+    retain their original wording. Emit only words copied from the source; a
+    partial match must never promote the ledger's unsupported modifiers.
+    """
+    source_words = list(re.finditer(r"[A-Za-z]+(?:['’-][A-Za-z]+)?", source or ""))
+    env_words = re.findall(r"[A-Za-z]+(?:['’-][A-Za-z]+)?", env_item or "")
+    if not source_words or not env_words:
+        return None
+
+    def norm(word: str) -> str:
+        word = word.casefold()
+        if len(word) > 4 and word.endswith("ies"):
+            return word[:-3] + "y"
+        if len(word) > 3 and word.endswith("es") and word[-3] in "sxzho":
+            return word[:-2]
+        if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+            return word[:-1]
+        return word
+
+    if env_item.casefold() in (source or "").casefold():
+        return env_item
+    env_norm = [norm(word) for word in env_words]
+    src_norm = [norm(match.group()) for match in source_words]
+    # Prefer the longest contiguous source phrase that appears in the ledger
+    # label, breaking ties toward the label's head noun.
+    best: tuple[int, int, int] | None = None  # source start, source length, env start
+    for env_start in range(len(env_norm)):
+        for length in range(1, len(env_norm) - env_start + 1):
+            wanted = env_norm[env_start : env_start + length]
+            for src_start in range(len(src_norm) - length + 1):
+                if src_norm[src_start : src_start + length] == wanted:
+                    candidate = (src_start, length, env_start)
+                    if best is None or (length, env_start) > (best[1], best[2]):
+                        best = candidate
+    if best is None:
+        return None
+    start, length, _ = best
+    return source_words[start].group() if length == 1 else source[source_words[start].start() : source_words[start + length - 1].end()]
 
 
 def _bind_line_to_speaker_tag(panel: Panel, speaker_tags: dict[str, LSpeakerTag], inp: ChapterInput) -> LSpeakerTag | None:
@@ -298,15 +346,26 @@ def apply_minor_cast_and_ledger(
                             p.visual = f"{p.visual.rstrip('. ')}; {cc.posture}".strip("; ")
         # Inject visible attested ledger props & required environmental features cleanly
         for prop in led.props:
-            if prop.visible and (not prop.evidence_blocks or set(prop.evidence_blocks) & set(p.source_blocks or ())):
-                if prop.name.lower() not in (p.visual or "").lower():
-                    p.visual = f"{p.visual.rstrip('. ')}; featuring {prop.name}".strip("; ")
-        if p.purpose in (Purpose.ESTABLISHING, Purpose.REACTION, Purpose.DIALOGUE) and led.required_environment:
-            if env_injected_by_seg.get(p.segment_id, 0) < 3:
-                missing_env = [e for e in led.required_environment if e.lower() not in (p.visual or "").lower()]
-                if missing_env and (p.purpose is Purpose.ESTABLISHING or any(k in (p.visual or "").lower() for k in ("kneel", "hall", "altar", "pray"))):
-                    p.visual = f"{p.visual.rstrip('. ')}; showing {', '.join(missing_env)}".strip("; ")
-                    env_injected_by_seg[p.segment_id] = env_injected_by_seg.get(p.segment_id, 0) + 1
+            evidence_blocks = set(prop.evidence_blocks) & set(p.source_blocks)
+            source = " ".join(inp.blocks.get(b, "") for b in evidence_blocks)
+            if (prop.visible and not prop.symbolic_only and evidence_blocks
+                    and prop.name.lower() in source.lower()
+                    and not re.search(r"\b(?:if|would|could|might|imagine|imagined|hypothetical)\b", source, re.I)
+                    and prop.name.lower() not in (p.visual or "").lower()):
+                p.visual = f"{p.visual.rstrip('. ')}; featuring {prop.name}".strip("; ")
+        if (p.purpose in (Purpose.ESTABLISHING, Purpose.REACTION, Purpose.DIALOGUE)
+                and led.required_environment and env_injected_by_seg.get(p.segment_id, 0) < 3):
+            sources = [inp.blocks.get(b, "") for b in p.source_blocks if inp.blocks.get(b, "").strip()]
+            additions = []
+            visual_tokens = {word.casefold().rstrip("s") for word in re.findall(r"[A-Za-z]+", p.visual or "")}
+            for item in led.required_environment:
+                phrase = next((match for source in sources if (match := _source_attested_environment(item, source))), None)
+                phrase_tokens = [word.casefold().rstrip("s") for word in re.findall(r"[A-Za-z]+", phrase or "")]
+                if phrase and not (phrase_tokens and all(word in visual_tokens for word in phrase_tokens)):
+                    additions.append(phrase)
+            if additions and (p.purpose is Purpose.ESTABLISHING or any(k in (p.visual or "").lower() for k in ("kneel", "hall", "altar", "pray"))):
+                p.visual = f"{p.visual.rstrip('. ')}; showing {', '.join(additions)}".strip("; ")
+                env_injected_by_seg[p.segment_id] = env_injected_by_seg.get(p.segment_id, 0) + len(additions)
 
     return {
         "distinct_crowd_looks": len(distinct_slots_assigned),
@@ -377,37 +436,90 @@ def repair_missing_setup_facts(
     restored = 0
     seg_by_blk = [(s.block_from, s.block_to, s) for s in segments]
 
-    def _seg_for_b(b: int) -> Segment:
+    def _seg_for_b(b: int) -> Segment | None:
         for lo, hi, s in seg_by_blk:
             if lo <= b <= hi:
                 return s
-        return segments[-1]
+        return None
 
     line_by_blk: dict[int, list[Line]] = {}
     for ln in inp.lines:
         line_by_blk.setdefault(ln.block, []).append(ln)
+    used_span_ids = {
+        letter.source_span_id
+        for w in wps for letter in w.panel.letters
+        if letter.source_span_id
+    }
+    restored_block_ids: set[int] = set()
+    segment_order = {segment.segment_id: i for i, segment in enumerate(segments)}
+
+    def _insert_index(block: int, segment: Segment) -> int:
+        later_in_segment = [
+            i for i, w in enumerate(wps)
+            if w.panel.segment_id == segment.segment_id
+            and w.panel.source_blocks
+            and min(w.panel.source_blocks) > block
+        ]
+        if later_in_segment:
+            return later_in_segment[0]
+        segment_panels = [i for i, w in enumerate(wps) if w.panel.segment_id == segment.segment_id]
+        if segment_panels:
+            return segment_panels[-1] + 1
+        later_segments = [
+            i for i, w in enumerate(wps)
+            if segment_order.get(w.panel.segment_id, -1) > segment_order.get(segment.segment_id, -1)
+        ]
+        return later_segments[0] if later_segments else len(wps)
 
     for f in missing:
-        blk = f.source_blocks[0] if f.source_blocks else 0
-        seg = _seg_for_b(blk)
-        lns = line_by_blk.get(blk, [])
-        # Prefer actual spoken line in that block, else concise summary caption/direction
-        spoken = next((ln for ln in lns if ln.kind != "narration"), None)
-        kind = LetterKind.SPEECH if spoken else (LetterKind.NARRATION if f.conveyance_hint == "caption" else LetterKind.NARRATION)
-        txt = (spoken.text if spoken else f.summary).strip()
-        if len(txt.split()) > 24:
-            txt = " ".join(txt.split()[:22]).rstrip(" ,;") + "..."
+        if not audit_story_coverage([w.panel for w in wps], [f])["missing_setup_facts"]:
+            continue
+        # Prefer an exact parsed source line. If extraction left the block
+        # unsegmented, the block itself is still admissible evidence: restore
+        # its exact wording as narration, never the model-written summary.
+        choice: tuple[int, Segment, Line | None] | None = None
+        for blk in dict.fromkeys(f.source_blocks):
+            seg = _seg_for_b(blk)
+            if seg is None or not inp.blocks.get(blk, "").strip():
+                continue
+            block_lines = line_by_blk.get(blk, [])
+            available_lines = [
+                line for line in block_lines
+                if line.span_id and line.span_id not in used_span_ids
+            ]
+            if available_lines:
+                source_line = next((ln for ln in available_lines if ln.kind in ("speech", "thought")), available_lines[0])
+                choice = (blk, seg, source_line)
+                break
+            if not block_lines and blk not in restored_block_ids:
+                choice = (blk, seg, None)
+                break
+        if choice is None:
+            if report is not None:
+                report.note("coverage_repair", "no unique unrendered source evidence in a known scene", f.fact_id)
+            continue
+        blk, seg, source_line = choice
+        if source_line is None:
+            txt = inp.blocks[blk].strip()
+            new_panel = Panel(
+                panel_id="", segment_id=seg.segment_id, layer=seg.layer, purpose=Purpose.BEAT,
+                shape=Shape.TEXT_ONLY, shot=Shot.WIDE, cast=[], visual="",
+                letters=[Letter(kind=LetterKind.NARRATION, text=txt)], source_blocks=[blk], invented=False,
+            )
+            wps.insert(_insert_index(blk, seg), WPanel(new_panel, peak=False, window=0))
+            restored_block_ids.add(blk)
+            restored += 1
+            if report is not None:
+                report.note("coverage_repair", f"restored exact source block for setup {f.fact_id}", f"b{blk}")
+            continue
+        spoken = source_line if source_line.kind != "narration" else None
+        kind = LetterKind.THOUGHT if source_line.kind == "thought" else LetterKind.SPEECH if spoken else LetterKind.NARRATION
+        txt = source_line.text
         cast_m = []
         if spoken and spoken.speaker_id:
             cm = next((m for m in seg.present_cast if m.entity_id == spoken.speaker_id), None)
             if cm is not None:
                 cast_m = [cm]
-        from echotales.pipeline.config import get_settings
-
-        if not cast_m and seg.present_cast and get_settings().storyboard_forward_cast_completion:
-            cast_m = [seg.present_cast[0]]
-        elif not cast_m and spoken is not None:
-            cast_m = [CastMember(entity_id="unresolved:setup_fact", name="Unresolved Speaker", invented=True)]
         new_panel = Panel(
             panel_id="",
             segment_id=seg.segment_id,
@@ -416,19 +528,13 @@ def repair_missing_setup_facts(
             shape=Shape.STANDARD,
             shot=Shot.MEDIUM_CLOSE if cast_m else Shot.WIDE,
             cast=cast_m,
-            visual=f"{cast_m[0].name if cast_m else 'Scene focus'}: {f.summary[:100]}",
-            letters=[Letter(kind=kind, text=txt, speaker_id=spoken.speaker_id if spoken else None, source_span_id=spoken.span_id if spoken else None)],
-            source_blocks=list(f.source_blocks or [blk]),
+            visual="Scene focus",
+            letters=[Letter(kind=kind, text=txt, speaker_id=spoken.speaker_id if spoken else None, source_span_id=source_line.span_id)],
+            source_blocks=[blk],
             invented=False,
-            emotion="tense",
         )
-        # Insert chronologically right after the last panel at or before `blk`
-        insert_at = len(wps)
-        for idx_w, w in enumerate(wps):
-            if w.panel.source_blocks and min(w.panel.source_blocks) > blk:
-                insert_at = idx_w
-                break
-        wps.insert(insert_at, WPanel(new_panel, peak=False, window=0))
+        wps.insert(_insert_index(blk, seg), WPanel(new_panel, peak=False, window=0))
+        used_span_ids.add(source_line.span_id)
         restored += 1
         if report is not None:
             report.note("coverage_repair", f"restored missing setup fact {f.fact_id}", f"b{blk}")

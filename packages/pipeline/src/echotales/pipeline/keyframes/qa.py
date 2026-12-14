@@ -570,12 +570,14 @@ _CHECKLIST_SCHEMA = {
 class OllamaVLM:
     """The checklist put to a local ollama vision model. `look` returns None on any failure (no veto without evidence)."""
 
-    def __init__(self, model: str, host: str | None = None, *, timeout: float = 120.0, max_side: int = 768) -> None:
+    def __init__(self, model: str, host: str | None = None, *, timeout: float = 120.0, max_side: int = 768,
+                 gpu_only: bool = False) -> None:
         import os
 
         self.model = model
         self.host = (host or os.environ.get("OLLAMA_HOST") or "http://localhost:11434").rstrip("/")
         self.timeout, self.max_side = timeout, max_side
+        self.gpu_only = gpu_only
 
     @staticmethod
     def installed(host: str | None = None) -> list[str]:
@@ -601,6 +603,12 @@ class OllamaVLM:
         im.save(buf, "JPEG", quality=88)
         return base64.b64encode(buf.getvalue()).decode()
 
+    def _request_options(self) -> dict[str, Any]:
+        options = {"temperature": 0, "num_predict": 120}
+        if self.gpu_only:
+            options["num_gpu"] = 999
+        return options
+
     def look(self, path: Path) -> VisionAnswer | None:
         import httpx
 
@@ -608,14 +616,19 @@ class OllamaVLM:
             body = {
                 "model": self.model, "stream": False, "format": _CHECKLIST_SCHEMA, "keep_alive": "10m",
                 "messages": [{"role": "user", "content": _CHECKLIST_PROMPT, "images": [self._encode(Path(path))]}],
-                "options": {"temperature": 0, "num_predict": 120},
+                "options": self._request_options(),
             }
             r = httpx.post(f"{self.host}/api/chat", json=body, timeout=self.timeout)
             r.raise_for_status()
             data = json.loads(r.json()["message"]["content"])
+            if (not isinstance(data, dict) or type(data.get("people")) is not int
+                    or data["people"] < 0 or type(data.get("main_person_visible")) is not bool
+                    or not isinstance(data.get("hair_colour"), str)
+                    or not isinstance(data.get("outfit_colour"), str)):
+                raise ValueError("vision checklist response has invalid field types")
             return VisionAnswer(
-                people=int(float(data.get("people", 0))), lead_visible=bool(data.get("main_person_visible", False)),
-                hair_colour=str(data.get("hair_colour", "")), outfit_colour=str(data.get("outfit_colour", "")),
+                people=data["people"], lead_visible=data["main_person_visible"],
+                hair_colour=data["hair_colour"], outfit_colour=data["outfit_colour"],
             )
         except Exception as exc:
             log.warning("vision check could not read %s (%s: %s)", path, type(exc).__name__, exc)

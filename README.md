@@ -60,8 +60,8 @@ ChatGPT-drafted annotations are `machine_candidate`, not truth: the owner review
 
 | Your graphics card memory | What to expect |
 |---|---|
-| 8 GB (for example RTX 4060) | works: pick **Quick preview** first, the full chapter takes longer |
-| 12 GB or more | works faster, full chapters are comfortable |
+| 8 GB (for example RTX 4060) | limited synthetic GPU admission has been measured; full-chapter capacity and quality depend on the route and settings |
+| 12 GB or more | may offer more headroom; chapter performance has not been established here |
 | under 6 GB or no card | the page says so; comics need a card, text-only steps still run |
 
 Sharing is **optional and off by default**. Nothing leaves your computer unless you add these lines to `.env` and then
@@ -83,7 +83,7 @@ and changes nothing. A CUDA Docker image is available through `docker compose up
 commercial use; engines whose licence has not been checked are left out, not guessed.
 
 In the studio (http://127.0.0.1:8787): create a project, upload an EPUB, then use the five-step "Make the
-audiobook" panel. Language models run locally through ollama; speech and image generation need a GPU. The stub
+audiobook" panel. The experimental Pages **Adapt a chapter** panel and `echotales adapt` command have separate prerequisites and verification limits; see the [adaptation guide](docs/results/ADAPTATION_GUIDE.md). Language models run locally through ollama; speech and image generation need a GPU. The stub
 modes (`ECHOTALES_LLM_MODE=stub`) run everything without one.
 
 Pages & Sentinels: `echotales pages` lays panels out as a vertical **webtoon** strip by default (`--format manga` or `comic` for paged layouts) and places speech/caption lettering deterministically off faces when detected (EVOLUTION 4.185). With `--storyboard` and `--draw zimage`, `--sentinels auto` draws only the gold sentinel panels in `data/gold/sentinels/*.yaml`, and `echotales sentinel-eval` scores face identity (YOLO + CCIP), calibrated VLM coarse checks, face occlusion, and place cards side-by-side against `v66_phase1` (`docs/design/v68_plan.md`). `--look bw` gives a black-and-white screentone look and defaults the format to right-to-left `manga` (unit-tested only, EVOLUTION 4.188).
