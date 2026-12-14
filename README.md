@@ -65,9 +65,13 @@ ChatGPT-drafted annotations are `machine_candidate`, not truth: the owner review
 | under 6 GB or no card | the page says so; comics need a card, text-only steps still run |
 
 Sharing is **optional and off by default**. Nothing leaves your computer unless you add these lines to `.env` and then
-tick "I wrote this or it is public domain" and press Share on the result page:
-`ECHOTALES_SHARE_BUCKET`, `ECHOTALES_SHARE_ACCESS_KEY`, `ECHOTALES_SHARE_SECRET_KEY` (any S3-compatible storage),
-plus optional `ECHOTALES_SHARE_ENDPOINT` and `ECHOTALES_SHARE_PUBLIC_URL`. Sharing also needs `pip install boto3`.
+ tick "I have the rights to share the source and generated files" and press Share on the result page:
+`ECHOTALES_SHARE_BUCKET` (any S3-compatible storage), plus optional
+`ECHOTALES_SHARE_ENDPOINT` and `ECHOTALES_SHARE_PUBLIC_URL`. The AWS SDK's
+normal credential chain (profiles, SSO, roles, or environment credentials) is
+used by default; `ECHOTALES_SHARE_ACCESS_KEY` and
+`ECHOTALES_SHARE_SECRET_KEY` remain optional for compatible deployments.
+Sharing also needs `pip install boto3`.
 
 ## Install and run
 

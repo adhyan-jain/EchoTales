@@ -1,0 +1,24 @@
+# The Vercel project is a public static frontend deployment. Never upload local
+# novels, knowledge graphs, generated evaluations, credentials, or model files.
+data/
+**/data/
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/*.epub
+**/*.pdf
+**/*.wav
+**/*.mp3
+**/*.safetensors
+**/*.gguf
+.env
+.env.*
+.env.local
+.venv/
+node_modules/
+**/node_modules/
+__pycache__/
+**/__pycache__/
+.pytest_cache/
+pytest-of-*/
+.git/

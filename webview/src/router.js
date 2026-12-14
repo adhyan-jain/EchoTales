@@ -1,5 +1,6 @@
 import React from 'react';
 import { createBrowserRouter, Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { api } from './api';
 import AuthGate from './components/app/AuthGate';
 import { CenterMessage } from './components/app/Chrome';
 import DesignGallery from './components/DesignGallery';
@@ -7,6 +8,7 @@ import NewProject from './components/NewProject';
 import ProjectLayout from './layouts/ProjectLayout';
 import Landing from './pages/Landing';
 import Make from './pages/Make';
+import Community from './pages/Community';
 import Projects, { AccountShell } from './pages/Projects';
 import ResearchPage from './pages/ResearchPage';
 import Overview from './pages/project/Overview';
@@ -60,6 +62,22 @@ function NewProjectPage() {
   );
 }
 
+function LocalWorkspaceGate() {
+  if (api.base) return <AuthGate />;
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-bg px-6 text-center text-text">
+      <section className="max-w-lg rounded-2xl border border-border bg-surface p-8">
+        <h1 className="font-display text-2xl font-bold">Run EchoTales on your computer</h1>
+        <p className="mt-3 text-sm text-muted">The hosted site is a public showcase. Importing novels and generating comics run in the local app, where your project files stay under your control.</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <a href="https://github.com/adhyan-jain/EchoTales" target="_blank" rel="noreferrer" className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white">Install from GitHub</a>
+          <Link to="/community" className="rounded-xl border border-border px-4 py-2 text-sm font-medium">Browse community</Link>
+        </div>
+      </section>
+    </main>
+  );
+}
+
 function NotFound() {
   return (
     <main>
@@ -89,9 +107,10 @@ function RouteError() {
 
 export const routes = [
   { path: '/', element: <LegacyEntry /> },
+  { path: '/community', element: <Community /> },
   { path: '/design', element: <DesignGallery /> },
   {
-    element: <AuthGate />,
+    element: <LocalWorkspaceGate />,
     children: [
       { path: '/projects', element: <Projects /> },
       { path: '/make', element: <Make /> },

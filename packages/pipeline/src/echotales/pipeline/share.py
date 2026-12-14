@@ -58,23 +58,23 @@ def build_export_zip(novel_id: str, title: str, root: Path, dest: Path) -> Path:
 class ShareConfig:
     endpoint_url: str | None
     bucket: str
-    access_key: str
-    secret_key: str
+    access_key: str | None
+    secret_key: str | None
     prefix: str = "community"
     public_base_url: str | None = None
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> ShareConfig | None:
-        """None unless a bucket and both keys are set; an endpoint is optional (plain AWS S3 needs none)."""
+        """Use the normal AWS credential chain unless explicit compatibility keys are set."""
         e = os.environ if env is None else env
         bucket, ak, sk = (e.get(k, "").strip() for k in ("ECHOTALES_SHARE_BUCKET", "ECHOTALES_SHARE_ACCESS_KEY", "ECHOTALES_SHARE_SECRET_KEY"))
-        if not (bucket and ak and sk):
+        if not bucket or bool(ak) != bool(sk):
             return None
         return cls(
             endpoint_url=e.get("ECHOTALES_SHARE_ENDPOINT", "").strip() or None,
             bucket=bucket,
-            access_key=ak,
-            secret_key=sk,
+            access_key=ak or None,
+            secret_key=sk or None,
             prefix=e.get("ECHOTALES_SHARE_PREFIX", "community").strip().strip("/") or "community",
             public_base_url=(e.get("ECHOTALES_SHARE_PUBLIC_URL", "").strip().rstrip("/") or None),
         )
@@ -118,8 +118,13 @@ def share_bundle(
         client = boto3.client(
             "s3",
             endpoint_url=cfg.endpoint_url,
-            aws_access_key_id=cfg.access_key,
-            aws_secret_access_key=cfg.secret_key,
+            # Omit both options for the SDK credential chain (profiles, SSO,
+            # instance/task roles, or environment credentials). Long-lived
+            # app-specific keys remain supported for existing installations.
+            **(
+                {"aws_access_key_id": cfg.access_key, "aws_secret_access_key": cfg.secret_key}
+                if cfg.access_key and cfg.secret_key else {}
+            ),
         )
     slug = _SLUG.sub("-", novel_id.lower()).strip("-") or "story"
     key = f"{cfg.prefix}/{slug}/{time.strftime('%Y%m%d-%H%M%S', time.gmtime())}.zip"

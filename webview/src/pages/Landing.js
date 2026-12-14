@@ -128,12 +128,15 @@ export default function Landing() {
             ))}
           </div>
           <div className="ml-auto flex items-center gap-2">
+            <Link to="/community" className="hidden rounded-lg px-3 py-1.5 text-sm text-muted transition-colors hover:text-text sm:inline-flex">Community</Link>
             <ThemeToggle />
             <Link
-              to="/projects"
+              to="https://github.com/adhyan-jain/EchoTales"
+              target="_blank"
+              rel="noreferrer"
               className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-text px-4 text-sm font-semibold text-bg transition-opacity hover:opacity-90"
             >
-              Open app <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              Get EchoTales <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </nav>
@@ -169,16 +172,18 @@ export default function Landing() {
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
-                  to="/projects/new"
+                  to="https://github.com/adhyan-jain/EchoTales"
+                  target="_blank"
+                  rel="noreferrer"
                   className="inline-flex h-12 items-center gap-2 rounded-xl bg-primary px-6 text-base font-semibold text-white shadow-glow transition-colors hover:bg-primary-2"
                 >
-                  Start a project <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  Get EchoTales <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
-                  to="/projects"
+                  to="/community"
                   className="inline-flex h-12 items-center gap-2 rounded-xl border border-border bg-surface/70 px-6 text-base font-semibold text-text backdrop-blur transition-colors hover:border-accent/60"
                 >
-                  Open your library
+                  Browse community stories
                 </Link>
               </div>
               {stats && stats.chapters ? (
@@ -297,10 +302,12 @@ export default function Landing() {
                 ))}
               </ul>
               <Link
-                to="/projects/new"
+                to="https://github.com/adhyan-jain/EchoTales"
+                target="_blank"
+                rel="noreferrer"
                 className="mt-10 inline-flex h-12 items-center gap-2 rounded-xl bg-primary px-7 text-base font-semibold text-white shadow-glow transition-colors hover:bg-primary-2"
               >
-                Start a project <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                Get EchoTales <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           </div>

@@ -61,7 +61,9 @@ def test_sharing_is_off_without_settings_and_never_leaks_keys() -> None:
     st = share_status(ENV)
     assert st == {"configured": True, "destination": "gallery"}
     assert "sk" not in json.dumps(st)
-    assert ShareConfig.from_env({"ECHOTALES_SHARE_BUCKET": "b"}) is None
+    role_config = ShareConfig.from_env({"ECHOTALES_SHARE_BUCKET": "b"})
+    assert role_config is not None and role_config.access_key is None and role_config.secret_key is None
+    assert ShareConfig.from_env({"ECHOTALES_SHARE_BUCKET": "b", "ECHOTALES_SHARE_ACCESS_KEY": "ak"}) is None
 
 
 def test_share_requires_config_and_confirmed_rights(tmp_path: Path) -> None:

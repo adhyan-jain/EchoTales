@@ -4,11 +4,29 @@ The React front end for EchoTales: a public landing page, a project library, and
 
 It is a client for the backend in `packages/pipeline/src/echotales/pipeline/webview_server.py`. **There is no offline mode:** every page reads the live server. (Earlier builds could fall back to static JSON exports in `public/data/`; that mode was removed, and `postbuild` deletes `build/data/` so full-novel text can never ship in a build.)
 
+## Public frontend hosting
+
+The React app can be built and hosted separately from the local Python
+pipeline. The repository-root `vercel.json` builds `webview/` and serves the
+static app; `/community` reads a versioned public catalog at
+`/community/catalog.json` by default. Set `REACT_APP_COMMUNITY_CATALOG_URL`
+at build time to point it at a public HTTPS catalog (for example, one served
+through S3 and CloudFront). Catalog items contain only public display fields
+and HTTPS media links; do not put novel text, graph databases, credentials,
+local paths or private user information in that catalog.
+
+Vercel hosting provides the public landing and community reader. Creating
+projects and generating adaptations still runs on the user's local EchoTales
+installation. Community uploads remain disabled until the local server is
+configured for sharing. The existing S3 bundle exporter is opt-in and requires
+an explicit rights confirmation.
+
 ## Routes
 
 | Path | Page |
 |---|---|
 | `/` | Landing (public; imagery is the first project's own renders) |
+| `/community` | Public, read-only catalog of community adaptations |
 | `/projects` | Library dashboard |
 | `/projects/new` | New project |
 | `/p/:id` | Overview |

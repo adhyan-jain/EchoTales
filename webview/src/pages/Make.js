@@ -351,7 +351,7 @@ function SharePanel({ novelId }) {
         </p>
         <label className="flex items-start gap-2">
           <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[rgb(var(--c-primary))]" />
-          <span>I wrote this or it is public domain</span>
+          <span>I have the rights to share the source and generated files</span>
         </label>
         {configured === false && <p className="text-muted">Sharing is off. You can turn it on in Settings.</p>}
         <Button variant="secondary" disabled={!configured || !confirmed || state.busy || state.ok} onClick={share}>
@@ -409,7 +409,7 @@ function Result({ novelId, mode }) {
             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {panels.map((p) => (
                 <a key={p} href={api.outputFileUrl(novelId, p)} target="_blank" rel="noreferrer" className="aspect-[3/4] overflow-hidden rounded-xl border border-border bg-surface2">
-                  <img src={thumbUrl(novelId, p, 480)} alt="A picture from your story" loading="lazy" className="h-full w-full object-cover" />
+                  <img src={thumbUrl(novelId, p, 480)} alt="A panel from your adaptation" loading="lazy" className="h-full w-full object-cover" />
                 </a>
               ))}
             </div>
