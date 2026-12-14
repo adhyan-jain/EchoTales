@@ -1,6 +1,6 @@
-# EchoTales
+# Phantasia (formerly EchoTales)
 
-Turn a web-novel volume into colour comic pages (webtoon exported from the same panels) and a full-cast audiobook,
+Phantasia (formerly EchoTales) turns a web-novel volume into colour comic pages (webtoon exported from the same panels) and a full-cast audiobook,
 driven by a **bitemporal narrative knowledge graph** that tracks who is who, and when, across the whole book.
 Everything runs on your own machine; the stub modes need no GPU and no network.
 
