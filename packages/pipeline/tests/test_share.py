@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 from echotales.pipeline.share import (
     EXPORT_MANIFEST_SCHEMA_VERSION,
+    REDACTED_SOURCE_PATH,
     STORY_DATABASE_ARCHIVE_PATH,
     ShareConfig,
     ShareError,
@@ -651,3 +652,154 @@ def test_share_with_invalid_public_url_returns_s3_uri_and_does_not_leak_or_publi
     assert secret_token not in json.dumps(res)
     assert ("gallery", "community/catalog.json") not in s3.objects
     assert s3.calls == [("upload_file", "gallery", res["key"])]
+
+
+@pytest.mark.parametrize(
+    "source_path",
+    [
+        "/home/synthetic-user/private-library/secret-novel.epub",
+        r"C:\Users\synthetic-user\Books\secret-novel.epub",
+        "books/private/secret-novel.epub",
+        "../secret-novel.epub",
+        "file:///home/synthetic-user/private-library/secret-novel.epub",
+    ],
+)
+def test_export_redacts_novel_source_path_without_modifying_source_db(
+    tmp_path: Path, source_path: str
+) -> None:
+    proj = _project(tmp_path / "proj")
+    db_file = tmp_path / "story.db"
+    conn = sqlite3.connect(db_file)
+    try:
+        conn.execute(
+            "CREATE TABLE novel (id TEXT PRIMARY KEY, title TEXT NOT NULL, source_path TEXT NOT NULL, adapter TEXT NOT NULL)"
+        )
+        conn.execute(
+            "CREATE TABLE chapter (id INTEGER PRIMARY KEY, title TEXT NOT NULL, source_href TEXT)"
+        )
+        conn.execute(
+            "INSERT INTO novel (id, title, source_path, adapter) VALUES (?, ?, ?, ?)",
+            ("toy", "Synthetic Toy", source_path, "epub"),
+        )
+        conn.execute(
+            "INSERT INTO chapter (title, source_href) VALUES (?, ?)",
+            ("Chapter One", "OEBPS/Text/chapter01.xhtml"),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    out = build_export_zip(
+        "toy",
+        "Synthetic Toy",
+        proj,
+        tmp_path / "out" / "toy.zip",
+        include_story_database=True,
+        db_path=db_file,
+    )
+
+    with zipfile.ZipFile(out) as zf:
+        manifest = json.loads(zf.read("manifest.json"))
+        readme = zf.read("README.txt").decode("utf-8")
+        extracted_db = tmp_path / "extracted.db"
+        extracted_db.write_bytes(zf.read(STORY_DATABASE_ARCHIVE_PATH))
+
+    assert manifest["local_source_paths_redacted"] is True
+    assert manifest["story_database_redactions"] == ["novel.source_path"]
+    assert "local source paths in novel.source_path are redacted" in readme
+
+    snap_conn = sqlite3.connect(extracted_db)
+    try:
+        exported_paths = snap_conn.execute("SELECT source_path FROM novel").fetchall()
+        exported_hrefs = snap_conn.execute("SELECT source_href FROM chapter").fetchall()
+    finally:
+        snap_conn.close()
+    assert exported_paths == [(REDACTED_SOURCE_PATH,)]
+    assert exported_hrefs == [("OEBPS/Text/chapter01.xhtml",)]
+
+    src_conn = sqlite3.connect(db_file)
+    try:
+        original_paths = src_conn.execute("SELECT source_path FROM novel").fetchall()
+        original_hrefs = src_conn.execute("SELECT source_href FROM chapter").fetchall()
+    finally:
+        src_conn.close()
+    assert original_paths == [(source_path,)]
+    assert original_hrefs == [("OEBPS/Text/chapter01.xhtml",)]
+
+
+def test_export_preserves_empty_and_null_novel_source_path(tmp_path: Path) -> None:
+    proj = _project(tmp_path / "proj")
+    db_file = tmp_path / "story.db"
+    conn = sqlite3.connect(db_file)
+    try:
+        conn.execute(
+            "CREATE TABLE novel (id TEXT PRIMARY KEY, title TEXT NOT NULL, source_path TEXT, adapter TEXT NOT NULL)"
+        )
+        conn.executemany(
+            "INSERT INTO novel (id, title, source_path, adapter) VALUES (?, ?, ?, ?)",
+            [
+                ("empty", "Empty Path", "", "epub"),
+                ("blank", "Blank Path", "   ", "epub"),
+                ("null", "Null Path", None, "epub"),
+            ],
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    out = build_export_zip(
+        "toy",
+        "Synthetic Toy",
+        proj,
+        tmp_path / "out" / "toy.zip",
+        include_story_database=True,
+        db_path=db_file,
+    )
+
+    with zipfile.ZipFile(out) as zf:
+        extracted_db = tmp_path / "extracted.db"
+        extracted_db.write_bytes(zf.read(STORY_DATABASE_ARCHIVE_PATH))
+
+    snap_conn = sqlite3.connect(extracted_db)
+    try:
+        exported_rows = snap_conn.execute(
+            "SELECT id, source_path FROM novel ORDER BY id"
+        ).fetchall()
+    finally:
+        snap_conn.close()
+    assert exported_rows == [
+        ("blank", "   "),
+        ("empty", ""),
+        ("null", None),
+    ]
+
+
+def test_export_snapshot_handles_schema_without_novel_table_safely(tmp_path: Path) -> None:
+    proj = _project(tmp_path / "proj")
+    db_file = tmp_path / "compatible.db"
+    conn = sqlite3.connect(db_file)
+    try:
+        conn.execute("CREATE TABLE chapter (id INTEGER PRIMARY KEY, title TEXT NOT NULL)")
+        conn.execute("INSERT INTO chapter (title) VALUES (?)", ("Chapter One",))
+        conn.commit()
+    finally:
+        conn.close()
+
+    out = build_export_zip(
+        "toy",
+        "Toy",
+        proj,
+        tmp_path / "out" / "toy.zip",
+        include_story_database=True,
+        db_path=db_file,
+    )
+    with zipfile.ZipFile(out) as zf:
+        extracted_db = tmp_path / "extracted_compatible.db"
+        extracted_db.write_bytes(zf.read(STORY_DATABASE_ARCHIVE_PATH))
+
+    snap_conn = sqlite3.connect(extracted_db)
+    try:
+        rows = snap_conn.execute("SELECT title FROM chapter").fetchall()
+    finally:
+        snap_conn.close()
+    assert rows == [("Chapter One",)]

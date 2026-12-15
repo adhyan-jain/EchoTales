@@ -26,13 +26,32 @@ EXPORT_KINDS = ("panels", "video", "audio", "pages")
 EXPORT_MANIFEST_SCHEMA_VERSION = 2
 CATALOG_SCHEMA_VERSION = 1
 STORY_DATABASE_ARCHIVE_PATH = "db/story.db"
+REDACTED_SOURCE_PATH = "[redacted]"
 _MAX_CONDITIONAL_RETRIES = 5
 
 _README = """This folder was made with Phantasia (formerly EchoTales) (https://github.com/adhyan-jain/EchoTales).
 panels/  comic images     audio/  voice recordings     video/  finished clips
-db/story.db (when opted in)  narrative knowledge database snapshot (may contain full imported chapter text and source-derived evidence/knowledge)
+db/story.db (when opted in)  narrative knowledge database snapshot (may contain full imported chapter text and source-derived evidence/knowledge; local source paths in novel.source_path are redacted)
 Only share generated media and any opted-in db/story.db snapshot (including imported chapter text and source-derived evidence/knowledge) if you have the rights to distribute all of it.
 """
+
+
+def _redact_snapshot_db(conn: sqlite3.Connection) -> None:
+    """Redact nonempty textual `novel.source_path` values in the temporary snapshot only."""
+    has_novel = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'novel'"
+    ).fetchone()
+    if has_novel is None:
+        return
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(novel)").fetchall()}
+    if "source_path" not in columns:
+        return
+    with conn:
+        conn.execute(
+            "UPDATE novel SET source_path = ? "
+            "WHERE typeof(source_path) = 'text' AND trim(source_path) != ''",
+            (REDACTED_SOURCE_PATH,),
+        )
 
 
 def _snapshot_sqlite_db(src: Path, dst: Path) -> None:
@@ -49,6 +68,7 @@ def _snapshot_sqlite_db(src: Path, dst: Path) -> None:
     try:
         with out:
             source.backup(out)
+        _redact_snapshot_db(out)
     finally:
         out.close()
         source.close()
@@ -109,6 +129,8 @@ def build_export_zip(
     }
     if include_story_database:
         manifest["story_database"] = STORY_DATABASE_ARCHIVE_PATH
+        manifest["story_database_redactions"] = ["novel.source_path"]
+        manifest["local_source_paths_redacted"] = True
 
     # Media is already compressed; DEFLATE would spend CPU on videos and PNGs for no size gain.
     with tempfile.TemporaryDirectory() as tmpdir:
