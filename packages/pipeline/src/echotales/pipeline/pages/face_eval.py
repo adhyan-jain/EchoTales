@@ -14,7 +14,6 @@ from pathlib import Path
 from typing import Any, Literal
 
 import numpy as np
-from huggingface_hub import hf_hub_download
 from PIL import Image
 
 log = logging.getLogger(__name__)
@@ -128,6 +127,7 @@ def detect_face_boxes(
 
 def _get_ort_session(repo_id: str, filename: str, *, local_only: bool = False):
     import onnxruntime as ort
+    from huggingface_hub import hf_hub_download
 
     key = f"{repo_id}/{filename}"
     if key not in _SESS_CACHE:
