@@ -417,6 +417,68 @@ class TestUploadSafety:
         )
         assert status in (400, 404), body
 
+    def test_share_requires_explicit_confirm_rights_true(
+        self, live_server: LivePort, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        import sys
+        import types
+        from echotales.pipeline import paths as pipeline_paths
+
+        assert self._create(live_server, "share_ok", "Shareable")[0] == 201
+        out_root = tmp_path / "share_out"
+        (out_root / "audio").mkdir(parents=True)
+        (out_root / "audio" / "a.wav").write_bytes(b"wav")
+        export_dir = tmp_path / "share_export"
+        monkeypatch.setattr(pipeline_paths, "novel_root", lambda _nid: out_root)
+        monkeypatch.setattr(pipeline_paths, "asset_dir", lambda _nid, _kind: export_dir)
+
+        uploads: list[tuple[str, str, str]] = []
+
+        class _FakeS3:
+            def upload_file(self, path: str, bucket: str, key: str) -> None:
+                uploads.append((path, bucket, key))
+
+        fake_boto3 = types.ModuleType("boto3")
+        fake_boto3.client = lambda *_args, **_kwargs: _FakeS3()  # type: ignore[attr-defined]
+        monkeypatch.setitem(sys.modules, "boto3", fake_boto3)
+
+        # Unconfigured sharing must be rejected before building any ZIP or uploading, even with confirm_rights: true.
+        monkeypatch.delenv("ECHOTALES_SHARE_BUCKET", raising=False)
+        status, body = _request(
+            live_server, "POST", "/api/projects/share_ok/share",
+            body=b'{"confirm_rights": true}',
+            headers={"Content-Type": "application/json"},
+        )
+        assert status == 400, body
+        assert uploads == []
+        assert not (export_dir / "share_ok.zip").exists()
+        assert not export_dir.exists()
+
+        monkeypatch.setenv("ECHOTALES_SHARE_BUCKET", "gallery")
+        monkeypatch.setenv("ECHOTALES_SHARE_ACCESS_KEY", "ak")
+        monkeypatch.setenv("ECHOTALES_SHARE_SECRET_KEY", "sk")
+        monkeypatch.setenv("ECHOTALES_SHARE_PUBLIC_URL", "https://cdn.example.org")
+
+        for payload in (b"{}", b'{"confirm_rights": false}', b'{"confirm_rights": "true"}', b'{"confirm_rights": 1}', b"[]", b"null", b"{bad"):
+            status, body = _request(
+                live_server, "POST", "/api/projects/share_ok/share", body=payload,
+                headers={"Content-Type": "application/json"},
+            )
+            assert status == 400, (payload, body)
+            assert uploads == []
+            assert not (export_dir / "share_ok.zip").exists()
+            assert not export_dir.exists()
+
+        status, body = _request(
+            live_server, "POST", "/api/projects/share_ok/share",
+            body=b'{"confirm_rights": true}',
+            headers={"Content-Type": "application/json"},
+        )
+        assert status == 200, body
+        assert (export_dir / "share_ok.zip").exists()
+        assert len(uploads) == 1
+        assert body["url"].startswith("https://cdn.example.org/community/share-ok/")
+
     def test_upload_defaults_to_the_generic_adapter_with_given_name_first(self, live_server: int) -> None:
         import tomllib
 

@@ -455,7 +455,12 @@ export const api = {
   // "Make a story" page keeps its Share button off until then. A server without the route answers 404, which the
   // caller treats as "off" rather than as an error.
   shareStatus: () => request('/api/share/status'),
-  shareProject: (novelId) => request(`/api/projects/${enc(novelId)}/share`, { method: 'POST' }),
+  shareProject: (novelId, confirmRights) =>
+    request(`/api/projects/${enc(novelId)}/share`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ confirm_rights: confirmRights === true }),
+    }),
 
   // The zip download is a separate backend route. A HEAD request tells the page whether it exists without pulling
   // the archive; only a 404 means "not built yet", so a server that answers HEAD with 405 still gets a live link.

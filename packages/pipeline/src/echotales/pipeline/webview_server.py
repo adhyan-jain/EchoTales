@@ -2793,17 +2793,26 @@ def make_handler(
                         ShareError,
                         build_export_zip,
                         share_bundle,
+                        validate_share_request,
                     )
 
-                    body = self._read_json()
                     try:
+                        body = self._read_json()
+                    except json.JSONDecodeError:
+                        return self._json(400, {"error": "invalid JSON body"})
+                    if not isinstance(body, dict):
+                        return self._json(400, {"error": "expected a JSON object"})
+                    cfg = ShareConfig.from_env()
+                    rights_confirmed = body.get("confirm_rights")
+                    try:
+                        validate_share_request(cfg, rights_confirmed)
                         zip_path = build_export_zip(
                             parts[2], handle.source.label, paths.novel_root(parts[2]),
                             paths.asset_dir(parts[2], "export") / f"{parts[2]}.zip",
                         )
                         result = share_bundle(
-                            zip_path, parts[2], ShareConfig.from_env(),
-                            rights_confirmed=body.get("confirm_rights") is True,
+                            zip_path, parts[2], cfg,
+                            rights_confirmed=rights_confirmed,
                         )
                     except FileNotFoundError as exc:
                         return self._json(404, {"error": str(exc)})

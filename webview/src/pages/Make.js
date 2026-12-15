@@ -325,9 +325,10 @@ function SharePanel({ novelId }) {
   }, []);
 
   const share = () => {
+    if (!confirmed) return;
     setState({ busy: true, message: null, ok: false });
     api
-      .shareProject(novelId)
+      .shareProject(novelId, confirmed)
       .then(() => setState({ busy: false, message: 'Shared. Thank you.', ok: true }))
       .catch((err) =>
         setState({
@@ -346,12 +347,12 @@ function SharePanel({ novelId }) {
       </summary>
       <div className="space-y-3 border-t border-border px-5 py-4 text-sm">
         <p className="text-muted">
-          Sharing sends a copy of this story and what you made from it to the community library so others can read or listen. Nothing is
-          shared unless you press the button below.
+          Sharing uploads an archive of your generated media (panels, video, audio, pages) and manifest to the community library. Your
+          source text and narrative knowledge graph are not included in this archive. Nothing is shared unless you press the button below.
         </p>
         <label className="flex items-start gap-2">
           <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[rgb(var(--c-primary))]" />
-          <span>I have the rights to share the source and generated files</span>
+          <span>I confirm I have the rights to distribute this generated media</span>
         </label>
         {configured === false && <p className="text-muted">Sharing is off. You can turn it on in Settings.</p>}
         <Button variant="secondary" disabled={!configured || !confirmed || state.busy || state.ok} onClick={share}>

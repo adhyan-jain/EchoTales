@@ -95,7 +95,9 @@ test('Share stays disabled and explains itself when the server has sharing off',
   fireEvent.click(go);
   await screen.findByRole('heading', { name: 'Your story is ready' });
 
-  fireEvent.click(screen.getByLabelText('I wrote this or it is public domain'));
+  expect(screen.getByText(/generated media.*manifest/i)).toBeInTheDocument();
+  expect(screen.getByText(/source text and narrative knowledge graph are not included/i)).toBeInTheDocument();
+  fireEvent.click(screen.getByLabelText('I confirm I have the rights to distribute this generated media'));
   expect(screen.getByRole('button', { name: 'Share' })).toBeDisabled();
   expect(await screen.findByText(/Sharing is off/)).toBeInTheDocument();
   expect(api.shareProject).not.toHaveBeenCalled();
@@ -116,11 +118,14 @@ test('Share needs both the server switch and the rights checkbox', async () => {
   await screen.findByRole('heading', { name: 'Your story is ready' });
 
   await waitFor(() => expect(api.shareStatus).toHaveBeenCalled());
-  expect(screen.getByRole('button', { name: 'Share' })).toBeDisabled();
-  fireEvent.click(screen.getByLabelText('I wrote this or it is public domain'));
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Share' })).toBeEnabled());
-  fireEvent.click(screen.getByRole('button', { name: 'Share' }));
-  await waitFor(() => expect(api.shareProject).toHaveBeenCalledWith('a-story'));
+  const shareBtn = screen.getByRole('button', { name: 'Share' });
+  expect(shareBtn).toBeDisabled();
+  fireEvent.click(shareBtn);
+  expect(api.shareProject).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByLabelText('I confirm I have the rights to distribute this generated media'));
+  await waitFor(() => expect(shareBtn).toBeEnabled());
+  fireEvent.click(shareBtn);
+  await waitFor(() => expect(api.shareProject).toHaveBeenCalledWith('a-story', true));
 });
 
 test('Advanced groups Review, Settings and Research and starts folded', () => {

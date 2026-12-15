@@ -70,10 +70,12 @@ def test_share_requires_config_and_confirmed_rights(tmp_path: Path) -> None:
     z = tmp_path / "a.zip"
     z.write_bytes(b"z")
     s3 = FakeS3()
+    cfg = ShareConfig.from_env(ENV)
     with pytest.raises(ShareError):
         share_bundle(z, "toy", None, rights_confirmed=True, client=s3)
-    with pytest.raises(ShareError):
-        share_bundle(z, "toy", ShareConfig.from_env(ENV), rights_confirmed=False, client=s3)
+    for bad_confirmation in (False, None, "true", 1, ["yes"]):
+        with pytest.raises(ShareError):
+            share_bundle(z, "toy", cfg, rights_confirmed=bad_confirmation, client=s3)  # type: ignore[arg-type]
     assert s3.calls == []
 
 

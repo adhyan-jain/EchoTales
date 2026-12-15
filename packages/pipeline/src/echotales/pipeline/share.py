@@ -21,7 +21,7 @@ EXPORT_KINDS = ("panels", "video", "audio", "pages")
 
 _README = """This folder was made with EchoTales (https://github.com/adhyan-jain/EchoTales).
 panels/  comic images     audio/  voice recordings     video/  finished clips
-Only share stories you wrote or that are in the public domain.
+Only share generated media that you have the rights to distribute.
 """
 
 
@@ -93,6 +93,14 @@ class ShareError(Exception):
 _SLUG = re.compile(r"[^a-z0-9-]+")
 
 
+def validate_share_request(cfg: ShareConfig | None, rights_confirmed: Any) -> None:
+    """Ensure sharing is configured and rights are explicitly confirmed with boolean True."""
+    if cfg is None:
+        raise ShareError("sharing is not set up")
+    if rights_confirmed is not True:
+        raise ShareError("confirm that you have the rights to distribute this generated media")
+
+
 def share_bundle(
     zip_path: Path,
     novel_id: str,
@@ -106,10 +114,8 @@ def share_bundle(
     `client` is an S3 client; tests pass a fake, real runs build a boto3 one lazily so boto3 stays an optional
     install for people who only download.
     """
-    if cfg is None:
-        raise ShareError("sharing is not set up")
-    if not rights_confirmed:
-        raise ShareError("confirm that you wrote this or that it is in the public domain")
+    validate_share_request(cfg, rights_confirmed)
+    assert cfg is not None
     if client is None:
         try:
             import boto3
