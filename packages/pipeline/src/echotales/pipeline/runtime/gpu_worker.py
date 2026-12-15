@@ -38,7 +38,7 @@ def _json_value(value: Any) -> Any:
     raise TypeError(f"GPU request contains unsupported value {type(value).__name__}")
 
 
-def _request_from_json(raw: dict[str, Any]):
+def _request_from_json(raw: dict[str, Any]) -> Any:
     from echotales.pipeline.render.panels import PanelImageRequest
 
     values = dict(raw)
@@ -59,10 +59,10 @@ def run_compiled_batch(
     model_key: str,
     *,
     greyscale: bool,
-) -> tuple[list[int], list[dict[str, Any]], dict[str, Any], list[dict[str, Any]]]:
+) -> tuple[list[int], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     """Run a batch under GPU admission; return failed indexes, stats, receipt metadata and device measurements."""
     if not requests:
-        return [], [], {}, []
+        return [], [], [], []
     if len(requests) != len(sections_list):
         raise ValueError("requests and section lists must have equal length")
 
