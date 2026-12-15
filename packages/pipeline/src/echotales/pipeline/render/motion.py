@@ -193,6 +193,9 @@ class SVDEngine:
     _pipe: object | None = None
 
     def _ensure_pipe(self) -> object:
+        from echotales.pipeline import runtime_policy
+
+        runtime_policy.require_no_cpu_offload(self.name, kind="video")
         if self._pipe is None:
             import torch
             from diffusers import StableVideoDiffusionPipeline
@@ -210,6 +213,9 @@ class SVDEngine:
         return self._pipe
 
     def generate(self, request: MotionClipRequest) -> Path:
+        from echotales.pipeline import runtime_policy
+
+        runtime_policy.require_no_cpu_offload(self.name, kind="video")
         from diffusers.utils import load_image
 
         if request.seed_image is None:

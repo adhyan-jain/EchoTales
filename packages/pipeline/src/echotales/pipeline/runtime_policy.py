@@ -91,6 +91,33 @@ HOSTED_PROVIDERS = frozenset(
 )
 HOSTED_COMPUTE_MODES = frozenset({"cloud", "runpod", "remote"})
 
+#: Reachable legacy engines whose implementation depends on `enable_model_cpu_offload()`
+#: and has no no-offload equivalent. Blocked fail-closed in all profiles (including
+#: `research`): research mode preserves provenance/provider overrides, never hardware offload.
+CPU_OFFLOAD_ENGINES: dict[str, str] = {
+    "sdxl": (
+        "SDXLEngine requires CPU/system-RAM model weight offloading (enable_model_cpu_offload), "
+        "which is forbidden on this hardware. Use an integrated no-offload path instead "
+        "('z-image-turbo', 'klein', or 'noobai' via the compiled route)."
+    ),
+    "illustrious": (
+        "IllustriousEngine requires CPU/system-RAM model weight offloading (enable_model_cpu_offload), "
+        "which is forbidden on this hardware. Use an integrated no-offload path instead "
+        "('z-image-turbo', 'klein', or 'noobai' via the compiled route)."
+    ),
+    "refined": (
+        "RefinedEngine requires CPU/system-RAM model weight offloading (enable_model_cpu_offload), "
+        "which is forbidden on this hardware. Use an integrated no-offload path instead "
+        "('z-image-turbo', 'klein', or 'noobai' via the compiled route)."
+    ),
+    "svd": (
+        "SVDEngine requires CPU/system-RAM model weight offloading (enable_model_cpu_offload), "
+        "which is forbidden on this hardware. Use an integrated no-offload video path instead "
+        "('ltx-local' or 'stills')."
+    ),
+}
+
+
 
 class RuntimePolicyError(ValueError):
     """Raised when a hosted provider, cloud preset, or remote service is requested in production."""
@@ -215,3 +242,16 @@ def require_llm_mode_allowed(mode: object, *, settings: object | None = None) ->
             f"LLMMode {val!r} is blocked in production runtime (local-only policy). "
             f"Set {RUNTIME_PROFILE_ENV}={RESEARCH_PROFILE} for explicit developer evaluation baselines."
         )
+
+
+def require_no_cpu_offload(engine_name: str | None, *, kind: str = "image", reason: str = "") -> None:
+    """Hard hardware ceiling: refuse CPU/system-RAM weight offloading before model load.
+
+    Applies in ALL runtime profiles (including `research`): research mode preserves
+    evaluation provenance, never bypassing the hardware no-offload ceiling.
+    """
+    if reason:
+        raise RuntimePolicyError(reason)
+    raw = _norm(engine_name)
+    if raw in CPU_OFFLOAD_ENGINES:
+        raise RuntimePolicyError(CPU_OFFLOAD_ENGINES[raw])

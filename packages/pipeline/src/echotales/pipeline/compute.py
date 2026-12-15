@@ -208,6 +208,10 @@ def resource_refusal(engine: str, pol: ComputePolicy | None = None, *, http: boo
     pol = pol or policy()
     if engine == "stub":
         return None
+    try:
+        runtime_policy.require_no_cpu_offload(engine)
+    except runtime_policy.RuntimePolicyError as exc:
+        return Refusal(str(exc), ErrorCode.RESOURCE_REFUSED)
     if engine in VIDEO_ENGINES:
         return _video_refusal()
     if http and engine not in pol.http_engines():

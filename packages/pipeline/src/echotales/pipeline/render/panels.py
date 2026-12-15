@@ -240,6 +240,9 @@ class PanelImageRequest:
     width: int = 1024
     height: int = 1024
     seed: int = 0
+    #: Optional worker sampling overrides. Defaults preserve each model's tuned recipe.
+    steps: int = 25
+    guidance_scale: float = 6.0
     #: Reference sheets for the characters in frame
     #: (`persona/reference_gen.py`), used as IP-Adapter conditioning so the
     #: same character keeps the same face between panels. Empty means
@@ -370,6 +373,9 @@ class SDXLEngine:
     _pipe: object | None = None
 
     def _ensure_pipe(self) -> object:
+        from echotales.pipeline import runtime_policy
+
+        runtime_policy.require_no_cpu_offload(self.name, kind="image")
         if self._pipe is None:
             import torch
             from diffusers import StableDiffusionXLPipeline
@@ -529,6 +535,9 @@ class MangaDiffusersEngine:
         return self._pipe
 
     def generate(self, request: PanelImageRequest) -> Path:
+        from echotales.pipeline import runtime_policy
+
+        runtime_policy.require_no_cpu_offload(self.name, kind="image")
         import torch
         from diffusers.utils import load_image
 
@@ -712,6 +721,18 @@ class IllustriousEngine:
     _img2img_pipe: object | None = None
 
     def _ensure_img2img_pipe(self, want_ip: bool = False) -> object:
+        from echotales.pipeline import runtime_policy
+
+        runtime_policy.require_no_cpu_offload(
+            self.name,
+            kind="image",
+            reason=(
+                ""
+                if self.name != "noobai"
+                else "NoobAIEngine img2img requires CPU/system-RAM model weight offloading (enable_model_cpu_offload), "
+                "which is forbidden on this hardware. Use txt2img via NoobAI/Z-Image/Klein instead."
+            ),
+        )
         from diffusers import StableDiffusionXLImg2ImgPipeline
 
         base = self._ensure_pipe(want_ip=want_ip)
@@ -750,6 +771,18 @@ class IllustriousEngine:
         return self._img2img_pipe
 
     def _ensure_pipe(self, want_ip: bool = False) -> object:
+        from echotales.pipeline import runtime_policy
+
+        runtime_policy.require_no_cpu_offload(
+            self.name,
+            kind="image",
+            reason=(
+                ""
+                if self.name != "noobai"
+                else "NoobAIEngine legacy diffusers pipeline requires CPU/system-RAM model weight offloading "
+                "(enable_model_cpu_offload), which is forbidden on this hardware. Use LocalNoobAIWorker instead."
+            ),
+        )
         if self._pipe is None:
             import torch
             from diffusers import StableDiffusionXLPipeline
@@ -813,6 +846,9 @@ class IllustriousEngine:
             )
 
     def generate(self, request: PanelImageRequest) -> Path:
+        from echotales.pipeline import runtime_policy
+
+        runtime_policy.require_no_cpu_offload(self.name, kind="image")
         import torch
         from diffusers.utils import load_image
 
@@ -980,6 +1016,9 @@ class RefinedEngine:
         return self._base  # type: ignore[return-value]
 
     def _ensure_pipe(self) -> object:
+        from echotales.pipeline import runtime_policy
+
+        runtime_policy.require_no_cpu_offload(self.name, kind="image")
         if self._pipe is None:
             import torch
             from diffusers import StableDiffusionImg2ImgPipeline
@@ -1005,6 +1044,9 @@ class RefinedEngine:
         return self._pipe
 
     def generate(self, request: PanelImageRequest) -> Path:
+        from echotales.pipeline import runtime_policy
+
+        runtime_policy.require_no_cpu_offload(self.name, kind="image")
         import torch
         from diffusers.utils import load_image
 
@@ -1090,6 +1132,54 @@ class NoobAIEngine(IllustriousEngine):
     # rather than a measured choice. Score tags only, until a benchmark
     # (Phase 2/3) shows otherwise.
     quality_prefix: str = "score_9, score_8_up"
+
+    def generate(self, request: PanelImageRequest) -> Path:
+        """Route txt2img to the no-offload `LocalNoobAIWorker`; refuse offload-only img2img/IP-Adapter."""
+        from echotales.pipeline import runtime_policy
+
+        if request.init_image is not None:
+            runtime_policy.require_no_cpu_offload(
+                self.name,
+                kind="image",
+                reason="NoobAIEngine img2img requires CPU/system-RAM model weight offloading "
+                "(enable_model_cpu_offload), which is forbidden on this hardware. "
+                "Use txt2img via NoobAI/Z-Image/Klein instead.",
+            )
+        if request.reference_images:
+            runtime_policy.require_no_cpu_offload(
+                self.name,
+                kind="image",
+                reason="NoobAIEngine IP-Adapter conditioning requires CPU/system-RAM model weight offloading "
+                "(enable_model_cpu_offload), which is forbidden on this hardware. "
+                "Use prompt-based identity or Z-Image/Klein anchor conditioning instead.",
+            )
+
+        from echotales.pipeline.render.compiled_route import generate_compiled_batch
+        from echotales.pipeline.workers_local import DEFAULT_NEGATIVE
+
+        request.negative_prompt = ", ".join(
+            part
+            for part in (
+                request.negative_prompt,
+                "animal ears, cat ears, kemonomimi, fantasy armor, modern clothing, school uniform, elf",
+                DEFAULT_NEGATIVE,
+            )
+            if part
+        )
+        source_prompt = request.prompt
+        request.steps = self.steps
+        request.guidance_scale = self.guidance_scale
+        # Keep the engine's measured quality prefix and sampling settings while
+        # routing through the admitted compiled worker used by production renders.
+        failed = generate_compiled_batch(
+            [request],
+            [[("quality", self.quality_prefix), ("panel", source_prompt)]],
+            "noobai-xl-1.1",
+            greyscale=False,
+        )
+        if failed:
+            raise RuntimeError(f"NoobAI worker failed to render {request.out_path}")
+        return request.out_path
 
     @property
     def capabilities(self) -> RenderBackendCapabilities:

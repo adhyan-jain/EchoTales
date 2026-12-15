@@ -1042,6 +1042,10 @@ def _dispatch(store: Store, job: Job, params: dict[str, Any]) -> str:
             raise ValueError(
                 f"engine {engine_name!r} is not enabled over HTTP. Local: {sorted(ALLOWED_HTTP_ENGINES)}; a hosted engine only if ECHOTALES_IMAGE_PROVIDER selects it"
             )
+        from echotales.pipeline.compute import resource_refusal as _refusal
+
+        if refusal := _refusal(engine_name, http=True):
+            raise ValueError(refusal)
         run_stage(
             store, run_id=pipeline_run.run_id, stage_name="reference_gen",
             input_digest=input_digest,

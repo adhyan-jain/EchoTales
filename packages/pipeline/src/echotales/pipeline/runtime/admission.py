@@ -178,6 +178,15 @@ def _zero_swap() -> None:
         raise AdmissionError(f'no verified zero-swap cgroup: {exc}') from exc
 
 
+def zero_swap_active() -> bool:
+    """Whether the current process already runs inside a verified zero-swap cgroup."""
+    try:
+        _zero_swap()
+    except AdmissionError:
+        return False
+    return True
+
+
 def verify_placement(model) -> None:
     """Reject a loaded model with CPU/disk parameters or Accelerate offload hooks."""
     devices = getattr(model, 'hf_device_map', {}) or {}
