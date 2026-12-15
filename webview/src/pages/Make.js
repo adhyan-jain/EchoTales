@@ -311,6 +311,8 @@ function ComputerStep({ gpu, compute, loaded, mode, scope, setScope, canPictures
 function SharePanel({ novelId }) {
   const [configured, setConfigured] = useState(null);
   const [confirmed, setConfirmed] = useState(false);
+  const [includeStoryDatabase, setIncludeStoryDatabase] = useState(false);
+  const [dbConfirmed, setDbConfirmed] = useState(false);
   const [state, setState] = useState({ busy: false, message: null, ok: false });
 
   useEffect(() => {
@@ -324,11 +326,22 @@ function SharePanel({ novelId }) {
     };
   }, []);
 
+  const toggleIncludeStoryDatabase = (checked) => {
+    setIncludeStoryDatabase(checked);
+    if (!checked) setDbConfirmed(false);
+  };
+
   const share = () => {
-    if (!confirmed) return;
+    if (!confirmed || (includeStoryDatabase && !dbConfirmed)) return;
     setState({ busy: true, message: null, ok: false });
     api
-      .shareProject(novelId, confirmed)
+      .shareProject(
+        novelId,
+        confirmed,
+        includeStoryDatabase
+          ? { includeStoryDatabase: true, confirmStoryDatabaseRights: dbConfirmed }
+          : undefined
+      )
       .then(() => setState({ busy: false, message: 'Shared. Thank you.', ok: true }))
       .catch((err) =>
         setState({
@@ -347,15 +360,40 @@ function SharePanel({ novelId }) {
       </summary>
       <div className="space-y-3 border-t border-border px-5 py-4 text-sm">
         <p className="text-muted">
-          Sharing uploads an archive of your generated media (panels, video, audio, pages) and manifest to the community library. Your
-          source text and narrative knowledge graph are not included in this archive. Nothing is shared unless you press the button below.
+          {includeStoryDatabase
+            ? 'Sharing uploads an archive of your generated media (panels, video, audio, pages), manifest, and a db/story.db snapshot of your local narrative knowledge database to the community library. That db/story.db snapshot may contain the full imported chapter text plus source-derived evidence and knowledge, so only share it if you have the rights to distribute all of it. Nothing is shared unless you press the button below.'
+            : 'Sharing uploads an archive of your generated media (panels, video, audio, pages) and manifest to the community library. By default, your source text and narrative knowledge graph are not included in this archive. Nothing is shared unless you press the button below.'}
         </p>
         <label className="flex items-start gap-2">
           <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[rgb(var(--c-primary))]" />
           <span>I confirm I have the rights to distribute this generated media</span>
         </label>
+        <label className="flex items-start gap-2">
+          <input
+            type="checkbox"
+            name="include_story_database"
+            checked={includeStoryDatabase}
+            onChange={(e) => toggleIncludeStoryDatabase(e.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-[rgb(var(--c-primary))]"
+          />
+          <span>Include local narrative knowledge database (optional)</span>
+        </label>
+        {includeStoryDatabase && (
+          <label className="ml-6 flex items-start gap-2 rounded-lg border border-border bg-bg/50 p-2.5">
+            <input
+              type="checkbox"
+              name="confirm_story_database_rights"
+              checked={dbConfirmed}
+              onChange={(e) => setDbConfirmed(e.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-[rgb(var(--c-primary))]"
+            />
+            <span>
+              I confirm I have the rights to distribute the db/story.db snapshot, including the full imported chapter text and source-derived evidence and knowledge it may contain
+            </span>
+          </label>
+        )}
         {configured === false && <p className="text-muted">Sharing is off. You can turn it on in Settings.</p>}
-        <Button variant="secondary" disabled={!configured || !confirmed || state.busy || state.ok} onClick={share}>
+        <Button variant="secondary" disabled={!configured || !confirmed || (includeStoryDatabase && !dbConfirmed) || state.busy || state.ok} onClick={share}>
           {state.busy ? 'Sharing...' : 'Share'}
         </Button>
         {state.message && (

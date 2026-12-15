@@ -479,6 +479,94 @@ class TestUploadSafety:
         assert len(uploads) == 1
         assert body["url"].startswith("https://cdn.example.org/community/share-ok/")
 
+    def test_share_story_database_opt_in_and_second_consent_gate(
+        self, live_server: LivePort, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        import json as _json
+        import sqlite3
+        import sys
+        import types
+        import zipfile
+        from echotales.pipeline import paths as pipeline_paths
+
+        assert self._create(live_server, "share_db", "Shareable DB")[0] == 201
+        out_root = tmp_path / "share_db_out"
+        (out_root / "audio").mkdir(parents=True)
+        (out_root / "audio" / "a.wav").write_bytes(b"wav")
+        (out_root / "raw.epub").write_bytes(b"epub")
+        (out_root / ".env").write_text("SECRET=1\n", encoding="utf-8")
+        export_dir = tmp_path / "share_db_export"
+        monkeypatch.setattr(pipeline_paths, "novel_root", lambda _nid: out_root)
+        monkeypatch.setattr(pipeline_paths, "asset_dir", lambda _nid, _kind: export_dir)
+
+        uploads: list[tuple[str, str, str]] = []
+
+        class _FakeS3:
+            def upload_file(self, path: str, bucket: str, key: str) -> None:
+                uploads.append((path, bucket, key))
+
+        fake_boto3 = types.ModuleType("boto3")
+        fake_boto3.client = lambda *_args, **_kwargs: _FakeS3()  # type: ignore[attr-defined]
+        monkeypatch.setitem(sys.modules, "boto3", fake_boto3)
+
+        monkeypatch.setenv("ECHOTALES_SHARE_BUCKET", "gallery")
+        monkeypatch.setenv("ECHOTALES_SHARE_ACCESS_KEY", "ak")
+        monkeypatch.setenv("ECHOTALES_SHARE_SECRET_KEY", "sk")
+        monkeypatch.setenv("ECHOTALES_SHARE_PUBLIC_URL", "https://cdn.example.org")
+
+        # Missing or non-boolean second consent must fail BEFORE building any ZIP or uploading.
+        for payload in (
+            b'{"confirm_rights": true, "include_story_database": true}',
+            b'{"confirm_rights": true, "include_story_database": true, "confirm_story_database_rights": false}',
+            b'{"confirm_rights": true, "include_story_database": true, "confirm_story_database_rights": "true"}',
+            b'{"confirm_rights": true, "include_story_database": true, "confirm_story_database_rights": 1}',
+            b'{"confirm_rights": true, "include_story_database": "true", "confirm_story_database_rights": true}',
+            b'{"confirm_rights": true, "include_story_database": 1, "confirm_story_database_rights": true}',
+        ):
+            status, body = _request(
+                live_server, "POST", "/api/projects/share_db/share",
+                body=payload,
+                headers={"Content-Type": "application/json"},
+            )
+            assert status == 400, (payload, body)
+            if b'"include_story_database": true' in payload:
+                assert "db/story.db" in body["error"]
+                assert "full imported chapter text" in body["error"]
+            assert uploads == []
+            assert not (export_dir / "share_db.zip").exists()
+            assert not export_dir.exists()
+
+        # Both explicit boolean consents allow snapshot + archive + upload.
+        status, body = _request(
+            live_server, "POST", "/api/projects/share_db/share",
+            body=b'{"confirm_rights": true, "include_story_database": true, "confirm_story_database_rights": true}',
+            headers={"Content-Type": "application/json"},
+        )
+        assert status == 200, body
+        assert len(uploads) == 1
+        zip_file = export_dir / "share_db.zip"
+        assert zip_file.exists()
+
+        with zipfile.ZipFile(zip_file) as zf:
+            names = set(zf.namelist())
+            manifest = _json.loads(zf.read("manifest.json"))
+            extracted_db = tmp_path / "extracted_share_db.db"
+            extracted_db.write_bytes(zf.read("db/story.db"))
+
+        assert "db/story.db" in names
+        assert "raw.epub" not in names
+        assert ".env" not in names
+        assert manifest["schema_version"] == 2
+        assert manifest["includes_story_database"] is True
+        assert manifest["story_database"] == "db/story.db"
+
+        conn = sqlite3.connect(extracted_db)
+        try:
+            row = conn.execute("SELECT id, title FROM novel WHERE id = 'share_db'").fetchone()
+        finally:
+            conn.close()
+        assert row == ("share_db", "Shareable DB")
+
     def test_upload_defaults_to_the_generic_adapter_with_given_name_first(self, live_server: int) -> None:
         import tomllib
 

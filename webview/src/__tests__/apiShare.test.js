@@ -42,4 +42,44 @@ describe('api.shareProject', () => {
       })
     );
   });
+
+  test('includes include_story_database and confirm_story_database_rights only when opted in', async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ key: 'community/a-story/2.zip', url: 'https://cdn.example/2.zip' }),
+    });
+
+    await api.shareProject('a-story', true, {
+      includeStoryDatabase: true,
+      confirmStoryDatabaseRights: true,
+    });
+    expect(global.fetch).toHaveBeenLastCalledWith(
+      expect.stringMatching(/\/api\/projects\/a-story\/share$/),
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({
+          confirm_rights: true,
+          include_story_database: true,
+          confirm_story_database_rights: true,
+        }),
+      })
+    );
+
+    await api.shareProject('a-story', true, {
+      includeStoryDatabase: true,
+      confirmStoryDatabaseRights: false,
+    });
+    expect(global.fetch).toHaveBeenLastCalledWith(
+      expect.stringMatching(/\/api\/projects\/a-story\/share$/),
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({
+          confirm_rights: true,
+          include_story_database: true,
+          confirm_story_database_rights: false,
+        }),
+      })
+    );
+  });
 });

@@ -125,7 +125,51 @@ test('Share needs both the server switch and the rights checkbox', async () => {
   fireEvent.click(screen.getByLabelText('I confirm I have the rights to distribute this generated media'));
   await waitFor(() => expect(shareBtn).toBeEnabled());
   fireEvent.click(shareBtn);
-  await waitFor(() => expect(api.shareProject).toHaveBeenCalledWith('a-story', true));
+  await waitFor(() => expect(api.shareProject).toHaveBeenCalledWith('a-story', true, undefined));
+});
+
+test('Share requires second explicit consent when include_story_database is checked', async () => {
+  setup();
+  api.shareStatus.mockResolvedValue({ configured: true });
+  api.shareProject.mockResolvedValue({});
+  fireEvent.change(screen.getByLabelText('Story text'), { target: { value: 'A story.' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  await screen.findByRole('heading', { name: 'What do you want?' });
+  fireEvent.click(screen.getByRole('radio', { name: /Audiobook/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  const go = await screen.findByRole('button', { name: 'Start making it' });
+  await waitFor(() => expect(go).toBeEnabled());
+  fireEvent.click(go);
+  await screen.findByRole('heading', { name: 'Your story is ready' });
+
+  await waitFor(() => expect(api.shareStatus).toHaveBeenCalled());
+  const shareBtn = screen.getByRole('button', { name: 'Share' });
+  const dbToggle = screen.getByLabelText(/Include local narrative knowledge database/i);
+  expect(dbToggle).not.toBeChecked();
+  expect(screen.queryByLabelText(/full imported chapter text.*source-derived evidence and knowledge/i)).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByLabelText('I confirm I have the rights to distribute this generated media'));
+  await waitFor(() => expect(shareBtn).toBeEnabled());
+
+  fireEvent.click(dbToggle);
+  expect(dbToggle).toBeChecked();
+  expect(screen.queryByText(/raw source text is never included/i)).not.toBeInTheDocument();
+  expect(
+    screen.getByText(/db\/story\.db snapshot may contain the full imported chapter text.*only share it if you have the rights to distribute all of it/i)
+  ).toBeInTheDocument();
+  const dbConsent = screen.getByLabelText(/full imported chapter text.*source-derived evidence and knowledge/i);
+  expect(dbConsent).not.toBeChecked();
+  expect(shareBtn).toBeDisabled();
+
+  fireEvent.click(dbConsent);
+  await waitFor(() => expect(shareBtn).toBeEnabled());
+  fireEvent.click(shareBtn);
+  await waitFor(() =>
+    expect(api.shareProject).toHaveBeenCalledWith('a-story', true, {
+      includeStoryDatabase: true,
+      confirmStoryDatabaseRights: true,
+    })
+  );
 });
 
 test('Advanced groups Review, Settings and Research and starts folded', () => {

@@ -2804,15 +2804,30 @@ def make_handler(
                         return self._json(400, {"error": "expected a JSON object"})
                     cfg = ShareConfig.from_env()
                     rights_confirmed = body.get("confirm_rights")
+                    include_story_database = body.get("include_story_database", False)
+                    story_database_rights_confirmed = body.get("confirm_story_database_rights", False)
                     try:
-                        validate_share_request(cfg, rights_confirmed)
+                        validate_share_request(
+                            cfg,
+                            rights_confirmed,
+                            include_story_database=include_story_database,
+                            story_database_rights_confirmed=story_database_rights_confirmed,
+                        )
                         zip_path = build_export_zip(
-                            parts[2], handle.source.label, paths.novel_root(parts[2]),
+                            parts[2],
+                            handle.source.label,
+                            paths.novel_root(parts[2]),
                             paths.asset_dir(parts[2], "export") / f"{parts[2]}.zip",
+                            include_story_database=include_story_database,
+                            db_path=Path(handle.source.db_path) if include_story_database else None,
                         )
                         result = share_bundle(
-                            zip_path, parts[2], cfg,
+                            zip_path,
+                            parts[2],
+                            cfg,
                             rights_confirmed=rights_confirmed,
+                            include_story_database=include_story_database,
+                            story_database_rights_confirmed=story_database_rights_confirmed,
                         )
                     except FileNotFoundError as exc:
                         return self._json(404, {"error": str(exc)})
