@@ -1,11 +1,11 @@
 {
-  "mypy": 567,
+  "mypy": 1276,
   "mypy_targets": [
     "packages/core/src",
     "packages/pipeline/src"
   ],
   "mypy_version": "mypy 2.3.0 (compiled: yes)",
-  "ruff": 202,
+  "ruff": 243,
   "ruff_targets": [
     "packages"
   ]
