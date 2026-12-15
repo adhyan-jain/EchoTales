@@ -77,6 +77,19 @@ test('the reader shows the chapter from the URL and has no editing chrome', asyn
   expect(screen.queryByRole('button', { name: /corrections/i })).not.toBeInTheDocument();
 });
 
+test('the public Vercel build keeps project workspaces local', async () => {
+  const previous = process.env.REACT_APP_PUBLIC_SHOWCASE;
+  process.env.REACT_APP_PUBLIC_SHOWCASE = 'true';
+  try {
+    mount('/p/toy/read/2');
+    expect(await screen.findByRole('heading', { name: 'Run Phantasia on your computer' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Browse community' })).toHaveAttribute('href', '/community');
+  } finally {
+    if (previous === undefined) delete process.env.REACT_APP_PUBLIC_SHOWCASE;
+    else process.env.REACT_APP_PUBLIC_SHOWCASE = previous;
+  }
+});
+
 test('the reader asks for the cast as of the chapter it shows', async () => {
   mount('/p/toy/read/2');
   expect(await screen.findByRole('button', { name: /^Hero 3 mentions/ })).toBeInTheDocument();

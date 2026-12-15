@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "cd webview && npm ci",
-  "buildCommand": "cd webview && npm run build",
+  "buildCommand": "cd webview && REACT_APP_PUBLIC_SHOWCASE=true npm run build",
   "outputDirectory": "webview/build",
   "rewrites": [
     { "source": "/((?!api/|static/|community/catalog\\.json$|favicon\\.ico$|logo[0-9]+\\.png$|manifest\\.json$|robots\\.txt$|.*\\.[^/]+$).*)", "destination": "/index.html" }

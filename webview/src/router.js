@@ -1,6 +1,5 @@
 import React from 'react';
 import { createBrowserRouter, Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { api } from './api';
 import AuthGate from './components/app/AuthGate';
 import { CenterMessage } from './components/app/Chrome';
 import DesignGallery from './components/DesignGallery';
@@ -63,7 +62,7 @@ function NewProjectPage() {
 }
 
 function LocalWorkspaceGate() {
-  if (api.base) return <AuthGate />;
+  if (process.env.REACT_APP_PUBLIC_SHOWCASE !== 'true') return <AuthGate />;
   return (
     <main className="flex min-h-screen items-center justify-center bg-bg px-6 text-center text-text">
       <section className="max-w-lg rounded-2xl border border-border bg-surface p-8">
