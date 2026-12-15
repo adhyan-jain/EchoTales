@@ -1,5 +1,16 @@
 {
   "schema_version": 1,
-  "updated_at": null,
-  "items": []
+  "updated_at": "2026-12-15T12:00:00Z",
+  "items": [
+    {
+      "id": "ri-chapter-1-v75",
+      "title": "Reverend Insanity — Chapter 1",
+      "creator": "Phantasia",
+      "format": "Experimental comic · PDF + CBZ",
+      "description": "Latest exported full-chapter preview (v75, 11 pages). Automated checks still flagged extra faces, props, and setting mismatches; shared as a work in progress, not a verified adaptation.",
+      "cover_url": "/community/ri-chapter-1-cover.webp",
+      "read_url": "/community/ri-chapter-1.pdf",
+      "download_url": "/community/ri-chapter-1.cbz"
+    }
+  ]
 }

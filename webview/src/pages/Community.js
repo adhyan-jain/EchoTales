@@ -25,6 +25,21 @@ function safeHttpsUrl(value) {
   }
 }
 
+function safeCommunityUrl(value) {
+  if (typeof value !== 'string') return null;
+  if (value.startsWith('/') && !value.startsWith('//')) {
+    try {
+      const url = new URL(value, window.location.origin);
+      return url.origin === window.location.origin && url.pathname.startsWith('/community/')
+        ? `${url.pathname}${url.search}${url.hash}`
+        : null;
+    } catch {
+      return null;
+    }
+  }
+  return safeHttpsUrl(value);
+}
+
 function publicItems(value) {
   if (!value || value.schema_version !== 1 || !Array.isArray(value.items)) return [];
   return value.items.filter((item) => {
@@ -32,18 +47,18 @@ function publicItems(value) {
     if (item.creator != null && (typeof item.creator !== 'string' || item.creator.length > 100)) return false;
     if (item.format != null && (typeof item.format !== 'string' || item.format.length > 50)) return false;
     if (item.description != null && (typeof item.description !== 'string' || item.description.length > 600)) return false;
-    return safeHttpsUrl(item.download_url) || safeHttpsUrl(item.read_url);
+    return safeCommunityUrl(item.download_url) || safeCommunityUrl(item.read_url);
   });
 }
 
 function CommunityCard({ item }) {
-  const cover = safeHttpsUrl(item.cover_url);
-  const download = safeHttpsUrl(item.download_url);
-  const read = safeHttpsUrl(item.read_url);
+  const cover = safeCommunityUrl(item.cover_url);
+  const download = safeCommunityUrl(item.download_url);
+  const read = safeCommunityUrl(item.read_url);
   return (
     <article className="overflow-hidden rounded-2xl border border-border bg-surface">
       <div className="aspect-[4/3] bg-surface2">
-        {cover ? <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center"><BookOpen className="h-10 w-10 text-muted" aria-hidden="true" /></div>}
+        {cover ? <img src={cover} alt={`${item.title} cover`} loading="lazy" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center"><BookOpen className="h-10 w-10 text-muted" aria-hidden="true" /></div>}
       </div>
       <div className="p-5">
         <p className="text-xs font-medium uppercase tracking-wider text-accent">{item.format || 'Comic'}</p>
