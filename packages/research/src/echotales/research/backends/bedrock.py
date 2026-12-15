@@ -180,6 +180,12 @@ def chat(
     client: Any = None,
 ) -> BedrockReply:
     """One guarded Converse call. `messages` are `{"role", "content"}` with string content."""
+    from echotales.pipeline import runtime_policy
+
+    if not runtime_policy.is_research_profile():
+        raise FrontierRefused(
+            f"Hosted research provider requires {runtime_policy.RUNTIME_PROFILE_ENV}={runtime_policy.RESEARCH_PROFILE}."
+        )
     check_source(source_id)
     ledger.require_paid_ok()
     pin, pout = price_for(model)

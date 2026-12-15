@@ -87,7 +87,7 @@ def req(stage: str = "test") -> LLMRequest:
 
 
 def hybrid(**kw: object) -> Settings:
-    return Settings(llm_mode=LLMMode.HYBRID, **kw)  # type: ignore[arg-type]
+    return Settings(llm_mode=LLMMode.HYBRID, runtime_profile="research", **kw)  # type: ignore[arg-type]
 
 
 # ---------------------------------------------------------------------------

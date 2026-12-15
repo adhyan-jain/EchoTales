@@ -157,13 +157,17 @@ class ModelClient:
             return self.settings.model_backend
 
     def _provider_for(self, profile: TaskProfile, task: Task | None = None) -> LLMProvider:
+        from echotales.pipeline import runtime_policy
+
         if self._override is not None:
+            runtime_policy.require_llm_provider_instance(self._override, settings=self.settings)
             return self._override
 
         if self.backend is ModelBackend.STUB:
             return self._providers.setdefault("stub", StubProvider())
 
         if self.backend is ModelBackend.OLLAMA:
+            runtime_policy.require_local_host(self.settings.llm_local_host, surface="ollama", settings=self.settings)
             # `local-low` caps the director's context (and may swap its model): `compute.py` has the measurements.
             director = task is Task.PANEL_DIRECTION
             model = self._ollama_model(task, profile)
@@ -197,8 +201,11 @@ class ModelClient:
 
     def model_for(self, task: Task) -> str:
         """Which model this task resolves to under the current backend."""
+        from echotales.pipeline import runtime_policy
+
         profile = profile_for(task)
         if self._override is not None:
+            runtime_policy.require_llm_provider_instance(self._override, settings=self.settings)
             return self._override.model
         if self.backend is ModelBackend.STUB:
             return "stub"
@@ -257,8 +264,17 @@ class ModelClient:
         drop rather than a crash if a stage falls back.
         """
         backend = self.backend.value
-        if self.backend is ModelBackend.STUB or self._override is not None:
+        if self._override is not None:
+            from echotales.pipeline import runtime_policy
+
+            runtime_policy.require_llm_provider_instance(self._override, settings=self.settings)
             return PreflightResult(backend=backend, available=True, missing=[])
+        if self.backend is ModelBackend.STUB:
+            return PreflightResult(backend=backend, available=True, missing=[])
+
+        from echotales.pipeline import runtime_policy
+
+        runtime_policy.require_local_host(self.settings.llm_local_host, surface="ollama", settings=self.settings)
 
         required = models_required(backend, tasks)
 

@@ -369,6 +369,9 @@ def get_engine(name: str = "stub", **kwargs: object) -> TTSEngine:
     that quietly produced silent audio because of a typo would look like a
     successful render until someone listened to it.
     """
+    from echotales.pipeline import runtime_policy
+
+    runtime_policy.require_provider_allowed("audio", name, block_unknown=False)
     if name == "stub":
         return StubEngine(**kwargs)  # type: ignore[arg-type]
     if name == "chatterbox":

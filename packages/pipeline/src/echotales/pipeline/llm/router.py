@@ -94,8 +94,10 @@ class LLMRouter:
     @property
     def local(self) -> LLMProvider | None:
         if self._local is None and self.settings.llm_mode in (LLMMode.LOCAL, LLMMode.HYBRID):
+            from echotales.pipeline import runtime_policy
             from echotales.pipeline.llm.ollama import OllamaProvider
 
+            runtime_policy.require_local_host(self.settings.llm_local_host, surface="ollama", settings=self.settings)
             self._local = OllamaProvider(
                 model=self.settings.llm_local_model,
                 host=self.settings.llm_local_host,
@@ -171,6 +173,11 @@ class LLMRouter:
         DEFER on, which is the single highest-value use of the expensive tier.
         """
         self._calls += 1
+        from echotales.pipeline import runtime_policy
+
+        runtime_policy.require_llm_mode_allowed(self.settings.llm_mode, settings=self.settings)
+        if self._api is not None:
+            runtime_policy.require_llm_provider_instance(self._api, settings=self.settings)
         mode = self.settings.llm_mode
 
         if mode is LLMMode.STUB:

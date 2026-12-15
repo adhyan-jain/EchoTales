@@ -35,15 +35,11 @@ const ENGINE_LABELS = {
   noobai: 'NoobAI XL (local GPU)',
   illustrious: 'Illustrious (local GPU)',
   sdxl: 'SDXL (local GPU)',
-  runpod: 'RunPod (cloud)',
-  gemini: 'Gemini (cloud)',
-  openrouter: 'OpenRouter (cloud)',
 };
 
 const MODE_NOTES = {
   'local-low': 'Laptop-safe: one model at a time, a memory check before a render, and previews by default.',
   'local-high': 'Workstation: full chapters and no extra guards.',
-  cloud: 'Cloud: the models run on RunPod, so nothing is loaded on this machine.',
 };
 
 function minutes(seconds) {

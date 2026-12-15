@@ -370,19 +370,18 @@ describe('GenerationWorkspace', () => {
     expect(screen.getByRole('option', { name: /Flat test image/ })).not.toBeDisabled();
   });
 
-  test('cloud mode offers the hosted engine and no local ones', async () => {
+  test('local-high mode offers full chapters and local engines without cloud labels', async () => {
     api.listJobs.mockResolvedValue([]);
     api.compute.mockResolvedValue({
-      ...COMPUTE_STUB_ONLY, mode: 'cloud', default_tier: 'full', engines: ['stub', 'runpod'],
-      refusals: { stub: null, runpod: null }, scenes: { preview: 3, full: 70 },
-      llm_provider: 'runpod', llm_missing: ['ECHOTALES_RUNPOD_API_KEY'],
+      ...COMPUTE_STUB_ONLY, mode: 'local-high', default_tier: 'full', engines: ['stub', 'noobai'],
+      refusals: { stub: null, noobai: null }, scenes: { preview: 3, full: 70 },
+      llm_provider: 'ollama', llm_missing: [],
     });
     withToast(<GenerationWorkspace novelId="toy" />);
     await screen.findByRole('option', { name: 'Chapter 1' });
-    expect(await screen.findByRole('option', { name: /RunPod \(cloud\)/ })).not.toBeDisabled();
-    expect(screen.queryByRole('option', { name: /NoobAI/ })).not.toBeInTheDocument();
+    expect(await screen.findByRole('option', { name: /NoobAI XL \(local GPU\)/ })).not.toBeDisabled();
+    expect(screen.queryByRole('option', { name: /RunPod/i })).not.toBeInTheDocument();
     expect(screen.getByLabelText('Scope')).toHaveValue('full');
-    expect(screen.getByTestId('engine-note')).toHaveTextContent(/still needs ECHOTALES_RUNPOD_API_KEY/);
   });
 
   test('shows the panels of the newest render for redrawing instead of a not-available notice', async () => {

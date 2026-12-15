@@ -44,7 +44,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from echotales.pipeline import gpu
+from echotales.pipeline import gpu, runtime_policy
 from echotales.pipeline.engines import registry as engine_registry
 from echotales.pipeline.errors import ErrorCode, Refusal
 
@@ -83,6 +83,7 @@ def _norm(value: str | None) -> str:
 def parse_mode(value: str | None) -> str:
     """Normalise whatever was typed into one of `MODES`; an unknown value is an error, not a quiet default."""
     raw = _norm(value)
+    runtime_policy.require_local_compute_mode(raw)
     aliases = {"": LOCAL_LOW, "local": LOCAL_LOW, "low": LOCAL_LOW, "laptop": LOCAL_LOW, "high": LOCAL_HIGH,
                "workstation": LOCAL_HIGH}
     mode = aliases.get(raw, raw)
@@ -91,8 +92,16 @@ def parse_mode(value: str | None) -> str:
     return mode
 
 
-def _provider(value: str | None, allowed: tuple[str, ...], name: str) -> str:
+def _provider(
+    value: str | None,
+    allowed: tuple[str, ...],
+    name: str,
+    *,
+    kind: str,
+    settings: object | None = None,
+) -> str:
     raw = _norm(value)
+    runtime_policy.require_provider_allowed(kind, raw, env_var=name, settings=settings)
     if raw and raw not in allowed:
         raise ValueError(f"{name}={value!r} is not one of {', '.join(allowed)}")
     return raw
@@ -161,8 +170,8 @@ def policy(settings: object | None = None) -> ComputePolicy:
 
     s = settings or get_settings()
     mode = parse_mode(getattr(s, "compute", LOCAL_LOW))
-    llm = _provider(getattr(s, "llm_provider", ""), LLM_PROVIDERS, "ECHOTALES_LLM_PROVIDER")
-    image = _provider(getattr(s, "image_provider", ""), IMAGE_PROVIDERS, "ECHOTALES_IMAGE_PROVIDER")
+    llm = _provider(getattr(s, "llm_provider", ""), LLM_PROVIDERS, "ECHOTALES_LLM_PROVIDER", kind="llm", settings=s)
+    image = _provider(getattr(s, "image_provider", ""), IMAGE_PROVIDERS, "ECHOTALES_IMAGE_PROVIDER", kind="image", settings=s)
     if not llm:
         # An explicit choice wins; then the long-standing ECHOTALES_MODEL_BACKEND.
         llm = str(getattr(s.model_backend, "value", s.model_backend))

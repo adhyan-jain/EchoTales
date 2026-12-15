@@ -228,6 +228,9 @@ class SVDEngine:
 
 
 def get_engine(name: str = "stub", **kwargs: object) -> MotionClipEngine:
+    from echotales.pipeline import runtime_policy
+
+    runtime_policy.require_provider_allowed("video", name, block_unknown=False)
     if name == "stub":
         return StubMotionEngine(**kwargs)  # type: ignore[arg-type]
     if name == "svd":

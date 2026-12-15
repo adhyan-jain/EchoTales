@@ -1110,6 +1110,9 @@ def get_engine(name: str = "stub", **kwargs: object) -> PanelImageEngine:
     produced placeholder panels would look like a successful render until
     someone opened the images.
     """
+    from echotales.pipeline import runtime_policy
+
+    runtime_policy.require_provider_allowed("image", name, block_unknown=False)
     if name == "stub":
         return StubImageEngine(**kwargs)  # type: ignore[arg-type]
     if name == "sdxl":

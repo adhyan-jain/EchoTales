@@ -12,6 +12,7 @@ import json
 from enum import StrEnum
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 #: Repo-root `config.json` -- plain JSON on purpose, for values a human
@@ -299,8 +300,17 @@ class Settings(BaseSettings):
     conformal_alpha: float = 0.05
 
     # --- compute and providers (pipeline/compute.py) -------------------------------------------------------------
+    #: production (default, local-only) | research (explicit developer evaluation/research opt-in).
+    runtime_profile: str = "production"
     #: local-low | local-high. The default is the laptop-safe one; see compute.py for what each changes.
     compute: str = "local-low"
+
+    @field_validator("runtime_profile")
+    @classmethod
+    def _validate_runtime_profile(cls, value: str) -> str:
+        from echotales.pipeline.runtime_policy import parse_runtime_profile
+
+        return parse_runtime_profile(value)
     #: Optional overrides of what the preset picks. Empty means "follow the preset".
     llm_provider: str = ""
     image_provider: str = ""

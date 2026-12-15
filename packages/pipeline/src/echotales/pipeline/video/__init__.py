@@ -51,6 +51,9 @@ class StubVideoEngine:
 
 def get_video_engine(name: str = "stub") -> VideoEngine:
     """Factory selecting video engine backend by capability rather than vendor."""
+    from echotales.pipeline import runtime_policy
+
+    runtime_policy.require_provider_allowed("video", name)
     normalized = name.lower().strip()
     if normalized == "wan":
         return WanVideoEngine()

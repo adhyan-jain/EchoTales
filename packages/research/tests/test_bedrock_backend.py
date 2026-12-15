@@ -33,6 +33,7 @@ def _sandbox(tmp_path, monkeypatch):
     # Placeholder prices are only usable with the manual opt-in; verified rows are covered in test_pricing.
     monkeypatch.setenv("ECHOTALES_PRICE_MANUAL_OK", "1")
     monkeypatch.setattr("echotales.research.backends.pricing.VERIFIED_PRICING_PATH", tmp_path / "none.json")
+    monkeypatch.setenv("ECHOTALES_RUNTIME_PROFILE", "research")
     monkeypatch.setenv(ledger.PAID_ENV, "1")
     monkeypatch.setenv(b.BUDGET_ENV, "1.00")
 

@@ -19,6 +19,9 @@ def renderer_spec(backend: str) -> dict:
     This describes configured identity and settings; runtime integrity still
     comes from the adaptation preflight and GPU placement receipts.
     """
+    from echotales.pipeline import runtime_policy
+
+    runtime_policy.require_provider_allowed("image", backend)
     if backend == 'stub':
         return {'backend': 'stub', 'model_id': None, 'identity_status': 'no_model'}
     if backend == 'zimage':
@@ -51,6 +54,9 @@ def renderer_spec(backend: str) -> dict:
 
 
 def render_batch(requests: list[dict], *, backend: str) -> list[dict]:
+    from echotales.pipeline import runtime_policy
+
+    runtime_policy.require_provider_allowed("image", backend)
     if backend not in {'stub', 'zimage', 'klein'}:
         raise ValueError(f'unknown renderer backend: {backend}')
     prepared = []

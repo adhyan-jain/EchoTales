@@ -62,6 +62,9 @@ class OllamaProvider(LLMProvider):
     ) -> None:
         self._model = model
         self.host = (host or os.environ.get("OLLAMA_HOST") or DEFAULT_HOST).rstrip("/")
+        from echotales.pipeline import runtime_policy
+
+        runtime_policy.require_local_host(self.host, surface="ollama")
         # Long default timeout: an 8B model on a laptop GPU running an 8k
         # context is slow, and a spurious timeout mid-run would escalate a
         # perfectly answerable case to the paid tier and skew the report.

@@ -47,8 +47,12 @@ def test_defaults_are_track_a_with_no_capabilities() -> None:
 
 
 def test_override_beats_stub_backend_in_build_client(monkeypatch) -> None:
+    from echotales.pipeline.config import get_settings
+
+    monkeypatch.setenv("ECHOTALES_RUNTIME_PROFILE", "research")
     monkeypatch.setenv("ECHOTALES_MODEL_BACKEND", "stub")
     monkeypatch.setenv("ECHOTALES_LLM_PROVIDER", "stub")
+    get_settings(reload=True)
     store = Store(":memory:")
     assert _build_client(store) is None  # unchanged: stub means deterministic
     register_provider_override(_Fake())

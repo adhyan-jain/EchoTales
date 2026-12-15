@@ -24,7 +24,6 @@ const CHOICES = [
 
 const POLL_MS = 2000;
 const IN_FLIGHT = new Set(['PENDING', 'RUNNING']);
-const CLOUD_ENGINES = new Set(['runpod', 'gemini', 'openrouter']);
 
 const slugify = (s) =>
   s
@@ -263,8 +262,7 @@ function ComputerStep({ gpu, compute, loaded, mode, scope, setScope, canPictures
           </>
         ) : (
           <p>
-            No graphics card found. An audiobook will still work, but pictures need a graphics card
-            {canPictures ? ' (this computer is set up to draw them in the cloud instead).' : '.'}
+            No graphics card found. An audiobook will still work, but pictures need a local graphics card.
           </p>
         )}
       </div>
@@ -626,7 +624,7 @@ export default function Make() {
     [wantsPictures, wantsAudio]
   );
 
-  const canPictures = !!((gpu && gpu.available) || (compute && (compute.mode === 'cloud' || CLOUD_ENGINES.has(compute.default_engine))));
+  const canPictures = !!(gpu && gpu.available);
 
   const goStory = async () => {
     setError(null);
