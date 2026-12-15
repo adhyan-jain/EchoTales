@@ -433,10 +433,53 @@ class TestUploadSafety:
         monkeypatch.setattr(pipeline_paths, "asset_dir", lambda _nid, _kind: export_dir)
 
         uploads: list[tuple[str, str, str]] = []
+        objects: dict[tuple[str, str], tuple[bytes, str]] = {}
+
+        class _FakeBody:
+            def __init__(self, data: bytes) -> None:
+                self._data = data
+
+            def read(self) -> bytes:
+                return self._data
+
+        class _FakeS3Error(Exception):
+            def __init__(self, code: str, status: int) -> None:
+                super().__init__(code)
+                self.response = {"Error": {"Code": code}, "ResponseMetadata": {"HTTPStatusCode": status}}
 
         class _FakeS3:
             def upload_file(self, path: str, bucket: str, key: str) -> None:
+                data = Path(path).read_bytes()
+                etag = f'"etag-{len(uploads) + 1}"'
+                objects[(bucket, key)] = (data, etag)
                 uploads.append((path, bucket, key))
+
+            def get_object(self, *, Bucket: str, Key: str) -> dict[str, object]:
+                item = objects.get((Bucket, Key))
+                if item is None:
+                    raise _FakeS3Error("NoSuchKey", 404)
+                return {"Body": _FakeBody(item[0]), "ETag": item[1]}
+
+            def put_object(
+                self,
+                *,
+                Bucket: str,
+                Key: str,
+                Body: object,
+                ContentType: str = "",
+                IfNoneMatch: str | None = None,
+                IfMatch: str | None = None,
+            ) -> dict[str, object]:
+                raw = Body.read() if hasattr(Body, "read") else bytes(Body)  # type: ignore[arg-type]
+                existing = objects.get((Bucket, Key))
+                if IfNoneMatch == "*" and existing is not None:
+                    raise _FakeS3Error("PreconditionFailed", 412)
+                if IfMatch is not None and (existing is None or existing[1] != IfMatch):
+                    raise _FakeS3Error("PreconditionFailed", 412)
+                etag = f'"etag-{len(uploads) + 1}"'
+                objects[(Bucket, Key)] = (raw, etag)
+                uploads.append((ContentType, Bucket, Key))
+                return {"ETag": etag}
 
         fake_boto3 = types.ModuleType("boto3")
         fake_boto3.client = lambda *_args, **_kwargs: _FakeS3()  # type: ignore[attr-defined]
@@ -476,8 +519,10 @@ class TestUploadSafety:
         )
         assert status == 200, body
         assert (export_dir / "share_ok.zip").exists()
-        assert len(uploads) == 1
+        assert len(uploads) == 2
         assert body["url"].startswith("https://cdn.example.org/community/share-ok/")
+        assert body["published"] is True
+        assert body["catalog_key"] == "community/catalog.json"
 
     def test_share_story_database_opt_in_and_second_consent_gate(
         self, live_server: LivePort, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
@@ -500,10 +545,53 @@ class TestUploadSafety:
         monkeypatch.setattr(pipeline_paths, "asset_dir", lambda _nid, _kind: export_dir)
 
         uploads: list[tuple[str, str, str]] = []
+        objects: dict[tuple[str, str], tuple[bytes, str]] = {}
+
+        class _FakeBody:
+            def __init__(self, data: bytes) -> None:
+                self._data = data
+
+            def read(self) -> bytes:
+                return self._data
+
+        class _FakeS3Error(Exception):
+            def __init__(self, code: str, status: int) -> None:
+                super().__init__(code)
+                self.response = {"Error": {"Code": code}, "ResponseMetadata": {"HTTPStatusCode": status}}
 
         class _FakeS3:
             def upload_file(self, path: str, bucket: str, key: str) -> None:
+                data = Path(path).read_bytes()
+                etag = f'"etag-{len(uploads) + 1}"'
+                objects[(bucket, key)] = (data, etag)
                 uploads.append((path, bucket, key))
+
+            def get_object(self, *, Bucket: str, Key: str) -> dict[str, object]:
+                item = objects.get((Bucket, Key))
+                if item is None:
+                    raise _FakeS3Error("NoSuchKey", 404)
+                return {"Body": _FakeBody(item[0]), "ETag": item[1]}
+
+            def put_object(
+                self,
+                *,
+                Bucket: str,
+                Key: str,
+                Body: object,
+                ContentType: str = "",
+                IfNoneMatch: str | None = None,
+                IfMatch: str | None = None,
+            ) -> dict[str, object]:
+                raw = Body.read() if hasattr(Body, "read") else bytes(Body)  # type: ignore[arg-type]
+                existing = objects.get((Bucket, Key))
+                if IfNoneMatch == "*" and existing is not None:
+                    raise _FakeS3Error("PreconditionFailed", 412)
+                if IfMatch is not None and (existing is None or existing[1] != IfMatch):
+                    raise _FakeS3Error("PreconditionFailed", 412)
+                etag = f'"etag-{len(uploads) + 1}"'
+                objects[(Bucket, Key)] = (raw, etag)
+                uploads.append((ContentType, Bucket, Key))
+                return {"ETag": etag}
 
         fake_boto3 = types.ModuleType("boto3")
         fake_boto3.client = lambda *_args, **_kwargs: _FakeS3()  # type: ignore[attr-defined]
@@ -543,7 +631,8 @@ class TestUploadSafety:
             headers={"Content-Type": "application/json"},
         )
         assert status == 200, body
-        assert len(uploads) == 1
+        assert len(uploads) == 2
+        assert body["published"] is True
         zip_file = export_dir / "share_db.zip"
         assert zip_file.exists()
 

@@ -7,23 +7,28 @@ download never needs any of this.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
 import sqlite3
 import tempfile
 import time
+import uuid
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 #: Same folders the Studio's output library lists; the export is "what you see there", nothing else.
 EXPORT_KINDS = ("panels", "video", "audio", "pages")
 EXPORT_MANIFEST_SCHEMA_VERSION = 2
+CATALOG_SCHEMA_VERSION = 1
 STORY_DATABASE_ARCHIVE_PATH = "db/story.db"
+_MAX_CONDITIONAL_RETRIES = 5
 
-_README = """This folder was made with EchoTales (https://github.com/adhyan-jain/EchoTales).
+_README = """This folder was made with Phantasia (formerly EchoTales) (https://github.com/adhyan-jain/EchoTales).
 panels/  comic images     audio/  voice recordings     video/  finished clips
 db/story.db (when opted in)  narrative knowledge database snapshot (may contain full imported chapter text and source-derived evidence/knowledge)
 Only share generated media and any opted-in db/story.db snapshot (including imported chapter text and source-derived evidence/knowledge) if you have the rights to distribute all of it.
@@ -130,6 +135,11 @@ class ShareConfig:
     secret_key: str | None
     prefix: str = "community"
     public_base_url: str | None = None
+    catalog_key: str | None = None
+
+    @property
+    def resolved_catalog_key(self) -> str:
+        return (self.catalog_key or "").strip().lstrip("/") or f"{self.prefix}/catalog.json"
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> ShareConfig | None:
@@ -138,20 +148,41 @@ class ShareConfig:
         bucket, ak, sk = (e.get(k, "").strip() for k in ("ECHOTALES_SHARE_BUCKET", "ECHOTALES_SHARE_ACCESS_KEY", "ECHOTALES_SHARE_SECRET_KEY"))
         if not bucket or bool(ak) != bool(sk):
             return None
+        prefix = e.get("ECHOTALES_SHARE_PREFIX", "community").strip().strip("/") or "community"
+        catalog_key = e.get("ECHOTALES_SHARE_CATALOG_KEY", "").strip().lstrip("/") or f"{prefix}/catalog.json"
         return cls(
             endpoint_url=e.get("ECHOTALES_SHARE_ENDPOINT", "").strip() or None,
             bucket=bucket,
             access_key=ak or None,
             secret_key=sk or None,
-            prefix=e.get("ECHOTALES_SHARE_PREFIX", "community").strip().strip("/") or "community",
+            prefix=prefix,
             public_base_url=(e.get("ECHOTALES_SHARE_PUBLIC_URL", "").strip().rstrip("/") or None),
+            catalog_key=catalog_key,
         )
 
 
+def _public_https_base_url(cfg: ShareConfig) -> str | None:
+    """Return a clean HTTPS public base URL without credentials, query strings, or fragments."""
+    raw = (cfg.public_base_url or "").strip().rstrip("/")
+    if not raw:
+        return None
+    parsed = urlsplit(raw)
+    if parsed.scheme.lower() != "https" or not parsed.netloc:
+        return None
+    if parsed.username is not None or parsed.password is not None or "@" in parsed.netloc or parsed.query or parsed.fragment:
+        return None
+    return raw
+
+
 def share_status(env: dict[str, str] | None = None) -> dict[str, Any]:
-    """What the UI may show: whether sharing is on and where, never a key."""
+    """What the UI may show: whether storage and public catalog are configured, never a key."""
     cfg = ShareConfig.from_env(env)
-    return {"configured": cfg is not None, "destination": cfg.bucket if cfg else None}
+    catalog_configured = bool(cfg is not None and _public_https_base_url(cfg) is not None)
+    return {
+        "configured": cfg is not None,
+        "catalog_configured": catalog_configured,
+        "destination": cfg.bucket if cfg else None,
+    }
 
 
 class ShareError(Exception):
@@ -183,6 +214,173 @@ def validate_share_request(
             )
 
 
+def _error_code_and_status(exc: Exception) -> tuple[str, int | None]:
+    response = getattr(exc, "response", None)
+    if not isinstance(response, dict):
+        return ("", None)
+    err = response.get("Error")
+    code = str(err.get("Code", "")) if isinstance(err, dict) else ""
+    meta = response.get("ResponseMetadata")
+    status = meta.get("HTTPStatusCode") if isinstance(meta, dict) else None
+    return (code, status if isinstance(status, int) else None)
+
+
+def _is_not_found(exc: Exception) -> bool:
+    if isinstance(exc, KeyError):
+        return True
+    code, status = _error_code_and_status(exc)
+    return code in ("NoSuchKey", "404", "NotFound") or status == 404
+
+
+def _is_conditional_conflict(exc: Exception) -> bool:
+    code, status = _error_code_and_status(exc)
+    return code in ("PreconditionFailed", "ConditionalRequestConflict") or status in (409, 412)
+
+
+def _is_unsupported_conditional(exc: Exception) -> bool:
+    if isinstance(exc, TypeError) or exc.__class__.__name__ == "ParamValidationError":
+        return True
+    code, status = _error_code_and_status(exc)
+    return code in ("NotImplemented", "UnsupportedHeader", "InvalidRequest", "InvalidArgument") or status == 501
+
+
+def _require_conditional_write_support(client: Any) -> None:
+    if not callable(getattr(client, "put_object", None)):
+        raise ShareError("S3 client does not support conditional writes (put_object with If-Match/If-None-Match)")
+    meta = getattr(client, "meta", None)
+    service_model = getattr(meta, "service_model", None)
+    if service_model is not None:
+        try:
+            op = service_model.operation_model("PutObject")
+            members = getattr(getattr(op, "input_shape", None), "members", {}) or {}
+            if "IfNoneMatch" not in members or "IfMatch" not in members:
+                raise ShareError("S3 SDK does not support conditional writes (If-Match/If-None-Match)")
+        except ShareError:
+            raise
+        except Exception:
+            pass
+
+
+def _upload_bundle(client: Any, zip_path: Path, bucket: str, prefix: str, slug: str) -> str:
+    """Upload the export ZIP using multipart-capable upload_file and a collision-resistant key."""
+    timestamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
+    key = f"{prefix}/{slug}/{timestamp}-{uuid.uuid4().hex[:12]}.zip"
+    client.upload_file(str(zip_path), bucket, key)
+    return key
+
+
+def _catalog_entry_id(slug: str, key: str) -> str:
+    """Derive a collision-resistant per-upload catalog ID tied to the uploaded bundle key."""
+    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:12]
+    prefix = (slug.strip("-") or "story")[:107]
+    return f"{prefix}-{digest}"
+
+
+def _build_catalog_entry(
+    *,
+    entry_id: str,
+    title: str,
+    media_format: str,
+    download_url: str,
+    include_story_database: bool,
+) -> dict[str, str]:
+    clean_id = (entry_id.strip() or "story")[:120]
+    clean_title = (title.strip() or clean_id)[:160]
+    clean_format = (media_format.strip() or "Bundle")[:50]
+    if include_story_database:
+        description = (
+            "Shared Phantasia (formerly EchoTales) media bundle with opted-in db/story.db snapshot "
+            "(may contain full imported chapter text and source-derived evidence/knowledge)."
+        )
+    else:
+        description = "Shared Phantasia (formerly EchoTales) media bundle (generated panels, audio, video, and pages)."
+    return {
+        "id": clean_id,
+        "title": clean_title,
+        "format": clean_format,
+        "description": description[:600],
+        "download_url": download_url,
+    }
+
+
+def _publish_catalog_entry(
+    client: Any,
+    bucket: str,
+    catalog_key: str,
+    entry: dict[str, str],
+) -> None:
+    """Read-modify-write the static community catalog using S3 ETag/If-Match or If-None-Match."""
+    _require_conditional_write_support(client)
+    if not callable(getattr(client, "get_object", None)):
+        raise ShareError("S3 client does not support get_object for conditional catalog updates")
+
+    for _attempt in range(_MAX_CONDITIONAL_RETRIES):
+        etag: str | None = None
+        items: list[dict[str, Any]] = []
+        try:
+            obj = client.get_object(Bucket=bucket, Key=catalog_key)
+            if not isinstance(obj, dict) or "Body" not in obj:
+                raise ShareError("S3 get_object response missing Body for conditional catalog update")
+            body = obj["Body"]
+            try:
+                raw_body = body.read()
+            finally:
+                close = getattr(body, "close", None)
+                if callable(close):
+                    close()
+            raw_text = raw_body.decode("utf-8") if isinstance(raw_body, bytes) else str(raw_body)
+            parsed = json.loads(raw_text)
+            if (
+                not isinstance(parsed, dict)
+                or parsed.get("schema_version") != CATALOG_SCHEMA_VERSION
+                or not isinstance(parsed.get("items"), list)
+            ):
+                raise ShareError("existing community catalog has an unsupported schema")
+            for it in parsed["items"]:
+                if not isinstance(it, dict) or not isinstance(it.get("id"), str) or not it["id"].strip():
+                    raise ShareError("existing community catalog contains a malformed item entry")
+                items.append(dict(it))
+            etag = obj.get("ETag")
+            if not isinstance(etag, str) or not etag.strip():
+                raise ShareError("S3 get_object response missing ETag for conditional catalog update")
+        except ShareError:
+            raise
+        except Exception as exc:
+            if not _is_not_found(exc):
+                raise ShareError(f"could not read existing community catalog: {exc}") from exc
+
+        updated_items = [entry, *(existing for existing in items if existing.get("id") != entry["id"])]
+
+        catalog_payload = {
+            "schema_version": CATALOG_SCHEMA_VERSION,
+            "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "items": updated_items,
+        }
+        body_bytes = (json.dumps(catalog_payload, indent=2) + "\n").encode("utf-8")
+        put_kwargs: dict[str, Any] = {
+            "Bucket": bucket,
+            "Key": catalog_key,
+            "Body": body_bytes,
+            "ContentType": "application/json",
+        }
+        if etag is not None:
+            put_kwargs["IfMatch"] = etag
+        else:
+            put_kwargs["IfNoneMatch"] = "*"
+
+        try:
+            client.put_object(**put_kwargs)
+            return
+        except Exception as exc:
+            if _is_unsupported_conditional(exc):
+                raise ShareError("S3 client or endpoint does not support conditional writes (If-Match/If-None-Match)") from exc
+            if _is_conditional_conflict(exc):
+                continue
+            raise ShareError(f"catalog write failed: {exc}") from exc
+
+    raise ShareError(f"catalog update conflicted after {_MAX_CONDITIONAL_RETRIES} attempts")
+
+
 def share_bundle(
     zip_path: Path,
     novel_id: str,
@@ -191,9 +389,11 @@ def share_bundle(
     rights_confirmed: bool,
     include_story_database: bool = False,
     story_database_rights_confirmed: bool = False,
+    title: str | None = None,
+    media_format: str = "Bundle",
     client: Any = None,
-) -> dict[str, str]:
-    """Upload the export ZIP once the user has confirmed they hold the rights. Returns {"key", "url"}.
+) -> dict[str, Any]:
+    """Upload the export ZIP once the user has confirmed they hold the rights, then publish to catalog if configured.
 
     `client` is an S3 client; tests pass a fake, real runs build a boto3 one lazily so boto3 stays an optional
     install for people who only download.
@@ -222,7 +422,40 @@ def share_bundle(
             ),
         )
     slug = _SLUG.sub("-", novel_id.lower()).strip("-") or "story"
-    key = f"{cfg.prefix}/{slug}/{time.strftime('%Y%m%d-%H%M%S', time.gmtime())}.zip"
-    client.upload_file(str(zip_path), cfg.bucket, key)
-    url = f"{cfg.public_base_url}/{key}" if cfg.public_base_url else f"s3://{cfg.bucket}/{key}"
-    return {"key": key, "url": url}
+    key = _upload_bundle(client, zip_path, cfg.bucket, cfg.prefix, slug)
+    https_base = _public_https_base_url(cfg)
+    if https_base is None:
+        return {
+            "key": key,
+            "url": f"s3://{cfg.bucket}/{key}",
+            "published": False,
+            "catalog_key": None,
+            "warning": "Bundle uploaded, but no HTTPS public base URL is configured so it was not added to the community catalog.",
+        }
+
+    url = f"{https_base}/{key}"
+    catalog_key = cfg.resolved_catalog_key
+    entry = _build_catalog_entry(
+        entry_id=_catalog_entry_id(slug, key),
+        title=title or novel_id,
+        media_format=media_format,
+        download_url=url,
+        include_story_database=include_story_database,
+    )
+    try:
+        _publish_catalog_entry(client, cfg.bucket, catalog_key, entry)
+    except ShareError as exc:
+        return {
+            "key": key,
+            "url": url,
+            "published": False,
+            "catalog_key": catalog_key,
+            "warning": f"Bundle uploaded, but community catalog publication failed: {exc}",
+        }
+
+    return {
+        "key": key,
+        "url": url,
+        "published": True,
+        "catalog_key": catalog_key,
+    }

@@ -310,17 +310,26 @@ function ComputerStep({ gpu, compute, loaded, mode, scope, setScope, canPictures
 
 function SharePanel({ novelId }) {
   const [configured, setConfigured] = useState(null);
+  const [catalogConfigured, setCatalogConfigured] = useState(null);
   const [confirmed, setConfirmed] = useState(false);
   const [includeStoryDatabase, setIncludeStoryDatabase] = useState(false);
   const [dbConfirmed, setDbConfirmed] = useState(false);
-  const [state, setState] = useState({ busy: false, message: null, ok: false });
+  const [state, setState] = useState({ busy: false, message: null, ok: false, warning: false });
 
   useEffect(() => {
     let alive = true;
     api
       .shareStatus()
-      .then((s) => alive && setConfigured(!!(s && s.configured)))
-      .catch(() => alive && setConfigured(false));
+      .then((s) => {
+        if (!alive) return;
+        setConfigured(!!(s && s.configured));
+        setCatalogConfigured(!!(s && s.catalog_configured));
+      })
+      .catch(() => {
+        if (!alive) return;
+        setConfigured(false);
+        setCatalogConfigured(false);
+      });
     return () => {
       alive = false;
     };
@@ -333,7 +342,7 @@ function SharePanel({ novelId }) {
 
   const share = () => {
     if (!confirmed || (includeStoryDatabase && !dbConfirmed)) return;
-    setState({ busy: true, message: null, ok: false });
+    setState({ busy: true, message: null, ok: false, warning: false });
     api
       .shareProject(
         novelId,
@@ -342,11 +351,20 @@ function SharePanel({ novelId }) {
           ? { includeStoryDatabase: true, confirmStoryDatabaseRights: dbConfirmed }
           : undefined
       )
-      .then(() => setState({ busy: false, message: 'Shared. Thank you.', ok: true }))
+      .then((res) => {
+        if (res && res.published === true) {
+          setState({ busy: false, message: 'Shared and listed in the community catalog. Thank you.', ok: true, warning: false });
+          return;
+        }
+        const warningMessage =
+          (res && res.warning) || 'Bundle uploaded, but it was not listed in the public community catalog.';
+        setState({ busy: false, message: warningMessage, ok: true, warning: true });
+      })
       .catch((err) =>
         setState({
           busy: false,
           ok: false,
+          warning: false,
           message: err && err.status === 404 ? 'Sharing is not available on this server yet.' : describeError(err, 'Could not share this story.'),
         })
       );
@@ -393,11 +411,19 @@ function SharePanel({ novelId }) {
           </label>
         )}
         {configured === false && <p className="text-muted">Sharing is off. You can turn it on in Settings.</p>}
+        {configured === true && catalogConfigured === false && (
+          <p className="text-muted">
+            Storage is configured, but no HTTPS public catalog URL is set. Sharing will upload your bundle without listing it in the public Community catalog.
+          </p>
+        )}
+        {configured === true && catalogConfigured === true && (
+          <p className="text-muted">Storage and public Community catalog are configured.</p>
+        )}
         <Button variant="secondary" disabled={!configured || !confirmed || (includeStoryDatabase && !dbConfirmed) || state.busy || state.ok} onClick={share}>
           {state.busy ? 'Sharing...' : 'Share'}
         </Button>
         {state.message && (
-          <p role="status" className={state.ok ? 'text-success' : 'text-danger'}>
+          <p role="status" className={state.ok ? (state.warning ? 'text-muted' : 'text-success') : 'text-danger'}>
             {state.message}
           </p>
         )}

@@ -2828,6 +2828,7 @@ def make_handler(
                             rights_confirmed=rights_confirmed,
                             include_story_database=include_story_database,
                             story_database_rights_confirmed=story_database_rights_confirmed,
+                            title=handle.source.label,
                         )
                     except FileNotFoundError as exc:
                         return self._json(404, {"error": str(exc)})

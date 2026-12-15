@@ -172,6 +172,69 @@ test('Share requires second explicit consent when include_story_database is chec
   );
 });
 
+test('Share distinguishes storage configured from public catalog configured and reports published status', async () => {
+  setup();
+  api.shareStatus.mockResolvedValue({ configured: true, catalog_configured: false });
+  api.shareProject.mockResolvedValue({
+    key: 'community/a-story/1.zip',
+    url: 's3://gallery/community/a-story/1.zip',
+    published: false,
+    warning: 'Bundle uploaded, but no HTTPS public base URL is configured so it was not added to the community catalog.',
+  });
+  fireEvent.change(screen.getByLabelText('Story text'), { target: { value: 'A story.' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  await screen.findByRole('heading', { name: 'What do you want?' });
+  fireEvent.click(screen.getByRole('radio', { name: /Audiobook/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  const go = await screen.findByRole('button', { name: 'Start making it' });
+  await waitFor(() => expect(go).toBeEnabled());
+  fireEvent.click(go);
+  await screen.findByRole('heading', { name: 'Your story is ready' });
+
+  await waitFor(() => expect(api.shareStatus).toHaveBeenCalled());
+  expect(
+    screen.getByText(/Storage is configured, but no HTTPS public catalog URL is set/i)
+  ).toBeInTheDocument();
+
+  fireEvent.click(screen.getByLabelText('I confirm I have the rights to distribute this generated media'));
+  const shareBtn = screen.getByRole('button', { name: 'Share' });
+  await waitFor(() => expect(shareBtn).toBeEnabled());
+  fireEvent.click(shareBtn);
+  expect(
+    await screen.findByText(/Bundle uploaded, but no HTTPS public base URL is configured/i)
+  ).toBeInTheDocument();
+  expect(screen.queryByText(/Shared and listed in the community catalog/i)).not.toBeInTheDocument();
+});
+
+test('Share shows catalog listed message when published is true', async () => {
+  setup();
+  api.shareStatus.mockResolvedValue({ configured: true, catalog_configured: true });
+  api.shareProject.mockResolvedValue({
+    key: 'community/a-story/1.zip',
+    url: 'https://cdn.example.org/community/a-story/1.zip',
+    published: true,
+    catalog_key: 'community/catalog.json',
+  });
+  fireEvent.change(screen.getByLabelText('Story text'), { target: { value: 'A story.' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  await screen.findByRole('heading', { name: 'What do you want?' });
+  fireEvent.click(screen.getByRole('radio', { name: /Audiobook/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  const go = await screen.findByRole('button', { name: 'Start making it' });
+  await waitFor(() => expect(go).toBeEnabled());
+  fireEvent.click(go);
+  await screen.findByRole('heading', { name: 'Your story is ready' });
+
+  await waitFor(() => expect(api.shareStatus).toHaveBeenCalled());
+  expect(screen.getByText(/Storage and public Community catalog are configured\./i)).toBeInTheDocument();
+
+  fireEvent.click(screen.getByLabelText('I confirm I have the rights to distribute this generated media'));
+  const shareBtn = screen.getByRole('button', { name: 'Share' });
+  await waitFor(() => expect(shareBtn).toBeEnabled());
+  fireEvent.click(shareBtn);
+  expect(await screen.findByText(/Shared and listed in the community catalog\. Thank you\./i)).toBeInTheDocument();
+});
+
 test('Advanced groups Review, Settings and Research and starts folded', () => {
   render(
     <MemoryRouter initialEntries={['/p/toy']}>
