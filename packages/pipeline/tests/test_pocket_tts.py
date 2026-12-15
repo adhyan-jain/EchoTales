@@ -8,13 +8,13 @@ import wave
 from pathlib import Path
 
 import pytest
-import torch
 from echotales.pipeline import compute
 from echotales.pipeline.engines import registry
 from echotales.pipeline.voice.engine import SynthesisRequest, get_engine
 
 
 def _install_fake_pocket_tts(monkeypatch, *, has_voice_cloning: bool = False):
+    torch = pytest.importorskip("torch", reason="Pocket TTS engine requires the optional torch runtime")
     calls: list[tuple[str, object]] = []
 
     class FakeModel:

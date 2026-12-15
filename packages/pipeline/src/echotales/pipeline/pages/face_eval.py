@@ -13,7 +13,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
-import cv2
 import numpy as np
 from huggingface_hub import hf_hub_download
 from PIL import Image
@@ -106,6 +105,7 @@ def detect_face_boxes(
     elif detector == "cascade":
         cas = _get_cascade()
         if cas is not None:
+            cv2 = _get_cv2()
             gray = cv2.cvtColor(np.asarray(img), cv2.COLOR_RGB2GRAY)
             gray = cv2.equalizeHist(gray)
             rects = cas.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=3, minSize=(32, 32))
@@ -155,6 +155,7 @@ def _get_clip_components(*, device: str = "cpu"):
 
 def _get_cascade():
     if "cascade" not in _SESS_CACHE:
+        cv2 = _get_cv2()
         cc_cls = getattr(cv2, "CascadeClassifier", None)
         if cc_cls is not None:
             for p in _CASCADE_CANDIDATES:
@@ -203,6 +204,7 @@ def detect_face_crop(
     elif detector == "cascade":
         cas = _get_cascade()
         if cas is not None:
+            cv2 = _get_cv2()
             gray = cv2.cvtColor(np.asarray(img), cv2.COLOR_RGB2GRAY)
             gray = cv2.equalizeHist(gray)
             rects = cas.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=3, minSize=(32, 32))
@@ -217,6 +219,13 @@ def detect_face_crop(
     x0, x1 = int(w * 0.2), int(w * 0.8)
     y0, y1 = 0, int(h * 0.65)
     return FaceCropResult(img.crop((x0, y0, x1, y1)), False, 0.0, (x0, y0, x1, y1))
+
+
+def _get_cv2():
+    """Load OpenCV only for cascade detection; score-only consumers do not need the optional wheel."""
+    import cv2
+
+    return cv2
 
 
 def embed_face(
