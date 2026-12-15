@@ -44,6 +44,9 @@ def worker_for(model_key: str) -> Any:
     return _WORKERS[profile.key]
 
 
+_DEFAULT_WORKER_FACTORY = worker_for
+
+
 def release_worker(model_key: str) -> None:
     """Free the card held by `model_key`'s worker (a no-op when it was never loaded or has nothing to free).
 
@@ -84,7 +87,10 @@ def generate_compiled_batch(
     # Explicitly injected workers are used by tests and offline harnesses. Real
     # production workers run in a child because admission violations must never
     # terminate the long-lived Studio/CLI server process.
-    if model_profile(model_key).key in _INJECTED_WORKERS:
+    if (
+        model_profile(model_key).key in _INJECTED_WORKERS
+        or worker_for is not _DEFAULT_WORKER_FACTORY
+    ):
         return _generate_compiled_batch_inline(
             requests, sections_list, model_key, greyscale=greyscale
         )

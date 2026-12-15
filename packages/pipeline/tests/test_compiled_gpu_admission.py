@@ -31,6 +31,7 @@ def test_production_compiled_route_uses_admitted_worker_and_records_session(
     )
     worker = SimpleNamespace(stats=[])
     monkeypatch.setattr(compiled_route, "worker_for", lambda model_key: worker)
+    monkeypatch.setattr(compiled_route, "_DEFAULT_WORKER_FACTORY", compiled_route.worker_for)
 
     failed = compiled_route.generate_compiled_batch(
         [request], [[("panel", "misty harbor")]], key, greyscale=False
