@@ -449,3 +449,28 @@ def test_storyboard_symbolic_memory_and_reaction_briefs(tmp_path) -> None:
     assert react_brief.characters[0].name == "Bai Ning Bing"
     assert react_brief.characters[0].lead is True
 
+
+def test_compile_prompt_rejects_missing_protected_clause() -> None:
+    brief = PanelBrief(
+        novel_id="synthetic",
+        characters=[CharacterBrief(name="Rin", gender="female", lead=True)],
+        location="moonlit bridge",
+        staging="Set: stone courtyard",
+        composition="Rin stands alone in the courtyard.",
+        protected={"place": "moonlit bridge"},
+    )
+    with pytest.raises(ValueError, match="protected prompt clauses missing: \\['place'\\]"):
+        compile_prompt(brief, model_profile("z-image-turbo"))
+
+    kept = compile_prompt(
+        PanelBrief(
+            novel_id="synthetic",
+            characters=[CharacterBrief(name="Rin", gender="female", lead=True)],
+            location="moonlit bridge",
+            composition="Rin stands on the moonlit bridge.",
+        ),
+        model_profile("z-image-turbo"),
+        protected={"place": "moonlit bridge"},
+    )
+    assert "moonlit bridge" in kept.positive
+

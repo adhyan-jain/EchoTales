@@ -272,6 +272,8 @@ class PanelBrief:
     panel_geometry: str = "rectangle"
     #: Active volume color/light segment palette (e.g. "battle_dusk", "calm_dawn").
     segment_palette: str = ""
+    #: Optional clauses that must survive final compilation verbatim.
+    protected: dict[str, str] = field(default_factory=dict)
 
 
 
@@ -498,14 +500,22 @@ def compile_prompt(
     profile: ModelProfile | None = None,
     *,
     appearance: AppearanceInText = AppearanceInText.SHORT,
+    protected: dict[str, str] | None = None,
 ) -> CompiledPrompt:
     """Compile `brief` for `profile`'s prompt format. Never truncates, never drops a section."""
     profile = profile or model_profile()
     if profile.family is PromptFormat.ANIMA:
-        return _compile_anima(brief, profile, appearance)
-    if profile.family is PromptFormat.NATURAL:
-        return _compile_natural(brief, profile, appearance)
-    return _compile_sdxl(brief, profile, appearance)
+        compiled = _compile_anima(brief, profile, appearance)
+    elif profile.family is PromptFormat.NATURAL:
+        compiled = _compile_natural(brief, profile, appearance)
+    else:
+        compiled = _compile_sdxl(brief, profile, appearance)
+    eff_protected = {**brief.protected, **(protected or {})}
+    if eff_protected:
+        from .semantic_compiler import validate_prompt
+
+        validate_prompt(compiled.positive, eff_protected)
+    return compiled
 
 
 _NATURAL_SHOT = {"wide": "A wide establishing shot", "medium": "A medium shot", "close": "A close-up portrait"}

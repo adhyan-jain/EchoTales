@@ -751,3 +751,43 @@ def test_high_klein_scoped_sheets_flow_and_resume(tmp_path, monkeypatch):
     assert json.loads(Path(resumed["manifest"]).read_text())["design_sheets"][0]["reused"]
     assert sum(row["panel_id"].startswith("sheet_") for row in calls) == old_sheet_calls
     store.close()
+
+
+def test_end_to_end_protected_clause_rejection_and_dispatch_digest_match(tmp_path, monkeypatch):
+    import pytest
+    from echotales.pipeline import adaptation
+    from echotales.pipeline.render.engine import render_batch
+
+    row = {
+        "panel_id": "synthetic:1:0",
+        "prompt": "A lantern on a pier",
+        "protected": {"object": "silver lantern"},
+        "output_path": str(tmp_path / "rejected.png"),
+        "seed": 7,
+        "width": 64,
+        "height": 64,
+        "references": [],
+    }
+    with pytest.raises(ValueError, match="protected prompt clauses missing: \\['object'\\]"):
+        render_batch([row], backend="stub")
+    assert not (tmp_path / "rejected.png").exists()
+
+    dispatched = []
+    real_render = adaptation._render
+
+    def recording_render(requests, backend):
+        dispatched.extend(dict(req) for req in requests)
+        return real_render(requests, backend)
+
+    monkeypatch.setattr(adaptation, "_render", recording_render)
+    result = adapt_board(board(), data_root=tmp_path, fmt="comic")
+    out = Path(result["out_dir"])
+    manifest = json.loads(Path(result["manifest"]).read_text())
+    panel_plan = json.loads((out / "panel_plan.jsonl").read_text().splitlines()[0])
+    saved = manifest["panels"]["p"]
+    assert len(dispatched) == 1
+    assert dispatched[0]["prompt"] == saved["receipt"]["prompt"] == panel_plan["prompt"]
+    assert panel_plan["execution_digest"] == saved["executed_request_digest"]
+    assert saved["receipt"]["protected_coverage"] == {
+        k: True for k in saved["executed_request"]["protected"]
+    }
