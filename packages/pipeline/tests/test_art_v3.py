@@ -222,6 +222,7 @@ def test_control_kinds_and_resident_size_rules():
 
 
 def test_canny_control_map_is_a_white_on_black_edge_image(tmp_path):
+    pytest.importorskip("cv2")
     src = tmp_path / "ref.png"
     im = Image.new("RGB", (200, 300), "black")
     im.paste(Image.new("RGB", (80, 120), "white"), (60, 90))

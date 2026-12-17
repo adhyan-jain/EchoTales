@@ -61,7 +61,8 @@ def test_visual_neighbors_are_compatible_cosine_comparisons():
 
 def test_embedding_rejects_cpu_without_loading_model(monkeypatch, tmp_path):
     import pytest
-    import torch
+
+    torch = pytest.importorskip("torch")
     from echotales.pipeline.render.feedback import embed_batch
     from echotales.pipeline.runtime.admission import AdmissionError
 

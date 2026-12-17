@@ -399,9 +399,9 @@ class SDXLEngine:
         return self._pipe
 
     def generate(self, request: PanelImageRequest) -> Path:
+        pipe = self._ensure_pipe()
         import torch
 
-        pipe = self._ensure_pipe()
         generator = torch.Generator(device=self.device).manual_seed(request.seed)
         image = pipe(  # type: ignore[operator]
             prompt=request.prompt,

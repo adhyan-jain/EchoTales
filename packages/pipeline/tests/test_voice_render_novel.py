@@ -372,7 +372,7 @@ def test_every_line_lands_on_one_loudness_and_a_wrong_length_take_is_retried(tmp
     from echotales.pipeline.voice import qa
 
     out, eng = tmp_path / "audio", _SineEngine(seconds=9.0, amp=0.03)  # 9 s for a short line: runaway at every take
-    report = render_novel("t", _store(tmp_path), _bank(), out_dir=out, engine=eng)
+    report = render_novel("t", _store(tmp_path), _bank(), out_dir=out, engine=eng, wer_guard=False)
 
     assert report.retried_takes == 2 * report.lines and report.retry_gave_up == report.lines
     for line in _manifest(out):

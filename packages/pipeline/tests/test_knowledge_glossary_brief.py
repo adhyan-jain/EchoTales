@@ -67,6 +67,13 @@ def test_glossary_demotes_text_claims_whose_quote_is_not_in_the_contexts(monkeyp
 
 
 def test_brief_marks_who_matters_later() -> None:
+    import pytest
+
+    spacy = pytest.importorskip("spacy")
+    try:
+        spacy.load("en_core_web_sm", disable=["ner"])
+    except OSError:
+        pytest.skip("spaCy en_core_web_sm model not installed")
     store = _store()
     brief = build_briefs(store, "n", [1.0], say=lambda *_: None)[0]
     ann = brief["entities"][0]

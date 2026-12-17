@@ -63,10 +63,18 @@ def _time_chapter():
     return _chapter(12, texts)
 
 
-def test_every_explicit_time_statement_is_shown_with_its_segment() -> None:
-    import spacy
+def _load_spacy_en():
+    import pytest
 
-    nlp = spacy.load("en_core_web_sm", disable=["parser", "lemmatizer"])
+    spacy = pytest.importorskip("spacy")
+    try:
+        return spacy.load("en_core_web_sm", disable=["parser", "lemmatizer"])
+    except OSError:
+        pytest.skip("spaCy en_core_web_sm model not installed")
+
+
+def test_every_explicit_time_statement_is_shown_with_its_segment() -> None:
+    nlp = _load_spacy_en()
     ch = _time_chapter()
     ranges = [(0, 4), (5, 11)]
     stated = explicit_time_statements(ch, ranges, nlp)
@@ -74,9 +82,7 @@ def test_every_explicit_time_statement_is_shown_with_its_segment() -> None:
 
 
 def test_story_time_pass_lets_an_earlier_shown_segment_be_past_and_checks_the_quote() -> None:
-    import spacy
-
-    nlp = spacy.load("en_core_web_sm", disable=["parser", "lemmatizer"])
+    nlp = _load_spacy_en()
     ch = _time_chapter()
     outline = [OutlineLine(i, who="Fang") for i in range(12)]
 

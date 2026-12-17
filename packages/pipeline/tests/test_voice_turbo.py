@@ -57,6 +57,8 @@ def test_an_unknown_variant_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_turbo_gets_tags_in_the_text_and_no_ignored_dials(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("torch")
+    pytest.importorskip("torchaudio")
     rec = _Recorder()
     eng = _engine("turbo", rec, monkeypatch)
     eng.synthesize(SynthesisRequest(text="Hand it over.", out_path=tmp_path / "a.wav", style_tag="[angry]",
@@ -67,6 +69,8 @@ def test_turbo_gets_tags_in_the_text_and_no_ignored_dials(tmp_path: Path, monkey
 
 
 def test_original_never_gets_tags_it_would_read_aloud(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("torch")
+    pytest.importorskip("torchaudio")
     rec = _Recorder()
     eng = _engine("original", rec, monkeypatch)
     eng.synthesize(SynthesisRequest(text="Hand it over.", out_path=tmp_path / "a.wav", style_tag="[angry]",

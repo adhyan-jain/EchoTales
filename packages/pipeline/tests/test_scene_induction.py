@@ -89,6 +89,11 @@ def test_canonical_position_skips_one_line_headers_and_symbol_lines() -> None:
 
 
 def test_boundary_score_peaks_where_the_cast_changes() -> None:
+    import pytest
+    from echotales.pipeline.segment.discontinuity import load_nlp
+
+    if load_nlp() is None:
+        pytest.skip("spaCy en_core_web_sm required for sentence-initial NER in this test")
     ch = _chapter(_scene(["Alice", "Bob"], 6) + _scene(["Carol", "Dave"], 6))
     bs = score_chapter(ch, nlp=None)
     best = max(bs, key=lambda b: b.score)

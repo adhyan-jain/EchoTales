@@ -54,6 +54,8 @@ def test_config_json_example_has_p360_ex11_voice_defaults() -> None:
 def test_chatterbox_engine_defaults_and_synthesis_uses_p360_ex11(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    pytest.importorskip("torch")
+    pytest.importorskip("torchaudio")
     ref_wav = tmp_path / "p360_cut.wav"
     ref_wav.write_bytes(b"RIFF")
     rec = _Recorder()
@@ -92,7 +94,14 @@ def test_resolve_p360_reference_downloads_cuts_to_8s60_and_caches(
         calls.append((repo_id, filename))
         return str(src_wav)
 
-    monkeypatch.setattr("huggingface_hub.hf_hub_download", fake_download)
+    try:
+        import huggingface_hub  # noqa: F401
+        monkeypatch.setattr("huggingface_hub.hf_hub_download", fake_download)
+    except ImportError:
+        import sys
+        from types import SimpleNamespace
+
+        monkeypatch.setitem(sys.modules, "huggingface_hub", SimpleNamespace(hf_hub_download=fake_download))
 
     cache_dir = tmp_path / "cache"
     out1 = resolve_p360_reference(cache_dir=cache_dir)
