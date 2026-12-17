@@ -697,6 +697,21 @@ def render_novel(
         asr_line.close()  # type: ignore[union-attr]
 
     _write_outputs(out_dir, manifest, casting, report.engine, bank)
+    from echotales.pipeline.voice.performance_plan import build_audio_performance_plan
+
+    perf_plan = build_audio_performance_plan(
+        store,
+        novel_id,
+        list(wanted),
+        narrator_voice=narrator,
+        voice_by_span={
+            line.span_id: (line.speaker_label or line.speaker_id, line.voice) for line in manifest
+        },
+        emotion_by_span={
+            line.span_id: (line.emotion, 1) for line in manifest if line.emotion
+        },
+    )
+    perf_plan.write_json(out_dir / "performance_plan.json")
     return report
 
 

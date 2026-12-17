@@ -5,7 +5,10 @@ from pathlib import Path
 
 from echotales.pipeline.pages import grammar_lettering as gl
 from echotales.pipeline.pages.export import export_pages
-from echotales.pipeline.pages.infographics import screen_card
+from echotales.pipeline.pages.infographics import (
+    extract_structured_graphic,
+    render_infographic_card,
+)
 from echotales.pipeline.pages.storyboard_render import grade_imagined
 from echotales.pipeline.pages.storyboard_style import StyleTable
 from echotales.pipeline.storyboard.schema import Layer, LetterKind, Purpose, Shape, Storyboard
@@ -15,7 +18,7 @@ _WIDTH = 800
 _PAD = 24
 
 
-def _tile(panel, image: Path | None, tile_width: int) -> tuple[Image.Image, list[dict], list[dict]]:
+def _tile(panel, image: Path | None, tile_width: int, *, modalities: tuple[str, ...] = ()) -> tuple[Image.Image, list[dict], list[dict]]:
     style = StyleTable(width=tile_width, font_px=64, min_font_px=56)
     layer = style.layer(panel.layer.value)
     width = tile_width - 2 * _PAD
@@ -40,8 +43,12 @@ def _tile(panel, image: Path | None, tile_width: int) -> tuple[Image.Image, list
             ImageDraw.Draw(frame).rectangle((2, 2, width - 3, art_h - 3), outline=(85, 127, 180), width=5)
         chunks.append(frame)
     for idx, letter in enumerate(panel.letters):
-        if letter.kind == LetterKind.SCREEN:
-            chunk = screen_card(letter.text, width)
+        structured = (
+            bool(set(modalities) & {"diagram", "abstract_mechanics"})
+            and extract_structured_graphic(letter.text, modalities=modalities) is not None
+        )
+        if letter.kind == LetterKind.SCREEN or structured:
+            chunk = render_infographic_card(letter.text, width, modalities=modalities)
         else:
             m = gl.measure(idx, letter, style, layer, panel_w=width, panel_h=2000, carry_overflow=True)
             if m.kind == LetterKind.SFX:
@@ -83,6 +90,11 @@ def export_adaptation(board: Storyboard, plan: dict, images: dict[str, Path], ou
         raise ValueError("plan pages must contain every storyboard panel exactly once, in order")
     if len({p.panel_id for p in board.panels}) != len(board.panels):
         raise ValueError("panel IDs must be unique")
+    panel_modalities = {
+        row.get("panel_id"): tuple(row.get("modalities", ()))
+        for row in plan.get("panels", [])
+        if isinstance(row, dict)
+    }
     out = {"formats": {}, "overflow": [], "letters": []}
     for kind in (["comic", "webtoon"] if fmt == "both" else [fmt]):
         rendered = []
@@ -125,7 +137,13 @@ def export_adaptation(board: Storyboard, plan: dict, images: dict[str, Path], ou
                 tile_width = (_WIDTH - 24 * (len(row) - 1)) // len(row)
                 items = []
                 for i in row:
-                    tile, letters, warnings = _tile(board.panels[i], images.get(board.panels[i].panel_id), tile_width)
+                    panel = board.panels[i]
+                    tile, letters, warnings = _tile(
+                        panel,
+                        images.get(panel.panel_id),
+                        tile_width,
+                        modalities=panel_modalities.get(panel.panel_id, ()),
+                    )
                     items.append((i, tile))
                     format_letters.extend(letters)
                     format_overflow.extend(warnings)

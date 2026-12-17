@@ -270,13 +270,62 @@ def _anchor_decision(panel, entry, reference_info, approved_ids, *, quality, bac
     elif not reference_info.get("reference_hashes", {}).get(refs[0]):
         reason = "reference_hash_missing"
     if reason:
-        return {"applied": False, "reason": reason}
+        return {"applied": False, "reason": reason, "conditioning_mode": "prompt_only"}
     return {
         "applied": True,
         "reason": "approved_scoped_visible_face",
+        "conditioning_mode": "zimage_single_face_anchor",
         "reference": refs[0],
         "sha256": reference_info["reference_hashes"][refs[0]],
         "asset_id": provenance[0]["asset_id"],
+    }
+
+
+def _klein_scoped_references(panel, reference_info):
+    """Select scoped character-sheet references for Klein, supporting multi-actor panels."""
+    refs = list(reference_info.get("references", []))
+    if panel.withheld:
+        return [], {"applied": False, "reason": "identity_withheld", "conditioning_mode": "prompt_only"}
+    if not refs or not panel.cast:
+        return [], {"applied": False, "reason": "no_scoped_references", "conditioning_mode": "prompt_only"}
+    hashes = reference_info.get("reference_hashes", {})
+    provenance = reference_info.get("provenance", [])
+    cast_ids = {m.entity_id for m in panel.cast if not m.invented}
+    if not cast_ids:
+        return [], {"applied": False, "reason": "no_known_cast", "conditioning_mode": "prompt_only"}
+    if provenance:
+        selected: list[str] = []
+        selected_meta: list[dict] = []
+        seen_actors: set[str] = set()
+        for entry in provenance:
+            sid = entry.get("self_id")
+            ref_path = entry.get("path") or entry.get("reference")
+            if sid in cast_ids and sid not in seen_actors and ref_path in refs and hashes.get(ref_path):
+                selected.append(ref_path)
+                selected_meta.append({"self_id": sid, "path": ref_path, "sha256": hashes[ref_path]})
+                seen_actors.add(sid)
+        if not selected:
+            # Fall back to matching index order if provenance rows omit path.
+            for idx, ref_path in enumerate(refs):
+                entry = provenance[idx] if idx < len(provenance) else {}
+                sid = entry.get("self_id")
+                if sid in cast_ids and sid not in seen_actors and hashes.get(ref_path):
+                    selected.append(ref_path)
+                    selected_meta.append({"self_id": sid, "path": ref_path, "sha256": hashes[ref_path]})
+                    seen_actors.add(sid)
+        if not selected:
+            return [], {"applied": False, "reason": "references_not_scoped_to_cast", "conditioning_mode": "prompt_only"}
+        return selected, {
+            "applied": True,
+            "reason": "scoped_character_references",
+            "conditioning_mode": "klein_scoped_character_refs",
+            "references": selected_meta,
+        }
+    return refs, {
+        "applied": True,
+        "reason": "unprovenanced_klein_references",
+        "conditioning_mode": "klein_scoped_character_refs",
+        "references": [{"path": r, "sha256": hashes.get(r, "")} for r in refs],
     }
 
 
@@ -284,6 +333,15 @@ def _anchor_receipt_valid(receipt, anchor):
     if not anchor["applied"]:
         return True
     conditioning = receipt.get("conditioning", {})
+    if anchor.get("conditioning_mode") == "klein_scoped_character_refs":
+        expected = [
+            {"path": ref["path"], "sha256": ref["sha256"]}
+            for ref in anchor.get("references", [])
+            if ref.get("sha256")
+        ]
+        if not expected:
+            return True
+        return conditioning.get("references") == expected
     return conditioning.get("anchor") == "applied" and conditioning.get("references") == [
         {"path": anchor["reference"], "sha256": anchor["sha256"]}
     ]
@@ -748,9 +806,13 @@ def adapt_board(
             if panel.withheld:
                 protected["concealment"] = "conceal the identity"
             reference_info = design["panels"][panel.panel_id]
-            anchor = _anchor_decision(
-                panel, entry, reference_info, approved_ids, quality=quality, backend=backend
-            )
+            if backend == "klein":
+                klein_refs, anchor = _klein_scoped_references(panel, reference_info)
+            else:
+                klein_refs = []
+                anchor = _anchor_decision(
+                    panel, entry, reference_info, approved_ids, quality=quality, backend=backend
+                )
             manifest.setdefault("anchors", {})[panel.panel_id] = anchor
             _write(manifest_path, manifest)
             if not panel.withheld:
@@ -827,9 +889,9 @@ def adapt_board(
                 "width": width,
                 "height": height,
                 "seed": seed,
-                "references": reference_info["references"]
-                if (backend == "klein" and not panel.withheld) or anchor["applied"]
-                else [],
+                "references": klein_refs
+                if backend == "klein"
+                else (reference_info["references"] if anchor["applied"] else []),
                 "anchor": anchor["applied"],
             }
             all_requests[panel.panel_id] = request
@@ -844,8 +906,13 @@ def adapt_board(
                     "context": seed_material,
                 }
             )
-            if anchor["applied"] and reference_hashes.get(anchor["reference"]) != anchor["sha256"]:
-                raise ValueError("approved reference hash changed before rendering")
+            if anchor["applied"]:
+                if backend == "zimage" and reference_hashes.get(anchor["reference"]) != anchor["sha256"]:
+                    raise ValueError("approved reference hash changed before rendering")
+                if backend == "klein":
+                    for ref in anchor.get("references", []):
+                        if ref.get("sha256") and reference_hashes.get(ref["path"]) != ref["sha256"]:
+                            raise ValueError("approved reference hash changed before rendering")
             old = manifest["panels"].get(panel.panel_id, {})
             manifest.setdefault("references", {})[panel.panel_id] = reference_info
             executed = old.get("executed_request")
@@ -1158,9 +1225,33 @@ def adapt_board(
     _write(manifest_path, manifest)
     _write(out / "sequence.json", plan)
     _write(out / "lettering_receipts.json", lettering)
-    from echotales.pipeline.storyboard.visual_timeline import build_visual_timeline
+    from echotales.pipeline.storyboard.visual_timeline import (
+        build_arc_visual_memory,
+        build_visual_timeline,
+    )
 
     _write(out / "visual_timeline.json", build_visual_timeline(board, manifest, plan, lettering))
+    prior_timelines: list[Path] = []
+    adaptations_root = out.parent.parent
+    if adaptations_root.is_dir():
+        for ch_dir in sorted(adaptations_root.glob("ch*")):
+            try:
+                ch_num = float(ch_dir.name[2:])
+            except ValueError:
+                continue
+            if ch_num >= board.chapter:
+                continue
+            for v_dir in _version_candidates(ch_dir):
+                tl_path = v_dir / "visual_timeline.json"
+                if tl_path.is_file():
+                    prior_timelines.append(tl_path)
+                    break
+    arc_memory = build_arc_visual_memory(prior_timelines, up_to_chapter=board.chapter)
+    manifest["arc_memory_summary"] = {
+        "prior_chapters": [c for c in arc_memory["chapters"] if c < board.chapter],
+        "prior_panel_count": len(arc_memory["records"]),
+        "digest": arc_memory["digest"],
+    }
     manifest.update(
         status="complete",
         exports=exports,
