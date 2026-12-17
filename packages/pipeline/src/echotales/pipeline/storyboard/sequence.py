@@ -7,6 +7,7 @@ all panels. Observations are suggestions, never source facts.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from echotales.pipeline.storyboard.creative_context import (
@@ -20,6 +21,29 @@ from echotales.pipeline.storyboard.validators import SHAPE_FOR_PURPOSE, SPEECH_K
 _WIDTH = {"preview": 4, "fast": 4, "standard": 12, "high": 32}
 _TEXT = {Purpose.TIME_PLACE_CARD, Purpose.TITLE_CARD, Purpose.NAME_CARD}
 _CLOSE = {Purpose.REACTION, Purpose.EXTREME_CLOSE, Purpose.INSERT}
+
+_REASON_SHOT_PATTERNS: tuple[tuple[re.Pattern[str], Shot], ...] = (
+    (re.compile(r"\b(?:extreme[\s-]+wide|panoramic)\b"), Shot.EXTREME_WIDE),
+    (re.compile(r"\b(?:extreme[\s-]+close(?:-?up)?|ecu)\b"), Shot.EXTREME_CLOSE),
+    (re.compile(r"\bmedium[\s-]+close(?:-?up)?\b"), Shot.MEDIUM_CLOSE),
+    (re.compile(r"\b(?:overhead|top[\s-]+down|bird['’]?s[\s-]+eye|high[\s-]+angle)\b"), Shot.OVERHEAD),
+    (re.compile(r"\blow[\s-]+angle\b"), Shot.LOW_ANGLE),
+    (re.compile(r"\b(?:establishing|wide[\s-]+(?:shot|view|frame|angle)|landscape|full[\s-]+(?:room|scene|body))\b|\bwide\b(?!-eyed|\s+eyes|\s+open)"), Shot.WIDE),
+    (re.compile(r"\bclose[\s-]+up\b|\bcloseup\b"), Shot.CLOSE),
+    (re.compile(r"\binsert[\s-]+(?:shot|frame)\b"), Shot.INSERT),
+    (re.compile(r"\bmedium[\s-]+(?:shot|frame)\b"), Shot.MEDIUM),
+)
+
+
+def _shot_from_reason(shot_reason: str) -> Shot | None:
+    """Infer an explicit framing intent from `shot_reason` when stated unambiguously."""
+    text = (shot_reason or "").strip().lower()
+    if not text:
+        return None
+    for pattern, shot in _REASON_SHOT_PATTERNS:
+        if pattern.search(text):
+            return shot
+    return None
 
 
 def _matches(obs: dict, panel: Panel) -> bool:
@@ -108,7 +132,9 @@ def _shots(panel: Panel) -> list[Shot]:
                  [Shot.MEDIUM_CLOSE, Shot.MEDIUM] if panel.purpose == Purpose.DIALOGUE else
                  [Shot.LOW_ANGLE, Shot.WIDE] if panel.purpose == Purpose.HERO else
                  [Shot.MEDIUM, Shot.WIDE])
-    return list(dict.fromkeys([panel.shot, *preferred]))
+    reason_shot = _shot_from_reason(panel.shot_reason)
+    ordered = [reason_shot, panel.shot, *preferred] if reason_shot is not None else [panel.shot, *preferred]
+    return list(dict.fromkeys(ordered))
 
 
 @dataclass(frozen=True)
@@ -133,11 +159,14 @@ def _search(board: Storyboard, contexts: list[list[dict]], width: int, feedback:
                                                            if label in creative[i]["labels"])]))
             except ValueError:
                 choices = _shots(panel)
+            reason_shot = None if panel.purpose in _TEXT else _shot_from_reason(panel.shot_reason)
             for shot in choices:
                 preference, _ = shot_preference(creative[i], shot)
                 score = state.score + (1.2 if shot == panel.shot else 0.0) + preference
+                if reason_shot is not None and shot == reason_shot:
+                    score += 1.8 if reason_shot != panel.shot else 0.5
                 if panel.purpose == Purpose.ESTABLISHING and shot in {Shot.WIDE, Shot.EXTREME_WIDE}:
-                    score += 1.0
+                    score += 1.4
                 if panel.purpose in _CLOSE and shot in {Shot.CLOSE, Shot.EXTREME_CLOSE, Shot.INSERT}:
                     score += 1.0
                 if panel.is_hero_beat or panel.purpose == Purpose.HERO:
@@ -228,6 +257,11 @@ def plan_sequence(board: Storyboard, *, quality: str = "standard", observations:
         trace = [f"purpose={panel.purpose.value}", f"shot={state.shots[i].value}", f"shape={shape.value}"]
         if panel.shot_reason:
             trace.append(f"storyboard shot rationale: {panel.shot_reason}")
+            reason_shot = None if panel.purpose in _TEXT else _shot_from_reason(panel.shot_reason)
+            if reason_shot is not None and state.shots[i] == reason_shot and reason_shot != panel.shot:
+                trace.append(
+                    f"shot={state.shots[i].value} reconciled from shot_reason (was {panel.shot.value})"
+                )
         _, reasons = shot_preference(creative[i], state.shots[i])
         trace.extend(reasons)
         if repeat_intent:

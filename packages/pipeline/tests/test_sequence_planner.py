@@ -151,3 +151,47 @@ def test_declared_hero_beat_gets_a_reveal_aware_page_opening():
     assert reveal_page["opens_hero_beat"] is True
     assert reveal_page["opening_reason"] == "reveal or hero beat receives a fresh page opening"
     assert plan["page_plan"][0]["closing_hook"] == "foreshadow"
+
+
+def test_shot_reason_reconciles_inconsistent_default_shot():
+    board = Storyboard(novel_id="synthetic", chapter=1, panels=[
+        Panel(
+            panel_id="p-est",
+            segment_id="s",
+            layer=Layer.PRESENT,
+            purpose=Purpose.BEAT,
+            shot=Shot.MEDIUM,
+            shot_reason="Establishing wide view of the misty pond before the character enters.",
+        ),
+        Panel(
+            panel_id="p-ecu",
+            segment_id="s",
+            layer=Layer.PRESENT,
+            purpose=Purpose.BEAT,
+            shot=Shot.MEDIUM,
+            shot_reason="Extreme close-up on the glowing seed in her palm.",
+        ),
+        Panel(
+            panel_id="p-eyes",
+            segment_id="s",
+            layer=Layer.PRESENT,
+            purpose=Purpose.REACTION,
+            shot=Shot.MEDIUM,
+            shot_reason="Show her wide-eyed shock at the threshold.",
+        ),
+        Panel(
+            panel_id="p-card",
+            segment_id="s",
+            layer=Layer.PRESENT,
+            purpose=Purpose.TITLE_CARD,
+            shot=Shot.MEDIUM,
+            shot_reason="Wide panoramic title card.",
+        ),
+    ])
+    plan = plan_sequence(board)
+    panels = {p["panel_id"]: p for p in plan["panels"]}
+    assert panels["p-est"]["shot"] == "wide"
+    assert any("reconciled from shot_reason (was medium)" in line for line in panels["p-est"]["decision_trace"])
+    assert panels["p-ecu"]["shot"] == "extreme_close"
+    assert panels["p-eyes"]["shot"] != "wide"
+    assert panels["p-card"]["shot"] == "medium"
