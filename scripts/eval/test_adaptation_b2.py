@@ -96,3 +96,59 @@ def test_over_budget_render_is_not_eligible_for_blind_review(tmp_path):
     result = b2.run(case, tmp_path / 'run', renderer=render, verifier=verifier)
     assert result['results'][0]['status'] == 'ineligible'
     assert result['blind_pair_count'] == 0
+
+
+def test_b2_supports_multi_character_cases_and_sequences(tmp_path):
+    ref_a = tmp_path / 'ref_a.png'
+    ref_b = tmp_path / 'ref_b.png'
+    Image.new('RGB', (4, 4), (10, 20, 30)).save(ref_a)
+    Image.new('RGB', (4, 4), (40, 50, 60)).save(ref_b)
+    sha_a = hashlib.sha256(ref_a.read_bytes()).hexdigest()
+    sha_b = hashlib.sha256(ref_b.read_bytes()).hexdigest()
+    config = {
+        'cases': [{
+            'id': 'two_actor_seq1',
+            'sequence_id': 'seq_1',
+            'cast': ['alice', 'bob'],
+            'references': [
+                {'character_id': 'alice', 'path': str(ref_a), 'sha256': sha_a},
+                {'character_id': 'bob', 'path': str(ref_b), 'sha256': sha_b},
+            ],
+            'prompt': 'alice and bob face each other in the hall',
+            'protected': {'alice': 'alice', 'bob': 'bob'},
+            'seed': 7,
+            'width': 512,
+            'height': 768,
+        }]
+    }
+
+    def multi_renderer(requests, backend):
+        req = requests[0]
+        out_path = Path(req['output_path'])
+        Image.new('RGB', (4, 4), (70, 80, 90)).save(out_path)
+        if backend == 'klein':
+            assert len(req['references']) == 2
+            conditioning = {
+                'applied': True,
+                'source': 'references',
+                'references': [{'sha256': sha_a}, {'sha256': sha_b}],
+            }
+        else:
+            assert req['references'] == []
+            assert 'anchor' not in req
+            conditioning = {'applied': False, 'source': 'prompt_only', 'references': []}
+        receipt = {
+            'panel_id': req['panel_id'],
+            'prompt': req['prompt'],
+            'seed': req['seed'],
+            'protected_coverage': dict.fromkeys(req['protected'], True),
+            'sha256': hashlib.sha256(out_path.read_bytes()).hexdigest(),
+            'conditioning': conditioning,
+        }
+        return [receipt], {'peak_vram_mib': 4200}
+
+    result = b2.run(config, tmp_path / 'run_multi', renderer=multi_renderer, verifier=verifier)
+    assert result['blind_pair_count'] == 1
+    assert result['sequence_count'] == 1
+    assert 'sequences_under_6' in result['flags']
+    assert 'shots_under_36' in result['flags']

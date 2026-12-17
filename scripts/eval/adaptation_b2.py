@@ -1,16 +1,10 @@
-"""Run matched single-character reference comparisons, offline and sequentially.
+"""Run matched single- or multi-character reference comparisons, offline and sequentially.
 
-Example (one original case, no defaults inferred):
-  .venv/bin/python scripts/eval/adaptation_b2.py --cases /tmp/b2-cases.json --out /tmp/b2-run
+Supports both:
+- Single-character cases: ``{"id", "character_id", "cast": [id], "reference": {...}, ...}``
+- Multi-character cases: ``{"id", "cast": [id1, id2, ...], "references": [{character_id, path, sha256}, ...], ...}``
 
-Case JSON: {"cases": [{"id": "case1", "character_id": "character1",
-"cast": ["character1"], "reference": {"character_id": "character1",
-"path": "/tmp/reference.png", "sha256": "<SHA-256 of reference bytes>"},
-"prompt": "...", "protected": {"subject": "..."}, "seed": 1,
-"width": 512, "height": 768}]}. Protected values must occur in the prompt.
-The input is frozen before rendering. The blind sheets and commitment are in
-blind/, and the corresponding private key is in sealed/. A pilot is never a
-quality claim: independent calibrated ballots must be assessed separately.
+Optional ``sequence_id`` groups cases into sequences for the 36-shot / 6-sequence B2 gate.
 """
 from __future__ import annotations
 
@@ -39,24 +33,60 @@ def _canonical(value):
     return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()
 
 
+def _normalize_references(case: dict) -> list[dict]:
+    cast = case.get('cast')
+    if not isinstance(cast, list) or not cast or any(not isinstance(c, str) or not c.strip() for c in cast):
+        raise ValueError('each case must have a non-empty cast list')
+    if len(set(cast)) != len(cast):
+        raise ValueError('cast entries must be unique')
+
+    if 'references' in case:
+        refs = case['references']
+        if not isinstance(refs, list) or len(refs) != len(cast):
+            raise ValueError('references must match cast length')
+    elif 'reference' in case:
+        subject = case.get('character_id')
+        if not isinstance(subject, str) or not subject.strip() or cast != [subject]:
+            raise ValueError('each case must have one explicitly identified character')
+        refs = [case['reference']]
+    else:
+        raise ValueError('explicit character-to-reference mapping and SHA-256 required')
+
+    by_char: dict[str, dict] = {}
+    for ref in refs:
+        if not isinstance(ref, dict):
+            raise ValueError('invalid reference entry')
+        cid = ref.get('character_id')
+        sha = ref.get('sha256')
+        if not isinstance(cid, str) or cid not in cast or cid in by_char:
+            raise ValueError('explicit character-to-reference mapping and SHA-256 required')
+        if not isinstance(sha, str) or not re.fullmatch(r'[0-9a-f]{64}', sha):
+            raise ValueError('explicit character-to-reference mapping and SHA-256 required')
+        by_char[cid] = ref
+
+    if set(by_char) != set(cast):
+        raise ValueError('explicit character-to-reference mapping and SHA-256 required')
+    return [by_char[cid] for cid in cast]
+
+
 def prepare(config):
     cases = config.get('cases')
     if not isinstance(cases, list) or not 1 <= len(cases) <= MAX_CASES:
         raise ValueError('case list must contain 1 to 100 entries')
     result, seen = [], set()
     for case in cases:
-        ident, subject = case['id'], case['character_id']
+        ident = case['id']
         if not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,80}', ident) or ident in seen:
             raise ValueError('case IDs must be unique and safe')
         seen.add(ident)
-        if not isinstance(subject, str) or not subject.strip() or case.get('cast') != [subject]:
-            raise ValueError('each case must have one explicitly identified character')
-        ref = case['reference']
-        if ref.get('character_id') != subject or not isinstance(ref.get('sha256'), str) or not re.fullmatch(r'[0-9a-f]{64}', ref['sha256']):
-            raise ValueError('explicit character-to-reference mapping and SHA-256 required')
-        data = Path(ref['path']).read_bytes()
-        if not data or _sha(data) != ref['sha256']:
-            raise ValueError('reference digest mismatch')
+        refs_in = _normalize_references(case)
+        ref_blobs: list[tuple[dict, bytes]] = []
+        for ref in refs_in:
+            data = Path(ref['path']).read_bytes()
+            if not data or _sha(data) != ref['sha256']:
+                raise ValueError('reference digest mismatch')
+            ref_blobs.append(({'character_id': ref['character_id'], 'sha256': ref['sha256']}, data))
+
         prompt, protected = case['prompt'], case['protected']
         if not isinstance(prompt, str) or not prompt.strip() or not isinstance(protected, dict) or not protected or any(not isinstance(k, str) or not isinstance(v, str) or not v.strip() for k, v in protected.items()):
             raise ValueError('prompt and protected clauses required')
@@ -64,9 +94,23 @@ def prepare(config):
             raise ValueError('protected clauses must appear in the prompt')
         if any(type(case.get(k)) is not int for k in ('seed', 'width', 'height')) or not 0 <= case['seed'] < 2**32 or case['width'] <= 0 or case['height'] <= 0:
             raise ValueError('invalid seed or dimensions')
-        frozen = {k: case[k] for k in ('id', 'character_id', 'cast', 'prompt', 'protected', 'seed', 'width', 'height')}
-        frozen['reference'] = {'character_id': subject, 'sha256': ref['sha256']}
-        result.append((frozen, data))
+
+        frozen = {
+            'id': ident,
+            'character_id': case.get('character_id', case['cast'][0]),
+            'cast': list(case['cast']),
+            'prompt': prompt,
+            'protected': dict(protected),
+            'seed': case['seed'],
+            'width': case['width'],
+            'height': case['height'],
+            'references': [meta for meta, _ in ref_blobs],
+        }
+        if len(ref_blobs) == 1:
+            frozen['reference'] = ref_blobs[0][0]
+        if isinstance(case.get('sequence_id'), str) and case['sequence_id'].strip():
+            frozen['sequence_id'] = case['sequence_id'].strip()
+        result.append((frozen, [blob for _, blob in ref_blobs]))
     return result
 
 
@@ -85,19 +129,31 @@ def run(config, out, *, renderer=None, verifier=None):
     (root / 'cases.json').write_bytes(_canonical(frozen) + b'\n')
     hashes = {case['id']: _sha(_canonical(case)) for case in frozen}
     results = []
-    for case, data in prepared:
+    for case, blobs in prepared:
         ident = case['id']
-        reference = root / 'references' / (ident + '.png')
-        reference.write_bytes(data)
-        row = {'id': ident, 'case_sha256': hashes[ident], 'status': 'eligible_for_blind_review', 'runs': {}}
+        ref_paths: list[Path] = []
+        for idx, (_meta, data) in enumerate(zip(case['references'], blobs, strict=True)):
+            suffix = '.png' if len(blobs) == 1 else f'__{idx}.png'
+            ref_path = root / 'references' / (ident + suffix)
+            ref_path.write_bytes(data)
+            ref_paths.append(ref_path)
+        expected_hashes = [meta['sha256'] for meta in case['references']]
+        row = {'id': ident, 'case_sha256': hashes[ident], 'cast_count': len(case['cast']), 'status': 'eligible_for_blind_review', 'runs': {}}
+        if 'sequence_id' in case:
+            row['sequence_id'] = case['sequence_id']
         for backend in ('klein', 'zimage'):
+            use_zimage_anchor = backend == 'zimage' and len(ref_paths) == 1
             request = {k: case[k] for k in ('prompt', 'protected', 'seed', 'width', 'height')}
-            request.update(panel_id=ident, references=[str(reference)], output_path=str(root / backend / (ident + '.png')))
-            if backend == 'zimage':
+            request.update(
+                panel_id=ident,
+                references=[str(p) for p in ref_paths] if (backend == 'klein' or use_zimage_anchor) else [],
+                output_path=str(root / backend / (ident + '.png')),
+            )
+            if use_zimage_anchor:
                 request['anchor'] = True
             started = time.monotonic()
             try:
-                if _sha(reference.read_bytes()) != case['reference']['sha256']:
+                if [_sha(p.read_bytes()) for p in ref_paths] != expected_hashes:
                     raise ValueError('reference changed before rendering')
                 receipts, measurements = renderer([request], backend)
                 elapsed = time.monotonic() - started
@@ -108,7 +164,34 @@ def run(config, out, *, renderer=None, verifier=None):
                 refs = conditioning.get('references', [])
                 image = Path(request['output_path'])
                 peak = measurements.get('peak_vram_mib') if isinstance(measurements, dict) else None
-                if (receipt.get('panel_id') != ident or receipt.get('prompt') != case['prompt'] or receipt.get('seed') != case['seed'] or receipt.get('protected_coverage') != dict.fromkeys(case['protected'], True) or not image.is_file() or receipt.get('sha256') != _sha(image.read_bytes()) or _sha(reference.read_bytes()) != case['reference']['sha256'] or len(refs) != 1 or refs[0].get('sha256') != case['reference']['sha256'] or conditioning.get('applied') is not True or (backend == 'klein' and 'references' not in conditioning.get('source', '')) or (backend == 'zimage' and ('anchor_face' not in conditioning.get('source', '') or conditioning.get('anchor') != 'applied')) or type(peak) not in (int, float) or not math.isfinite(peak) or not 0 <= peak <= 7680):
+                refs_ok = (
+                    len(refs) == len(expected_hashes)
+                    and [r.get('sha256') for r in refs] == expected_hashes
+                    and conditioning.get('applied') is True
+                ) if (backend == 'klein' or use_zimage_anchor) else True
+                backend_ok = (
+                    ('references' in conditioning.get('source', ''))
+                    if backend == 'klein'
+                    else (
+                        ('anchor_face' in conditioning.get('source', '') and conditioning.get('anchor') == 'applied')
+                        if use_zimage_anchor
+                        else True
+                    )
+                )
+                if (
+                    receipt.get('panel_id') != ident
+                    or receipt.get('prompt') != case['prompt']
+                    or receipt.get('seed') != case['seed']
+                    or receipt.get('protected_coverage') != dict.fromkeys(case['protected'], True)
+                    or not image.is_file()
+                    or receipt.get('sha256') != _sha(image.read_bytes())
+                    or [_sha(p.read_bytes()) for p in ref_paths] != expected_hashes
+                    or not refs_ok
+                    or not backend_ok
+                    or type(peak) not in (int, float)
+                    or not math.isfinite(peak)
+                    or not 0 <= peak <= 7680
+                ):
                     raise ValueError('render or conditioning receipt incomplete or invalid')
                 row['runs'][backend] = {'receipt': receipt, 'device': measurements, 'elapsed_seconds': elapsed}
             except Exception as exc:
@@ -126,7 +209,26 @@ def run(config, out, *, renderer=None, verifier=None):
         sealed.mkdir(mode=0o700)
         os.replace(root / 'blind' / 'key_SEALED.json', sealed / 'key_SEALED.json')
         (sealed / 'key_commitment.txt').write_bytes((root / 'blind' / 'key_commitment.txt').read_bytes())
-    report = {'status': 'unverified', 'flags': ['calibrated_independent_ballots_missing'] + (['pilot_under_30'] if len(valid) < 30 else []), 'case_count': len(prepared), 'blind_pair_count': len(valid), 'case_hashes': hashes, 'cases_sha256': _sha(_canonical(frozen)), 'models': verification, 'results': results}
+    seq_ids = sorted({c['sequence_id'] for c in frozen if 'sequence_id' in c})
+    flags = ['calibrated_independent_ballots_missing']
+    if len(valid) < 30:
+        flags.append('pilot_under_30')
+    if seq_ids:
+        if len(valid) < 36:
+            flags.append('shots_under_36')
+        if len(seq_ids) < 6:
+            flags.append('sequences_under_6')
+    report = {
+        'status': 'unverified',
+        'flags': flags,
+        'case_count': len(prepared),
+        'blind_pair_count': len(valid),
+        'sequence_count': len(seq_ids),
+        'case_hashes': hashes,
+        'cases_sha256': _sha(_canonical(frozen)),
+        'models': verification,
+        'results': results,
+    }
     (root / 'results.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
     return report
 
@@ -138,8 +240,9 @@ def main():
     args = parser.parse_args()
     try:
         report = run(json.loads(Path(args.cases).read_text(encoding='utf-8')), args.out)
-    except (OSError, ValueError, KeyError, TypeError) as exc:
-        report = {'status': 'unverified', 'flags': ['input_or_model_verification_failed'], 'detail': str(exc)}
+    except Exception as exc:
+        print(json.dumps({'status': 'error', 'error': str(exc)}, indent=2))
+        raise SystemExit(1) from exc
     print(json.dumps(report, indent=2))
 
 

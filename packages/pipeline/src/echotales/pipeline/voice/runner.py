@@ -701,6 +701,22 @@ def render_novel(
     _write_outputs(out_dir, manifest, casting, report.engine, bank)
     from echotales.pipeline.voice.performance_plan import build_audio_performance_plan
 
+    realized_pauses: dict[str, float] = {}
+    realized_durations: dict[str, float] = {}
+    if synthesize:
+        import soundfile as sf
+
+        for chapter in wanted:
+            voiced = [m for m in manifest if m.chapter == chapter and m.audio_path]
+            if voiced:
+                gaps = gaps_for(voiced)
+                for idx, v in enumerate(voiced):
+                    if idx < len(gaps):
+                        realized_pauses[v.span_id] = float(gaps[idx])
+                    p = Path(v.audio_path)
+                    if p.is_file():
+                        realized_durations[v.span_id] = float(sf.info(str(p)).duration)
+
     perf_plan = build_audio_performance_plan(
         store,
         novel_id,
@@ -710,6 +726,8 @@ def render_novel(
             line.span_id: (line.speaker_label or line.speaker_id, line.voice) for line in manifest
         },
         emotion_by_span=performance_emotions,
+        pause_after_s=realized_pauses or None,
+        realized_duration_s=realized_durations or None,
         included_span_ids={line.span_id for line in manifest},
     )
     perf_plan.write_json(out_dir / "performance_plan.json")

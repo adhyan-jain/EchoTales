@@ -2712,9 +2712,22 @@ def cmd_adapt(args: argparse.Namespace) -> int:
 
 def cmd_models(args: argparse.Namespace) -> int:
     from echotales.pipeline.runtime.admission import verify_models
+    from echotales.pipeline.runtime.model_lock import verify_model_lock, write_model_lock
+
+    lock_file = getattr(args, "lock_file", None)
+    verify_disk = bool(getattr(args, "verify_disk", False))
+    if getattr(args, "action", "verify") == "lock":
+        target = Path(lock_file or "config.models.lock.json")
+        lock = write_model_lock(target, include_disk_status=verify_disk)
+        print(json.dumps({"ok": True, "lock_file": str(target), "lock_digest": lock["lock_digest"]}, indent=2))
+        return 0
+    if lock_file:
+        report = verify_model_lock(Path(lock_file), verify_disk=verify_disk)
+        print(json.dumps(report, indent=2))
+        return 0 if report["ok"] else 1
     report = verify_models()
     print(json.dumps(report, indent=2))
-    return 0 if report['ok'] else 1
+    return 0 if report["ok"] else 1
 
 
 def cmd_inspect_run(args: argparse.Namespace) -> int:

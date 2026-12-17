@@ -57,10 +57,12 @@
 
 | Check | Command | Observed Result |
 |---|---|---|
-| Full Python stub suite (`core` + `pipeline`) | `TMPDIR=/dev/shm ECHOTALES_LLM_MODE=stub .venv/bin/python -m pytest packages/core/tests packages/pipeline/tests -q -o addopts='' -p no:cacheprovider --tb=short` | **4,233 passed, 3 skipped, 1 xfailed** (349.69s, exit 0) |
-| Webview Jest suite | `cd webview && CI=true TMPDIR=/dev/shm npm test -- --watchAll=false` | **34 suites, 274 passed** (27.09s, exit 0) |
+| Full Python stub suite (`core` + `pipeline`) | `TMPDIR=/dev/shm ECHOTALES_LLM_MODE=stub .venv/bin/python -m pytest packages/core/tests packages/pipeline/tests -q -o addopts='' -p no:cacheprovider --tb=short` | **4,256 passed, 3 skipped, 1 xfailed** (361.34s, exit 0) |
+| Evaluation harness suite | `TMPDIR=/dev/shm ECHOTALES_LLM_MODE=stub .venv/bin/python -m pytest scripts/eval/test_*.py -q -o addopts='' -p no:cacheprovider` | **45 passed** (14.28s, exit 0) |
+| Webview Jest suite (serial) | `cd webview && CI=true TMPDIR=/dev/shm npm test -- --watchAll=false --runInBand` | **34 suites, 274 passed** (7.74s, exit 0) |
+| Local model lock & disk verify | `.venv/bin/python -m echotales.pipeline.cli models verify --lock-file config.models.lock.json --verify-disk` | **`ok: true`** (Z-Image + Klein verified on disk) |
 | Architecture boundary | `grep -rn "echotales.pipeline" packages/core/src` | **0 matches** (exit 0) |
-| Lint & formatting ratchet | `test_lint_ratchet.py` + `ruff check` on all modified/new files + `git diff --check` | **4 passed**, Ruff **0 errors**, diff clean |
+| Lint & formatting ratchet | `test_lint_ratchet.py` + `ruff check` + `git diff --check` | **4 passed**, Ruff **0 errors**, diff clean |
 
 ---
 

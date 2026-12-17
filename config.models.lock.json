@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "hardware_policy": {
+    "max_vram_mib": 7680,
+    "max_baseline_mib": 256,
+    "no_cpu_offload": true,
+    "no_swap": true,
+    "network_disabled_production": true
+  },
+  "image_models": {
+    "zimage": {
+      "model_id": "zimage-turbo-q4km",
+      "license": "Apache-2.0",
+      "pinned_hashes": {
+        "gguf/z-image-turbo-Q4_K_M.gguf": "4ab6bceb1f0b82c9e725f123848018eac662a6fc1d467c019e13e701afb7b55c",
+        "te/Qwen3-4B-Q4_K_M.gguf": "f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a",
+        "base/model_index.json": "18a90e1bc117a29a8b7961bb200c86ff0b9704609e87c7171511dc724fcdc9d3",
+        "base/tokenizer/tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+        "base/tokenizer/vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+        "base/tokenizer/merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+        "base/tokenizer/tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+        "base/transformer/config.json": "06d49d1ae533f825c4704cc616fc8bc7826e9d449dde292cc7a95163c69af24a",
+        "base/vae/config.json": "e80af1e64a71883a9d10c3159d2e493e5934508da57852f6a180ae6ae63b14bd",
+        "base/scheduler/scheduler_config.json": "3b979ab0956e4f5e8d02ec409ac6a4ece1555191d15bd10788fdc85fea5d13fc",
+        "base/text_encoder/generation_config.json": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+        "base/text_encoder/config.json": "8ba006f74fecfaaeb392872a60f4a480e7ec9860153d2e1b769ec81f9a147f8a",
+        "base/vae/diffusion_pytorch_model.safetensors": "f5b59a26851551b67ae1fe58d32e76486e1e812def4696a4bea97f16604d40a3"
+      }
+    },
+    "klein": {
+      "model_id": "flux2-klein-4b",
+      "license": "Apache-2.0",
+      "revisions": {
+        "black-forest-labs/FLUX.2-klein-4B": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+        "unsloth/FLUX.2-klein-4B-GGUF": "a09d5bb51ac4000ccd9643d10e9db3ed14200508"
+      },
+      "pinned_encoder_hashes": {
+        "encoder_bnb4/config.json": "a976b3bbda4ed9f8c8fd9d0159ee366321ecfe748d8b8d102fe40bbe2af1881c",
+        "encoder_bnb4/model-00001-of-00002.safetensors": "f4143bd5a1c432a1ad2519c8d47b2f9f4a8ee83f5b5dad25fc8206fa3c3bfa0f",
+        "encoder_bnb4/model-00002-of-00002.safetensors": "ec0743e0c1e620507173d5d64e16d2f2ffdcd449071612a9f7c390c972662beb",
+        "encoder_bnb4/model.safetensors.index.json": "04b3f33eabcf385b8e59df44fa2bb5e8222df5866dbf2ba207c42b4db42d5cd7"
+      }
+    }
+  },
+  "text_models": {
+    "production_director": {
+      "provider": "ollama",
+      "model_id": "qwen3:8b",
+      "num_ctx": 8192,
+      "class": "8B"
+    }
+  },
+  "audio_models": {
+    "narrator_default": {
+      "engine": "chatterbox",
+      "variant": "original",
+      "reference": "p360",
+      "reference_license": "CC BY 4.0"
+    },
+    "asr_guard": {
+      "model_id": "openai/whisper-base.en"
+    }
+  },
+  "auxiliary_models": {
+    "visual_embedding": {
+      "model_id": "openai/clip-vit-large-patch14",
+      "revision": "32bd64288804d66eefd0ccbe215aa642df71cc41"
+    },
+    "factual_observer": {
+      "model_id": "granite-vision",
+      "calibration_status": "failed_multi_person_sentinel",
+      "automatic_correction_authorized": false
+    }
+  },
+  "disk_verification": {
+    "ok": true,
+    "models": {
+      "z-image-turbo": {
+        "ok": true,
+        "root": "/home/adhyan/.cache/echotales/zimage",
+        "checked": [
+          "gguf/z-image-turbo-Q4_K_M.gguf",
+          "te/Qwen3-4B-Q4_K_M.gguf",
+          "base/model_index.json",
+          "base/tokenizer/tokenizer_config.json",
+          "base/tokenizer/vocab.json",
+          "base/tokenizer/merges.txt",
+          "base/tokenizer/tokenizer.json",
+          "base/transformer/config.json",
+          "base/vae/config.json",
+          "base/scheduler/scheduler_config.json",
+          "base/text_encoder/generation_config.json",
+          "base/text_encoder/config.json",
+          "base/vae/diffusion_pytorch_model.safetensors"
+        ],
+        "errors": []
+      },
+      "flux2-klein-4b-q4km": {
+        "ok": true,
+        "root": "/home/adhyan/.cache/echotales/flux2-klein-4b",
+        "checked": [
+          "base/LICENSE.md",
+          "base/model_index.json",
+          "base/scheduler/scheduler_config.json",
+          "base/text_encoder/config.json",
+          "base/text_encoder/generation_config.json",
+          "base/text_encoder/model-00001-of-00002.safetensors",
+          "base/text_encoder/model-00002-of-00002.safetensors",
+          "base/text_encoder/model.safetensors.index.json",
+          "base/tokenizer/added_tokens.json",
+          "base/tokenizer/chat_template.jinja",
+          "base/tokenizer/merges.txt",
+          "base/tokenizer/special_tokens_map.json",
+          "base/tokenizer/tokenizer.json",
+          "base/tokenizer/tokenizer_config.json",
+          "base/tokenizer/vocab.json",
+          "base/transformer/config.json",
+          "base/vae/config.json",
+          "base/vae/diffusion_pytorch_model.safetensors",
+          "gguf/flux-2-klein-4b-Q4_K_M.gguf",
+          "gguf/LICENSE.md",
+          "encoder_bnb4/config.json",
+          "encoder_bnb4/model-00001-of-00002.safetensors",
+          "encoder_bnb4/model-00002-of-00002.safetensors",
+          "encoder_bnb4/model.safetensors.index.json"
+        ],
+        "errors": []
+      }
+    }
+  },
+  "lock_digest": "2a97d765ebe77dabda78125a58ea3363ce62f0c54cacccb3399deff6d29b9405"
+}

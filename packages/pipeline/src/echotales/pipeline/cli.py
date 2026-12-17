@@ -55,8 +55,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_adapt.add_argument("--storyboard", default=None)
     p_adapt.add_argument("--corrections", default=None, help="default: data/corrections/<db name>.jsonl")
     p_adapt.add_argument("--deterministic-storyboard", action="store_true", help="use extractive source panels when no storyboard exists")
-    p_models = sub.add_parser("models", help="inspect local model integrity")
-    p_models.add_argument("action", choices=("verify",))
+    p_models = sub.add_parser("models", help="inspect or lock local model integrity")
+    p_models.add_argument("action", choices=("verify", "lock"))
+    p_models.add_argument("--lock-file", default=None, help="path to config.models.lock.json")
+    p_models.add_argument("--verify-disk", action="store_true", help="also verify local model files on disk")
     p_inspect = sub.add_parser("inspect-run", help="inspect an adaptation manifest")
     p_inspect.add_argument("path", help="manifest file or run directory")
 
