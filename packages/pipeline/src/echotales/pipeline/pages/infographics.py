@@ -45,7 +45,7 @@ def extract_structured_graphic(text: str, *, modalities: Sequence[str] = ()) -> 
         m = _ARROW_RE.match(line)
         if m:
             edges.append({"source": m.group(1).strip(), "target": m.group(2).strip(), "label": (m.group(3) or "").strip()})
-    if edges and len(edges) >= max(1, len(raw_lines) // 2):
+    if edges and len(edges) == len(raw_lines):
         nodes = list(dict.fromkeys([e["source"] for e in edges] + [e["target"] for e in edges]))
         return {"kind": "relation_graph", "schematic": True, "nodes": nodes, "edges": edges}
 
@@ -55,7 +55,7 @@ def extract_structured_graphic(text: str, *, modalities: Sequence[str] = ()) -> 
         if m:
             marker = (m.group(1) or m.group(2) or "").strip()
             steps.append({"marker": marker, "label": m.group(3).strip()})
-    if len(steps) >= 2 and (len(steps) >= len(raw_lines) // 2 or bool(set(modalities) & {"history", "strategy", "diagram"})):
+    if len(steps) >= 2 and len(steps) == len(raw_lines):
         return {"kind": "timeline", "schematic": False, "steps": steps}
 
     rows: list[dict[str, Any]] = []
@@ -64,19 +64,19 @@ def extract_structured_graphic(text: str, *, modalities: Sequence[str] = ()) -> 
         if m:
             key, val = m.group(1).strip(), m.group(2).strip()
             ratio = None
-            rm = _RATIO_RE.search(val)
+            rm = _RATIO_RE.fullmatch(val)
             if rm:
                 num, den = float(rm.group(1)), float(rm.group(2))
-                if den > 0 and num >= 0:
-                    ratio = min(1.0, num / den)
+                if den > 0 and 0 <= num <= den:
+                    ratio = num / den
             else:
-                pm = _PCT_RE.search(val)
+                pm = _PCT_RE.fullmatch(val)
                 if pm:
                     pct = float(pm.group(1))
                     if 0 <= pct <= 100:
                         ratio = pct / 100.0
             rows.append({"key": key, "value": val, "ratio": ratio})
-    if len(rows) >= 2 or (rows and bool(set(modalities) & _STRUCTURED_MODALITIES)):
+    if len(rows) == len(raw_lines) and (len(rows) >= 2 or (rows and bool(set(modalities) & _STRUCTURED_MODALITIES))):
         return {"kind": "stat_table", "schematic": False, "rows": rows}
 
     return None
@@ -117,6 +117,25 @@ def render_infographic_card(
         else "SYSTEM / STATUS"
     )
     header_h = 44
+
+    # Preserve the source verbatim when this compact layout cannot hold it.
+    if f_title.getlength(header_text) > width - 2 * pad:
+        return screen_card(text, width)
+    if spec["kind"] == "stat_table":
+        if any(f_title.getlength(row["key"]) + f_body.getlength(row["value"]) + 24 > width - 2 * pad
+               for row in spec["rows"]):
+            return screen_card(text, width)
+    elif spec["kind"] == "timeline":
+        if any(f_body.getlength(f"{step['marker']}: {step['label']}") > width - 2 * pad - 40
+               for step in spec["steps"]):
+            return screen_card(text, width)
+    else:
+        node_width = (width - 2 * pad - 110) // 2
+        if node_width < 120 or any(
+            f_body.getlength(edge[key]) > node_width - 20
+            for edge in spec["edges"] for key in ("source", "target")
+        ) or any(f_title.getlength(edge["label"]) > 82 for edge in spec["edges"]):
+            return screen_card(text, width)
 
     if spec["kind"] == "stat_table":
         rows = spec["rows"]
@@ -160,7 +179,7 @@ def render_infographic_card(
             cy = y0 + idx * step_h + 12
             d.ellipse((axis_x - 8, cy - 8, axis_x + 8, cy + 8), fill=(54, 82, 118), outline=(255, 255, 255), width=2)
             label = f"{step['marker']}: {step['label']}" if step["marker"] else step["label"]
-            d.text((axis_x + 22, cy - 11), label[:72], font=f_body, fill=(24, 42, 66))
+            d.text((axis_x + 22, cy - 11), label, font=f_body, fill=(24, 42, 66))
         return img
 
     # relation_graph: schematic node-edge layout (never fabricates geographic coordinates)
@@ -179,13 +198,13 @@ def render_infographic_card(
         rx0, rx1 = width - pad - box_w, width - pad
         d.rounded_rectangle((lx0, y + 6, lx1, y + 42), radius=6, fill=(224, 236, 248), outline=(58, 92, 128), width=2)
         d.rounded_rectangle((rx0, y + 6, rx1, y + 42), radius=6, fill=(224, 236, 248), outline=(58, 92, 128), width=2)
-        d.text((lx0 + 10, y + 13), edge["source"][:26], font=f_body, fill=(20, 40, 62))
-        d.text((rx0 + 10, y + 13), edge["target"][:26], font=f_body, fill=(20, 40, 62))
+        d.text((lx0 + 10, y + 13), edge["source"], font=f_body, fill=(20, 40, 62))
+        d.text((rx0 + 10, y + 13), edge["target"], font=f_body, fill=(20, 40, 62))
         mid_y = y + 24
         d.line((lx1 + 6, mid_y, rx0 - 10, mid_y), fill=(58, 92, 128), width=3)
         d.polygon([(rx0 - 4, mid_y), (rx0 - 14, mid_y - 6), (rx0 - 14, mid_y + 6)], fill=(58, 92, 128))
         if edge["label"]:
-            d.text((lx1 + 14, y + 2), edge["label"][:18], font=f_title, fill=(48, 80, 114))
+            d.text((lx1 + 14, y + 2), edge["label"], font=f_title, fill=(48, 80, 114))
         y += edge_h
     return img
 

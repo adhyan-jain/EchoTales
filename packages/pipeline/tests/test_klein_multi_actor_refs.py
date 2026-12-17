@@ -46,3 +46,15 @@ def test_klein_scoped_references_handles_multi_actor_and_withheld(tmp_path: Path
     assert w_selected == []
     assert w_meta["applied"] is False
     assert w_meta["reason"] == "identity_withheld"
+
+
+def test_klein_rejects_unprovenanced_and_positional_references() -> None:
+    panel = Panel(panel_id="p", segment_id="s", layer=Layer.PRESENT,
+                  purpose=Purpose.DIALOGUE,
+                  cast=[CastMember(entity_id="alice", name="Alice")])
+    info = {"references": ["a.png"], "reference_hashes": {"a.png": "digest"}}
+    assert _klein_scoped_references(panel, info)[0] == []
+    info["provenance"] = [{"self_id": "alice"}]
+    assert _klein_scoped_references(panel, info)[0] == []
+    info["provenance"] = [{"self_id": "alice", "path": "other.png"}]
+    assert _klein_scoped_references(panel, info)[0] == []

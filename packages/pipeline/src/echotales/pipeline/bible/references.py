@@ -155,7 +155,7 @@ def references_for_panel(store, board, panel, *, data_root, manifest_cache=None)
             continue
         result['references'].append(str(path))
         result['reference_hashes'][str(path)] = digest
-        result['provenance'].append({'self_id': member.entity_id, 'persona_id': asset.persona_id,
+        result['provenance'].append({'path': str(path), 'self_id': member.entity_id, 'persona_id': asset.persona_id,
                                      'asset_id': asset.asset_id, 'story_pos': position,
                                      'cutoff': cutoff.model_dump(),
                                      'design_status': design_metadata.get(asset.asset_id, {}),

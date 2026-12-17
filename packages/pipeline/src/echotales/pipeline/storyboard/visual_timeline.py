@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
@@ -60,13 +61,19 @@ def _is_disclosed(
 ) -> bool:
     pos = row.get('disclosure_position', {})
     chapter = pos.get('chapter')
+    if up_to_chapter is not None and (
+        type(chapter) not in (int, float) or not math.isfinite(chapter)
+    ):
+        return False
     if up_to_chapter is not None and chapter is not None:
         if chapter > up_to_chapter:
             return False
         if strict and chapter == up_to_chapter and up_to_block is None:
             return False
         if chapter == up_to_chapter and up_to_block is not None:
-            blocks = [b for b in pos.get('source_blocks', []) if isinstance(b, int)]
+            blocks = [b for b in pos.get('source_blocks', []) if type(b) is int and b >= 0]
+            if not blocks or len(blocks) != len(pos.get('source_blocks', [])):
+                return False
             if blocks:
                 limit = max(blocks)
                 if (limit >= up_to_block) if strict else (limit > up_to_block):
@@ -87,6 +94,9 @@ def build_arc_visual_memory(
     explicitly marked ``unverified``.
     """
     loaded = [_load_timeline(item) for item in timelines]
+    novel_ids = {tl.get('novel_id') for tl in loaded}
+    if len(novel_ids) > 1:
+        raise ValueError('Cannot combine visual timelines from different novels')
     loaded.sort(key=lambda tl: (float(tl.get('chapter', 0)), str(tl.get('generation_digest', ''))))
 
     records: list[dict[str, Any]] = []
@@ -165,6 +175,8 @@ def retrieve_visual_history(
     limit: int = 8,
 ) -> list[dict[str, Any]]:
     """Retrieve prior observed visual records strictly before ``(chapter, block)``."""
+    if limit == 0:
+        return []
     out: list[dict[str, Any]] = []
     for rec in arc_memory.get('records', []):
         if segment_id is not None and rec.get('segment_id') != segment_id:

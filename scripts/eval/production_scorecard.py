@@ -111,6 +111,10 @@ def _scorecard(run_dir, source_evidence=None, benchmark=None):
     except (OSError, ValueError, AttributeError):
         source_meta = {}
         flags.append('source_metadata_missing')
+    try:
+        source_panels = {p['panel_id']: p for p in _read(root / 'storyboard.json')['panels']}
+    except (OSError, ValueError, KeyError, TypeError):
+        source_panels = {}
     records = manifest.get('panels', {})
     plans = []
     try:
@@ -123,6 +127,10 @@ def _scorecard(run_dir, source_evidence=None, benchmark=None):
     verified_images = 0
     for panel_id in ids:
         record = records.get(panel_id, {})
+        if record.get('status') == 'composed_only' and source_panels.get(panel_id, {}).get('shape') == 'text_only':
+            if not record.get('request_digest'):
+                flags.append('composed_panel_trace_incomplete')
+            continue
         receipt = record.get('receipt', {})
         execution = receipt.get('execution', {})
         renderer = receipt.get('renderer')
@@ -157,11 +165,13 @@ def _scorecard(run_dir, source_evidence=None, benchmark=None):
     coverage = {}
     if not formats:
         flags.append('exports_missing')
+    if not {'comic', 'webtoon'}.issubset(formats):
+        flags.append('required_export_formats_missing')
     for name, export in formats.items():
         layout_ids = [x.get('panel_id') for x in export.get('layout', [])]
         paths = export.get('paths', [])
         paths_ok = bool(paths) and all(Path(p).is_file() for p in paths)
-        layout_ok = len(layout_ids) == len(ids) and set(layout_ids) == set(ids)
+        layout_ok = layout_ids == ids
         coverage[name] = {'layout_complete': layout_ok, 'files_present': paths_ok}
         if not layout_ok or not paths_ok:
             flags.append('export_coverage_incomplete')

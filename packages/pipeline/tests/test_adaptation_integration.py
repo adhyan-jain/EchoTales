@@ -523,6 +523,8 @@ def test_zimage_anchor_reaches_renderer_and_receipt(tmp_path, monkeypatch):
         fake = [dict(row, references=[], anchor=False) for row in requests]
         receipts = render_batch(fake, backend="stub")
         for receipt in receipts:
+            from echotales.pipeline.render.engine import renderer_spec
+            receipt["renderer"] = renderer_spec(backend)
             receipt["conditioning"] = {
                 "anchor": "applied",
                 "references": [{"path": str(path), "sha256": digest}],
@@ -791,3 +793,55 @@ def test_end_to_end_protected_clause_rejection_and_dispatch_digest_match(tmp_pat
     assert saved["receipt"]["protected_coverage"] == {
         k: True for k in saved["executed_request"]["protected"]
     }
+
+
+def test_render_dependency_tracks_verified_model_manifest(tmp_path):
+    from echotales.pipeline.adaptation import _render_dependency_digest
+
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"files": [{"path": "model", "sha256": "a"}]}))
+    first = _render_dependency_digest("klein", {"root": str(tmp_path)})
+    manifest.write_text(json.dumps({"files": [{"path": "model", "sha256": "b"}]}))
+    assert _render_dependency_digest("klein", {"root": str(tmp_path)}) != first
+
+
+def test_cross_version_resume_rejects_incomplete_receipt(tmp_path, monkeypatch):
+    from echotales.pipeline import adaptation
+
+    first = adapt_board(board(), data_root=tmp_path, fmt="comic")
+    path = Path(first["manifest"])
+    manifest = json.loads(path.read_text())
+    manifest["digest"] = "force-new-version"
+    for panel in manifest["panels"].values():
+        panel["receipt"].pop("execution", None)
+    path.write_text(json.dumps(manifest))
+    calls = []
+    original = adaptation._render
+
+    def render(requests, backend):
+        calls.extend(requests)
+        return original(requests, backend)
+
+    monkeypatch.setattr(adaptation, "_render", render)
+    adapt_board(board(), data_root=tmp_path, fmt="comic", resume=True)
+    assert calls
+
+
+@pytest.mark.parametrize("damage", ["backend", "execution"])
+def test_fresh_render_rejects_wrong_renderer_or_missing_execution(tmp_path, monkeypatch, damage):
+    from echotales.pipeline import adaptation
+
+    original = adaptation._render
+
+    def render(requests, backend):
+        receipts, measurements = original(requests, backend)
+        for receipt in receipts:
+            if damage == "backend":
+                receipt["renderer"]["backend"] = "other"
+            else:
+                receipt.pop("execution")
+        return receipts, measurements
+
+    monkeypatch.setattr(adaptation, "_render", render)
+    with pytest.raises(RuntimeError, match="renderer receipt mismatch"):
+        adapt_board(board(), data_root=tmp_path, fmt="comic")

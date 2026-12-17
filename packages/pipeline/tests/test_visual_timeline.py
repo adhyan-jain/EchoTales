@@ -80,3 +80,34 @@ def test_arc_visual_memory_filters_future_chapters_and_blocks() -> None:
     # Strict retrieval at chapter 2 with no block excludes all chapter 2 panels.
     hist_before_ch2 = retrieve_visual_history(arc, chapter=2.0)
     assert [r["panel_id"] for r in hist_before_ch2] == ["ch1-p0"]
+
+
+def test_zero_history_limit_returns_no_records() -> None:
+    assert retrieve_visual_history({"records": [{"panel_id": "p"}]}, limit=0) == []
+
+
+def test_disclosure_cutoff_rejects_unknown_positions() -> None:
+    panels = [
+        {"panel_id": "unknown-chapter", "disclosure_position": {}},
+        {"panel_id": "unknown-block", "disclosure_position": {"chapter": 2}},
+        {"panel_id": "partial-blocks", "disclosure_position": {
+            "chapter": 2, "source_blocks": [0, "future"]}},
+    ]
+    arc = build_arc_visual_memory([_timeline(2, panels)], up_to_chapter=2, up_to_block=3)
+    assert arc["records"] == []
+    assert retrieve_visual_history({"records": panels}, chapter=2, block=3) == []
+
+
+def test_arc_rejects_mixed_novels() -> None:
+    import pytest
+
+    first = _timeline(1, [])
+    second = {**_timeline(2, []), "novel_id": "another"}
+    with pytest.raises(ValueError, match="different novels"):
+        build_arc_visual_memory([first, second])
+
+
+def test_nonfinite_disclosure_chapter_is_not_prior_history() -> None:
+    for chapter in (float("nan"), float("inf"), "unknown", None):
+        record = {"disclosure_position": {"chapter": chapter, "source_blocks": [0]}}
+        assert retrieve_visual_history({"records": [record]}, chapter=2, block=3) == []

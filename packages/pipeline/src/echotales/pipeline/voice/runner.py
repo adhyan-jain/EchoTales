@@ -372,6 +372,7 @@ def render_novel(
     anon_voices: dict[str, str] = {}
 
     manifest: list[AudioLine] = []
+    performance_emotions: dict[str, tuple[str, int]] = {}
     wanted = chapters if chapters is not None else store.chapter_numbers(novel_id)
 
     _SLOT_METHODS = (AttributionMethod.ANONYMOUS_SLOT, AttributionMethod.EPITHET_SLOT)
@@ -676,6 +677,7 @@ def render_novel(
                     stamp_path.write_text(stamp, encoding="utf-8")
                 line.audio_path = str(path)
 
+            performance_emotions[span.id] = (line.emotion, intensity)
             manifest.append(line)
             report.voices_used.add(voice)
             report.lines += 1
@@ -707,9 +709,8 @@ def render_novel(
         voice_by_span={
             line.span_id: (line.speaker_label or line.speaker_id, line.voice) for line in manifest
         },
-        emotion_by_span={
-            line.span_id: (line.emotion, 1) for line in manifest if line.emotion
-        },
+        emotion_by_span=performance_emotions,
+        included_span_ids={line.span_id for line in manifest},
     )
     perf_plan.write_json(out_dir / "performance_plan.json")
     return report

@@ -200,3 +200,23 @@ def test_calibration(tmp_path, monkeypatch):
     key.write_bytes(key.read_bytes() + b' ')
     with pytest.raises(ValueError, match='commitment mismatch'):
         bp.calibrate(answers, judgments, key)
+
+
+@pytest.mark.parametrize("allow_small", [False, True])
+def test_swapped_ballots_require_complete_judge_coverage(tmp_path, allow_small):
+    a, b, ids = setup_pair(tmp_path, 30)
+    out = tmp_path / 'out'
+    bp.build(a, b, ids, out, 'A', 'B', both_orders=True)
+    key = out / 'key_SEALED.json'
+    mapping = json.loads(key.read_text())['left']
+    judgments = tmp_path / 'judgments.csv'
+    with judgments.open('w', newline='') as f:
+        writer = csv.writer(f)
+        writer.writerow(['id', 'order', 'judge', 'axis', 'winner'])
+        for n, (ident, left) in enumerate(mapping.items()):
+            judge = 'first' if n < 15 else 'second'
+            for order in ('o1', 'o2'):
+                order_left = left if order == 'o1' else ('B' if left == 'A' else 'A')
+                writer.writerow([ident, order, judge, 'design', 'left' if order_left == 'A' else 'right'])
+    with pytest.raises(ValueError, match='every manifest ID'):
+        bp.score(out / 'blind_manifest.csv', judgments, key, allow_small=allow_small)

@@ -2,6 +2,7 @@
 import csv
 import importlib.util
 import itertools
+import subprocess
 import sys
 from pathlib import Path
 
@@ -36,6 +37,24 @@ def test_packet(tmp_path):
     assert 'fidelity' in page
     assert '\\u003cscene>0\\u003c/scene>' in page
     assert '<scene>0</scene>' not in page
+    # Execute the generated export function: source-string assertions missed a
+    # double-escaping bug that downloaded a single CSV line with literal \n tokens.
+    start = page.index('function download(){')
+    end = page.index(' show();', start)
+    script = """
+const rows=[{id:'p0',order:'o1'},{id:'p0',order:'o2'}];
+const axes=['fidelity','design'];
+const votes={};
+for(let i=0;i<rows.length;i++) for(const axis of axes) votes['reviewer1|'+i+'|'+axis]='left';
+let exported='';
+const document={getElementById:()=>({value:'reviewer1'}),createElement:()=>({click(){}})};
+const URL={createObjectURL(blob){exported=blob.parts.join('');return 'blob:test'},revokeObjectURL(){}};
+const Blob=class {constructor(parts){this.parts=parts}};
+""" + page[start:end] + "\ndownload(); process.stdout.write(exported);"
+    result = subprocess.run(['node', '-e', script], check=True, capture_output=True, text=True)
+    exported = list(csv.DictReader(result.stdout.splitlines()))
+    assert len(exported) == 4
+    assert exported[0] == {'id': 'p0', 'order': 'o1', 'judge': 'reviewer1', 'axis': 'fidelity', 'winner': 'left'}
     assert (out / 'reviewer/reviewer1_blank.csv').exists()
     assert (out / 'reviewer/reviewer2_blank.csv').exists()
     with (out / 'reviewer/reviewer1_blank.csv').open() as f:

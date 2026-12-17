@@ -20,6 +20,35 @@ def _digest(value):
 
 
 
+def _render_dependency_digest(backend, integrity=None):
+    """Invalidate cached pixels when executable rendering code or model pins change."""
+    from echotales.pipeline.render.engine import renderer_spec
+
+    package = Path(__file__).parent
+    files = [Path(__file__), package / "storyboard/sequence.py"]
+    files.extend(sorted(package.glob("workers*.py")))
+    files.extend(sorted((package / "render").glob("*.py")))
+    files.extend(sorted((package / "runtime").glob("*.py")))
+    payload = {
+        "backend": renderer_spec(backend),
+        "code": {str(path.relative_to(package)): hashlib.sha256(path.read_bytes()).hexdigest()
+                 for path in files},
+    }
+    if integrity is not None and backend != "stub":
+        root = Path(integrity["root"]) if integrity.get("root") else None
+        if root is not None and (root / "manifest.json").is_file():
+            manifest = json.loads((root / "manifest.json").read_text())
+            payload["model_files"] = sorted(
+                (row["path"], row["sha256"]) for row in manifest["files"]
+            )
+        else:
+            # Z-Image admission checks these immutable pins directly.
+            from echotales.pipeline.runtime.admission import Z_HASHES
+
+            payload["model_files"] = Z_HASHES if backend == "zimage" else {}
+    return _digest(payload)
+
+
 def _write(path, value):
     _atomic_write(path, json.dumps(value, indent=2, ensure_ascii=False))
 
@@ -305,15 +334,6 @@ def _klein_scoped_references(panel, reference_info):
                 selected_meta.append({"self_id": sid, "path": ref_path, "sha256": hashes[ref_path]})
                 seen_actors.add(sid)
         if not selected:
-            # Fall back to matching index order if provenance rows omit path.
-            for idx, ref_path in enumerate(refs):
-                entry = provenance[idx] if idx < len(provenance) else {}
-                sid = entry.get("self_id")
-                if sid in cast_ids and sid not in seen_actors and hashes.get(ref_path):
-                    selected.append(ref_path)
-                    selected_meta.append({"self_id": sid, "path": ref_path, "sha256": hashes[ref_path]})
-                    seen_actors.add(sid)
-        if not selected:
             return [], {"applied": False, "reason": "references_not_scoped_to_cast", "conditioning_mode": "prompt_only"}
         return selected, {
             "applied": True,
@@ -321,11 +341,10 @@ def _klein_scoped_references(panel, reference_info):
             "conditioning_mode": "klein_scoped_character_refs",
             "references": selected_meta,
         }
-    return refs, {
-        "applied": True,
-        "reason": "unprovenanced_klein_references",
-        "conditioning_mode": "klein_scoped_character_refs",
-        "references": [{"path": r, "sha256": hashes.get(r, "")} for r in refs],
+    return [], {
+        "applied": False,
+        "reason": "missing_reference_provenance",
+        "conditioning_mode": "prompt_only",
     }
 
 
@@ -339,8 +358,8 @@ def _anchor_receipt_valid(receipt, anchor):
             for ref in anchor.get("references", [])
             if ref.get("sha256")
         ]
-        if not expected:
-            return True
+        if not expected or len(expected) != len(anchor.get("references", [])):
+            return False
         return conditioning.get("references") == expected
     return conditioning.get("anchor") == "applied" and conditioning.get("references") == [
         {"path": anchor["reference"], "sha256": anchor["sha256"]}
@@ -360,7 +379,7 @@ def _retry_request_matches(planned, executed):
     return prompt_ok and seed_ok
 
 
-def _receipt_matches_request(receipt, request):
+def _receipt_matches_request(receipt, request, backend=None):
     matches = (
         receipt.get("panel_id") == request.get("panel_id")
         and receipt.get("output_path") == request.get("output_path")
@@ -371,6 +390,11 @@ def _receipt_matches_request(receipt, request):
     if not matches:
         return False
     renderer = receipt.get("renderer")
+    if backend is not None:
+        from echotales.pipeline.render.engine import renderer_spec
+
+        if renderer != renderer_spec(backend):
+            return False
     execution = receipt.get("execution")
     prompt = request.get("prompt", "")
     duration = execution.get("generation_seconds") if isinstance(execution, dict) else None
@@ -545,8 +569,10 @@ def adapt_board(
                 f"model verification failed: {verification['models'][model]['errors']}"
             )
         renderer_integrity = verification["models"][model]
+    rendering_dependency = _render_dependency_digest(backend, renderer_integrity)
     digest = _digest(
         {
+            "rendering_dependency": rendering_dependency,
             "schema": 1,
             "board": board.model_dump(mode="json"),
             "source": source_key,
@@ -611,7 +637,30 @@ def adapt_board(
         if data.get("approved") is True
     }
     _write(out / "design.json", design)
-    plan = plan_sequence(board, quality="fast" if quality == "preview" else quality)
+    from echotales.pipeline.storyboard.visual_timeline import build_arc_visual_memory
+
+    prior_timelines: list[Path] = []
+    adaptations_root = out.parent.parent
+    if adaptations_root.is_dir():
+        for ch_dir in sorted(adaptations_root.glob("ch*")):
+            try:
+                ch_num = float(ch_dir.name[2:])
+            except ValueError:
+                continue
+            if ch_num >= board.chapter:
+                continue
+            for v_dir in _version_candidates(ch_dir):
+                tl_path = v_dir / "visual_timeline.json"
+                if tl_path.is_file():
+                    prior_timelines.append(tl_path)
+                    break
+    arc_memory = build_arc_visual_memory(prior_timelines, up_to_chapter=board.chapter)
+    manifest["arc_memory_summary"] = {
+        "prior_chapters": [c for c in arc_memory["chapters"] if c < board.chapter],
+        "prior_panel_count": len(arc_memory["records"]),
+        "digest": arc_memory["digest"],
+    }
+    plan = plan_sequence(board, quality="fast" if quality == "preview" else quality, arc_memory=arc_memory)
     _write(out / "storyboard.json", board.model_dump(mode="json"))
     if source_metadata is not None:
         _write(out / "storyboard.meta.json", source_metadata)
@@ -722,6 +771,7 @@ def adapt_board(
             board,
             quality="fast" if quality == "preview" else quality,
             observations=tuple(observations),
+            arc_memory=arc_memory,
         )
         requests = []
         all_requests = {}
@@ -904,6 +954,7 @@ def adapt_board(
                     "request": {k: v for k, v in request.items() if k != "output_path"},
                     "reference_hashes": reference_hashes,
                     "context": seed_material,
+                    "rendering_dependency": rendering_dependency,
                 }
             )
             if anchor["applied"]:
@@ -918,13 +969,13 @@ def adapt_board(
             executed = old.get("executed_request")
             if not isinstance(executed, dict):
                 # Read legacy receipts only when they exactly match the original dispatch.
-                executed = request if _receipt_matches_request(old.get("receipt", {}), request) else None
+                executed = request if _receipt_matches_request(old.get("receipt", {}), request, backend) else None
             valid = (
                 resume
                 and old.get("request_digest") == key
                 and executed is not None
                 and _retry_request_matches(request, executed)
-                and _receipt_matches_request(old.get("receipt", {}), executed)
+                and _receipt_matches_request(old.get("receipt", {}), executed, backend)
                 and _anchor_receipt_valid(old.get("receipt", {}), anchor)
                 and path.is_file()
                 and hashlib.sha256(path.read_bytes()).hexdigest() == old.get("sha256")
@@ -940,6 +991,7 @@ def adapt_board(
                         and hashlib.sha256(cached_path.read_bytes()).hexdigest()
                         == cached.get("sha256")
                         and _anchor_receipt_valid(receipt, anchor)
+                        and _receipt_matches_request(receipt, dict(request, output_path=str(cached_path)), backend)
                         and receipt.get("prompt") == prompt
                         and receipt.get("seed") == seed
                         and receipt.get("protected_coverage") == {k: True for k in protected}
@@ -1018,6 +1070,7 @@ def adapt_board(
             actual = hashlib.sha256(Path(request["output_path"]).read_bytes()).hexdigest()
             if (
                 receipt["sha256"] != actual
+                or not _receipt_matches_request(receipt, request, backend)
                 or receipt.get("prompt") != request["prompt"]
                 or receipt.get("seed") != request["seed"]
                 or receipt.get("protected_coverage") != {key: True for key in request["protected"]}
@@ -1064,6 +1117,7 @@ def adapt_board(
                     actual = hashlib.sha256(images[panel.panel_id].read_bytes()).hexdigest()
                     if (
                         receipt["panel_id"] != panel.panel_id
+                        or not _receipt_matches_request(receipt, retry, backend)
                         or receipt["sha256"] != actual
                         or receipt.get("prompt") != retry["prompt"]
                         or receipt.get("seed") != retry["seed"]
@@ -1194,6 +1248,7 @@ def adapt_board(
         board,
         quality="fast" if quality == "preview" else quality,
         observations=tuple(observations + lettering),
+        arc_memory=arc_memory,
     )
     for entry, audience in zip(plan["panels"], audience_plan["panels"], strict=True):
         entry["audience"] = audience["audience"]
@@ -1226,32 +1281,10 @@ def adapt_board(
     _write(out / "sequence.json", plan)
     _write(out / "lettering_receipts.json", lettering)
     from echotales.pipeline.storyboard.visual_timeline import (
-        build_arc_visual_memory,
         build_visual_timeline,
     )
 
     _write(out / "visual_timeline.json", build_visual_timeline(board, manifest, plan, lettering))
-    prior_timelines: list[Path] = []
-    adaptations_root = out.parent.parent
-    if adaptations_root.is_dir():
-        for ch_dir in sorted(adaptations_root.glob("ch*")):
-            try:
-                ch_num = float(ch_dir.name[2:])
-            except ValueError:
-                continue
-            if ch_num >= board.chapter:
-                continue
-            for v_dir in _version_candidates(ch_dir):
-                tl_path = v_dir / "visual_timeline.json"
-                if tl_path.is_file():
-                    prior_timelines.append(tl_path)
-                    break
-    arc_memory = build_arc_visual_memory(prior_timelines, up_to_chapter=board.chapter)
-    manifest["arc_memory_summary"] = {
-        "prior_chapters": [c for c in arc_memory["chapters"] if c < board.chapter],
-        "prior_panel_count": len(arc_memory["records"]),
-        "digest": arc_memory["digest"],
-    }
     manifest.update(
         status="complete",
         exports=exports,

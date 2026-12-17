@@ -2632,7 +2632,11 @@ def cmd_adapt(args: argparse.Namespace) -> int:
             cache_failure = None
             if args.resume and not args.storyboard and store is not None:
                 from echotales.pipeline import paths
-                from echotales.pipeline.adaptation import _digest, verify_source
+                from echotales.pipeline.adaptation import (
+                    _digest,
+                    _render_dependency_digest,
+                    verify_source,
+                )
                 base = paths.asset_dir(args.novel, 'adaptations', data_root=args.data_root) / f'ch{chapter:g}'
                 versions = sorted((p for p in base.glob('v*') if p.name[1:].isdigit()), key=lambda p: int(p.name[1:]), reverse=True)
                 for candidate in versions:
@@ -2648,7 +2652,7 @@ def cmd_adapt(args: argparse.Namespace) -> int:
                         if rejection:
                             cache_failure = rejection
                             continue
-                        digest = _digest({'schema': 1, 'board': saved.model_dump(mode='json'), 'source': source_key, 'quality': args.quality, 'backend': args.backend, 'source_metadata': metadata})
+                        digest = _digest({'rendering_dependency': _render_dependency_digest(args.backend, manifest.get('renderer_integrity')), 'schema': 1, 'board': saved.model_dump(mode='json'), 'source': source_key, 'quality': args.quality, 'backend': args.backend, 'source_metadata': metadata})
                         if manifest.get('digest') != digest:
                             continue
                         board, source_metadata = saved, metadata

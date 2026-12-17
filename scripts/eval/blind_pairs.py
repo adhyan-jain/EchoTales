@@ -114,6 +114,8 @@ def score_both_orders(manifest, manifest_rows, rows, key_path, allow_small):
         for (judge, vote_axis, ident), orders in votes.items():
             if vote_axis == axis:
                 resolved[judge][ident] = orders['o1'] if orders['o1'] == orders['o2'] else 'order-inconsistent'
+        if any(set(values) != ids for values in resolved.values()):
+            raise ValueError('Each judge must score every manifest ID on each submitted axis')
         consistent = [v for judge in resolved.values() for v in judge.values() if v != 'order-inconsistent']
         non_tie_ids = {ident for judge in resolved.values() for ident, v in judge.items() if v not in ('tie', 'order-inconsistent')}
         underpowered = len(resolved) < 2 or len(non_tie_ids) < 30

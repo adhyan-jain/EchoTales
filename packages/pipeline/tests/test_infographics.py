@@ -76,3 +76,26 @@ def test_render_infographic_card_and_export_integration(tmp_path) -> None:
     }
     res = export_adaptation(board, plan, {}, tmp_path, "comic")
     assert res["formats"]["comic"]["paths"]
+
+
+def test_mixed_structured_text_preserves_unparsed_source() -> None:
+    for text in ("A -> B\nDo not cross the gate.",
+                 "1. First\n2. Second\nA warning remains.",
+                 "Health: 80%\nFocus: 20%\nWarning remains."):
+        assert extract_structured_graphic(text, modalities=("diagram",)) is None
+        assert render_infographic_card(text, 480).tobytes() == screen_card(text, 480).tobytes()
+
+
+def test_long_graphic_labels_fall_back_without_truncation() -> None:
+    for text in (
+        "Year 1: " + "A long source detail " * 20 + "\nYear 2: End",
+        "A very long source name " * 10 + " -> Destination (connection)",
+        "Health: " + "An explicit source value " * 20 + "\nFocus: 20%",
+    ):
+        assert render_infographic_card(text, 480).tobytes() == screen_card(text, 480).tobytes()
+
+
+def test_progress_bars_require_unambiguous_valid_numeric_bounds() -> None:
+    for value in ("-20%", "120/100", "since 1/2/2020", "20% remaining, 80% used", "1/0"):
+        spec = extract_structured_graphic(f"Health: {value}\nFocus: 50%")
+        assert spec["rows"][0]["ratio"] is None

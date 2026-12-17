@@ -218,3 +218,24 @@ def test_timeline_digest_and_image_presence_fail_closed(tmp_path):
     manifest['panels']['p'] = {'sha256': 'c' * 64}
     (tmp_path / 'manifest.json').write_text(json.dumps(manifest))
     assert 'visual_timeline_unverified' in scorecard.scorecard(tmp_path)['flags']
+
+
+def test_composed_text_panels_need_no_diffusion_receipt(tmp_path):
+    import json
+
+    (tmp_path / 'manifest.json').write_text(json.dumps({
+        'status': 'complete', 'panels': {'p': {
+            'status': 'composed_only', 'request_digest': 'digest'}},
+        'exports': {'formats': {'comic': {'layout': [{'panel_id': 'p'}], 'paths': []}}},
+    }))
+    (tmp_path / 'sequence.json').write_text(json.dumps({'panels': [{'panel_id': 'p'}]}))
+    (tmp_path / 'storyboard.json').write_text(json.dumps({'panels': [
+        {'panel_id': 'p', 'shape': 'text_only', 'letters': []}]}))
+    (tmp_path / 'panel_plan.jsonl').write_text(json.dumps({'panel_id': 'p'}) + '\n')
+    flags = scorecard.scorecard(tmp_path)['flags']
+    assert 'renderer_trace_incomplete' not in flags
+    assert 'image_missing' not in flags
+    assert 'required_export_formats_missing' in flags
+    (tmp_path / 'storyboard.json').write_text(json.dumps({'panels': [
+        {'panel_id': 'p', 'shape': 'standard', 'letters': []}]}))
+    assert 'renderer_trace_incomplete' in scorecard.scorecard(tmp_path)['flags']

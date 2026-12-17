@@ -428,3 +428,18 @@ def test_a_partial_rerun_with_another_engine_does_not_relabel_earlier_chapters(t
     assert {c: v["engine"] for c, v in stamp["chapters"].items()} == {"1": "stub", "2": "real"}
     _write_outputs(tmp_path, [_Line(1.0)], _Casting(), "real")
     assert json.loads((tmp_path / "run.json").read_text(encoding="utf-8"))["engine"] == "real"
+
+
+def test_performance_plan_contains_only_rendered_spans(tmp_path: Path) -> None:
+    store = _store(tmp_path)
+    store.add_spans([
+        Span(id="punctuation", novel_id="t", chapter=1.0, block_index=0, seq=10,
+             start=0, end=3, text="...", span_type=SpanType.DIALOGUE),
+    ])
+    store.conn.commit()
+    out = tmp_path / "audio"
+    render_novel("t", store, _bank(), out_dir=out, synthesize=False)
+    entries = json.loads((out / "performance_plan.json").read_text())["entries"]
+    assert {entry["span_id"] for entry in entries} == {line["span_id"] for line in _manifest(out)}
+    assert "punctuation" not in {entry["span_id"] for entry in entries}
+    assert all(entry["timing_overlap"]["status"] == "unresolved" for entry in entries)

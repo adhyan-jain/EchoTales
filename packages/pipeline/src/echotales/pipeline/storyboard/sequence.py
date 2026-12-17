@@ -17,6 +17,7 @@ from echotales.pipeline.storyboard.creative_context import (
 )
 from echotales.pipeline.storyboard.schema import LetterKind, Panel, Purpose, Shape, Shot, Storyboard
 from echotales.pipeline.storyboard.validators import SHAPE_FOR_PURPOSE, SPEECH_KINDS
+from echotales.pipeline.storyboard.visual_timeline import retrieve_visual_history
 
 _WIDTH = {"preview": 4, "fast": 4, "standard": 12, "high": 32}
 _TEXT = {Purpose.TIME_PLACE_CARD, Purpose.TITLE_CARD, Purpose.NAME_CARD}
@@ -38,12 +39,14 @@ _REASON_SHOT_PATTERNS: tuple[tuple[re.Pattern[str], Shot], ...] = (
 def _shot_from_reason(shot_reason: str) -> Shot | None:
     """Infer an explicit framing intent from `shot_reason` when stated unambiguously."""
     text = (shot_reason or "").strip().lower()
-    if not text:
+    if not text or re.search(r"\b(?:not|avoid|without|instead of|rather than)\b", text):
         return None
+    matches = set()
     for pattern, shot in _REASON_SHOT_PATTERNS:
         if pattern.search(text):
-            return shot
-    return None
+            matches.add(shot)
+            text = pattern.sub(" ", text)
+    return next(iter(matches)) if len(matches) == 1 else None
 
 
 def _matches(obs: dict, panel: Panel) -> bool:
@@ -224,7 +227,7 @@ def _search(board: Storyboard, contexts: list[list[dict]], width: int, feedback:
     return beam[0]
 
 
-def plan_sequence(board: Storyboard, *, quality: str = "standard", observations: tuple[dict, ...] = ()) -> dict:
+def plan_sequence(board: Storyboard, *, quality: str = "standard", observations: tuple[dict, ...] = (), arc_memory: dict | None = None) -> dict:
     """Return a JSON-compatible plan without changing *board*.
 
     The planner preserves panel order and source-linked lettering. Quality selects
@@ -243,6 +246,10 @@ def plan_sequence(board: Storyboard, *, quality: str = "standard", observations:
     segments = {s.segment_id: s for s in board.segments}
     panels = []
     for i, panel in enumerate(board.panels):
+        history = retrieve_visual_history(
+            arc_memory or {}, chapter=board.chapter,
+            block=min(panel.source_blocks) if panel.source_blocks else None,
+        )
         context = contexts[i]
         labels = _labels(context) | set(creative[i]["labels"])
         segment = segments.get(panel.segment_id)
@@ -302,7 +309,7 @@ def plan_sequence(board: Storyboard, *, quality: str = "standard", observations:
                        "shot_reason": panel.shot_reason,
                        "hypotheses": hypotheses, "repeat_intent": repeat_intent,
                        "aspect_ratio": aspect, "decision_trace": trace,
-                       "creative_context": creative[i],
+                       "creative_context": {**creative[i], "prior_visual_history": history},
                        "evidence": {"source_blocks": list(panel.source_blocks), "source_span_ids": spans},
                        "audience": {"previous_panel_id": board.panels[i - 1].panel_id if i else None,
                                     "intended_source_span_ids": spans,

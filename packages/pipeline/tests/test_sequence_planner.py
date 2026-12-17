@@ -195,3 +195,26 @@ def test_shot_reason_reconciles_inconsistent_default_shot():
     assert panels["p-ecu"]["shot"] == "extreme_close"
     assert panels["p-eyes"]["shot"] != "wide"
     assert panels["p-card"]["shot"] == "medium"
+
+
+def test_prior_visual_memory_is_disclosure_filtered_and_not_protected():
+    board = Storyboard(novel_id="synthetic", chapter=2, panels=[
+        Panel(panel_id="p", segment_id="s", layer=Layer.PRESENT,
+              purpose=Purpose.BEAT, source_blocks=[2])])
+    prior = {"panel_id": "old", "disclosure_position": {"chapter": 1},
+             "intended_only": {"shot": "wide"}}
+    future = {"panel_id": "future", "disclosure_position": {"chapter": 3}}
+    plan = plan_sequence(board, arc_memory={"records": [prior, future]})
+    entry = plan["panels"][0]
+    assert entry["creative_context"]["prior_visual_history"] == [prior]
+    assert "prior_visual_history" not in entry["protected"]
+
+
+@pytest.mark.parametrize("reason", [
+    "Avoid a wide shot", "Not a close-up", "Medium shot instead of a close-up",
+    "Choose a wide shot or a close-up",
+])
+def test_ambiguous_or_negated_rationale_does_not_override_framing(reason):
+    from echotales.pipeline.storyboard.sequence import _shot_from_reason
+
+    assert _shot_from_reason(reason) is None

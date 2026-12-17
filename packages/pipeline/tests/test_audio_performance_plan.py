@@ -49,10 +49,19 @@ def test_build_audio_performance_plan_projects_ten_fields_and_writes_json(tmp_pa
     assert plan.entries[1].emotional_transition == "neutral -> urgent"
     assert plan.entries[2].emotional_transition == "urgent -> wary"
     assert plan.entries[2].pronunciation_decisions == {"seal": "siːl"}
-    assert plan.entries[1].embodiment == "lin"
+    assert plan.entries[1].embodiment == "unresolved"
 
     out = tmp_path / "performance_plan.json"
     plan.write_json(out)
     loaded = json.loads(out.read_text(encoding="utf-8"))
     assert loaded["narrator_voice"] == "p360"
     assert len(loaded["entries"]) == 3
+
+    filtered = build_audio_performance_plan(
+        store, "n", [1.0], narrator_voice="p360", included_span_ids={"sp1"},
+        emotion_by_span={"sp1": ("urgent", 3)},
+    )
+    assert [entry.span_id for entry in filtered.entries] == ["sp1"]
+    assert "intensity=3" in filtered.entries[0].pause_emphasis
+    assert filtered.entries[0].timing_overlap["pause_after_s"] is None
+    assert filtered.entries[0].timing_overlap["status"] == "unresolved"

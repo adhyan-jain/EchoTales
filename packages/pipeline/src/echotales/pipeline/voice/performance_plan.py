@@ -72,6 +72,7 @@ def build_audio_performance_plan(
     emotion_by_span: dict[str, tuple[str, int]] | None = None,
     pause_after_s: dict[str, float] | None = None,
     pronunciation_map: dict[str, str] | None = None,
+    included_span_ids: set[str] | None = None,
 ) -> AudioPerformancePlan:
     """Project an `AudioPerformancePlan` from stored spans, segments, and casting."""
     voice_by_span = voice_by_span or {}
@@ -84,6 +85,8 @@ def build_audio_performance_plan(
         segments = store.get_segments(novel_id, chapter)
         prev_emotion = "neutral"
         for span in store.get_spans(novel_id, chapter):
+            if included_span_ids is not None and span.id not in included_span_ids:
+                continue
             speaker_label, voice_id = voice_by_span.get(span.id, ("Narrator", narrator_voice))
             emotion, intensity = emotion_by_span.get(span.id, ("neutral", 1))
             transition = emotion if emotion == prev_emotion else f"{prev_emotion} -> {emotion}"
@@ -91,7 +94,7 @@ def build_audio_performance_plan(
             pos = DiscoursePosition(chapter=chapter, offset=span.block_index)
             seg = next((s for s in segments if s.contains(pos)), None)
             atmosphere = f"{seg.narrative_layer.value}:{seg.segment_type.value}" if seg is not None else ""
-            pause_s = pause_after_s.get(span.id, 0.25)
+            pause_s = pause_after_s.get(span.id)
             emphasis = f"intensity={intensity}" if intensity > 1 else "standard"
             relevant_pron = {
                 term: ipa
@@ -104,20 +107,18 @@ def build_audio_performance_plan(
                     span_id=span.id,
                     block_index=span.block_index,
                     speaker=speaker_label,
-                    embodiment=span.speaker_self_id or (
-                        "narrator"
-                        if span.span_type in (SpanType.NARRATION_ACTION, SpanType.NARRATION_DESCRIPTION, SpanType.NARRATION_EXPOSITION)
-                        else "unassigned"
-                    ),
+                    embodiment="unresolved" if span.speaker_self_id else "unassigned",
                     approved_voice_identity=voice_id,
                     source_passage=span.text,
                     delivery_mode=_delivery_mode(span.span_type),
                     emotional_transition=transition,
-                    pause_emphasis=f"{emphasis}; pause_after={pause_s:.2f}s",
+                    pause_emphasis=(f"{emphasis}; pause_after={pause_s:.2f}s"
+                                    if pause_s is not None else f"{emphasis}; pause_after=unresolved"),
                     pronunciation_decisions=relevant_pron,
                     scene_atmosphere=atmosphere,
                     narrator_perspective="internal" if span.span_type is SpanType.INNER_MONOLOGUE else "third_person",
-                    timing_overlap={"pause_after_s": pause_s, "overlap_s": 0.0},
+                    timing_overlap={"pause_after_s": pause_s, "overlap_s": None,
+                                    "status": "planned" if pause_s is not None else "unresolved"},
                 )
             )
     return AudioPerformancePlan(version=1, novel_id=novel_id, narrator_voice=narrator_voice, entries=entries)

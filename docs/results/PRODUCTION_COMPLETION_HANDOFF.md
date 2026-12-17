@@ -72,3 +72,7 @@ These items cannot be completed autonomously in this session and remain explicit
 3. **Live local Ollama / GPU chapter runs:** No Ollama server was running in this session (`no ollama`); local RTX 4060 (8,188 MiB) + cached `zimage` / `flux2-klein-4b` weights are present for real-model runs once Ollama is started.
 4. **Vercel public domain / SSO:** `phantasia.vercel.app` and branch URL SSO settings live in the owner's Vercel account outside the repository.
 5. **Pre-existing uncommitted doc edits:** `docs/HANDOFF.md`, `docs/README.md`, `docs/design/master_plan.md`, `docs/results/IMAGE_PIPELINE_MERGE_PLAN.md`, `docs/results/ADAPTATION_GUIDE.md`, and `.gitignore` were already modified/untracked in the working tree before this session and were preserved without overwriting.
+
+## 4. Review correction — 2026-12-17
+
+This handoff is not a production acceptance certificate. The subsequent full-blueprint review found implementation defects and additional unmet release requirements beyond section 3. The current findings, fixes and validation are in [PRODUCTION_COMPLETION_REVIEW.md](PRODUCTION_COMPLETION_REVIEW.md); acceptance status is in [COMIC_RELEASE_SCORECARD.md](COMIC_RELEASE_SCORECARD.md). Treat the historical verification ledger above as results from that earlier code state.

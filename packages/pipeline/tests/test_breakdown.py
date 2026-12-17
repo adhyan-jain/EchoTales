@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -40,6 +41,16 @@ from echotales.pipeline.knowledge.breakdown.schema import (
     SpeakerSlot,
 )
 from echotales.pipeline.knowledge.breakdown.validators import validate_breakdown
+
+
+def _require_gold_databases() -> None:
+    from echotales.pipeline.knowledge.breakdown.eval import _NOVEL_DB_MAP
+
+    for path in Path("data/gold/breakdowns").glob("*.json"):
+        novel_id = json.loads(path.read_text(encoding="utf-8"))["novel_id"]
+        db_path = _NOVEL_DB_MAP[novel_id]
+        if not db_path.is_file():
+            pytest.skip(f"novel database not present in checkout: {db_path}")
 
 
 def _demo_pack() -> SceneContextPack:
@@ -233,10 +244,8 @@ def test_public_domain_few_shots_and_all_eight_gold_files_valid() -> None:
     assert "Fang Yuan" not in txt and "Zhou Mingrui" not in txt and len(PUBLIC_DOMAIN_FEW_SHOTS) >= 2
     assert len(msgs) == 2 * len(PUBLIC_DOMAIN_FEW_SHOTS)
 
-    try:
-        cases = load_gold_cases(Path("data/gold/breakdowns"))
-    except KeyError as exc:
-        pytest.skip(f"novel database not present in checkout: {exc}")
+    _require_gold_databases()
+    cases = load_gold_cases(Path("data/gold/breakdowns"))
     assert len(cases) == 8
     for gold, pack in cases:
         rep = validate_breakdown(gold.model_copy(deep=True), pack, sanitize_similes=False)
@@ -330,10 +339,8 @@ def test_merge_unifies_named_and_slot_representation() -> None:
 
 
 def test_build_volume_census_from_gold_and_synthetic_epochs(tmp_path: Path) -> None:
-    try:
-        cases = [gold for gold, _ in load_gold_cases(Path("data/gold/breakdowns"))]
-    except KeyError as exc:
-        pytest.skip(f"novel database not present in checkout: {exc}")
+    _require_gold_databases()
+    cases = [gold for gold, _ in load_gold_cases(Path("data/gold/breakdowns"))]
     ri_census = build_volume_census(cases, novel_id="reverend-insanity")
     assert ri_census.novel_id == "reverend-insanity"
     assert ri_census.scene_count == 5
@@ -370,10 +377,8 @@ def test_context_pack_hash_cache_and_adaptive_self_consistency(tmp_path: Path) -
     assert len(h1) == 16 and h1 != h2
 
     # Cache hit test via load_gold_cases twice into tmp_path
-    try:
-        first = load_gold_cases(Path("data/gold/breakdowns"), cache_dir=tmp_path)
-    except KeyError as exc:
-        pytest.skip(f"novel database not present in checkout: {exc}")
+    _require_gold_databases()
+    first = load_gold_cases(Path("data/gold/breakdowns"), cache_dir=tmp_path)
     cached_files = list(tmp_path.glob("*.json"))
     assert len(cached_files) == 8
     second = load_gold_cases(Path("data/gold/breakdowns"), cache_dir=tmp_path)

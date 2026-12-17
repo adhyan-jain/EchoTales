@@ -78,3 +78,21 @@ def test_anchor_failure_does_not_fallback(tmp_path):
     assert result['blind_pair_count'] == 0
     assert [backend for backend, _ in calls] == ['klein', 'zimage']
     assert calls[1][1]['anchor'] is True
+
+
+def test_over_budget_render_is_not_eligible_for_blind_review(tmp_path):
+    case = make_case(tmp_path)
+
+    def render(requests, backend):
+        request = requests[0]
+        Image.new('RGB', (4, 4)).save(request['output_path'])
+        return ([{'panel_id': request['panel_id'], 'prompt': request['prompt'],
+                  'seed': request['seed'], 'protected_coverage': {'subject': True},
+                  'sha256': hashlib.sha256(Path(request['output_path']).read_bytes()).hexdigest(),
+                  'conditioning': {'applied': True, 'source': 'references',
+                                   'references': [{'sha256': case['cases'][0]['reference']['sha256']}]}}],
+                {'peak_vram_mib': 7681})
+
+    result = b2.run(case, tmp_path / 'run', renderer=render, verifier=verifier)
+    assert result['results'][0]['status'] == 'ineligible'
+    assert result['blind_pair_count'] == 0
