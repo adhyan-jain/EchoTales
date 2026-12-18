@@ -10,6 +10,8 @@ import time
 from contextlib import suppress
 from pathlib import Path
 
+from echotales.worker_budget import admit
+
 MODEL = "granite3.2-vision:2b"
 DIGEST = "3be41a661804ad72cd08269816c5a145f1df6479ad07e2b3a7e29dba575d2669"
 QUANTIZATION = "Q4_K_M"
@@ -52,7 +54,7 @@ def _isolated_worker(items, connection):
                 port = sock.getsockname()[1]
             host = f"http://127.0.0.1:{port}"
             env = {key: value for key, value in os.environ.items() if "proxy" not in key.lower()}
-            env.update(OLLAMA_HOST=f"127.0.0.1:{port}", OLLAMA_NO_CLOUD="1", OLLAMA_MAX_LOADED_MODELS="1")
+            env.update(OLLAMA_HOST=f"127.0.0.1:{port}", OLLAMA_NO_CLOUD="1", OLLAMA_NUM_PARALLEL="1", OLLAMA_MAX_LOADED_MODELS="1")
             server = subprocess.Popen(
                 ["ollama", "serve"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 start_new_session=True,
@@ -86,6 +88,7 @@ def _isolated_worker(items, connection):
 
                 vlm = qa.OllamaVLM(MODEL, host=host, gpu_only=True)
                 for item in items:
+                    admit(timeout_seconds=30)
                     state = http.get(host + "/api/ps")
                     state.raise_for_status()
                     verify_gpu_residency(state.json().get("models", []))
@@ -155,6 +158,7 @@ def run_vision_audit(items, *, timeout_seconds=AUDIT_TIMEOUT_SECONDS):
         item["panel_id"]: hashlib.sha256(Path(item["path"]).read_bytes()).hexdigest()
         for item in items
     }
+    admit()
     ctx = multiprocessing.get_context("spawn")
     receiver, sender = ctx.Pipe(duplex=False)
     process = ctx.Process(target=_isolated_worker, args=(items, sender))

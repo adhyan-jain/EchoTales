@@ -109,8 +109,8 @@ def main():
                     return True
         return False
 
-    from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(4) as ex:  # 4 polite workers (rounds 4+ are large)
+    from echotales.worker_budget import io_pool
+    with io_pool(4) as ex:  # 4 polite workers (rounds 4+ are large)
         flags = list(ex.map(fetch, drawn))
     ok, bad = sum(flags), len(flags) - sum(flags)
     print("downloaded ok", ok, "failed", bad)

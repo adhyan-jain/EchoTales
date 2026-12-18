@@ -77,11 +77,16 @@ def whisper_line_transcriber(model_id: str = "openai/whisper-base.en", device: s
         from transformers import pipeline
 
         if not asr_holder:
+            from echotales.pipeline.runtime.model_lock import require_model_lock
+
+            artifact = require_model_lock("asr_guard")
+            if model_id != artifact.get("repo"):
+                raise ValueError("ASR model differs from frozen model inventory")
             dev = pick_device(device)
             asr_holder.append(
                 pipeline(
                     "automatic-speech-recognition",
-                    model=model_id,
+                    model=artifact["root"], model_kwargs={"local_files_only": True},
                     device=dev,
                     dtype=torch.float16 if dev.startswith("cuda") else torch.float32,
                 )

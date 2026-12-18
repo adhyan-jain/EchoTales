@@ -1,0 +1,70 @@
+0|siege|The righteous factions|Fang Yuan! Hand over the Spring Autumn Cicada and I’ll give you a quick death!
+1|2|The righteous factions|Every faction is here. Every escape route is sealed. Today we take your head!
+2|accuser|The crowd|Thousands dead, all so you could cultivate one Gu!
+
+3-4|survivor|A survivor|Three hundred years ago you violated me. You wiped out nine generations of my family. Today I want you dead.
+5-6|6||In the mountain wind, his torn green robes snapped like a battle flag.
+7-8|blood||Hemmed in on every side, Fang Yuan stood still. The pool at his feet widened.
+
+9-11|still||He knew how this would end. His eyes were as still as deep water.
+12-13|watch||Veterans and young heroes alike waited for someone else to risk his last strike.
+14|14||Six hours passed. At sunset the mountainside caught fire.
+
+15|turn||Then he turned.
+16|step||The whole ring of warriors took a step back.
+17|pale||The stone beneath his feet was red. The last light lent color to his bloodless face.
+
+18|poem|Fang Yuan|Sunset over blue mountains. Autumn moon, spring wind. Fine hair at dawn, snow by night. Success or failure… look back and nothing remains.
+19-20|memory||Once, he’d been a scholar on Earth. Three hundred hard years in this world, then another two hundred. Gone in a blink.
+21-22|sigh|Fang Yuan   /   thought|I failed in the end.
+
+23-24|21||He’d known the price from the start. A demon who made an enemy of the world would answer to it. He had no regrets.
+25|laugh|Fang Yuan   /   thought|If the Spring Autumn Cicada works, I’ll be a demon in my next life too!
+26-27|16|The crowd|What’s he laughing at? Look out! He’s about to strike!
+
+28|rush|The crowd|Quick! Surrender the Spring Autumn Cicada!
+29-30|flash||They rushed him. A deafening crack. Light swallowed Fang Yuan.
+
+31-32|28||Spring rain fell on Qing Mao Mountain. It was late, and the wind was cold.
+33-35|village||Thousands of lights ran in a band down the slope. Gu Yue Village.
+
+36-37|prayer|Gu Yue clan head|Ancestors, bless us. May tomorrow’s ceremony bring gifted children and fresh hope to our families.
+38-39|altar||Incense curled past three tiers of memorial tablets. Behind the clan head, the elders knelt in white.
+40-42|bow||His forehead touched the floor. A dozen soft knocks answered him.
+
+43-44|exit||Outside the ancestral hall, the elders finally let out their breath.
+45-46|year|Elders|Another year already? It feels like we held the last ceremony yesterday.
+47-48|hope|Elders|Who will we find at tomorrow’s opening ceremony? We could use some real talent.
+
+49|bai|An elder|The Bai and Xiong villages have both found geniuses. Just look at Bai Ning Bing.
+50-51|fear||The name alone troubled them. In two years the boy had become a rank three Gu Master.
+52-53|future||Already the best of his generation, he made even his seniors uneasy. The Bai clan’s future seemed assured.
+
+54|optimist|An elder|We’re not without hope this year.
+55|elders|Another elder|That orphan in Fang Zhi’s line. Spoke at three months, walked at four. Recited poetry at five. His aunt and uncle are raising him.
+56|poetry|An elder|And what ambition! I’ve heard his poems. Jiang Jing Jiu, Yong Mei, Jiang Cheng Zi… The boy’s a genius.
+
+57-58|last||Last out of the hall, the clan head knew exactly whom they meant. Gu Yue Fang Yuan.
+59-60|listen||He kept track of the children. Early gifts often foretold a talent for cultivation.
+61|chief|Clan head   /   thought|Even a B grade could make him a pillar of our clan. But I’d wager he’s an A. With training he could rival Bai Ning Bing.
+
+62|rest|Clan head|Ahem. It’s late, everyone. Get some rest. You’ll need your strength tomorrow.
+63-64|glance||The elders exchanged startled looks. They understood him perfectly.
+65-67|scheme||Every year the families fought for recruits. The orphan was one of only two heirs to Fang Zhi’s line. Whoever won him might prosper for a century.
+
+68|warn|Clan head|Compete fairly. No tricks, no plots. I won’t have you tear this clan apart.
+69-71|reply|Elders|We wouldn’t dare! We’ll remember. Good night, clan head.
+72|scatter||They scattered, each with plans of his own.
+
+73-74|alone||Alone in the corridor, the clan head walked to the window and breathed in the rain.
+75-77|village||From the third floor he could see half the village. With so much riding on tomorrow, few could sleep.
+78|window|Clan head|There lies the hope of our clan.
+
+79|eyes||At that same moment, another pair of eyes watched those lights.
+80|young|Fang Yuan|Gu Yue Village… five hundred years ago? The Spring Autumn Cicada worked!
+
+81-82|rain||Seventh among the Ten Great Mystical Gu, the Spring Autumn Cicada could turn back time. It could give a man another life.
+83|hand|Fang Yuan|These hands… I’ve been reborn. I’ve come back five hundred years.
+84|quiet|Fang Yuan|Five hundred years of experience. It feels like a dream.
+
+85|end||But he knew one thing for certain. This was no dream.

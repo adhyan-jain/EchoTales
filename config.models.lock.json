@@ -1,5 +1,15 @@
 {
-  "version": 1,
+  "version": 2,
+  "runtime_versions": {
+    "torch": "2.6.0",
+    "diffusers": "0.39.0",
+    "transformers": "5.15.0",
+    "accelerate": "1.14.0",
+    "gguf": "0.19.0",
+    "chatterbox-tts": "0.1.7",
+    "onnxruntime": "1.32.0",
+    "pillow": "12.3.0"
+  },
   "hardware_policy": {
     "max_vram_mib": 7680,
     "max_baseline_mib": 256,
@@ -47,7 +57,8 @@
       "provider": "ollama",
       "model_id": "qwen3:8b",
       "num_ctx": 8192,
-      "class": "8B"
+      "class": "8B",
+      "content_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41"
     }
   },
   "audio_models": {
@@ -70,6 +81,66 @@
       "model_id": "granite-vision",
       "calibration_status": "failed_multi_person_sentinel",
       "automatic_correction_authorized": false
+    }
+  },
+  "artifacts": {
+    "narrator_default": {
+      "repo": "ResembleAI/chatterbox",
+      "revision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "root": "/home/adhyan/.cache/huggingface/hub/models--ResembleAI--chatterbox/snapshots/5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+      "files": {
+        "conds.pt": "6552d70568833628ba019c6b03459e77fe71ca197d5c560cef9411bee9d87f4e",
+        "s3gen.safetensors": "2b78103c654207393955e4900aac14a12de8ef25f4b09424f1ef91941f161d4e",
+        "t3_cfg.safetensors": "914cb1696f47527fe8852ca8f1fe1fa63cb34f76f9c715e84e067b744dd0da81",
+        "tokenizer.json": "d71e3a44eabb1784df9a68e9f95b251ecbf1a7af6a9f50835856b2ca9d8c14a5",
+        "ve.safetensors": "f0921cab452fa278bc25cd23ffd59d36f816d7dc5181dd1bef9751a7fb61f63c"
+      }
+    },
+    "asr_guard": {
+      "repo": "openai/whisper-base.en",
+      "revision": "911407f4214e0e1d82085af863093ec0b66f9cd6",
+      "root": "/home/adhyan/.cache/huggingface/hub/models--openai--whisper-base.en/snapshots/911407f4214e0e1d82085af863093ec0b66f9cd6",
+      "files": {
+        "added_tokens.json": "560be47bea388757f8d4cc185c5d82067426cbb6361e38016dd90ddc01ab203a",
+        "config.json": "160c1df40a60d4ef5a6014d536fd845c33aabfd1f318458ac7f87cfe91ebbe76",
+        "generation_config.json": "c5750f05d94777579e00ce26ef65e5d87c108439f90e3ac519df2587b9d5d41f",
+        "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+        "model.safetensors": "d4dd5542fd6a1d35639e21384238f3bfe6c557c849d392b5905d33ee29e71db5",
+        "normalizer.json": "bf1c507dc8724ca9cf9903640dacfb69dae2f00edee4f21ceba106a7392f26dd",
+        "preprocessor_config.json": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666",
+        "special_tokens_map.json": "014f8f802366ed818919550be0ad9e35907327cb9e142e8aaa102420f460bda8",
+        "tokenizer.json": "5eb60cec1e77aeeb6869a2bb5a8e01a84c3fe5d072d75369343021fe6f5310d0",
+        "tokenizer_config.json": "14f84bdf4b9ecdbd4738ddc81c17a1baedfc02bb93c6e049c951e15a1b40b70d",
+        "vocab.json": "3ba3c3109ff33976c4bd966589c11ee14fcaa1f4c9e5e154c2ed7f99d80709e7"
+      }
+    },
+    "visual_embedding": {
+      "repo": "openai/clip-vit-large-patch14",
+      "revision": "32bd64288804d66eefd0ccbe215aa642df71cc41",
+      "root": "/home/adhyan/.cache/huggingface/hub/models--openai--clip-vit-large-patch14/snapshots/32bd64288804d66eefd0ccbe215aa642df71cc41",
+      "files": {
+        "config.json": "8a09b467700c58138c29d53c605b34ebc69beaadd13274a8a2af8ad2c2f4032a",
+        "merges.txt": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+        "model.safetensors": "a2bf730a0c7debf160f7a6b50b3aaf3703e7e88ac73de7a314903141db026dcb",
+        "preprocessor_config.json": "910e70b3956ac9879ebc90b22fb3bc8a75b6a0677814500101a4c072bd7857bd",
+        "special_tokens_map.json": "f8c0d6c39aee3f8431078ef6646567b0aba7f2246e9c54b8b99d55c22b707cbf",
+        "tokenizer.json": "a83e0809aa4c3af7208b2df632a7a69668c6d48775b3c3fe4e1b1199d1f8b8f4",
+        "tokenizer_config.json": "deef455e52fa5e8151e339add0582e4235f066009601360999d3a9cda83b1129",
+        "vocab.json": "3f0c4f7d2086b61b38487075278ea9ed04edb53a03cbb045b86c27190fa8fb69"
+      }
+    },
+    "foreground_matte": {
+      "model_id": "skytnt/anime-seg/isnetis",
+      "backend": "CPUExecutionProvider",
+      "root": "/home/adhyan/Desktop/EchoTales/data/scratch/diagnostic/F/models",
+      "files": {
+        ".cache/huggingface/.gitignore": "684888c0ebb17f374298b65ee2807526c066094c701bcc7ebbe1c1095f494fc1",
+        ".cache/huggingface/CACHEDIR.TAG": "f6572428f6d5e1575e73a1502895a8731f10757dfbb634909c6e154b849af91d",
+        ".cache/huggingface/download/isnetis.onnx.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        ".cache/huggingface/download/isnetis.onnx.metadata": "4bf06190624e5d5c3aeeaf362ffb68a987ad992d71c26a28659a6a0581fae194",
+        "isnetis.onnx": "f15622d853e8260172812b657053460e20806f04b9e05147d49af7bed31a6e99",
+        "u2netp.onnx": "309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8"
+      }
     }
   },
   "disk_verification": {
@@ -128,5 +199,14 @@
       }
     }
   },
-  "lock_digest": "2a97d765ebe77dabda78125a58ea3363ce62f0c54cacccb3399deff6d29b9405"
+  "unavailable_artifact_roles": {
+    "narrator_turbo": {
+      "missing_files": [
+        "s3gen_meanflow.safetensors",
+        "t3_turbo_v1.safetensors"
+      ]
+    }
+  },
+  "klein_manifest_sha256": "ea97e6e8de28430921dd49a8eb33f196eeb5a44e5cccb5879974b8a20c07e70e",
+  "lock_digest": "71c19e1a3a2736d2db2a7234badc336b1e7800f2ddb5e5e6cc749eeaca58e843"
 }

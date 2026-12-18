@@ -1,4 +1,34 @@
-# Image pipeline merge plan (R6, 2026-12-12). Plan only, nothing implemented.
+# Image pipeline merge plan (R6, 2026-12-12; execution update 2026-12-14)
+
+## Current execution status and precedence
+
+The owner's final completion brief supersedes conflicting steps below. The
+historical port/delete list is not a current authorization to delete reusable
+planning or rendering infrastructure.
+
+Implemented in the working tree: `commands.py::cmd_adapt` calls
+`adaptation.py::adapt_board`, which uses `render/engine.py` for Z-Image/Klein,
+existing workers, scoped designs, spatial planning, batch feedback replay and
+page exports. The core/pipeline stub suite passes 4,140 tests. Real synthetic
+runtime checks and their limits are recorded in `docs/HANDOFF.md`.
+
+Consolidation is incomplete: `commands.py::cmd_render` and the
+`pages --storyboard` implementation still use older paths, including
+`pages/storyboard_art.py` and `pages/storyboard_render.py`. Their existence and
+passing tests are not proof of equivalent behavior or approval to switch them.
+
+Before retiring these entry points, preserve their input/output and regeneration
+contracts with adapters to the canonical storyboard/generation contract; verify
+stored asset/version compatibility; compare full chapters through the canonical
+path; then retire only modules with no required callers or unique functionality.
+In particular, reuse `storyboard/blocking_3d.py` and `staging_layout.py` where
+appropriate instead of following the blanket deletion proposed below. Preserve
+regeneration/editing APIs and historical experiment reproducibility.
+
+Do not enable rejected or unvalidated flags unconditionally. Current negative
+evidence includes ControlNet framing risk, whole-scene reference pose carryover,
+and Granite's failed multi-person count sentinel. None is resolved merely by
+moving code into a production package. Independent release ballots remain absent.
 
 ## Problem
 Three image paths exist. **P1** is packaged `render` (`pipeline/render/`, 16.2k loc, `panels.py` + `compiler.py`). **P2** is `storyboard` plus `pages --draw zimage` (`storyboard/` 5.3k, `pages/storyboard_art.py`, `storyboard_render.py`). **P3** is `scripts/ceiling/` (17.5k loc, `auto_panel_engine.py` V3-V7), imported by no package. The owner called P1 output "trash" next to P3 V7 / v3 world + anchor (spot-check 2026-12-06, 2026-12-07). The measured V7 result is staging 11/14, setting 12/14 (`data/novels/RI/panels/ch1/VERSIONS.md`, v73). Users run P1; the proof lives in P3. Goal: one packaged path built from the P3 pieces, with P1 and P2 drawing code retired.

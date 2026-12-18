@@ -1,5 +1,27 @@
 # EchoTales Master Plan (single source of truth)
 
+> **Execution precedence, updated 2026-12-14:** The owner's “Final Development,
+> Intelligence Architecture and Production Completion Plan” in the active
+> implementation session supersedes conflicting instructions below. This file's
+> older numbered steps remain historical context, not permission to restart
+> model bake-offs, offload GPU weights, or promote uncalibrated judges.
+>
+> Current constraints: local production only; advertised 8B-class models or
+> smaller unless explicitly authorized; no active GPU-weight CPU/RAM offload;
+> sampled device-wide ceiling 7,680 MiB on the 8,188 MiB device; sequential heavy
+> model residency; no private novel material shared externally. Sampled peaks
+> are evidence, not proof of a hard device-memory quota. Comics ship first,
+> followed by audiobook integration, then motion comics/animation. Frontier
+> parity requires independent evidence and is not a release claim today.
+>
+> Current production evidence and limitations live in `docs/HANDOFF.md` and
+> `docs/results/ADAPTATION_GUIDE.md`. In particular, Granite's factual observer
+> failed the multi-person sentinel; detector counts and embedding similarities
+> remain advisory. Resume reconstructs image feedback by causal batch replay;
+> do not preload future observations into earlier planning. The unified image
+> path exists in the working tree, but full consolidation and release quality
+> are incomplete. The historical “plan only” merge status below is stale.
+
 **Supersedes:** the v68 agent brief, `ECHOTALES_FIX_PLAN.md`, `ECHOTALES_PRODUCTION_PLAN.md` / `docs/design/studio_pipeline_plan.md`, and all earlier amendments.
 
 **Update 2026-12-12:** the goal is now D84/D85 (`decisions.md`): frontier LLMs are the measured opponent, comic pages first, then audio. Part A below is paused at Step 2c / Step 3 behind closing the measured gap (blind RI ch1-3: ChatGPT 3.87 vs shipped 2.47 vs harness 2.27, `data/eval/adaptation_analysis/RI/SUMMARY.md`). Where Section 0 says "no API anywhere" it still holds for the runtime; frontier models are baselines only. Image-path merge: `docs/results/IMAGE_PIPELINE_MERGE_PLAN.md` (plan only).

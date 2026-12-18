@@ -18,3 +18,9 @@ Rules keeping `docs/` usable:
 - **One place per kind of thing.** Experiment write-ups -> `results/`, system status -> `status/`, measurements -> `data/eval/`, gold sentinels -> `data/gold/sentinels/`.
 - **Measured, not asserted.** Every claim cites a `data/eval/` file or image-level gate report. Uncalibrated checks report `UNVERIFIED`.
 - **Superseded, not deleted.** Older plans move to `archive/` rather than silently overwriting history.
+
+[Chapter adaptation guide](results/ADAPTATION_GUIDE.md): experimental CLI and Studio workflow, local prerequisites, recovery and measured limits.
+
+2026-12-18: [Review fixes and live reasoning demonstration](results/PRODUCTION_REVIEW_FIXES_2026-12-18.md); [externalized directing and later manga-to-anime plan](design/EXTERNALIZED_DIRECTING_AND_MANGA_ANIME_PLAN.md).
+
+2026-12-18 followup: [Persistent scene continuity implementation and image evidence](results/CONTINUITY_IMPLEMENTATION_2026-12-18.md). Includes rejected rectangular composites, CPU matte refinement, exact background checks and current whole-chapter limits.

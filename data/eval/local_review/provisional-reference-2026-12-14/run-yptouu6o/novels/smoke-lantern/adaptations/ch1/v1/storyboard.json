@@ -1,0 +1,140 @@
+{
+  "novel_id": "smoke-lantern",
+  "chapter": 1.0,
+  "model_id": "qwen3:8b",
+  "segments": [
+    {
+      "segment_id": "smoke-lantern:1:seg0",
+      "chapter": 1.0,
+      "block_from": 0,
+      "block_to": 1,
+      "layer": "present",
+      "story_time": "",
+      "place": "",
+      "present_cast": [
+        {
+          "entity_id": "smoke-lantern:self:f7a069b2d1",
+          "name": "Mira",
+          "persona_id": null,
+          "look_id": null,
+          "invented": false,
+          "look": "",
+          "look_source": ""
+        }
+      ],
+      "referenced_cast": [],
+      "palette": "",
+      "cut_signal": ""
+    }
+  ],
+  "panels": [
+    {
+      "panel_id": "smoke-lantern:1:p000",
+      "segment_id": "smoke-lantern:1:seg0",
+      "layer": "present",
+      "purpose": "cold_open",
+      "shape": "wide",
+      "shot": "medium",
+      "cast": [
+        {
+          "entity_id": "smoke-lantern:self:f7a069b2d1",
+          "name": "Mira",
+          "persona_id": "smoke-lantern:self:f7a069b2d1:body1",
+          "look_id": null,
+          "invented": false,
+          "look": "",
+          "look_source": ""
+        }
+      ],
+      "visual": "Mira stands by the pond at dusk, her short black hair blowing slightly in the breeze.",
+      "letters": [],
+      "source_blocks": [
+        0
+      ],
+      "invented": false,
+      "invented_reason": "",
+      "duration_s": 1.6,
+      "emotion": "calm",
+      "withheld": false,
+      "cut_signal": "",
+      "beat": "",
+      "camera_axis": "",
+      "camera_pitch": "",
+      "shot_reason": "Establishing the setting and Mira's presence at the pond.",
+      "is_hero_beat": false,
+      "match_cut_anchor": ""
+    },
+    {
+      "panel_id": "smoke-lantern:1:seg0:active-subject",
+      "segment_id": "smoke-lantern:1:seg0",
+      "layer": "present",
+      "purpose": "beat",
+      "shape": "standard",
+      "shot": "medium",
+      "cast": [
+        {
+          "entity_id": "smoke-lantern:self:f7a069b2d1",
+          "name": "Mira",
+          "persona_id": null,
+          "look_id": null,
+          "invented": false,
+          "look": "",
+          "look_source": ""
+        }
+      ],
+      "visual": "At dusk, Mira, with short black hair and a blue coat, found a glowing seed by the pond.",
+      "letters": [],
+      "source_blocks": [
+        0
+      ],
+      "invented": false,
+      "invented_reason": "",
+      "duration_s": 0.0,
+      "emotion": "",
+      "withheld": false,
+      "cut_signal": "",
+      "beat": "",
+      "camera_axis": "",
+      "camera_pitch": "",
+      "shot_reason": "",
+      "is_hero_beat": false,
+      "match_cut_anchor": ""
+    },
+    {
+      "panel_id": "smoke-lantern:1:p001",
+      "segment_id": "smoke-lantern:1:seg0",
+      "layer": "present",
+      "purpose": "establishing",
+      "shape": "tall",
+      "shot": "medium_close",
+      "cast": [
+        {
+          "entity_id": "smoke-lantern:self:f7a069b2d1",
+          "name": "Mira",
+          "persona_id": "smoke-lantern:self:f7a069b2d1:body1",
+          "look_id": null,
+          "invented": false,
+          "look": "",
+          "look_source": ""
+        }
+      ],
+      "visual": "Mira brushes her short black hair from her blue coat as a lantern flower opens in the pot.",
+      "letters": [],
+      "source_blocks": [
+        1
+      ],
+      "invented": false,
+      "invented_reason": "",
+      "duration_s": 1.6,
+      "emotion": "curiosity",
+      "withheld": false,
+      "cut_signal": "",
+      "beat": "",
+      "camera_axis": "",
+      "camera_pitch": "",
+      "shot_reason": "Show the action of Mira interacting with the glowing seed and the lantern flower.",
+      "is_hero_beat": false,
+      "match_cut_anchor": ""
+    }
+  ]
+}

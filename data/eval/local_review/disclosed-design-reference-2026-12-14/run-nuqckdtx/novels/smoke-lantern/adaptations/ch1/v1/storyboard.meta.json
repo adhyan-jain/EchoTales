@@ -1,0 +1,152 @@
+{
+  "model": "qwen3:8b",
+  "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+  "quantization": "Q4_K_M",
+  "cache_key": "70202790cfc36296",
+  "director_report": {
+    "before": {
+      "emotion_missing": 2
+    },
+    "after": {
+      "emotion_missing": 2
+    },
+    "conversion": {
+      "bad_line_ref": 2,
+      "ref_recovery_refused": 2
+    },
+    "repairs": {
+      "context_retrieval": 3
+    },
+    "llm_calls": 1,
+    "llm_failures": 0,
+    "latency_ms": 6498,
+    "prompt_tokens": 3509,
+    "completion_tokens": 183,
+    "scenes_from_stage": false,
+    "log": [
+      {
+        "rule": "context_retrieval",
+        "action": "prior_chapter",
+        "detail": "{\"scope\": \"prior_chapter\", \"question\": \"What disclosed source context precedes this passage?\", \"source\": null, \"abstention\": \"no earlier chapter\"}"
+      },
+      {
+        "rule": "context_retrieval",
+        "action": "supporting_evidence",
+        "detail": "{\"scope\": \"supporting_evidence\", \"question\": \"What reader-disclosed physical state is established for this present body?\", \"source\": \"7\", \"query\": {\"self_id\": \"smoke-lantern:self:f7a069b2d1\", \"observer_id\": \"READER\", \"story_position\": 1.0, \"disclosure_cutoff\": {\"chapter\": 1, \"offset\": 0}, \"persona_id\": \"smoke-lantern:self:f7a069b2d1:body1\", \"target_kind\": \"persona\", \"include_plausible\": false}, \"attribute\": \"hair_color\", \"value\": \"black\", \"abstention\": \"\"}"
+      },
+      {
+        "rule": "context_retrieval",
+        "action": "supporting_evidence",
+        "detail": "{\"scope\": \"supporting_evidence\", \"question\": \"What reader-disclosed physical state is established for this present body?\", \"source\": \"8\", \"query\": {\"self_id\": \"smoke-lantern:self:f7a069b2d1\", \"observer_id\": \"READER\", \"story_position\": 1.0, \"disclosure_cutoff\": {\"chapter\": 1, \"offset\": 0}, \"persona_id\": \"smoke-lantern:self:f7a069b2d1:body1\", \"target_kind\": \"persona\", \"include_plausible\": false}, \"attribute\": \"typical_attire\", \"value\": \"blue coat\", \"abstention\": \"\"}"
+      }
+    ],
+    "phase2": {
+      "metrics": {
+        "story_fact_coverage_pct": 100.0,
+        "story_facts_total": 1,
+        "story_facts_conveyed": 1,
+        "missing_setup_facts": 0,
+        "unanchored_additions": 0,
+        "narration_caption_share": 0.0,
+        "ots_with_lt2_cast": 0,
+        "ledger_contradictions": 0,
+        "distinct_crowd_looks": 0,
+        "speaking_crowd_slots": 0,
+        "expression_max_streak": 0,
+        "panels_rerendered": 0,
+        "panels_reused_from_cache": 0
+      },
+      "story_facts": [
+        {
+          "fact_id": "f01",
+          "source_blocks": [
+            0
+          ],
+          "summary": "At dusk, Mira, with short black hair and a blue coat, found a glowing seed by the pond.",
+          "is_setup": false,
+          "conveyance_hint": "dialogue"
+        }
+      ],
+      "narration_tags_count": 2,
+      "speaker_tags_count": 0,
+      "ledgers": {
+        "smoke-lantern:1:seg0": {
+          "segment_id": "smoke-lantern:1:seg0",
+          "characters": [],
+          "props": [],
+          "required_environment": [],
+          "crowd_descriptors": [],
+          "match_cut_anchor": ""
+        }
+      }
+    }
+  },
+  "active_subject_repairs": [
+    {
+      "panel_id": "smoke-lantern:1:seg0:active-subject",
+      "segment_id": "smoke-lantern:1:seg0",
+      "entity_id": "smoke-lantern:self:f7a069b2d1",
+      "source_span_id": "smoke-lantern:1:0:0",
+      "source_block": 0
+    }
+  ],
+  "behavior_version": "source-fidelity-5",
+  "production_safe": true,
+  "residency_trace": [
+    {
+      "phase": "before",
+      "models": [
+        {
+          "name": "qwen3:8b",
+          "model": "qwen3:8b",
+          "size": 6194766806,
+          "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen3",
+            "families": [
+              "qwen3"
+            ],
+            "parameter_size": "8.2B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-12-14T21:12:07.339941865+05:30",
+          "size_vram": 6194766806,
+          "context_length": 8192,
+          "runner": "llamacpp"
+        }
+      ]
+    },
+    {
+      "phase": "after",
+      "models": [
+        {
+          "name": "qwen3:8b",
+          "model": "qwen3:8b",
+          "size": 6194766806,
+          "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen3",
+            "families": [
+              "qwen3"
+            ],
+            "parameter_size": "8.2B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-12-14T21:12:15.592449962+05:30",
+          "size_vram": 6194766806,
+          "context_length": 8192,
+          "runner": "llamacpp"
+        }
+      ]
+    }
+  ],
+  "gpu_session": {
+    "peak_vram_mib": 6169,
+    "baseline_vram_mib": 16,
+    "total_vram_mib": 8188
+  }
+}

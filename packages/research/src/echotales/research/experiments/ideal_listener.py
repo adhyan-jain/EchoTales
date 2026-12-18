@@ -24,7 +24,6 @@ the parameter choice, not a property of learned mappings.
 from __future__ import annotations
 
 import random
-from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from echotales.research.config import ExperimentConfig, derive_seed
@@ -44,6 +43,7 @@ from echotales.research.models.listener import (
 )
 from echotales.research.schema import RunResult, Trial
 from echotales.research.transforms.error_injection import ERROR_TYPES, inject
+from echotales.worker_budget import cpu_pool
 
 HYPOTHESIS_ID = "H-IOL"
 DEFAULT_PARAMS = {
@@ -294,7 +294,7 @@ def run(cfg: ExperimentConfig, *, stub: bool):
     if stub or int(prm["workers"]) <= 1:
         results = [_novel_task(t) for t in tasks]
     else:
-        with ProcessPoolExecutor(max_workers=int(prm["workers"])) as ex:
+        with cpu_pool(max_workers=int(prm["workers"])) as ex:
             results = list(ex.map(_novel_task, tasks))  # map keeps task order: deterministic
     rows = [r for rs in results for r in rs]
     max_rate = max(prm["rates"])

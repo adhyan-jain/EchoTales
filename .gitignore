@@ -141,3 +141,14 @@ data/eval/e2e_*/
 data/gold/external/
 data/eval/frontier_chatgpt/
 data/eval/frontier_fidelity/position_study.json
+.vercel/
+.env*
+!.env.example
+.vercel
+
+# Local pytest workspaces and generated review databases.
+/pytest-of-*/
+/data/eval/local_review/**/*.db
+/data/eval/local_review/**/*.db-*
+/data/eval/local_review/**/key_SEALED.json
+/data/eval/local_review/**/sealed/

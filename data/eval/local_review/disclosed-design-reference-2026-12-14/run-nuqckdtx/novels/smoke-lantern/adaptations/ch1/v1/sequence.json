@@ -1,0 +1,343 @@
+{
+  "panels": [
+    {
+      "panel_id": "smoke-lantern:1:p000",
+      "purpose": "cold_open",
+      "modalities": [
+        "visual"
+      ],
+      "protected": {
+        "segment_id": "smoke-lantern:1:seg0",
+        "layer": "present",
+        "source_blocks": "0",
+        "visual": "A pond at dusk with a glowing seed visible near the water's edge."
+      },
+      "shot": "medium",
+      "acting": "",
+      "lighting": "",
+      "shot_reason": "Establishing the setting and the discovery of the glowing seed.",
+      "hypotheses": [],
+      "repeat_intent": false,
+      "aspect_ratio": "16:9",
+      "decision_trace": [
+        "purpose=cold_open",
+        "shot=medium",
+        "shape=wide",
+        "storyboard shot rationale: Establishing the setting and the discovery of the glowing seed."
+      ],
+      "creative_context": {
+        "labels": [],
+        "narration": [],
+        "acting_transition": false,
+        "visual_hold": false,
+        "previous_same_scene": false,
+        "next_same_scene": true
+      },
+      "evidence": {
+        "source_blocks": [
+          0
+        ],
+        "source_span_ids": []
+      },
+      "audience": {
+        "previous_panel_id": null,
+        "intended_source_span_ids": [],
+        "intended_visual": true,
+        "confirmed_visuals": [],
+        "lettered_span_ids": [],
+        "hypotheses": [],
+        "withheld": false
+      },
+      "story_purpose": {
+        "scene": {
+          "segment_id": "smoke-lantern:1:seg0",
+          "role": "opens scene",
+          "place": "",
+          "story_time": "",
+          "layer": "present"
+        },
+        "beat": "cold_open",
+        "shot_reason": "Establishing the setting and the discovery of the glowing seed.",
+        "relation_to_previous": "chapter opening",
+        "source_blocks": [
+          0
+        ],
+        "source_span_ids": []
+      }
+    },
+    {
+      "panel_id": "smoke-lantern:1:seg0:active-subject",
+      "purpose": "beat",
+      "modalities": [
+        "visual"
+      ],
+      "protected": {
+        "segment_id": "smoke-lantern:1:seg0",
+        "layer": "present",
+        "source_blocks": "0",
+        "visual": "At dusk, Mira, with short black hair and a blue coat, found a glowing seed by the pond.",
+        "cast": "smoke-lantern:self:f7a069b2d1"
+      },
+      "shot": "wide",
+      "acting": "",
+      "lighting": "",
+      "shot_reason": "",
+      "hypotheses": [],
+      "repeat_intent": false,
+      "aspect_ratio": "2:3",
+      "decision_trace": [
+        "purpose=beat",
+        "shot=wide",
+        "shape=standard"
+      ],
+      "creative_context": {
+        "labels": [],
+        "narration": [],
+        "acting_transition": false,
+        "visual_hold": false,
+        "previous_same_scene": true,
+        "next_same_scene": true
+      },
+      "evidence": {
+        "source_blocks": [
+          0
+        ],
+        "source_span_ids": []
+      },
+      "audience": {
+        "previous_panel_id": "smoke-lantern:1:p000",
+        "intended_source_span_ids": [],
+        "intended_visual": true,
+        "confirmed_visuals": [],
+        "lettered_span_ids": [],
+        "hypotheses": [],
+        "withheld": false
+      },
+      "story_purpose": {
+        "scene": {
+          "segment_id": "smoke-lantern:1:seg0",
+          "role": "continues scene",
+          "place": "",
+          "story_time": "",
+          "layer": "present"
+        },
+        "beat": "beat",
+        "shot_reason": "",
+        "relation_to_previous": "same scene",
+        "source_blocks": [
+          0
+        ],
+        "source_span_ids": []
+      },
+      "realized_factual_visual_check": {
+        "panel_id": "smoke-lantern:1:seg0:active-subject",
+        "status": "checklist_pass",
+        "failed_checks": [],
+        "answer": {
+          "people": 1,
+          "main_person_visible": true,
+          "hair_colour": "black",
+          "outfit_colour": "blue"
+        },
+        "expectation": {
+          "people": 1,
+          "people_at_least": true,
+          "lead": "foreground character visible; identity not checked",
+          "hair_colour": "black",
+          "outfit_colour": "blue coat"
+        },
+        "evidence": {
+          "source_blocks": [
+            0
+          ],
+          "cast_entities": [
+            "smoke-lantern:self:f7a069b2d1"
+          ],
+          "hair_colour": {
+            "source_fact_id": 7,
+            "self_id": "smoke-lantern:self:f7a069b2d1"
+          },
+          "outfit_colour": {
+            "source_fact_id": 8,
+            "self_id": "smoke-lantern:self:f7a069b2d1"
+          }
+        },
+        "identity_verified": false,
+        "image_sha256": "34ccf6faab388c40c38b80e4cf879fa303e0f2b99f5cbca7d6d65c747128af56",
+        "person_detector": {
+          "status": "observed_unverified",
+          "count": 1,
+          "boxes": [
+            [
+              194,
+              167,
+              468,
+              748
+            ]
+          ],
+          "image_sha256": "34ccf6faab388c40c38b80e4cf879fa303e0f2b99f5cbca7d6d65c747128af56",
+          "model": "deepghs/anime_person_detection/person_detect_v1.3_s/model.onnx",
+          "backend": "CPUExecutionProvider",
+          "threshold": 0.35,
+          "identity_verified": false,
+          "automatic_correction_authorized": false
+        }
+      }
+    },
+    {
+      "panel_id": "smoke-lantern:1:p001",
+      "purpose": "establishing",
+      "modalities": [
+        "visual"
+      ],
+      "protected": {
+        "segment_id": "smoke-lantern:1:seg0",
+        "layer": "present",
+        "source_blocks": "1",
+        "visual": "Mira, with short black hair and a blue coat, brushes her hair from her coat as a lantern flower opens in the pot.",
+        "cast": "smoke-lantern:self:f7a069b2d1"
+      },
+      "shot": "medium_close",
+      "acting": "",
+      "lighting": "",
+      "shot_reason": "Show Mira's physical appearance and the unfolding event of the lantern flower opening.",
+      "hypotheses": [],
+      "repeat_intent": false,
+      "aspect_ratio": "9:16",
+      "decision_trace": [
+        "purpose=establishing",
+        "shot=medium_close",
+        "shape=tall",
+        "storyboard shot rationale: Show Mira's physical appearance and the unfolding event of the lantern flower opening."
+      ],
+      "creative_context": {
+        "labels": [],
+        "narration": [],
+        "acting_transition": false,
+        "visual_hold": false,
+        "previous_same_scene": true,
+        "next_same_scene": false
+      },
+      "evidence": {
+        "source_blocks": [
+          1
+        ],
+        "source_span_ids": []
+      },
+      "audience": {
+        "previous_panel_id": "smoke-lantern:1:seg0:active-subject",
+        "intended_source_span_ids": [],
+        "intended_visual": true,
+        "confirmed_visuals": [],
+        "lettered_span_ids": [],
+        "hypotheses": [],
+        "withheld": false
+      },
+      "story_purpose": {
+        "scene": {
+          "segment_id": "smoke-lantern:1:seg0",
+          "role": "closes scene",
+          "place": "",
+          "story_time": "",
+          "layer": "present"
+        },
+        "beat": "establishing",
+        "shot_reason": "Show Mira's physical appearance and the unfolding event of the lantern flower opening.",
+        "relation_to_previous": "same scene",
+        "source_blocks": [
+          1
+        ],
+        "source_span_ids": []
+      },
+      "realized_factual_visual_check": {
+        "panel_id": "smoke-lantern:1:p001",
+        "status": "checklist_pass",
+        "failed_checks": [],
+        "answer": {
+          "people": 1,
+          "main_person_visible": true,
+          "hair_colour": "black",
+          "outfit_colour": "blue"
+        },
+        "expectation": {
+          "people": 1,
+          "people_at_least": true,
+          "lead": "foreground character visible; identity not checked",
+          "hair_colour": "black",
+          "outfit_colour": "blue coat"
+        },
+        "evidence": {
+          "source_blocks": [
+            1
+          ],
+          "cast_entities": [
+            "smoke-lantern:self:f7a069b2d1"
+          ],
+          "hair_colour": {
+            "source_fact_id": 7,
+            "self_id": "smoke-lantern:self:f7a069b2d1"
+          },
+          "outfit_colour": {
+            "source_fact_id": 8,
+            "self_id": "smoke-lantern:self:f7a069b2d1"
+          }
+        },
+        "identity_verified": false,
+        "image_sha256": "b1b5405534d23a38961e50b9b72482811cb8cee3f4675d1cfa858b365ad85403",
+        "person_detector": {
+          "status": "observed_unverified",
+          "count": 1,
+          "boxes": [
+            [
+              7,
+              30,
+              566,
+              1023
+            ]
+          ],
+          "image_sha256": "b1b5405534d23a38961e50b9b72482811cb8cee3f4675d1cfa858b365ad85403",
+          "model": "deepghs/anime_person_detection/person_detect_v1.3_s/model.onnx",
+          "backend": "CPUExecutionProvider",
+          "threshold": 0.35,
+          "identity_verified": false,
+          "automatic_correction_authorized": false
+        }
+      }
+    }
+  ],
+  "pages": [
+    [
+      0,
+      1,
+      2
+    ]
+  ],
+  "page_plan": [
+    {
+      "page": 1,
+      "panel_ids": [
+        "smoke-lantern:1:p000",
+        "smoke-lantern:1:seg0:active-subject",
+        "smoke-lantern:1:p001"
+      ],
+      "reading_order": [
+        "smoke-lantern:1:p000",
+        "smoke-lantern:1:seg0:active-subject",
+        "smoke-lantern:1:p001"
+      ],
+      "focus_panel_id": "smoke-lantern:1:p001",
+      "focus_reason": "page closing beat",
+      "opening_reason": "chapter opening",
+      "opens_hero_beat": false,
+      "closing_hook": null,
+      "silent_panel_ids": [
+        "smoke-lantern:1:p000",
+        "smoke-lantern:1:seg0:active-subject",
+        "smoke-lantern:1:p001"
+      ],
+      "scene_ids": [
+        "smoke-lantern:1:seg0"
+      ]
+    }
+  ]
+}

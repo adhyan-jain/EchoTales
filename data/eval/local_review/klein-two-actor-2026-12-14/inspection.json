@@ -1,0 +1,16 @@
+{
+  "status": "exploratory_not_blind",
+  "evaluator": "Codex direct image inspection",
+  "reference_conditioning": false,
+  "observations": {
+    "two_foreground_actors": true,
+    "alice_left_bo_right": true,
+    "both_head_to_toe": true,
+    "black_bob_blue_coat": true,
+    "curly_red_hair_tan_jacket": true,
+    "visible_envelope_handoff": true,
+    "envelope_sealed": "unverifiable",
+    "additional_background_bystander": true
+  },
+  "limitations": ["one seed", "no matched character references", "no independent calibrated judgment", "no causal test of minimum-cast instruction"]
+}

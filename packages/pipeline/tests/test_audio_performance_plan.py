@@ -72,7 +72,7 @@ def test_build_audio_performance_plan_resolves_embodiment_perspective_and_timing
     assert plan.entries[0].embodiment == "narrator"
     assert plan.entries[0].timing_overlap["status"] == "realized"
     assert plan.entries[0].timing_overlap["duration_s"] == 1.25
-    assert plan.entries[1].embodiment == "lin_teen:young apprentice"
+    assert plan.entries[1].embodiment == "lin_teen"
     assert plan.entries[1].emotional_transition == "neutral -> urgent"
     assert plan.entries[2].emotional_transition == "urgent -> wary"
     assert plan.entries[2].narrator_perspective == "internal"
@@ -84,3 +84,35 @@ def test_build_audio_performance_plan_resolves_embodiment_perspective_and_timing
     loaded = json.loads(out.read_text(encoding="utf-8"))
     assert loaded["narrator_voice"] == "p360"
     assert len(loaded["entries"]) == 3
+
+
+def test_embodiment_respects_observer_time_uncertainty_and_flashbacks(tmp_path):
+    from types import SimpleNamespace
+
+    from echotales.core.models import NarrativeSegment
+    from echotales.pipeline.voice.performance_plan import _resolve_embodiment
+
+    store = Store(tmp_path / 'scope.db')
+    store.add_novel('n', 'Test', '', '')
+    pos = DiscoursePosition(chapter=0, offset=0)
+    store.add_self(Self(id='self', novel_id='n', canonical_label='A', first_attested_pos=pos))
+    store.add_persona(Persona(id='body', novel_id='n', body_label='Private label', first_attested_pos=pos))
+    span = SimpleNamespace(novel_id='n', speaker_self_id='self', block_index=0)
+    for observer, interval in [
+        ('private-observer', FuzzyInterval.point_known(0, 3)),
+        (OBSERVER_READER, FuzzyInterval.point_known(0, 1)),
+        (OBSERVER_READER, FuzzyInterval(from_lb=0, from_ub=2, to_lb=3, to_ub=3)),
+    ]:
+        store.clear_self_persona_bindings('self')
+        store.add_self_persona_binding(SelfPersonaBinding(
+            self_id='self', persona_id='body', observer_id=observer,
+            learned_at_pos=pos, interval=interval))
+        assert _resolve_embodiment(store, span, 1) == 'unresolved'
+    store.clear_self_persona_bindings('self')
+    store.add_self_persona_binding(SelfPersonaBinding(
+        self_id='self', persona_id='body', observer_id=OBSERVER_READER,
+        learned_at_pos=pos, interval=FuzzyInterval.point_known(0, 1)))
+    store.add_segments([NarrativeSegment(
+        id='past', novel_id='n', chapter_from=2, offset_from=0,
+        chapter_to=2, offset_to=0, story_seq_from=0.5, story_seq_to=0.5)])
+    assert _resolve_embodiment(store, span, 2) == 'body'

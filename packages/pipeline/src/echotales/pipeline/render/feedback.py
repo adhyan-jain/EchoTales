@@ -126,6 +126,11 @@ def embed_batch(paths: list[str]) -> list[dict]:
     config_path = Path(config)
     if config_path.parent.parent.name != "snapshots":
         raise RuntimeError("cannot determine the cached CLIP revision")
+    from echotales.pipeline.runtime.model_lock import require_model_lock
+
+    artifact = require_model_lock("visual_embedding")
+    if config_path.parent.resolve() != Path(artifact["root"]).resolve():
+        raise RuntimeError("CLIP cache differs from frozen model inventory")
     revision = config_path.parent.name
     if len(revision) != 40 or any(c not in "0123456789abcdef" for c in revision):
         raise RuntimeError("invalid cached CLIP revision")

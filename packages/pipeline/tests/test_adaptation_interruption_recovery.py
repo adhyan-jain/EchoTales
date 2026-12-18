@@ -154,3 +154,30 @@ def test_sequence_stage_interruption_recovers_cleanly(
     monkeypatch.undo()
     res = adaptation.adapt_board(board, data_root=tmp_path, quality="preview", backend="stub", fmt="comic", resume=True)
     assert res["status"] == "complete"
+
+
+@pytest.mark.parametrize('filename', [
+    'design.json', 'storyboard.json', 'sequence.json', 'manifest.json',
+    'spatial.json', 'lettering_receipts.json', 'visual_timeline.json',
+])
+def test_stage_publication_failure_resumes_without_missing_artifacts(tmp_path, monkeypatch, filename):
+    original = adaptation._write
+    fired = False
+
+    def interrupted(path, value):
+        nonlocal fired
+        if Path(path).name == filename and not fired:
+            fired = True
+            raise OSError('simulated interrupted publication')
+        return original(path, value)
+
+    monkeypatch.setattr(adaptation, '_write', interrupted)
+    with pytest.raises(OSError, match='interrupted publication'):
+        adaptation.adapt_board(_board(), data_root=tmp_path, quality='preview', backend='stub', fmt='both')
+    assert fired
+    monkeypatch.setattr(adaptation, '_write', original)
+    result = adaptation.adapt_board(_board(), data_root=tmp_path, quality='preview', backend='stub', fmt='both', resume=True)
+    manifest = json.loads(Path(result['manifest']).read_text())
+    assert manifest['status'] == 'complete'
+    assert set(manifest['exports']['formats']) == {'comic', 'webtoon'}
+    assert set(manifest['panels']) == {'p0', 'p1', 'p2'}

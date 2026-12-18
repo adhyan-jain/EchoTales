@@ -181,13 +181,16 @@ class TestChatterbox:
             sr = 24000
 
             @classmethod
-            def from_pretrained(cls, device):  # type: ignore[no-untyped-def]
+            def from_local(cls, root, device):  # type: ignore[no-untyped-def]
                 seen["device"] = device
                 return cls()
 
         monkeypatch.setitem(sys.modules, "chatterbox", types.ModuleType("chatterbox"))
         monkeypatch.setitem(sys.modules, "chatterbox.tts", types.SimpleNamespace(ChatterboxTTS=FakeTTS))
         monkeypatch.setitem(sys.modules, "chatterbox.tts_turbo", types.SimpleNamespace(ChatterboxTurboTTS=FakeTTS))
+        from echotales.pipeline.runtime import model_lock
+
+        monkeypatch.setattr(model_lock, "require_model_lock", lambda role: {"root": "/synthetic/verified-model"})
         # Turbo is the default model (`voice.model`); the device rule is the same for both loaders.
         voice_engine.get_engine("chatterbox", **kw)._ensure_model()  # type: ignore[attr-defined]
         return seen["device"]

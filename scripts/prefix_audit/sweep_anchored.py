@@ -10,8 +10,9 @@ from __future__ import annotations
 
 import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from echotales.worker_budget import io_pool
 
 WT = Path(__file__).resolve().parents[2]
 PY = "/home/adhyan/Desktop/EchoTales/.venv/bin/python"
@@ -37,7 +38,7 @@ def run(job: tuple[str, int, float]) -> tuple[str, int]:
 
 def main() -> None:
     jobs = [(nid, m, g) for (m, g) in GRID for nid in CUTS]
-    with ThreadPoolExecutor(max_workers=4) as ex:
+    with io_pool(max_workers=4) as ex:
         codes = list(ex.map(run, jobs))
     sys.exit(1 if any(c for _n, c in codes) else 0)
 

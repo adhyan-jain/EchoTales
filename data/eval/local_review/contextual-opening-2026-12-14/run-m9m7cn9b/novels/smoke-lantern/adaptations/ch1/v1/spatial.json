@@ -1,0 +1,63 @@
+{
+  "smoke-lantern:1:p000": {
+    "protected": {},
+    "blocking": {
+      "actors": [],
+      "camera_pitch_deg": 0.0,
+      "camera_yaw_deg": 0.0
+    },
+    "conditioning": {},
+    "warnings": []
+  },
+  "smoke-lantern:1:seg0:active-subject": {
+    "protected": {},
+    "blocking": {
+      "actors": [
+        {
+          "entity_id": "smoke-lantern:self:f7a069b2d1",
+          "name": "Mira",
+          "position": null,
+          "position_source": "unknown"
+        }
+      ],
+      "camera_pitch_deg": 0.0,
+      "camera_yaw_deg": 0.0
+    },
+    "conditioning": {},
+    "warnings": []
+  },
+  "smoke-lantern:1:p001": {
+    "protected": {},
+    "blocking": {
+      "actors": [
+        {
+          "entity_id": "smoke-lantern:self:f7a069b2d1",
+          "name": "Mira",
+          "position": null,
+          "position_source": "unknown"
+        }
+      ],
+      "camera_pitch_deg": 0.0,
+      "camera_yaw_deg": 0.0
+    },
+    "conditioning": {},
+    "warnings": []
+  },
+  "smoke-lantern:1:p002": {
+    "protected": {},
+    "blocking": {
+      "actors": [
+        {
+          "entity_id": "smoke-lantern:self:f7a069b2d1",
+          "name": "Mira",
+          "position": null,
+          "position_source": "unknown"
+        }
+      ],
+      "camera_pitch_deg": 0.0,
+      "camera_yaw_deg": 0.0
+    },
+    "conditioning": {},
+    "warnings": []
+  }
+}

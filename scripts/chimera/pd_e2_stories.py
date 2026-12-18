@@ -14,8 +14,9 @@ import re
 import subprocess
 import sys
 import tempfile
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from echotales.worker_budget import io_pool
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pd_confirm_mine as M  # noqa: E402
@@ -61,7 +62,7 @@ def cmd_gen(a):
         f.write_text(json.dumps(dict(k=k, setting=SETTINGS[k % len(SETTINGS)], trope=TROPES[k % len(TROPES)], text=txt)))
         return k, f"{len(txt.split())} words"
 
-    with ThreadPoolExecutor(a.workers) as ex:
+    with io_pool(a.workers) as ex:
         for k, s in ex.map(work, range(1, a.n + 1)):
             print(k, s, flush=True)
 

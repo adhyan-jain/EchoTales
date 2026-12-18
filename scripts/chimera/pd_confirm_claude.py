@@ -17,8 +17,9 @@ import subprocess
 import sys
 import tempfile
 import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from echotales.worker_budget import io_pool
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pd_confirm_run as R  # noqa: E402
@@ -72,7 +73,7 @@ def main():
         models_seen.update(used or [])
         return V6.parse(txt, j[4])
 
-    with ThreadPoolExecutor(a.workers) as ex:
+    with io_pool(a.workers) as ex:
         for n, (j, ans) in enumerate(zip(js, ex.map(work, js)), 1):
             if ans != "STOPPED":
                 res[j[0]].setdefault(j[1], {})[j[2]] = ans

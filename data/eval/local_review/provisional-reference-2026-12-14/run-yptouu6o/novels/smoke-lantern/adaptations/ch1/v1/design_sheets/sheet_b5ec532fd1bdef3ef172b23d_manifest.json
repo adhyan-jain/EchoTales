@@ -1,0 +1,84 @@
+{
+  "asset_id": "sheet_b5ec532fd1bdef3ef172b23d",
+  "asset_kind": "character_portrait",
+  "body_epoch_index": 1,
+  "checkpoint_id": "",
+  "creative_completion": {
+    "palette": "red gold brown",
+    "posture": "grounded",
+    "silhouette": "wide angular outline"
+  },
+  "discourse_cutoff": {
+    "chapter": 1,
+    "offset": 0
+  },
+  "effective_cutoff": {
+    "chapter": 1,
+    "offset": 0
+  },
+  "engine_id": "klein",
+  "image_content_digest": "37564498b4083f6b31af0c0c21b434569d36aba75e04116ef28af5e31e6b302c",
+  "image_path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/provisional-reference-2026-12-14/run-yptouu6o/novels/smoke-lantern/adaptations/ch1/v1/design_sheets/sheet_b5ec532fd1bdef3ef172b23d.png",
+  "manifest_path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/provisional-reference-2026-12-14/run-yptouu6o/novels/smoke-lantern/adaptations/ch1/v1/design_sheets/sheet_b5ec532fd1bdef3ef172b23d_manifest.json",
+  "observer_id": "READER",
+  "observer_scope": [
+    "READER",
+    "SYSTEM"
+  ],
+  "parent_asset_ids": [],
+  "persona_id": "smoke-lantern:self:f7a069b2d1:body1",
+  "policy": "in_sequence",
+  "presentation_status": "unknown",
+  "prompt": "Single gender-ambiguous person, full-body standing figure, front three-quarter view, plain light neutral background, hair color: black, typical attire: blue coat, palette: red gold brown, posture: grounded, silhouette: wide angular outline, flat cel-shaded manhwa illustration, clean lineart",
+  "prompt_digest": "e69b5ba55e1fc1f385b7ff4a61115e3e6ff6b0c9345b0de5028ad15dbd6d68d1",
+  "provenance_version": "1.0",
+  "provisional": true,
+  "rendering_params": [],
+  "seed": 819309005013507827,
+  "self_id": "smoke-lantern:self:f7a069b2d1",
+  "source_facts": [
+    {
+      "certainty": "CERTAIN",
+      "fact_ref": "attr:smoke-lantern:self:f7a069b2d1:body1:hair_color:black",
+      "learned_at_pos": {
+        "chapter": 1,
+        "offset": 0
+      },
+      "observer_id": "READER",
+      "retracted_at": null,
+      "source_row_id": 7,
+      "truth_status": "TRUE",
+      "valid_interval": {
+        "from_lb": 1.0,
+        "from_ub": 1.0,
+        "to_lb": 2.0,
+        "to_ub": Infinity
+      }
+    },
+    {
+      "certainty": "CERTAIN",
+      "fact_ref": "attr:smoke-lantern:self:f7a069b2d1:body1:typical_attire:blue coat",
+      "learned_at_pos": {
+        "chapter": 1,
+        "offset": 0
+      },
+      "observer_id": "READER",
+      "retracted_at": null,
+      "source_row_id": 8,
+      "truth_status": "TRUE",
+      "valid_interval": {
+        "from_lb": 1.0,
+        "from_ub": 1.0,
+        "to_lb": 2.0,
+        "to_ub": Infinity
+      }
+    }
+  ],
+  "story_interval": {
+    "from_lb": 1.0,
+    "from_ub": 1.0,
+    "to_lb": 2.0,
+    "to_ub": Infinity
+  },
+  "story_pos": 1.0
+}

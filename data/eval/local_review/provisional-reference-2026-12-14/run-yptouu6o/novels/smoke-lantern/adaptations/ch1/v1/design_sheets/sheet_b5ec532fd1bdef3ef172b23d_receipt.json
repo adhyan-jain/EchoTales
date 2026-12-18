@@ -1,0 +1,62 @@
+{
+  "panel_id": "sheet_b5ec532fd1bdef3ef172b23d",
+  "prompt": "Single gender-ambiguous person, full-body standing figure, front three-quarter view, plain light neutral background, hair color: black, typical attire: blue coat, palette: red gold brown, posture: grounded, silhouette: wide angular outline, flat cel-shaded manhwa illustration, clean lineart",
+  "protected_coverage": {
+    "design_clause_0": true,
+    "design_clause_1": true,
+    "design_clause_2": true,
+    "design_clause_3": true,
+    "design_clause_4": true,
+    "design_clause_5": true,
+    "design_clause_6": true
+  },
+  "output_path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/provisional-reference-2026-12-14/run-yptouu6o/novels/smoke-lantern/adaptations/ch1/v1/design_sheets/sheet_b5ec532fd1bdef3ef172b23d.png",
+  "seed": 819309005013507827,
+  "timings": {
+    "encoder_load_seconds": 1.8302619350142777,
+    "pipeline_load_seconds": 6.352762319846079
+  },
+  "sha256": "37564498b4083f6b31af0c0c21b434569d36aba75e04116ef28af5e31e6b302c",
+  "renderer": {
+    "backend": "klein",
+    "model_id": "black-forest-labs/FLUX.2-klein-4B",
+    "identity_status": "declared_pinned_revisions",
+    "quantization": "Q4_K_M",
+    "components": [
+      {
+        "repo": "black-forest-labs/FLUX.2-klein-4B",
+        "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294"
+      },
+      {
+        "repo": "unsloth/FLUX.2-klein-4B-GGUF",
+        "revision": "a09d5bb51ac4000ccd9643d10e9db3ed14200508"
+      }
+    ],
+    "inference": {
+      "steps": 4,
+      "guidance_scale": 1.0,
+      "max_template_tokens": 512
+    }
+  },
+  "execution": {
+    "prompt_characters": 291,
+    "worker": {
+      "prompt_tokens": 71,
+      "max_template_tokens": 512,
+      "seconds": 6.833,
+      "width": 576,
+      "height": 768,
+      "seed": 819309005013507827,
+      "ref_count": 0,
+      "steps": 4,
+      "guidance_scale": 1.0
+    },
+    "generation_seconds": 6.833443479146808
+  },
+  "conditioning": {
+    "applied": false,
+    "source": "",
+    "references": [],
+    "anchor": "disabled"
+  }
+}

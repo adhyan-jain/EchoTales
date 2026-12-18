@@ -1,0 +1,43 @@
+{
+  "status": "completed",
+  "case": "synthetic-explicit-two-actor-left-right",
+  "same_prompt": true,
+  "same_seed": true,
+  "seed": 170214,
+  "seconds": 117.92,
+  "device_measurements": {
+    "peak_vram_mib": 7327,
+    "baseline_vram_mib": 15,
+    "total_vram_mib": 8188
+  },
+  "renders": [
+    {
+      "panel_id": "control_off",
+      "sha256": "4ed25cf4fa253005addc148c6da9c8a87bb905961c5844b557f866e38b8820ad",
+      "conditioning": {
+        "applied": false,
+        "source": "",
+        "references": [],
+        "anchor": "disabled"
+      },
+      "timings": {
+        "encoder_load_and_encode_seconds": 35.9,
+        "pipeline_load_seconds": 42.4
+      }
+    },
+    {
+      "panel_id": "control_on",
+      "sha256": "be7932cbf50153ce5110d3feeffc2ff1f0863afdd75cbc8a4a2402a95ab23b89",
+      "conditioning": {
+        "applied": true,
+        "source": "controlnet",
+        "references": [],
+        "anchor": "disabled"
+      },
+      "timings": {
+        "encoder_load_and_encode_seconds": 35.9,
+        "pipeline_load_seconds": 42.4
+      }
+    }
+  ]
+}

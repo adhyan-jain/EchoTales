@@ -713,6 +713,8 @@ def test_high_klein_scoped_sheets_flow_and_resume(tmp_path, monkeypatch):
                 {"path": p, "sha256": hashlib.sha256(Path(p).read_bytes()).hexdigest()}
                 for p in request["references"]
             ]
+            receipt["conditioning"]["applied"] = bool(request["references"])
+            assert request.get("anchor", False) is False  # Face anchors belong to Z-Image only.
         return receipts, {"peak_mib": 321}
 
     def fake_embed(paths):

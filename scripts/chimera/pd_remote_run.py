@@ -18,8 +18,9 @@ import json
 import os
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from echotales.worker_budget import io_pool, worker_count
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -28,8 +29,8 @@ POD_RATE_USD_PER_H = 1.13
 
 def load(set_name: str):
     if set_name == "v7":
-        import pd_v7 as V7  # noqa: F401  (patches pd_v6 globals to the v7 files and arms)
         import pd_v6 as V6
+        import pd_v7 as V7  # noqa: F401  (patches pd_v6 globals to the v7 files and arms)
     else:
         import pd_v6 as V6
     if set_name == "v3":  # pd_v6 import re-points pd_v3's globals at the v6 files; put them back
@@ -107,6 +108,7 @@ def ensure_model(client, base, key, model, max_wait_s=1500):
 
 
 def cmd_run(a):
+    a.workers = worker_count(a.workers)
     import httpx
 
     V6 = load(a.set)
@@ -120,7 +122,7 @@ def cmd_run(a):
                decoding="T=0 seed 20261016 guided JSON enum max_tokens 32 (vLLM)")
     lat, tok_in, tok_out, done = [], 0, 0, 0
     t_start = time.time()
-    with httpx.Client(timeout=120.0, limits=httpx.Limits(max_connections=a.workers)) as c, ThreadPoolExecutor(a.workers) as pool:
+    with httpx.Client(timeout=120.0, limits=httpx.Limits(max_connections=a.workers)) as c, io_pool(a.workers) as pool:
         futs = []
         for sec, kid, arm, prompt, cands in js:
             futs.append((sec, kid, arm, pool.submit(call, c, base, key, a.served_name, prompt, cands)))

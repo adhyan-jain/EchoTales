@@ -22,10 +22,10 @@ import re
 import sys
 import time
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import httpx
+from echotales.worker_budget import io_pool
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pd_reveal_benchmark as PD  # noqa: E402
@@ -239,7 +239,7 @@ def cmd_mine(a):
         return b, c, parse_json(out)
 
     kept, reasons = [], Counter()
-    with ThreadPoolExecutor(14) as ex:
+    with io_pool(14) as ex:
         for n, (b, c, m) in enumerate(ex.map(work, jobs), 1):
             if n % 300 == 0:
                 print(f"{n}/{len(jobs)} miner calls, {time.time() - t_start:.0f}s, kept {len(kept)}", flush=True)
@@ -270,7 +270,7 @@ def cmd_mine(a):
         return x, [t for t in m.get("people", []) if t in dict(cc)], cc
 
     final = []
-    with ThreadPoolExecutor(14) as ex:
+    with io_pool(14) as ex:
         for (b, c, core), people, cc in ex.map(cast_job, uniq):
             if people is None or len(people) < 7:
                 reasons["cast: fewer than 7 person names"] += 1
@@ -302,7 +302,7 @@ def cmd_audit(a):
         m = parse_json(pod.chat("mistral24", txt, 20, schema)) or {}
         return m.get("answer", "MISSING")
 
-    with ThreadPoolExecutor(14) as ex:
+    with io_pool(14) as ex:
         labels = list(ex.map(work, d["events"]))
     for e, l in zip(d["events"], labels):
         e["audit"] = l

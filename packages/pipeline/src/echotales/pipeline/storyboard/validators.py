@@ -779,9 +779,33 @@ def _detect_and_mark_withheld(wps: list[WPanel], segments: list[Segment], inp: C
             "at the very same moment" in text or "suddenly" in text or "opened" in text or len(text.split()) < 40
         )
         nxt_has_speech = any(ln.block == nxt and ln.kind in ("speech", "thought") for ln in inp.lines) or "“" in nxt_text or '"' in nxt_text
-        if not (is_clue and nxt_has_speech):
+        if getattr(inp, "withheld_blocks", None) is not None:
+            if b not in inp.withheld_blocks:
+                continue
+        elif not (is_clue and nxt_has_speech):
             continue
         existing = [w for w in wps if b in w.panel.source_blocks]
+        # A clue is its own beat. Marking a combined panel concealed would
+        # conceal the previous speaker too and leave the camera in that scene.
+        for wrapper in list(existing):
+            panel = wrapper.panel
+            if len(panel.source_blocks) <= 1:
+                continue
+            line_ids = {line.span_id for line in inp.lines if line.block == b}
+            clue_letters = [letter for letter in panel.letters if letter.source_span_id in line_ids]
+            panel.letters = [letter for letter in panel.letters if letter.source_span_id not in line_ids]
+            panel.source_blocks = [block for block in panel.source_blocks if block != b]
+            seg = segment_of(segments, b)
+            clue = WPanel(_new_panel(
+                seg, Purpose.INSERT, shape=Shape.WIDE, shot=Shot.EXTREME_CLOSE,
+                cast=[], visual=f"extreme close-up: {inp.blocks[b]}",
+                letters=clue_letters, source_blocks=[b], withheld=True,
+            ))
+            at = wps.index(wrapper) + (min(panel.source_blocks) < b)
+            wps.insert(at, clue)
+            existing.remove(wrapper)
+            existing.append(clue)
+            report.note("withheld_split", "concealed clue isolated from neighboring beat", f"b{b}")
         if existing:
             for w in existing:
                 if not w.panel.withheld:

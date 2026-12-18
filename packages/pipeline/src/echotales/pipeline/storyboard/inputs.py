@@ -77,6 +77,8 @@ class ChapterInput:
     lines: list[Line]
     roster: list[RosterEntry]
     scenes: list[Scene]
+    withheld_blocks: tuple[int, ...] | None = None
+    reviewed_contract: str = ""
     presence_contract: bool = False
     look_contract: bool = False
     #: display names of people the model named who are not in the graph (`extra:`/`ref:` ids), filled by the director
@@ -323,6 +325,9 @@ def load_chapter(store: Store, novel_id: str, chapter: float) -> ChapterInput:
 
     inp = ChapterInput(novel_id, chapter, blocks, lines, roster, scenes)
     refresh_presence(store, inp)
+    from echotales.pipeline.storyboard.story_contract import apply_input_contract
+
+    apply_input_contract(inp, store.path)
     return inp
 
 

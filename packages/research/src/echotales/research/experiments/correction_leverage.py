@@ -28,7 +28,6 @@ from __future__ import annotations
 
 import math
 import random
-from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from echotales.research.config import ExperimentConfig, derive_seed
@@ -48,6 +47,7 @@ from echotales.research.experiments.ideal_listener import (
 from echotales.research.models.listener import ListenerParams, simulate
 from echotales.research.schema import RunResult, Trial
 from echotales.research.transforms.error_injection import inject
+from echotales.worker_budget import cpu_pool
 from scipy.stats import norm
 
 HYPOTHESIS_ID = "H-LEVER"
@@ -205,7 +205,7 @@ def run(cfg: ExperimentConfig, *, stub: bool):
     if stub:
         results = [_window_task(t) for t in tasks]
     else:
-        with ProcessPoolExecutor(max_workers=int(prm["workers"])) as ex:
+        with cpu_pool(max_workers=int(prm["workers"])) as ex:
             results = list(ex.map(_window_task, tasks))  # ordered: deterministic
     rows = [r for rs in results for r in rs]
 

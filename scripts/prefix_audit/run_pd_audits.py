@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from echotales.worker_budget import io_pool
 
 WT = Path(__file__).resolve().parents[2]
 PY = "/home/adhyan/Desktop/EchoTales/.venv/bin/python"
@@ -35,7 +36,7 @@ def run(job: tuple[str, str, str | None, str]) -> int:
 
 def main() -> None:
     jobs = [(n, rep, anc, name) for n in BOOKS for rep, anc, name in VARIANTS]
-    with ThreadPoolExecutor(max_workers=4) as ex:
+    with io_pool(max_workers=4) as ex:
         sys.exit(1 if any(ex.map(run, jobs)) else 0)
 
 

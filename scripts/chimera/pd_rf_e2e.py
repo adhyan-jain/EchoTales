@@ -125,9 +125,9 @@ def run_events(model, fn, todo):
         for r in todo:
             yield fn(r)
         return
-    from concurrent.futures import ThreadPoolExecutor
+    from echotales.worker_budget import io_pool
 
-    with ThreadPoolExecutor(8) as ex:
+    with io_pool(8) as ex:
         yield from ex.map(fn, todo)
 
 
@@ -322,7 +322,7 @@ def cmd_judge(a):
     schema = {"type": "object", "properties": {"identifies": {"type": "boolean"}}, "required": ["identifies"]}
     t0 = time.time()
     if judge in LARGE:  # addendum 9: second judge on the pod, same prompt and JSON answer, events in parallel
-        from concurrent.futures import ThreadPoolExecutor
+        from echotales.worker_budget import io_pool
 
         pod = client_for(judge)
 
@@ -338,7 +338,7 @@ def cmd_judge(a):
                     lab[k] = None
             return eid, lab
 
-        with ThreadPoolExecutor(8) as ex:
+        with io_pool(8) as ex:
             for eid, lab in ex.map(lab_one, [it for it in src["cards"].items() if it[0] not in done["labels"]]):
                 done["labels"][eid] = lab
         path.write_text(json.dumps(done, indent=1))

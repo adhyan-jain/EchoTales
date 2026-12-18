@@ -22,6 +22,7 @@ import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import BoundedSemaphore
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
@@ -53,6 +54,7 @@ from echotales.pipeline.eval.gold import (
     ReviewDepth,
     write_gold,
 )
+from echotales.worker_budget import worker_count
 
 try:
     from scripts.review.annotation_studio.validate_workspace import summary_text, validate_workspace
@@ -575,6 +577,26 @@ def make_handler(states: dict[str, AnnotationStudioState] | AnnotationStudioStat
     return Handler
 
 
+class _BoundedServer(ThreadingHTTPServer):
+    def __init__(self, *args, **kwargs):
+        self._permits = BoundedSemaphore(worker_count())
+        super().__init__(*args, **kwargs)
+
+    def process_request(self, request, client_address):
+        self._permits.acquire()
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self._permits.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._permits.release()
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--db", default="data/db/reverend-insanity.db")
@@ -585,7 +607,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     states = discover_states(Path(args.db), args.novel, Path(args.out_dir))
-    server = ThreadingHTTPServer((args.host, args.port), make_handler(states))
+    server = _BoundedServer((args.host, args.port), make_handler(states))
     print(f"EchoTales Annotation Studio running at http://{args.host}:{args.port}/ (novels={", ".join(states)})")
     try:
         server.serve_forever()

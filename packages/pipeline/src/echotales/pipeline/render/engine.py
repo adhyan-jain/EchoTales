@@ -53,13 +53,23 @@ def renderer_spec(backend: str) -> dict:
     raise ValueError(f'unknown renderer backend: {backend}')
 
 
-def render_batch(requests: list[dict], *, backend: str) -> list[dict]:
+def render_batch(requests: list[dict], *, backend: str, klein=None) -> list[dict]:
     from echotales.pipeline import runtime_policy
+    from echotales.pipeline.render.continuity import (
+        background_receipt,
+        composite_locked_background,
+        prepare_locked_background,
+    )
 
     runtime_policy.require_provider_allowed("image", backend)
+    if backend != 'stub':
+        from echotales.pipeline.runtime.model_lock import require_model_lock
+
+        require_model_lock(backend)
     if backend not in {'stub', 'zimage', 'klein'}:
         raise ValueError(f'unknown renderer backend: {backend}')
     prepared = []
+    backgrounds = []
     for row in requests:
         prompt = row['prompt']
         coverage = validate_prompt(prompt, row['protected'])
@@ -87,6 +97,7 @@ def render_batch(requests: list[dict], *, backend: str) -> list[dict]:
             from echotales.pipeline.workers_local import fit_size
             if fit_size(width, height) != (width, height):
                 raise ValueError('zimage dimensions would be changed by the worker')
+        backgrounds.append(prepare_locked_background(row.get('locked_background'), width, height))
         request = ImageWorkerRequest(prompt=prompt, width=width, height=height, seed=seed,
                                      reference_images_b64=[base64.b64encode(b).decode('ascii') for b in contents],
                                      control_image_b64=row.get('control_image_b64'), control_scale=row.get('control_scale', 0.65),
@@ -108,12 +119,12 @@ def render_batch(requests: list[dict], *, backend: str) -> list[dict]:
                 worker = LocalZImageWorker()
         else:
             from echotales.pipeline.workers_klein import LocalKleinWorker
-            worker = LocalKleinWorker()
+            worker = klein if klein is not None else LocalKleinWorker()
         try:
             responses = worker.generate_many([item[1] for item in prepared])
             worker_stats = list(getattr(worker, 'stats', []))
         finally:
-            if hasattr(worker, 'close'):
+            if worker is not klein and hasattr(worker, 'close'):
                 worker.close()
         if backend == 'klein':
             timings = {'encoder_load_seconds': getattr(worker, 'encoder_load_seconds', None),
@@ -150,6 +161,12 @@ def render_batch(requests: list[dict], *, backend: str) -> list[dict]:
                 response = responses[i]
                 staged.write_bytes(response.image_bytes)
                 conditioned, source = response.conditioned, response.conditioning_source
+            if backgrounds[i] is not None:
+                from PIL import Image
+
+                with Image.open(staged) as generated:
+                    composed = composite_locked_background(generated, backgrounds[i])
+                composed.save(staged, format='PNG')
             with staged.open('rb') as image_file:
                 os.fsync(image_file.fileno())
             os.replace(staged, path)
@@ -163,6 +180,10 @@ def render_batch(requests: list[dict], *, backend: str) -> list[dict]:
         receipts.append({'panel_id': row['panel_id'], 'prompt': request.prompt, 'protected_coverage': coverage,
                          'output_path': str(path), 'seed': request.seed, 'timings': timings, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
                          'renderer': renderer_spec(backend),
+                         **({'background_preservation': background_receipt(row['locked_background'])}
+                            if row.get('locked_background') else {}),
+                         **({'foreground_extraction': backgrounds[i]['foreground_extraction']}
+                            if backgrounds[i] is not None and backgrounds[i].get('foreground_extraction') else {}),
                          'execution': {'prompt_characters': len(request.prompt),
                                        'worker': worker_stats[i] if i < len(worker_stats) else None,
                                        'generation_seconds': responses[i].duration_s if backend != 'stub' else 0.0},

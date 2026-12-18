@@ -1,0 +1,19 @@
+{
+  "detection": [
+    [
+      1,
+      0.0
+    ]
+  ],
+  "detection_written_at": 1797255780.0178227,
+  "novel_id": "smoke-lantern",
+  "resolution": [
+    [
+      0,
+      0.0,
+      1
+    ]
+  ],
+  "resolution_written_at": 1797255780.1314714,
+  "window_size": 40
+}

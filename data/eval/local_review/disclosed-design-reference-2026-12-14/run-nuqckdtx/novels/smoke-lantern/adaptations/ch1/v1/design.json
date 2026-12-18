@@ -1,0 +1,184 @@
+{
+  "panels": {
+    "smoke-lantern:1:p000": {
+      "references": [],
+      "design_clauses": {},
+      "rejected": [],
+      "reference_hashes": {},
+      "provenance": [],
+      "world_style": {
+        "lead": "painterly webtoon artwork, crisp ink linework, atmospheric lighting, full-bleed illustration",
+        "place": "",
+        "mood": "",
+        "props": []
+      }
+    },
+    "smoke-lantern:1:seg0:active-subject": {
+      "references": [],
+      "design_clauses": {
+        "smoke-lantern:self:f7a069b2d1": "hair color: black, typical attire: blue coat, silhouette: wide angular outline, palette: red gold brown, posture: grounded"
+      },
+      "rejected": [
+        {
+          "self_id": "smoke-lantern:self:f7a069b2d1",
+          "reason": "no_asset_registered"
+        }
+      ],
+      "reference_hashes": {},
+      "provenance": [],
+      "world_style": {
+        "lead": "painterly webtoon artwork, crisp ink linework, atmospheric lighting, full-bleed illustration",
+        "place": "",
+        "mood": "",
+        "props": []
+      }
+    },
+    "smoke-lantern:1:p001": {
+      "references": [
+        "/home/adhyan/Desktop/EchoTales/data/eval/local_review/disclosed-design-reference-2026-12-14/run-nuqckdtx/novels/smoke-lantern/adaptations/ch1/v1/design_sheets/sheet_0837d6170f6a7f07f5c7a2fe.png"
+      ],
+      "design_clauses": {
+        "smoke-lantern:self:f7a069b2d1": "hair color: black, typical attire: blue coat, silhouette: wide angular outline, palette: red gold brown, posture: grounded"
+      },
+      "rejected": [],
+      "reference_hashes": {
+        "/home/adhyan/Desktop/EchoTales/data/eval/local_review/disclosed-design-reference-2026-12-14/run-nuqckdtx/novels/smoke-lantern/adaptations/ch1/v1/design_sheets/sheet_0837d6170f6a7f07f5c7a2fe.png": "61d20cab47a1b690ab9121a1db3504490bee71eb83584071e739c01c7a1fdb7b"
+      },
+      "provenance": [
+        {
+          "self_id": "smoke-lantern:self:f7a069b2d1",
+          "persona_id": "smoke-lantern:self:f7a069b2d1:body1",
+          "asset_id": "sheet_0837d6170f6a7f07f5c7a2fe",
+          "story_pos": 1.5,
+          "cutoff": {
+            "chapter": 1,
+            "offset": 1
+          },
+          "design_status": {
+            "presentation_status": "known",
+            "provisional": false,
+            "creative_completion": {
+              "palette": "red gold brown",
+              "posture": "grounded",
+              "silhouette": "wide angular outline"
+            }
+          },
+          "source_facts": [
+            {
+              "fact_ref": "attr:smoke-lantern:self:f7a069b2d1:body1:hair_color:black",
+              "learned_at_pos": {
+                "chapter": 1,
+                "offset": 0
+              },
+              "valid_interval": {
+                "from_lb": 1.0,
+                "from_ub": 1.0,
+                "to_lb": 2.0,
+                "to_ub": Infinity
+              },
+              "retracted_at": null,
+              "observer_id": "READER",
+              "truth_status": "TRUE",
+              "certainty": "CERTAIN",
+              "source_row_id": 7
+            },
+            {
+              "fact_ref": "attr:smoke-lantern:self:f7a069b2d1:body1:typical_attire:blue coat",
+              "learned_at_pos": {
+                "chapter": 1,
+                "offset": 0
+              },
+              "valid_interval": {
+                "from_lb": 1.0,
+                "from_ub": 1.0,
+                "to_lb": 2.0,
+                "to_ub": Infinity
+              },
+              "retracted_at": null,
+              "observer_id": "READER",
+              "truth_status": "TRUE",
+              "certainty": "CERTAIN",
+              "source_row_id": 8
+            },
+            {
+              "fact_ref": "attr:smoke-lantern:self:f7a069b2d1:body1:visual_presentation:feminine",
+              "learned_at_pos": {
+                "chapter": 1,
+                "offset": 1
+              },
+              "valid_interval": {
+                "from_lb": 1.0,
+                "from_ub": 1.0,
+                "to_lb": 2.0,
+                "to_ub": Infinity
+              },
+              "retracted_at": null,
+              "observer_id": "READER",
+              "truth_status": "TRUE",
+              "certainty": "CERTAIN",
+              "source_row_id": 9
+            }
+          ]
+        }
+      ],
+      "world_style": {
+        "lead": "painterly webtoon artwork, crisp ink linework, atmospheric lighting, full-bleed illustration",
+        "place": "",
+        "mood": "",
+        "props": []
+      }
+    }
+  },
+  "concepts": [
+    {
+      "panel_id": "smoke-lantern:1:seg0:active-subject",
+      "self_id": "smoke-lantern:self:f7a069b2d1",
+      "persona_id": "smoke-lantern:self:f7a069b2d1:body1",
+      "story_pos": 1.0,
+      "cutoff": {
+        "chapter": 1,
+        "offset": 0
+      },
+      "grounded_traits": {
+        "outfit": {
+          "value": "blue coat",
+          "source_fact_id": 8
+        },
+        "hair": {
+          "value": "black",
+          "source_fact_id": 7
+        }
+      },
+      "fictional_completion": {
+        "silhouette": "wide angular outline",
+        "palette": "red gold brown",
+        "posture": "grounded"
+      }
+    },
+    {
+      "panel_id": "smoke-lantern:1:p001",
+      "self_id": "smoke-lantern:self:f7a069b2d1",
+      "persona_id": "smoke-lantern:self:f7a069b2d1:body1",
+      "story_pos": 1.5,
+      "cutoff": {
+        "chapter": 1,
+        "offset": 1
+      },
+      "grounded_traits": {
+        "outfit": {
+          "value": "blue coat",
+          "source_fact_id": 8
+        },
+        "hair": {
+          "value": "black",
+          "source_fact_id": 7
+        }
+      },
+      "fictional_completion": {
+        "silhouette": "wide angular outline",
+        "palette": "red gold brown",
+        "posture": "grounded"
+      }
+    }
+  ]
+}

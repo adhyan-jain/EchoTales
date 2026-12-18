@@ -141,7 +141,7 @@ def _slug(text: str) -> str:
 def cache_key(inp: ChapterInput, model: str, stage: list[Scene] | None = None) -> str:
     h = hashlib.sha1()
     for part in (
-        PROMPT_VERSION, fewshot_digest(), model, str(inp.presence_contract), str(inp.look_contract),
+        PROMPT_VERSION, fewshot_digest(), model, inp.reviewed_contract, str(inp.presence_contract), str(inp.look_contract),
         json.dumps(sorted(inp.blocks.items())),
         json.dumps([(ln.id, ln.speaker_id, ln.kind) for ln in inp.lines]),
         json.dumps([(s.block_from, s.block_to, s.present_ids, s.referenced_ids) for s in inp.scenes]),
@@ -859,6 +859,8 @@ def _load_brief(store: Store, novel_id: str, chapter: float) -> dict | None:
 
 def _stage_scenes(store: Store, inp: ChapterInput, analysis) -> list[Scene] | None:  # type: ignore[no-untyped-def]
     """Scenes from the segment stage when it has run for this chapter (an explicit analysis wins over the stored one)."""
+    if inp.reviewed_contract:
+        return inp.scenes
     if analysis is None:
         try:
             from echotales.pipeline.segment.scenes import load_scene_cuts
@@ -872,8 +874,10 @@ def _stage_scenes(store: Store, inp: ChapterInput, analysis) -> list[Scene] | No
 
 
 def build_storyboard(
-    store: Store, client, novel_id: str, chapter: float, *, say=print, analysis=None, scoped_graph=False, production_safe=False
+    store: Store, client, novel_id: str, chapter: float, *, say=print, analysis=None, scoped_graph=False, production_safe=False, window_scale=1.0
 ) -> tuple[Storyboard, Report, ChapterInput]:
+    if not isinstance(window_scale, (int, float)) or isinstance(window_scale, bool) or not 0 < window_scale <= 1:
+        raise ValueError("window_scale must be in (0, 1]")
     inp = load_chapter(store, novel_id, chapter)
     report = Report()
     scenes = _stage_scenes(store, inp, analysis)
@@ -944,7 +948,7 @@ def build_storyboard(
     raws: list[_Raw] = []
     carry, n_panels = "", 0
     for si, sc in enumerate(scenes):
-        for wi, rng in enumerate(windows(inp, sc, capability_scale(client))):
+        for wi, rng in enumerate(windows(inp, sc, capability_scale(client) * window_scale)):
             t0 = time.perf_counter()
             plan = _plan_range(client, inp, sc, rng, carry, not raws, si > 0 and wi == 0, report, know)
             say(f"  window b{rng[0]}-{rng[1]}: {len(plan.panels)} panels ({time.perf_counter() - t0:.0f}s)")

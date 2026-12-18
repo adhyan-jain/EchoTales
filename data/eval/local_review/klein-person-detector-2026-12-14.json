@@ -1,0 +1,71 @@
+{
+  "status": "exploratory_not_calibrated",
+  "detector": "deepghs/anime_person_detection/person_detect_v1.3_s/model.onnx",
+  "backend": "CPUExecutionProvider",
+  "threshold": 0.35,
+  "rows": [
+    {
+      "image": "data/eval/local_review/klein-two-actor-2026-12-14/scenery.png",
+      "sha256": "0886369162d0fed4e7954f483de569a79353c4676b804739cc6834d62c70d5b7",
+      "count": 3,
+      "boxes": [
+        [
+          77,
+          57,
+          280,
+          511
+        ],
+        [
+          229,
+          24,
+          473,
+          510
+        ],
+        [
+          38,
+          191,
+          91,
+          278
+        ]
+      ]
+    },
+    {
+      "image": "data/eval/local_review/klein-two-actor-reference-2026-12-14/scenery.png",
+      "sha256": "4a3e1e34a0b3d6a3e458d73494f9f454eca6f70320346673b57969b242626494",
+      "count": 2,
+      "boxes": [
+        [
+          225,
+          35,
+          475,
+          492
+        ],
+        [
+          68,
+          74,
+          288,
+          483
+        ]
+      ]
+    },
+    {
+      "image": "data/eval/local_review/klein-two-actor-seated-control-2026-12-14/scenery.png",
+      "sha256": "6f1de86fcc21d734b20d14a1eaccef824f1bd6e98ae4e2f32bd01838e7d28536",
+      "count": 2,
+      "boxes": [
+        [
+          278,
+          60,
+          482,
+          510
+        ],
+        [
+          38,
+          76,
+          233,
+          508
+        ]
+      ]
+    }
+  ]
+}

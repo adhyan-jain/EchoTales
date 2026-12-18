@@ -138,7 +138,7 @@ def run(config, out, *, renderer=None, verifier=None):
             ref_path.write_bytes(data)
             ref_paths.append(ref_path)
         expected_hashes = [meta['sha256'] for meta in case['references']]
-        row = {'id': ident, 'case_sha256': hashes[ident], 'cast_count': len(case['cast']), 'status': 'eligible_for_blind_review', 'runs': {}}
+        row = {'id': ident, 'case_sha256': hashes[ident], 'cast_count': len(case['cast']), 'comparison_kind': 'matched' if len(case['cast']) == 1 else 'capability_probe', 'status': 'eligible_for_blind_review', 'runs': {}}
         if 'sequence_id' in case:
             row['sequence_id'] = case['sequence_id']
         for backend in ('klein', 'zimage'):
@@ -198,6 +198,8 @@ def run(config, out, *, renderer=None, verifier=None):
                 row['status'] = 'ineligible'
                 row['runs'][backend] = {'error': str(exc), 'elapsed_seconds': time.monotonic() - started}
                 break
+        if row['status'] == 'eligible_for_blind_review' and row['comparison_kind'] != 'matched':
+            row['status'] = 'unmatched_capability_probe'
         results.append(row)
         (root / 'results.json').write_text(json.dumps({'cases': results}, indent=2), encoding='utf-8')
     valid = [r['id'] for r in results if r['status'] == 'eligible_for_blind_review']
@@ -209,15 +211,23 @@ def run(config, out, *, renderer=None, verifier=None):
         sealed.mkdir(mode=0o700)
         os.replace(root / 'blind' / 'key_SEALED.json', sealed / 'key_SEALED.json')
         (sealed / 'key_commitment.txt').write_bytes((root / 'blind' / 'key_commitment.txt').read_bytes())
-    seq_ids = sorted({c['sequence_id'] for c in frozen if 'sequence_id' in c})
+    declared_sequences: dict[str, set[str]] = {}
+    for case in frozen:
+        if 'sequence_id' in case:
+            declared_sequences.setdefault(case['sequence_id'], set()).add(case['id'])
+    # One shot is not a sequence; partially failed groups do not count as
+    # completed sequence evidence even when their surviving shots are usable.
+    seq_ids = sorted(name for name, members in declared_sequences.items()
+                     if len(members) >= 2 and members.issubset(valid))
     flags = ['calibrated_independent_ballots_missing']
     if len(valid) < 30:
         flags.append('pilot_under_30')
-    if seq_ids:
-        if len(valid) < 36:
-            flags.append('shots_under_36')
-        if len(seq_ids) < 6:
-            flags.append('sequences_under_6')
+    if len(valid) < 36:
+        flags.append('shots_under_36')
+    if len(seq_ids) < 6:
+        flags.append('sequences_under_6')
+    if any(r['comparison_kind'] == 'capability_probe' for r in results):
+        flags.append('unmatched_multi_actor_capability_probes')
     report = {
         'status': 'unverified',
         'flags': flags,

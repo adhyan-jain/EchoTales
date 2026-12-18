@@ -308,6 +308,7 @@ def render_novel(
     tone_dir: str | Path | None = None,
     transcribe_line: object | None = None,
     wer_guard: bool = True,
+    pronunciation_map: dict[str, str] | None = None,
 ) -> VoiceReport:
     """Cast the novel, build its script, and render it.
 
@@ -605,6 +606,10 @@ def render_novel(
             style_tag = tone.turbo_style_tag(settings.emotion, intensity) if turbo else ""
             nonverbal_tag = tone.nonverbal_tag(tone_texts.get(span.id)) if turbo else ""
             text = pace_text(span.text, span_type=span.span_type)
+            if pronunciation_map:
+                from echotales.pipeline.voice.performance_plan import apply_pronunciations
+
+                text = apply_pronunciations(text, pronunciation_map)
 
             line = AudioLine(
                 chapter=chapter,
@@ -711,8 +716,7 @@ def render_novel(
             if voiced:
                 gaps = gaps_for(voiced)
                 for idx, v in enumerate(voiced):
-                    if idx < len(gaps):
-                        realized_pauses[v.span_id] = float(gaps[idx])
+                    realized_pauses[v.span_id] = float(gaps[idx]) if idx < len(gaps) else 0.0
                     p = Path(v.audio_path)
                     if p.is_file():
                         realized_durations[v.span_id] = float(sf.info(str(p)).duration)
@@ -728,6 +732,7 @@ def render_novel(
         emotion_by_span=performance_emotions,
         pause_after_s=realized_pauses or None,
         realized_duration_s=realized_durations or None,
+        pronunciation_map=pronunciation_map,
         included_span_ids={line.span_id for line in manifest},
     )
     perf_plan.write_json(out_dir / "performance_plan.json")

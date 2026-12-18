@@ -1,0 +1,160 @@
+{
+  "status": "checked",
+  "model": "granite3.2-vision:2b",
+  "digest": "3be41a661804ad72cd08269816c5a145f1df6479ad07e2b3a7e29dba575d2669",
+  "calibration_status": "failed_multi_person_sentinel",
+  "automatic_correction_authorized": false,
+  "limitation": "Under-counted people on all three two-foreground-person manhwa probes; checklist results require independent verification.",
+  "quantization": "Q4_K_M",
+  "rows": [
+    {
+      "panel_id": "klein-two-actor-2026-12-14",
+      "status": "checklist_mismatch",
+      "failed_checks": [
+        "people"
+      ],
+      "answer": {
+        "people": 1,
+        "main_person_visible": true,
+        "hair_colour": "black",
+        "outfit_colour": "blue"
+      },
+      "expectation": {
+        "people": 2,
+        "people_at_least": true
+      },
+      "evidence": {
+        "kind": "original synthetic prompt",
+        "not_novel_gold": true
+      },
+      "identity_verified": false,
+      "person_detector": {
+        "status": "observed_unverified",
+        "count": 3,
+        "boxes": [
+          [
+            77,
+            57,
+            280,
+            511
+          ],
+          [
+            229,
+            24,
+            473,
+            510
+          ],
+          [
+            38,
+            191,
+            91,
+            278
+          ]
+        ],
+        "image_sha256": "0886369162d0fed4e7954f483de569a79353c4676b804739cc6834d62c70d5b7",
+        "model": "deepghs/anime_person_detection/person_detect_v1.3_s/model.onnx",
+        "backend": "CPUExecutionProvider",
+        "threshold": 0.35,
+        "identity_verified": false,
+        "automatic_correction_authorized": false
+      }
+    },
+    {
+      "panel_id": "klein-two-actor-reference-2026-12-14",
+      "status": "checklist_mismatch",
+      "failed_checks": [
+        "people"
+      ],
+      "answer": {
+        "people": 1,
+        "main_person_visible": true,
+        "hair_colour": "black",
+        "outfit_colour": "blue"
+      },
+      "expectation": {
+        "people": 2,
+        "people_at_least": true
+      },
+      "evidence": {
+        "kind": "original synthetic prompt",
+        "not_novel_gold": true
+      },
+      "identity_verified": false,
+      "person_detector": {
+        "status": "observed_unverified",
+        "count": 2,
+        "boxes": [
+          [
+            225,
+            35,
+            475,
+            492
+          ],
+          [
+            68,
+            74,
+            288,
+            483
+          ]
+        ],
+        "image_sha256": "4a3e1e34a0b3d6a3e458d73494f9f454eca6f70320346673b57969b242626494",
+        "model": "deepghs/anime_person_detection/person_detect_v1.3_s/model.onnx",
+        "backend": "CPUExecutionProvider",
+        "threshold": 0.35,
+        "identity_verified": false,
+        "automatic_correction_authorized": false
+      }
+    },
+    {
+      "panel_id": "klein-two-actor-seated-control-2026-12-14",
+      "status": "checklist_mismatch",
+      "failed_checks": [
+        "people"
+      ],
+      "answer": {
+        "people": 1,
+        "main_person_visible": true,
+        "hair_colour": "red",
+        "outfit_colour": "blue"
+      },
+      "expectation": {
+        "people": 2,
+        "people_at_least": true
+      },
+      "evidence": {
+        "kind": "original synthetic prompt",
+        "not_novel_gold": true
+      },
+      "identity_verified": false,
+      "person_detector": {
+        "status": "observed_unverified",
+        "count": 2,
+        "boxes": [
+          [
+            278,
+            60,
+            482,
+            510
+          ],
+          [
+            38,
+            76,
+            233,
+            508
+          ]
+        ],
+        "image_sha256": "6f1de86fcc21d734b20d14a1eaccef824f1bd6e98ae4e2f32bd01838e7d28536",
+        "model": "deepghs/anime_person_detection/person_detect_v1.3_s/model.onnx",
+        "backend": "CPUExecutionProvider",
+        "threshold": 0.35,
+        "identity_verified": false,
+        "automatic_correction_authorized": false
+      }
+    }
+  ],
+  "gpu_session": {
+    "peak_vram_mib": 4042,
+    "baseline_vram_mib": 15,
+    "total_vram_mib": 8188
+  }
+}

@@ -10,10 +10,11 @@ import hashlib
 import json
 import os
 import re
-import subprocess
 import threading
 from contextlib import contextmanager
 from pathlib import Path
+
+from echotales.worker_budget import slots
 
 MAX_VRAM_MIB = 7680
 MAX_BASELINE_MIB = 256
@@ -150,16 +151,11 @@ def verify_models() -> dict:
 
 
 def _gpu() -> tuple[int, int]:
+    from echotales.pipeline.runtime.gpu_telemetry import memory_mib
+
     try:
-        out = subprocess.run(['nvidia-smi', '--query-gpu=memory.used,memory.total', '--format=csv,noheader,nounits'],
-                             capture_output=True, text=True, timeout=3, check=True).stdout.strip().splitlines()
-        if len(out) != 1:
-            raise ValueError('exactly one GPU is required')
-        used, total = (int(s.strip()) for s in out[0].split(','))
-        if used < 0 or total <= 0 or used > total:
-            raise ValueError('invalid GPU memory values')
-        return used, total
-    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        return memory_mib()
+    except (OSError, RuntimeError, AttributeError) as exc:
         raise AdmissionError(f'cannot inspect GPU: {exc}') from exc
 
 
@@ -207,6 +203,12 @@ def verify_placement(model) -> None:
 
 @contextmanager
 def gpu_session():
+    with slots(), _gpu_session() as measurements:
+        yield measurements
+
+
+@contextmanager
+def _gpu_session():
     """Acquire a host-wide cooperative lease and monitor device-wide VRAM.
 
     Call only inside a dedicated worker subprocess: this guard terminates the
@@ -244,7 +246,10 @@ def gpu_session():
                     measurements['peak_vram_mib'] = max(measurements['peak_vram_mib'], current)
                     if current > MAX_VRAM_MIB:
                         raise AdmissionError('GPU memory limit exceeded')
-                except Exception:
+                except Exception as exc:
+                    # The process may exit before a pipe receipt can be sent.
+                    # Keep the guard cause in the service log for recovery.
+                    os.write(2, f"GPU admission stopped worker: {type(exc).__name__}: {exc}\n".encode())
                     os._exit(70)
         thread = threading.Thread(target=monitor, daemon=True, name='gpu-admission-monitor')
         thread.start()

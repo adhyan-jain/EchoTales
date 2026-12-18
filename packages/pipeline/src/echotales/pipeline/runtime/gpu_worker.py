@@ -66,6 +66,8 @@ def run_compiled_batch(
     if len(requests) != len(sections_list):
         raise ValueError("requests and section lists must have equal length")
 
+    from echotales.worker_budget import admit
+    admit()
     payload = {
         "requests": [_json_value(request) for request in requests],
         "sections": _json_value(sections_list),

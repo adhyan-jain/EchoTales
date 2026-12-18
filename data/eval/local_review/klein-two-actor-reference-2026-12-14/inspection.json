@@ -1,0 +1,14 @@
+{
+  "status": "exploratory_not_blind",
+  "evaluator": "Codex direct image inspection",
+  "observations": {
+    "two_foreground_actors": true,
+    "both_seated": true,
+    "recognizable_hair_and_clothing": true,
+    "station_design_retained": true,
+    "side_by_side_blocking": false,
+    "both_looking_down_at_envelope": false,
+    "reference_composition_influence": "subjects retain facing arrangement and handoff from reference"
+  },
+  "limitations": ["one seed", "single combined reference", "subjective identity inspection", "no reference-free matched control", "not a release-quality judgment"]
+}

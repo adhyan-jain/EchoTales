@@ -1,0 +1,21 @@
+{
+  "resume_verified": true,
+  "result": {
+    "novel": "smoke-lantern",
+    "chapter": 1.0,
+    "out_dir": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/integrated-timeline-2026-12-14/run-layhzq_w/novels/smoke-lantern/adaptations/ch1/v1",
+    "manifest": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/integrated-timeline-2026-12-14/run-layhzq_w/novels/smoke-lantern/adaptations/ch1/v1/manifest.json",
+    "status": "complete",
+    "panel_count": 3,
+    "page_count": 1,
+    "source_verification": "verified",
+    "visual_verification": "unverified",
+    "factual_visual_audit_status": "checked",
+    "backend": "klein"
+  },
+  "panel_hashes": {
+    "smoke-lantern:1:p000": "dc373f3490ad0ff58199928f9c7d0ee270132b2c472231c1bb00c054f82d4602",
+    "smoke-lantern:1:seg0:active-subject": "3db64a92fca04b602c773b5b618de10ec50e08a61cc52bcdfebe1f50393e6b57",
+    "smoke-lantern:1:p001": "c5d1f5a0964669c7b360f4f1fa8cc177c79f019cb2a2b53133328e020a268d91"
+  }
+}

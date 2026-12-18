@@ -43,7 +43,7 @@ def test_matched_render_and_sealed_key(tmp_path):
         assert calls[0][1][key] == calls[1][1][key]
     assert calls[0][2] == calls[1][2]
     assert calls[1][1]['anchor'] is True
-    assert set(result['flags']) == {'pilot_under_30', 'calibrated_independent_ballots_missing'}
+    assert set(result['flags']) == {'pilot_under_30', 'calibrated_independent_ballots_missing', 'shots_under_36', 'sequences_under_6'}
     assert (out / 'sealed/key_SEALED.json').is_file()
     assert not (out / 'blind/key_SEALED.json').exists()
     assert len(list((out / 'blind/pairs').glob('*.png'))) == 2
@@ -148,7 +148,9 @@ def test_b2_supports_multi_character_cases_and_sequences(tmp_path):
         return [receipt], {'peak_vram_mib': 4200}
 
     result = b2.run(config, tmp_path / 'run_multi', renderer=multi_renderer, verifier=verifier)
-    assert result['blind_pair_count'] == 1
-    assert result['sequence_count'] == 1
+    assert result['blind_pair_count'] == 0
+    assert result['sequence_count'] == 0
+    assert result['results'][0]['status'] == 'unmatched_capability_probe'
+    assert 'unmatched_multi_actor_capability_probes' in result['flags']
     assert 'sequences_under_6' in result['flags']
     assert 'shots_under_36' in result['flags']

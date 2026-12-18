@@ -22,8 +22,9 @@ import random
 import re
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from echotales.worker_budget import io_pool
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import l1_llm_leakage as L1  # noqa: E402
@@ -116,7 +117,7 @@ def cmd_e1(a):
         return V6.parse(pod.chat(a.model, prompt, 32, schema), cands)
 
     res = dict(model=a.model, set=a.tag, real={}, closed={}, m2={}, status="COMPLETE", calls=len(js))
-    with ThreadPoolExecutor(WORKERS) as ex:
+    with io_pool(WORKERS) as ex:
         for n, (j, ans) in enumerate(zip(js, ex.map(work, js)), 1):
             res[j[0]].setdefault(j[1], {})[j[2]] = ans
             if n % 400 == 0:
@@ -185,7 +186,7 @@ def cmd_e4(a):
         return parse_open(pod.chat(a.model, r["prompt"], 48), r["names"])
 
     res = []
-    with ThreadPoolExecutor(WORKERS) as ex:
+    with io_pool(WORKERS) as ex:
         for n, (r, ans) in enumerate(zip(rows, ex.map(work, rows)), 1):
             res.append(dict(id=r["id"], event=r["event"], kind=r["kind"], arm=r["arm"], answer=ans, identity=r["identity"], truth=r["truth"]))
             if n % 400 == 0:
@@ -238,7 +239,7 @@ def cmd_e5(a):
         return pod.chat(a.model, j["prompt"], j["max_tokens"])
 
     rows = []
-    with ThreadPoolExecutor(WORKERS) as ex:
+    with io_pool(WORKERS) as ex:
         for n, (j, o) in enumerate(zip(jobs, ex.map(work, jobs)), 1):
             spoiler = bool((set(j["id_tokens"]) & toks(o)) - toks(j["inp"]))
             rows.append(dict(event=j["event"], task=j["task"], cond=j["cond"], output=o, spoiler=spoiler, id_tokens=j["id_tokens"]))
@@ -269,7 +270,7 @@ def cmd_e5judge(a):
         m = M.parse_json(pod.chat(a.model, L1.fill(PROMPTS["faithfulness_judge"], PREFIX=x, RECAP=r["output"]), 60, schema)) or {}
         return m.get("supported"), m.get("unsupported")
 
-    with ThreadPoolExecutor(WORKERS) as ex:
+    with io_pool(WORKERS) as ex:
         res = list(ex.map(work, src["rows"]))
     rows = [dict(event=r["event"], task=r["task"], cond=r["cond"], supported=s, unsupported=u) for r, (s, u) in zip(src["rows"], res)]
     path.write_text(json.dumps(dict(judge=a.model, of=a.of, rows=rows), indent=1))

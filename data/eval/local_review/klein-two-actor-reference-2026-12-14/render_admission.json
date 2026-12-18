@@ -1,0 +1,150 @@
+{
+  "backend": "klein",
+  "status": "completed",
+  "verification_seconds": 16.666,
+  "verification": {
+    "ok": true,
+    "models": {
+      "z-image-turbo": {
+        "ok": true,
+        "root": "/home/adhyan/.cache/echotales/zimage",
+        "checked": [
+          "gguf/z-image-turbo-Q4_K_M.gguf",
+          "te/Qwen3-4B-Q4_K_M.gguf",
+          "base/model_index.json",
+          "base/tokenizer/tokenizer_config.json",
+          "base/tokenizer/vocab.json",
+          "base/tokenizer/merges.txt",
+          "base/tokenizer/tokenizer.json",
+          "base/transformer/config.json",
+          "base/vae/config.json",
+          "base/scheduler/scheduler_config.json",
+          "base/text_encoder/generation_config.json",
+          "base/text_encoder/config.json",
+          "base/vae/diffusion_pytorch_model.safetensors"
+        ],
+        "errors": []
+      },
+      "flux2-klein-4b-q4km": {
+        "ok": true,
+        "root": "/home/adhyan/.cache/echotales/flux2-klein-4b",
+        "checked": [
+          "base/LICENSE.md",
+          "base/model_index.json",
+          "base/scheduler/scheduler_config.json",
+          "base/text_encoder/config.json",
+          "base/text_encoder/generation_config.json",
+          "base/text_encoder/model-00001-of-00002.safetensors",
+          "base/text_encoder/model-00002-of-00002.safetensors",
+          "base/text_encoder/model.safetensors.index.json",
+          "base/tokenizer/added_tokens.json",
+          "base/tokenizer/chat_template.jinja",
+          "base/tokenizer/merges.txt",
+          "base/tokenizer/special_tokens_map.json",
+          "base/tokenizer/tokenizer.json",
+          "base/tokenizer/tokenizer_config.json",
+          "base/tokenizer/vocab.json",
+          "base/transformer/config.json",
+          "base/vae/config.json",
+          "base/vae/diffusion_pytorch_model.safetensors",
+          "gguf/flux-2-klein-4b-Q4_K_M.gguf",
+          "gguf/LICENSE.md",
+          "encoder_bnb4/config.json",
+          "encoder_bnb4/model-00001-of-00002.safetensors",
+          "encoder_bnb4/model-00002-of-00002.safetensors",
+          "encoder_bnb4/model.safetensors.index.json"
+        ],
+        "errors": []
+      }
+    }
+  },
+  "request": {
+    "panel_id": "synthetic-admission",
+    "prompt": "Use the same two foreground adults and their clothing from the reference image. Manhwa comic art. Alice, short black bob hair and blue coat, sits on the left end of a station bench. Bo, curly red hair and tan jacket, sits on the right end. Both are seated side by side, visibly separated, looking down at a white envelope held between them. Medium wide shot showing both seated figures and the bench, warm evening light, wooden station platform. Preserve both characters. No text, no lettering.",
+    "protected": {
+      "clause_0": "Both are seated side by side",
+      "clause_1": "Preserve both characters"
+    },
+    "output_path": "data/eval/local_review/klein-two-actor-reference-2026-12-14/scenery.png",
+    "seed": 72,
+    "width": 512,
+    "height": 512,
+    "references": [
+      "/home/adhyan/Desktop/EchoTales/data/eval/local_review/klein-two-actor-2026-12-14/scenery.png"
+    ]
+  },
+  "reference_sha256": [
+    "0886369162d0fed4e7954f483de569a79353c4676b804739cc6834d62c70d5b7"
+  ],
+  "receipts": [
+    {
+      "panel_id": "synthetic-admission",
+      "prompt": "Use the same two foreground adults and their clothing from the reference image. Manhwa comic art. Alice, short black bob hair and blue coat, sits on the left end of a station bench. Bo, curly red hair and tan jacket, sits on the right end. Both are seated side by side, visibly separated, looking down at a white envelope held between them. Medium wide shot showing both seated figures and the bench, warm evening light, wooden station platform. Preserve both characters. No text, no lettering.",
+      "protected_coverage": {
+        "clause_0": true,
+        "clause_1": true
+      },
+      "output_path": "data/eval/local_review/klein-two-actor-reference-2026-12-14/scenery.png",
+      "seed": 72,
+      "timings": {
+        "encoder_load_seconds": 3.1751563211437315,
+        "pipeline_load_seconds": 44.375039990991354
+      },
+      "sha256": "4a3e1e34a0b3d6a3e458d73494f9f454eca6f70320346673b57969b242626494",
+      "renderer": {
+        "backend": "klein",
+        "model_id": "black-forest-labs/FLUX.2-klein-4B",
+        "identity_status": "declared_pinned_revisions",
+        "quantization": "Q4_K_M",
+        "components": [
+          {
+            "repo": "black-forest-labs/FLUX.2-klein-4B",
+            "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294"
+          },
+          {
+            "repo": "unsloth/FLUX.2-klein-4B-GGUF",
+            "revision": "a09d5bb51ac4000ccd9643d10e9db3ed14200508"
+          }
+        ],
+        "inference": {
+          "steps": 4,
+          "guidance_scale": 1.0,
+          "max_template_tokens": 512
+        }
+      },
+      "execution": {
+        "prompt_characters": 494,
+        "worker": {
+          "prompt_tokens": 117,
+          "max_template_tokens": 512,
+          "seconds": 5.968,
+          "width": 512,
+          "height": 512,
+          "seed": 72,
+          "ref_count": 1,
+          "steps": 4,
+          "guidance_scale": 1.0
+        },
+        "generation_seconds": 5.968486594967544
+      },
+      "conditioning": {
+        "applied": true,
+        "source": "references",
+        "references": [
+          {
+            "path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/klein-two-actor-2026-12-14/scenery.png",
+            "sha256": "0886369162d0fed4e7954f483de569a79353c4676b804739cc6834d62c70d5b7"
+          }
+        ],
+        "anchor": "disabled"
+      }
+    }
+  ],
+  "cold_render_seconds": 63.17,
+  "allocator_peak_bytes": 3471922688,
+  "device_measurements": {
+    "peak_vram_mib": 4241,
+    "baseline_vram_mib": 15,
+    "total_vram_mib": 8188
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "backend": "zimage",
+  "status": "completed",
+  "verification_seconds": 16.4,
+  "verification": {
+    "ok": true,
+    "models": {
+      "z-image-turbo": {
+        "ok": true,
+        "root": "/home/adhyan/.cache/echotales/zimage",
+        "checked": [
+          "gguf/z-image-turbo-Q4_K_M.gguf",
+          "te/Qwen3-4B-Q4_K_M.gguf",
+          "base/model_index.json",
+          "base/tokenizer/tokenizer_config.json",
+          "base/tokenizer/vocab.json",
+          "base/tokenizer/merges.txt",
+          "base/tokenizer/tokenizer.json",
+          "base/transformer/config.json",
+          "base/vae/config.json",
+          "base/scheduler/scheduler_config.json",
+          "base/text_encoder/generation_config.json",
+          "base/text_encoder/config.json",
+          "base/vae/diffusion_pytorch_model.safetensors"
+        ],
+        "errors": []
+      },
+      "flux2-klein-4b-q4km": {
+        "ok": true,
+        "root": "/home/adhyan/.cache/echotales/flux2-klein-4b",
+        "checked": [
+          "base/LICENSE.md",
+          "base/model_index.json",
+          "base/scheduler/scheduler_config.json",
+          "base/text_encoder/config.json",
+          "base/text_encoder/generation_config.json",
+          "base/text_encoder/model-00001-of-00002.safetensors",
+          "base/text_encoder/model-00002-of-00002.safetensors",
+          "base/text_encoder/model.safetensors.index.json",
+          "base/tokenizer/added_tokens.json",
+          "base/tokenizer/chat_template.jinja",
+          "base/tokenizer/merges.txt",
+          "base/tokenizer/special_tokens_map.json",
+          "base/tokenizer/tokenizer.json",
+          "base/tokenizer/tokenizer_config.json",
+          "base/tokenizer/vocab.json",
+          "base/transformer/config.json",
+          "base/vae/config.json",
+          "base/vae/diffusion_pytorch_model.safetensors",
+          "gguf/flux-2-klein-4b-Q4_K_M.gguf",
+          "gguf/LICENSE.md",
+          "encoder_bnb4/config.json",
+          "encoder_bnb4/model-00001-of-00002.safetensors",
+          "encoder_bnb4/model-00002-of-00002.safetensors",
+          "encoder_bnb4/model.safetensors.index.json"
+        ],
+        "errors": []
+      }
+    }
+  },
+  "receipts": [
+    {
+      "panel_id": "synthetic-scenery",
+      "prompt": "A quiet mountain lake beneath a clear blue sky, with pine trees along the shore.",
+      "protected_coverage": {
+        "landscape": true,
+        "trees": true
+      },
+      "output_path": "data/eval/local_review/zimage-durable-receipt-2026-12-14/scenery.png",
+      "seed": 17,
+      "timings": {
+        "encoder_load_and_encode_seconds": 77.5,
+        "pipeline_load_seconds": 20.6
+      },
+      "sha256": "40fcbae06ccb218096c50b8642ed26f18ad6054e856b32a3add4f9a4e0f5bda4",
+      "renderer": {
+        "backend": "zimage",
+        "model_id": "Tongyi-MAI/Z-Image-Turbo",
+        "identity_status": "declared_pinned_files",
+        "components": [
+          {
+            "name": "transformer",
+            "file": "gguf/z-image-turbo-Q4_K_M.gguf",
+            "sha256": "4ab6bceb1f0b82c9e725f123848018eac662a6fc1d467c019e13e701afb7b55c",
+            "quantization": "Q4_K_M"
+          },
+          {
+            "name": "text_encoder",
+            "model_id": "Qwen3-4B",
+            "file": "te/Qwen3-4B-Q4_K_M.gguf",
+            "sha256": "f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a",
+            "quantization": "Q4_K_M"
+          }
+        ],
+        "inference": {
+          "steps": 9,
+          "guidance_scale": 0.0,
+          "max_template_tokens": 512
+        }
+      },
+      "execution": {
+        "prompt_characters": 80,
+        "worker": {
+          "tokens": 17,
+          "chunks": 1,
+          "sections": {
+            "prompt": [
+              0
+            ]
+          },
+          "template_tokens": 25,
+          "seed": 17,
+          "seconds": 12.02,
+          "denoise_peak_gib": 4.439,
+          "encode_peak_gib": 2.546,
+          "width": 512,
+          "height": 512,
+          "load_encode_s": 77.5,
+          "load_pipe_s": 20.6,
+          "ref_count": 0,
+          "conditioned": false,
+          "conditioning_source": ""
+        },
+        "generation_seconds": 12.017277956008911
+      },
+      "conditioning": {
+        "applied": false,
+        "source": "",
+        "references": [],
+        "anchor": "disabled"
+      }
+    }
+  ],
+  "cold_render_seconds": 120.712,
+  "allocator_peak_bytes": 4766117376,
+  "device_measurements": {
+    "peak_vram_mib": 5467,
+    "baseline_vram_mib": 15,
+    "total_vram_mib": 8188
+  }
+}

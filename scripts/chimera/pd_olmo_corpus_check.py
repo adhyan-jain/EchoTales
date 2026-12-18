@@ -14,11 +14,11 @@ import random
 import re
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import httpx
 import numpy as np
+from echotales.worker_budget import io_pool
 from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -64,7 +64,7 @@ def main():
         text = PD.load_text(texts, ev["gutenberg"])
         books[ev["gutenberg"]] = spans(text, PD.locate(ev, text)["cut"])
     res = {}
-    with httpx.Client() as c, ThreadPoolExecutor(6) as ex:
+    with httpx.Client() as c, io_pool(6) as ex:
         futs = [(g, i, ex.submit(count, c, q)) for g, qs in books.items() for i, q in enumerate(qs)]
         for g, i, f in futs:
             try:

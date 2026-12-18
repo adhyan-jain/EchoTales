@@ -36,7 +36,6 @@ import socket
 import threading
 import time
 from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from html.parser import HTMLParser
@@ -46,6 +45,7 @@ from urllib.parse import unquote, urljoin, urlparse
 
 import httpx
 from echotales.pipeline.comic.ingest import IMAGE_SUFFIXES, natural_key
+from echotales.worker_budget import io_pool
 from PIL import Image
 
 USER_AGENT = (
@@ -642,7 +642,7 @@ def _download_all(
         got.path.write_bytes(data)
         return got
 
-    with ThreadPoolExecutor(max_workers=max(1, min(3, concurrency))) as pool:
+    with io_pool(max_workers=max(1, min(3, concurrency))) as pool:
         return list(pool.map(lambda a: one(*a), enumerate(urls)))
 
 

@@ -55,6 +55,7 @@ from echotales.core.pipeline_run import (
 from echotales.core.store import Store
 from echotales.pipeline.engines import registry as engine_registry
 from echotales.pipeline.version import PIPELINE_VERSION
+from echotales.worker_budget import admit
 
 log = logging.getLogger(__name__)
 
@@ -1151,6 +1152,7 @@ class JobQueue:
         while True:
             item = self._q.get()
             try:
+                admit()
                 self._run_item(item)
             except Exception:
                 log.exception("job worker crashed handling %s", item.job_id)

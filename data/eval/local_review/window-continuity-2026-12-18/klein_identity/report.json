@@ -1,0 +1,83 @@
+{
+  "status": "running",
+  "backend": "klein",
+  "requests": [
+    {
+      "panel_id": "shot_01",
+      "prompt": "manhwa comic art. Fixed frontal medium wide view inside a small timber room at night. One rectangular wooden window occupies the RIGHT third of the image. Its crossbar divides four panes. Through it, a dark mountain ridge and three distant amber lights. Warm dim interior light, blue night outside. Plain floor and wall on the LEFT. No furniture in the left half. No text, no lettering. The same adult from reference 1 stands entirely in the LEFT third of the frame, raises one hand near the chest, looking toward the window on the right. Preserve the short black hair, face and exact coat/collar design from reference 1, without adding a hood. Reference 2 fixes the room and camera. Reference 1 supplies appearance, not pose. One person only, entirely left of the window",
+      "protected": {
+        "directing": "manhwa comic art. Fixed frontal medium wide view inside a small timber room at night. One rectangular wooden window occupies the RIGHT third of the image. Its crossbar divides four panes. Through it, a dark mountain ridge and three distant amber lights. Warm dim interior light, blue night outside. Plain floor and wall on the LEFT. No furniture in the left half. No text, no lettering. The same adult from reference 1 stands entirely in the LEFT third of the frame, raises one hand near the chest, looking toward the window on the right. Preserve the short black hair, face and exact coat/collar design from reference 1, without adding a hood. Reference 2 fixes the room and camera. Reference 1 supplies appearance, not pose. One person only, entirely left of the window"
+      },
+      "width": 768,
+      "height": 512,
+      "seed": 272,
+      "references": [
+        "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/klein_identity/character_reference.png",
+        "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/plate.png"
+      ],
+      "anchor": false,
+      "locked_background": {
+        "set_id": "original-window-room",
+        "view_id": "fixed-front",
+        "width": 768,
+        "height": 512,
+        "plate": {
+          "path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/plate.png",
+          "sha256": "c10fc5aaeb0ed775787a265d174e5264f15ed2c728cd57112da6086bf506eff5"
+        },
+        "editable_mask": {
+          "path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/editable_mask.png",
+          "sha256": "b548e13b77a2b47165bddadae65cd867197ecb80d402bdad9c1cd3120f56c433"
+        },
+        "foreground_extractor": {
+          "model_id": "skytnt/anime-seg/isnetis",
+          "checkpoint_sha256": "f15622d853e8260172812b657053460e20806f04b9e05147d49af7bed31a6e99"
+        }
+      },
+      "output_path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/klein_identity/shot_01.png"
+    },
+    {
+      "panel_id": "shot_02",
+      "prompt": "manhwa comic art. Fixed frontal medium wide view inside a small timber room at night. One rectangular wooden window occupies the RIGHT third of the image. Its crossbar divides four panes. Through it, a dark mountain ridge and three distant amber lights. Warm dim interior light, blue night outside. Plain floor and wall on the LEFT. No furniture in the left half. No text, no lettering. The same adult from reference 1 stands entirely in the LEFT third of the frame, arms down, turns the head toward the camera. Preserve the short black hair, face and exact coat/collar design from reference 1, without adding a hood. Reference 2 fixes the room and camera. Reference 1 supplies appearance, not pose. One person only, entirely left of the window",
+      "protected": {
+        "directing": "manhwa comic art. Fixed frontal medium wide view inside a small timber room at night. One rectangular wooden window occupies the RIGHT third of the image. Its crossbar divides four panes. Through it, a dark mountain ridge and three distant amber lights. Warm dim interior light, blue night outside. Plain floor and wall on the LEFT. No furniture in the left half. No text, no lettering. The same adult from reference 1 stands entirely in the LEFT third of the frame, arms down, turns the head toward the camera. Preserve the short black hair, face and exact coat/collar design from reference 1, without adding a hood. Reference 2 fixes the room and camera. Reference 1 supplies appearance, not pose. One person only, entirely left of the window"
+      },
+      "width": 768,
+      "height": 512,
+      "seed": 273,
+      "references": [
+        "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/klein_identity/character_reference.png",
+        "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/plate.png"
+      ],
+      "anchor": false,
+      "locked_background": {
+        "set_id": "original-window-room",
+        "view_id": "fixed-front",
+        "width": 768,
+        "height": 512,
+        "plate": {
+          "path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/plate.png",
+          "sha256": "c10fc5aaeb0ed775787a265d174e5264f15ed2c728cd57112da6086bf506eff5"
+        },
+        "editable_mask": {
+          "path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/editable_mask.png",
+          "sha256": "b548e13b77a2b47165bddadae65cd867197ecb80d402bdad9c1cd3120f56c433"
+        },
+        "foreground_extractor": {
+          "model_id": "skytnt/anime-seg/isnetis",
+          "checkpoint_sha256": "f15622d853e8260172812b657053460e20806f04b9e05147d49af7bed31a6e99"
+        }
+      },
+      "output_path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/klein_identity/shot_02.png"
+    }
+  ],
+  "semantic_verification": "unverified",
+  "comparison": "exploratory followup; different renderer and conditioning",
+  "limitations": [
+    "two new generations",
+    "one reference pose",
+    "no matched Klein baseline",
+    "not an isolated reference effect",
+    "no independent judgments"
+  ]
+}

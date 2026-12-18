@@ -1,0 +1,1 @@
+Open index.html locally. Use reviewer1 or reviewer2 as your judge ID. Choose the panel matching each objective target and download your CSV. A score of at least 17/20 is required. Keep answers independent. Objective calibration only; this does not establish subjective preferences or release eligibility.

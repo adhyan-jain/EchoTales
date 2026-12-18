@@ -98,6 +98,8 @@ def export_adaptation(board: Storyboard, plan: dict, images: dict[str, Path], ou
     out = {"formats": {}, "overflow": [], "letters": []}
     for kind in (["comic", "webtoon"] if fmt == "both" else [fmt]):
         rendered = []
+        target = Path(out_dir) / kind
+        target.mkdir(parents=True, exist_ok=True)
         layout = []
         format_overflow = []
         format_letters = []
@@ -170,8 +172,11 @@ def export_adaptation(board: Storyboard, plan: dict, images: dict[str, Path], ou
                                    "rect": [x, y, x + tile.width, y + tile.height]})
                     x += tile.width + 24
                 y += row_height
-            rendered.append(canvas)
-        paths = export_pages(rendered, Path(out_dir) / kind, kind, ["png", "cbz"], title=kind, series=board.novel_id, number=str(board.chapter), manga=False)
+            path = target / f"{number:04d}.png"
+            canvas.save(path)
+            rendered.append(path)
+            del canvas, row_tiles
+        paths = rendered + export_pages(rendered, target, kind, ["cbz"], title=kind, series=board.novel_id, number=str(board.chapter), manga=False)
         out["formats"][kind] = {"paths": [str(p) for p in paths], "layout": layout, "overflow": format_overflow}
         if not out["letters"]:
             out["letters"] = format_letters

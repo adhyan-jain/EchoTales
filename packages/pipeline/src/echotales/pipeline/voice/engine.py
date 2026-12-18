@@ -168,8 +168,10 @@ class ChatterboxEngine:
 
     def _load_original(self) -> object:
         from chatterbox.tts import ChatterboxTTS
+        from echotales.pipeline.runtime.model_lock import require_model_lock
 
-        return ChatterboxTTS.from_pretrained(device=self.device)
+        artifact = require_model_lock("narrator_default")
+        return ChatterboxTTS.from_local(Path(artifact["root"]), self.device)
 
     def _load_turbo(self) -> object:
         import numpy as np
@@ -184,7 +186,12 @@ class ChatterboxEngine:
                 orig(self, w, s, target_lufs), dtype=np.float32
             )
             ChatterboxTurboTTS._echotales_f32 = True  # type: ignore[attr-defined]
-        local = get_settings().voice_turbo_dir
+        from echotales.pipeline.runtime.model_lock import require_model_lock
+
+        artifact = require_model_lock("narrator_turbo")
+        local = get_settings().voice_turbo_dir or artifact["root"]
+        if Path(local).resolve() != Path(artifact["root"]).resolve():
+            raise ValueError("voice_turbo_dir differs from frozen model inventory")
         if local:
             return ChatterboxTurboTTS.from_local(local, self.device)
         return ChatterboxTurboTTS.from_pretrained(device=self.device)

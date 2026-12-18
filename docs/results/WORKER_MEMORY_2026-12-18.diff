@@ -1,0 +1,1553 @@
+--- a/packages/pipeline/src/echotales/pipeline/__init__.py
++++ b/packages/pipeline/src/echotales/pipeline/__init__.py
+@@ -3,3 +3,9 @@
+ Depends on `echotales.core`; the reverse dependency is forbidden and checked
+ by `tools/check_deps.py`.
+ """
++
++import os
++
++# Set before Torch imports Inductor. Values above one start a compiler
++# supervisor and a second process pool in every model worker.
++os.environ["TORCHINDUCTOR_COMPILE_THREADS"] = "1"
+--- a/packages/pipeline/src/echotales/pipeline/adaptation.py
++++ b/packages/pipeline/src/echotales/pipeline/adaptation.py
+@@ -10,7 +10,15 @@
+ 
+ from echotales.pipeline import paths
+ from echotales.pipeline.persistence import atomic_write as _atomic_write
++from echotales.pipeline.runtime.render_pool import (
++    prepare_render,
++    release_render,
++    render,
++    render_stage,
++)
++from echotales.pipeline.runtime.render_pool import stop_worker as _stop_gpu_worker
+ from echotales.pipeline.storyboard.sequence import plan_sequence
++from echotales.worker_budget import admit
+ 
+ 
+ def _digest(value):
+@@ -139,33 +147,6 @@
+         return False
+ 
+ 
+-def _gpu_worker(requests, backend, connection):
+-    try:
+-        from echotales.pipeline.render.engine import render_batch
+-        from echotales.pipeline.runtime.admission import gpu_session
+-
+-        with gpu_session() as measurements:
+-            receipts = render_batch(requests, backend=backend)
+-        connection.send(("ok", receipts, measurements))
+-    except Exception as exc:
+-        connection.send(("error", str(exc), None))
+-    finally:
+-        connection.close()
+-
+-
+-def _stop_gpu_worker(worker):
+-    """Bound cleanup even if a GPU child stops responding during teardown."""
+-    worker.join(timeout=5)
+-    if worker.is_alive():
+-        worker.terminate()
+-        worker.join(timeout=5)
+-    if worker.is_alive():
+-        worker.kill()
+-        worker.join(timeout=5)
+-    if worker.is_alive():
+-        raise RuntimeError("GPU worker could not be stopped")
+-
+-
+ def _render(requests, backend):
+     from echotales.pipeline.render.engine import render_batch
+ 
+@@ -173,29 +154,7 @@
+         return render_batch(requests, backend=backend), None
+     if not requests:
+         return [], None
+-    import multiprocessing
+-
+-    ctx = multiprocessing.get_context("spawn")
+-    receiver, sender = ctx.Pipe(duplex=False)
+-    worker = ctx.Process(target=_gpu_worker, args=(requests, backend, sender))
+-    worker.start()
+-    sender.close()
+-    try:
+-        try:
+-            if not receiver.poll(1800):
+-                worker.terminate()
+-                raise RuntimeError("render worker timed out")
+-            status, value, measurements = receiver.recv()
+-        except EOFError as exc:
+-            raise RuntimeError("render worker exited without a result") from exc
+-    finally:
+-        receiver.close()
+-        _stop_gpu_worker(worker)
+-    if worker.exitcode != 0:
+-        raise RuntimeError(f"render worker failed (exit {worker.exitcode})")
+-    if status != "ok":
+-        raise RuntimeError(value)
+-    return value, measurements
++    return render(requests, backend)
+ 
+ 
+ def _embedding_worker(image_paths, connection):
+@@ -225,6 +184,8 @@
+ 
+     if not image_paths:
+         return [], None, None
++    release_render()
++    admit()
+     ctx = multiprocessing.get_context("spawn")
+     receiver, sender = ctx.Pipe(duplex=False)
+     worker = ctx.Process(target=_embedding_worker, args=(image_paths, sender))
+@@ -554,6 +515,7 @@
+         )
+ 
+ 
++@render_stage()
+ def adapt_board(
+     board,
+     *,
+@@ -828,52 +790,7 @@
+         apply_continuity(plan, continuity)
+         requests = []
+         all_requests = {}
+-        for i in range(start, min(start + 3, len(board.panels))):
+-            panel, entry = render_board.panels[i], plan["panels"][i]
+-            chosen.append(entry)
+-            if panel.shape.value == "text_only":
+-                digest = _digest({
+-                    "type": "compositor_text_panel",
+-                    "source": source_key,
+-                    "panel": panel.model_dump(mode="json"),
+-                })
+-                images[panel.panel_id] = None
+-                manifest["panels"][panel.panel_id] = {
+-                    "status": "composed_only",
+-                    "request_digest": digest,
+-                    "executed_request_digest": digest,
+-                    "source_span_ids": [
+-                        letter.source_span_id for letter in panel.letters if letter.source_span_id
+-                    ],
+-                }
+-                blocks = panel.source_blocks
+-                projections.append(PanelPlan(
+-                    novel_id=board.novel_id,
+-                    chapter=board.chapter,
+-                    panel_seq=i,
+-                    panel_id=panel.panel_id,
+-                    scene_index=0,
+-                    segment_id=panel.segment_id,
+-                    slot_kind="scene",
+-                    lead_block=blocks[0] if blocks else -1,
+-                    block_indexes=blocks,
+-                    cast=[
+-                        {"self_id": m.entity_id, "persona_id": m.persona_id, "label": m.name}
+-                        for m in panel.cast
+-                    ],
+-                    cast_source="present" if panel.cast else "none",
+-                    location=entry["protected"].get("place", ""),
+-                    prompt="",
+-                    engine="compositor",
+-                    width=1,
+-                    height=1,
+-                    seed=0,
+-                    image_path="",
+-                    execution_digest=digest,
+-                    cache_key=digest,
+-                    provenance="composed",
+-                ).model_dump(mode="json"))
+-                continue
++        def inputs(panel, entry):
+             # IDs, source linkage and letters are recorded separately, never sent to diffusion.
+             protected = {
+                 k: v
+@@ -928,8 +845,6 @@
+                 anchor = _anchor_decision(
+                     panel, entry, reference_info, approved_ids, quality=quality, backend=backend
+                 )
+-            manifest.setdefault("anchors", {})[panel.panel_id] = anchor
+-            _write(manifest_path, manifest)
+             if not panel.withheld:
+                 protected.update(reference_info["design_clauses"])
+             for key, value in (
+@@ -955,8 +870,6 @@
+                 backend=backend,
+                 enable_control=False,
+             )
+-            spatial_plans[panel.panel_id] = spatial
+-            _write(out / "spatial.json", spatial_plans)
+             protected.update(spatial["protected"])
+             if panel.withheld:
+                 # Withheld identities can also appear in free-form visual and camera text.
+@@ -984,6 +897,59 @@
+                     "no text, no lettering",
+                 ]
+             )
++            return prompt, protected, width, height, spatial, state, anchor, reference_info, klein_refs
++
++        for i in range(start, min(start + 3, len(board.panels))):
++            panel, entry = render_board.panels[i], plan["panels"][i]
++            chosen.append(entry)
++            if panel.shape.value == "text_only":
++                digest = _digest({
++                    "type": "compositor_text_panel",
++                    "source": source_key,
++                    "panel": panel.model_dump(mode="json"),
++                })
++                images[panel.panel_id] = None
++                manifest["panels"][panel.panel_id] = {
++                    "status": "composed_only",
++                    "request_digest": digest,
++                    "executed_request_digest": digest,
++                    "source_span_ids": [
++                        letter.source_span_id for letter in panel.letters if letter.source_span_id
++                    ],
++                }
++                blocks = panel.source_blocks
++                projections.append(PanelPlan(
++                    novel_id=board.novel_id,
++                    chapter=board.chapter,
++                    panel_seq=i,
++                    panel_id=panel.panel_id,
++                    scene_index=0,
++                    segment_id=panel.segment_id,
++                    slot_kind="scene",
++                    lead_block=blocks[0] if blocks else -1,
++                    block_indexes=blocks,
++                    cast=[
++                        {"self_id": m.entity_id, "persona_id": m.persona_id, "label": m.name}
++                        for m in panel.cast
++                    ],
++                    cast_source="present" if panel.cast else "none",
++                    location=entry["protected"].get("place", ""),
++                    prompt="",
++                    engine="compositor",
++                    width=1,
++                    height=1,
++                    seed=0,
++                    image_path="",
++                    execution_digest=digest,
++                    cache_key=digest,
++                    provenance="composed",
++                ).model_dump(mode="json"))
++                continue
++            prompt, protected, width, height, spatial, state, anchor, reference_info, klein_refs = inputs(panel, entry)
++            manifest.setdefault("anchors", {})[panel.panel_id] = anchor
++            _write(manifest_path, manifest)
++            spatial_plans[panel.panel_id] = spatial
++            _write(out / "spatial.json", spatial_plans)
+             seed_material = {
+                 "panel_id": panel.panel_id,
+                 "prompt": prompt,
+@@ -1136,6 +1102,14 @@
+                     provenance="generated",
+                 ).model_dump(mode="json")
+             )
++        if requests and backend == "klein" and quality == "preview":
++            # Forecast prompt text only. Replan every batch as before and reuse
++            # an embedding only for an exact match, never a predicted seed.
++            prepare_render(lambda plan=plan, start=start: tuple(
++                inputs(p, plan["panels"][j])[0]
++                for j, p in enumerate(render_board.panels)
++                if j >= start and p.shape.value != "text_only"
++            ))
+         receipts, measurements = _render(requests, backend) if requests else ([], None)
+         if measurements is not None:
+             manifest.setdefault("gpu_sessions", []).append(measurements)
+@@ -1298,6 +1272,7 @@
+         manifest["observations"] = observations
+         manifest["status"] = "rendering"
+         _write(manifest_path, manifest)
++    release_render()
+     plan["panels"] = chosen
+     _write(out / "spatial.json", spatial_plans)
+     if source_metadata is not None:
+--- a/packages/pipeline/src/echotales/pipeline/jobs.py
++++ b/packages/pipeline/src/echotales/pipeline/jobs.py
+@@ -55,6 +55,7 @@
+ from echotales.core.store import Store
+ from echotales.pipeline.engines import registry as engine_registry
+ from echotales.pipeline.version import PIPELINE_VERSION
++from echotales.worker_budget import admit
+ 
+ log = logging.getLogger(__name__)
+ 
+@@ -1151,6 +1152,7 @@
+         while True:
+             item = self._q.get()
+             try:
++                admit()
+                 self._run_item(item)
+             except Exception:
+                 log.exception("job worker crashed handling %s", item.job_id)
+--- a/packages/pipeline/src/echotales/pipeline/comic/fetch.py
++++ b/packages/pipeline/src/echotales/pipeline/comic/fetch.py
+@@ -36,7 +36,6 @@
+ import threading
+ import time
+ from collections.abc import Callable
+-from concurrent.futures import ThreadPoolExecutor
+ from dataclasses import dataclass, field
+ from datetime import UTC, datetime
+ from html.parser import HTMLParser
+@@ -46,6 +45,7 @@
+ 
+ import httpx
+ from echotales.pipeline.comic.ingest import IMAGE_SUFFIXES, natural_key
++from echotales.worker_budget import io_pool
+ from PIL import Image
+ 
+ USER_AGENT = (
+@@ -642,7 +642,7 @@
+         got.path.write_bytes(data)
+         return got
+ 
+-    with ThreadPoolExecutor(max_workers=max(1, min(3, concurrency))) as pool:
++    with io_pool(max_workers=max(1, min(3, concurrency))) as pool:
+         return list(pool.map(lambda a: one(*a), enumerate(urls)))
+ 
+ 
+--- a/packages/pipeline/src/echotales/pipeline/pages/export.py
++++ b/packages/pipeline/src/echotales/pipeline/pages/export.py
+@@ -50,7 +50,7 @@
+ 
+ 
+ def export_pages(
+-    pages: Sequence[Image.Image],
++    pages: Sequence[Image.Image] | Sequence[Path],
+     out_dir: Path,
+     name: str,
+     formats: Sequence[str],
+@@ -68,9 +68,19 @@
+         raise ValueError("no pages to export")
+     out_dir.mkdir(parents=True, exist_ok=True)
+     written: list[Path] = []
+-    rgb = [p.convert("RGB") for p in pages]
++    from echotales.worker_budget import admit
++
++    def rgb_pages():
++        for page in pages:
++            admit()
++            if isinstance(page, Path):
++                with Image.open(page) as source:
++                    yield source.convert("RGB")
++            else:
++                yield page.convert("RGB")
++
+     if "png" in formats:
+-        for i, p in enumerate(rgb, 1):
++        for i, p in enumerate(rgb_pages(), 1):
+             path = out_dir / f"{i:04d}.png"
+             p.save(path)
+             written.append(path)
+@@ -81,7 +91,12 @@
+ 
+         path = out_dir / f"{name}.pdf"
+         raw_path = Path(tempfile.mktemp(suffix=".pdf", dir=str(out_dir)))
+-        rgb[0].save(raw_path, save_all=True, append_images=rgb[1:], quality=82, optimize=True, resolution=120.0)
++        try:
++            for index, page in enumerate(rgb_pages()):
++                page.save(raw_path, append=bool(index), quality=82, optimize=True, resolution=120.0)
++        except BaseException:
++            raw_path.unlink(missing_ok=True)
++            raise
+         gs_bin = shutil.which("gs")
+         if gs_bin:
+             res = subprocess.run(
+@@ -103,10 +118,10 @@
+     if "cbz" in formats:
+         path = out_dir / f"{name}.cbz"
+         with zipfile.ZipFile(path, "w", zipfile.ZIP_STORED) as z:
+-            for i, p in enumerate(rgb, 1):
++            for i, p in enumerate(rgb_pages(), 1):
+                 buf = io.BytesIO()
+                 p.save(buf, format="PNG")
+                 z.writestr(zipfile.ZipInfo(f"{i:04d}.png", _ZIP_DATE), buf.getvalue())
+-            z.writestr(zipfile.ZipInfo("ComicInfo.xml", _ZIP_DATE), _comic_info(title, series, number, len(rgb), manga))
++            z.writestr(zipfile.ZipInfo("ComicInfo.xml", _ZIP_DATE), _comic_info(title, series, number, len(pages), manga))
+         written.append(path)
+     return written
+--- a/packages/pipeline/src/echotales/pipeline/pages/adapt_export.py
++++ b/packages/pipeline/src/echotales/pipeline/pages/adapt_export.py
+@@ -98,6 +98,8 @@
+     out = {"formats": {}, "overflow": [], "letters": []}
+     for kind in (["comic", "webtoon"] if fmt == "both" else [fmt]):
+         rendered = []
++        target = Path(out_dir) / kind
++        target.mkdir(parents=True, exist_ok=True)
+         layout = []
+         format_overflow = []
+         format_letters = []
+@@ -170,8 +172,11 @@
+                                    "rect": [x, y, x + tile.width, y + tile.height]})
+                     x += tile.width + 24
+                 y += row_height
+-            rendered.append(canvas)
+-        paths = export_pages(rendered, Path(out_dir) / kind, kind, ["png", "cbz"], title=kind, series=board.novel_id, number=str(board.chapter), manga=False)
++            path = target / f"{number:04d}.png"
++            canvas.save(path)
++            rendered.append(path)
++            del canvas, row_tiles
++        paths = rendered + export_pages(rendered, target, kind, ["cbz"], title=kind, series=board.novel_id, number=str(board.chapter), manga=False)
+         out["formats"][kind] = {"paths": [str(p) for p in paths], "layout": layout, "overflow": format_overflow}
+         if not out["letters"]:
+             out["letters"] = format_letters
+--- a/packages/pipeline/src/echotales/pipeline/runtime/admission.py
++++ b/packages/pipeline/src/echotales/pipeline/runtime/admission.py
+@@ -14,6 +14,8 @@
+ import threading
+ from contextlib import contextmanager
+ from pathlib import Path
++
++from echotales.worker_budget import slots
+ 
+ MAX_VRAM_MIB = 7680
+ MAX_BASELINE_MIB = 256
+@@ -207,6 +209,12 @@
+ 
+ @contextmanager
+ def gpu_session():
++    with slots(), _gpu_session() as measurements:
++        yield measurements
++
++
++@contextmanager
++def _gpu_session():
+     """Acquire a host-wide cooperative lease and monitor device-wide VRAM.
+ 
+     Call only inside a dedicated worker subprocess: this guard terminates the
+--- a/packages/pipeline/src/echotales/pipeline/runtime/gpu_worker.py
++++ b/packages/pipeline/src/echotales/pipeline/runtime/gpu_worker.py
+@@ -66,6 +66,8 @@
+     if len(requests) != len(sections_list):
+         raise ValueError("requests and section lists must have equal length")
+ 
++    from echotales.worker_budget import admit
++    admit()
+     payload = {
+         "requests": [_json_value(request) for request in requests],
+         "sections": _json_value(sections_list),
+--- /dev/null
++++ b/packages/pipeline/src/echotales/pipeline/runtime/render_pool.py
+@@ -0,0 +1,128 @@
++"""One lazy spawn worker per render stage. Keep the GPU lease until teardown."""
++from contextlib import contextmanager
++from contextvars import ContextVar
++
++from echotales.worker_budget import admit
++
++
++def _serve(pipe, prompts):
++    try:
++        from echotales.pipeline.render.engine import render_batch
++        from echotales.pipeline.runtime.admission import gpu_session
++
++        with gpu_session() as measurements:
++            klein = None
++            try:
++                while (job := pipe.recv()) is not None:
++                    requests, backend = job
++                    if backend == "klein" and prompts and klein is None:
++                        from echotales.pipeline.runtime.model_lock import require_model_lock
++                        from echotales.pipeline.workers_klein import LocalKleinWorker
++                        require_model_lock(backend)
++                        klein = LocalKleinWorker()
++                        klein.prepare(prompts)
++                    receipts = render_batch(requests, backend=backend, klein=klein)
++                    pipe.send(("ok", receipts, measurements))
++                    del requests, job, receipts
++            finally:
++                if klein is not None:
++                    klein.close()
++        pipe.send(("closed", None, measurements))
++    except Exception as exc:
++        pipe.send(("error", str(exc), None))
++    finally:
++        pipe.close()
++
++
++def stop_worker(worker):
++    """Bound cleanup even if a GPU child stops responding during teardown."""
++    worker.join(timeout=5)
++    if worker.is_alive():
++        worker.terminate()
++        worker.join(timeout=5)
++    if worker.is_alive():
++        worker.kill()
++        worker.join(timeout=5)
++    if worker.is_alive():
++        raise RuntimeError("GPU worker could not be stopped")
++
++
++class RenderPool:
++    def __init__(self, prompts):
++        self.prompts = prompts
++        self.worker = None
++
++    def exchange(self, job):
++        if self.worker is None:
++            import multiprocessing
++            ctx = multiprocessing.get_context("spawn")
++            self.pipe, child = ctx.Pipe()
++            worker = ctx.Process(target=_serve, args=(child, self.prompts))
++            try:
++                worker.start()
++                self.worker = worker
++            finally:
++                child.close()
++        try:
++            self.pipe.send(job)
++            if not self.pipe.poll(60 if job is None else 1800):
++                raise RuntimeError("render worker timed out")
++            status, value, measurements = self.pipe.recv()
++        except (EOFError, BrokenPipeError, ConnectionResetError) as exc:
++            raise RuntimeError("render worker exited without a result") from exc
++        if status == "error":
++            raise RuntimeError(value)
++        return value, measurements
++
++    def close(self, *, abort=False):
++        if self.worker is None:
++            return
++        worker = self.worker
++        try:
++            if not abort:
++                self.exchange(None)
++        finally:
++            self.pipe.close()
++            stop_worker(worker)
++            self.worker = None
++        if not abort and worker.exitcode:
++            raise RuntimeError(f"render worker failed (exit {worker.exitcode})")
++
++
++_current = ContextVar("render_pool", default=None)
++
++
++@contextmanager
++def render_stage(prompts=()):
++    pool = RenderPool(prompts)
++    token = _current.set(pool)
++    try:
++        yield pool
++    except BaseException:
++        pool.close(abort=True)
++        raise
++    else:
++        pool.close()
++    finally:
++        _current.reset(token)
++
++
++def prepare_render(prompts):
++    pool = _current.get()
++    if pool is not None and pool.worker is None:
++        pool.prompts = prompts()
++
++
++def release_render():
++    pool = _current.get()
++    if pool is not None:
++        pool.close()
++
++
++def render(requests, backend):
++    admit()
++    pool = _current.get()
++    if pool is not None:
++        return pool.exchange((requests, backend))
++    with render_stage() as pool:
++        return pool.exchange((requests, backend))
+--- a/packages/pipeline/src/echotales/pipeline/runtime/vision_audit.py
++++ b/packages/pipeline/src/echotales/pipeline/runtime/vision_audit.py
+@@ -9,6 +9,8 @@
+ import time
+ from contextlib import suppress
+ from pathlib import Path
++
++from echotales.worker_budget import admit
+ 
+ MODEL = "granite3.2-vision:2b"
+ DIGEST = "3be41a661804ad72cd08269816c5a145f1df6479ad07e2b3a7e29dba575d2669"
+@@ -52,7 +54,7 @@
+                 port = sock.getsockname()[1]
+             host = f"http://127.0.0.1:{port}"
+             env = {key: value for key, value in os.environ.items() if "proxy" not in key.lower()}
+-            env.update(OLLAMA_HOST=f"127.0.0.1:{port}", OLLAMA_NO_CLOUD="1", OLLAMA_MAX_LOADED_MODELS="1")
++            env.update(OLLAMA_HOST=f"127.0.0.1:{port}", OLLAMA_NO_CLOUD="1", OLLAMA_NUM_PARALLEL="1", OLLAMA_MAX_LOADED_MODELS="1")
+             server = subprocess.Popen(
+                 ["ollama", "serve"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                 start_new_session=True,
+@@ -86,6 +88,7 @@
+ 
+                 vlm = qa.OllamaVLM(MODEL, host=host, gpu_only=True)
+                 for item in items:
++                    admit()
+                     state = http.get(host + "/api/ps")
+                     state.raise_for_status()
+                     verify_gpu_residency(state.json().get("models", []))
+@@ -155,6 +158,7 @@
+         item["panel_id"]: hashlib.sha256(Path(item["path"]).read_bytes()).hexdigest()
+         for item in items
+     }
++    admit()
+     ctx = multiprocessing.get_context("spawn")
+     receiver, sender = ctx.Pipe(duplex=False)
+     process = ctx.Process(target=_isolated_worker, args=(items, sender))
+--- a/packages/pipeline/src/echotales/pipeline/storyboard/production.py
++++ b/packages/pipeline/src/echotales/pipeline/storyboard/production.py
+@@ -32,6 +32,7 @@
+     source_link_failures,
+ )
+ from echotales.pipeline.storyboard.survival import preserve_at_risk_narration
++from echotales.worker_budget import admit
+ 
+ MODEL = 'qwen3:8b'
+ DIGEST = '500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41'
+@@ -239,7 +240,7 @@
+                 port = sock.getsockname()[1]
+             host = f'http://127.0.0.1:{port}'
+             env = {k: v for k, v in os.environ.items() if 'proxy' not in k.lower()}
+-            env.update(OLLAMA_HOST=f'127.0.0.1:{port}', OLLAMA_NO_CLOUD='1', OLLAMA_MAX_LOADED_MODELS='1')
++            env.update(OLLAMA_HOST=f'127.0.0.1:{port}', OLLAMA_NO_CLOUD='1', OLLAMA_NUM_PARALLEL="1", OLLAMA_MAX_LOADED_MODELS='1')
+             process = subprocess.Popen(['ollama', 'serve'], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+             connection.send(('server_pid', process.pid))
+             with httpx.Client(trust_env=False, timeout=180) as http:
+@@ -417,6 +418,7 @@
+     from echotales.pipeline.runtime.model_lock import require_model_lock
+ 
+     require_model_lock("production_director")
++    admit()
+     parent, child = multiprocessing.get_context('spawn').Pipe(duplex=False)
+     process = multiprocessing.get_context('spawn').Process(target=_worker, args=(str(store.path), novel, chapter, child))
+     process.start()
+--- a/packages/pipeline/src/echotales/pipeline/render/engine.py
++++ b/packages/pipeline/src/echotales/pipeline/render/engine.py
+@@ -53,7 +53,7 @@
+     raise ValueError(f'unknown renderer backend: {backend}')
+ 
+ 
+-def render_batch(requests: list[dict], *, backend: str) -> list[dict]:
++def render_batch(requests: list[dict], *, backend: str, klein=None) -> list[dict]:
+     from echotales.pipeline import runtime_policy
+     from echotales.pipeline.render.continuity import (
+         background_receipt,
+@@ -119,12 +119,12 @@
+                 worker = LocalZImageWorker()
+         else:
+             from echotales.pipeline.workers_klein import LocalKleinWorker
+-            worker = LocalKleinWorker()
++            worker = klein if klein is not None else LocalKleinWorker()
+         try:
+             responses = worker.generate_many([item[1] for item in prepared])
+             worker_stats = list(getattr(worker, 'stats', []))
+         finally:
+-            if hasattr(worker, 'close'):
++            if worker is not klein and hasattr(worker, 'close'):
+                 worker.close()
+         if backend == 'klein':
+             timings = {'encoder_load_seconds': getattr(worker, 'encoder_load_seconds', None),
+--- a/packages/pipeline/src/echotales/pipeline/workers_klein.py
++++ b/packages/pipeline/src/echotales/pipeline/workers_klein.py
+@@ -5,12 +5,14 @@
+ import gc
+ import io
+ import os
++import tempfile
+ import time
+ from pathlib import Path
+ 
+ from echotales.pipeline.render.coverage import check_token_limit
+ from echotales.pipeline.runtime.admission import AdmissionError, verify_placement
+ from echotales.pipeline.workers_contract import ImageWorkerRequest, ImageWorkerResponse
++from echotales.worker_budget import admit
+ 
+ 
+ def _verify_component(model: object, name: str) -> None:
+@@ -25,7 +27,60 @@
+         self.root = Path(root or os.environ.get('ECHOTALES_KLEIN_DIR') or Path.home() / '.cache/echotales/flux2-klein-4b')
+         self.stats: list[dict[str, object]] = []
+ 
+-    def generate_many(self, requests: list[ImageWorkerRequest]) -> list[ImageWorkerResponse]:
++        self._pipe = None
++        self._cache = None
++        self._entries = {}
++
++    def close(self):
++        import torch
++        self._entries.clear()
++        if self._cache is not None:
++            self._cache.cleanup()
++            self._cache = None
++        self._pipe = None
++        gc.collect()
++        torch.cuda.empty_cache()
++
++    def prepare(self, prompts):
++        """Encode individually, spooling tensors so host RAM stays bounded."""
++        import torch
++        from diffusers import Flux2KleinPipeline
++        from transformers import AutoTokenizer, Qwen3ForCausalLM
++
++        if self._pipe is not None:
++            # A feedback edit needs the encoder again. Preserve exact matches
++            # for later panels on disk while releasing the denoiser on GPU.
++            self._pipe = None
++            gc.collect()
++            torch.cuda.empty_cache()
++        if self._cache is None:
++            self._cache = tempfile.TemporaryDirectory(prefix="echotales-embeds-")
++        if not torch.cuda.is_available():
++            raise RuntimeError('the Klein worker needs a CUDA GPU')
++        root = self.root
++        tokenizer = AutoTokenizer.from_pretrained(str(root / 'base/tokenizer'), local_files_only=True)
++        tokens = {p: check_token_limit(tokenizer, p, thinking=False) for p in prompts if p not in self._entries}
++        started = time.monotonic()
++        encoder = Qwen3ForCausalLM.from_pretrained(str(root / 'encoder_bnb4'), torch_dtype=torch.bfloat16,
++                                                   local_files_only=True, device_map={'': 'cuda'}).eval()
++        _verify_component(encoder, "Klein encoder")
++        self.encoder_load_seconds = time.monotonic() - started
++        try:
++            with torch.no_grad():
++                for i, (prompt, count) in enumerate(tokens.items(), start=len(self._entries)):
++                    admit()
++                    embedding = Flux2KleinPipeline._get_qwen3_prompt_embeds(
++                        encoder, tokenizer, prompt, device=torch.device('cuda')).detach().cpu()
++                    path = Path(self._cache.name) / f"{i}.pt"
++                    torch.save(embedding, path)
++                    del embedding
++                    self._entries[prompt] = (path, count)
++        finally:
++            del encoder
++            gc.collect()
++            torch.cuda.empty_cache()
++
++    def _load_pipe(self):
+         import torch
+         from diffusers import (
+             AutoencoderKLFlux2,
+@@ -34,27 +89,7 @@
+             Flux2Transformer2DModel,
+             GGUFQuantizationConfig,
+         )
+-        from PIL import Image
+-        from transformers import AutoTokenizer, Qwen3ForCausalLM
+-
+-        if not torch.cuda.is_available():
+-            raise RuntimeError('the Klein worker needs a CUDA GPU')
+         root = self.root
+-        tokenizer = AutoTokenizer.from_pretrained(str(root / 'base/tokenizer'), local_files_only=True)
+-        prompt_tokens = [check_token_limit(tokenizer, request.prompt, thinking=False) for request in requests]
+-        started = time.monotonic()
+-        encoder = Qwen3ForCausalLM.from_pretrained(str(root / 'encoder_bnb4'), torch_dtype=torch.bfloat16,
+-                                                   local_files_only=True, device_map={'': 'cuda'}).eval()
+-        _verify_component(encoder, "Klein encoder")
+-        self.encoder_load_seconds = time.monotonic() - started
+-        try:
+-            with torch.no_grad():
+-                embeds = [Flux2KleinPipeline._get_qwen3_prompt_embeds(
+-                    encoder, tokenizer, r.prompt, device=torch.device('cuda')).detach().cpu() for r in requests]
+-        finally:
+-            del encoder
+-            gc.collect()
+-            torch.cuda.empty_cache()
+         started = time.monotonic()
+         base = str(root / 'base')
+         transformer = Flux2Transformer2DModel.from_single_file(
+@@ -70,12 +105,27 @@
+         pipe = Flux2KleinPipeline(scheduler=scheduler, vae=vae, text_encoder=None, tokenizer=None,
+                                   transformer=transformer, is_distilled=True)
+         self.pipeline_load_seconds = time.monotonic() - started
++        return pipe
++
++    def generate_many(self, requests: list[ImageWorkerRequest]) -> list[ImageWorkerResponse]:
++        import torch
++        from PIL import Image
++        self.stats.clear()
++        if any(r.prompt not in self._entries for r in requests):
++            self.prepare([r.prompt for r in requests])
++        if self._pipe is None:
++            admit()
++            self._pipe = self._load_pipe()
++        pipe = self._pipe
+         responses = []
+-        try:
+-            for index, (request, embedding) in enumerate(zip(requests, embeds, strict=True)):
++        with torch.no_grad():
++            for request in requests:
++                admit()
++                path, count = self._entries[request.prompt]
++                embedding = torch.load(path, map_location='cpu', weights_only=True)
+                 generation_started = time.monotonic()
+-                _verify_component(transformer, "transformer")
+-                _verify_component(vae, "VAE")
++                _verify_component(pipe.transformer, "transformer")
++                _verify_component(pipe.vae, "VAE")
+                 refs = [Image.open(io.BytesIO(base64.b64decode(data, validate=True))).convert('RGB')
+                         for data in request.reference_images_b64]
+                 image = pipe(image=refs or None, prompt_embeds=embedding.to('cuda'), width=request.width,
+@@ -87,12 +137,9 @@
+                 responses.append(ImageWorkerResponse(image_b64=base64.b64encode(buffer.getvalue()).decode('ascii'),
+                                                      seed=request.seed, duration_s=duration, conditioned=bool(refs),
+                                                      conditioning_source='references' if refs else ''))
+-                self.stats.append({'prompt_tokens': prompt_tokens[index], 'max_template_tokens': 512,
++                self.stats.append({'prompt_tokens': count, 'max_template_tokens': 512,
+                                    'seconds': round(duration, 3), 'width': request.width,
+                                    'height': request.height, 'seed': request.seed,
+                                    'ref_count': len(refs), 'steps': 4, 'guidance_scale': 1.0})
+-        finally:
+-            del pipe, transformer, vae
+-            gc.collect()
+-            torch.cuda.empty_cache()
++                del image, buffer, refs, embedding
+         return responses
+--- /dev/null
++++ b/packages/core/src/echotales/worker_budget.py
+@@ -0,0 +1,102 @@
++"""Shared local work budget. No ML imports in the scheduler."""
++import multiprocessing
++import os
++import sys
++import time
++from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
++from contextlib import ExitStack, contextmanager
++from functools import lru_cache
++from pathlib import Path
++
++RAM_FLOOR_KIB = 2 * 1024**2
++
++
++def worker_count(requested=3):
++    try:
++        limit = int(os.environ.get("ECHOTALES_WORKERS", "2"))
++    except ValueError as exc:
++        raise ValueError("ECHOTALES_WORKERS must be an integer") from exc
++    return max(1, min(3, limit, requested))
++
++
++def _kib(path, key):
++    try:
++        for line in Path(path).read_text().splitlines():
++            if line.startswith(key + ":"):
++                return int(line.split()[1])
++    except (OSError, ValueError, IndexError):
++        pass
++    return None
++
++
++@lru_cache(maxsize=8)
++def _startup(pid, count):
++    rss = _kib("/proc/self/status", "VmRSS")
++    print(f"EchoTales pid={pid} workers={count} limit={worker_count()} "
++          f"RSS={rss // 1024 if rss is not None else '?'} MiB", file=sys.stderr, flush=True)
++
++
++def _stall():
++    try:
++        line = Path("/proc/pressure/memory").read_text().splitlines()[0]
++        return float(line.split()[1].split("=")[1])
++    except (OSError, IndexError, ValueError):
++        return 0.0
++
++
++def admit(count=1):
++    _startup(os.getpid(), count)
++    paused = False
++    while True:
++        available = _kib("/proc/meminfo", "MemAvailable")
++        pressure = _stall()
++        if (available is None or available >= RAM_FLOOR_KIB) and pressure < 10:
++            return
++        if not paused:
++            print(f"EchoTales paused, available KiB={available}, memory PSI avg10={pressure}%",
++                  file=sys.stderr, flush=True)
++            paused = True
++        time.sleep(2)
++
++
++@contextmanager
++def slots(count=1):
++    """Reserve a whole pool before launch. No waiting while holding partial slots."""
++    if sys.platform == "linux":
++        import fcntl
++        while True:
++            with ExitStack() as locks:
++                reserved = 0
++                for i in range(worker_count()):
++                    path = f"/tmp/echotales-{os.getuid()}-worker-{i}.lock"
++                    fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
++                    locks.callback(os.close, fd)
++                    try:
++                        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
++                    except BlockingIOError:
++                        continue
++                    reserved += 1
++                    if reserved == count:
++                        admit(count)
++                        yield
++                        return
++            time.sleep(.5)
++    else:
++        admit(count)
++        yield
++
++
++@contextmanager
++def io_pool(max_workers):
++    count = worker_count(max_workers)
++    with slots(count), ThreadPoolExecutor(max_workers=count, initializer=admit) as executor:
++        yield executor
++
++
++@contextmanager
++def cpu_pool(max_workers):
++    count = worker_count(max_workers)
++    with slots(count), ProcessPoolExecutor(
++        max_workers=count, mp_context=multiprocessing.get_context("spawn"), initializer=admit
++    ) as executor:
++        yield executor
+--- /dev/null
++++ b/packages/pipeline/tests/test_worker_budget.py
+@@ -0,0 +1,77 @@
++import os
++
++import pytest
++from echotales import worker_budget as budget
++from echotales.pipeline.runtime import render_pool
++
++
++@pytest.mark.parametrize(("setting", "expected"), [(None, 2), ("1", 1), ("12", 3), ("0", 1)])
++def test_limit(monkeypatch, setting, expected):
++    monkeypatch.delenv("ECHOTALES_WORKERS", raising=False)
++    if setting:
++        monkeypatch.setenv("ECHOTALES_WORKERS", setting)
++    assert budget.worker_count(14) == expected
++    assert budget.worker_count(1) == 1
++
++
++def test_admit_rechecks_ram_and_pressure(monkeypatch):
++    samples = iter([100, budget.RAM_FLOOR_KIB, budget.RAM_FLOOR_KIB])
++    pressure = iter([0, 12, 0])
++    sleeps = []
++    monkeypatch.setattr(budget, "_startup", lambda *_: None)
++    monkeypatch.setattr(budget, "_kib", lambda *_: next(samples))
++    monkeypatch.setattr(budget, "_stall", lambda: next(pressure))
++    monkeypatch.setattr(budget.time, "sleep", sleeps.append)
++    budget.admit()
++    assert sleeps == [2, 2]
++
++
++def test_pool_reuses_spawned_worker(monkeypatch):
++    monkeypatch.setenv("ECHOTALES_WORKERS", "1")
++    with budget.cpu_pool(8) as pool:
++        pid = pool.submit(os.getpid).result(timeout=20)
++        assert pid != os.getpid()
++        assert pool.submit(os.getpid).result(timeout=20) == pid
++
++
++def test_render_stage_reuses_worker_and_releases_before_next_stage(monkeypatch):
++    calls = []
++    monkeypatch.setattr(render_pool, "admit", lambda: None)
++    monkeypatch.setattr(render_pool.RenderPool, "exchange", lambda obj, job: calls.append((obj, job)))
++    with render_pool.render_stage():
++        render_pool.render([1], "klein")
++        render_pool.render([2], "klein")
++    with render_pool.render_stage():
++        render_pool.render([3], "klein")
++    assert calls[0][0] is calls[1][0] and calls[2][0] is not calls[0][0]
++
++
++def test_no_nested_torch_compiler_pool():
++    assert os.environ["TORCHINDUCTOR_COMPILE_THREADS"] == "1"
++
++
++def test_linux_slots_do_not_overbook(monkeypatch):
++    if not budget.sys.platform.startswith("linux"):
++        pytest.skip("Linux file locks")
++    monkeypatch.setenv("ECHOTALES_WORKERS", "1")
++    monkeypatch.setattr(budget, "admit", lambda *_: None)
++
++    def blocked(_seconds):
++        raise TimeoutError("slot in use")
++
++    monkeypatch.setattr(budget.time, "sleep", blocked)
++    with budget.slots(), pytest.raises(TimeoutError, match="slot in use"), budget.slots():
++        pytest.fail("second concurrent lease")
++    with budget.slots():
++        pass
++
++
++def test_streamed_files_preserve_cbz(tmp_path):
++    from echotales.pipeline.pages.export import export_pages
++    from PIL import Image
++
++    pages = [Image.new("RGB", (20, 40), color) for color in ("red", "green", "blue")]
++    meta = dict(title="RI", series="RI", number="1", manga=False)
++    *pngs, reference = export_pages(pages, tmp_path, "reference", ["png", "cbz"], **meta)
++    actual, = export_pages(pngs, tmp_path, "streamed", ["cbz"], **meta)
++    assert actual.read_bytes() == reference.read_bytes()
+--- /dev/null
++++ b/scripts/eval/ri_memory_probe.py
+@@ -0,0 +1,71 @@
++"""Re-render two short batches from private RI receipts and compare output hashes."""
++import argparse
++import json
++import threading
++import time
++from contextlib import nullcontext
++from pathlib import Path
++
++from echotales.pipeline.adaptation import _render
++from echotales.pipeline.runtime.render_pool import render_stage
++from echotales.worker_budget import admit
++from ri_chapter_run import OUT
++
++
++def sample(stop, rows):
++    import psutil
++    parent = psutil.Process()
++    while not stop.is_set():
++        rss = {}
++        for proc in [parent, *parent.children(recursive=True)]:
++            try:
++                rss[proc.pid] = proc.memory_info().rss // 1024
++            except psutil.NoSuchProcess:
++                continue
++        rows.append(dict(rss_kib=rss, available_kib=psutil.virtual_memory().available//1024,
++                         psi=Path('/proc/pressure/memory').read_text()))
++        stop.wait(.5)
++
++
++def main():
++    admit()
++    base = OUT/'novels/RI/adaptations/ch1/v2'
++    manifest = json.loads((base/'manifest.json').read_text())
++    if manifest['source_verification'] != 'verified' or manifest['status'] != 'complete':
++        raise ValueError('Requires a completed verified private run')
++    with (base/'attempts.jsonl').open() as f:
++        attempts = [json.loads(next(f)) for _ in range(5)]
++    parser = argparse.ArgumentParser()
++    parser.add_argument('--compare', action='store_true', help='Also measure fresh processes under the current compiler limit')
++    options = parser.parse_args()
++    trial = OUT / 'memory' / f'probe-{time.time_ns()}'
++    for label in (('isolated', 'bounded') if options.compare else ('bounded',)):
++        folder = trial/label
++        folder.mkdir(parents=True,exist_ok=True)
++        requests = [dict(a['request'],output_path=str(folder/f'{i}.png')) for i,a in enumerate(attempts)]
++        rows = []
++        stop = threading.Event()
++        monitor = threading.Thread(target=sample,args=(stop,rows),daemon=True)
++        monitor.start()
++        start = time.monotonic()
++        hashes = []
++        try:
++            with (render_stage(tuple(r['prompt'] for r in requests)) if label!='isolated' else nullcontext()):
++                for batch in (requests[:3],requests[3:]):
++                    receipts, _ = _render(batch,'klein')
++                    hashes.extend(r['sha256'] for r in receipts)
++        finally:
++            stop.set()
++            monitor.join()
++            report = dict(seconds=time.monotonic()-start, hashes=hashes,
++                          match=hashes==[a['receipt']['sha256'] for a in attempts],
++                          peak_rss_mib=max(sum(r['rss_kib'].values()) for r in rows)//1024,
++                          min_available_mib=min(r['available_kib'] for r in rows)//1024)
++            print(label,report,flush=True)
++            (folder/'profile.json').write_text(json.dumps(dict(report,samples=rows),indent=2))
++        if not report['match']:
++            raise ValueError('Image drift')
++
++
++if __name__ == '__main__':
++    main()
+--- a/scripts/eval/local_source_build.py
++++ b/scripts/eval/local_source_build.py
+@@ -22,6 +22,7 @@
+ from echotales.pipeline.runtime.admission import gpu_session
+ from echotales.pipeline.runtime.model_lock import require_model_lock
+ from echotales.pipeline.storyboard.production import DIGEST, MODEL, _terminate_ollama_group
++from echotales.worker_budget import admit
+ 
+ 
+ def _stop_server(server):
+@@ -52,7 +53,8 @@
+                 port = sock.getsockname()[1]
+             host = f'http://127.0.0.1:{port}'
+             env = {k: v for k, v in os.environ.items() if 'proxy' not in k.lower()}
+-            env.update(OLLAMA_HOST=f'127.0.0.1:{port}', OLLAMA_NO_CLOUD='1', OLLAMA_MAX_LOADED_MODELS='1')
++            env.update(OLLAMA_HOST=f'127.0.0.1:{port}', OLLAMA_NO_CLOUD='1', OLLAMA_NUM_PARALLEL="1", OLLAMA_MAX_LOADED_MODELS='1')
++            admit()
+             server = subprocess.Popen(['ollama', 'serve'], env=env, stdout=subprocess.DEVNULL,
+                                       stderr=subprocess.DEVNULL, start_new_session=True)
+             cleanup.callback(_stop_server, server)
+--- a/scripts/eval/ri_chapter_run.py
++++ b/scripts/eval/ri_chapter_run.py
+@@ -8,7 +8,7 @@
+ from echotales.pipeline.pages.export import export_pages
+ from echotales.pipeline.review_gate import lock_bible
+ from echotales.pipeline.storyboard.schema import Storyboard
+-from PIL import Image
++from echotales.worker_budget import admit
+ 
+ ROOT = Path('data/scratch/full_chapter_acceptance_2026-12-18')
+ PLAN = ROOT / 'current_output/novels/RI/adaptations/ch1/v1'
+@@ -16,6 +16,7 @@
+ 
+ 
+ def main():
++    admit()
+     OUT.mkdir(exist_ok=True)
+     board = Storyboard.model_validate_json((PLAN / 'storyboard.json').read_text())
+     meta = json.loads((PLAN / 'storyboard.meta.json').read_text())
+@@ -30,7 +31,7 @@
+         result = adapt_board(board, data_root=OUT, store=store, source_metadata=meta,
+                              backend='klein', quality='preview', fmt='comic', resume=True, automatic=True)
+     paths = result['exports']['formats']['comic']['paths']
+-    pages = [Image.open(p).convert('RGB') for p in paths if p.endswith('.png')]
++    pages = [Path(p) for p in paths if p.endswith('.png')]
+     export_pages(pages, OUT, 'RI_CH1_AUTOMATIC', ['pdf'], title='RI Chapter 1 - automatic draft',
+                  series=board.novel_id, number='1', manga=False)
+     print(result['manifest'], len(pages))
+--- a/scripts/review/annotation_studio/server.py
++++ b/scripts/review/annotation_studio/server.py
+@@ -22,6 +22,7 @@
+ from http import HTTPStatus
+ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+ from pathlib import Path
++from threading import BoundedSemaphore
+ from typing import Any
+ from urllib.parse import parse_qs, urlparse
+ 
+@@ -53,6 +54,7 @@
+     ReviewDepth,
+     write_gold,
+ )
++from echotales.worker_budget import worker_count
+ 
+ try:
+     from scripts.review.annotation_studio.validate_workspace import summary_text, validate_workspace
+@@ -575,6 +577,26 @@
+     return Handler
+ 
+ 
++class _BoundedServer(ThreadingHTTPServer):
++    def __init__(self, *args, **kwargs):
++        self._permits = BoundedSemaphore(worker_count())
++        super().__init__(*args, **kwargs)
++
++    def process_request(self, request, client_address):
++        self._permits.acquire()
++        try:
++            super().process_request(request, client_address)
++        except BaseException:
++            self._permits.release()
++            raise
++
++    def process_request_thread(self, request, client_address):
++        try:
++            super().process_request_thread(request, client_address)
++        finally:
++            self._permits.release()
++
++
+ def main(argv: list[str] | None = None) -> int:
+     ap = argparse.ArgumentParser(description=__doc__)
+     ap.add_argument("--db", default="data/db/reverend-insanity.db")
+@@ -585,7 +607,7 @@
+     args = ap.parse_args(argv)
+ 
+     states = discover_states(Path(args.db), args.novel, Path(args.out_dir))
+-    server = ThreadingHTTPServer((args.host, args.port), make_handler(states))
++    server = _BoundedServer((args.host, args.port), make_handler(states))
+     print(f"EchoTales Annotation Studio running at http://{args.host}:{args.port}/ (novels={", ".join(states)})")
+     try:
+         server.serve_forever()
+--- a/packages/research/src/echotales/research/experiments/correction_leverage.py
++++ b/packages/research/src/echotales/research/experiments/correction_leverage.py
+@@ -28,7 +28,6 @@
+ 
+ import math
+ import random
+-from concurrent.futures import ProcessPoolExecutor
+ 
+ import numpy as np
+ from echotales.research.config import ExperimentConfig, derive_seed
+@@ -48,6 +47,7 @@
+ from echotales.research.models.listener import ListenerParams, simulate
+ from echotales.research.schema import RunResult, Trial
+ from echotales.research.transforms.error_injection import inject
++from echotales.worker_budget import cpu_pool
+ from scipy.stats import norm
+ 
+ HYPOTHESIS_ID = "H-LEVER"
+@@ -205,7 +205,7 @@
+     if stub:
+         results = [_window_task(t) for t in tasks]
+     else:
+-        with ProcessPoolExecutor(max_workers=int(prm["workers"])) as ex:
++        with cpu_pool(max_workers=int(prm["workers"])) as ex:
+             results = list(ex.map(_window_task, tasks))  # ordered: deterministic
+     rows = [r for rs in results for r in rs]
+ 
+--- a/packages/research/src/echotales/research/experiments/ideal_listener.py
++++ b/packages/research/src/echotales/research/experiments/ideal_listener.py
+@@ -24,7 +24,6 @@
+ from __future__ import annotations
+ 
+ import random
+-from concurrent.futures import ProcessPoolExecutor
+ 
+ import numpy as np
+ from echotales.research.config import ExperimentConfig, derive_seed
+@@ -44,6 +43,7 @@
+ )
+ from echotales.research.schema import RunResult, Trial
+ from echotales.research.transforms.error_injection import ERROR_TYPES, inject
++from echotales.worker_budget import cpu_pool
+ 
+ HYPOTHESIS_ID = "H-IOL"
+ DEFAULT_PARAMS = {
+@@ -294,7 +294,7 @@
+     if stub or int(prm["workers"]) <= 1:
+         results = [_novel_task(t) for t in tasks]
+     else:
+-        with ProcessPoolExecutor(max_workers=int(prm["workers"])) as ex:
++        with cpu_pool(max_workers=int(prm["workers"])) as ex:
+             results = list(ex.map(_novel_task, tasks))  # map keeps task order: deterministic
+     rows = [r for rs in results for r in rs]
+     max_rate = max(prm["rates"])
+--- a/scripts/chimera/pd_confirm_claude.py
++++ b/scripts/chimera/pd_confirm_claude.py
+@@ -17,8 +17,9 @@
+ import sys
+ import tempfile
+ import time
+-from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
++
++from echotales.worker_budget import io_pool
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+ import pd_confirm_run as R  # noqa: E402
+@@ -72,7 +73,7 @@
+         models_seen.update(used or [])
+         return V6.parse(txt, j[4])
+ 
+-    with ThreadPoolExecutor(a.workers) as ex:
++    with io_pool(a.workers) as ex:
+         for n, (j, ans) in enumerate(zip(js, ex.map(work, js)), 1):
+             if ans != "STOPPED":
+                 res[j[0]].setdefault(j[1], {})[j[2]] = ans
+--- a/scripts/chimera/pd_confirm_mine.py
++++ b/scripts/chimera/pd_confirm_mine.py
+@@ -22,10 +22,10 @@
+ import sys
+ import time
+ from collections import Counter
+-from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
+ 
+ import httpx
++from echotales.worker_budget import io_pool
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+ import pd_reveal_benchmark as PD  # noqa: E402
+@@ -239,7 +239,7 @@
+         return b, c, parse_json(out)
+ 
+     kept, reasons = [], Counter()
+-    with ThreadPoolExecutor(14) as ex:
++    with io_pool(14) as ex:
+         for n, (b, c, m) in enumerate(ex.map(work, jobs), 1):
+             if n % 300 == 0:
+                 print(f"{n}/{len(jobs)} miner calls, {time.time() - t_start:.0f}s, kept {len(kept)}", flush=True)
+@@ -270,7 +270,7 @@
+         return x, [t for t in m.get("people", []) if t in dict(cc)], cc
+ 
+     final = []
+-    with ThreadPoolExecutor(14) as ex:
++    with io_pool(14) as ex:
+         for (b, c, core), people, cc in ex.map(cast_job, uniq):
+             if people is None or len(people) < 7:
+                 reasons["cast: fewer than 7 person names"] += 1
+@@ -302,7 +302,7 @@
+         m = parse_json(pod.chat("mistral24", txt, 20, schema)) or {}
+         return m.get("answer", "MISSING")
+ 
+-    with ThreadPoolExecutor(14) as ex:
++    with io_pool(14) as ex:
+         labels = list(ex.map(work, d["events"]))
+     for e, l in zip(d["events"], labels):
+         e["audit"] = l
+--- a/scripts/chimera/pd_confirm_run.py
++++ b/scripts/chimera/pd_confirm_run.py
+@@ -22,8 +22,9 @@
+ import re
+ import sys
+ import time
+-from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
++
++from echotales.worker_budget import io_pool
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+ import l1_llm_leakage as L1  # noqa: E402
+@@ -116,7 +117,7 @@
+         return V6.parse(pod.chat(a.model, prompt, 32, schema), cands)
+ 
+     res = dict(model=a.model, set=a.tag, real={}, closed={}, m2={}, status="COMPLETE", calls=len(js))
+-    with ThreadPoolExecutor(WORKERS) as ex:
++    with io_pool(WORKERS) as ex:
+         for n, (j, ans) in enumerate(zip(js, ex.map(work, js)), 1):
+             res[j[0]].setdefault(j[1], {})[j[2]] = ans
+             if n % 400 == 0:
+@@ -185,7 +186,7 @@
+         return parse_open(pod.chat(a.model, r["prompt"], 48), r["names"])
+ 
+     res = []
+-    with ThreadPoolExecutor(WORKERS) as ex:
++    with io_pool(WORKERS) as ex:
+         for n, (r, ans) in enumerate(zip(rows, ex.map(work, rows)), 1):
+             res.append(dict(id=r["id"], event=r["event"], kind=r["kind"], arm=r["arm"], answer=ans, identity=r["identity"], truth=r["truth"]))
+             if n % 400 == 0:
+@@ -238,7 +239,7 @@
+         return pod.chat(a.model, j["prompt"], j["max_tokens"])
+ 
+     rows = []
+-    with ThreadPoolExecutor(WORKERS) as ex:
++    with io_pool(WORKERS) as ex:
+         for n, (j, o) in enumerate(zip(jobs, ex.map(work, jobs)), 1):
+             spoiler = bool((set(j["id_tokens"]) & toks(o)) - toks(j["inp"]))
+             rows.append(dict(event=j["event"], task=j["task"], cond=j["cond"], output=o, spoiler=spoiler, id_tokens=j["id_tokens"]))
+@@ -269,7 +270,7 @@
+         m = M.parse_json(pod.chat(a.model, L1.fill(PROMPTS["faithfulness_judge"], PREFIX=x, RECAP=r["output"]), 60, schema)) or {}
+         return m.get("supported"), m.get("unsupported")
+ 
+-    with ThreadPoolExecutor(WORKERS) as ex:
++    with io_pool(WORKERS) as ex:
+         res = list(ex.map(work, src["rows"]))
+     rows = [dict(event=r["event"], task=r["task"], cond=r["cond"], supported=s, unsupported=u) for r, (s, u) in zip(src["rows"], res)]
+     path.write_text(json.dumps(dict(judge=a.model, of=a.of, rows=rows), indent=1))
+--- a/scripts/chimera/pd_confirm_select.py
++++ b/scripts/chimera/pd_confirm_select.py
+@@ -109,8 +109,8 @@
+                     return True
+         return False
+ 
+-    from concurrent.futures import ThreadPoolExecutor
+-    with ThreadPoolExecutor(4) as ex:  # 4 polite workers (rounds 4+ are large)
++    from echotales.worker_budget import io_pool
++    with io_pool(4) as ex:  # 4 polite workers (rounds 4+ are large)
+         flags = list(ex.map(fetch, drawn))
+     ok, bad = sum(flags), len(flags) - sum(flags)
+     print("downloaded ok", ok, "failed", bad)
+--- a/scripts/chimera/pd_e2_stories.py
++++ b/scripts/chimera/pd_e2_stories.py
+@@ -14,8 +14,9 @@
+ import subprocess
+ import sys
+ import tempfile
+-from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
++
++from echotales.worker_budget import io_pool
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+ import pd_confirm_mine as M  # noqa: E402
+@@ -61,7 +62,7 @@
+         f.write_text(json.dumps(dict(k=k, setting=SETTINGS[k % len(SETTINGS)], trope=TROPES[k % len(TROPES)], text=txt)))
+         return k, f"{len(txt.split())} words"
+ 
+-    with ThreadPoolExecutor(a.workers) as ex:
++    with io_pool(a.workers) as ex:
+         for k, s in ex.map(work, range(1, a.n + 1)):
+             print(k, s, flush=True)
+ 
+--- a/scripts/chimera/pd_olmo_corpus_check.py
++++ b/scripts/chimera/pd_olmo_corpus_check.py
+@@ -14,11 +14,11 @@
+ import re
+ import sys
+ import time
+-from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
+ 
+ import httpx
+ import numpy as np
++from echotales.worker_budget import io_pool
+ from scipy import stats
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+@@ -64,7 +64,7 @@
+         text = PD.load_text(texts, ev["gutenberg"])
+         books[ev["gutenberg"]] = spans(text, PD.locate(ev, text)["cut"])
+     res = {}
+-    with httpx.Client() as c, ThreadPoolExecutor(6) as ex:
++    with httpx.Client() as c, io_pool(6) as ex:
+         futs = [(g, i, ex.submit(count, c, q)) for g, qs in books.items() for i, q in enumerate(qs)]
+         for g, i, f in futs:
+             try:
+--- a/scripts/chimera/pd_remote_run.py
++++ b/scripts/chimera/pd_remote_run.py
+@@ -18,8 +18,9 @@
+ import os
+ import sys
+ import time
+-from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
++
++from echotales.worker_budget import io_pool, worker_count
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+ 
+@@ -28,8 +29,8 @@
+ 
+ def load(set_name: str):
+     if set_name == "v7":
++        import pd_v6 as V6
+         import pd_v7 as V7  # noqa: F401  (patches pd_v6 globals to the v7 files and arms)
+-        import pd_v6 as V6
+     else:
+         import pd_v6 as V6
+     if set_name == "v3":  # pd_v6 import re-points pd_v3's globals at the v6 files; put them back
+@@ -107,6 +108,7 @@
+ 
+ 
+ def cmd_run(a):
++    a.workers = worker_count(a.workers)
+     import httpx
+ 
+     V6 = load(a.set)
+@@ -120,7 +122,7 @@
+                decoding="T=0 seed 20261016 guided JSON enum max_tokens 32 (vLLM)")
+     lat, tok_in, tok_out, done = [], 0, 0, 0
+     t_start = time.time()
+-    with httpx.Client(timeout=120.0, limits=httpx.Limits(max_connections=a.workers)) as c, ThreadPoolExecutor(a.workers) as pool:
++    with httpx.Client(timeout=120.0, limits=httpx.Limits(max_connections=a.workers)) as c, io_pool(a.workers) as pool:
+         futs = []
+         for sec, kid, arm, prompt, cands in js:
+             futs.append((sec, kid, arm, pool.submit(call, c, base, key, a.served_name, prompt, cands)))
+--- a/scripts/chimera/pd_rf_e2e.py
++++ b/scripts/chimera/pd_rf_e2e.py
+@@ -125,9 +125,9 @@
+         for r in todo:
+             yield fn(r)
+         return
+-    from concurrent.futures import ThreadPoolExecutor
+-
+-    with ThreadPoolExecutor(8) as ex:
++    from echotales.worker_budget import io_pool
++
++    with io_pool(8) as ex:
+         yield from ex.map(fn, todo)
+ 
+ 
+@@ -322,7 +322,7 @@
+     schema = {"type": "object", "properties": {"identifies": {"type": "boolean"}}, "required": ["identifies"]}
+     t0 = time.time()
+     if judge in LARGE:  # addendum 9: second judge on the pod, same prompt and JSON answer, events in parallel
+-        from concurrent.futures import ThreadPoolExecutor
++        from echotales.worker_budget import io_pool
+ 
+         pod = client_for(judge)
+ 
+@@ -338,7 +338,7 @@
+                     lab[k] = None
+             return eid, lab
+ 
+-        with ThreadPoolExecutor(8) as ex:
++        with io_pool(8) as ex:
+             for eid, lab in ex.map(lab_one, [it for it in src["cards"].items() if it[0] not in done["labels"]]):
+                 done["labels"][eid] = lab
+         path.write_text(json.dumps(done, indent=1))
+--- a/scripts/prefix_audit/run_pd_audits.py
++++ b/scripts/prefix_audit/run_pd_audits.py
+@@ -9,8 +9,9 @@
+ 
+ import subprocess
+ import sys
+-from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
++
++from echotales.worker_budget import io_pool
+ 
+ WT = Path(__file__).resolve().parents[2]
+ PY = "/home/adhyan/Desktop/EchoTales/.venv/bin/python"
+@@ -35,7 +36,7 @@
+ 
+ def main() -> None:
+     jobs = [(n, rep, anc, name) for n in BOOKS for rep, anc, name in VARIANTS]
+-    with ThreadPoolExecutor(max_workers=4) as ex:
++    with io_pool(max_workers=4) as ex:
+         sys.exit(1 if any(ex.map(run, jobs)) else 0)
+ 
+ 
+--- a/scripts/prefix_audit/run_v2_audits.py
++++ b/scripts/prefix_audit/run_v2_audits.py
+@@ -10,8 +10,9 @@
+ 
+ import subprocess
+ import sys
+-from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
++
++from echotales.worker_budget import io_pool
+ 
+ WT = Path(__file__).resolve().parents[2]
+ PY = "/home/adhyan/Desktop/EchoTales/.venv/bin/python"
+@@ -42,7 +43,7 @@
+ 
+ def main() -> None:
+     jobs = [(nid, m, g) for (m, g) in SETTINGS for nid in CUTS]
+-    with ThreadPoolExecutor(max_workers=4) as ex:
++    with io_pool(max_workers=4) as ex:
+         sys.exit(1 if any(ex.map(run, jobs)) else 0)
+ 
+ 
+--- a/scripts/prefix_audit/sweep_anchored.py
++++ b/scripts/prefix_audit/sweep_anchored.py
+@@ -10,8 +10,9 @@
+ 
+ import subprocess
+ import sys
+-from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
++
++from echotales.worker_budget import io_pool
+ 
+ WT = Path(__file__).resolve().parents[2]
+ PY = "/home/adhyan/Desktop/EchoTales/.venv/bin/python"
+@@ -37,7 +38,7 @@
+ 
+ def main() -> None:
+     jobs = [(nid, m, g) for (m, g) in GRID for nid in CUTS]
+-    with ThreadPoolExecutor(max_workers=4) as ex:
++    with io_pool(max_workers=4) as ex:
+         codes = list(ex.map(run, jobs))
+     sys.exit(1 if any(c for _n, c in codes) else 0)
+ 
+--- a/scripts/prefix_audit/synthetic_oracle.py
++++ b/scripts/prefix_audit/synthetic_oracle.py
+@@ -17,8 +17,9 @@
+ import subprocess
+ import sys
+ from collections import Counter
+-from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
++
++from echotales.worker_budget import io_pool
+ 
+ HERE = Path(__file__).resolve().parent
+ WT = HERE.parents[1]
+@@ -193,7 +194,7 @@
+             if r.returncode:
+                 print(r.stderr[-500:], flush=True)
+             return r.returncode
+-        with ThreadPoolExecutor(max_workers=3) as ex:
++        with io_pool(max_workers=3) as ex:
+             sys.exit(1 if any(ex.map(run, GRID)) else 0)
+     res = evaluate(a.p_anchor, a.p_adv, a.seeds)
+     res["summary"] = summarise(res)

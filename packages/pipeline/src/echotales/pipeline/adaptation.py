@@ -10,13 +10,46 @@ from pathlib import Path
 
 from echotales.pipeline import paths
 from echotales.pipeline.persistence import atomic_write as _atomic_write
+from echotales.pipeline.runtime.render_pool import (
+    prepare_render,
+    release_render,
+    render,
+    render_stage,
+)
+from echotales.pipeline.runtime.render_pool import stop_worker as _stop_gpu_worker
 from echotales.pipeline.storyboard.sequence import plan_sequence
+from echotales.worker_budget import admit
 
 
 def _digest(value):
     return hashlib.sha256(
         json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
     ).hexdigest()
+
+
+def _adaptation_digest(board, *, data_root, source_key, quality, backend, source_metadata,
+                       rendering_dependency):
+    """One cache identity shared by CLI recovery and actual adaptation."""
+    from echotales.pipeline.render.continuity import plan_continuity
+
+    continuity = plan_continuity(
+        board, paths.novel_root(board.novel_id, data_root=data_root) / "continuity" / f"ch{board.chapter:g}.json"
+    )
+    from echotales.pipeline.render.facts import plan_render_facts
+
+    facts = plan_render_facts(
+        board, paths.novel_root(board.novel_id, data_root=data_root) / 'render_facts' / f'ch{board.chapter:g}.json',
+        source_key, {pid: row['visible_cast'] for pid, row in continuity['panels'].items()},
+    )
+    if facts['sha256']:
+        continuity['render_facts'] = facts
+        for panel_id, clauses in facts['panels'].items():
+            continuity['panels'][panel_id]['protected'].update(clauses)
+    digest = _digest({"rendering_dependency": rendering_dependency, "schema": 1,
+                      "board": board.model_dump(mode="json"), "source": source_key,
+                      "quality": quality, "backend": backend, "source_metadata": source_metadata,
+                      "continuity": continuity})
+    return digest, continuity
 
 
 
@@ -124,33 +157,6 @@ def _automatic_candidate_safe(candidate, store, data_root):
         return False
 
 
-def _gpu_worker(requests, backend, connection):
-    try:
-        from echotales.pipeline.render.engine import render_batch
-        from echotales.pipeline.runtime.admission import gpu_session
-
-        with gpu_session() as measurements:
-            receipts = render_batch(requests, backend=backend)
-        connection.send(("ok", receipts, measurements))
-    except Exception as exc:
-        connection.send(("error", str(exc), None))
-    finally:
-        connection.close()
-
-
-def _stop_gpu_worker(worker):
-    """Bound cleanup even if a GPU child stops responding during teardown."""
-    worker.join(timeout=5)
-    if worker.is_alive():
-        worker.terminate()
-        worker.join(timeout=5)
-    if worker.is_alive():
-        worker.kill()
-        worker.join(timeout=5)
-    if worker.is_alive():
-        raise RuntimeError("GPU worker could not be stopped")
-
-
 def _render(requests, backend):
     from echotales.pipeline.render.engine import render_batch
 
@@ -158,29 +164,7 @@ def _render(requests, backend):
         return render_batch(requests, backend=backend), None
     if not requests:
         return [], None
-    import multiprocessing
-
-    ctx = multiprocessing.get_context("spawn")
-    receiver, sender = ctx.Pipe(duplex=False)
-    worker = ctx.Process(target=_gpu_worker, args=(requests, backend, sender))
-    worker.start()
-    sender.close()
-    try:
-        try:
-            if not receiver.poll(1800):
-                worker.terminate()
-                raise RuntimeError("render worker timed out")
-            status, value, measurements = receiver.recv()
-        except EOFError as exc:
-            raise RuntimeError("render worker exited without a result") from exc
-    finally:
-        receiver.close()
-        _stop_gpu_worker(worker)
-    if worker.exitcode != 0:
-        raise RuntimeError(f"render worker failed (exit {worker.exitcode})")
-    if status != "ok":
-        raise RuntimeError(value)
-    return value, measurements
+    return render(requests, backend)
 
 
 def _embedding_worker(image_paths, connection):
@@ -210,6 +194,8 @@ def _embed(image_paths):
 
     if not image_paths:
         return [], None, None
+    release_render()
+    admit()
     ctx = multiprocessing.get_context("spawn")
     receiver, sender = ctx.Pipe(duplex=False)
     worker = ctx.Process(target=_embedding_worker, args=(image_paths, sender))
@@ -360,6 +346,10 @@ def _anchor_receipt_valid(receipt, anchor):
         ]
         if not expected or len(expected) != len(anchor.get("references", [])):
             return False
+        background = receipt.get("background_preservation", {})
+        plate = background.get("plate")
+        if plate and plate not in expected:
+            expected.append(plate)
         return conditioning.get("references") == expected
     return conditioning.get("anchor") == "applied" and conditioning.get("references") == [
         {"path": anchor["reference"], "sha256": anchor["sha256"]}
@@ -380,6 +370,18 @@ def _retry_request_matches(planned, executed):
 
 
 def _receipt_matches_request(receipt, request, backend=None):
+    from echotales.pipeline.render.continuity import background_receipt
+
+    if receipt.get("background_preservation") != background_receipt(request.get("locked_background")):
+        return False
+    extractor = (request.get("locked_background") or {}).get("foreground_extractor")
+    if extractor:
+        actual = receipt.get("foreground_extraction", {})
+        if (actual.get("checkpoint_sha256") != extractor.get("checkpoint_sha256")
+                or actual.get("model_id") != extractor.get("model_id")
+                or actual.get("backend") != "CPUExecutionProvider"
+                or not re.fullmatch(r"[0-9a-f]{64}", str(actual.get("alpha_sha256", "")))):
+            return False
     matches = (
         receipt.get("panel_id") == request.get("panel_id")
         and receipt.get("output_path") == request.get("output_path")
@@ -389,6 +391,16 @@ def _receipt_matches_request(receipt, request, backend=None):
     )
     if not matches:
         return False
+    if backend == "klein":
+        try:
+            references = [{"path": path, "sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest()}
+                          for path in request.get("references", [])]
+        except OSError:
+            return False
+        conditioning = receipt.get("conditioning", {})
+        if (conditioning.get("references", []) != references
+                or (references and conditioning.get("applied") is not True)):
+            return False
     renderer = receipt.get("renderer")
     if backend is not None:
         from echotales.pipeline.render.engine import renderer_spec
@@ -404,9 +416,11 @@ def _receipt_matches_request(receipt, request, backend=None):
             or execution.get("prompt_characters") != len(prompt)
             or type(duration) not in (int, float)):
         return False
-    if request.get("control_image_b64"):
-        conditioning = receipt.get("conditioning", {})
-        return conditioning.get("applied") is True and "controlnet" in conditioning.get("source", "")
+    for field, source in (("control_image_b64", "controlnet"), ("location_plate_b64", "location_plate")):
+        if request.get(field):
+            conditioning = receipt.get("conditioning", {})
+            if conditioning.get("applied") is not True or source not in conditioning.get("source", ""):
+                return False
     return True
 
 
@@ -511,6 +525,7 @@ def _check_pending_adaptation_reviews(store, corrections_path=None):
         )
 
 
+@render_stage()
 def adapt_board(
     board,
     *,
@@ -544,6 +559,9 @@ def adapt_board(
         source_key = "unverified"
     else:
         source_key = verify_source(board, store, data_root, source_metadata)
+    from echotales.pipeline.storyboard.story_contract import enforce_story_contract
+
+    enforce_story_contract(board, data_root)
     if automatic:
         metadata = source_metadata
         if metadata is None and store is not None:
@@ -561,7 +579,9 @@ def adapt_board(
             raise ValueError(str(reason))
         _check_pending_adaptation_reviews(store, corrections_path)
         from echotales.pipeline.runtime.admission import verify_models
+        from echotales.pipeline.runtime.model_lock import require_model_lock
 
+        require_model_lock(backend)
         verification = verify_models()
         model = "z-image-turbo" if backend == "zimage" else "flux2-klein-4b-q4km"
         if not verification["models"][model]["ok"]:
@@ -570,17 +590,17 @@ def adapt_board(
             )
         renderer_integrity = verification["models"][model]
     rendering_dependency = _render_dependency_digest(backend, renderer_integrity)
-    digest = _digest(
-        {
-            "rendering_dependency": rendering_dependency,
-            "schema": 1,
-            "board": board.model_dump(mode="json"),
-            "source": source_key,
-            "quality": quality,
-            "backend": backend,
-            "source_metadata": source_metadata,
-        }
+    from echotales.pipeline.render.continuity import apply_continuity
+
+    digest, continuity = _adaptation_digest(
+        board, data_root=data_root, source_key=source_key, quality=quality, backend=backend,
+        source_metadata=source_metadata, rendering_dependency=rendering_dependency,
     )
+    render_board = board.model_copy(deep=True)
+    for panel in render_board.panels:
+        visible = continuity["panels"][panel.panel_id]["visible_cast"]
+        if visible is not None:
+            panel.cast = [member for member in panel.cast if member.entity_id in visible]
     base = (
         paths.asset_dir(board.novel_id, "adaptations", data_root=data_root) / f"ch{board.chapter:g}"
     )
@@ -628,7 +648,12 @@ def adapt_board(
     from echotales.pipeline.bible.design import build_design_plan
     from echotales.pipeline.render.spatial import plan_spatial
 
-    design = build_design_plan(store, board, data_root=data_root, quality=quality)
+    design = build_design_plan(store, render_board, data_root=data_root, quality=quality)
+    _write(out / "continuity.json", continuity)
+    manifest["continuity_plan"] = "continuity.json"
+    manifest["continuity_summary"] = {
+        key: continuity[key] for key in ("background_locked", "unconstrained", "semantic_verification")
+    }
     from echotales.pipeline.bible.references import load_manifests
 
     approved_ids = {
@@ -661,6 +686,7 @@ def adapt_board(
         "digest": arc_memory["digest"],
     }
     plan = plan_sequence(board, quality="fast" if quality == "preview" else quality, arc_memory=arc_memory)
+    apply_continuity(plan, continuity)
     _write(out / "storyboard.json", board.model_dump(mode="json"))
     if source_metadata is not None:
         _write(out / "storyboard.meta.json", source_metadata)
@@ -676,7 +702,7 @@ def adapt_board(
 
         dimensions = {"16:9": (1024, 576), "9:16": (576, 1024), "2:3": (512, 768)}
         spatial_plans = {}
-        for panel, entry in zip(board.panels, plan["panels"], strict=True):
+        for panel, entry in zip(render_board.panels, plan["panels"], strict=True):
             manifest.setdefault("anchors", {})[panel.panel_id] = _anchor_decision(
                 panel,
                 entry,
@@ -685,7 +711,8 @@ def adapt_board(
                 quality=quality,
                 backend=backend,
             )
-            width, height = fit_size(*dimensions[entry["aspect_ratio"]])
+            state = continuity["panels"][panel.panel_id]
+            width, height = (state["width"], state["height"]) if state["locked_background"] else fit_size(*dimensions[entry["aspect_ratio"]])
             spatial_plans[panel.panel_id] = plan_spatial(
                 board,
                 panel,
@@ -714,7 +741,7 @@ def adapt_board(
         from echotales.pipeline.bible.design_sheets import generate_design_sheets
 
         sheet_result = generate_design_sheets(
-            store, board, design, data_root=data_root, run_dir=out, backend=backend, render=_render
+            store, render_board, design, data_root=data_root, run_dir=out, backend=backend, render=_render
         )
         sheets = sheet_result["sheets"]
         manifest["design_sheets"] = sheets
@@ -736,7 +763,7 @@ def adapt_board(
                     raise ValueError("design sheet changed after rendering")
                 extra_manifests.append(json.loads(manifest_file.read_text(encoding="utf-8")))
             design = build_design_plan(
-                store, board, data_root=data_root, quality=quality, extra_manifests=extra_manifests
+                store, render_board, data_root=data_root, quality=quality, extra_manifests=extra_manifests
             )
             _write(out / "design.json", design)
     from echotales.pipeline.pages.adapt_export import export_adaptation
@@ -773,10 +800,120 @@ def adapt_board(
             observations=tuple(observations),
             arc_memory=arc_memory,
         )
+        apply_continuity(plan, continuity)
         requests = []
         all_requests = {}
+        def inputs(panel, entry):
+            # IDs, source linkage and letters are recorded separately, never sent to diffusion.
+            protected = {
+                k: v
+                for k, v in entry["protected"].items()
+                if k in ("visual", "place", "story_time") and v.strip()
+            }
+            # Extractive boards use the source line as visual; lettering is never a diffusion prompt.
+            for letter in panel.letters:
+                if (
+                    letter.kind.value in ("speech", "shout", "whisper", "dread", "thought", "memory")
+                    and letter.text
+                    and "visual" in protected
+                    and letter.text in protected["visual"]
+                ):
+                    protected["visual"] = protected["visual"].replace(letter.text, "").strip()
+            if not protected.get("visual"):
+                protected.pop("visual", None)
+            if panel.cast and not panel.withheld:
+                protected["cast"] = "present characters: " + ", ".join(
+                    m.name or m.entity_id for m in panel.cast
+                )
+                if len(panel.cast) > 1:
+                    protected["cast_count"] = (
+                        f"at least {len(panel.cast)} distinct present characters; "
+                        "preserve every listed character in the composition"
+                    )
+            protected["shot"] = f"{entry['shot'].replace('_', ' ')} shot"
+            state = continuity["panels"][panel.panel_id]
+            protected.update(state["protected"])
+            if backend == "klein" and state["locked_background"]:
+                protected["reference_roles"] = (
+                    "Use the final reference for the fixed room and camera; preceding references specify character appearance, not pose"
+                )
+            if state["visible_cast"] is not None:
+                protected["visibility"] = (
+                    "Only these scene participants appear in frame: "
+                    + (", ".join(member.name or member.entity_id for member in panel.cast) or "none")
+                    + ". Other dialogue speakers remain off camera"
+                )
+            narrative_cues = _narrative_render_cues(panel, entry.get("modalities", ()))
+            protected["layer"] = narrative_cues[0]
+            treatment_cues = narrative_cues[1:]
+            if treatment_cues:
+                protected["adaptation_treatment"] = ". ".join(treatment_cues)
+            if panel.withheld:
+                protected["concealment"] = "conceal the identity"
+            reference_info = design["panels"][panel.panel_id]
+            if backend == "klein":
+                klein_refs, anchor = _klein_scoped_references(panel, reference_info)
+            else:
+                klein_refs = []
+                anchor = _anchor_decision(
+                    panel, entry, reference_info, approved_ids, quality=quality, backend=backend
+                )
+            if not panel.withheld:
+                protected.update(reference_info["design_clauses"])
+            for key, value in (
+                ("acting", entry["acting"]),
+                ("lighting", entry["lighting"]),
+                ("directing_rationale", entry.get("shot_reason", panel.shot_reason)),
+                ("match_cut_anchor", panel.match_cut_anchor),
+                ("camera_axis", state.get("camera_axis", panel.camera_axis)),
+                ("camera_pitch", state.get("camera_pitch", panel.camera_pitch)),
+            ):
+                if value and value.strip():
+                    protected[key] = value
+            from echotales.pipeline.workers_local import fit_size
+
+            dimensions = {"16:9": (1024, 576), "9:16": (576, 1024), "2:3": (512, 768)}
+            width, height = (state["width"], state["height"]) if state["locked_background"] else fit_size(*dimensions[entry["aspect_ratio"]])
+            spatial = plan_spatial(
+                board,
+                panel,
+                entry,
+                width=width,
+                height=height,
+                backend=backend,
+                enable_control=False,
+            )
+            protected.update(spatial["protected"])
+            if panel.withheld:
+                # Withheld identities can also appear in free-form visual and camera text.
+                names = {
+                    value
+                    for member in panel.cast
+                    for value in (member.name, member.entity_id, member.persona_id)
+                    if value
+                }
+                for key, value in list(protected.items()):
+                    for name in sorted(names, key=len, reverse=True):
+                        value = re.sub(
+                            r"(?<!\w)" + re.escape(name) + r"(?!\w)",
+                            "concealed figure",
+                            value,
+                            flags=re.IGNORECASE,
+                        )
+                    protected[key] = value
+            prompt = ". ".join(
+                [
+                    *protected.values(),
+                    reference_info.get("world_style", {}).get(
+                        "lead", "manhwa comic art, clear visual storytelling"
+                    ),
+                    "no text, no lettering",
+                ]
+            )
+            return prompt, protected, width, height, spatial, state, anchor, reference_info, klein_refs
+
         for i in range(start, min(start + 3, len(board.panels))):
-            panel, entry = board.panels[i], plan["panels"][i]
+            panel, entry = render_board.panels[i], plan["panels"][i]
             chosen.append(entry)
             if panel.shape.value == "text_only":
                 digest = _digest({
@@ -821,104 +958,11 @@ def adapt_board(
                     provenance="composed",
                 ).model_dump(mode="json"))
                 continue
-            # IDs, source linkage and letters are recorded separately, never sent to diffusion.
-            protected = {
-                k: v
-                for k, v in entry["protected"].items()
-                if k in ("visual", "place", "story_time") and v.strip()
-            }
-            # Extractive boards use the source line as visual; lettering is never a diffusion prompt.
-            for letter in panel.letters:
-                if (
-                    letter.kind.value in ("speech", "shout", "whisper", "dread", "thought", "memory")
-                    and letter.text
-                    and "visual" in protected
-                    and letter.text in protected["visual"]
-                ):
-                    protected["visual"] = protected["visual"].replace(letter.text, "").strip()
-            if not protected.get("visual"):
-                protected.pop("visual", None)
-            if panel.cast and not panel.withheld:
-                protected["cast"] = "present characters: " + ", ".join(
-                    m.name or m.entity_id for m in panel.cast
-                )
-                if len(panel.cast) > 1:
-                    protected["cast_count"] = (
-                        f"at least {len(panel.cast)} distinct present characters; "
-                        "preserve every listed character in the composition"
-                    )
-            protected["shot"] = f"{entry['shot'].replace('_', ' ')} shot"
-            narrative_cues = _narrative_render_cues(panel, entry.get("modalities", ()))
-            protected["layer"] = narrative_cues[0]
-            treatment_cues = narrative_cues[1:]
-            if treatment_cues:
-                protected["adaptation_treatment"] = ". ".join(treatment_cues)
-            if panel.withheld:
-                protected["concealment"] = "conceal the identity"
-            reference_info = design["panels"][panel.panel_id]
-            if backend == "klein":
-                klein_refs, anchor = _klein_scoped_references(panel, reference_info)
-            else:
-                klein_refs = []
-                anchor = _anchor_decision(
-                    panel, entry, reference_info, approved_ids, quality=quality, backend=backend
-                )
+            prompt, protected, width, height, spatial, state, anchor, reference_info, klein_refs = inputs(panel, entry)
             manifest.setdefault("anchors", {})[panel.panel_id] = anchor
             _write(manifest_path, manifest)
-            if not panel.withheld:
-                protected.update(reference_info["design_clauses"])
-            for key, value in (
-                ("acting", entry["acting"]),
-                ("lighting", entry["lighting"]),
-                ("directing_rationale", entry.get("shot_reason", panel.shot_reason)),
-                ("match_cut_anchor", panel.match_cut_anchor),
-                ("camera_axis", panel.camera_axis),
-                ("camera_pitch", panel.camera_pitch),
-            ):
-                if value and value.strip():
-                    protected[key] = value
-            from echotales.pipeline.workers_local import fit_size
-
-            dimensions = {"16:9": (1024, 576), "9:16": (576, 1024), "2:3": (512, 768)}
-            width, height = fit_size(*dimensions[entry["aspect_ratio"]])
-            spatial = plan_spatial(
-                board,
-                panel,
-                entry,
-                width=width,
-                height=height,
-                backend=backend,
-                enable_control=False,
-            )
             spatial_plans[panel.panel_id] = spatial
             _write(out / "spatial.json", spatial_plans)
-            protected.update(spatial["protected"])
-            if panel.withheld:
-                # Withheld identities can also appear in free-form visual and camera text.
-                names = {
-                    value
-                    for member in panel.cast
-                    for value in (member.name, member.entity_id, member.persona_id)
-                    if value
-                }
-                for key, value in list(protected.items()):
-                    for name in sorted(names, key=len, reverse=True):
-                        value = re.sub(
-                            r"(?<!\w)" + re.escape(name) + r"(?!\w)",
-                            "concealed figure",
-                            value,
-                            flags=re.IGNORECASE,
-                        )
-                    protected[key] = value
-            prompt = ". ".join(
-                [
-                    *protected.values(),
-                    reference_info.get("world_style", {}).get(
-                        "lead", "manhwa comic art, clear visual storytelling"
-                    ),
-                    "no text, no lettering",
-                ]
-            )
             seed_material = {
                 "panel_id": panel.panel_id,
                 "prompt": prompt,
@@ -942,8 +986,20 @@ def adapt_board(
                 "references": klein_refs
                 if backend == "klein"
                 else (reference_info["references"] if anchor["applied"] else []),
-                "anchor": anchor["applied"],
+                "anchor": backend == "zimage" and anchor["applied"],
             }
+            if state["locked_background"]:
+                request["locked_background"] = state["locked_background"]
+                if backend == "klein":
+                    plate_path = state["locked_background"]["plate"]["path"]
+                    if plate_path not in request["references"]:
+                        request["references"].append(plate_path)
+                if backend == "zimage" and not anchor["applied"]:
+                    import base64
+
+                    request["location_plate_b64"] = base64.b64encode(
+                        Path(state["locked_background"]["plate"]["path"]).read_bytes()
+                    ).decode("ascii")
             all_requests[panel.panel_id] = request
             reference_hashes = {
                 path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -1059,6 +1115,14 @@ def adapt_board(
                     provenance="generated",
                 ).model_dump(mode="json")
             )
+        if requests and backend == "klein" and quality == "preview":
+            # Forecast prompt text only. Replan every batch as before and reuse
+            # an embedding only for an exact match, never a predicted seed.
+            prepare_render(lambda plan=plan, start=start: tuple(
+                inputs(p, plan["panels"][j])[0]
+                for j, p in enumerate(render_board.panels)
+                if j >= start and p.shape.value != "text_only"
+            ))
         receipts, measurements = _render(requests, backend) if requests else ([], None)
         if measurements is not None:
             manifest.setdefault("gpu_sessions", []).append(measurements)
@@ -1106,7 +1170,8 @@ def adapt_board(
                 original = all_requests.get(panel.panel_id)
                 if original is not None:
                     retry = dict(original, seed=(original["seed"] + 1) % (2**32))
-                    if decision["reason"] == "unintentional_duplicate":
+                    if (decision["reason"] == "unintentional_duplicate"
+                            and not original.get("locked_background")):
                         retry["prompt"] += (
                             ". distinct composition and camera framing from previous panels"
                         )
@@ -1220,6 +1285,7 @@ def adapt_board(
         manifest["observations"] = observations
         manifest["status"] = "rendering"
         _write(manifest_path, manifest)
+    release_render()
     plan["panels"] = chosen
     _write(out / "spatial.json", spatial_plans)
     if source_metadata is not None:
@@ -1230,6 +1296,15 @@ def adapt_board(
         out / "panel_plan.jsonl",
         "".join(json.dumps(p, ensure_ascii=False) + "\n" for p in projections),
     )
+    from echotales.pipeline.render.continuity import audit_continuity
+
+    continuity_audit = audit_continuity(continuity, images)
+    _write(out / "continuity_audit.json", continuity_audit)
+    manifest["continuity_audit"] = "continuity_audit.json"
+    manifest["background_preservation_status"] = continuity_audit["status"]
+    _write(manifest_path, manifest)
+    if continuity_audit["critical_failures"]:
+        raise ValueError("background continuity failed; export withheld; inspect continuity_audit.json")
     exports = export_adaptation(board, plan, images, out, fmt)
     # Export receipts attest only to the exact source-linked letters actually placed.
     letters = {(item["panel_id"], item["index"]): item for item in exports["letters"]}
@@ -1255,7 +1330,7 @@ def adapt_board(
     if backend == "stub":
         visual_audit = {"status": "skipped", "reason": "stub renderer output is not an artwork candidate"}
     else:
-        audit_items = _vision_audit_items(board, design, images)
+        audit_items = _vision_audit_items(render_board, design, images)
         try:
             visual_audit = _run_factual_visual_audit(audit_items)
         except Exception as exc:

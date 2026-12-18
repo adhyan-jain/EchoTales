@@ -32,6 +32,7 @@ from echotales.pipeline.storyboard.source_validation import (
     source_link_failures,
 )
 from echotales.pipeline.storyboard.survival import preserve_at_risk_narration
+from echotales.worker_budget import admit
 
 MODEL = 'qwen3:8b'
 DIGEST = '500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41'
@@ -209,6 +210,24 @@ def _repair_active_subject_coverage(board, inp):
     return repairs
 
 
+def _save_failed_storyboard(board, report, failures, diagnostics, window_scale):
+    """Keep rejected local drafts for exact replay; never publish them as accepted."""
+    import json
+    import uuid
+
+    from echotales.pipeline import paths
+    from echotales.pipeline.persistence import atomic_write
+
+    root = paths.asset_dir(board.novel_id, "storyboard_failures", data_root=paths.SCRATCH_DIR)
+    target = root / f"ch{board.chapter:g}-{uuid.uuid4().hex}.json"
+    atomic_write(target, json.dumps({
+        "status": "rejected", "board": board.model_dump(mode="json"),
+        "failures": failures, "source_diagnostics": diagnostics,
+        "director_report": report.as_dict(), "window_scale": window_scale,
+    }, ensure_ascii=False, indent=2))
+    return target
+
+
 def _worker(db, novel, chapter, connection):
     import httpx
     from echotales.core.store import Store
@@ -221,7 +240,7 @@ def _worker(db, novel, chapter, connection):
                 port = sock.getsockname()[1]
             host = f'http://127.0.0.1:{port}'
             env = {k: v for k, v in os.environ.items() if 'proxy' not in k.lower()}
-            env.update(OLLAMA_HOST=f'127.0.0.1:{port}', OLLAMA_NO_CLOUD='1', OLLAMA_MAX_LOADED_MODELS='1')
+            env.update(OLLAMA_HOST=f'127.0.0.1:{port}', OLLAMA_NO_CLOUD='1', OLLAMA_NUM_PARALLEL="1", OLLAMA_MAX_LOADED_MODELS='1')
             process = subprocess.Popen(['ollama', 'serve'], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
             connection.send(('server_pid', process.pid))
             with httpx.Client(trust_env=False, timeout=180) as http:
@@ -274,6 +293,7 @@ def _worker(db, novel, chapter, connection):
                     def post(self, url, **kwargs):
                         if not url.endswith('/api/generate'):
                             return super().post(url, **kwargs)
+                        admit(timeout_seconds=60)
                         self.check_residency('before')
                         body = kwargs['json']
                         body['options']['num_gpu'] = 999
@@ -305,35 +325,83 @@ def _worker(db, novel, chapter, connection):
                 provider._client = GuardedClient(timeout=180, trust_env=False)
                 store = Store(db)
                 try:
-                    client = ModelClient(provider_override=provider)
-                    board, report, inp = build_storyboard(store, client, novel, chapter, say=lambda _: None, scoped_graph=True, production_safe=True)
-                    if residency_failures:
-                        raise RuntimeError('model GPU residency lost during storyboard generation')
-                    if truncations:
-                        raise RuntimeError('storyboard model response or context was truncated')
-                    anchor_repairs = repair_missing_panel_anchors(board, inp)
-                    repairs = _repair_active_subject_coverage(board, inp)
-                    survival_receipts = preserve_at_risk_narration(board, inp)
-                    source_repairs = repair_source_letters(board, inp)
-                    block_diagnostics = {}
-                    block_repairs = repair_missing_narration_blocks(board, inp, block_diagnostics)
-                    failures = source_link_failures(board, inp)
-                    if refusals:
-                        failures.append('model refused a request')
-                    if invalid_responses or report.llm_failures:
-                        failures.append('model request or response failed')
-                    if failures:
-                        import json
+                    from echotales.pipeline import paths
+                    from echotales.pipeline.storyboard.checkpoints import CheckpointClient
 
-                        detail = ('; narration repair: ' + json.dumps(block_diagnostics, separators=(',', ':'))
-                                  if 'missing source block coverage' in failures else '')
-                        raise ValueError('storyboard source verification failed: ' + source_failure_summary(failures) + detail)
+                    initial = load_chapter(store, novel, chapter)
+                    source_identity = cache_key(initial, MODEL, _stage_scenes(store, initial, None))
+                    client = CheckpointClient(
+                        ModelClient(provider_override=provider),
+                        paths.SCRATCH_DIR / "director_call_cache" / source_identity,
+                        source_key=source_identity, model_digest=DIGEST,
+                    )
+                    planning_retries = []
+                    window_scales = (1.0, 0.5, 0.25) if initial.reviewed_contract else (1.0, 0.5)
+                    for window_scale in window_scales:
+                        board, report, inp = build_storyboard(store, client, novel, chapter, say=lambda _: None, scoped_graph=True, production_safe=True, window_scale=window_scale)
+                        if residency_failures:
+                            raise RuntimeError('model GPU residency lost during storyboard generation')
+                        if truncations:
+                            raise RuntimeError('storyboard model response or context was truncated')
+                        anchor_repairs = repair_missing_panel_anchors(board, inp)
+                        repairs = _repair_active_subject_coverage(board, inp)
+                        survival_receipts = preserve_at_risk_narration(board, inp)
+                        source_repairs = repair_source_letters(board, inp)
+                        from echotales.pipeline.storyboard.story_contract import (
+                            remove_unanchored_establishing,
+                        )
+
+                        removed_establishing = remove_unanchored_establishing(board, inp)
+                        block_diagnostics = {}
+                        block_repairs = repair_missing_narration_blocks(board, inp, block_diagnostics)
+                        from echotales.pipeline.storyboard.story_contract import (
+                            repair_reviewed_concealment,
+                        )
+
+                        repair_reviewed_concealment(board, inp)
+                        failures = source_link_failures(board, inp)
+                        if inp.reviewed_contract:
+                            from echotales.pipeline.storyboard.story_contract import check
+
+                            contract_path = Path(db).parent / 'story_contracts' / novel / f'ch{chapter:g}.json'
+                            import json
+
+                            reviewed = check(board.model_dump(mode='json'), json.loads(contract_path.read_text()))
+                            failures.extend('reviewed story: ' + json.dumps(error) for error in reviewed['errors'])
+
+                        if refusals:
+                            failures.append('model refused a request')
+                        if invalid_responses or report.llm_failures:
+                            failures.append('model request or response failed')
+                        if failures:
+                            import json
+
+                            detail = ('; narration repair: ' + json.dumps(block_diagnostics, separators=(',', ':'))
+                                      if 'missing source block coverage' in failures else '')
+                            diagnostic = _save_failed_storyboard(board, report, failures, block_diagnostics, window_scale)
+                            recoverable = all(
+                                failure == 'missing source block coverage'
+                                or failure.startswith('reviewed story: {"kind": "missing_blocks"')
+                                for failure in failures
+                            )
+                            if window_scale != window_scales[-1] and recoverable:
+                                planning_retries.append({'reason': 'missing source block coverage',
+                                                         'window_scale': window_scale, 'diagnostic': str(diagnostic),
+                                                         'llm_calls': report.llm_calls, 'latency_ms': report.latency_ms})
+                                continue
+                            raise ValueError('storyboard source verification failed: ' + source_failure_summary(failures) + detail
+                                             + '; diagnostic: ' + str(diagnostic))
+                        break
                     meta = {
                         'model': MODEL,
                         'model_digest': DIGEST,
                         'quantization': 'Q4_K_M',
                         'cache_key': cache_key(inp, MODEL, _stage_scenes(store, inp, None)),
                         'director_report': report.as_dict(),
+                        'window_scale': window_scale, 'planning_retries': planning_retries,
+                        'removed_unanchored_establishing': removed_establishing,
+                        'call_checkpoints': {'cache_hits': client.hits, 'live_calls': client.live_calls,
+                                             'root': str(client.root)},
                     }
                     if block_repairs:
                         meta['source_block_repairs'] = block_repairs
@@ -374,6 +442,10 @@ def generate_board(store, novel, chapter, *, deterministic=False,
         return extractive_board(store, novel, chapter)
     if not isinstance(timeout_seconds, (int, float)) or isinstance(timeout_seconds, bool) or timeout_seconds <= 0:
         raise ValueError('timeout_seconds must be positive')
+    from echotales.pipeline.runtime.model_lock import require_model_lock
+
+    require_model_lock("production_director")
+    admit()
     parent, child = multiprocessing.get_context('spawn').Pipe(duplex=False)
     process = multiprocessing.get_context('spawn').Process(target=_worker, args=(str(store.path), novel, chapter, child))
     process.start()
@@ -394,7 +466,8 @@ def generate_board(store, novel, chapter, *, deterministic=False,
                 first = parent.recv()
             board, meta, error = first
         except EOFError:
-            raise RuntimeError('storyboard worker terminated before completing') from None
+            process.join(timeout=0.2)
+            raise RuntimeError(f'storyboard worker terminated before completing (exit={process.exitcode}); validated call checkpoints are retained for retry') from None
         process.join(timeout=WORKER_CLEANUP_TIMEOUT_SECONDS)
         if process.is_alive():
             raise RuntimeError('storyboard worker did not shut down cleanly after returning a result')

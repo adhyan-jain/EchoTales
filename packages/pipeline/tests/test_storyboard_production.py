@@ -126,3 +126,29 @@ def test_ollama_group_shutdown_escalates_after_deadline(monkeypatch):
 def test_generation_timeout_must_be_positive_number(timeout):
     with pytest.raises(ValueError, match="timeout_seconds must be positive"):
         production.generate_board(object(), "synthetic", 1, timeout_seconds=timeout)
+
+
+@pytest.mark.parametrize('scale', [0, -0.5, 2, True, float('nan')])
+def test_replan_scale_rejects_unsafe_budgets_before_source_access(scale):
+    from echotales.pipeline.storyboard.director import build_storyboard
+
+    with pytest.raises(ValueError, match='window_scale'):
+        build_storyboard(None, None, 'original', 1, window_scale=scale)
+
+
+def test_rejected_draft_is_saved_separately_from_accepted_storyboards(tmp_path, monkeypatch):
+    import json
+
+    from echotales.pipeline import paths
+    from echotales.pipeline.storyboard.schema import Storyboard
+
+    monkeypatch.setattr(paths, 'SCRATCH_DIR', tmp_path)
+    board = Storyboard(novel_id='original', chapter=1)
+    report = SimpleNamespace(as_dict=lambda: {'llm_calls': 1})
+    diagnostic = production._save_failed_storyboard(
+        board, report, ['missing source block coverage'], {'missing_blocks': [2]}, 1.0)
+    saved = json.loads(diagnostic.read_text())
+    assert saved['status'] == 'rejected'
+    assert saved['source_diagnostics']['missing_blocks'] == [2]
+    assert saved['board']['novel_id'] == 'original'
+    assert not list(tmp_path.rglob('manifest.json'))

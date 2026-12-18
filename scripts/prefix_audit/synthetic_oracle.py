@@ -17,8 +17,9 @@ import random
 import subprocess
 import sys
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from echotales.worker_budget import io_pool
 
 HERE = Path(__file__).resolve().parent
 WT = HERE.parents[1]
@@ -193,7 +194,7 @@ def main() -> None:
             if r.returncode:
                 print(r.stderr[-500:], flush=True)
             return r.returncode
-        with ThreadPoolExecutor(max_workers=3) as ex:
+        with io_pool(max_workers=3) as ex:
             sys.exit(1 if any(ex.map(run, GRID)) else 0)
     res = evaluate(a.p_anchor, a.p_adv, a.seeds)
     res["summary"] = summarise(res)

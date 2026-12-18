@@ -1,0 +1,229 @@
+{
+  "novel_id": "reverend-insanity",
+  "chapter": 1,
+  "source": "data/gold/segment/ri_ch1_owner.json, clipped to narrative end 85",
+  "story_end": 85,
+  "withheld": [
+    79
+  ],
+  "scenes": [
+    {
+      "start": 0,
+      "end": 30,
+      "set": "cliff",
+      "persona": "Fang Yuan, prior life",
+      "present_names": [
+        "Fang Yuan",
+        "besieging crowd"
+      ],
+      "layer": "past"
+    },
+    {
+      "start": 31,
+      "end": 78,
+      "set": "temple and clan head garret",
+      "absent_names": [
+        "Fang Yuan",
+        "Fang Zhi",
+        "Bai Ning Bing"
+      ],
+      "present_names": [
+        "clan head",
+        "clan elders"
+      ]
+    },
+    {
+      "start": 79,
+      "end": 85,
+      "set": "Fang Yuan bedroom",
+      "persona": "Fang Yuan, reborn",
+      "present_names": [
+        "Fang Yuan"
+      ],
+      "cut_signal": "match"
+    }
+  ],
+  "source_sha256": "9df42f9e9fd30a99c2ba38d62c5501edb974d20b1852257c3f905b9ef709489f",
+  "anonymous_roles": [
+    "besieging crowd",
+    "clan elders"
+  ],
+  "speakers": {
+    "0": "besieging crowd",
+    "1": "besieging crowd",
+    "2": "besieging crowd",
+    "3": "besieging crowd",
+    "26": "besieging crowd",
+    "27": "besieging crowd",
+    "28": "besieging crowd",
+    "18": "Fang Yuan",
+    "22": "Fang Yuan",
+    "25": "Fang Yuan",
+    "80": "Fang Yuan",
+    "83": "Fang Yuan",
+    "84": "Fang Yuan",
+    "37": "clan head",
+    "61": "clan head",
+    "62": "clan head",
+    "68": "clan head",
+    "78": "clan head",
+    "45": "clan elders",
+    "46": "clan elders",
+    "47": "clan elders",
+    "48": "clan elders",
+    "49": "clan elders",
+    "54": "clan elders",
+    "55": "clan elders",
+    "56": "clan elders",
+    "69": "clan elders",
+    "70": "clan elders",
+    "71": "clan elders"
+  },
+  "source_lines": {
+    "reverend-insanity:1:0:0": {
+      "block": 0,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:anon:reviewed:besieging_crowd"
+    },
+    "reverend-insanity:1:1:0": {
+      "block": 1,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:anon:reviewed:besieging_crowd"
+    },
+    "reverend-insanity:1:2:0": {
+      "block": 2,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:anon:reviewed:besieging_crowd"
+    },
+    "reverend-insanity:1:3:0": {
+      "block": 3,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:anon:reviewed:besieging_crowd"
+    },
+    "reverend-insanity:1:18:1": {
+      "block": 18,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:self:476821534c"
+    },
+    "reverend-insanity:1:22:0": {
+      "block": 22,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:self:476821534c"
+    },
+    "reverend-insanity:1:25:0": {
+      "block": 25,
+      "kind": "thought",
+      "speaker_id": "reverend-insanity:self:476821534c"
+    },
+    "reverend-insanity:1:26:0": {
+      "block": 26,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:anon:reviewed:besieging_crowd"
+    },
+    "reverend-insanity:1:27:0": {
+      "block": 27,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:anon:reviewed:besieging_crowd"
+    },
+    "reverend-insanity:1:28:0": {
+      "block": 28,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:anon:reviewed:besieging_crowd"
+    },
+    "reverend-insanity:1:37:0": {
+      "block": 37,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:epithet:1:clan-head"
+    },
+    "reverend-insanity:1:45:0": {
+      "block": 45,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:anon:reviewed:clan_elders"
+    },
+    "reverend-insanity:1:46:0": {
+      "block": 46,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:anon:reviewed:clan_elders"
+    },
+    "reverend-insanity:1:47:0": {
+      "block": 47,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:anon:reviewed:clan_elders"
+    },
+    "reverend-insanity:1:48:0": {
+      "block": 48,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:anon:reviewed:clan_elders"
+    },
+    "reverend-insanity:1:49:0": {
+      "block": 49,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:anon:reviewed:clan_elders"
+    },
+    "reverend-insanity:1:54:0": {
+      "block": 54,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:anon:reviewed:clan_elders"
+    },
+    "reverend-insanity:1:55:0": {
+      "block": 55,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:anon:reviewed:clan_elders"
+    },
+    "reverend-insanity:1:56:0": {
+      "block": 56,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:anon:reviewed:clan_elders"
+    },
+    "reverend-insanity:1:61:0": {
+      "block": 61,
+      "kind": "thought",
+      "speaker_id": "reverend-insanity:epithet:1:clan-head"
+    },
+    "reverend-insanity:1:62:1": {
+      "block": 62,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:epithet:1:clan-head"
+    },
+    "reverend-insanity:1:68:0": {
+      "block": 68,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:epithet:1:clan-head"
+    },
+    "reverend-insanity:1:69:0": {
+      "block": 69,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:anon:reviewed:clan_elders"
+    },
+    "reverend-insanity:1:70:0": {
+      "block": 70,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:anon:reviewed:clan_elders"
+    },
+    "reverend-insanity:1:71:0": {
+      "block": 71,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:anon:reviewed:clan_elders"
+    },
+    "reverend-insanity:1:78:0": {
+      "block": 78,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:epithet:1:clan-head"
+    },
+    "reverend-insanity:1:80:0": {
+      "block": 80,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:self:476821534c"
+    },
+    "reverend-insanity:1:83:0": {
+      "block": 83,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:self:476821534c"
+    },
+    "reverend-insanity:1:84:1": {
+      "block": 84,
+      "kind": "speech",
+      "speaker_id": "reverend-insanity:self:476821534c"
+    }
+  }
+}

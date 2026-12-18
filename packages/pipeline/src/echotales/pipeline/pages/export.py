@@ -50,7 +50,7 @@ def _comic_info(title: str, series: str, number: str, pages: int, manga: bool) -
 
 
 def export_pages(
-    pages: Sequence[Image.Image],
+    pages: Sequence[Image.Image] | Sequence[Path],
     out_dir: Path,
     name: str,
     formats: Sequence[str],
@@ -68,9 +68,19 @@ def export_pages(
         raise ValueError("no pages to export")
     out_dir.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
-    rgb = [p.convert("RGB") for p in pages]
+    from echotales.worker_budget import admit
+
+    def rgb_pages():
+        for page in pages:
+            admit()
+            if isinstance(page, Path):
+                with Image.open(page) as source:
+                    yield source.convert("RGB")
+            else:
+                yield page.convert("RGB")
+
     if "png" in formats:
-        for i, p in enumerate(rgb, 1):
+        for i, p in enumerate(rgb_pages(), 1):
             path = out_dir / f"{i:04d}.png"
             p.save(path)
             written.append(path)
@@ -81,7 +91,13 @@ def export_pages(
 
         path = out_dir / f"{name}.pdf"
         raw_path = Path(tempfile.mktemp(suffix=".pdf", dir=str(out_dir)))
-        rgb[0].save(raw_path, save_all=True, append_images=rgb[1:], quality=82, optimize=True, resolution=120.0)
+        try:
+            for index, page in enumerate(rgb_pages()):
+                page.save(raw_path, append=bool(index), quality=82, optimize=True, resolution=120.0,
+                          title=title, subject=f"{series}, chapter {number}")
+        except BaseException:
+            raw_path.unlink(missing_ok=True)
+            raise
         gs_bin = shutil.which("gs")
         if gs_bin:
             res = subprocess.run(
@@ -103,10 +119,10 @@ def export_pages(
     if "cbz" in formats:
         path = out_dir / f"{name}.cbz"
         with zipfile.ZipFile(path, "w", zipfile.ZIP_STORED) as z:
-            for i, p in enumerate(rgb, 1):
+            for i, p in enumerate(rgb_pages(), 1):
                 buf = io.BytesIO()
                 p.save(buf, format="PNG")
                 z.writestr(zipfile.ZipInfo(f"{i:04d}.png", _ZIP_DATE), buf.getvalue())
-            z.writestr(zipfile.ZipInfo("ComicInfo.xml", _ZIP_DATE), _comic_info(title, series, number, len(rgb), manga))
+            z.writestr(zipfile.ZipInfo("ComicInfo.xml", _ZIP_DATE), _comic_info(title, series, number, len(pages), manga))
         written.append(path)
     return written

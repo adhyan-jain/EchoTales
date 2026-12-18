@@ -1,0 +1,76 @@
+{
+  "status": "complete",
+  "new_diffusion_generations": 0,
+  "rows": [
+    {
+      "id": "shot_00",
+      "input_sha256": "4290dd087e6d7975deae0a0da5b20b5ddb4072561e0ebc79f1dd5443066cff82",
+      "output_sha256": "2ded18cb6988defa83e91239b8e106061e86a037ac6e6c38cee31dc11ba7a75a",
+      "foreground_extraction": {
+        "model_id": "skytnt/anime-seg/isnetis",
+        "backend": "CPUExecutionProvider",
+        "checkpoint_sha256": "f15622d853e8260172812b657053460e20806f04b9e05147d49af7bed31a6e99",
+        "alpha_sha256": "7e04fea4de7bf7bbf6c6112b0a8da2178dcaebccd96220526666ec3dc2fda98f",
+        "inference_crop": [
+          8,
+          48,
+          341,
+          512
+        ],
+        "foreground_pixels": 16861,
+        "clipped_foreground_pixels": 0,
+        "semantic_verification": "unverified"
+      },
+      "locked_region_mismatched_pixels": 0
+    },
+    {
+      "id": "shot_01",
+      "input_sha256": "36c75a59fad9019acbbbd18efe723aa926b8dd85c5130d897fa4e918e3f04b03",
+      "output_sha256": "c60344640d12931f0e2b22c83f37b496d56504b775b93d8c4afae7659bd9160b",
+      "foreground_extraction": {
+        "model_id": "skytnt/anime-seg/isnetis",
+        "backend": "CPUExecutionProvider",
+        "checkpoint_sha256": "f15622d853e8260172812b657053460e20806f04b9e05147d49af7bed31a6e99",
+        "alpha_sha256": "a7360979a66e0e5a19c6fb2d7aa11e615300a0cadec9ae0e0a3b21d56cbc6ca3",
+        "inference_crop": [
+          8,
+          48,
+          341,
+          512
+        ],
+        "foreground_pixels": 21598,
+        "clipped_foreground_pixels": 0,
+        "semantic_verification": "unverified"
+      },
+      "locked_region_mismatched_pixels": 0
+    },
+    {
+      "id": "shot_02",
+      "input_sha256": "a57c89b50012056e74a532478ec0ce4c5235eb73ab42b112174549035a769a28",
+      "output_sha256": "5ccb8df84d2154c62e05d26681ae6e28727f14e5c1f751aa331e2affd3d5b6a9",
+      "foreground_extraction": {
+        "model_id": "skytnt/anime-seg/isnetis",
+        "backend": "CPUExecutionProvider",
+        "checkpoint_sha256": "f15622d853e8260172812b657053460e20806f04b9e05147d49af7bed31a6e99",
+        "alpha_sha256": "44c6cb2ba21ff429dfd31ab08af1114fdfe1f4fd60c1119ad985e0f73b03d69b",
+        "inference_crop": [
+          8,
+          48,
+          341,
+          512
+        ],
+        "foreground_pixels": 15731,
+        "clipped_foreground_pixels": 0,
+        "semantic_verification": "unverified"
+      },
+      "locked_region_mismatched_pixels": 0
+    }
+  ],
+  "semantic_verification": "unverified",
+  "limitations": [
+    "derived from the retained rectangular composites, not raw img2img outputs",
+    "matting can alter character edges or omit held props",
+    "no independent judgments",
+    "fixed camera only"
+  ]
+}

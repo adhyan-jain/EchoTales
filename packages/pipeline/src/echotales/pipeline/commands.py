@@ -2633,7 +2633,7 @@ def cmd_adapt(args: argparse.Namespace) -> int:
             if args.resume and not args.storyboard and store is not None:
                 from echotales.pipeline import paths
                 from echotales.pipeline.adaptation import (
-                    _digest,
+                    _adaptation_digest,
                     _render_dependency_digest,
                     verify_source,
                 )
@@ -2652,7 +2652,11 @@ def cmd_adapt(args: argparse.Namespace) -> int:
                         if rejection:
                             cache_failure = rejection
                             continue
-                        digest = _digest({'rendering_dependency': _render_dependency_digest(args.backend, manifest.get('renderer_integrity')), 'schema': 1, 'board': saved.model_dump(mode='json'), 'source': source_key, 'quality': args.quality, 'backend': args.backend, 'source_metadata': metadata})
+                        digest, _ = _adaptation_digest(
+                            saved, data_root=args.data_root, source_key=source_key, quality=args.quality,
+                            backend=args.backend, source_metadata=metadata,
+                            rendering_dependency=_render_dependency_digest(args.backend, manifest.get('renderer_integrity')),
+                        )
                         if manifest.get('digest') != digest:
                             continue
                         board, source_metadata = saved, metadata
@@ -2718,8 +2722,14 @@ def cmd_models(args: argparse.Namespace) -> int:
     verify_disk = bool(getattr(args, "verify_disk", False))
     if getattr(args, "action", "verify") == "lock":
         target = Path(lock_file or "config.models.lock.json")
-        lock = write_model_lock(target, include_disk_status=verify_disk)
-        print(json.dumps({"ok": True, "lock_file": str(target), "lock_digest": lock["lock_digest"]}, indent=2))
+        try:
+            lock = write_model_lock(target, include_disk_status=verify_disk)
+        except (OSError, ValueError) as exc:
+            print(json.dumps({"ok": False, "error": str(exc)}, indent=2))
+            return 1
+        print(json.dumps({"ok": True, "lock_file": str(target), "lock_digest": lock["lock_digest"],
+                          "release_inventory_complete": verify_model_lock(lock)["release_inventory_complete"],
+                          "unavailable_artifact_roles": lock.get("unavailable_artifact_roles", {})}, indent=2))
         return 0
     if lock_file:
         report = verify_model_lock(Path(lock_file), verify_disk=verify_disk)

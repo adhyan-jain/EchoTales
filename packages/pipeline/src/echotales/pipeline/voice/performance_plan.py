@@ -7,8 +7,9 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from echotales.core.enums import SpanType, TruthStatus
-from echotales.core.models import DiscoursePosition
+from echotales.core.enums import OBSERVER_READER, SpanType
+from echotales.core.models import MAIN_TIMELINE, DiscoursePosition
+from echotales.core.state import StateResolver
 from echotales.core.store import Store
 
 _FIRST_PERSON_RE = re.compile(r"\b(?:I|me|my|mine|myself)\b")
@@ -70,23 +71,43 @@ def _delivery_mode(span_type: SpanType) -> str:
     return "narrator"
 
 
+def apply_pronunciations(text: str, decisions: dict[str, str]) -> str:
+    """Apply explicit spoken-form decisions once, longest source terms first."""
+    if not decisions:
+        return text
+    if any(not term.strip() or not spoken.strip() for term, spoken in decisions.items()):
+        raise ValueError("pronunciation terms and spoken forms must be nonempty")
+    forms = {term.casefold(): spoken for term, spoken in decisions.items()}
+    if len(forms) != len(decisions):
+        raise ValueError("pronunciation terms must be unique ignoring case")
+    pattern = re.compile(r"(?<!\w)(?:" + "|".join(
+        re.escape(term) for term in sorted(decisions, key=len, reverse=True)
+    ) + r")(?!\w)", re.IGNORECASE)
+    return pattern.sub(lambda match: forms[match.group().casefold()], text)
+
+
 def _resolve_embodiment(store: Store, span: Any, chapter: float) -> str:
     if not span.speaker_self_id:
         return "narrator" if span.span_type in _NARRATION_TYPES else "unassigned"
-    bindings = [
-        b
-        for b in store.get_self_persona_bindings(self_id=span.speaker_self_id)
-        if b.truth_status is TruthStatus.TRUE
-        and (b.learned_at_pos.chapter < chapter or (b.learned_at_pos.chapter == chapter and b.learned_at_pos.offset <= span.block_index))
-        and b.interval.from_lb <= chapter <= b.interval.to_ub
-    ]
-    unique_personas = list(dict.fromkeys(b.persona_id for b in bindings))
-    if len(unique_personas) != 1:
+    cutoff = DiscoursePosition(chapter=chapter, offset=span.block_index)
+    frames = [s for s in store.get_segments(span.novel_id, chapter) if s.contains(cutoff)]
+    timeline = MAIN_TIMELINE
+    position = chapter
+    if frames:
+        # A range is not a precise story coordinate. Preserve ambiguity instead
+        # of using the current chapter's body inside a flashback or dream.
+        if len(frames) != 1 or frames[0].story_seq_from != frames[0].story_seq_to:
+            return "unresolved"
+        timeline = frames[0].timeline_id
+        position = frames[0].story_seq_from
+    result = StateResolver(store, span.novel_id).state_of(
+        span.speaker_self_id, timeline_id=timeline, position=position,
+        observer_id=OBSERVER_READER, knowledge_pos=cutoff, include_plausible=False,
+    )
+    if len(result.persona_ids) != 1:
         return "unresolved"
-    persona = store.get_persona(unique_personas[0])
-    if persona is not None and persona.body_label:
-        return f"{persona.id}:{persona.body_label}"
-    return unique_personas[0]
+    # Labels may have their own disclosure history; the stable ID is sufficient.
+    return result.persona_ids[0]
 
 
 def _chapter_perspective(spans: list[Any]) -> str:
@@ -139,7 +160,7 @@ def build_audio_performance_plan(
             relevant_pron = {
                 term: ipa
                 for term, ipa in pronunciation_map.items()
-                if term.lower() in span.text.lower()
+                if re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", span.text, re.IGNORECASE)
             }
             timing: dict[str, Any] = {
                 "pause_after_s": pause_s,

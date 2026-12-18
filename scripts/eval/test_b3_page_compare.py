@@ -42,3 +42,7 @@ def test_b3_page_compare_builds_blind_packet_and_flags_under_30(tmp_path: Path) 
     assert report["hero_openings"] == 1
     assert report["blind_pair_count"] >= 1
     assert (tmp_path / "b3_out" / "sealed" / "key_SEALED.json").is_file()
+    groups = report['comparison_groups']
+    assert [pid for group in groups for pid in group['panel_ids']] == [p.panel_id for p in board.panels]
+    assert [i for group in groups for i in group['page_first_pages']] == list(range(report['page_first_pages']))
+    assert [i for group in groups for i in group['flat_baseline_pages']] == list(range(report['flat_baseline_pages']))

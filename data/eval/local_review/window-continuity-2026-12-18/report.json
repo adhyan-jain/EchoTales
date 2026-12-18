@@ -1,0 +1,601 @@
+{
+  "status": "complete",
+  "backend": "zimage",
+  "semantic_verification": "unverified",
+  "synthetic_original": true,
+  "gpu_sessions": [
+    {
+      "peak_vram_mib": 6191,
+      "baseline_vram_mib": 15,
+      "total_vram_mib": 8188
+    },
+    {
+      "peak_vram_mib": 6193,
+      "baseline_vram_mib": 15,
+      "total_vram_mib": 8188
+    },
+    {
+      "peak_vram_mib": 5493,
+      "baseline_vram_mib": 15,
+      "total_vram_mib": 8188
+    }
+  ],
+  "receipts": {
+    "plate": [
+      {
+        "panel_id": "empty-set",
+        "prompt": "manhwa comic art. Fixed frontal medium wide view inside a small timber room at night. One rectangular wooden window occupies the RIGHT third of the image. Its crossbar divides four panes. Through it, a dark mountain ridge and three distant amber lights. Warm dim interior light, blue night outside. Plain floor and wall on the LEFT. No furniture in the left half. No text, no lettering. Empty room, no people",
+        "protected_coverage": {
+          "scene": true
+        },
+        "output_path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/plate.png",
+        "seed": 179,
+        "timings": {
+          "encoder_load_and_encode_seconds": 49.2,
+          "pipeline_load_seconds": 30.4
+        },
+        "sha256": "c10fc5aaeb0ed775787a265d174e5264f15ed2c728cd57112da6086bf506eff5",
+        "renderer": {
+          "backend": "zimage",
+          "model_id": "Tongyi-MAI/Z-Image-Turbo",
+          "identity_status": "declared_pinned_files",
+          "components": [
+            {
+              "name": "transformer",
+              "file": "gguf/z-image-turbo-Q4_K_M.gguf",
+              "sha256": "4ab6bceb1f0b82c9e725f123848018eac662a6fc1d467c019e13e701afb7b55c",
+              "quantization": "Q4_K_M"
+            },
+            {
+              "name": "text_encoder",
+              "model_id": "Qwen3-4B",
+              "file": "te/Qwen3-4B-Q4_K_M.gguf",
+              "sha256": "f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a",
+              "quantization": "Q4_K_M"
+            }
+          ],
+          "inference": {
+            "steps": 9,
+            "guidance_scale": 0.0,
+            "max_template_tokens": 512
+          }
+        },
+        "execution": {
+          "prompt_characters": 408,
+          "worker": {
+            "tokens": 88,
+            "chunks": 1,
+            "sections": {
+              "prompt": [
+                0
+              ]
+            },
+            "template_tokens": 96,
+            "seed": 179,
+            "seconds": 15.25,
+            "denoise_peak_gib": 4.736,
+            "encode_peak_gib": 2.557,
+            "width": 768,
+            "height": 512,
+            "load_encode_s": 49.2,
+            "load_pipe_s": 30.4,
+            "ref_count": 0,
+            "conditioned": false,
+            "conditioning_source": ""
+          },
+          "generation_seconds": 15.25245714187622
+        },
+        "conditioning": {
+          "applied": false,
+          "source": "",
+          "references": [],
+          "anchor": "disabled"
+        }
+      }
+    ],
+    "prompt_only": [
+      {
+        "panel_id": "shot_00",
+        "prompt": "manhwa comic art. Fixed frontal medium wide view inside a small timber room at night. One rectangular wooden window occupies the RIGHT third of the image. Its crossbar divides four panes. Through it, a dark mountain ridge and three distant amber lights. Warm dim interior light, blue night outside. Plain floor and wall on the LEFT. No furniture in the left half. No text, no lettering. One adult with short black hair wearing a blue coat stands entirely in the LEFT third of the frame, arms down, looking toward the window on the right. No other people",
+        "protected_coverage": {
+          "scene": true
+        },
+        "output_path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/prompt_only/shot_00.png",
+        "seed": 271,
+        "timings": {
+          "encoder_load_and_encode_seconds": 30.7,
+          "pipeline_load_seconds": 18.5
+        },
+        "sha256": "933c7b62b00ba475f1fcd0163560aa4dc491a5b87889cdc2f77dba34de85aa89",
+        "renderer": {
+          "backend": "zimage",
+          "model_id": "Tongyi-MAI/Z-Image-Turbo",
+          "identity_status": "declared_pinned_files",
+          "components": [
+            {
+              "name": "transformer",
+              "file": "gguf/z-image-turbo-Q4_K_M.gguf",
+              "sha256": "4ab6bceb1f0b82c9e725f123848018eac662a6fc1d467c019e13e701afb7b55c",
+              "quantization": "Q4_K_M"
+            },
+            {
+              "name": "text_encoder",
+              "model_id": "Qwen3-4B",
+              "file": "te/Qwen3-4B-Q4_K_M.gguf",
+              "sha256": "f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a",
+              "quantization": "Q4_K_M"
+            }
+          ],
+          "inference": {
+            "steps": 9,
+            "guidance_scale": 0.0,
+            "max_template_tokens": 512
+          }
+        },
+        "execution": {
+          "prompt_characters": 553,
+          "worker": {
+            "tokens": 117,
+            "chunks": 1,
+            "sections": {
+              "prompt": [
+                0
+              ]
+            },
+            "template_tokens": 125,
+            "seed": 271,
+            "seconds": 15.22,
+            "denoise_peak_gib": 4.736,
+            "encode_peak_gib": 2.599,
+            "width": 768,
+            "height": 512,
+            "load_encode_s": 30.7,
+            "load_pipe_s": 18.5,
+            "ref_count": 0,
+            "conditioned": false,
+            "conditioning_source": ""
+          },
+          "generation_seconds": 15.21799349784851
+        },
+        "conditioning": {
+          "applied": false,
+          "source": "",
+          "references": [],
+          "anchor": "disabled"
+        }
+      },
+      {
+        "panel_id": "shot_01",
+        "prompt": "manhwa comic art. Fixed frontal medium wide view inside a small timber room at night. One rectangular wooden window occupies the RIGHT third of the image. Its crossbar divides four panes. Through it, a dark mountain ridge and three distant amber lights. Warm dim interior light, blue night outside. Plain floor and wall on the LEFT. No furniture in the left half. No text, no lettering. One adult with short black hair wearing a blue coat stands entirely in the LEFT third of the frame, raises one hand near the chest, looking toward the window on the right. No other people",
+        "protected_coverage": {
+          "scene": true
+        },
+        "output_path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/prompt_only/shot_01.png",
+        "seed": 272,
+        "timings": {
+          "encoder_load_and_encode_seconds": 30.7,
+          "pipeline_load_seconds": 18.5
+        },
+        "sha256": "7bf08f9f78d98c64452b5aaee1cee59edc1744fa47a485f928d72c1b4c1af447",
+        "renderer": {
+          "backend": "zimage",
+          "model_id": "Tongyi-MAI/Z-Image-Turbo",
+          "identity_status": "declared_pinned_files",
+          "components": [
+            {
+              "name": "transformer",
+              "file": "gguf/z-image-turbo-Q4_K_M.gguf",
+              "sha256": "4ab6bceb1f0b82c9e725f123848018eac662a6fc1d467c019e13e701afb7b55c",
+              "quantization": "Q4_K_M"
+            },
+            {
+              "name": "text_encoder",
+              "model_id": "Qwen3-4B",
+              "file": "te/Qwen3-4B-Q4_K_M.gguf",
+              "sha256": "f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a",
+              "quantization": "Q4_K_M"
+            }
+          ],
+          "inference": {
+            "steps": 9,
+            "guidance_scale": 0.0,
+            "max_template_tokens": 512
+          }
+        },
+        "execution": {
+          "prompt_characters": 574,
+          "worker": {
+            "tokens": 121,
+            "chunks": 1,
+            "sections": {
+              "prompt": [
+                0
+              ]
+            },
+            "template_tokens": 129,
+            "seed": 272,
+            "seconds": 15.62,
+            "denoise_peak_gib": 4.736,
+            "encode_peak_gib": 2.599,
+            "width": 768,
+            "height": 512,
+            "load_encode_s": 30.7,
+            "load_pipe_s": 18.5,
+            "ref_count": 0,
+            "conditioned": false,
+            "conditioning_source": ""
+          },
+          "generation_seconds": 15.616802215576172
+        },
+        "conditioning": {
+          "applied": false,
+          "source": "",
+          "references": [],
+          "anchor": "disabled"
+        }
+      },
+      {
+        "panel_id": "shot_02",
+        "prompt": "manhwa comic art. Fixed frontal medium wide view inside a small timber room at night. One rectangular wooden window occupies the RIGHT third of the image. Its crossbar divides four panes. Through it, a dark mountain ridge and three distant amber lights. Warm dim interior light, blue night outside. Plain floor and wall on the LEFT. No furniture in the left half. No text, no lettering. One adult with short black hair wearing a blue coat stands entirely in the LEFT third of the frame, arms down, turns the head toward the camera. No other people",
+        "protected_coverage": {
+          "scene": true
+        },
+        "output_path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/prompt_only/shot_02.png",
+        "seed": 273,
+        "timings": {
+          "encoder_load_and_encode_seconds": 30.7,
+          "pipeline_load_seconds": 18.5
+        },
+        "sha256": "8bfe4fca2ab6a6a24cdd758e0788da2fc74b89affabd47ae19b52e34ec6c14dc",
+        "renderer": {
+          "backend": "zimage",
+          "model_id": "Tongyi-MAI/Z-Image-Turbo",
+          "identity_status": "declared_pinned_files",
+          "components": [
+            {
+              "name": "transformer",
+              "file": "gguf/z-image-turbo-Q4_K_M.gguf",
+              "sha256": "4ab6bceb1f0b82c9e725f123848018eac662a6fc1d467c019e13e701afb7b55c",
+              "quantization": "Q4_K_M"
+            },
+            {
+              "name": "text_encoder",
+              "model_id": "Qwen3-4B",
+              "file": "te/Qwen3-4B-Q4_K_M.gguf",
+              "sha256": "f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a",
+              "quantization": "Q4_K_M"
+            }
+          ],
+          "inference": {
+            "steps": 9,
+            "guidance_scale": 0.0,
+            "max_template_tokens": 512
+          }
+        },
+        "execution": {
+          "prompt_characters": 547,
+          "worker": {
+            "tokens": 116,
+            "chunks": 1,
+            "sections": {
+              "prompt": [
+                0
+              ]
+            },
+            "template_tokens": 124,
+            "seed": 273,
+            "seconds": 14.94,
+            "denoise_peak_gib": 4.736,
+            "encode_peak_gib": 2.599,
+            "width": 768,
+            "height": 512,
+            "load_encode_s": 30.7,
+            "load_pipe_s": 18.5,
+            "ref_count": 0,
+            "conditioned": false,
+            "conditioning_source": ""
+          },
+          "generation_seconds": 14.944538593292236
+        },
+        "conditioning": {
+          "applied": false,
+          "source": "",
+          "references": [],
+          "anchor": "disabled"
+        }
+      }
+    ],
+    "persistent_set": [
+      {
+        "panel_id": "shot_00",
+        "prompt": "manhwa comic art. Fixed frontal medium wide view inside a small timber room at night. One rectangular wooden window occupies the RIGHT third of the image. Its crossbar divides four panes. Through it, a dark mountain ridge and three distant amber lights. Warm dim interior light, blue night outside. Plain floor and wall on the LEFT. No furniture in the left half. No text, no lettering. One adult with short black hair wearing a blue coat stands entirely in the LEFT third of the frame, arms down, looking toward the window on the right. No other people",
+        "protected_coverage": {
+          "scene": true
+        },
+        "output_path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/persistent_set/shot_00.png",
+        "seed": 271,
+        "timings": {
+          "encoder_load_and_encode_seconds": 34.8,
+          "pipeline_load_seconds": 24.8
+        },
+        "sha256": "4290dd087e6d7975deae0a0da5b20b5ddb4072561e0ebc79f1dd5443066cff82",
+        "renderer": {
+          "backend": "zimage",
+          "model_id": "Tongyi-MAI/Z-Image-Turbo",
+          "identity_status": "declared_pinned_files",
+          "components": [
+            {
+              "name": "transformer",
+              "file": "gguf/z-image-turbo-Q4_K_M.gguf",
+              "sha256": "4ab6bceb1f0b82c9e725f123848018eac662a6fc1d467c019e13e701afb7b55c",
+              "quantization": "Q4_K_M"
+            },
+            {
+              "name": "text_encoder",
+              "model_id": "Qwen3-4B",
+              "file": "te/Qwen3-4B-Q4_K_M.gguf",
+              "sha256": "f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a",
+              "quantization": "Q4_K_M"
+            }
+          ],
+          "inference": {
+            "steps": 9,
+            "guidance_scale": 0.0,
+            "max_template_tokens": 512
+          }
+        },
+        "background_preservation": {
+          "set_id": "original-window-room",
+          "view_id": "fixed-front",
+          "plate": {
+            "path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/plate.png",
+            "sha256": "c10fc5aaeb0ed775787a265d174e5264f15ed2c728cd57112da6086bf506eff5"
+          },
+          "editable_mask": {
+            "path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/editable_mask.png",
+            "sha256": "b548e13b77a2b47165bddadae65cd867197ecb80d402bdad9c1cd3120f56c433"
+          },
+          "method": "binary_mask_composite",
+          "semantic_verification": "unverified"
+        },
+        "execution": {
+          "prompt_characters": 553,
+          "worker": {
+            "tokens": 117,
+            "chunks": 1,
+            "sections": {
+              "prompt": [
+                0
+              ]
+            },
+            "template_tokens": 125,
+            "seed": 271,
+            "seconds": 14.0,
+            "denoise_peak_gib": 4.736,
+            "encode_peak_gib": 2.599,
+            "width": 768,
+            "height": 512,
+            "load_encode_s": 34.8,
+            "load_pipe_s": 24.8,
+            "ref_count": 0,
+            "conditioned": true,
+            "conditioning_source": "location_plate"
+          },
+          "generation_seconds": 13.99686074256897
+        },
+        "conditioning": {
+          "applied": true,
+          "source": "location_plate",
+          "references": [],
+          "anchor": "disabled"
+        }
+      },
+      {
+        "panel_id": "shot_01",
+        "prompt": "manhwa comic art. Fixed frontal medium wide view inside a small timber room at night. One rectangular wooden window occupies the RIGHT third of the image. Its crossbar divides four panes. Through it, a dark mountain ridge and three distant amber lights. Warm dim interior light, blue night outside. Plain floor and wall on the LEFT. No furniture in the left half. No text, no lettering. One adult with short black hair wearing a blue coat stands entirely in the LEFT third of the frame, raises one hand near the chest, looking toward the window on the right. No other people",
+        "protected_coverage": {
+          "scene": true
+        },
+        "output_path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/persistent_set/shot_01.png",
+        "seed": 272,
+        "timings": {
+          "encoder_load_and_encode_seconds": 34.8,
+          "pipeline_load_seconds": 24.8
+        },
+        "sha256": "36c75a59fad9019acbbbd18efe723aa926b8dd85c5130d897fa4e918e3f04b03",
+        "renderer": {
+          "backend": "zimage",
+          "model_id": "Tongyi-MAI/Z-Image-Turbo",
+          "identity_status": "declared_pinned_files",
+          "components": [
+            {
+              "name": "transformer",
+              "file": "gguf/z-image-turbo-Q4_K_M.gguf",
+              "sha256": "4ab6bceb1f0b82c9e725f123848018eac662a6fc1d467c019e13e701afb7b55c",
+              "quantization": "Q4_K_M"
+            },
+            {
+              "name": "text_encoder",
+              "model_id": "Qwen3-4B",
+              "file": "te/Qwen3-4B-Q4_K_M.gguf",
+              "sha256": "f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a",
+              "quantization": "Q4_K_M"
+            }
+          ],
+          "inference": {
+            "steps": 9,
+            "guidance_scale": 0.0,
+            "max_template_tokens": 512
+          }
+        },
+        "background_preservation": {
+          "set_id": "original-window-room",
+          "view_id": "fixed-front",
+          "plate": {
+            "path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/plate.png",
+            "sha256": "c10fc5aaeb0ed775787a265d174e5264f15ed2c728cd57112da6086bf506eff5"
+          },
+          "editable_mask": {
+            "path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/editable_mask.png",
+            "sha256": "b548e13b77a2b47165bddadae65cd867197ecb80d402bdad9c1cd3120f56c433"
+          },
+          "method": "binary_mask_composite",
+          "semantic_verification": "unverified"
+        },
+        "execution": {
+          "prompt_characters": 574,
+          "worker": {
+            "tokens": 121,
+            "chunks": 1,
+            "sections": {
+              "prompt": [
+                0
+              ]
+            },
+            "template_tokens": 129,
+            "seed": 272,
+            "seconds": 14.09,
+            "denoise_peak_gib": 4.736,
+            "encode_peak_gib": 2.599,
+            "width": 768,
+            "height": 512,
+            "load_encode_s": 34.8,
+            "load_pipe_s": 24.8,
+            "ref_count": 0,
+            "conditioned": true,
+            "conditioning_source": "location_plate"
+          },
+          "generation_seconds": 14.094266653060913
+        },
+        "conditioning": {
+          "applied": true,
+          "source": "location_plate",
+          "references": [],
+          "anchor": "disabled"
+        }
+      },
+      {
+        "panel_id": "shot_02",
+        "prompt": "manhwa comic art. Fixed frontal medium wide view inside a small timber room at night. One rectangular wooden window occupies the RIGHT third of the image. Its crossbar divides four panes. Through it, a dark mountain ridge and three distant amber lights. Warm dim interior light, blue night outside. Plain floor and wall on the LEFT. No furniture in the left half. No text, no lettering. One adult with short black hair wearing a blue coat stands entirely in the LEFT third of the frame, arms down, turns the head toward the camera. No other people",
+        "protected_coverage": {
+          "scene": true
+        },
+        "output_path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/persistent_set/shot_02.png",
+        "seed": 273,
+        "timings": {
+          "encoder_load_and_encode_seconds": 34.8,
+          "pipeline_load_seconds": 24.8
+        },
+        "sha256": "a57c89b50012056e74a532478ec0ce4c5235eb73ab42b112174549035a769a28",
+        "renderer": {
+          "backend": "zimage",
+          "model_id": "Tongyi-MAI/Z-Image-Turbo",
+          "identity_status": "declared_pinned_files",
+          "components": [
+            {
+              "name": "transformer",
+              "file": "gguf/z-image-turbo-Q4_K_M.gguf",
+              "sha256": "4ab6bceb1f0b82c9e725f123848018eac662a6fc1d467c019e13e701afb7b55c",
+              "quantization": "Q4_K_M"
+            },
+            {
+              "name": "text_encoder",
+              "model_id": "Qwen3-4B",
+              "file": "te/Qwen3-4B-Q4_K_M.gguf",
+              "sha256": "f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a",
+              "quantization": "Q4_K_M"
+            }
+          ],
+          "inference": {
+            "steps": 9,
+            "guidance_scale": 0.0,
+            "max_template_tokens": 512
+          }
+        },
+        "background_preservation": {
+          "set_id": "original-window-room",
+          "view_id": "fixed-front",
+          "plate": {
+            "path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/plate.png",
+            "sha256": "c10fc5aaeb0ed775787a265d174e5264f15ed2c728cd57112da6086bf506eff5"
+          },
+          "editable_mask": {
+            "path": "/home/adhyan/Desktop/EchoTales/data/eval/local_review/window-continuity-2026-12-18/editable_mask.png",
+            "sha256": "b548e13b77a2b47165bddadae65cd867197ecb80d402bdad9c1cd3120f56c433"
+          },
+          "method": "binary_mask_composite",
+          "semantic_verification": "unverified"
+        },
+        "execution": {
+          "prompt_characters": 547,
+          "worker": {
+            "tokens": 116,
+            "chunks": 1,
+            "sections": {
+              "prompt": [
+                0
+              ]
+            },
+            "template_tokens": 124,
+            "seed": 273,
+            "seconds": 13.55,
+            "denoise_peak_gib": 4.736,
+            "encode_peak_gib": 2.599,
+            "width": 768,
+            "height": 512,
+            "load_encode_s": 34.8,
+            "load_pipe_s": 24.8,
+            "ref_count": 0,
+            "conditioned": true,
+            "conditioning_source": "location_plate"
+          },
+          "generation_seconds": 13.551912069320679
+        },
+        "conditioning": {
+          "applied": true,
+          "source": "location_plate",
+          "references": [],
+          "anchor": "disabled"
+        }
+      }
+    ]
+  },
+  "pairs": [
+    {
+      "id": "shot_00",
+      "seed": 271,
+      "prompt_only_sha256": "933c7b62b00ba475f1fcd0163560aa4dc491a5b87889cdc2f77dba34de85aa89",
+      "persistent_set_sha256": "4290dd087e6d7975deae0a0da5b20b5ddb4072561e0ebc79f1dd5443066cff82",
+      "prompt_only_locked_region_mismatched_pixels": 238655,
+      "persistent_set_locked_region_mismatched_pixels": 0
+    },
+    {
+      "id": "shot_01",
+      "seed": 272,
+      "prompt_only_sha256": "7bf08f9f78d98c64452b5aaee1cee59edc1744fa47a485f928d72c1b4c1af447",
+      "persistent_set_sha256": "36c75a59fad9019acbbbd18efe723aa926b8dd85c5130d897fa4e918e3f04b03",
+      "prompt_only_locked_region_mismatched_pixels": 238674,
+      "persistent_set_locked_region_mismatched_pixels": 0
+    },
+    {
+      "id": "shot_02",
+      "seed": 273,
+      "prompt_only_sha256": "8bfe4fca2ab6a6a24cdd758e0788da2fc74b89affabd47ae19b52e34ec6c14dc",
+      "persistent_set_sha256": "a57c89b50012056e74a532478ec0ce4c5235eb73ab42b112174549035a769a28",
+      "prompt_only_locked_region_mismatched_pixels": 238693,
+      "persistent_set_locked_region_mismatched_pixels": 0
+    }
+  ],
+  "comparison": "prompt-only versus plate img2img plus exact masked background composition",
+  "limitations": [
+    "one set",
+    "three actions",
+    "one seed per action",
+    "fixed camera only",
+    "mask is authored, not automatically segmented",
+    "two interventions combined",
+    "no independent human judgments",
+    "not a full novel chapter"
+  ],
+  "background_preservation_passed": true
+}

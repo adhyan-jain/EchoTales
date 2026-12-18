@@ -1,0 +1,406 @@
+{
+  "panels": [
+    {
+      "panel_id": "smoke-lantern:1:p000",
+      "purpose": "cold_open",
+      "modalities": [
+        "visual",
+        "acting"
+      ],
+      "protected": {
+        "segment_id": "smoke-lantern:1:seg0",
+        "layer": "present",
+        "source_blocks": "0",
+        "visual": "Mira stands by the pond at dusk, her short black hair blowing slightly in the breeze.",
+        "cast": "smoke-lantern:self:f7a069b2d1"
+      },
+      "shot": "medium",
+      "acting": "calm",
+      "lighting": "",
+      "shot_reason": "Establishing the setting and Mira's presence at the pond.",
+      "hypotheses": [],
+      "repeat_intent": false,
+      "aspect_ratio": "16:9",
+      "decision_trace": [
+        "purpose=cold_open",
+        "shot=medium",
+        "shape=wide",
+        "storyboard shot rationale: Establishing the setting and Mira's presence at the pond."
+      ],
+      "creative_context": {
+        "labels": [],
+        "narration": [],
+        "acting_transition": false,
+        "visual_hold": false,
+        "previous_same_scene": false,
+        "next_same_scene": true
+      },
+      "evidence": {
+        "source_blocks": [
+          0
+        ],
+        "source_span_ids": []
+      },
+      "audience": {
+        "previous_panel_id": null,
+        "intended_source_span_ids": [],
+        "intended_visual": true,
+        "confirmed_visuals": [],
+        "lettered_span_ids": [],
+        "hypotheses": [],
+        "withheld": false
+      },
+      "story_purpose": {
+        "scene": {
+          "segment_id": "smoke-lantern:1:seg0",
+          "role": "opens scene",
+          "place": "",
+          "story_time": "",
+          "layer": "present"
+        },
+        "beat": "cold_open",
+        "shot_reason": "Establishing the setting and Mira's presence at the pond.",
+        "relation_to_previous": "chapter opening",
+        "source_blocks": [
+          0
+        ],
+        "source_span_ids": []
+      },
+      "realized_factual_visual_check": {
+        "panel_id": "smoke-lantern:1:p000",
+        "status": "checklist_pass",
+        "failed_checks": [],
+        "answer": {
+          "people": 1,
+          "main_person_visible": true,
+          "hair_colour": "black",
+          "outfit_colour": "blue"
+        },
+        "expectation": {
+          "people": 1,
+          "people_at_least": true,
+          "lead": "foreground character visible; identity not checked",
+          "hair_colour": "black",
+          "outfit_colour": "blue coat"
+        },
+        "evidence": {
+          "source_blocks": [
+            0
+          ],
+          "cast_entities": [
+            "smoke-lantern:self:f7a069b2d1"
+          ],
+          "hair_colour": {
+            "source_fact_id": 7,
+            "self_id": "smoke-lantern:self:f7a069b2d1"
+          },
+          "outfit_colour": {
+            "source_fact_id": 8,
+            "self_id": "smoke-lantern:self:f7a069b2d1"
+          }
+        },
+        "identity_verified": false,
+        "image_sha256": "a98a71c4ea64e291186347e3c8997dd3358ffa238951d09c3a11240fe310f7a0",
+        "person_detector": {
+          "status": "observed_unverified",
+          "count": 1,
+          "boxes": [
+            [
+              568,
+              60,
+              761,
+              573
+            ]
+          ],
+          "image_sha256": "a98a71c4ea64e291186347e3c8997dd3358ffa238951d09c3a11240fe310f7a0",
+          "model": "deepghs/anime_person_detection/person_detect_v1.3_s/model.onnx",
+          "backend": "CPUExecutionProvider",
+          "threshold": 0.35,
+          "identity_verified": false,
+          "automatic_correction_authorized": false
+        }
+      }
+    },
+    {
+      "panel_id": "smoke-lantern:1:seg0:active-subject",
+      "purpose": "beat",
+      "modalities": [
+        "visual"
+      ],
+      "protected": {
+        "segment_id": "smoke-lantern:1:seg0",
+        "layer": "present",
+        "source_blocks": "0",
+        "visual": "At dusk, Mira, with short black hair and a blue coat, found a glowing seed by the pond.",
+        "cast": "smoke-lantern:self:f7a069b2d1"
+      },
+      "shot": "wide",
+      "acting": "",
+      "lighting": "",
+      "shot_reason": "",
+      "hypotheses": [],
+      "repeat_intent": false,
+      "aspect_ratio": "2:3",
+      "decision_trace": [
+        "purpose=beat",
+        "shot=wide",
+        "shape=standard"
+      ],
+      "creative_context": {
+        "labels": [],
+        "narration": [],
+        "acting_transition": false,
+        "visual_hold": false,
+        "previous_same_scene": true,
+        "next_same_scene": true
+      },
+      "evidence": {
+        "source_blocks": [
+          0
+        ],
+        "source_span_ids": []
+      },
+      "audience": {
+        "previous_panel_id": "smoke-lantern:1:p000",
+        "intended_source_span_ids": [],
+        "intended_visual": true,
+        "confirmed_visuals": [],
+        "lettered_span_ids": [],
+        "hypotheses": [],
+        "withheld": false
+      },
+      "story_purpose": {
+        "scene": {
+          "segment_id": "smoke-lantern:1:seg0",
+          "role": "continues scene",
+          "place": "",
+          "story_time": "",
+          "layer": "present"
+        },
+        "beat": "beat",
+        "shot_reason": "",
+        "relation_to_previous": "same scene",
+        "source_blocks": [
+          0
+        ],
+        "source_span_ids": []
+      },
+      "realized_factual_visual_check": {
+        "panel_id": "smoke-lantern:1:seg0:active-subject",
+        "status": "checklist_pass",
+        "failed_checks": [],
+        "answer": {
+          "people": 1,
+          "main_person_visible": true,
+          "hair_colour": "black",
+          "outfit_colour": "blue"
+        },
+        "expectation": {
+          "people": 1,
+          "people_at_least": true,
+          "lead": "foreground character visible; identity not checked",
+          "hair_colour": "black",
+          "outfit_colour": "blue coat"
+        },
+        "evidence": {
+          "source_blocks": [
+            0
+          ],
+          "cast_entities": [
+            "smoke-lantern:self:f7a069b2d1"
+          ],
+          "hair_colour": {
+            "source_fact_id": 7,
+            "self_id": "smoke-lantern:self:f7a069b2d1"
+          },
+          "outfit_colour": {
+            "source_fact_id": 8,
+            "self_id": "smoke-lantern:self:f7a069b2d1"
+          }
+        },
+        "identity_verified": false,
+        "image_sha256": "3e0ef1ec307c526f99bf606da699f6abf151bfcb796f4017695c03db66081a37",
+        "person_detector": {
+          "status": "observed_unverified",
+          "count": 2,
+          "boxes": [
+            [
+              187,
+              213,
+              445,
+              693
+            ],
+            [
+              0,
+              583,
+              501,
+              768
+            ]
+          ],
+          "image_sha256": "3e0ef1ec307c526f99bf606da699f6abf151bfcb796f4017695c03db66081a37",
+          "model": "deepghs/anime_person_detection/person_detect_v1.3_s/model.onnx",
+          "backend": "CPUExecutionProvider",
+          "threshold": 0.35,
+          "identity_verified": false,
+          "automatic_correction_authorized": false
+        }
+      }
+    },
+    {
+      "panel_id": "smoke-lantern:1:p001",
+      "purpose": "establishing",
+      "modalities": [
+        "visual",
+        "acting"
+      ],
+      "protected": {
+        "segment_id": "smoke-lantern:1:seg0",
+        "layer": "present",
+        "source_blocks": "1",
+        "visual": "Mira brushes her short black hair from her blue coat as a lantern flower opens in the pot.",
+        "cast": "smoke-lantern:self:f7a069b2d1"
+      },
+      "shot": "medium_close",
+      "acting": "curiosity",
+      "lighting": "",
+      "shot_reason": "Show the action of Mira interacting with the glowing seed and the lantern flower.",
+      "hypotheses": [],
+      "repeat_intent": false,
+      "aspect_ratio": "9:16",
+      "decision_trace": [
+        "purpose=establishing",
+        "shot=medium_close",
+        "shape=tall",
+        "storyboard shot rationale: Show the action of Mira interacting with the glowing seed and the lantern flower."
+      ],
+      "creative_context": {
+        "labels": [],
+        "narration": [],
+        "acting_transition": false,
+        "visual_hold": false,
+        "previous_same_scene": true,
+        "next_same_scene": false
+      },
+      "evidence": {
+        "source_blocks": [
+          1
+        ],
+        "source_span_ids": []
+      },
+      "audience": {
+        "previous_panel_id": "smoke-lantern:1:seg0:active-subject",
+        "intended_source_span_ids": [],
+        "intended_visual": true,
+        "confirmed_visuals": [],
+        "lettered_span_ids": [],
+        "hypotheses": [],
+        "withheld": false
+      },
+      "story_purpose": {
+        "scene": {
+          "segment_id": "smoke-lantern:1:seg0",
+          "role": "closes scene",
+          "place": "",
+          "story_time": "",
+          "layer": "present"
+        },
+        "beat": "establishing",
+        "shot_reason": "Show the action of Mira interacting with the glowing seed and the lantern flower.",
+        "relation_to_previous": "same scene",
+        "source_blocks": [
+          1
+        ],
+        "source_span_ids": []
+      },
+      "realized_factual_visual_check": {
+        "panel_id": "smoke-lantern:1:p001",
+        "status": "checklist_pass",
+        "failed_checks": [],
+        "answer": {
+          "people": 1,
+          "main_person_visible": true,
+          "hair_colour": "black",
+          "outfit_colour": "blue"
+        },
+        "expectation": {
+          "people": 1,
+          "people_at_least": true,
+          "lead": "foreground character visible; identity not checked",
+          "hair_colour": "black",
+          "outfit_colour": "blue coat"
+        },
+        "evidence": {
+          "source_blocks": [
+            1
+          ],
+          "cast_entities": [
+            "smoke-lantern:self:f7a069b2d1"
+          ],
+          "hair_colour": {
+            "source_fact_id": 7,
+            "self_id": "smoke-lantern:self:f7a069b2d1"
+          },
+          "outfit_colour": {
+            "source_fact_id": 8,
+            "self_id": "smoke-lantern:self:f7a069b2d1"
+          }
+        },
+        "identity_verified": false,
+        "image_sha256": "e866262c6494c79948bedcb429bae278989e1c1ef8722aa98a6bccc961da3899",
+        "person_detector": {
+          "status": "observed_unverified",
+          "count": 1,
+          "boxes": [
+            [
+              1,
+              33,
+              570,
+              1022
+            ]
+          ],
+          "image_sha256": "e866262c6494c79948bedcb429bae278989e1c1ef8722aa98a6bccc961da3899",
+          "model": "deepghs/anime_person_detection/person_detect_v1.3_s/model.onnx",
+          "backend": "CPUExecutionProvider",
+          "threshold": 0.35,
+          "identity_verified": false,
+          "automatic_correction_authorized": false
+        }
+      }
+    }
+  ],
+  "pages": [
+    [
+      0,
+      1,
+      2
+    ]
+  ],
+  "page_plan": [
+    {
+      "page": 1,
+      "panel_ids": [
+        "smoke-lantern:1:p000",
+        "smoke-lantern:1:seg0:active-subject",
+        "smoke-lantern:1:p001"
+      ],
+      "reading_order": [
+        "smoke-lantern:1:p000",
+        "smoke-lantern:1:seg0:active-subject",
+        "smoke-lantern:1:p001"
+      ],
+      "focus_panel_id": "smoke-lantern:1:p001",
+      "focus_reason": "page closing beat",
+      "opening_reason": "chapter opening",
+      "opens_hero_beat": false,
+      "closing_hook": null,
+      "silent_panel_ids": [
+        "smoke-lantern:1:p000",
+        "smoke-lantern:1:seg0:active-subject",
+        "smoke-lantern:1:p001"
+      ],
+      "scene_ids": [
+        "smoke-lantern:1:seg0"
+      ]
+    }
+  ]
+}
