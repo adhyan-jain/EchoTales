@@ -514,10 +514,9 @@ def _segment_for(store: Store, inp: ChapterInput, sc: Scene, seg_id: str, *, pro
         if r is None:
             if eid.startswith("crowd:"):
                 name = labels.get(eid, eid.split(":", 1)[-1].replace("-", " ").title())
-                look = "righteous faction cultivators, weapons drawn" if "righteous" in eid else (
-                    "elderly Chinese clan elders, grey and white hair, long beards, weathered lined faces, dark ceremonial clan robes" if "elder" in eid else "crowd figures in period attire"
-                )
-                return CastMember(entity_id=eid, name=name, invented=True, look=look, look_source="dossier")
+                # A crowd id carries no appearance of its own: hard-coded "elderly clan elders" and
+                # "righteous cultivators" looks were one novel's guess painted on every crowd (RI ch1 v10).
+                return CastMember(entity_id=eid, name=name, invented=True)
             return CastMember(
                 entity_id=eid, name=labels.get(eid, eid.split(":", 1)[-1].replace("-", " ").title()),
                 invented=eid.startswith("crowd:"),

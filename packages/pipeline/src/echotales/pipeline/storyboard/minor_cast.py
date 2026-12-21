@@ -29,13 +29,6 @@ _HAIR_STYLES = (
     "closely cropped dark hair with textured fringe",
     "wavy parted hair falling softly over the brow",
 )
-_XIANXIA_HAIR_STYLES = (
-    "short jagged hair tucked in a loose topknot",
-    "swept-back silver-streaked hair bound with cloth",
-    "thick dark hair parted unevenly over the brow",
-    "shaved temples with neat knotted back hair",
-    "braided side locks worn loose past the jaw",
-)
 _FACIAL_HAIR = (
     "clean-shaven sharp jaw",
     "short trimmed goatee",
@@ -64,7 +57,7 @@ class MinorCastSheet(BaseModel):
     group_key: str
     display_name: str
     gender: str = "unknown"  # "male" | "female" | "unknown"
-    age_band: str = "adult"
+    age_band: str = ""
     build: str = ""
     hair: str = ""
     facial_hair: str = ""
@@ -130,9 +123,10 @@ def parse_crowd_cues(prose_descriptors: list[str]) -> list[dict[str, str]]:
                 continue
             low = t.lower()
             d: dict[str, str] = {"cue": t}
+            # A role word ("elder", "youth") says nothing about sex; only an explicit word does.
             if any(w in low for w in ("female", "woman", "maiden", "girl", "lady")):
                 d["gender"] = "female"
-            elif any(w in low for w in ("male", "man", "elder", "youth", "young hero", "beard")):
+            elif re.search(r"\b(?:male|man|men)\b", low):
                 d["gender"] = "male"
             if any(w in low for w in ("old", "experienced", "elder", "grey", "senior")):
                 d["age_band"] = "elder"
@@ -169,9 +163,11 @@ def allocate_minor_cast_slots(
         cue = parsed_cues[i % len(parsed_cues)] if parsed_cues else {}
         prev = by_slot.get(slot_id)
         gender = spec.get("gender") or cue.get("gender") or (prev.gender if prev else "unknown")
+        # No text, no sex: a slot index or a group word once decided it (every fourth slot female, elder groups
+        # male and old), which is a demographic default the source never stated.
         if gender not in ("male", "female"):
-            gender = "female" if (i % 4 == 3 and "elder" not in slug_grp) else "male"
-        age_band = spec.get("age_band") or cue.get("age_band") or (prev.age_band if prev else ("elder" if "elder" in slug_grp else "adult"))
+            gender = "unknown"
+        age_band = spec.get("age_band") or cue.get("age_band") or (prev.age_band if prev else "")
         attire = spec.get("attire") or default_attire or (prev.attire if prev else "")
         h_seed = int(hashlib.sha1(f"{novel_id}:{slot_id}".encode()).hexdigest()[:8], 16) + i
 
@@ -185,10 +181,10 @@ def allocate_minor_cast_slots(
                 hair = _FEMALE_HAIR[h_seed % len(_FEMALE_HAIR)]
                 fhair = ""
             else:
-                use_xianxia = any(k in (attire + " " + group_key).lower() for k in ("robe", "cultivator", "elder", "sect", "clan"))
-                bank = _XIANXIA_HAIR_STYLES if use_xianxia else _HAIR_STYLES
-                hair = bank[(h_seed + i) % len(bank)]
-                fhair = _FACIAL_HAIR[(h_seed + i * 2) % len(_FACIAL_HAIR)] if age_band in ("elder", "middle-aged", "adult") else "clean-shaven youthful jaw"
+                # The hair bank was chosen on the words robe/clan/sect/elder in the attire or group key: one genre's
+                # costume drama leaking into every novel that used those words. One neutral bank for all.
+                hair = _HAIR_STYLES[(h_seed + i) % len(_HAIR_STYLES)]
+                fhair = _FACIAL_HAIR[(h_seed + i * 2) % len(_FACIAL_HAIR)] if gender == "male" and age_band in ("elder", "middle-aged") else ""
             disp = str(spec.get("display_name") or "").strip()
             if not disp or disp.lower() in ("is_crowd", "crowd", "unknown"):
                 disp = f"Speaker #{i + 1}"

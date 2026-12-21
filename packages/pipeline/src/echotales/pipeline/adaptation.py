@@ -880,6 +880,7 @@ def adapt_board(
         )
     rendering_dependency = _render_dependency_digest(backend, renderer_integrity)
     from echotales.pipeline.render.continuity import apply_continuity
+    from echotales.pipeline.render.performer_slots import assign_performer_slots, slot_clause
     from echotales.pipeline.render.subjects import project_subject
 
     digest, continuity = _adaptation_digest(
@@ -906,6 +907,11 @@ def adapt_board(
     scene_frames = {pid: row[4] for pid, row in scene_projection.items()}
     reviewed_rules = dict(continuity.get("render_facts", {}).get("metadata", {}))
     subjects = {}
+    # RI ch1 v10 p001-p003 and p023: one reviewed role owned four turns and drew one cloned crowd.
+    performer_slots = assign_performer_slots(
+        render_board.panels, source_blocks, {segment.segment_id: segment for segment in render_board.segments}
+    )
+    slotted = set()
     for panel in render_board.panels:
         state = continuity["panels"][panel.panel_id]
         visible = state["visible_cast"]
@@ -922,6 +928,12 @@ def adapt_board(
             # Recompute the eligible facts before building references and wardrobe.
             scoped = reviewed_rules.get(panel.panel_id, {})
             reviewed_rules[panel.panel_id] = {key: row for key, row in scoped.items() if row["entity_id"] in (None, solo)}
+        elif (slot := performer_slots.get(panel.panel_id)) and any(m.entity_id == slot.role_id for m in panel.cast):
+            # speaker_id and lettering stay the role; only the drawn speaker is separated from the crowd.
+            clause = slot_clause(slot)
+            bare = f"{slot.role_name} speaks".casefold()
+            panel.visual = clause if panel.visual.strip().casefold() in ("", bare) else f"{panel.visual.rstrip('. ')}. {clause}"
+            slotted.add(panel.panel_id)
     subject_shots = {pid: row["shots"] for pid, row in subjects.items() if row.get("shots")}
     base = (
         paths.asset_dir(board.novel_id, "adaptations", data_root=data_root) / f"ch{board.chapter:g}"
@@ -1163,7 +1175,7 @@ def adapt_board(
             }
             objects, absent, _, old_heads, frame = scene_projection[panel.panel_id]
             subject = subjects[panel.panel_id]
-            if subject.get("solo"):
+            if subject.get("solo") or panel.panel_id in slotted:
                 protected["visual"] = panel.visual
             if action := subject.get("actor_action"):
                 protected["actor_action"] = action
