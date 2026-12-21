@@ -9,10 +9,100 @@ drags global outdoor clauses into indoor scenes (Spec 12).
 from __future__ import annotations
 
 import re
+from typing import Any
 
-NEUTRAL_STYLE_ANCHOR = "painterly comic artwork, crisp ink linework, balanced lighting"
+# Genre-neutral v3 rendering lead ported from scripts/ceiling/world_style.py
+# (no scripts/ import; no novel- or genre-specific nouns).
+V3_DETAIL_TAIL = (
+    "painterly webtoon artwork, uniform crisp sepia-black ink lineart, "
+    "deep chiaroscuro two-tone shadows, rich atmospheric lighting, "
+    "clean edge-to-edge full-bleed illustration."
+)
+# The fallback is the v3 rendering medium, not a generic comic line: the 2026-12-18 RI ch1 chapter used
+# "painterly comic artwork, crisp ink linework, balanced lighting" and came out as a flat western comic, far
+# below the 2026-12-02 v3 sentinels the owner set as the bar. The tail names technique only, no genre noun.
+NEUTRAL_STYLE_ANCHOR = V3_DETAIL_TAIL
 # Kept as an alias for any caller referencing the legacy constant name.
 STYLE_LEAD = NEUTRAL_STYLE_ANCHOR
+
+# Ported locally from scripts/diagnostic/genre_profile.py because packages/pipeline
+# must never import from scripts/.
+TECH_LEVELS: tuple[str, ...] = (
+    "pre_industrial",
+    "early_industrial_steam",
+    "late_industrial_electric",
+    "modern_digital",
+    "futuristic",
+)
+
+_TECH_LABELS: dict[str, str] = {
+    "pre_industrial": "pre-industrial",
+    "early_industrial_steam": "early-steam industrial",
+    "late_industrial_electric": "late-industrial electric",
+    "modern_digital": "modern digital",
+    "futuristic": "futuristic",
+}
+
+# Ordered anachronism terms introduced at each tier; every tier strictly above the
+# novel's induced tech_level becomes negative.
+_TECH_TIER_NEGATIVES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("pre_industrial", ()),
+    (
+        "early_industrial_steam",
+        ("steam engine", "locomotive", "factory smokestack", "pocket watch", "revolver"),
+    ),
+    (
+        "late_industrial_electric",
+        (
+            "electric light",
+            "incandescent bulb",
+            "electric streetlight",
+            "automobile",
+            "car",
+            "telephone",
+            "telegraph",
+            "radio",
+            "camera",
+        ),
+    ),
+    (
+        "modern_digital",
+        (
+            "smartphone",
+            "cellphone",
+            "computer",
+            "laptop",
+            "television",
+            "neon sign",
+            "fluorescent tube",
+            "digital screen",
+            "skyscraper",
+            "airplane",
+            "plastic",
+        ),
+    ),
+    (
+        "futuristic",
+        (
+            "hologram",
+            "laser weapon",
+            "spaceship",
+            "cybernetic implant",
+            "mecha",
+            "hovercar",
+            "plasma",
+        ),
+    ),
+)
+
+_CLOCKWORK_NEGATIVES: tuple[str, ...] = (
+    "clockwork gears",
+    "exposed clockwork",
+    "brass contraption",
+    "brass goggles",
+    "clockwork mechanism",
+)
+_CLOCKWORK_TEXT_TOKENS: tuple[str, ...] = ("gear", "clockwork", "goggle", "contraption")
 
 _MAX_ANCHOR_TOKENS = 14
 
@@ -90,19 +180,187 @@ def _trim_to_token_cap(text: str, max_tokens: int = _MAX_ANCHOR_TOKENS) -> str:
     return ", ".join(kept)
 
 
+def _field(ws: Any, name: str, default: Any = None) -> Any:
+    if isinstance(ws, dict):
+        return ws.get(name, default)
+    return getattr(ws, name, default)
+
+
+def _claim_values(ws: Any, field_name: str, limit: int | None = None) -> list[str]:
+    items = _field(ws, field_name) or []
+    if isinstance(items, (str, dict)):
+        items = [items]
+    out: list[str] = []
+    for item in items:
+        if isinstance(item, str):
+            val = item.strip()
+        elif isinstance(item, dict):
+            val = str(item.get("value", "")).strip()
+        else:
+            val = str(getattr(item, "value", "")).strip()
+        if val:
+            out.append(val)
+            if limit is not None and len(out) >= limit:
+                break
+    return out
+
+
+def _trim_phrase(text: str, max_words: int = 8, max_chars: int = 56) -> str:
+    s = text.split(";")[0].strip().rstrip(",.")
+    words = s.split()
+    if len(words) > max_words:
+        s = " ".join(words[:max_words])
+    if len(s) > max_chars:
+        s = s[:max_chars].rsplit(" ", 1)[0].strip()
+    return s
+
+
+def _palette_phrase(source: Any) -> str:
+    if not source:
+        return ""
+    pal = _field(source, "palette")
+    if isinstance(pal, dict):
+        val = pal.get("value", "")
+    elif isinstance(pal, str):
+        val = pal
+    elif pal is not None:
+        val = getattr(pal, "value", "")
+    else:
+        val = ""
+    return _trim_phrase(str(val or ""), max_words=10, max_chars=72)
+
+
+def _has_world_setting_facts(facts: dict) -> bool:
+    if any(facts.get(k) for k in ("tech_level", "real_world_analogue", "visual_style")):
+        return True
+    return any(isinstance(facts.get(k), (list, tuple, dict)) and facts.get(k) for k in ("architecture", "dress"))
+
+
+def build_era_material_phrase(ws: Any) -> str:
+    """Return a concise era plus architecture/dress material phrase (no book-wide lights or locations)."""
+    tech_raw = _field(ws, "tech_level")
+    tech = str(tech_raw).strip() if tech_raw else ""
+    tech_label = _TECH_LABELS.get(tech, tech.replace("_", " ")) if tech else ""
+
+    analogue_raw = _field(ws, "real_world_analogue")
+    if analogue_raw is None:
+        analogue_raw = _field(ws, "era")
+    if isinstance(analogue_raw, dict):
+        analogue = str(analogue_raw.get("value", "")).strip()
+    elif isinstance(analogue_raw, str):
+        analogue = analogue_raw.strip()
+    elif analogue_raw is not None:
+        analogue = str(getattr(analogue_raw, "value", "")).strip()
+    else:
+        analogue = ""
+    if analogue.lower() in ("", "none", "n/a", "unknown"):
+        analogue = "" if (not tech or tech == "pre_industrial") else tech_label
+    else:
+        analogue = _trim_phrase(analogue, max_words=7, max_chars=52)
+
+    era = analogue
+    # Do not print "pre-industrial" into the positive prompt (v3 Rule C).
+    if tech and tech != "pre_industrial" and tech_label and tech_label.lower() not in era.lower():
+        era = f"{era} ({tech_label})" if era else tech_label
+
+    materials: list[str] = []
+    for grp in ("architecture", "architecture_hint", "dress", "wardrobe"):
+        for val in _claim_values(ws, grp, limit=1):
+            trimmed = _trim_phrase(val, max_words=4, max_chars=32)
+            if trimmed and trimmed not in materials:
+                materials.append(trimmed)
+        if len(materials) >= 2:
+            break
+
+    parts = [p for p in (era, ", ".join(materials)) if p]
+    return ", ".join(parts)
+
+
+def build_world_style_lead(
+    ws: Any,
+    *,
+    style_anchor: str = "",
+    visual_style: Any = None,
+) -> str:
+    """Build a style lead keeping the anchor first, then palette and a short era/material phrase."""
+    raw_medium = _field(ws, "medium")
+    medium = raw_medium.strip() if isinstance(raw_medium, str) else ""
+    anchor = (style_anchor or "").strip() or medium or V3_DETAIL_TAIL
+    palette = _palette_phrase(visual_style) or _palette_phrase(ws)
+    era_mat = build_era_material_phrase(ws)
+    parts = [anchor]
+    if palette:
+        parts.append(f"{palette.rstrip('.')}.")
+    if era_mat:
+        parts.append(f"{era_mat.rstrip('.')}.")
+    return " ".join(parts)
+
+
+def build_tech_negative_terms(ws: Any) -> list[str]:
+    """Return anachronism negatives above `ws.tech_level`, plus clockwork props unless in-text.
+
+    Returns [] when no known tech_level and no absent_things are supplied so an unknown
+    setting never receives pre-industrial exclusions by default.
+    """
+    if not ws:
+        return []
+    tech_raw = _field(ws, "tech_level")
+    tech = str(tech_raw).strip() if tech_raw else ""
+
+    terms: list[str] = []
+    seen: set[str] = set()
+
+    def _add(term: str) -> None:
+        key = term.strip().lower()
+        if key and key not in seen:
+            seen.add(key)
+            terms.append(term.strip())
+
+    if tech in TECH_LEVELS:
+        level_idx = TECH_LEVELS.index(tech)
+        for idx, (_tier, tier_terms) in enumerate(_TECH_TIER_NEGATIVES):
+            if idx > level_idx:
+                for term in tier_terms:
+                    _add(term)
+
+        # Exclude brass/clockwork contraption props unless the novel's own nouns mention them.
+        noun_tokens = " ".join(
+            val.lower()
+            for grp in ("everyday_objects", "architecture", "transport", "dress")
+            for val in _claim_values(ws, grp)
+        )
+        if not any(tok in noun_tokens for tok in _CLOCKWORK_TEXT_TOKENS):
+            for term in _CLOCKWORK_NEGATIVES:
+                _add(term)
+
+    for item in _field(ws, "absent_things") or []:
+        if isinstance(item, str) and item.strip():
+            _add(item)
+
+    return terms
+
+
+def build_tech_negative_prompt(ws: Any) -> str:
+    """Comma-separated negative prompt built from `build_tech_negative_terms`."""
+    return ", ".join(build_tech_negative_terms(ws))
+
+
 def derive_novel_style_anchor(
     facts: dict | None = None,
     *,
     style_override: str | None = None,
 ) -> str:
-    """Build a compact (<= 14 token) rendering anchor with zero hardcoded genre terms.
+    """Build a rendering anchor with zero hardcoded genre terms.
 
-    Priority (Spec 12 owner note):
-    1. Explicit per-novel `style_override` (owner taste choice; also accepted as
-       `facts["style_override"]`).
-    2. Extracted rendering/world-context keys (`medium`, `era`, `palette`,
-       `architecture_hint` / `architecture`, `wardrobe` / `colors_attire`).
-    3. Neutral fallback `NEUTRAL_STYLE_ANCHOR` only when both are absent.
+    Priority (Spec 12 owner note + Finish 15 v3 fallback):
+    1. Explicit per-novel `style_override` (also accepted as `facts["style_override"]`),
+       capped to 14 tokens.
+    2. When world-setting facts (`tech_level`, `real_world_analogue`, `visual_style`,
+       or structured `architecture`/`dress`) are present, build the v3-style world lead
+       from the novel's own era, tech level, architecture, palette, and medium.
+    3. Compact flat rendering/world-context keys (`medium`, `era`, `palette`,
+       `architecture_hint` / `architecture`, `wardrobe` / `colors_attire`), capped to 14 tokens.
+    4. Neutral fallback `NEUTRAL_STYLE_ANCHOR` only when all of the above are absent.
     """
     override = style_override
     if not override and isinstance(facts, dict):
@@ -114,6 +372,9 @@ def derive_novel_style_anchor(
 
     if not isinstance(facts, dict) or not facts:
         return NEUTRAL_STYLE_ANCHOR
+
+    if _has_world_setting_facts(facts):
+        return build_world_style_lead(facts, visual_style=facts.get("visual_style"))
 
     ordered_keys = (
         ("medium",),
@@ -131,6 +392,9 @@ def derive_novel_style_anchor(
                 break
     if not parts:
         return NEUTRAL_STYLE_ANCHOR
+    if not (isinstance(facts.get("medium"), str) and facts["medium"].strip()):
+        # Without a medium the era words alone let the renderer fall back to its own default look.
+        return f"{V3_DETAIL_TAIL} {_trim_to_token_cap(', '.join(parts))}"
     return _trim_to_token_cap(", ".join(parts))
 
 
@@ -204,6 +468,7 @@ def scene_style(
 
     return {
         "lead": anchor,
+        "negative": build_tech_negative_prompt(extracted_facts),
         "place": place,
         "setting": setting_clause,
         "wardrobe": wardrobe_clause,

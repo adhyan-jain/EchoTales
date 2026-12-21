@@ -250,8 +250,12 @@ def _valid_feature(feature, digest):
 
 
 def _version_candidates(base):
-    candidates = [p for p in base.glob("v*") if re.fullmatch(r"v[0-9]+", p.name)]
-    return sorted(candidates, key=lambda p: int(p.name[1:]), reverse=True)
+    candidates = [
+        p
+        for p in base.glob("v*")
+        if re.fullmatch(r"v[0-9]+(?:_[A-Za-z0-9._-]+)?", p.name)
+    ]
+    return sorted(candidates, key=lambda p: int(p.name[1:].split("_", 1)[0]), reverse=True)
 
 
 def _anchor_decision(panel, entry, reference_info, approved_ids, *, quality, backend):
@@ -546,6 +550,7 @@ def adapt_board(
     source_metadata=None,
     automatic=False,
     corrections_path=None,
+    out_suffix=None,
 ):
     if (
         quality not in ("preview", "standard", "high")
@@ -553,6 +558,12 @@ def adapt_board(
         or fmt not in ("both", "comic", "webtoon")
     ):
         raise ValueError("invalid quality, backend or format")
+    if out_suffix is not None and (
+        not isinstance(out_suffix, str)
+        or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", out_suffix)
+        or ".." in out_suffix
+    ):
+        raise ValueError("unsafe out_suffix")
     if not re.fullmatch(r"[A-Za-z0-9_.-]+", board.novel_id) or board.novel_id in (".", ".."):
         raise ValueError("unsafe novel ID")
     ids = [p.panel_id for p in board.panels]
@@ -635,7 +646,8 @@ def adapt_board(
             except (OSError, ValueError):
                 continue
     if out is None:
-        out = base / paths.next_version(base)
+        version_name = paths.next_version(base)
+        out = base / (f"{version_name}_{out_suffix}" if out_suffix else version_name)
     manifest_path = out / "manifest.json"
     manifest = {
         "version": 1,
@@ -941,11 +953,13 @@ def adapt_board(
                 "shot", "cast", "cast_count", "place", "visual",
                 *design_keys, *tier2_keys, *tier3_keys,
             }
+            # STYLE_ANCHOR-first rule (v3 recipe): keep world_lead at the head of
+            # tier1 so diffusion sees the style anchor before framing or scene text.
             # Tiered budget fitting keeps framing, cast, style lead, setting, and wardrobe
             # from losing their slots to long rationale or spatial metadata (Spec 12).
             tier1 = [
+                *([world_lead] if world_lead else []),
                 *(protected[k] for k in ("shot", "cast", "cast_count") if k in protected),
-                world_lead,
                 *(protected[k] for k in ("place",) if k in protected),
                 *([world_setting] if world_setting else []),
                 *(protected[k] for k in ("visual",) if k in protected),
@@ -1052,6 +1066,11 @@ def adapt_board(
                 else (reference_info["references"] if anchor["applied"] else []),
                 "anchor": backend == "zimage" and anchor["applied"],
             }
+            world_negative = str(reference_info.get("world_style", {}).get("negative", "") or "").strip()
+            if world_negative and backend == "zimage":
+                # Threaded for v3 parity and cache identity; note Z-Image-Turbo
+                # runs CFG-free (GUIDANCE=0.0) so denoise does not consume negatives today.
+                request["negative_prompt"] = world_negative
             if state["locked_background"]:
                 request["locked_background"] = state["locked_background"]
                 if backend == "klein":

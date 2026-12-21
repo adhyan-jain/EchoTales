@@ -1,4 +1,5 @@
 """Render the full RI chapter only from an accepted constrained local director board."""
+import argparse
 import json
 from pathlib import Path
 
@@ -11,20 +12,48 @@ from echotales.worker_budget import admit
 from ri_reviewed_plan import ROOT
 
 
-def main():
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Render the full RI chapter from an accepted constrained local director board."
+    )
+    parser.add_argument("--backend", choices=("zimage", "klein"), default="zimage")
+    parser.add_argument("--quality", choices=("preview", "high"), default="high")
+    parser.add_argument(
+        "--out-suffix",
+        default="",
+        help="Optional suffix appended to the adaptation run version name (vN_<suffix>).",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None):
+    args = build_parser().parse_args(argv)
+    out_suffix = args.out_suffix.strip() or None
     admit()
     board = Storyboard.model_validate_json((ROOT/'storyboard.json').read_text())
     meta = json.loads((ROOT/'storyboard.meta.json').read_text())
     enforce_story_contract(board, ROOT)
     with Store(ROOT/'reverend-insanity-ch1.db') as store:
         verify_source(board, store, ROOT, meta)
-        result = adapt_board(board, data_root=ROOT, store=store, source_metadata=meta,
-                             backend='klein', quality='preview', fmt='comic', resume=True, automatic=True)
+        result = adapt_board(
+            board,
+            data_root=ROOT,
+            store=store,
+            source_metadata=meta,
+            backend=args.backend,
+            quality=args.quality,
+            fmt='comic',
+            resume=True,
+            automatic=True,
+            out_suffix=out_suffix,
+        )
     images = [Path(p) for p in result['exports']['formats']['comic']['paths'] if p.endswith('.png')]
-    export_pages(images, ROOT, 'RI_CH1_CONSTRAINED', ['pdf'], title='RI Chapter 1 - reviewed planning constraints',
+    pdf_name = f"RI_CH1_CONSTRAINED_{out_suffix}" if out_suffix else "RI_CH1_CONSTRAINED"
+    result_name = f"render_result_{out_suffix}.json" if out_suffix else "render_result.json"
+    export_pages(images, ROOT, pdf_name, ['pdf'], title='RI Chapter 1 - reviewed planning constraints',
                  series=board.novel_id, number='1', manga=False)
-    (ROOT/'render_result.json').write_text(json.dumps(result, indent=2))
-    print(ROOT/'RI_CH1_CONSTRAINED.pdf', flush=True)
+    (ROOT/result_name).write_text(json.dumps(result, indent=2))
+    print(ROOT/f'{pdf_name}.pdf', flush=True)
 
 
 if __name__ == '__main__':

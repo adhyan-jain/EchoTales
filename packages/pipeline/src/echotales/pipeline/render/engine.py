@@ -98,7 +98,8 @@ def render_batch(requests: list[dict], *, backend: str, klein=None) -> list[dict
             if fit_size(width, height) != (width, height):
                 raise ValueError('zimage dimensions would be changed by the worker')
         backgrounds.append(prepare_locked_background(row.get('locked_background'), width, height))
-        request = ImageWorkerRequest(prompt=prompt, width=width, height=height, seed=seed,
+        request = ImageWorkerRequest(prompt=prompt, negative_prompt=row.get('negative_prompt', ''),
+                                     width=width, height=height, seed=seed,
                                      reference_images_b64=[base64.b64encode(b).decode('ascii') for b in contents],
                                      control_image_b64=row.get('control_image_b64'), control_scale=row.get('control_scale', 0.65),
                                      location_plate_b64=row.get('location_plate_b64'), location_strength=row.get('location_strength', 0.78),
