@@ -26,6 +26,12 @@
 - **Frozen until Part A-C ship:** `packages/ecrdt`, RunPod workers (removed in D71), `comic fetch`.
 
 ## Pick up here
+
+### Pick up here - 2026-12-21 (finish line; supersedes the focus lines above)
+- **Regression:** the 2026-12-18 RI ch1 chapter (klein, preview, stub style line, 0/64 face references) is far worse than the 2026-12-02 v3 sentinels (`v69_v3-world-anchor`). The 12-12 frontier comparison never included v69, so the drop went unmeasured. New rule: a run becomes current only after it beats v69 on the same beats side by side. Full account and ticket table: `docs/CLAUDE_CODEX_HANDOFF.md` "Status 2026-12-21".
+- **Committed 2026-12-21:** tickets 02, 03, 04, 05, 07, 08, 10/11, 12, 15 (v3 lead restored, Z-Image high default). Silver for RI/LotM/ORV is in the Studio; the owner annotates before any metric runs.
+- **Next:** face-detailer parity with v3 (Astra plan), 6-beat Z-Image pilot vs v69, then tickets 06, 09, 13, 14.
+
 ### RESUME HERE - end of 2026-12-13 session (read this first; written because usage was ending)
 
 **Goal (owner, 2026-12-13, D87):** reach ChatGPT's character design and image direction locally (8 GB, no offload); text fidelity is a separate guardrail. Plan: `docs/research/NEXT_GOALS_2026-12-13.md` (M0 measure, B1 design bible, B2 renderer decision, B3 page-first director, B4 acting/mood, B5 genre presets). Queue Q0/Q8 parked, Q5 dropped. Owner rules to keep: Codex implementation on `gpt-6.1-terra` only (planning `gpt-6.2-sol`; the `gpt-6.3-astra` medium use on 2026-12-13 was a one-off exception); Codex stalls on multi-step tasks, so give it ONE job per fresh task and say "you must edit files"; never feed Codex novel text or real data paths; commit and push each commit yourself, no Claude trailer; identity references (faces, anchors, LoRAs) must match the character, never reuse RI faces for other genres.

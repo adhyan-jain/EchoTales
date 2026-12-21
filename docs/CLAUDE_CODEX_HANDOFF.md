@@ -2,6 +2,43 @@
 
 **Goal:** Produce a readable, visually coherent full-chapter novel-to-manga adaptation with small local models on an RTX 4060 Laptop GPU (8 GB VRAM, 15 GB host RAM). Test whether explicit narrative state, direction, and continuity constraints close the quality gap with larger-model workflows. Finish Reverend Insanity (RI) chapter 1 first, then Lord of the Mysteries (LotM) chapter 1, then Omniscient Reader’s Viewpoint (ORV) chapter 1. Full chapters and reviewable PDFs are the deliverable. Manga-to-anime follows a credible manga result. Audio is secondary.
 
+## Status 2026-12-21: regression found, finish-line plan in progress
+
+**Regression (owner, confirmed by Claude side by side):** the 2026-12-18 chapter below (`RI_CH1_CONSTRAINED.pdf`, v2) is far worse than the 2026-12-02 v3 sentinels (`data/novels/RI/panels/ch1/v69_v3-world-anchor/`). Sheet: v69 vs v2 on the same six beats. Fang Yuan's face changes in every panel, the opening crowd looks modern, and the style is generic western comic, not dark donghua.
+- **Cause:** `scripts/eval/ri_reviewed_render.py` rendered with `backend='klein', quality='preview'` and a stub style line ("painterly comic artwork..."). It dropped the v3 world style lead, the cast-pick face detailer and ControlNet; preview made no design sheets, so 0 of 64 panels had a face reference.
+- **Why nobody caught it:**
+  - The 12-12 frontier comparison scored ChatGPT against two newer pipelines and never included v69.
+  - The v3 recipe lived only in `scripts/ceiling`.
+  - No run had to beat v69 before it became "current".
+- **Rule from now on:** a run becomes current only after it beats v69 on the same beats in a side-by-side sheet.
+- **Fixed so far:** `4c87e2a7` ports the genre-neutral v3 lead and era negatives into `bible/world_style.py`, and the runner now defaults to Z-Image at high quality.
+- **Still missing vs v3** (Astra 6.3 is planning it):
+  - face detailer on wide and medium shots, and on multi-person panels;
+  - fallback cast picks;
+  - ControlNet depth and pose.
+- **Inert:** the negative prompt does nothing on Z-Image, which runs CFG-free.
+
+**Finish-line plan:** `~/.claude/plans/sparkling-moseying-quill-of-26477b94-3346-4e44-a98c-fc23153790a9.md`, refined by Astra 6.3 and agy. Human gold comes before any metric.
+
+| Ticket | What | Commit |
+| --- | --- | --- |
+| 02 | `Letter.display_text`/`display_omit`, `Segment.story_pos` | `fa806e45` |
+| 03 | Speaker-only tails, clear tail paths, 2% font floor, no dropped text | `34198d92` |
+| 04 | Letters inside panels, row pages, PDF from exporter, stacked cards removed | `8bfb90de` |
+| 05 | Grounded caption pass (at most 12 words, no invented names or numbers), not wired yet | `e6da9d1c` |
+| 07 | Same-chapter body changes, exclusive chapter evidence bound | `b8a8deca` |
+| 08 | Body picked by segment story position; `no_persona` vs `multiple_personas_unresolved` | `5fda0695` |
+| 10/11 | Both silver sets in the Studio, manga-first queue, `speakers` layer, review lock | `36ad8b75` |
+| 12 | Shot pacing, reaction close-ups, per-novel style anchor, indoor scenes stay indoor | `024c9484` |
+| 15 | v3 world style lead restored, runner defaults Z-Image high | `4c87e2a7` |
+
+**Open:**
+- **Code:** face-detailer parity with v3; tickets 06 (wire captions and story positions into the run), 09 (per-body design sheets), 13 (pilot), 14 (full RI, LotM, ORV chapters).
+- **Owner:** annotate in the Studio (http://127.0.0.1:8791, guide `data/eval/finish_line/README.md`); label the 12 frozen panels (`data/eval/finish_line/RI_ch1_owner_panel_labels.csv`).
+- **Routing:** Astra plans and reviews only. Codex Sol and agy implement. Claude main plans, reviews, commits and runs GPU jobs.
+
+The sections below describe the 2026-12-18 state.
+
 ## Start here
 
 1. In the EchoTales checkout, inspect `git status -sb` and the current manifests. Implementation is on `master`, including `8e9cd6e9` (directing and worker limits), `5c66d79b` (RI trials), and `c7eddb25` (public README). Git uses the EchoTales name and the app uses Phantasia.
