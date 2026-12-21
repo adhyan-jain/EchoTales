@@ -14,6 +14,12 @@ from test_finish_16_prompt import FakeQwenTokenizer, render
 from test_finish_16_prompt import capture_requests as capture_requests
 
 APPROVED = "Painted ink lineart and deep chiaroscuro, crimson clouds and red sky, wool coats and jade hair crowns, maritime era"
+TECHNIQUE = (
+    "Dark moody teal-and-ink painterly gouache artwork, uniform crisp sepia-black ink lineart, "
+    "deep chiaroscuro two-tone shadows, rich atmospheric lighting, clean edge-to-edge full-bleed illustration."
+)
+WORLD = "Adventure world in an ancient coastal republic"
+DRESS = "layered wide-sleeved coastal silk and linen robes, cloth waist sashes, bronze hair crowns"
 LEAD_KIT = CastMember(entity_id="kit", name="Kit")
 SPEAKER = CastMember(entity_id="invented:anon:reviewed:Speaker", name="Speaker")
 ELDERS = CastMember(entity_id="invented:anon:reviewed:Elders", name="Elders")
@@ -58,6 +64,41 @@ def rule(name, clause, block, **kwargs):
                 disclosed_from=block, evidence_blocks=[block], **kwargs)
 
 
+def test_approved_lead_and_wardrobe_at_dispatch(tmp_path, story_store, capture_requests):
+    # Matched GPU panels after 591a1271 (2026-12-21) lost lineart and world context
+    # without a grade, and assigned the attired lead a second robe.
+    add_chapter(story_store, 3, "Kit waits.", "The hall is candlelit.", "A crowd gathers.",
+                "Kit greets Ren.", "Kit watches the crowd.")
+    story_store.set_style_override("invented", f"{TECHNIQUE} {WORLD}: {DRESS}.", approved_by="Editor")
+    reviewed_facts(tmp_path, [rule("cliff_continuity", "Kit wears the same torn deep green robes throughout this cliff scene.", 0)])
+    ren = CastMember(entity_id="ren", name="Ren")
+    storyboard = board([
+        scene("cliff", "cliff", 0), scene("hall", "assembly hall", 1), scene("square", "square", 2, 4),
+    ], [
+        panel("ungraded", "cliff", [0], purpose="beat"),
+        panel("candlelit", "hall", [1], purpose="beat"),
+        panel("crowd", "square", [2], "A crowd gathers.", [], purpose="beat"),
+        panel("visual_attire", "square", [3], "Kit greets Ren, who is dressed in stitched leather armor.",
+              [LEAD_KIT, ren], purpose="beat"),
+        panel("background", "square", [4], "Kit in a patched coat watches the crowd.", purpose="beat"),
+    ])
+    result = render(tmp_path, storyboard, backend="zimage", store=story_store)
+    ungraded, candlelit, crowd, visual_attire, background = [req["prompt"] for req in capture_requests]
+    design = json.loads(Path(result["manifest"]).with_name("design.json").read_text())
+    assert not design["diagnostics"]
+    lead = f"{TECHNIQUE} {WORLD}"
+    assert ungraded.startswith(f"{lead}, ")
+    assert "Kit wears the same torn deep green robes throughout this cliff scene." in ungraded
+    assert "linen robes" not in ungraded
+    assert candlelit.startswith(lead.replace("teal-and-ink", "ink") + ", Dim warm candle glow and deep shadows, ")
+    assert "Kit wears layered wide-sleeved coastal silk and linen robes" in candlelit
+    assert crowd.startswith(f"{lead}, ")
+    assert f"crowd wears {DRESS}" in crowd
+    assert "Kit wears layered wide-sleeved coastal silk and linen robes" in visual_attire
+    assert "Ren wears" not in visual_attire and "Ren, who is dressed in stitched leather armor" in visual_attire
+    assert "Kit wears" not in background and "crowd wears" in background
+
+
 def test_lighting_dispatch_progression_locality_and_resume(tmp_path, story_store, capture_requests):
     add_chapter(
         story_store, 3, "Late afternoon sunlight falls on the bluff.", "The sun sets.", "Kit waits.",
@@ -99,8 +140,12 @@ def test_lighting_dispatch_progression_locality_and_resume(tmp_path, story_store
         if grade:
             assert prompt.startswith(f"{style['lead']}, {grade}, ")
             assert prompt.count(grade) == 1
+        # The 2026-12-21 matched GPU run showed that grading the entire lead
+        # erased approved rendering instructions. Only the palette colour yields.
+        assert ("clouds and sky" if grade else "crimson clouds and red sky") in style["lead"]
+        assert ("crimson" in style["lead"] or "red sky" in style["lead"]) is (not grade)
         if p.segment_id in {"hall", "corridor", "window"}:
-            assert not any(word in prompt for word in ("crimson", "red sky", "garden", "clouds"))
+            assert "garden" not in prompt
         receipt = manifest["panels"][p.panel_id]["receipt"]
         assert receipt["protected_coverage"] == {k: v in prompt for k, v in request["protected"].items()}
         if grade:
@@ -215,12 +260,53 @@ def test_subject_projection_keeps_lettering_and_requires_attributed_evidence(tmp
     assert storyboard.panels[0].cast == [LEAD_KIT, SPEAKER]
 
 
-def test_ambiguous_legacy_wardrobe_is_diagnosed(tmp_path, story_store):
+@pytest.mark.parametrize("approved", [
+    "Ink linework with a crimson palette and embroidered jackets",
+    "Adventure world in an ancient coastal republic: wool coats, a harbor with red sails.",
+    "An ancient coastal republic with wool coats.",
+    "In the ancient republic the dockworkers wear wool coats.",
+])
+def test_ambiguous_legacy_wardrobe_is_diagnosed(tmp_path, story_store, approved):
     storyboard = board([scene("hall", "hall", 0)], [panel("p", "hall", [0], purpose="beat")])
     plan = build_design_plan(story_store, storyboard, data_root=tmp_path, quality="standard",
-                             style_override="Ink linework with a crimson palette and embroidered jackets")
+                             style_override=approved, source_blocks={0: "The hall is candlelit."})
     assert plan["diagnostics"]
-    assert "jackets" not in plan["panels"]["p"]["world_style"]["lead"]
+    style = plan["panels"]["p"]["world_style"]
+    assert style["lighting"] == "Dim warm candle glow and deep shadows"
+    assert style["lead"] == approved
+    assert not style["wardrobe_defaults"]
+
+
+def test_wardrobe_checks_continuity_and_unscoped_reviewed_clauses(
+    tmp_path, story_store, capture_requests, monkeypatch,
+):
+    from echotales.pipeline.render import continuity
+
+    add_chapter(story_store, 3, "Kit waits.", "Kit waits again.", "The crowd gathers.")
+    story_store.set_style_override("invented", APPROVED, approved_by="Editor")
+    reviewed_facts(tmp_path, [
+        rule("reviewed_jacket", "Kit remains in the patched jacket.", 1, kind="wardrobe"),
+        rule("reviewed_uniform", "The crowd wears canvas uniforms.", 2, kind="wardrobe"),
+    ])
+    plan_continuity = continuity.plan_continuity
+
+    def plan_with_attire(*args, **kwargs):
+        plan = plan_continuity(*args, **kwargs)
+        plan["panels"]["first"]["protected"]["set_art_direction"] = "Maintain Kit's blue clothes from the previous shot."
+        return plan
+
+    monkeypatch.setattr(continuity, "plan_continuity", plan_with_attire)
+    storyboard = board([scene("hall", "hall", 0, 2)], [
+        panel("first", "hall", [0], purpose="beat"),
+        panel("second", "hall", [1], purpose="beat"),
+        panel("group", "hall", [2], "The crowd gathers.", [], purpose="beat"),
+    ])
+    render(tmp_path, storyboard, backend="zimage", store=story_store)
+    continuity_prompt, reviewed_prompt, group_prompt = [request["prompt"] for request in capture_requests]
+    assert "Maintain Kit's blue clothes from the previous shot." in continuity_prompt
+    assert "Kit remains in the patched jacket." in reviewed_prompt
+    assert "The crowd wears canvas uniforms." in group_prompt
+    assert "wool coats" not in continuity_prompt + reviewed_prompt + group_prompt
 
 
 def test_corridor_age_solo_accessory_guard_and_invalid_json_cli(tmp_path, story_store, capture_requests):

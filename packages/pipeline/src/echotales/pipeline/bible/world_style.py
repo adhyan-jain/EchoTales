@@ -457,8 +457,8 @@ _SCENE_TIME = re.compile(
     r"(?:early |late )?(?:morning|evening|night)|(?:am|pm) light)\b", re.IGNORECASE,
 )
 
-# Ticket 18's approved v6 lead painted the same crimson sky indoors and at night.
-# Keep colour out of technique clauses only when it describes the scene palette.
+# An approved palette can compete with local light. The 2026-12-21 GPU
+# comparison showed that the lead still needs its full ink linework wording.
 _COLOUR = re.compile(
     r"\b(?:amber|azure|beige|black|blue|bronze|brown|burgundy|copper|cream|crimson|cyan|"
     r"gold(?:en)?|gr[ae]y|green|indigo|ivory|jade|lavender|magenta|maroon|ochre|olive|orange|"
@@ -467,7 +467,7 @@ _COLOUR = re.compile(
 _GARMENT = re.compile(
     r"\b(?:attire|clothes|clothing|dress(?:es)?|garments?|gowns?|outfits?|robes?|coats?|jackets?|"
     r"tunics?|shirts?|blouses?|suits?|cloaks?|trousers|pants|skirts?|vests?|uniforms?|"
-    r"wraps?|mantles?|saris?|kimonos?|overalls|jerseys?|sweaters?|leggings)\b", re.I,
+    r"wraps?|mantles?|saris?|kimonos?|overalls|jerseys?|sweaters?|leggings|armou?r)\b", re.I,
 )
 _ACCESSORY = re.compile(
     r"\b(?:crowns?|tiaras?|diadems?|headpieces?|headwear|hats?|caps?|helmets?|veils?|"
@@ -476,12 +476,20 @@ _ACCESSORY = re.compile(
 )
 _TECHNIQUE = re.compile(
     r"\b(?:ink|line[ -]?(?:art|work|weight)|chiaroscuro|hatching|brushwork|watercolou?r|"
-    r"painterly|drawn|illustration|artwork|webtoon|shading|charcoal|paint(?:ed|ing)?)\b", re.I,
+    r"painterly|drawn|illustration|artwork|webtoon|shading|charcoal|paint(?:ed|ing)?|atmospheric lighting)\b", re.I,
 )
 _ERA = re.compile(r"\b(?:era|period|century|age|medieval|ancient|modern|pre-industrial|historical)\b", re.I)
 _PALETTE = re.compile(r"\b(?:palette|colou?rs?|tones?|hues?|undertones?)\b", re.I)
 _SKY_SCENERY = re.compile(r"\b(?:clouds?|sky|horizon|sunlight|sunbeams?|sunset|sunrise|rainbows?)\b", re.I)
 _CLAUSES = re.compile(r"\s*[,;]\s*|(?<=[.!?])\s+")
+_STYLE_CLAUSES = re.compile(r"(\s*[,;]\s*|(?<=[.!?])\s+)")
+_WORLD = re.compile(r"\b(?:world|setting)\b", re.I)
+_DRESS_JOIN = re.compile(r"(\s+(?:and|with)\s+)", re.I)
+_DRESS_PREDICATE = re.compile(r"\b(?:wears?|wearing|wore|dressed|clad|outfitted|is|are|was|were|features?|includes?)\b", re.I)
+_COLOUR_GROUP = rf"{_COLOUR.pattern}(?:(?:-|[ \t]+(?:and[ \t]+)?){_COLOUR.pattern})*"
+_PALETTE_INK = re.compile(rf"{_COLOUR_GROUP}-and-(?=ink\b)", re.I)
+_PALETTE_TAIL = re.compile(rf"\s+and\s+{_COLOUR_GROUP}(?=[.!?]?$)", re.I)
+_COLOUR_ADJECTIVE = re.compile(rf"{_COLOUR_GROUP}(?:-|[ \t]+)?", re.I)
 
 
 def _phrases(text: str) -> list[str]:
@@ -491,7 +499,17 @@ def _phrases(text: str) -> list[str]:
 def _dress_parts(text: str) -> tuple[list[str], list[str]]:
     garments, accessories = [], []
     for phrase in _phrases(text):
-        for item in re.split(r"\s+(?:and|with)\s+", phrase, flags=re.I):
+        # A material conjunction in “silk and linen robes” belongs to one item.
+        head, *rest = _DRESS_JOIN.split(phrase)
+        items = [head]
+        for separator, tail in zip(rest[::2], rest[1::2], strict=True):
+            if (_GARMENT.search(items[-1]) or _ACCESSORY.search(items[-1])) and (
+                _GARMENT.search(tail) or _ACCESSORY.search(tail)
+            ):
+                items.append(tail)
+            else:
+                items[-1] += separator + tail
+        for item in items:
             if _ACCESSORY.search(item):
                 accessories.append(item)
             elif _GARMENT.search(item):
@@ -499,9 +517,95 @@ def _dress_parts(text: str) -> tuple[list[str], list[str]]:
     return garments, accessories
 
 
+def _dress_only(clause: str) -> bool:
+    # A “with” clause can attach dress to a setting. Fall back unless its head names dress.
+    prefix = re.split(r"\s+with\s+", clause, maxsplit=1, flags=re.I)[0]
+    return bool((_GARMENT.search(prefix) or _ACCESSORY.search(prefix)) and ":" not in clause and not (
+        _TECHNIQUE.search(clause) or _PALETTE.search(clause) or _WORLD.search(clause)
+        or _SKY_SCENERY.search(clause) or _OUTDOOR_MARKERS.search(clause) or _DRESS_PREDICATE.search(clause)
+    ))
+
+
+def _grade_approved_clause(clause: str, *, palette: bool = False) -> str:
+    if not _COLOUR.search(clause):
+        return clause
+    if _TECHNIQUE.search(clause):
+        # An explicit colour-and-ink palette yields while coloured ink lineart remains.
+        return _PALETTE_TAIL.sub("", _PALETTE_INK.sub("", clause))
+    if _ERA.search(clause) or _WORLD.search(clause):
+        return clause
+    stripped = _COLOUR_ADJECTIVE.sub("", clause).rstrip()
+    colour_only = not re.sub(r"\band\b|[\s,;.!?-]", "", stripped, flags=re.I)
+    if palette or colour_only or _PALETTE.search(clause) or _SKY_SCENERY.search(clause):
+        return "" if colour_only else stripped
+    return clause
+
+
+def _split_legacy_style(text: str) -> tuple[dict[str, str], list[str]]:
+    # The matched GPU run lost “uniform crisp … ink lineart” to the clothing
+    # matcher and reduced the setting sentence to “ancient”. Only lift dress
+    # with clear boundaries, and retain the original separators between clauses.
+    lead, graded, dress, diagnostics = [], [], [], []
+    separator = ""
+    clauses = _STYLE_CLAUSES.split(text)
+    i = 0
+    while i < len(clauses):
+        clause = clauses[i]
+        next_i = i + 2
+        head, colon, tail = clause.partition(":")
+        if colon and (_WORLD.search(head) or _ERA.search(head)) and not (_GARMENT.search(head) or _ACCESSORY.search(head)):
+            # A colon can introduce a dress list that runs to the end of the sentence.
+            items = [tail.strip()]
+            while next_i < len(clauses) and not clauses[next_i - 2].endswith((".", "!", "?")):
+                if not clauses[next_i - 1].strip():
+                    break
+                items.append(clauses[next_i])
+                next_i += 2
+            if all(_dress_only(item) for item in items):
+                clause = head
+                dress.extend(items)
+            else:
+                return {"lead": text, "graded_lead": text, "dress": ""}, ["ambiguous legacy style list after colon"]
+        elif _dress_only(clause):
+            dress.append(clause)
+            clause = ""
+        else:
+            # “Uniform” also modifies linework. Its presence alone is insufficient to infer clothing.
+            apparel = re.sub(r"\buniform(?=\s+\w)", "", clause, flags=re.I) if _TECHNIQUE.search(clause) else clause
+            if _GARMENT.search(apparel) or _ACCESSORY.search(apparel):
+                return {"lead": text, "graded_lead": text, "dress": ""}, ["ambiguous legacy style clause mixes dress with other instructions"]
+            if _TECHNIQUE.search(clause) and _SKY_SCENERY.search(clause):
+                return {"lead": text, "graded_lead": text, "dress": ""}, ["ambiguous legacy style clause mixes technique and scenery"]
+            if clause and not any(pattern.search(clause) for pattern in (
+                _TECHNIQUE, _COLOUR, _PALETTE, _ERA, _WORLD, _OUTDOOR_MARKERS, _SCENE_TIME, _LIGHT_SOURCE,
+            )):
+                diagnostics.append("unclassified legacy style clause")
+        following = clauses[next_i - 1] if next_i - 1 < len(clauses) else ""
+        if following and not following.strip() and not clause.endswith((".", "!", "?")):
+            # A removed dress item can carry the separator before the next sentence.
+            punctuation = clauses[next_i - 2][-1:]
+            if clause:
+                clause += punctuation
+            else:
+                for parts in (lead, graded):
+                    if parts and not parts[-1][1].endswith((".", "!", "?")):
+                        prior_separator, prior_clause = parts[-1]
+                        parts[-1] = prior_separator, prior_clause + punctuation
+        if clause:
+            lead.append((separator, clause))
+            if graded_clause := _grade_approved_clause(clause):
+                graded.append((separator, graded_clause))
+        separator = following
+        i = next_i
+
+    def join(parts):
+        return "".join((sep if index else "") + clause for index, (sep, clause) in enumerate(parts))
+
+    return {"lead": join(lead), "graded_lead": join(graded), "dress": ", ".join(dress)}, list(dict.fromkeys(diagnostics))
+
+
 def split_approved_style(text: str, *, strict: bool = False) -> tuple[dict[str, str], list[str]]:
-    # A clause mixing rendering technique and worn objects cannot safely become a global lead.
-    # Old approvals still resolve even if they contain malformed structured text.
+    # Keep validating the explicit field format accepted by the style CLI.
     fields = {"medium": "", "palette": "", "dress": "", "era": ""}
     if text.lstrip().startswith("{"):
         try:
@@ -516,39 +620,7 @@ def split_approved_style(text: str, *, strict: bool = False) -> tuple[dict[str, 
             return fields, ["invalid structured style"]
         return fields | {key: part.strip() for key, part in value.items()}, []
 
-    parts = {key: [] for key in fields}
-    diagnostics = []
-    for clause in _phrases(text):
-        if _GARMENT.search(clause) or _ACCESSORY.search(clause):
-            if _TECHNIQUE.search(clause) or _PALETTE.search(clause):
-                diagnostics.append("ambiguous legacy style clause mixes dress and technique or palette")
-                prefix = re.split(r"\s+(?:and|with)\s+", clause, maxsplit=1, flags=re.I)[0]
-                if _TECHNIQUE.search(prefix) and not (_GARMENT.search(prefix) or _ACCESSORY.search(prefix)):
-                    parts["medium"].append(prefix)
-                continue
-            if _ERA.search(clause):
-                # Preserve safe period modifiers such as “ancient” from “ancient robes”.
-                parts["era"].extend(match.group() for match in _ERA.finditer(clause) if match.group().lower() not in {"era", "age", "period"})
-            parts["dress"].append(clause)
-        elif _OUTDOOR_MARKERS.search(clause) or _SCENE_TIME.search(clause) or _LIGHT_SOURCE.search(clause):
-            if _TECHNIQUE.search(clause):
-                diagnostics.append("ambiguous legacy style clause mixes technique and scenery")
-            parts["palette"].append(clause)
-        elif _TECHNIQUE.search(clause):
-            technique, sep, tail = clause.rpartition(" and ")
-            if sep and _TECHNIQUE.search(technique) and _COLOUR.search(tail) and not _TECHNIQUE.search(tail):
-                parts["medium"].append(technique)
-                parts["palette"].append(tail)
-            else:
-                parts["medium"].append(clause)
-        elif _ERA.search(clause):
-            parts["era"].append(clause)
-        elif _COLOUR.search(clause) or _PALETTE.search(clause):
-            parts["palette"].append(clause)
-        else:
-            diagnostics.append("unclassified legacy style clause")
-            parts["medium"].append(clause)
-    return {key: ", ".join(values) for key, values in parts.items()}, list(dict.fromkeys(diagnostics))
+    return _split_legacy_style(text)
 
 
 _QUOTED = re.compile(r'“[^”]*”|"[^"]*"|‘[^’]*’|(?<!\w)\'[^\'\n]*\'(?!\w)')
@@ -768,17 +840,14 @@ def scene_style(
     override = style_override or global_facts.pop("style_override", None)
     if override:
         approved = split_approved_style(override)[0] if isinstance(override, str) else override
-        medium = [
-            phrase for phrase in _phrases(approved["medium"])
-            if not (_GARMENT.search(phrase) or _ACCESSORY.search(phrase) or _OUTDOOR_MARKERS.search(phrase)
-                    or _SKY_SCENERY.search(phrase) or _SCENE_TIME.search(phrase) or _LIGHT_SOURCE.search(phrase))
-        ]
-        palette = [] if grade else [
-            phrase for phrase in _phrases(approved["palette"])
-            if not (_OUTDOOR_MARKERS.search(phrase) or _SKY_SCENERY.search(phrase)
-                    or _SCENE_TIME.search(phrase) or _LIGHT_SOURCE.search(phrase))
-        ]
-        anchor = ", ".join([*(medium or [NEUTRAL_STYLE_ANCHOR]), *palette, *filter(None, [approved["era"]])])
+        if "lead" in approved:
+            anchor = approved["graded_lead" if grade else "lead"] or NEUTRAL_STYLE_ANCHOR
+        else:
+            medium, palette = approved["medium"], approved["palette"]
+            if grade:
+                medium = _grade_approved_clause(medium)
+                palette = _grade_approved_clause(palette, palette=True)
+            anchor = ", ".join(filter(None, [medium or NEUTRAL_STYLE_ANCHOR, palette, approved["era"]]))
         dress = [approved["dress"]]
     else:
         if grade:

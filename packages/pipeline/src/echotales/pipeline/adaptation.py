@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import shutil
+from itertools import pairwise
 from pathlib import Path
 
 from echotales.pipeline import paths
@@ -441,14 +442,71 @@ def _face_prompt(panel, member, entry, reference_info, traits, token_counter):
     )
 
 
-def _actor_wardrobe(panel, labels, reference_info, reviewed):
+_BACKGROUND_PEOPLE = re.compile(
+    r"\b(?:crowd|mob|throng|onlookers|bystanders|passersby|background (?:figures|people))\b", re.I,
+)
+_UNNAMED_PERSON = re.compile(
+    r"\b(?:a|an) ((?:unidentified |unnamed )?(?:figure|person|man|woman|child|visitor|onlooker|bystander|guard|stranger))\b", re.I,
+)
+
+
+def _unnamed_wardrobe_subject(visual, *, has_cast):
+    # A scene without a projected cast can still show people needing period dress.
+    for group in _BACKGROUND_PEOPLE.finditer(visual):
+        if not re.search(r"\b(?:no|without(?: an?)?)\s+$", visual[:group.start()], re.I):
+            label = group.group().casefold()
+            return label, "wears" if label in {"crowd", "mob", "throng"} else "wear"
+    if (not has_cast and (individual := _UNNAMED_PERSON.search(visual))
+            and not re.search(r"\bwithout\s+$", visual[:individual.start()], re.I)):
+        return individual[1].casefold(), "wears"
+    return "", ""
+
+
+def _attired_labels(clauses, labels):
+    from echotales.pipeline.bible.world_style import _ACCESSORY, _GARMENT
+
+    # A reviewed fact can carry continuity without a wardrobe tag or entity ID.
+    # Attribute nearby clothing to its wearer so one actor's coat does not suppress another's default.
+    names = sorted({label.casefold() for label in labels if label}, key=len, reverse=True)
+    if not names:
+        return set()
+    actor = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, names)) + r")(?!\w)", re.I)
+    clothing = re.compile(
+        rf"{_GARMENT.pattern}|{_ACCESSORY.pattern}|\b(?:wears?|wearing|wore|worn|dressed|clad|outfitted)\b", re.I,
+    )
+    attired = set()
+    for clause in clauses:
+        for sentence in re.split(r"[.!?;\n]", clause):
+            mentions = list(actor.finditer(sentence))
+            for cue in clothing.finditer(sentence):
+                if not mentions:
+                    break
+                before = [match for match in mentions if match.end() <= cue.start()]
+                if before:
+                    attired.add(before[-1].group().casefold())
+                    for left, right in reversed(list(pairwise(before))):
+                        if not re.fullmatch(r"[\s,]*(?:and\s+)?", sentence[left.end():right.start()], re.I):
+                            break
+                        attired.add(left.group().casefold())
+                elif not any(cue.start() < match.end() and match.start() < cue.end() for match in mentions):
+                    attired.add(mentions[0].group().casefold())
+    return attired
+
+
+def _actor_wardrobe(panel, labels, reference_info, reviewed, prompt_clauses, unnamed_subject):
     from echotales.pipeline.render.subjects import is_anonymous
 
-    # The v6 protagonist borrowed a common accessory even when his own robe was
-    # attested. Format defaults next to their wearer and keep them out of face crops.
+    # The matched 2026-12-21 render sent a continuity robe and a second default
+    # for the same wearer. Check the assembled clauses before adding period dress.
     style = reference_info.get("world_style", {})
     attested = reference_info.get("attire", {})
     approved = {row["entity_id"] for row in reviewed.values() if row["kind"] == "wardrobe"}
+    defaults = style.get("wardrobe_defaults", ())
+    accessories = style.get("accessory_defaults", ())
+    aliases = {member.entity_id: {member.name.casefold(), labels[member.entity_id].casefold()} for member in panel.cast}
+    cast_names = set().union(*aliases.values())
+    unnamed, verb = unnamed_subject
+    dressed = _attired_labels(prompt_clauses, cast_names | {unnamed})
     clauses = {}
     for member in panel.cast:
         actor = member.entity_id
@@ -456,12 +514,14 @@ def _actor_wardrobe(panel, labels, reference_info, reviewed):
             continue
         if actor in attested:
             clauses[f"attire_{actor}"] = f"{labels[actor]}: attire: {attested[actor]}"
-        else:
-            defaults = style.get("wardrobe_defaults", ())
+        elif aliases[actor].isdisjoint(dressed):
+            items = defaults
             if len(panel.cast) == 1 and (member.invented or is_anonymous(actor)):
-                defaults = [*defaults, *style.get("accessory_defaults", ())]
-            if defaults:
-                clauses[f"wardrobe_{actor}"] = f"{labels[actor]} wears {', '.join(defaults)}"
+                items = [*defaults, *accessories]
+            if items:
+                clauses[f"wardrobe_{actor}"] = f"{labels[actor]} wears {', '.join(items)}"
+    if unnamed and unnamed not in cast_names | dressed and (defaults or accessories):
+        clauses["wardrobe_background"] = f"{unnamed} {verb} {', '.join([*defaults, *accessories])}"
     return clauses
 
 
@@ -1124,8 +1184,11 @@ def adapt_board(
             protected["shot"] = f"{entry['shot'].replace('_', ' ')} shot"
             state = continuity["panels"][panel.panel_id]
             protected.update(state["protected"])
+            crowd_visual = protected.get("visual", "") if state["visible_cast"] is None else ""
+            unnamed_subject = _unnamed_wardrobe_subject(crowd_visual, has_cast=bool(panel.cast))
             for key, row in continuity.get("render_facts", {}).get("metadata", {}).get(panel.panel_id, {}).items():
-                if key not in reviewed or (row["kind"] == "wardrobe" and row["entity_id"] is None):
+                if key not in reviewed or (row["kind"] == "wardrobe" and row["entity_id"] is None
+                                           and not _attired_labels([row["clause"]], [*labels.values(), unnamed_subject[0]])):
                     protected.pop(key, None)
             if backend == "klein" and state["locked_background"]:
                 protected["reference_roles"] = (
@@ -1158,13 +1221,10 @@ def adapt_board(
             if panel.withheld:
                 protected["concealment"] = "conceal the identity"
             reference_info = design["panels"][panel.panel_id]
-            wardrobe = {}
             if not panel.withheld:
                 for key, value in reference_info.get("design_clauses", {}).items():
                     if key in labels:
                         protected[key] = f"{labels[key]}: {value}"
-                wardrobe = _actor_wardrobe(panel, labels, reference_info, reviewed)
-                protected.update(wardrobe)
             for key, value in (
                 ("acting", entry["acting"]),
                 ("lighting", entry["lighting"]),
@@ -1219,6 +1279,11 @@ def adapt_board(
                 if isinstance(raw_props, (list, tuple))
                 else str(raw_props)
             )
+            wardrobe = {} if panel.withheld else _actor_wardrobe(
+                panel, labels, reference_info, reviewed,
+                [*protected.values(), world_lead, world_setting, props_clause], unnamed_subject,
+            )
+            protected.update(wardrobe)
             design_keys = set(reference_info.get("design_clauses") or {}) if not panel.withheld else set()
             scene_keys = ("shot", "cast", "cast_count", "actor_action", "place", "visual")
             # The V3 medium leads before framing or scene text.

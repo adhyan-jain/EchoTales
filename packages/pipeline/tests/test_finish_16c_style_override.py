@@ -39,8 +39,8 @@ def test_override_skips_induction_and_invalidates_pixels(story_store, tmp_path, 
     result = render(tmp_path, backend='zimage', store=story_store)
     manifest = json.loads(Path(result['manifest']).read_text())
     prompt = capture_requests[0]['prompt']
-    # Spec 18 §1/§3: grounded lantern grade suppresses global palette while dress moves to actor wardrobe.
-    assert prompt.startswith('Ink, ancient, Dim warm lantern glow')
+    # The 2026-12-21 matched GPU run exposed the detached era keyword left by dress parsing.
+    assert prompt.startswith('Ink, Dim warm lantern glow')
     assert 'Mira wears ancient robes' in prompt
     assert 'jade' not in prompt
     assert manifest['style_source'] == 'owner_override'
