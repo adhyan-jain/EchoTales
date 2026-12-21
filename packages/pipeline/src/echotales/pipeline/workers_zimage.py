@@ -44,7 +44,6 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from echotales.core.loss_audit import record_interstage_loss
 from echotales.pipeline.runtime.admission import AdmissionError, verify_placement
 from echotales.pipeline.workers_contract import ImageWorkerRequest, ImageWorkerResponse
 from echotales.pipeline.workers_local import fit_size, plan_chunks
@@ -209,43 +208,53 @@ class LocalZImageWorker:
 
     def _encode(
         self, requests: list[ImageWorkerRequest], sections: list[list[tuple[str, str]]] | None = None
-    ) -> tuple[list[object], list[dict[str, object]]]:
-        """Stage 1: one embedding per prompt (second-to-last hidden state of the chat-templated prompt, as the pipeline
-        does), computed with only the encoder on the card and freed before the transformer loads."""
-        import torch
+    ) -> tuple[list[object], list[dict[str, object]], list[dict[int, object]]]:
+        """Encode scene and portrait prompts in one residency window.
 
-        tok = load_tokenizer(self.root)
+        The old face pass reused scene embeddings, so other cast and wide-shot
+        instructions competed with the portrait reference inside a face crop.
+        """
+        import torch
         from echotales.pipeline.render.coverage import check_token_limit
 
+        tok = load_tokenizer(self.root)
         for request in requests:
             check_token_limit(tok, request.prompt, thinking=True, limit=MAX_TOKENS)
+            for actor in request.face_anchors:
+                if actor.get('prompt'):
+                    check_token_limit(tok, actor['prompt'], thinking=True, limit=MAX_TOKENS)
         started = time.time()
         te = self._load_encoder()
-        out, plans = [], []
+
+        def encode(prompt, encoder):
+            text = tok.apply_chat_template([{"role": "user", "content": prompt}], tokenize=False,
+                                           add_generation_prompt=True, enable_thinking=True)
+            ids = tok(text, return_tensors="pt", add_special_tokens=True, truncation=False).input_ids
+            count = int(ids.shape[1])
+            if count > MAX_TOKENS:
+                raise ValueError(f"encoded prompt has {count} template tokens; backend limit is {MAX_TOKENS}")
+            hidden = encoder(input_ids=ids.cuda(), output_hidden_states=True).hidden_states[-2]
+            return hidden[0].to(torch.bfloat16).cpu(), count
+
+        out, plans, faces = [], [], []
         with torch.no_grad():
-            for i, r in enumerate(requests):
-                text = tok.apply_chat_template([{"role": "user", "content": r.prompt}], tokenize=False,
-                                               add_generation_prompt=True, enable_thinking=True)
-                ids = tok(text, return_tensors="pt").input_ids.cuda()
-                hidden = te(input_ids=ids, output_hidden_states=True).hidden_states[-2]  # type: ignore[operator]
-                out.append(hidden[0].to(torch.bfloat16).cpu())
-                plan = plan_chunks(tok, sections[i] if sections else [("prompt", r.prompt)], size=MAX_TOKENS, sep=" ")
-                plan["template_tokens"] = int(ids.shape[1])
-                if int(ids.shape[1]) > MAX_TOKENS:
-                    record_interstage_loss(
-                        "workers_zimage.encode",
-                        dropped_fields=["prompt_tokens_beyond_MAX_TOKENS"],
-                        reason=f"encoded template tokens ({int(ids.shape[1])}) exceeded MAX_TOKENS={MAX_TOKENS}",
-                        kind="truncation",
-                        context={"template_tokens": int(ids.shape[1]), "max_tokens": MAX_TOKENS},
-                    )
+            for i, request in enumerate(requests):
+                embedding, count = encode(request.prompt, te)
+                out.append(embedding)
+                plan = plan_chunks(tok, sections[i] if sections else [("prompt", request.prompt)], size=MAX_TOKENS, sep=" ")
+                plan["template_tokens"] = count
                 plans.append(plan)
-                logger.info("z-image prompt tokens=%s (+template %s) sections=%s", plan["tokens"], ids.shape[1], plan["sections"])
+                actor_encodings = {actor['index']: encode(actor['prompt'], te) for actor in request.face_anchors
+                                   if actor.get('prompt')}
+                faces.append({i: embedding for i, (embedding, _) in actor_encodings.items()})
+                if actor_encodings:
+                    plan['face_template_tokens'] = {str(i): tokens for i, (_, tokens) in actor_encodings.items()}
+                logger.info("z-image prompt tokens=%s (+template %s) sections=%s", plan["tokens"], count, plan["sections"])
         del te
         gc.collect()
         torch.cuda.empty_cache()
         self._encode_seconds = round(time.time() - started, 1)
-        return out, plans
+        return out, plans, faces
 
     def _ensure_pipe(self) -> object:
         if self._pipe is None:
@@ -314,8 +323,8 @@ class LocalZImageWorker:
     ) -> list[ImageWorkerResponse]:
         """Encode every prompt once, group by active LoRA signature, and denoise.
 
-        Plumbing contract: reference images are tracked on requests and logged cleanly, while `conditioned=True` is reported
-        strictly when an actual adapter (`lora_adapters` or env style LoRA) conditioned the image (never via img2img hacks).
+        The response records the stages that consumed conditioning, including any face crops
+        that passed assignment and were refined in the resident image pipeline.
         """
         import torch
 
@@ -323,7 +332,7 @@ class LocalZImageWorker:
             self.close()  # sequential residency: the encoder must not share the card with the transformer
         self._check_gpu()
         torch.cuda.reset_peak_memory_stats()
-        embeds, plans = self._encode(requests, sections)
+        embeds, plans, face_embeds = self._encode(requests, sections)
         encode_peak = torch.cuda.max_memory_allocated() / 2**30
         pipe = self._ensure_pipe()
         env_style = lora_args(os.environ)
@@ -395,6 +404,14 @@ class LocalZImageWorker:
                         prompt_embeds=[emb.cuda()], height=height, width=width,
                         num_inference_steps=n_steps, guidance_scale=GUIDANCE, generator=gen,
                     ).images[0]
+                face_receipts = []
+                if r.face_anchors:
+                    from echotales.pipeline.render.anchor import refine_zimage_faces
+
+                    image, face_receipts = refine_zimage_faces(pipe, image, r.face_anchors, face_embeds[idx], r.seed)
+                    if any(face['status'] == 'applied' for face in face_receipts):
+                        req_conditioned = True
+                        req_source = '+'.join(filter(None, (req_source, 'anchor_face')))
                 if greyscale:
                     from echotales.pipeline.render.palette import (
                         Palette,
@@ -417,7 +434,7 @@ class LocalZImageWorker:
                 ordered_responses[idx] = ImageWorkerResponse(
                     image_b64=base64.b64encode(buf.getvalue()).decode("ascii"),
                     seed=r.seed, duration_s=duration,
-                    conditioned=req_conditioned, conditioning_source=req_source,
+                    conditioned=req_conditioned, conditioning_source=req_source, face_anchors=face_receipts,
                 )
         return [resp for resp in ordered_responses if resp is not None]
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import os
+import re
 import tempfile
 from pathlib import Path
 
@@ -53,6 +54,56 @@ def renderer_spec(backend: str) -> dict:
     raise ValueError(f'unknown renderer backend: {backend}')
 
 
+def face_anchor_references(actors, receipts):
+    return [{'path': a['path'], 'sha256': r['sha256']}
+            for a, r in zip(actors, receipts, strict=True) if r['status'] == 'applied']
+
+
+def face_conditioning_valid(row, conditioning):
+    if not isinstance(conditioning, dict):
+        return False
+    actors = row.get('face_anchors', [])
+    receipts = conditioning.get('face_anchors', [])
+    source = conditioning.get('source', '')
+    if not isinstance(source, str):
+        return False
+    if not actors:
+        return (receipts == [] and conditioning.get('anchor', 'disabled') == 'disabled'
+                and 'anchor_face' not in source.split('+'))
+    from .anchor import face_receipts_valid
+
+    if not face_receipts_valid(actors, receipts, row['width'], row['height'], row['seed']):
+        return False
+    refs = face_anchor_references(actors, receipts)
+    return (conditioning.get('references') == refs and ('anchor_face' in source.split('+')) == bool(refs)
+            and conditioning.get('anchor') == ('applied' if refs else 'skipped')
+            and (not refs or conditioning.get('applied') is True))
+
+
+def _prepare_face_anchors(actors):
+    # An index binds a face prompt to exact approved bytes independently of detector order.
+    prepared = []
+    identities = set()
+    for index, actor in enumerate(actors):
+        if (not isinstance(actor, dict) or type(actor.get('index')) is not int or actor['index'] != index
+                or not isinstance(actor.get('self_id'), str) or not actor['self_id']
+                or actor['self_id'] in identities or actor.get('position') not in ('left', 'center', 'right', None)):
+            raise ValueError('face_anchors require distinct indexed cast identities')
+        identities.add(actor['self_id'])
+        fields = ('path', 'sha256', 'prompt', 'persona_id', 'asset_id', 'source_type')
+        if any(k in actor for k in ('path', 'sha256', 'prompt', 'asset_id', 'source_type')):
+            if (not all(isinstance(actor.get(k), str) and actor[k].strip() for k in fields)
+                    or not re.fullmatch(r'[0-9a-f]{64}', actor['sha256'])):
+                raise ValueError('face_anchors require a scoped reference, SHA-256 and face prompt')
+            content = Path(actor['path']).read_bytes()
+            if hashlib.sha256(content).hexdigest() != actor['sha256']:
+                raise ValueError('approved reference hash changed before rendering')
+            prepared.append(dict(actor, image_b64=base64.b64encode(content).decode('ascii')))
+        else:
+            prepared.append({k: actor.get(k) for k in ('index', 'self_id', 'persona_id', 'position')})
+    return prepared
+
+
 def render_batch(requests: list[dict], *, backend: str, klein=None) -> list[dict]:
     from echotales.pipeline import runtime_policy
     from echotales.pipeline.render.continuity import (
@@ -78,13 +129,12 @@ def render_batch(requests: list[dict], *, backend: str, klein=None) -> list[dict
             raise ValueError('references must be a list of paths')
         if row.get('control_image') is not None:
             raise ValueError('use control_image_b64 for control images')
-        anchor = row.get('anchor', False)
-        if not isinstance(anchor, bool):
-            raise ValueError('anchor must be a boolean')
-        if anchor and (backend != 'zimage' or len(refs) != 1):
-            raise ValueError('anchor requires zimage and exactly one reference image')
-        if backend == 'zimage' and refs and not anchor:
-            raise ValueError('zimage references require anchor=true')
+        actors = row.get('face_anchors', [])
+        if not isinstance(actors, list) or (actors and backend != 'zimage'):
+            raise ValueError('indexed face_anchors are only supported on zimage')
+        if row.get('anchor') or (backend == 'zimage' and refs):
+            raise ValueError('zimage face references require indexed face_anchors')
+        face_anchors = _prepare_face_anchors(actors)
         if backend == 'stub' and refs:
             raise ValueError('stub cannot consume reference images')
         if backend == 'klein' and any(row.get(k) is not None for k in ('control_image', 'control_image_b64', 'location_plate_b64')):
@@ -103,21 +153,19 @@ def render_batch(requests: list[dict], *, backend: str, klein=None) -> list[dict
                                      reference_images_b64=[base64.b64encode(b).decode('ascii') for b in contents],
                                      control_image_b64=row.get('control_image_b64'), control_scale=row.get('control_scale', 0.65),
                                      location_plate_b64=row.get('location_plate_b64'), location_strength=row.get('location_strength', 0.78),
-                                     lora_adapters=row.get('lora_adapters', []))
+                                     lora_adapters=row.get('lora_adapters', []), face_anchors=face_anchors)
         prepared.append((row, request, coverage, contents))
     if not prepared:
         return []
     responses = []
     timings = {}
     worker_stats = []
+    face_conditioning = {}
     if backend != 'stub':
         if backend == 'zimage':
-            if any(item[0].get('anchor', False) for item in prepared):
-                from .anchor import anchored_worker_class
-                worker = anchored_worker_class()()
-            else:
-                from echotales.pipeline.workers_zimage import LocalZImageWorker
-                worker = LocalZImageWorker()
+            from echotales.pipeline.workers_zimage import LocalZImageWorker
+
+            worker = LocalZImageWorker()
         else:
             from echotales.pipeline.workers_klein import LocalKleinWorker
             worker = klein if klein is not None else LocalKleinWorker()
@@ -135,9 +183,23 @@ def render_batch(requests: list[dict], *, backend: str, klein=None) -> list[dict
                        'pipeline_load_seconds': worker.stats[0]['load_pipe_s']}
         if len(responses) != len(prepared):
             raise RuntimeError('renderer returned an unexpected number of images')
-        for (_, request, _, _), response in zip(prepared, responses, strict=True):
-            if request.reference_images_b64 and backend == 'zimage' and 'anchor_face' not in response.conditioning_source:
-                raise RuntimeError('requested anchor reference was not consumed')
+        for i, ((row, request, _, _), response) in enumerate(zip(prepared, responses, strict=True)):
+            if backend == 'zimage':
+                from .anchor import face_receipts_valid
+
+                actors, faces = request.face_anchors, response.face_anchors
+                if (actors and response.seed != request.seed) or not face_receipts_valid(
+                    actors, faces, request.width, request.height, request.seed,
+                ):
+                    raise RuntimeError('invalid face anchor consumption receipt')
+                refs = face_anchor_references(actors, faces)
+                conditioning = {'applied': response.conditioned, 'source': response.conditioning_source,
+                                'references': refs, 'anchor': 'applied' if refs else 'skipped' if actors else 'disabled'}
+                if actors:
+                    conditioning['face_anchors'] = faces
+                if not face_conditioning_valid(row, conditioning):
+                    raise RuntimeError('invalid face anchor conditioning claims')
+                face_conditioning[i] = conditioning
             if request.control_image_b64 and 'controlnet' not in response.conditioning_source:
                 raise RuntimeError('requested ControlNet conditioning was not applied')
             if request.location_plate_b64 and 'location_plate' not in response.conditioning_source:
@@ -188,8 +250,8 @@ def render_batch(requests: list[dict], *, backend: str, klein=None) -> list[dict
                          'execution': {'prompt_characters': len(request.prompt),
                                        'worker': worker_stats[i] if i < len(worker_stats) else None,
                                        'generation_seconds': responses[i].duration_s if backend != 'stub' else 0.0},
-                         'conditioning': {'applied': conditioned, 'source': source,
+                         'conditioning': face_conditioning.get(i, {'applied': conditioned, 'source': source,
                                           'references': [{'path': p, 'sha256': hashlib.sha256(b).hexdigest()}
-                                                         for p, b in zip(row['references'], contents, strict=True)] if backend == 'klein' or row.get('anchor', False) else [],
-                                          'anchor': 'applied' if row.get('anchor', False) else 'disabled'}})
+                                                         for p, b in zip(row['references'], contents, strict=True)] if backend == 'klein' else [],
+                                          'anchor': 'disabled'})})
     return receipts

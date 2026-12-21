@@ -640,9 +640,6 @@ def _nearest_on_box(face: Box, frm: tuple[float, float]) -> tuple[float, float]:
     return (min(max(frm[0], face[0]), face[2]), min(max(frm[1], face[1]), face[3]))
 
 
-_SLOT_RANK = {"left": 0, "center": 1, "right": 2}
-
-
 def map_speakers_to_boxes(
     cast, face_boxes: list[Box] | None, person_boxes: list[Box] | None = None, spatial_blocking: dict | None = None,
 ) -> dict[str, Box]:
@@ -661,9 +658,10 @@ def map_speakers_to_boxes(
     if not ids or not anchors:
         return {}
     slots = {a.get("entity_id"): a.get("position") for a in (spatial_blocking or {}).get("actors", [])}
-    ranks = [_SLOT_RANK.get(slots.get(i)) for i in ids]
-    if None not in ranks and len(set(ranks)) == len(ranks) == len(anchors):
-        ordered_ids = [i for _, i in sorted(zip(ranks, ids, strict=True))]
+    from echotales.pipeline.render.spatial import order_explicit_slots
+
+    ordered_ids = order_explicit_slots([(i, slots.get(i)) for i in ids])
+    if ordered_ids and len(ordered_ids) == len(anchors):
         ordered = sorted(anchors, key=lambda b: b[0] + b[2])
         return dict(zip(ordered_ids, ordered, strict=True))
     if len(ids) == 1 and len(anchors) == 1:

@@ -19,6 +19,8 @@ from pathlib import Path
 
 import blind_pairs
 from echotales.pipeline.adaptation import _render
+from echotales.pipeline.bible.world_style import NEUTRAL_STYLE_ANCHOR
+from echotales.pipeline.render.engine import face_conditioning_valid
 from echotales.pipeline.render.semantic_compiler import validate_prompt
 from echotales.pipeline.runtime.admission import verify_models
 
@@ -108,6 +110,10 @@ def prepare(config):
         }
         if len(ref_blobs) == 1:
             frozen['reference'] = ref_blobs[0][0]
+            face_prompt = case.get('face_prompt', f'{NEUTRAL_STYLE_ANCHOR} Close-up portrait, one face.')
+            if not isinstance(face_prompt, str) or not face_prompt.strip():
+                raise ValueError('face_prompt must be a nonempty portrait prompt')
+            frozen['face_prompt'] = face_prompt
         if isinstance(case.get('sequence_id'), str) and case['sequence_id'].strip():
             frozen['sequence_id'] = case['sequence_id'].strip()
         result.append((frozen, [blob for _, blob in ref_blobs]))
@@ -146,11 +152,17 @@ def run(config, out, *, renderer=None, verifier=None):
             request = {k: case[k] for k in ('prompt', 'protected', 'seed', 'width', 'height')}
             request.update(
                 panel_id=ident,
-                references=[str(p) for p in ref_paths] if (backend == 'klein' or use_zimage_anchor) else [],
+                references=[str(p) for p in ref_paths] if backend == 'klein' else [],
                 output_path=str(root / backend / (ident + '.png')),
             )
             if use_zimage_anchor:
-                request['anchor'] = True
+                # B2's frozen fixture binds its sole subject to the supplied bytes.
+                subject = case['cast'][0]
+                request['face_anchors'] = [{
+                    'index': 0, 'self_id': subject, 'persona_id': subject, 'position': None,
+                    'path': str(ref_paths[0]), 'sha256': expected_hashes[0], 'prompt': case['face_prompt'],
+                    'asset_id': f'b2:{ident}', 'source_type': 'benchmark_fixture',
+                }]
             started = time.monotonic()
             try:
                 if [_sha(p.read_bytes()) for p in ref_paths] != expected_hashes:
@@ -173,7 +185,7 @@ def run(config, out, *, renderer=None, verifier=None):
                     ('references' in conditioning.get('source', ''))
                     if backend == 'klein'
                     else (
-                        ('anchor_face' in conditioning.get('source', '') and conditioning.get('anchor') == 'applied')
+                        (face_conditioning_valid(request, conditioning) and conditioning.get('anchor') == 'applied')
                         if use_zimage_anchor
                         else True
                     )

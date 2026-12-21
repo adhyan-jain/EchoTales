@@ -34,6 +34,7 @@ class ImageWorkerRequest:
     steps: int = 25
     guidance_scale: float = 6.0
     model_family: str = "qwen-image-edit"
+    face_anchors: list[dict[str, Any]] = field(default_factory=list)
 
     def to_input_dict(self) -> dict[str, Any]:
         return {
@@ -47,6 +48,7 @@ class ImageWorkerRequest:
             "steps": self.steps,
             "guidance_scale": self.guidance_scale,
             "model_family": self.model_family,
+            **({"face_anchors": self.face_anchors} if self.face_anchors else {}),
         }
 
 
@@ -60,6 +62,7 @@ class ImageWorkerResponse:
     status: str = "COMPLETED"
     conditioned: bool = False
     conditioning_source: str = ""
+    face_anchors: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def image_bytes(self) -> bytes:
