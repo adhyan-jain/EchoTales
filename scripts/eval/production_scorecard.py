@@ -175,6 +175,7 @@ def _scorecard(run_dir, source_evidence=None, benchmark=None):
         coverage[name] = {'layout_complete': layout_ok, 'files_present': paths_ok}
         if not layout_ok or not paths_ok:
             flags.append('export_coverage_incomplete')
+    display_text = []
     try:
         board = _read(root / 'storyboard.json')
         if board.get('model_id') != source_meta.get('model'):
@@ -184,6 +185,32 @@ def _scorecard(run_dir, source_evidence=None, benchmark=None):
         letter_coverage = letters == expected_letters
         if not letter_coverage:
             flags.append('lettering_coverage_incomplete')
+        # Report shortened/omitted display text separately so evidence verification stays exact on Letter.text.
+        board_letters = {
+            (p['panel_id'], i): letter
+            for p in board['panels']
+            for i, letter in enumerate(p.get('letters', []))
+        }
+        if exports.get('letters'):
+            for x in exports['letters']:
+                src = board_letters.get((x.get('panel_id'), x.get('index')), {})
+                display_text.append({
+                    'panel_id': x.get('panel_id'),
+                    'index': x.get('index'),
+                    'kind': x.get('kind'),
+                    'display_text': x.get('display_text') if x.get('display_text') is not None else (src.get('display_text') or x.get('text')),
+                    'omitted': bool(x.get('omitted', src.get('display_omit', False))),
+                })
+        else:
+            for p in board['panels']:
+                for i, letter in enumerate(p.get('letters', [])):
+                    display_text.append({
+                        'panel_id': p['panel_id'],
+                        'index': i,
+                        'kind': letter.get('kind'),
+                        'display_text': letter.get('display_text') or letter.get('text'),
+                        'omitted': bool(letter.get('display_omit', False)),
+                    })
     except (OSError, ValueError, KeyError, TypeError):
         letter_coverage = None
         flags.append('storyboard_missing')
@@ -246,7 +273,7 @@ def _scorecard(run_dir, source_evidence=None, benchmark=None):
                         and all(isinstance(benchmark.get(k), str) and re.fullmatch(r'[0-9a-f]{64}', benchmark[k]) for k in ('freeze_sha256', 'ballots_sha256', 'calibration_sha256')))
     if not benchmark_ok:
         flags.append('benchmark_unverified')
-    return {'status': 'unverified' if flags else 'eligible', 'flags': sorted(set(flags)), 'provenance': {'files_sha256': files, 'manifest_digest': manifest.get('digest'), 'source_key': manifest.get('source_key'), 'source_evidence_sha256': hashlib.sha256(json.dumps(evidence, sort_keys=True).encode()).hexdigest() if evidence else None}, 'panels': {'planned': len(ids), 'verified_images': verified_images}, 'exports': coverage, 'lettering_complete': letter_coverage, 'overflow': exports.get('overflow', []), 'device_sessions': sessions, 'iterations': sum(1 + bool(v.get('refinement')) for v in records.values()), 'benchmark': benchmark, 'smoke': {'status': 'complete' if manifest.get('status') == 'complete' else 'incomplete'}, 'quality_gate': {'status': 'unverified' if flags else 'eligible', 'flags': sorted(set(flags))}}
+    return {'status': 'unverified' if flags else 'eligible', 'flags': sorted(set(flags)), 'provenance': {'files_sha256': files, 'manifest_digest': manifest.get('digest'), 'source_key': manifest.get('source_key'), 'source_evidence_sha256': hashlib.sha256(json.dumps(evidence, sort_keys=True).encode()).hexdigest() if evidence else None}, 'panels': {'planned': len(ids), 'verified_images': verified_images}, 'exports': coverage, 'lettering_complete': letter_coverage, 'display_text': display_text, 'overflow': exports.get('overflow', []), 'device_sessions': sessions, 'iterations': sum(1 + bool(v.get('refinement')) for v in records.values()), 'benchmark': benchmark, 'smoke': {'status': 'complete' if manifest.get('status') == 'complete' else 'incomplete'}, 'quality_gate': {'status': 'unverified' if flags else 'eligible', 'flags': sorted(set(flags))}}
 
 
 def scorecard(run_dir, source_evidence=None, benchmark=None):

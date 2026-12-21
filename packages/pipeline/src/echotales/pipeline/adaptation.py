@@ -34,8 +34,50 @@ def _digest(value):
     ).hexdigest()
 
 
+def _known_names(board, store) -> set[str]:
+    """Collect character names from board cast and store selves for caption grounding."""
+    names: set[str] = set()
+    for seg in board.segments:
+        for member in seg.present_cast:
+            if isinstance(member.name, str) and member.name.strip():
+                names.add(member.name.strip())
+    for panel in board.panels:
+        for member in panel.cast:
+            if isinstance(member.name, str) and member.name.strip():
+                names.add(member.name.strip())
+    if store is not None and hasattr(store, "all_selves"):
+        for entity in store.all_selves(board.novel_id):
+            label = getattr(entity, "canonical_label", "")
+            if isinstance(label, str) and label.strip():
+                names.add(label.strip())
+    return names
+
+
+def _n_blocks_by_chapter(board, store) -> dict[float, int]:
+    """Fetch block counts for chapters referenced by board segments."""
+    out: dict[float, int] = {}
+    if store is None or not hasattr(store, "get_chapter"):
+        return out
+    for ch_num in {seg.chapter for seg in board.segments}:
+        chapter = store.get_chapter(board.novel_id, ch_num)
+        if chapter is not None and getattr(chapter, "blocks", None):
+            out[ch_num] = len(chapter.blocks)
+    return out
+
+
+def _has_narration_captions(board) -> bool:
+    """True when any narration letter already carries display_text or display_omit."""
+    from echotales.pipeline.storyboard.schema import LetterKind
+
+    return any(
+        letter.kind == LetterKind.NARRATION and (letter.display_text is not None or letter.display_omit)
+        for panel in board.panels
+        for letter in panel.letters
+    )
+
+
 def _adaptation_digest(board, *, data_root, source_key, quality, backend, source_metadata,
-                       rendering_dependency):
+                       rendering_dependency, caption_receipts_digest=None, story_pos_digest=None):
     """One cache identity shared by CLI recovery and actual adaptation."""
     from echotales.pipeline.render.continuity import plan_continuity
 
@@ -52,10 +94,14 @@ def _adaptation_digest(board, *, data_root, source_key, quality, backend, source
         continuity['render_facts'] = facts
         for panel_id, clauses in facts['panels'].items():
             continuity['panels'][panel_id]['protected'].update(clauses)
+    # Include caption receipts digest even when stub mode keeps text unchanged so resume
+    # never mixes captioned and uncaptioned runs; include narrated-in-place digest so
+    # chapter block-count changes invalidate stale reference caches.
     digest = _digest({"rendering_dependency": rendering_dependency, "schema": 1,
                       "board": board.model_dump(mode="json"), "source": source_key,
                       "quality": quality, "backend": backend, "source_metadata": source_metadata,
-                      "continuity": continuity})
+                      "continuity": continuity, "caption_receipts_digest": caption_receipts_digest,
+                      "story_pos_digest": story_pos_digest})
     return digest, continuity
 
 
@@ -551,6 +597,7 @@ def adapt_board(
     automatic=False,
     corrections_path=None,
     out_suffix=None,
+    captions=False,
 ):
     if (
         quality not in ("preview", "standard", "high")
@@ -607,12 +654,40 @@ def adapt_board(
                 f"model verification failed: {verification['models'][model]['errors']}"
             )
         renderer_integrity = verification["models"][model]
+    from echotales.pipeline.bible.references import assign_narrated_in_place_positions
+
+    prior_positions = {seg.segment_id: (seg.story_pos, seg.story_pos_source) for seg in board.segments}
+    board = assign_narrated_in_place_positions(board, _n_blocks_by_chapter(board, store))
+    story_pos_assignments = {
+        seg.segment_id: {"story_pos": seg.story_pos, "story_pos_source": seg.story_pos_source}
+        for seg in board.segments
+        if (seg.story_pos, seg.story_pos_source) != prior_positions.get(seg.segment_id)
+    }
+    story_pos_digest = _digest(story_pos_assignments)
+    caption_receipts = None
+    caption_receipts_digest = None
+    if captions and not _has_narration_captions(board):
+        from echotales.pipeline.llm.client import ModelClient
+        from echotales.pipeline.storyboard.captions import write_captions
+
+        # LLM caption pass runs and unloads before any image worker starts so the
+        # two models never share the 8 GB GPU (director-first / compute.py rule).
+        release_render()
+        llm = ModelClient(store=store)
+        try:
+            board, caption_receipts = write_captions(board, llm, known_names=_known_names(board, store))
+        finally:
+            unload = getattr(llm, "unload", None)
+            if callable(unload):
+                unload()
+        caption_receipts_digest = _digest(caption_receipts)
     rendering_dependency = _render_dependency_digest(backend, renderer_integrity)
     from echotales.pipeline.render.continuity import apply_continuity
 
     digest, continuity = _adaptation_digest(
         board, data_root=data_root, source_key=source_key, quality=quality, backend=backend,
         source_metadata=source_metadata, rendering_dependency=rendering_dependency,
+        caption_receipts_digest=caption_receipts_digest, story_pos_digest=story_pos_digest,
     )
     render_board = board.model_copy(deep=True)
     for panel in render_board.panels:
@@ -664,6 +739,12 @@ def adapt_board(
         manifest = json.loads(manifest_path.read_text())
     if renderer_integrity is not None:
         manifest["renderer_integrity"] = renderer_integrity
+    if story_pos_assignments:
+        manifest["story_pos_assignments"] = story_pos_assignments
+    if caption_receipts is not None:
+        _write(out / "captions.json", caption_receipts)
+        manifest["captions"] = "captions.json"
+        manifest["captions_digest"] = caption_receipts_digest
     from echotales.pipeline.bible.design import build_design_plan
     from echotales.pipeline.render.spatial import plan_spatial
 
@@ -1401,7 +1482,30 @@ def adapt_board(
             and item.get("text") == letter.text
             and item.get("kind") == letter.kind.value
         ]
-        lettering.append({"panel_id": panel.panel_id, "accepted": True, "lettered_span_ids": spans})
+        # Report shortened/omitted display text separately from exact evidence matching.
+        display_entries = [
+            {
+                "index": index,
+                "kind": letter.kind.value,
+                "display_text": (
+                    item.get("display_text")
+                    if (item := letters.get((panel.panel_id, index))) and item.get("display_text") is not None
+                    else (letter.display_text or letter.text)
+                ),
+                "omitted": bool(
+                    (item := letters.get((panel.panel_id, index))).get("omitted", letter.display_omit)
+                    if item
+                    else letter.display_omit
+                ),
+            }
+            for index, letter in enumerate(panel.letters)
+        ]
+        lettering.append({
+            "panel_id": panel.panel_id,
+            "accepted": True,
+            "lettered_span_ids": spans,
+            "display_text": display_entries,
+        })
     audience_plan = plan_sequence(
         board,
         quality="fast" if quality == "preview" else quality,

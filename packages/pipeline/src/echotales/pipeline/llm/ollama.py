@@ -16,6 +16,7 @@ Two accommodations for small models, both deliberate:
 
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import time
@@ -164,6 +165,15 @@ class OllamaProvider(LLMProvider):
             context_truncated=hit_ctx,
             done_reason=done_reason,
         )
+
+    def unload(self) -> None:
+        """Evict the model from GPU VRAM (keep_alive=0) so diffusion never shares the 8 GB card."""
+        with contextlib.suppress(httpx.HTTPError):
+            self._client.post(
+                f"{self.host}/api/generate",
+                json={"model": self._model, "keep_alive": 0},
+                timeout=15.0,
+            )
 
     def close(self) -> None:
         self._client.close()

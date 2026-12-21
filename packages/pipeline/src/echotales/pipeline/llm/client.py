@@ -339,6 +339,21 @@ class ModelClient:
             detail="; ".join(problems),
         )
 
+    def unload(self) -> None:
+        """Unload and release cached providers so the LLM and image model never share the 8 GB GPU."""
+        for provider in list(self._providers.values()):
+            unload = getattr(provider, "unload", None)
+            if callable(unload):
+                unload()
+            close = getattr(provider, "close", None)
+            if callable(close):
+                close()
+        self._providers.clear()
+        if self._override is not None:
+            unload = getattr(self._override, "unload", None)
+            if callable(unload):
+                unload()
+
     def require_ready(self, tasks: set[Task] | None = None) -> None:
         """Raise unless every needed model (or those `tasks` use) is available."""
         result = self.preflight(tasks)

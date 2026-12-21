@@ -23,6 +23,11 @@ def build_parser() -> argparse.ArgumentParser:
         default="",
         help="Optional suffix appended to the adaptation run version name (vN_<suffix>).",
     )
+    parser.add_argument(
+        "--captions",
+        action="store_true",
+        help="Run the local grounded caption pass on narration letters before rendering.",
+    )
     return parser
 
 
@@ -46,6 +51,7 @@ def main(argv: list[str] | None = None):
             resume=True,
             automatic=True,
             out_suffix=out_suffix,
+            captions=args.captions,
         )
     images = [Path(p) for p in result['exports']['formats']['comic']['paths'] if p.endswith('.png')]
     pdf_name = f"RI_CH1_CONSTRAINED_{out_suffix}" if out_suffix else "RI_CH1_CONSTRAINED"
