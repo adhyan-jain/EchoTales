@@ -2,6 +2,46 @@
 
 **Goal:** Produce a readable, visually coherent full-chapter novel-to-manga adaptation with small local models on an RTX 4060 Laptop GPU (8 GB VRAM, 15 GB host RAM). Test whether explicit narrative state, direction, and continuity constraints close the quality gap with larger-model workflows. Finish Reverend Insanity (RI) chapter 1 first, then Lord of the Mysteries (LotM) chapter 1, then Omniscient Reader’s Viewpoint (ORV) chapter 1. Full chapters and reviewable PDFs are the deliverable. Manga-to-anime follows a credible manga result. Audio is secondary.
 
+## Status 2026-12-21 evening: shipped path back at the v69 bar on the protagonist
+
+**Result:** the shipped runner (`ri_reviewed_render.py --backend zimage --quality high`) now matches v69 on beats s03 and s04: colour dark-donghua look, period robes, single frames, the same Fang Yuan face, hair and torn green robes across panels. The run is `v6_t17c-full` under `data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/`. The verdict for each run is in `data/novels/RI/panels/ch1/VERSIONS.md`.
+
+**What caused the bad output.** A same-seed ablation found each cause by changing one thing at a time:
+- The negated `single_frame` clause produced 2-3 sub-panel collages. Z-Image runs without classifier-free guidance, so negated nouns prime the thing they forbid.
+- A neutral lead with no palette gave sepia images.
+- No era or dress in the prompt gave modern clothes.
+- Fictional design-sheet labels ("silhouette: tall tapered outline, palette: blue silver charcoal") drew a giant shadow figure and grey scenes.
+
+**Commits:**
+
+| Commit | Change |
+| --- | --- |
+| `357b7955` | Ticket 16: Z-Image prompt without negations, per-novel world profile, 768x1152 |
+| `69b228a2` | Ticket 16b: per-claim validation, partial profile |
+| `e83aa527` | 16c: owner-approved per-novel style lead (`echotales bible style`) before induction |
+| `9a0b6ea8`, `c33b7c6c` | Ticket 17: face anchors on wide, medium and multi-person panels from approved portraits (`persona refimg-register-cast`); the design rebuild keeps anchors |
+| `161a255d` | 17b: a stale body pin resolves from the story position |
+| `709c5c08` | 17c: fictional design labels stay out of scene prompts |
+| `6052f5d6` | Ticket 06: captions and story positions wired in |
+| `6d4695da` | Re-export from saved art |
+
+**Data setup in the RI ch1 render DB.** Backup: `reverend-insanity-ch1.pre-t17-2026-12-21.db`.
+- Personas rebuilt with ticket 07 (Fang Yuan body1/body2, split at the rebirth).
+- Bible lock v2 (machine-reviewed diagnostic, like v1).
+- Approved style lead v1.
+- cast_v2 faces registered for both bodies.
+- Face registration: `scripts/eval/ri_ch1_identity_setup.py`.
+
+**Decision (owner 2026-12-21):** local qwen3:8b cannot induce a novel's look. It returned abstractions, then "monochrome" with unrelated evidence. So the owner-approved per-novel lead comes first, and induction is only the fallback.
+
+**Open:**
+- s01 draws Fang Yuan in a crowd instead of the accusing elder (storyboard).
+- Every Fang Yuan panel wears a jade crown (the dress phrase in the lead).
+- The palette is one-note crimson (no lighting curve yet).
+- Teen panels before the body2 disclosure (blocks 80-82) get no face, by design.
+- LotM and ORV have no owner scene gold or story contract, and no approved style lead or cast picks yet.
+- Owner annotation in the Studio is still pending.
+
 ## Status 2026-12-21: regression found, finish-line plan in progress
 
 **Regression (owner, confirmed by Claude side by side):** the 2026-12-18 chapter below (`RI_CH1_CONSTRAINED.pdf`, v2) is far worse than the 2026-12-02 v3 sentinels (`data/novels/RI/panels/ch1/v69_v3-world-anchor/`). Sheet: v69 vs v2 on the same six beats. Fang Yuan's face changes in every panel, the opening crowd looks modern, and the style is generic western comic, not dark donghua.
