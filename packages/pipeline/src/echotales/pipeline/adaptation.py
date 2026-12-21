@@ -380,11 +380,17 @@ def _plan_face_anchors(panel, entry, reference_info, spatial, *, quality, backen
              if actor["position_source"] == "visual"}
     actors = []
     for i, member in enumerate(panel.cast):
-        actor = {"index": i, "self_id": member.entity_id, "persona_id": member.persona_id,
+        # The board can predate a body split; only the disclosure-scoped audit
+        # can authorize a different body for this actor's approved face.
+        persona_id = next((event["to"] for event in reference_info.get("audit", [])
+                           if event.get("reason") == "persona_repinned"
+                           and event.get("self_id") == member.entity_id
+                           and event.get("from") == member.persona_id), member.persona_id)
+        actor = {"index": i, "self_id": member.entity_id, "persona_id": persona_id,
                  "position": slots.get(member.entity_id)}
         eligible = [ref for ref in reference_info.get("face_anchors", [])
                     if ref["self_id"] == member.entity_id
-                    and (member.persona_id is None or ref["persona_id"] == member.persona_id)]
+                    and (persona_id is None or ref["persona_id"] == persona_id)]
         if len(eligible) == 1:
             ref = eligible[0]
             actor.update({key: ref[key] for key in ("persona_id", "asset_id", "path", "sha256", "source_type")})

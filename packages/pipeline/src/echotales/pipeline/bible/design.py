@@ -12,6 +12,7 @@ from echotales.pipeline.bible.concepts import choose_completion
 from echotales.pipeline.bible.references import (
     load_manifests,
     references_for_panel,
+    resolve_member_personas,
     resolve_panel_coordinates,
 )
 from echotales.pipeline.bible.world_style import scene_style
@@ -80,12 +81,7 @@ def build_design_plan(
         for member in panel.cast:
             if member.invented or member.entity_id not in prominent:
                 continue
-            state = selector.resolver.state_of(member.entity_id, target_kind=TargetKind.SELF,
-                                               position=position, knowledge_pos=cutoff,
-                                               include_plausible=False)
-            personas = set(state.persona_ids)
-            if member.persona_id:
-                personas &= {member.persona_id}
+            personas = resolve_member_personas(selector.resolver, member, position, cutoff)
             if len(personas) != 1:
                 continue
             persona = next(iter(personas))

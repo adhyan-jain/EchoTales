@@ -143,6 +143,23 @@ def register_cast_portrait(record: VisualAssetRecord, *, novel_root: Path, selec
     return manifest
 
 
+def resolve_member_personas(resolver, member, position, cutoff):
+    """Preserve valid pins while recovering bodies changed by a persona rebuild.
+
+    RI ch1's old board pinned the previous body after its interval ended; the
+    replacement must still be certain and disclosed at this panel's cutoff.
+    """
+    state = resolver.state_of(member.entity_id, target_kind=TargetKind.SELF,
+                              position=position, knowledge_pos=cutoff, include_plausible=False)
+    personas = set(state.persona_ids)
+    if not member.persona_id or member.persona_id in personas:
+        return {member.persona_id} if member.persona_id else personas
+    # Repin only a stale epoch of this same self (a body it really had). An id the self was never
+    # bound to is an explicit request for another body, which must not borrow this body's face.
+    own = {b.persona_id for b in resolver.store.get_self_persona_bindings(self_id=member.entity_id)}
+    return personas if member.persona_id in own else set()
+
+
 def references_for_panel(store, board, panel, *, data_root, manifest_cache=None, include_face_anchors=True) -> dict:
     """Return safe reference paths, grounded appearance clauses, and an audit trail.
 
@@ -150,7 +167,7 @@ def references_for_panel(store, board, panel, *, data_root, manifest_cache=None,
     segment is conditioned only when it carries a validated `story_pos`
     (see `resolve_panel_coordinates`); otherwise its characters are left unconditioned.
     """
-    result = {"references": [], "design_clauses": {}, "rejected": [], "reference_hashes": {}, "provenance": [], "face_anchors": {}}
+    result = {"references": [], "design_clauses": {}, "rejected": [], "reference_hashes": {}, "provenance": [], "face_anchors": {}, "audit": []}
     if store is None or panel.withheld or not panel.source_blocks:
         result["rejected"].append({"reason": "missing_scope_or_withheld"})
         return result
@@ -234,14 +251,13 @@ def references_for_panel(store, board, panel, *, data_root, manifest_cache=None,
             continue
         # Only a unique, explicitly compatible body can contribute bodily facts. include_plausible=False matches
         # VisualMemorySelector.select, so the body chosen for facts is the body the selector will admit.
-        state = selector.resolver.state_of(member.entity_id, target_kind=TargetKind.SELF,
-                                           position=position, knowledge_pos=cutoff, include_plausible=False)
-        personas = set(state.persona_ids)
-        if member.persona_id:
-            personas &= {member.persona_id}
+        personas = resolve_member_personas(selector.resolver, member, position, cutoff)
         member_registry = registry
         if len(personas) == 1:
             pid = next(iter(personas))
+            if member.persona_id and member.persona_id != pid:
+                result['audit'].append({'self_id': member.entity_id, 'reason': 'persona_repinned',
+                                        'from': member.persona_id, 'to': pid})
             attrs = selector.resolver.resolve_admissible_attributes(pid, target_kind=TargetKind.PERSONA,
                                                                       position=position, knowledge_pos=cutoff)
             values = {a.key: a.value for a in attrs if a.key in APPEARANCE_KEYS and a.value}
@@ -265,7 +281,7 @@ def references_for_panel(store, board, panel, *, data_root, manifest_cache=None,
                         else:
                             member_registry.register(r)
         request = VisualRequest(self_id=member.entity_id, story_pos=position, discourse_cutoff=cutoff,
-                                target_persona_id=member.persona_id, policy=policy)
+                                target_persona_id=next(iter(personas)) if len(personas) == 1 else None, policy=policy)
         selection = selector.select(request, member_registry)
         result['rejected'].extend({'self_id': member.entity_id, 'asset_id': ev.asset_id,
                                    'reason': ev.rejection_reason.value} for ev in selection.candidate_evaluations
