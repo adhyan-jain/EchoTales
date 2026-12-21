@@ -60,6 +60,36 @@ def _run(items, **kw):
     return out, {(r["panel_id"], r["letter_index"]): r for r in receipts}, llm
 
 
+def test_too_long_captions_get_one_grounded_batch_repair():
+    long_caption = "The old gate of the mountain sect stood open as Lin Fan walked through the cold mist"
+    invented_long = "Zhao Wei walks through the old gate of the mountain sect in the cold morning mist"
+
+    class RepairLLM(FakeLLM):
+        def complete(self, task, prompt, schema, **kw):
+            self.calls.append((task, prompt))
+            items = ([_item("p1", 0, text=long_caption), _item("p1", 2, text=long_caption),
+                      _item("p2", 0, text="Zhao watches the rain."), _item("p2", 1, text=invented_long)]
+                     if len(self.calls) == 1 else
+                     [_item("p1", 0, text="Lin Fan walks through the mist."),
+                      _item("p1", 2, text="Zhao reaches the gate.")])
+            return SimpleNamespace(value=schema.model_validate({"items": items}))
+
+    llm = RepairLLM()
+    out, receipts = write_captions(_board(), llm, known_names=NAMES)
+    rec = {(r["panel_id"], r["letter_index"]): r for r in receipts}
+    assert len(llm.calls) == 2
+    prompt = llm.calls[1][1]
+    assert long_caption in prompt and LONG in prompt and str(len(long_caption.split())) in prompt
+    assert "Zhao watches the rain." not in prompt and invented_long not in prompt
+    assert out.panels[0].letters[0].display_text == "Lin Fan walks through the mist."
+    assert rec[("p1", 0)]["repaired"] is True
+    assert out.panels[0].letters[2].display_text is None
+    assert rec[("p1", 2)]["reason"].startswith("invented_name")
+    assert rec[("p1", 2)]["repaired"] is True
+    assert rec[("p2", 0)]["reason"].startswith("invented_name")
+    assert not rec[("p2", 0)].get("repaired", False)
+
+
 def test_only_narration_changes_and_speech_is_untouched():
     items = [_item("p1", 0, text="Lin Fan walks through the mist."), _item("p1", 1, text="Hi."),
              _item("p1", 3, "omit")]

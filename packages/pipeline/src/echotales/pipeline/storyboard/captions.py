@@ -103,6 +103,10 @@ def grounding_failure(display_text: str, source_text: str, known_names: set[str]
         return "empty_caption"
     if n_words > MAX_CAPTION_WORDS:
         return f"too_long:{n_words}_words"
+    return _fact_failure(display_text, source_text, known_names)
+
+
+def _fact_failure(display_text: str, source_text: str, known_names: set[str]) -> str:
     vocab = _vocab(source_text, known_names)
     for seq in _name_sequences(display_text):
         if any(w.lower() not in vocab for w in seq):
@@ -182,11 +186,47 @@ def write_captions(board: Storyboard, llm, *, known_names: set[str]) -> tuple[St
             answers = {(it.panel_id, it.letter_index): it for it in res.value.items}
         except LLMError as exc:
             error = f"llm_error:{type(exc).__name__}"
+        # The 2026-12-21 RI pass lost 29 of 34 captions to length; retry only when no other check fails.
+        repairs = []
+        for p in batch:
+            for i, letter in enumerate(p.letters):
+                item = answers.get((p.panel_id, i))
+                if (letter.kind == LetterKind.NARRATION and item is not None and item.action == "caption"
+                        and grounding_failure(item.display_text, letter.text, known_names).startswith("too_long:")
+                        and not _fact_failure(item.display_text, letter.text, known_names)):
+                    repairs.append((p.panel_id, i, letter, item))
+        repaired_answers: dict[tuple[str, int], CaptionItem] = {}
+        if repairs:
+            prompt = (
+                f"Shorten each previous caption to at most {MAX_CAPTION_WORDS} words, preserving the same content "
+                "and adding no facts. Return caption actions only, one item per line, as JSON: "
+                '{"items":[{"panel_id":"...","letter_index":0,"action":"caption","display_text":"..."}]}\n\n'
+                + "\n\n".join(
+                    f"panel_id: {pid}\nletter_index: {i}\nsource line: {letter.text}\n"
+                    f"previous caption ({len(item.display_text.split())} words): {item.display_text}"
+                    for pid, i, letter, item in repairs
+                )
+            )
+            try:
+                res = llm.complete(Task.CAPTION, prompt, CaptionAnswers, system=_SYSTEM,
+                                   novel_id=board.novel_id, chapter=board.chapter)
+                repaired_answers = {(it.panel_id, it.letter_index): it for it in res.value.items}
+            except LLMError:
+                pass
+        repair_keys = {(pid, i) for pid, i, _, _ in repairs}
         for p in batch:
             for i, letter in enumerate(p.letters):
                 if letter.kind != LetterKind.NARRATION:
                     continue
-                receipts.append(_decide(by_id[p.panel_id], i, letter, answers.get((p.panel_id, i)), error, known_names))
+                key = (p.panel_id, i)
+                item = answers.get(key)
+                repaired = repaired_answers.get(key)
+                if repaired is not None and repaired.action == "caption":
+                    item = repaired
+                receipt = _decide(by_id[p.panel_id], i, letter, item, error, known_names)
+                if key in repair_keys:
+                    receipt["repaired"] = True
+                receipts.append(receipt)
     return new, receipts
 
 
