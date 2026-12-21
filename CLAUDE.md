@@ -83,7 +83,7 @@ source .venv/bin/activate      # uv-managed venv already present at repo root
 python3 -m pytest packages/core/tests packages/pipeline/tests   # no GPU needed
 ```
 
-core+pipeline suite (not re-run after the 2026-12-12 commits 99ecca54 and 4550b3ef): 3,810 passed, 0 failed, 3 skipped, 1 xfailed (2026-12-10 on master, `ECHOTALES_LLM_MODE=stub`, `-o addopts=""`; ruff 170 vs baseline 202, so `test_lint_ratchet` passes; see HANDOFF 1); webview jest: 258 (29 suites); research: 29 is as of 2026-10-19 and was not re-run. Root `pyproject` testpaths lists only
+full suite (2026-12-22, reader-r01 tree on master): 4,489 passed, 35 skipped, 1 xfailed (earlier core+pipeline count 3,810 on 2026-12-10; `ECHOTALES_LLM_MODE=stub`, `-o addopts=""`; ruff 170 vs baseline 202, so `test_lint_ratchet` passes; see HANDOFF 1); webview jest: 258 (29 suites); research: 29 is as of 2026-10-19 and was not re-run. Root `pyproject` testpaths lists only
 core and pipeline; pass `packages/research/tests` explicitly (and `-o addopts=""`) to include research.
 
 Everything is stub-first: `ECHOTALES_LLM_MODE=stub` and `--image-engine
