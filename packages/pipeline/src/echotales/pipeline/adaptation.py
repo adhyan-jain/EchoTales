@@ -893,10 +893,17 @@ def adapt_board(
     get_chapter = getattr(store, "get_chapter", None) if store is not None else None
     chapter = get_chapter(board.novel_id, board.chapter) if callable(get_chapter) else None
     source_blocks = {block.index: block.text for block in chapter.blocks if block.block_type.is_story_content} if chapter else {}
-    from echotales.pipeline.storyboard.scene_objects import project_scene, visual_text
+    from echotales.pipeline.storyboard.scene_objects import (
+        frame_text,
+        orientation_clause,
+        plural_subject,
+        project_scene,
+        visual_text,
+    )
 
-    scene_projection = {pid: (objects, absent, place, old_heads)
-                        for pid, objects, absent, place, old_heads in project_scene(render_board, source_blocks)}
+    scene_projection = {pid: (objects, absent, place, old_heads, frame)
+                        for pid, objects, absent, place, old_heads, frame in project_scene(render_board, source_blocks)}
+    scene_frames = {pid: row[4] for pid, row in scene_projection.items()}
     reviewed_rules = dict(continuity.get("render_facts", {}).get("metadata", {}))
     subjects = {}
     for panel in render_board.panels:
@@ -904,7 +911,7 @@ def adapt_board(
         visible = state["visible_cast"]
         if visible is not None:
             panel.cast = [member for member in panel.cast if member.entity_id in visible]
-        _, absent, _, old_heads = scene_projection[panel.panel_id]
+        _, absent, _, old_heads, _ = scene_projection[panel.panel_id]
         panel.visual = visual_text(panel.visual, absent, old_heads)
         source = source_blocks.get(min(panel.source_blocks), "") if panel.source_blocks else ""
         subject = project_subject(panel, source, fixed_view=bool(state["locked_background"]), visibility_bound=visible is not None)
@@ -982,7 +989,7 @@ def adapt_board(
     design = build_design_plan(
         store, render_board, data_root=data_root, quality=quality, world_profile=world_profile,
         style_override=override["text"] if override else None,
-        reviewed_rules=reviewed_rules, source_blocks=source_blocks,
+        reviewed_rules=reviewed_rules, source_blocks=source_blocks, frames=scene_frames,
         include_face_anchors=backend == "zimage" and quality == "high",
     )
     _write(out / "continuity.json", continuity)
@@ -1095,7 +1102,7 @@ def adapt_board(
             design = build_design_plan(
                 store, render_board, data_root=data_root, quality=quality, extra_manifests=extra_manifests,
                 world_profile=world_profile, style_override=override["text"] if override else None,
-                reviewed_rules=reviewed_rules, source_blocks=source_blocks,
+                reviewed_rules=reviewed_rules, source_blocks=source_blocks, frames=scene_frames,
                 # The rebuild after sheet generation must keep face anchors, or high quality (the only
                 # mode that makes sheets) silently loses every anchor the first plan assigned.
                 include_face_anchors=backend == "zimage" and quality == "high",
@@ -1154,7 +1161,7 @@ def adapt_board(
                 for k, v in entry["protected"].items()
                 if k in ("visual", "place", "story_time") and v.strip()
             }
-            objects, absent, destination, old_heads = scene_projection[panel.panel_id]
+            objects, absent, _, old_heads, frame = scene_projection[panel.panel_id]
             subject = subjects[panel.panel_id]
             if subject.get("solo"):
                 protected["visual"] = panel.visual
@@ -1175,7 +1182,8 @@ def adapt_board(
             reviewed = reviewed_rules.get(panel.panel_id, {})
             evidence = " ".join([source, *(row["clause"] for row in reviewed.values() if row["kind"] == "setting")])
             if protected.get("visual"):
-                protected["visual"] = project_panel_light_text(protected["visual"], evidence, withheld=panel.withheld)
+                protected["visual"] = project_panel_light_text(
+                    protected["visual"], evidence, withheld=panel.withheld, frame=frame)
             if not protected.get("visual"):
                 protected.pop("visual", None)
             labels = {member.entity_id: member.name or member.entity_id for member in panel.cast}
@@ -1287,10 +1295,21 @@ def adapt_board(
                 if isinstance(raw_props, (list, tuple))
                 else str(raw_props)
             )
-            if destination is not None:
+            # The frame owns the place: a segment place that a later entry replaced, or that the walls
+            # contradict, is never dispatched next to lighting resolved from the same text.
+            if frame.place is not None:
                 protected.pop("place", None)
-                if destination:
-                    protected["place"] = destination
+                if place_clause := frame.place_clause:
+                    protected["place"] = place_clause
+            if weather_clause := frame.weather_clause:
+                protected["weather"] = weather_clause
+            if orientation := orientation_clause(
+                    frame, panel.visual, group=len(panel.cast) > 1 or plural_subject(panel.visual)):
+                protected["orientation"] = orientation
+            protected = {key: clean for key, value in protected.items()
+                         if (clean := value if key in {"lighting", "weather", "orientation"} else frame_text(value, frame))}
+            world_setting = frame_text(world_setting, frame)
+            props_clause = frame_text(props_clause, frame)
             wardrobe = {} if panel.withheld else _actor_wardrobe(
                 panel, labels, reference_info, reviewed,
                 [*protected.values(), world_lead, world_setting, props_clause], unnamed_subject,
@@ -1307,7 +1326,7 @@ def adapt_board(
             object_keys = [f"scene_object_{index}" for index in range(len(objects))]
             protected.update(zip(object_keys, objects, strict=True))
             design_keys = set(reference_info.get("design_clauses") or {}) if not panel.withheld else set()
-            scene_keys = ("shot", "cast", "cast_count", "actor_action", "place", "visual")
+            scene_keys = ("shot", "cast", "cast_count", "actor_action", "orientation", "place", "weather", "visual")
             # The V3 medium leads before framing or scene text.
             tier1 = [
                 *([world_lead] if world_lead else []),

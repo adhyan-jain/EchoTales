@@ -32,7 +32,7 @@ _ALIASES = {
 
 def build_design_plan(
     store, board, *, data_root, quality, extra_manifests=(), world_profile=None, style_override=None,
-    include_face_anchors=False, reviewed_rules=None, source_blocks=None,
+    include_face_anchors=False, reviewed_rules=None, source_blocks=None, frames=None,
 ) -> dict:
     """Plan per-panel designs; uncertain story time and embodiment abstain.
 
@@ -57,7 +57,11 @@ def build_design_plan(
         source_blocks = {b.index: b.text for b in chapter.blocks if b.block_type.is_story_content} if chapter else {}
     # The approved lead bypasses induction. The indoor and night grades still
     # need their own evidence from the reviewed scene and disclosed narration.
-    grades = scene_lighting_map(board, source_blocks, reviewed_rules or {})
+    if frames is None:
+        from echotales.pipeline.storyboard.scene_objects import project_scene
+
+        frames = {pid: frame for pid, *_rest, frame in project_scene(board, source_blocks)}
+    grades = scene_lighting_map(board, source_blocks, reviewed_rules or {}, frames)
     approved, diagnostics = split_approved_style(style_override) if style_override else (None, [])
     panels, concepts = {}, []
     for panel in board.panels:
@@ -76,6 +80,7 @@ def build_design_plan(
         info["world_style"] = scene_style(
             segments.get(panel.segment_id), panel, extracted_facts=facts,
             source_blocks=source_blocks, style_override=approved, grade=grades[panel.panel_id],
+            frame=frames[panel.panel_id],
         )
         panels[panel.panel_id] = info
         if not selector or not chapter or (info['rejected'] and any(

@@ -126,7 +126,9 @@ def test_lighting_dispatch_progression_locality_and_resume(tmp_path, story_store
     assert "afternoon" in grades[0] and "sunset" in grades[1] and "dusk" in grades[3]
     assert grades[1] == grades[2] and grades[4] == grades[5] and grades[8] == ""
     assert "candle" in grades[4] and "warm" in grades[4].lower()
-    assert "lantern" in grades[6] and "rain" in grades[6] and "cool" in grades[6].lower()
+    # The rain here is "outside the corridor" and audible; it encoded the R02 bug when this asserted rain light
+    # in a covered corridor. An interior keeps its own lamp light and never takes weather without an opening.
+    assert grades[6] == "Dim warm lantern glow and deep shadows" and "rain" not in grades[6]
     assert "moonlight" in grades[7] and "cool" in grades[7].lower()
     assert len(set(grades)) == 7
 

@@ -6,6 +6,12 @@ import re
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
 
+from echotales.pipeline.bible.world_style import (
+    _OUTDOOR_MARKERS,
+    _RAIN,
+    _UNASSERTED,
+    classify_setting_scope,
+)
 from echotales.pipeline.reader.quotes import QUOTE
 from echotales.pipeline.segment.presence import _parser
 
@@ -56,6 +62,18 @@ _WEAR = re.compile(r"wear\w*|wore|worn|cloth(?:e|es|ed|ing)|dress(?:es|ed|ing)?|
 _CONTACT = {"on", "beside", "behind", "under", "above", "against", "between", "around", "along"}
 # A manner phrase ("in a similar fashion", "in a quiet way") borrows the spatial preposition.
 _MANNER = {"similar", "same", "different", "quiet", "strange", "certain", "particular", "special", "peculiar"}
+# Frame grammar. The apertures and light nouns are what a camera can see through or be lit by; whether a
+# place is enclosed is never read from a building word but from the construction around it.
+_OPENING = re.compile(r"windows?|doors?|doorways?|archways?|gates?|shutters?|openings?|balcon(?:y|ies)|verandas?", re.I)
+_LIGHT_NOUN = re.compile(r"lights?|lamps?|candles?|lanterns?|torch(?:es)?|bulbs?|chandeliers?", re.I)
+# "the sound of rain on the roof" and "rain drummed" are heard from inside; they say nothing about what is seen.
+_AUDIBLE = re.compile(
+    r"sounds?|noises?|patter\w*|drumm?\w*|hiss\w*|rattl\w*|echo\w*|hear\w*|heard|listen\w*|tapp\w*|pound\w*|roar\w*|"
+    r"whisper\w*", re.I)
+_CEASE = re.compile(r"stop\w*|ceas\w*|eas(?:e|es|ed|ing)|clear\w*|lift\w*|end(?:s|ed|ing)?|fad\w*", re.I)
+_ENCLOSING = re.compile(r"fill\w*|echo\w*|resound\w*|crowd\w*|pack\w*|lin(?:e|ed|es)", re.I)
+_ACT = re.compile(r"fac(?:e|es|ed|ing)|kneel\w*|knelt|bow\w*|prostrat\w*|pray\w*", re.I)
+_TOWARD = {"before", "toward", "towards", "facing"}
 _COPULA = re.compile(r"be|is|was|were|are|been|being", re.I)
 _SUBJECT = {"nsubj", "nsubjpass"}
 _NOMINAL = {"NOUN", "PROPN"}
@@ -75,6 +93,14 @@ class BlockEvidence:
     absent: set[str] = field(default_factory=set)
     present: set[str] = field(default_factory=set)
     destination: str | None = None
+    # Frame facts. A place change in the block clears the ones stated before it.
+    enclosure: str = ""  # "interior" | "exterior" | "" when the block does not say
+    opening: str = ""  # a stated window/door phrase, e.g. "open window"
+    weather: str = ""  # a visible weather word as written ("rain"), never a sound of it
+    exposed: bool = False  # the weather is stated of the open world, not seen through an opening
+    weather_ended: bool = False
+    lights: list[str] = field(default_factory=list)
+    facing: tuple[str, str] | None = None  # (phrase, head) of the object a group act is directed at
 
 
 def _noun_head(token):
@@ -151,6 +177,26 @@ def _destination(root, parent, verb):
                 and parent.doc[parent.i - 1].lower_ == "now"))):
         return "enter"
     return None
+
+
+_FRONTED = {"in", "at", "within", "amid", "across"}
+
+
+def _fronted_locative(token, root, verb, sentence):
+    """"introduce" for "In the middle of the town stood a great chapel." opening a block.
+
+    A real chapter's village establishing shots took the ceremony pavilion's lights because nothing marked
+    the move. Containment prepositions only: "Behind the altar stood a bell" stays a fixture of the room.
+    """
+    if sentence.start != 0 or root is not token or token.pos_ != "NOUN" or token.i < verb.i:
+        return None
+    if root.dep_ not in {"dobj", "attr", "nsubj"} or not _PLACEMENT.fullmatch(verb.text) or verb.dep_ != "ROOT":
+        return None
+    if not _described(token) or _NOT_PHYSICAL.fullmatch(token.lower_):
+        return None
+    fronted = [c for c in verb.children if c.dep_ == "prep" and c.i < verb.i and c.lower_ in _FRONTED
+               and any(g.dep_ == "pobj" and g.pos_ == "NOUN" for g in c.children)]
+    return "introduce" if fronted else None
 
 
 def _nominal_phrase(token, sentence_start):
@@ -287,6 +333,71 @@ def _tier(token, root, parent, verb):
         return 1
     return 1 if token.dep_ in {"attr", "poss"} or root.dep_ in _SUBJECT else 3
 
+def _bare_chunk(chunk):
+    # Source words only: the article and possessive are scenery grammar, not part of the object's name.
+    tokens = list(chunk)
+    while tokens and tokens[0].pos_ in {"DET", "PRON"}:
+        tokens.pop(0)
+    # A sentence-initial capital is position, not a name.
+    return " ".join(t.text if t.pos_ == "PROPN" or t.i != t.sent.start else t.lower_ for t in tokens)
+
+
+def _frame_facts(sentence, result):
+    """Add one asserted sentence's enclosure, opening, weather, light and facing evidence to *result*."""
+    chunks = {i: chunk for chunk in sentence.noun_chunks for i in range(chunk.start, chunk.end)}
+    audible = any(_AUDIBLE.fullmatch(t.text) for t in sentence)
+    asserted = not _UNASSERTED.search(sentence.text)
+    interior = exterior = False
+    opening = ""
+    for token in sentence:
+        low = token.lower_
+        has_object = any(child.dep_ == "pobj" for child in token.children)
+        if low in {"inside", "indoors"} and token.pos_ in {"ADP", "ADV"} and (
+                not has_object or (_MOVEMENT.fullmatch(token.head.text) or _PLACEMENT.fullmatch(token.head.text)
+                                   or re.fullmatch(r"kneel\w*|knelt|gather\w*", token.head.text, re.I))):
+            # "memories buried deep inside the heart" turned seven cliff-top panels into a room:
+            # "inside X" places people only when X is where someone goes, stands or kneels.
+            interior = True
+        # "outside the corridor" places the rain relative to a room; only the bare adverb says where we are.
+        elif low in {"outside", "outdoors"} and token.pos_ == "ADV":
+            exterior = True
+        if token.pos_ == "NOUN" and _OPENING.fullmatch(token.text) and token.i in chunks:
+            opening = opening or _bare_chunk(chunks[token.i])
+        if (token.pos_ == "NOUN" and _LIGHT_NOUN.fullmatch(token.text) and token.i in chunks and asserted
+                and token.dep_ not in {"compound"}):
+            phrase = _bare_chunk(chunks[token.i])
+            if phrase and phrase not in result.lights:
+                result.lights.append(phrase)
+        if token.pos_ == "NOUN" and token.dep_ in {"nsubjpass", "nsubj"} and not _NOT_PHYSICAL.fullmatch(low):
+            # "The hall was filled with ...", "the nave echoed with ...": the subject is enclosed by what fills it.
+            verb = token.head
+            if (_ENCLOSING.fullmatch(verb.text) and any(c.dep_ == "prep" and c.lower_ == "with" for c in verb.children)
+                    and not _OUTDOOR_MARKERS.search(low)):
+                interior = True
+        if token.pos_ in {"VERB", "AUX"} and _ACT.fullmatch(token.text) and asserted:
+            for child in token.children:
+                target = child
+                if child.dep_ == "prep" and child.lower_ in _TOWARD:
+                    target = next((g for g in child.children if g.dep_ == "pobj"), None)
+                elif not (child.dep_ == "dobj" and token.lower_ == "facing"):
+                    continue
+                if target is not None and target.pos_ == "NOUN" and target.i in chunks:
+                    result.facing = (_bare_chunk(chunks[target.i]), target.lower_)
+    for token in sentence:
+        if token.pos_ == "NOUN" and _RAIN.fullmatch(token.text):
+            if token.dep_ in {"nsubj", "nsubjpass"} and _CEASE.fullmatch(token.head.text):
+                result.weather_ended = True
+            elif not audible and asserted:
+                result.weather = token.lower_
+                result.exposed = not opening and not any(
+                    t.lower_ == "outside" and t.pos_ == "ADP" for t in sentence)
+    if opening and not audible:
+        result.opening = opening
+    if interior:
+        result.enclosure = "interior"
+    elif exterior:
+        result.enclosure = "exterior"
+
 
 @lru_cache(maxsize=256)
 def block_evidence(text: str) -> BlockEvidence:
@@ -333,11 +444,21 @@ def block_evidence(text: str) -> BlockEvidence:
             if term := _absent_term(token):
                 result.absent.add(term)
                 continue
-            if (move := _destination(root, parent, verb)):
-                result.destination = _nominal_phrase(token, sentence.start).text if move == "enter" else ""
+            if (move := _destination(root, parent, verb) or _fronted_locative(token, root, verb, sentence)):
+                result.destination = _nominal_phrase(token, sentence.start).text if move in {"enter", "introduce"} else ""
                 result.objects.clear()
                 result.present.clear()
                 eligible.clear()
+                result.enclosure = result.opening = result.weather = ""
+                result.exposed = result.weather_ended = False
+                result.lights.clear()
+                result.facing = None
+                # Going into a common-noun place encloses us; a proper name ("Marrow Hill") or a marked
+                # open-air noun says nothing about walls.
+                # A structure introduced by a fronted locative says nothing about walls yet.
+                result.enclosure = "interior" if (
+                    move == "enter" and token.pos_ == "NOUN" and not _OUTDOOR_MARKERS.search(result.destination)
+                ) else ""
                 continue
             if ((root.dep_ in _SUBJECT and verb.dep_ not in {"ccomp", "xcomp"})
                     or (token.pos_ == "PROPN" and parent.lower_ in {"beside", "alongside"})):
@@ -356,6 +477,7 @@ def block_evidence(text: str) -> BlockEvidence:
                         and not _NOT_PHYSICAL.fullmatch(token.lower_) and token.lower_ not in agents):
                     eligible[token] = _nominal_phrase(token, sentence.start)
                     tiers[token] = tiers.get(parent.head, 3)
+        _frame_facts(sentence, result)
         result.objects.extend(
             replace(item, tier=tiers[head]) for head, item in _object_phrases(
                 sentence, dict(sorted(eligible.items(), key=lambda kv: kv[0].i))))
@@ -470,6 +592,104 @@ def visual_text(text: str, blocked: re.Pattern | None, old_heads: frozenset[str]
             kept.append(clause)
     return text if clauses == kept else ", ".join(kept)
 
+@dataclass(frozen=True)
+class SceneFrame:
+    """The one reading of the setting at a panel, from the source disclosed up to it.
+
+    A real chapter graded every panel after a rainy opening "Cool diffuse rain light" and drew the
+    lit indoor prayer as a grey outdoor courtyard, because place, lighting and weather were each kept
+    by their own tracker. Every setting-dependent clause now reads this object instead.
+    """
+
+    enclosure: str = "unknown"  # interior | exterior | unknown (unknown adds no setting wording)
+    place: str | None = None  # None: the panel is outside any segment and keeps its planned place
+    opening: str = ""
+    weather: str = ""
+    lights: tuple[str, ...] = ()
+    facing: str = ""
+    since: int = -1  # first block of the current place
+
+    @property
+    def scope(self) -> str:
+        return {"interior": "indoor", "exterior": "outdoor"}.get(self.enclosure, "unknown")
+
+    @property
+    def ambient_rain(self) -> bool:
+        return bool(self.weather) and self.enclosure == "exterior"
+
+    @property
+    def rain_visible(self) -> bool:
+        # Weather is world state outdoors; indoors it exists only through a stated opening.
+        return bool(self.weather) and (self.enclosure == "exterior" or (self.enclosure == "interior" and bool(self.opening)))
+
+    @property
+    def place_clause(self) -> str:
+        place = frame_text(self.place or "", self)
+        if self.enclosure == "interior" and place:
+            return f"inside the {_ARTICLE.sub('', place)}"
+        return place
+
+    @property
+    def weather_clause(self) -> str:
+        return f"{self.weather} outside the {self.opening}" if (
+            self.weather and self.enclosure == "interior" and self.opening) else ""
+
+
+_ARTICLE = re.compile(r"^(?:the|a|an)\s+", re.I)
+_CONTRADICTS_INTERIOR = re.compile(r"\b(?:courtyards?|outdoors?|exterior)\b", re.I)
+
+
+def _without(text: str, pattern: re.Pattern) -> str:
+    if not pattern.search(text):
+        return text
+    # Removed, never negated: Z-Image runs CFG-free, so "no rain" primes rain.
+    phrase = re.compile(
+        r"\s*\b(?:in|at|on|across|over|through|under|into|within|amid|beneath|by)\s+"
+        r"(?:(?:the|a|an|its|their|this|that)\s+)?(?:[\w'-]+\s+){0,2}?" + pattern.pattern, re.I)
+    kept = []
+    for clause in re.split(r"(?<=[.!?])\s+|[;,]\s*", text):
+        if pattern.search(clause):
+            clause = phrase.sub("", clause)
+            if pattern.search(clause) or not re.search(r"\w", clause):
+                continue
+        if clause.strip():
+            kept.append(clause.strip())
+    return ", ".join(kept)
+
+
+def frame_text(text: str, frame: SceneFrame) -> str:
+    """Drop what contradicts the frame: weather it cannot see, and outdoor wording inside walls."""
+    if not text:
+        return text
+    if not frame.rain_visible:
+        text = _without(text, _RAIN)
+    if frame.enclosure == "interior":
+        text = _without(text, _CONTRADICTS_INTERIOR)
+    return text
+
+
+_KNEEL = re.compile(r"\b(?:kneel\w*|knelt|prostrat\w*)\b", re.I)
+_BOW = re.compile(r"\b(?:bow\w*|kowtow\w*)\b", re.I)
+
+
+def plural_subject(text: str) -> bool:
+    # A group is a plural or counted subject ("twelve people kneel"), read from grammar, not from a cast count alone.
+    nlp = _parser()
+    if nlp is None or not text:
+        return False
+    return any(t.dep_ == "nsubj" and (t.tag_ in {"NNS", "NNPS"} or any(c.dep_ == "nummod" for c in t.children))
+               for t in nlp(text))
+
+
+def orientation_clause(frame: SceneFrame, visual: str, *, group: bool) -> str:
+    """Face a stated altar: kneeling and bowing figures turn to the object the text says they face."""
+    if not frame.facing:
+        return ""
+    verb = "kneeling" if _KNEEL.search(visual) else "bowing" if _BOW.search(visual) else ""
+    if not verb:
+        return ""
+    return f"all facing the {frame.facing}" if group else f"{verb} toward the {frame.facing}"
+
 
 def project_scene(board, source_blocks: dict[int, str]):
     # Rebuild from the source prefix even for a previously saved storyboard.
@@ -482,17 +702,19 @@ def project_scene(board, source_blocks: dict[int, str]):
         first = min(panel.source_blocks, default=-1)
         cast_names = {member.name for member in panel.cast if member.name}
         if first not in source_blocks or (segment is not None and segment.chapter != board.chapter):
-            yield panel.panel_id, [], None, None, frozenset()
+            yield panel.panel_id, [], None, None, frozenset(), SceneFrame()
             continue
         if segment is None or not segment.block_from <= first <= segment.block_to:
             evidence = block_evidence(source_blocks[first])
-            yield panel.panel_id, [], absent_pattern(evidence.absent, evidence.present, cast_names), None, frozenset()
+            yield panel.panel_id, [], absent_pattern(evidence.absent, evidence.present, cast_names), None, frozenset(), SceneFrame()
             continue
         objects = []
         old_heads = set()
         absent, present = set(), set()
         destination = None
         prefix = []
+        enclosure, opening, weather, place, since = "", "", "", segment.place, segment.block_from
+        lights, stated, exposed = (), [], False
         for block in range(segment.block_from, min(first, segment.block_to) + 1):
             if block in withheld and block != first:
                 continue
@@ -504,6 +726,25 @@ def project_scene(board, source_blocks: dict[int, str]):
                 objects.clear()
                 present.clear()
                 prefix.clear()
+                # A place change resets the frame: weather, lamps and an altar belong to the old place.
+                enclosure = opening = weather = ""
+                exposed, stated = False, []
+                place, since = evidence.destination, block
+            if block in withheld:
+                # A withheld beat discloses nothing about its setting beyond the planned place.
+                prefix.append(text)
+                absent.update(evidence.absent)
+                present.update(evidence.present)
+                objects.extend(replace(item, block=block) for item in evidence.objects)
+                continue
+            enclosure = evidence.enclosure or enclosure
+            opening = evidence.opening or opening
+            weather = "" if evidence.weather_ended else evidence.weather or weather
+            exposed = False if evidence.weather_ended else evidence.exposed or exposed
+            if block == first:
+                lights = tuple(evidence.lights)
+            if evidence.facing:
+                stated.append(evidence.facing)
             prefix.append(text)
             absent.update(evidence.absent)
             present.update(evidence.present)
@@ -517,6 +758,7 @@ def project_scene(board, source_blocks: dict[int, str]):
         # objects (never absent/present/identity, which stay prefix-bound), stops at the next
         # place change and never leaves the segment, so nothing from another place or chapter enters.
         ahead_absent = set()
+        ahead_enclosure = ""
         for block in range(first + 1, segment.block_to + 1):
             if block in withheld:
                 continue
@@ -524,7 +766,12 @@ def project_scene(board, source_blocks: dict[int, str]):
             if evidence.destination is not None:
                 break
             ahead_absent.update(evidence.absent)
+            # Walls are part of the room's set too: the prayer shots came before "the hall was filled
+            # with light thuds" and went out with no interior wording, which Z-Image draws as a courtyard.
+            ahead_enclosure = ahead_enclosure or evidence.enclosure
             objects.extend(replace(item, block=block) for item in evidence.objects)
+            if evidence.facing:
+                stated.append(evidence.facing)
         object_blocked = absent_pattern(absent | ahead_absent, present, cast_names)
         phrases = []
         if not panel.withheld and panel.layer == segment.layer and panel.layer not in {"imagined", "dream"}:
@@ -532,4 +779,15 @@ def project_scene(board, source_blocks: dict[int, str]):
             # elders" standing in a corridor became a prop in twelve panels they were absent from.
             people = frozenset(name.casefold() for name in (*cast_names, *board_names, *(n for n in present if n[:1].isupper())))
             phrases = scene_object_phrases(objects, object_blocked, first=first, people=people)
-        yield panel.panel_id, phrases, blocked, destination, frozenset(old_heads - {item.head for item in objects})
+        # Only a stated object can be faced, so "facing the door" never invents an altar.
+        heads = {item.head for item in objects}
+        facing = next((phrase for phrase, head in reversed(stated) if head in heads), "")
+        if not enclosure and exposed:
+            enclosure = "exterior"  # text evidence of the open world beats the planned place
+        enclosure = enclosure or ahead_enclosure
+        if not enclosure:
+            # Only a frame still unknown after reading its own blocks falls back to the planned place.
+            enclosure = {"indoor": "interior", "outdoor": "exterior"}.get(
+                classify_setting_scope(place or "", panel.visual), "unknown")
+        frame = SceneFrame(enclosure, place, opening, weather, lights, facing, since)
+        yield panel.panel_id, phrases, blocked, destination, frozenset(old_heads - {item.head for item in objects}), frame

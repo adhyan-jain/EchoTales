@@ -661,8 +661,6 @@ def _light_cues(clauses: list[str]) -> dict[str, str]:
             cues["time"] = periods[0]
         if _MOON.search(clause):
             cues["moon"] = "moonlight"
-        if _RAIN.search(clause):
-            cues["rain"] = "rain"
         for match in _LIGHT_SOURCE.finditer(clause):
             source = match.group().lower()
             if not (source.endswith(("lit", "light")) or _LIT.search(clause)):
@@ -674,9 +672,11 @@ def _light_cues(clauses: list[str]) -> dict[str, str]:
     return cues
 
 
-def _grade(scope: str, time: str, moon: bool, rain: bool, warm: str) -> str:
+def _grade(scope: str, time: str, moon: bool, rain: bool, warm: str, lights: tuple[str, ...] = ()) -> str:
     # Cliff v6 held its approved look. Step the ambient grade only when the story
     # actually advances, while keeping practical lights independent of the sky.
+    # A rainy opening once graded a lit indoor prayer "Cool rain light": rain never outranks an interior.
+    rain = rain and scope != "indoor"
     if moon or rain:
         cool = ("Cool moonlight and deep shadows" if moon else
                 "Cool rain light and deep shadows" if time == "night" else "Cool diffuse rain light")
@@ -685,6 +685,9 @@ def _grade(scope: str, time: str, moon: bool, rain: bool, warm: str) -> str:
         return f"Warm {warm} glow against {cool.lower()}" if warm else cool
     if warm:
         return f"Dim warm {warm} glow and deep shadows"
+    if scope == "indoor" and lights:
+        # Stated lights that no lit-verb cue graded ("bright lights filled the chapel"): use the source words.
+        return f"Warm practical interior light from {', '.join(lights)}"
     if scope == "indoor":
         return {
             "night": "Dim cool night shadows", "dusk": "Fading indirect dusk light",
@@ -700,24 +703,28 @@ def _grade(scope: str, time: str, moon: bool, rain: bool, warm: str) -> str:
     }.get(time, "")
 
 
-def scene_lighting_map(board, source_blocks: dict[int, str], reviewed: dict) -> dict[str, str]:
+def scene_lighting_map(board, source_blocks: dict[int, str], reviewed: dict, frames: dict) -> dict[str, str]:
     # Reviewed v6 scenes omit story_time. Keep state per segment with its first
-    # disclosed block as the only local evidence, resetting at scene cuts.
+    # disclosed block as the only local evidence, resetting at scene cuts. Weather, enclosure and lamps
+    # come from the panel's resolved scene frame, never from a per-segment rain accumulator.
     segments = {segment.segment_id: segment for segment in board.segments}
     grades = {}
     last_segment = None
     for panel in board.panels:
         segment = segments.get(panel.segment_id)
+        frame = frames[panel.panel_id]
         if panel.segment_id != last_segment:
-            time, warm, moon, rain = "", "", False, False
-            latest = -1
+            time, warm, moon, lit = "", "", False, ()
+            latest, since = -1, frame.since
             last_segment = panel.segment_id
+        if frame.since != since:
+            warm, moon, lit, since = "", False, (), frame.since  # a place change leaves the old place's lamps behind
         if (not segment or panel.withheld or not panel.source_blocks or panel.shape == "text_only"
                 or panel.layer != segment.layer or panel.layer in {"imagined", "dream"}):
             grades[panel.panel_id] = ""
             continue
         first = min(panel.source_blocks)
-        scope = classify_setting_scope(segment.place, panel.visual)
+        scope = frame.scope
         source = _light_cues(narrated_clauses(source_blocks.get(first, "")))
         settings = [
             row["clause"]
@@ -741,19 +748,23 @@ def scene_lighting_map(board, source_blocks: dict[int, str], reviewed: dict) -> 
                     time = candidate
             warm = cues.get("warm", warm)
             moon = "moon" in cues or moon
-            rain = "rain" in cues or rain
+            # Lamps stated in this panel's own block join those of earlier panels in the same place.
+            lit = (*lit, *(light for light in frame.lights if light not in lit))
             latest = first
-        grades[panel.panel_id] = _grade(scope, time, moon, rain, warm)
+        grades[panel.panel_id] = _grade(scope, time, moon, frame.ambient_rain, warm, lit)
     return grades
 
 
-def project_panel_light_text(text: str, evidence: str, *, withheld: bool) -> str:
+def project_panel_light_text(text: str, evidence: str, *, withheld: bool, frame) -> str:
     # A first-block grade alone would still let future sources through the
     # protected visual field. Strip only clauses containing unsupported light cues.
+    # A rain clause the frame cannot see (indoors without a stated opening) is as unsupported as a lamp.
     trusted = " ".join(narrated_clauses(evidence))
     cues = _light_cues(narrated_clauses(evidence))
     kept = []
     for clause in _phrases(text):
+        if _RAIN.search(clause) and not frame.rain_visible:
+            continue
         lights = [*_LIGHT_SOURCE.findall(clause), *_MOON.findall(clause)]
         if not lights:
             kept.append(clause)
@@ -815,11 +826,12 @@ def scene_style(
     style_override: str | dict | None = None,
     source_blocks: dict[int, str] | None = None,
     grade: str = "",
+    frame=None,
 ) -> dict:
     """Assemble scene-local style metadata grounded in the panel and segment scope."""
     place = segment.place if segment else ""
     visual = panel.visual if panel else ""
-    scope = classify_setting_scope(place, visual)
+    scope = frame.scope if frame is not None else classify_setting_scope(place, visual)
     facts = extracted_facts or {}
     global_facts = _global_style_facts(facts, scope)
     dress = [value for key in ("dress", "wardrobe", "colors_attire") for value in _claim_values(global_facts, key)]
