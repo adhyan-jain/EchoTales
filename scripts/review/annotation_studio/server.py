@@ -18,6 +18,7 @@ import json
 import logging
 import mimetypes
 import re
+import threading
 import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -62,6 +63,11 @@ except ImportError:  # launched as `python server.py`: the Studio directory is s
     from validate_workspace import summary_text, validate_workspace
 
 log = logging.getLogger(__name__)
+
+#: One lock for every read-modify-write of the workspace and candidate files. The server is threaded: two quick
+#: approvals (or an approval during an autosave) each loaded the same workspace, appended their own record and
+#: saved, so the later save silently dropped the earlier human edit. Re-entrant because `apply_review` saves.
+_STORE_LOCK = threading.RLock()
 
 STATIC_DIR = Path(__file__).resolve().parent
 DEFAULT_OUT_DIR = Path("data/gold/ri_studio")
@@ -138,6 +144,7 @@ def _default_workspace(novel_id: str) -> dict[str, Any]:
         "events": [],
         "claims": [],
         "probes": [],
+        "speakers": [],
     }
 
 
@@ -162,6 +169,16 @@ def save_workspace_and_export(
     payload: dict[str, Any],
 ) -> dict[str, Any]:
     """Persist workspace JSON and export EchoTales-compatible human gold JSONLs."""
+    with _STORE_LOCK:
+        return _save_workspace_and_export(out_dir, store, novel_id, payload)
+
+
+def _save_workspace_and_export(
+    out_dir: Path,
+    store: Store,
+    novel_id: str,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     annotator = str(payload.get("annotator", "")).strip() or "owner"
     ws = _default_workspace(novel_id)
@@ -249,6 +266,8 @@ def save_workspace_and_export(
         "claims": f"{novel_id}-claims.jsonl",
         "probes": f"{novel_id}-probes.jsonl",
         "characters": f"{novel_id}-characters.jsonl",
+        # Reader-silver speaker lines: evidence-only rows, deliberately not GoldMentions (see LAYERS).
+        "speakers": f"{novel_id}-speakers.jsonl",
     }
     exported: dict[str, str] = {"mentions": str(mentions_out)}
     for key, fname in sidecars.items():
@@ -295,6 +314,7 @@ def _counts(ws: dict[str, Any]) -> dict[str, Any]:
         "events": len(ws.get("events", [])),
         "claims": len(ws.get("claims", [])),
         "probes": len(ws.get("probes", [])),
+        "speakers": len(ws.get("speakers", [])),
         "by_category": by_cat,
         "by_chapter": by_ch,
     }
@@ -309,6 +329,12 @@ class ReviewError(ValueError):
 
 
 def apply_review(out_dir: Path, store: Store, novel_id: str, body: dict[str, Any]) -> dict[str, Any]:
+    """Locked wrapper: the whole load-modify-save of one review is a single critical section."""
+    with _STORE_LOCK:
+        return _apply_review(out_dir, store, novel_id, body)
+
+
+def _apply_review(out_dir: Path, store: Store, novel_id: str, body: dict[str, Any]) -> dict[str, Any]:
     """Approve / reject / correct one machine candidate.
 
     Approve and correct copy the record into the human workspace as `human_verified` with reviewer,
@@ -361,7 +387,7 @@ def apply_review(out_dir: Path, store: Store, novel_id: str, body: dict[str, Any
     ws["annotator"] = ws.get("annotator") or reviewer
     ws[layer] = [*ws.get(layer, []), rec]
     cand["status"] = STATUS_VERIFIED
-    cand["review"] = rec["review"]
+    cand["review"] = {**rec["review"], "action": action}
     cand["verified_id"] = rec["id"]
     save_workspace_and_export(out_dir, store, novel_id, ws)
     write_candidates(out_dir, novel_id, cands)
@@ -388,6 +414,46 @@ def review_progress(out_dir: Path, novel_id: str) -> dict[str, Any]:
             elif c.get("status") not in PENDING_STATUSES:
                 d["reviewed"] += 1
     return {"by_chapter": by_ch, "total": total}
+
+
+def candidate_counts(records: list[dict[str, Any]]) -> dict[str, dict[str, int]]:
+    counts: dict[str, dict[str, int]] = {}
+    for rec in records:
+        slot = counts.setdefault(rec.get("candidate_set") or "base", dict.fromkeys(
+            ("total", "pending", "approved", "corrected", "rejected"), 0))
+        slot["total"] += 1
+        status = rec.get("status")
+        review = rec.get("review") or {}
+        if status in PENDING_STATUSES:
+            slot["pending"] += 1
+        elif status == STATUS_REJECTED:
+            slot["rejected"] += 1
+        elif status == STATUS_VERIFIED:
+            # Older reviews lack an action; their diff is the only available distinction.
+            action = review.get("action") or ("correct" if review.get("edit_diff") else "approve")
+            slot["corrected" if action == "correct" else "approved"] += 1
+    return counts
+
+
+def candidate_queue(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    def key(rec: dict[str, Any]) -> tuple[float, ...]:
+        ch = candidate_chapter(rec)
+        chapter = ch if ch is not None else float("inf")
+        early = 1 <= chapter <= 3
+        priority = 3
+        if rec.get("layer") == "claims" and rec.get("category") == "appearance_canon":
+            priority = 0
+        elif rec.get("layer") == "characters":
+            priority = 1
+        elif rec.get("layer") == "speakers" or (rec.get("layer") == "mentions" and (
+                rec.get("speaker") or re.search(r"\[speaker:[^\]]+\]", str(rec.get("note") or "")))):
+            priority = 2
+        offset = rec.get("evidence_start")
+        if offset is None:
+            offset = rec.get("offset", 0)
+        return (0 if early else 1, priority if early else 0, chapter, float(offset or 0))
+
+    return sorted(records, key=key)
 
 
 class AnnotationStudioState:
@@ -443,7 +509,7 @@ def make_handler(states: dict[str, AnnotationStudioState] | AnnotationStudioStat
     default = next(iter(states.values()))
 
     class Handler(BaseHTTPRequestHandler):
-        def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+        def log_message(self, format: str, *args: Any) -> None:
             log.debug(format, *args)
 
         def _send_json(self, data: Any, status: int = HTTPStatus.OK) -> None:
@@ -477,7 +543,7 @@ def make_handler(states: dict[str, AnnotationStudioState] | AnnotationStudioStat
                 self._send_json({"error": f"unknown novel {want!r}"}, HTTPStatus.NOT_FOUND)
             return st
 
-        def do_GET(self) -> None:  # noqa: N802
+        def do_GET(self) -> None:
             parsed = urlparse(self.path)
             if parsed.path == "/" or parsed.path == "/index.html":
                 self._send_file(STATIC_DIR / "index.html")
@@ -538,19 +604,30 @@ def make_handler(states: dict[str, AnnotationStudioState] | AnnotationStudioStat
             if parsed.path == "/api/review_progress":
                 self._send_json(review_progress(state.out_dir, state.novel_id))
                 return
-            if parsed.path == "/api/candidates":
+            if parsed.path in ("/api/candidates", "/api/queue"):
                 recs = read_candidates(state.out_dir, state.novel_id)
-                # ~17 MB for the whole RI set, so the UI asks for one chapter at a time.
-                if "chapter" in parse_qs(parsed.query):
-                    want = float(parse_qs(parsed.query)["chapter"][0])
+                counts = candidate_counts(recs)
+                q = parse_qs(parsed.query)
+                if parsed.path == "/api/queue":
+                    # The whole candidate file is ~30 MB for one novel, so ship only the head of the queue.
+                    pending = [r for r in recs if r.get("status") in PENDING_STATUSES]
+                    try:
+                        limit = max(0, int(q.get("limit", ["300"])[0]))
+                    except ValueError:
+                        limit = 300
+                    self._send_json({"candidates": candidate_queue(pending)[:limit], "counts": counts,
+                                     "pending_total": len(pending)})
+                    return
+                if "chapter" in q:
+                    want = float(q["chapter"][0])
                     recs = [r for r in recs if candidate_chapter(r) == want]
-                if "all" not in parse_qs(parsed.query):
+                if "all" not in q:
                     recs = [r for r in recs if r.get("status") in PENDING_STATUSES]
-                self._send_json({"candidates": recs})
+                self._send_json({"candidates": recs, "counts": counts})
                 return
             self.send_error(HTTPStatus.NOT_FOUND)
 
-        def do_POST(self) -> None:  # noqa: N802
+        def do_POST(self) -> None:
             parsed = urlparse(self.path)
             if parsed.path not in ("/api/annotations", "/api/review"):
                 self.send_error(HTTPStatus.NOT_FOUND)

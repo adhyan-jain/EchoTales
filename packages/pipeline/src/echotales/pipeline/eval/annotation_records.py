@@ -27,7 +27,11 @@ MACHINE_STATUSES = frozenset({STATUS_MACHINE, STATUS_REJECTED, STATUS_UNCERTAIN}
 PENDING_STATUSES = frozenset({STATUS_MACHINE, STATUS_UNCERTAIN})
 
 #: Workspace layers that hold annotation records (the Studio's `characters` etc.).
-LAYERS = ("characters", "mentions", "cannot_link", "offices", "events", "claims", "probes")
+#: `speakers` rows are {chapter, evidence_start/end/quote (the quote span), speaker ("" = unnamed), span_type,
+#: note}. They are a layer of their own because the first reader-silver import filed a whole quoted sentence as
+#: a `mentions` row (kind=character), and approving one would have exported a confirmed GoldMention over a
+#: full sentence, corrupting the mention/coref gold. The adapter never reads this layer, so it cannot do that.
+LAYERS = ("characters", "mentions", "cannot_link", "offices", "events", "claims", "probes", "speakers")
 
 SCHEMA_VERSION = 2
 

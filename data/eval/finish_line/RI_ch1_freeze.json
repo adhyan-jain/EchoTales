@@ -1,0 +1,678 @@
+{
+ "created": "2026-12-21",
+ "purpose": "Ticket 01: frozen RI ch1 baseline for the finish-line plan. Selection is structural (segment, layer, shape, cast size, letter kinds), NOT a defect judgement. No score is computed here; scoring waits for owner gold (owner rule 2026-12-21).",
+ "selection_rule": "12 panels covering: protagonist in each segment and layer, crowd establishing, text-only card, multi-speaker dialogue, indoor temple, 2-person cast, short and long letters. 6 consecutive sequences, one per scene beat type.",
+ "artifacts": {
+  "storyboard": {
+   "path": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/storyboard.json",
+   "sha256": "788baa0a771cd15d5848211ac8fb50b73536e95846b1a405e3e8685ae5395175"
+  },
+  "manifest": {
+   "path": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/manifest.json",
+   "sha256": "e1b81f27e66e5ebeba86c52b20077d1e0011ab3d759864972bd172a38e9cb65c"
+  },
+  "panel_plan": {
+   "path": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/panel_plan.jsonl",
+   "sha256": "1543d34664c572de5ab3f0efa69f116a33fb6436b35a775d1fc574eb51737aa3"
+  },
+  "pdf_directed": {
+   "path": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/RI_CH1_CONSTRAINED.pdf",
+   "sha256": "020fa46aac3210722806cf628e4e71631bb4e80448b94e418e134dffd7c49574"
+  },
+  "pdf_baseline": {
+   "path": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/RI_CH1_CONSTRAINED_BASELINE.pdf",
+   "sha256": "29f82d1f5f1c75d425555820961c990789d3af89f5a0a6696b251d0b53c2b7ca"
+  }
+ },
+ "chatgpt_reference": {
+  "img_001.png": "fd2c9fafc4ae28ff72a34a54ca892ffcbcdea0998d89a858e3d0f20aa3777d63",
+  "img_002.png": "82109446d0bc80f6e12b29ca330af7f5d4e0ef4c10eebcd71ea7d492a267fefc",
+  "img_003.png": "6a5701c6b35af2b7b60e8a43e50f0220ef5003f71e809a859da993d635f04a58",
+  "img_004.png": "e5a38f46fec733b29f8feededf6d1402978202908c4a76568e580dae31f50a87",
+  "img_005.png": "88d363c1b8c7dba16d36de3898736755c4f42d451b121d341d3e514863b91b90",
+  "img_006.png": "416812c96a42b7e46c100a9c21667dba383f06bf0bae492dc50dff9856d87fc2",
+  "img_007.png": "f250d6514bcde393da9a11a35f259d29b1991af47dc230ab3bbbd96c4c19ca4f",
+  "img_008.png": "e5a38f46fec733b29f8feededf6d1402978202908c4a76568e580dae31f50a87",
+  "img_009.png": "abd9fb20a3470d7605be63a676f9fe55a05cb7a1227d4ec8f173e5b220d036a9",
+  "img_010.png": "1d07ec6e4fc461678bdbab53be7587ee370ec72f544828c0185247bc71d86d0d",
+  "img_011.png": "9df4ce7ff94ea6c1c76b77d7222b2ba99f82b0f3722eb493993ff37d16e68c5f",
+  "img_012.png": "3db812e1b098474be4b34735ee45316de898f5482b535db67b0ca38d585762d3",
+  "img_013.png": "479d431c648632ab05fe333fbf67ab1eb0f06e6ed4d40ae80bf09af059d6e2f5",
+  "img_014.png": "f9cd8549467557abc8835dc0089a403f94a83a8d19111528cc4943f690dc4366",
+  "img_015.png": "50e790eacb0a13743da16be801a28befba2ac1160ce46479d70c98719044bcf5",
+  "img_016.png": "5ee2464bc5d640c24df74fb5f1796c2662a3e853fb2bc63ec45a832afe511cb4",
+  "img_017.png": "f8ab0df6eae6c65f991e0b107678a21ed8fbf774ceee8df7f5e61638ed9d4c00",
+  "img_018.png": "ebb1d4a80f9c5414d68802cd3572b2e6387c28a72cbee5ea78dd4af220c72308",
+  "img_019.png": "5e80770b21f2363af5199f5a819f8a1ebaca63f3a0348d44056e9d0248531e6a",
+  "img_020.png": "b2e4834bd07531c28465a711485ad20edbbb785eaeae9a95a8c07f29d753e29a",
+  "img_021.png": "96014b4947bf45a66bd809f9aa489f095177cffbd4f3e7ef5ca2d45f6706fb2b",
+  "img_022.png": "60150f08ff01609b67789e579f8d19c55e0efb7f61c1c1a4ac9d971002e0b6de",
+  "img_023.png": "5f17d1e472bff3e6436df1ed59ad5ffc5110d27130f0caf64e7ad45e7e6d0e79",
+  "img_024.png": "af79dcdf76fd940ce4f97d0793824d9af3219f41b4e15f91a5ec8b6d626fa8a0",
+  "img_025.png": "8417997e92779d51ec32780da9e6a7ccacb71d7adbddbaa1a8d7b35e6606238d",
+  "img_026.png": "91a69f55adcd141e437e9ec6e14363b9d4278cca16f406e26f9a78b7f723775b",
+  "img_027.png": "5ce02253ed9db5ac8cdb9901035b9f343c9aa4b8e95fd1271dc655d465f65856"
+ },
+ "panels": [
+  {
+   "panel_id": "reverend-insanity:1:p000",
+   "segment": "reverend-insanity:1:seg0",
+   "layer": "past",
+   "shape": "wide",
+   "shot": "extreme_wide",
+   "cast": [
+    "reverend-insanity:self:476821534c"
+   ],
+   "letter_kinds": [
+    "speech"
+   ],
+   "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0000.png",
+   "image_sha256": "d8f0a88cc4a1af803ffa75bf0a731e9c55bfb928263482d5e27e4edddde87116"
+  },
+  {
+   "panel_id": "reverend-insanity:1:p001",
+   "segment": "reverend-insanity:1:seg0",
+   "layer": "past",
+   "shape": "standard",
+   "shot": "medium_close",
+   "cast": [
+    "reverend-insanity:anon:reviewed:besieging_crowd"
+   ],
+   "letter_kinds": [
+    "speech"
+   ],
+   "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0001.png",
+   "image_sha256": "b6675022dad3a9cd23bf82a36664e63a094809dfef035fb16971b8e356b226b9"
+  },
+  {
+   "panel_id": "reverend-insanity:1:p005",
+   "segment": "reverend-insanity:1:seg0",
+   "layer": "past",
+   "shape": "tall",
+   "shot": "medium_close",
+   "cast": [
+    "reverend-insanity:self:476821534c"
+   ],
+   "letter_kinds": [],
+   "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0005.png",
+   "image_sha256": "f6a167258c378dbbaa978a9d8c185c8612eec4dc4f254e842a304947dae37527"
+  },
+  {
+   "panel_id": "reverend-insanity:1:p010",
+   "segment": "reverend-insanity:1:seg0",
+   "layer": "past",
+   "shape": "text_only",
+   "shot": "medium",
+   "cast": [],
+   "letter_kinds": [
+    "narration"
+   ],
+   "image": null,
+   "image_sha256": null
+  },
+  {
+   "panel_id": "reverend-insanity:1:p023",
+   "segment": "reverend-insanity:1:seg0",
+   "layer": "past",
+   "shape": "wide",
+   "shot": "medium",
+   "cast": [
+    "reverend-insanity:anon:reviewed:besieging_crowd"
+   ],
+   "letter_kinds": [
+    "speech",
+    "speech"
+   ],
+   "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0023.png",
+   "image_sha256": "0ad715fe7e1d24de738ef19f079dd7668fb5ea5014ed9f1b2da9734daf3a4dc1"
+  },
+  {
+   "panel_id": "reverend-insanity:1:p028",
+   "segment": "reverend-insanity:1:seg1",
+   "layer": "present",
+   "shape": "wide",
+   "shot": "medium",
+   "cast": [
+    "reverend-insanity:epithet:1:clan-head"
+   ],
+   "letter_kinds": [
+    "poem",
+    "narration"
+   ],
+   "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0028.png",
+   "image_sha256": "7acba59a22c7aff2355fcb2571433c536843cd29b23906ee53869ef0451890e5"
+  },
+  {
+   "panel_id": "reverend-insanity:1:p030",
+   "segment": "reverend-insanity:1:seg1",
+   "layer": "present",
+   "shape": "tall",
+   "shot": "medium_close",
+   "cast": [
+    "reverend-insanity:epithet:1:clan-head"
+   ],
+   "letter_kinds": [
+    "speech"
+   ],
+   "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0030.png",
+   "image_sha256": "d04630772802b05a72e0570f6d0e221bf1fc1fa0ae9d1fbb5cf91a163019b2c2"
+  },
+  {
+   "panel_id": "reverend-insanity:1:p035",
+   "segment": "reverend-insanity:1:seg1",
+   "layer": "present",
+   "shape": "wide",
+   "shot": "medium",
+   "cast": [
+    "reverend-insanity:epithet:1:clan-head",
+    "reverend-insanity:anon:reviewed:clan_elders"
+   ],
+   "letter_kinds": [],
+   "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0035.png",
+   "image_sha256": "53e9007fa4e0e9d677d549d97e6531662d87602faf3eb061fc97a078f75691dd"
+  },
+  {
+   "panel_id": "reverend-insanity:1:p039",
+   "segment": "reverend-insanity:1:seg1",
+   "layer": "present",
+   "shape": "standard",
+   "shot": "medium",
+   "cast": [
+    "reverend-insanity:anon:reviewed:clan_elders"
+   ],
+   "letter_kinds": [
+    "speech"
+   ],
+   "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0039.png",
+   "image_sha256": "39097f552a98f65605affc717a662f8252fddff3cebe2181341f58fe7ae95d28"
+  },
+  {
+   "panel_id": "reverend-insanity:1:p057",
+   "segment": "reverend-insanity:1:seg1",
+   "layer": "present",
+   "shape": "standard",
+   "shot": "medium",
+   "cast": [
+    "reverend-insanity:anon:reviewed:clan_elders"
+   ],
+   "letter_kinds": [
+    "speech"
+   ],
+   "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0057.png",
+   "image_sha256": "a694e93ed273380a50027815d3fd0b0426b7c3b1b71827657f8b26b73aeae9bf"
+  },
+  {
+   "panel_id": "reverend-insanity:1:p068",
+   "segment": "reverend-insanity:1:seg2",
+   "layer": "present",
+   "shape": "wide",
+   "shot": "medium",
+   "cast": [
+    "reverend-insanity:self:476821534c"
+   ],
+   "letter_kinds": [
+    "speech"
+   ],
+   "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0068.png",
+   "image_sha256": "8ea370411cc4a83ab4c68b8138213f8c1e433f3c082757c8bfab0606d473316c"
+  },
+  {
+   "panel_id": "reverend-insanity:1:p071",
+   "segment": "reverend-insanity:1:seg2",
+   "layer": "present",
+   "shape": "tall",
+   "shot": "medium_close",
+   "cast": [
+    "reverend-insanity:self:476821534c"
+   ],
+   "letter_kinds": [
+    "poem",
+    "speech"
+   ],
+   "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0071.png",
+   "image_sha256": "9183a8265677ab933156a022535bb76b849a6d88e11eaa8f2d52ac585aae9a14"
+  }
+ ],
+ "sequences": {
+  "S1_besieger_speeches": [
+   {
+    "panel_id": "reverend-insanity:1:p001",
+    "segment": "reverend-insanity:1:seg0",
+    "layer": "past",
+    "shape": "standard",
+    "shot": "medium_close",
+    "cast": [
+     "reverend-insanity:anon:reviewed:besieging_crowd"
+    ],
+    "letter_kinds": [
+     "speech"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0001.png",
+    "image_sha256": "b6675022dad3a9cd23bf82a36664e63a094809dfef035fb16971b8e356b226b9"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p002",
+    "segment": "reverend-insanity:1:seg0",
+    "layer": "past",
+    "shape": "standard",
+    "shot": "medium_close",
+    "cast": [
+     "reverend-insanity:anon:reviewed:besieging_crowd"
+    ],
+    "letter_kinds": [
+     "speech"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0002.png",
+    "image_sha256": "22a1e74b5f4ac47e5c42c79153f7aab3be59c4b27be9961a5301d7219e408264"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p003",
+    "segment": "reverend-insanity:1:seg0",
+    "layer": "past",
+    "shape": "standard",
+    "shot": "medium_close",
+    "cast": [
+     "reverend-insanity:anon:reviewed:besieging_crowd"
+    ],
+    "letter_kinds": [
+     "speech"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0003.png",
+    "image_sha256": "3377611d911af75db2ac7868edcd60206bac637f95c772dc49d5ed76854fcd92"
+   }
+  ],
+  "S2_lone_figure_trio": [
+   {
+    "panel_id": "reverend-insanity:1:p005",
+    "segment": "reverend-insanity:1:seg0",
+    "layer": "past",
+    "shape": "tall",
+    "shot": "medium_close",
+    "cast": [
+     "reverend-insanity:self:476821534c"
+    ],
+    "letter_kinds": [],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0005.png",
+    "image_sha256": "f6a167258c378dbbaa978a9d8c185c8612eec4dc4f254e842a304947dae37527"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p006",
+    "segment": "reverend-insanity:1:seg0",
+    "layer": "past",
+    "shape": "tall",
+    "shot": "medium_close",
+    "cast": [
+     "reverend-insanity:self:476821534c"
+    ],
+    "letter_kinds": [],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0006.png",
+    "image_sha256": "9e6d0f0a33492334b9b2ab0457a3de9a3a0f1022c4f814f0a52e062bcc10bca3"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p007",
+    "segment": "reverend-insanity:1:seg0",
+    "layer": "past",
+    "shape": "wide",
+    "shot": "medium",
+    "cast": [
+     "reverend-insanity:self:476821534c"
+    ],
+    "letter_kinds": [],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0007.png",
+    "image_sha256": "7543146ec12cacb8f85ec95ea6ffa770952e9ec1c67979b1d9e5bb29a616ebab"
+   }
+  ],
+  "S3_poem_thought_attack": [
+   {
+    "panel_id": "reverend-insanity:1:p021",
+    "segment": "reverend-insanity:1:seg0",
+    "layer": "past",
+    "shape": "wide",
+    "shot": "medium",
+    "cast": [
+     "reverend-insanity:self:476821534c"
+    ],
+    "letter_kinds": [
+     "narration",
+     "poem"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0021.png",
+    "image_sha256": "42478eff8a2eb6c49c994a6877043e9234c9f14cd610c2e925dfa202db7fbc63"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p022",
+    "segment": "reverend-insanity:1:seg0",
+    "layer": "past",
+    "shape": "tall",
+    "shot": "medium_close",
+    "cast": [
+     "reverend-insanity:self:476821534c"
+    ],
+    "letter_kinds": [
+     "thought",
+     "narration"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0022.png",
+    "image_sha256": "b8f83447542ed2252d44295d10253bc91f8d61f667a07bf426e81a50c1434a27"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p023",
+    "segment": "reverend-insanity:1:seg0",
+    "layer": "past",
+    "shape": "wide",
+    "shot": "medium",
+    "cast": [
+     "reverend-insanity:anon:reviewed:besieging_crowd"
+    ],
+    "letter_kinds": [
+     "speech",
+     "speech"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0023.png",
+    "image_sha256": "0ad715fe7e1d24de738ef19f079dd7668fb5ea5014ed9f1b2da9734daf3a4dc1"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p024",
+    "segment": "reverend-insanity:1:seg0",
+    "layer": "past",
+    "shape": "wide",
+    "shot": "medium",
+    "cast": [
+     "reverend-insanity:anon:reviewed:besieging_crowd"
+    ],
+    "letter_kinds": [
+     "speech"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0024.png",
+    "image_sha256": "4006a0cc18bf62ab6248c1c210abed4bff8d284f4a422794b0449bd5541cc95a"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p025",
+    "segment": "reverend-insanity:1:seg0",
+    "layer": "past",
+    "shape": "tall",
+    "shot": "medium_close",
+    "cast": [
+     "reverend-insanity:self:476821534c"
+    ],
+    "letter_kinds": [
+     "sfx"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0025.png",
+    "image_sha256": "76f559bffc70a7bec7cab3a7d367a6681020ac9eaf002fadf7fd1993f2925556"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p026",
+    "segment": "reverend-insanity:1:seg0",
+    "layer": "past",
+    "shape": "standard",
+    "shot": "medium",
+    "cast": [
+     "reverend-insanity:anon:reviewed:besieging_crowd"
+    ],
+    "letter_kinds": [],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0026.png",
+    "image_sha256": "c5b3dc061b77eca8bb10087bb9b97e029e0e5b40b0e300cf77b412abb4d383e5"
+   }
+  ],
+  "S4_prayer_open": [
+   {
+    "panel_id": "reverend-insanity:1:p028",
+    "segment": "reverend-insanity:1:seg1",
+    "layer": "present",
+    "shape": "wide",
+    "shot": "medium",
+    "cast": [
+     "reverend-insanity:epithet:1:clan-head"
+    ],
+    "letter_kinds": [
+     "poem",
+     "narration"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0028.png",
+    "image_sha256": "7acba59a22c7aff2355fcb2571433c536843cd29b23906ee53869ef0451890e5"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p029",
+    "segment": "reverend-insanity:1:seg1",
+    "layer": "present",
+    "shape": "tall",
+    "shot": "medium_close",
+    "cast": [],
+    "letter_kinds": [
+     "narration",
+     "narration"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0029.png",
+    "image_sha256": "bda0ccb18f7a79638599a9c1d5edd86f0ad37ad22de5b8359ccb61bd14fbcad6"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p030",
+    "segment": "reverend-insanity:1:seg1",
+    "layer": "present",
+    "shape": "tall",
+    "shot": "medium_close",
+    "cast": [
+     "reverend-insanity:epithet:1:clan-head"
+    ],
+    "letter_kinds": [
+     "speech"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0030.png",
+    "image_sha256": "d04630772802b05a72e0570f6d0e221bf1fc1fa0ae9d1fbb5cf91a163019b2c2"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p031",
+    "segment": "reverend-insanity:1:seg1",
+    "layer": "present",
+    "shape": "wide",
+    "shot": "medium",
+    "cast": [
+     "reverend-insanity:epithet:1:clan-head"
+    ],
+    "letter_kinds": [
+     "narration"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0031.png",
+    "image_sha256": "5ddcbbe5123b63ae488520c3cacf03989c55fefd7f1e70db0dd44efb2fdd7a2f"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p032",
+    "segment": "reverend-insanity:1:seg1",
+    "layer": "present",
+    "shape": "wide",
+    "shot": "medium",
+    "cast": [
+     "reverend-insanity:epithet:1:clan-head",
+     "reverend-insanity:anon:reviewed:clan_elders"
+    ],
+    "letter_kinds": [],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0032.png",
+    "image_sha256": "553a93fc498682afa028eee122b0cc5522a0ee7bb28bc1ce30183af098c45d4b"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p033",
+    "segment": "reverend-insanity:1:seg1",
+    "layer": "present",
+    "shape": "tall",
+    "shot": "medium_close",
+    "cast": [
+     "reverend-insanity:epithet:1:clan-head"
+    ],
+    "letter_kinds": [
+     "narration"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0033.png",
+    "image_sha256": "0af2bb173e36c62c67f5254f100742fbc11acabf1188dd4e214ab1e777ebeea5"
+   }
+  ],
+  "S5_elder_dialogue_run": [
+   {
+    "panel_id": "reverend-insanity:1:p038",
+    "segment": "reverend-insanity:1:seg1",
+    "layer": "present",
+    "shape": "standard",
+    "shot": "medium",
+    "cast": [
+     "reverend-insanity:anon:reviewed:clan_elders"
+    ],
+    "letter_kinds": [
+     "speech"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0038.png",
+    "image_sha256": "3f90ebbbdf0b187a2a81e49158f996bfba9c4c1f40e3891b0dd9ae44ad19ee6f"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p039",
+    "segment": "reverend-insanity:1:seg1",
+    "layer": "present",
+    "shape": "standard",
+    "shot": "medium",
+    "cast": [
+     "reverend-insanity:anon:reviewed:clan_elders"
+    ],
+    "letter_kinds": [
+     "speech"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0039.png",
+    "image_sha256": "39097f552a98f65605affc717a662f8252fddff3cebe2181341f58fe7ae95d28"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p040",
+    "segment": "reverend-insanity:1:seg1",
+    "layer": "present",
+    "shape": "standard",
+    "shot": "medium",
+    "cast": [
+     "reverend-insanity:anon:reviewed:clan_elders"
+    ],
+    "letter_kinds": [
+     "speech"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0040.png",
+    "image_sha256": "4c7feeff4fbb9b3522d4664a4e5b4aa325b7a048d5f9f2cd57e4fd9dbca87b3f"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p041",
+    "segment": "reverend-insanity:1:seg1",
+    "layer": "present",
+    "shape": "standard",
+    "shot": "medium",
+    "cast": [
+     "reverend-insanity:anon:reviewed:clan_elders"
+    ],
+    "letter_kinds": [
+     "speech"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0041.png",
+    "image_sha256": "65f541ddfb306199a68f1d394b21711a7a75e93a90b9b144ead1ba5bef531fd3"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p042",
+    "segment": "reverend-insanity:1:seg1",
+    "layer": "present",
+    "shape": "standard",
+    "shot": "medium",
+    "cast": [
+     "reverend-insanity:anon:reviewed:clan_elders"
+    ],
+    "letter_kinds": [
+     "speech"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0042.png",
+    "image_sha256": "43da3664c94286eb7b2a48f2a99d6384097c1e5af8fdc5ef05350ee59811c2eb"
+   }
+  ],
+  "S6_seg2_opening": [
+   {
+    "panel_id": "reverend-insanity:1:p067",
+    "segment": "reverend-insanity:1:seg2",
+    "layer": "present",
+    "shape": "wide",
+    "shot": "extreme_close",
+    "cast": [],
+    "letter_kinds": [],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0067.png",
+    "image_sha256": "3d5be5a7332b28f214e20a1fba2d7ec6e321e2f23e97cbb18a50ecc619bedc85"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p068",
+    "segment": "reverend-insanity:1:seg2",
+    "layer": "present",
+    "shape": "wide",
+    "shot": "medium",
+    "cast": [
+     "reverend-insanity:self:476821534c"
+    ],
+    "letter_kinds": [
+     "speech"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0068.png",
+    "image_sha256": "8ea370411cc4a83ab4c68b8138213f8c1e433f3c082757c8bfab0606d473316c"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p069",
+    "segment": "reverend-insanity:1:seg2",
+    "layer": "present",
+    "shape": "tall",
+    "shot": "medium_close",
+    "cast": [
+     "reverend-insanity:self:476821534c"
+    ],
+    "letter_kinds": [
+     "poem"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0069.png",
+    "image_sha256": "017df81fecd88bc56b82e94d9c45f1bca51b838845ba76ad3098a7f21ad95f71"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p070",
+    "segment": "reverend-insanity:1:seg2",
+    "layer": "present",
+    "shape": "standard",
+    "shot": "medium",
+    "cast": [
+     "reverend-insanity:self:476821534c"
+    ],
+    "letter_kinds": [
+     "narration",
+     "narration",
+     "speech"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0070.png",
+    "image_sha256": "f1f9eabba0e8ce0713aea8bc538cd31555525130ebf99372095bce6e461b8711"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p071",
+    "segment": "reverend-insanity:1:seg2",
+    "layer": "present",
+    "shape": "tall",
+    "shot": "medium_close",
+    "cast": [
+     "reverend-insanity:self:476821534c"
+    ],
+    "letter_kinds": [
+     "poem",
+     "speech"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0071.png",
+    "image_sha256": "9183a8265677ab933156a022535bb76b849a6d88e11eaa8f2d52ac585aae9a14"
+   },
+   {
+    "panel_id": "reverend-insanity:1:p072",
+    "segment": "reverend-insanity:1:seg2",
+    "layer": "present",
+    "shape": "wide",
+    "shot": "medium",
+    "cast": [
+     "reverend-insanity:self:476821534c"
+    ],
+    "letter_kinds": [
+     "narration"
+    ],
+    "image": "data/scratch/full_chapter_acceptance_2026-12-18/reviewed_planning/novels/RI/adaptations/ch1/v2/images/0072.png",
+    "image_sha256": "08e5022d7223dd0aea8ba6fec884ce769501b25c2eb852cfcf53ff7549d59c62"
+   }
+  ]
+ }
+}

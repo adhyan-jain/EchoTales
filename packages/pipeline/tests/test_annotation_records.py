@@ -61,3 +61,14 @@ def test_split_and_require_human() -> None:
 def test_candidates_roundtrip(tmp_path) -> None:
     ar.write_candidates(tmp_path, "n", [{"cand_id": "a", "status": ar.STATUS_MACHINE}])
     assert ar.read_candidates(tmp_path, "n")[0]["cand_id"] == "a"
+
+
+def test_speakers_layer_migrates_and_never_reaches_gold_mentions(tmp_path) -> None:
+    """A `speakers` row is human-stamped on migration but is not a mention the adapter scores."""
+    assert "speakers" in ar.LAYERS
+    ws = _v1() | {"speakers": [{"id": "s1", "chapter": 1.0, "evidence_start": 0, "evidence_end": 3,
+                                "evidence_quote": "Hey", "speaker": "A", "span_type": "speech"}]}
+    out = ar.migrate_workspace(ws)
+    assert out["speakers"][0]["status"] == ar.STATUS_INDEPENDENT
+    ar.workspace_v2_path(tmp_path, "n").write_text(json.dumps(ws))
+    assert [m.id for m in load_workspace(tmp_path, "n").mentions] == ["m1"]

@@ -12,6 +12,7 @@
       events: [],
       claims: [],
       probes: [],
+      speakers: [],
     },
     candidates: [],
     activeCand: null,
@@ -411,11 +412,11 @@
     $('evStoryCh').value = data.chapter;
     $('evLearnedCh').value = data.chapter;
     $('pChapter').value = data.chapter;
-    await loadCandidates(data.chapter);
     renderChapters();
     renderProse();
     renderChapterLists();
-    renderAiReview();
+    if ($('aiQueueMode').value !== 'queue') await loadCandidates();
+    else renderAiReview();
   }
 
   function wireEvents() {
@@ -679,7 +680,7 @@
   function isBlind() { return $('blindModeToggle').checked; }
 
   function candChapter(c) {
-    const v = c.chapter ?? c.story_chapter ?? c.query_chapter;
+    const v = c.chapter ?? c.story_chapter ?? c.query_chapter ?? c.evidence_chapter;
     return v === undefined || v === null ? null : Number(v);
   }
 
@@ -693,6 +694,7 @@
     cannot_link: ['entity_a', 'entity_b', 'reason', 'is_hard'],
     events: ['event_type', 'self_identity', 'persona', 'observers', 'learned_chapter', 'note'],
     offices: ['title', 'org', 'holder', 'valid_from', 'valid_until', 'observed_at_chapter'],
+    speakers: ['speaker', 'span_type', 'note'],
   };
   let layerFilter = 'all';
   const CARD_CAP = 150;
@@ -717,11 +719,14 @@
     f.t0 = f.id && !document.hidden ? performance.now() : 0;
   }
 
-  function focusCandidate(cid) {
+  async function focusCandidate(cid) {
     focusTick();
     state.focus.id = cid;
     state.focus.t0 = performance.now();
     state.activeCand = cid;
+    const candidate = state.candidates.find((c) => c.cand_id === cid);
+    const chapter = candidate && (candidate.evidence_chapter ?? candChapter(candidate));
+    if (chapter != null && Number(state.chapter?.chapter) !== Number(chapter)) await loadChapter(chapter);
     renderAiReview();
     renderProse();
     document.querySelector(`.ai-card[data-cid="${CSS.escape(cid)}"]`)?.scrollIntoView({ block: 'nearest' });
@@ -730,6 +735,7 @@
 
   function candSummary(c) {
     if (c.layer === 'mentions') return `${c.surface}${c.identity ? ' -> ' + c.identity : ''}`;
+    if (c.layer === 'speakers') return `speaker: ${c.speaker || '(unnamed)'} | ${c.span_type || 'speech'}${c.note ? ' | ' + c.note : ''}`;
     const keys = CARD_FIELDS[c.layer] || Object.keys(c).filter((k) => !CAND_HIDDEN.includes(k) && !k.startsWith('evidence_'));
     return keys.filter((k) => c[k] !== undefined && c[k] !== null && c[k] !== '' && !(Array.isArray(c[k]) && !c[k].length))
       .map((k) => `${k}: ${typeof c[k] === 'object' ? JSON.stringify(c[k]) : c[k]}`).join(' | ');
@@ -738,8 +744,8 @@
   function visibleCandidates() {
     const chNum = state.chapter ? Number(state.chapter.chapter) : null;
     return state.candidates
-      .filter((c) => isPending(c) && candChapter(c) === chNum && (layerFilter === 'all' || c.layer === layerFilter))
-      .sort((a, b) => (a.evidence_start ?? 0) - (b.evidence_start ?? 0) || a.layer.localeCompare(b.layer));
+      .filter((c) => isPending(c) && ($('aiQueueMode').value === 'queue' || candChapter(c) === chNum)
+        && (layerFilter === 'all' || c.layer === layerFilter));
   }
 
   async function loadProgress() {
@@ -763,13 +769,18 @@
     const pendingAll = state.meta?.pending_candidates ?? state.candidates.filter(isPending).length;
     $('aiPendingBadge').textContent = String(pendingAll);
     renderProgress();
+    $('aiSetCounts').textContent = Object.entries(state.candidateCounts || {}).map(([name, c]) =>
+      `${name}: ${c.total} total, ${c.pending} pending, ${c.approved} approved, ${c.corrected} corrected, ${c.rejected} rejected`).join(' · ');
     if (isBlind()) {
       $('aiSummary').textContent = `(${pendingAll} hidden: blind mode)`;
       $('aiList').innerHTML = '<p class="muted">Blind mode is on. Turn it off in the top bar to see AI drafts.</p>';
       return;
     }
     const here = visibleCandidates();
-    $('aiSummary').textContent = `(${here.length} open in this chapter, ${pendingAll} total)`;
+    // here.length is capped by the 300-row queue fetch, so the queue view reports the server's pending_total.
+    $('aiSummary').textContent = $('aiQueueMode').value === 'queue' && state.queuePendingTotal != null
+      ? `(${here.length} loaded of ${state.queuePendingTotal} in queue, ${pendingAll} total)`
+      : `(${here.length} open in this chapter, ${pendingAll} total)`;
     $('aiList').innerHTML = here.slice(0, CARD_CAP).map((c) => {
       const ev = c.evidence_ok === true ? '<span class="ev-ok">evidence matches</span>'
         : c.evidence_ok === false ? '<span class="ev-bad">evidence does NOT match source</span>' : '<span class="muted">evidence unchecked</span>';
@@ -777,7 +788,7 @@
       const dup = c.duplicate_key ? `<span class="ev-bad" title="Same chapter and offset as ${c.duplicate_count - 1} other mention(s). Approve one, reject the rest.">DUPLICATE x${c.duplicate_count} @${escapeHtml(c.duplicate_key)}</span> ` : '';
       const unc = c.status === 'uncertain_machine' ? '<span class="ai-badge">uncertain</span> ' : '';
       return `<div class="ai-card${state.activeCand === c.cand_id ? ' active' : ''}" data-cid="${escapeHtml(c.cand_id)}">
-        <span class="ai-badge">AI</span> ${unc}${dup}<strong>${escapeHtml(c.layer)}</strong> ${escapeHtml(candSummary(c))}
+        <span class="ai-badge">AI</span> ${unc}${dup}<strong>Ch ${escapeHtml(candChapter(c) ?? '?')} · ${escapeHtml(c.layer)}</strong> ${escapeHtml(candSummary(c))}
         <div class="muted">${ev} - ${escapeHtml(mp.model_id || '')}</div>
         <div class="muted">"${escapeHtml(String(c.evidence_quote || '').slice(0, 120))}"</div>
         <div class="ai-actions">
@@ -791,7 +802,7 @@
     if (!here.length) $('aiList').innerHTML = '<p class="muted">No open AI candidates here.</p>';
     $('aiList').querySelectorAll('.ai-card').forEach((card) => {
       const cid = card.dataset.cid;
-      card.addEventListener('click', (e) => { if (!e.target.closest('button,textarea') && state.focus.id !== cid) focusCandidate(cid); });
+      card.addEventListener('click', (e) => { if (!e.target.closest('button,textarea,input') && state.focus.id !== cid) focusCandidate(cid); });
       card.querySelectorAll('button[data-act]').forEach((b) => b.addEventListener('click', () => onCandidateAction(cid, b.dataset.act, card)));
     });
   }
@@ -811,21 +822,40 @@
     if (!res.ok) throw new Error((await res.json()).error || `HTTP ${res.status}`);
     const data = await res.json();
     state.workspace = Object.assign(state.workspace, data.workspace);
-    state.candidates = state.candidates.map((c) => (c.cand_id === cid ? data.candidate : c));
+    await loadCandidates();
     delete state.focus.acc[cid];
     await refreshMetaChapters();
     await loadProgress();
     const after = list.slice(idx + 1).find((id) => id !== cid) ?? list.slice(0, idx).pop() ?? null;
-    state.activeCand = after;
-    state.focus.id = after; state.focus.t0 = after ? performance.now() : 0;
+    state.activeCand = null;
+    state.focus.id = null; state.focus.t0 = 0;
     renderCharacters(); renderCoverage(); renderProse(); renderChapterLists(); renderAiReview();
-    if (after) document.querySelector(`.ai-card[data-cid="${CSS.escape(after)}"]`)?.scrollIntoView({ block: 'nearest' });
+    if (after) await focusCandidate(after);
   }
 
   async function onCandidateAction(cid, action, card) {
     if (action === 'correct') {
-      if (card.querySelector('textarea')) return;
+      if (card.querySelector('textarea, input')) return;
       const c = state.candidates.find((x) => x.cand_id === cid);
+      if (c.layer === 'speakers') {
+        // A speaker row has three owner-facing fields; a JSON blob would invite editing offsets by accident.
+        const speaker = document.createElement('input');
+        speaker.type = 'text'; speaker.value = c.speaker || ''; speaker.placeholder = 'speaker name (blank = unnamed)';
+        const spanType = document.createElement('input');
+        spanType.type = 'text'; spanType.value = c.span_type || 'speech'; spanType.placeholder = 'speech | thought | ...';
+        const note = document.createElement('input');
+        note.type = 'text'; note.value = c.note || ''; note.placeholder = 'note';
+        const go = document.createElement('button');
+        go.className = 'btn primary'; go.textContent = 'Apply correction';
+        go.addEventListener('click', async () => {
+          try {
+            await postReview(cid, 'correct', { speaker: speaker.value.trim(), span_type: spanType.value.trim() || 'speech', note: note.value });
+          } catch (e) { alert(e.message); }
+        });
+        card.append(speaker, spanType, note, go);
+        speaker.focus();
+        return;
+      }
       const editable = Object.fromEntries(Object.entries(c).filter(([k]) => !CAND_HIDDEN.includes(k) && k !== 'machine_provenance'));
       const ta = document.createElement('textarea');
       ta.value = JSON.stringify(editable, null, 2);
@@ -858,9 +888,15 @@
     e.preventDefault();
   }
 
-  async function loadCandidates(chNum) {
-    if (chNum === undefined || chNum === null) return;
-    state.candidates = (await apiGet(`/api/candidates?all=1&chapter=${encodeURIComponent(chNum)}`)).candidates;
+  async function loadCandidates() {
+    const chNum = state.chapter ? Number(state.chapter.chapter) : null;
+    const queueMode = $('aiQueueMode').value === 'queue';
+    if (!queueMode && chNum === null) { state.candidates = []; renderAiReview(); return; }
+    const data = await apiGet(queueMode ? '/api/queue?limit=300'
+      : `/api/candidates?all=1&chapter=${encodeURIComponent(chNum)}`);
+    state.candidates = data.candidates;
+    state.candidateCounts = data.counts;
+    state.queuePendingTotal = queueMode ? data.pending_total : null;
     if (!state.candidates.some((c) => c.cand_id === state.activeCand)) state.activeCand = null;
     renderAiReview();
   }
@@ -892,12 +928,14 @@
     renderChapters();
     $('blindModeToggle').checked = localStorage.getItem('studioBlind') !== '0';
     $('aiLayerFilter').addEventListener('change', (e) => { layerFilter = e.target.value; renderAiReview(); });
+    $('aiQueueMode').addEventListener('change', () => { loadCandidates().catch(console.error); });
     $('blindModeToggle').addEventListener('change', () => {
       localStorage.setItem('studioBlind', isBlind() ? '1' : '0');
       renderProse(); renderAiReview();
     });
     document.addEventListener('visibilitychange', focusTick);
     await loadProgress();
+    await loadCandidates();
     const firstCh = meta.chapters.find((c) => c.split === 'dev')?.number ?? meta.chapters[0]?.number;
     if (firstCh !== undefined) await loadChapter(firstCh);
   }
