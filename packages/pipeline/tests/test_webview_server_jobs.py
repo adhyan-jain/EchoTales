@@ -84,7 +84,8 @@ class LivePort(int):
 
 
 @pytest.fixture
-def live_server(tmp_path: Path):
+def live_server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr("echotales.pipeline.jobs.admit", lambda: None)
     registry = Registry(
         [], corrections_dir=tmp_path / "corrections", projects_dir=tmp_path / "projects"
     )

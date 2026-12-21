@@ -5,6 +5,26 @@ from echotales import worker_budget as budget
 from echotales.pipeline.runtime import render_pool
 
 
+@pytest.fixture(autouse=True)
+def isolate_worker_budget(monkeypatch, tmp_path):
+    real_open = os.open
+    real_kib = budget._kib
+
+    def isolated_open(path, flags, mode=0o777, **kwargs):
+        text = str(path)
+        if text.startswith('/tmp/echotales-') and '-worker-' in text:
+            path = tmp_path / budget.Path(text).name
+        return real_open(path, flags, mode, **kwargs)
+
+    monkeypatch.setattr(os, 'open', isolated_open)
+    monkeypatch.setattr(budget, '_kib', lambda path, key: 8 * 1024**2 if key == 'MemAvailable' else real_kib(path, key))
+    monkeypatch.setattr(budget, '_stall', lambda: 0.0)
+
+
+def _allow_worker(*_):
+    pass
+
+
 @pytest.mark.parametrize(("setting", "expected"), [(None, 2), ("1", 1), ("12", 3), ("0", 1)])
 def test_limit(monkeypatch, setting, expected):
     monkeypatch.delenv("ECHOTALES_WORKERS", raising=False)
@@ -27,6 +47,7 @@ def test_admit_rechecks_ram_and_pressure(monkeypatch):
 
 
 def test_pool_reuses_spawned_worker(monkeypatch):
+    monkeypatch.setattr(budget, "admit", _allow_worker)
     monkeypatch.setenv("ECHOTALES_WORKERS", "1")
     with budget.cpu_pool(8) as pool:
         pid = pool.submit(os.getpid).result(timeout=20)

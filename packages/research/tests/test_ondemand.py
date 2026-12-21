@@ -59,7 +59,7 @@ def test_answer_cache_and_no_second_call(tmp_path) -> None:  # type: ignore[no-u
 
 def test_thinking_omits_temperature_and_failure_releases(tmp_path) -> None:  # type: ignore[no-untyped-def]
     t = dict(ROW, thinking={"type": "enabled", "budget_tokens": 4000}, max_tokens=6000)
-    kw = od.build_kwargs(M, t, use_cache=False)
+    kw = od.build_kwargs("global.anthropic.test", t, use_cache=False)
     assert "temperature" not in kw["inferenceConfig"] and kw["additionalModelRequestFields"]["thinking"]["budget_tokens"] == 4000
     with pytest.raises(RuntimeError):
         od.run_row(ROW, M, C(fail=True), answer_dir=tmp_path / "a")
