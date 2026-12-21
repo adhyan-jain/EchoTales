@@ -139,7 +139,12 @@ def test_profile_unloads_before_render_and_changes_resume_digest(
     monkeypatch.setattr(adaptation, "release_render", lambda: events.append("release"))
     opts = dict(backend="zimage", store=story_store, world_profile_client=fake)
     first = render(tmp_path, **opts)
-    assert "copper green" in capture_requests[0]["prompt"]
+    # Ticket 18 spec §2-3: block 0's lantern triggers a grounded grade, which suppresses
+    # the global induced palette ("copper green") while keeping era and dress defaults.
+    assert "Dim warm lantern glow" in capture_requests[0]["prompt"]
+    assert "early maritime era" in capture_requests[0]["prompt"]
+    assert "Mira wears wool coats" in capture_requests[0]["prompt"]
+    assert "copper green" not in capture_requests[0]["prompt"]
     restored = render(tmp_path, **opts, resume=True)
     assert first["out_dir"] == restored["out_dir"] and len(capture_requests) == 1
     next_chapter = render(tmp_path, make_board(chapter=2), **opts, plan_only=True)
@@ -226,7 +231,12 @@ def test_bad_candidate_drops_only_its_list_claim(story_store):
 
 
 def test_rejected_world_keeps_visual_palette_in_lead(story_store, tmp_path, capture_requests):
-    result = render(tmp_path, backend="zimage", store=story_store,
+    # Ticket 18 spec §2-3: block 0's lantern grade suppresses the global palette, so render
+    # block 1 (no light cue, blank story_time) to keep verifying partial-profile palette retention.
+    board = make_board()
+    board.segments[0].story_time = ""
+    board.panels[0].source_blocks = [1]
+    result = render(tmp_path, board, backend="zimage", store=story_store,
                     world_profile_client=FakeLLM(failure="invalid_world"))
     profile = json.loads(Path(result["manifest"]).read_text())["world_profile"]
     assert profile["status"] == "partial"

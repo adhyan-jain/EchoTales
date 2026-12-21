@@ -29,8 +29,9 @@ log = logging.getLogger(__name__)
 NarrationClass = Literal["drawable", "actable", "needed_exposition", "redundant"]
 NARRATION_TAG_BATCH_SIZE = 20
 
+# Ticket 18's standing group lost an explicit kowtow before camera direction.
 _DRAWABLE_RE = re.compile(
-    r"\b(?:stood|standing|knelt|kneeling|bowed|sat|sitting|turned|stepped back|recoiled|charged|rushed|clenched|"
+    r"\b(?:stood|standing|knelt|kneeling|kowtow(?:s|ed|ing)?|bowed|sat|sitting|turned|stepped back|recoiled|charged|rushed|clenched|"
     r"robes?|blood|wound|tears?|sweat|rain|sunset|moonlight|lantern|table|tablets|incense|window|cliff|hall|sky|eyes?)\b",
     re.I,
 )

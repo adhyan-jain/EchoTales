@@ -15,7 +15,11 @@ from echotales.pipeline.bible.references import (
     resolve_member_personas,
     resolve_panel_coordinates,
 )
-from echotales.pipeline.bible.world_style import scene_style
+from echotales.pipeline.bible.world_style import (
+    scene_lighting_map,
+    scene_style,
+    split_approved_style,
+)
 from echotales.pipeline.storyboard.schema import Layer, Shape
 
 _ALIASES = {
@@ -27,7 +31,8 @@ _ALIASES = {
 
 
 def build_design_plan(
-    store, board, *, data_root, quality, extra_manifests=(), world_profile=None, style_override=None, include_face_anchors=False,
+    store, board, *, data_root, quality, extra_manifests=(), world_profile=None, style_override=None,
+    include_face_anchors=False, reviewed_rules=None, source_blocks=None,
 ) -> dict:
     """Plan per-panel designs; uncertain story time and embodiment abstain.
 
@@ -46,8 +51,14 @@ def build_design_plan(
     minimum = 1 if quality == "high" else 2
     prominent = {k for k in sorted(counts, key=lambda k: (-counts[k], k))[:4] if counts[k] >= minimum}
     selector = VisualMemorySelector(store, novel_id=board.novel_id) if store is not None else None
-    chapter = store.get_chapter(board.novel_id, board.chapter) if store is not None else None
-    source_blocks = {b.index: b.text for b in chapter.blocks if b.block_type.is_story_content} if chapter else {}
+    get_chapter = getattr(store, "get_chapter", None)
+    chapter = get_chapter(board.novel_id, board.chapter) if callable(get_chapter) else None
+    if source_blocks is None:
+        source_blocks = {b.index: b.text for b in chapter.blocks if b.block_type.is_story_content} if chapter else {}
+    # The approved lead bypasses induction. The indoor and night grades still
+    # need their own evidence from the reviewed scene and disclosed narration.
+    grades = scene_lighting_map(board, source_blocks, reviewed_rules or {})
+    approved, diagnostics = split_approved_style(style_override) if style_override else (None, [])
     panels, concepts = {}, []
     for panel in board.panels:
         info = references_for_panel(
@@ -64,7 +75,7 @@ def build_design_plan(
                  if world_profile is not None and cutoff in source_blocks and not panel.withheld else None)
         info["world_style"] = scene_style(
             segments.get(panel.segment_id), panel, extracted_facts=facts,
-            source_blocks=source_blocks, style_override=style_override,
+            source_blocks=source_blocks, style_override=approved, grade=grades[panel.panel_id],
         )
         panels[panel.panel_id] = info
         if not selector or not chapter or (info['rejected'] and any(
@@ -104,4 +115,4 @@ def build_design_plan(
                              'grounded_traits': grounded, 'fictional_completion': brief.design})
             # Z-Image drew the fictional silhouette as a looming figure and shifted scenes grey
             # in the 2026-12-21 render; reserve these suggestions for design sheets.
-    return {'panels': panels, 'concepts': concepts}
+    return {'panels': panels, 'concepts': concepts, 'diagnostics': diagnostics}

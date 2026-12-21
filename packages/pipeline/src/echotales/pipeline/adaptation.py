@@ -432,12 +432,37 @@ def _face_prompt(panel, member, entry, reference_info, traits, token_counter):
     budget = _prompt_token_limit("zimage")
     measure = token_counter or (lambda text: len(text.split()))
     # A very long style override can consume the budget before framing.
-    if measure(", ".join((lead, framing))) > budget:
+    treatment = [light for light in (lighting,) if admissible(light)]
+    if measure(", ".join([lead, *treatment, framing])) > budget:
         lead = NEUTRAL_STYLE_ANCHOR
     return fit_tiers_to_budget(
-        [[lead, framing], features, [value for value in (expression, lighting) if admissible(value)]],
+        [[lead, *treatment, framing], features, [expression] if admissible(expression) else []],
         limit=budget, token_counter=measure,
     )
+
+
+def _actor_wardrobe(panel, labels, reference_info, reviewed):
+    from echotales.pipeline.render.subjects import is_anonymous
+
+    # The v6 protagonist borrowed a common accessory even when his own robe was
+    # attested. Format defaults next to their wearer and keep them out of face crops.
+    style = reference_info.get("world_style", {})
+    attested = reference_info.get("attire", {})
+    approved = {row["entity_id"] for row in reviewed.values() if row["kind"] == "wardrobe"}
+    clauses = {}
+    for member in panel.cast:
+        actor = member.entity_id
+        if actor in approved:
+            continue
+        if actor in attested:
+            clauses[f"attire_{actor}"] = f"{labels[actor]}: attire: {attested[actor]}"
+        else:
+            defaults = style.get("wardrobe_defaults", ())
+            if len(panel.cast) == 1 and (member.invented or is_anonymous(actor)):
+                defaults = [*defaults, *style.get("accessory_defaults", ())]
+            if defaults:
+                clauses[f"wardrobe_{actor}"] = f"{labels[actor]} wears {', '.join(defaults)}"
+    return clauses
 
 
 def _klein_scoped_references(panel, reference_info):
@@ -794,6 +819,7 @@ def adapt_board(
         )
     rendering_dependency = _render_dependency_digest(backend, renderer_integrity)
     from echotales.pipeline.render.continuity import apply_continuity
+    from echotales.pipeline.render.subjects import project_subject
 
     digest, continuity = _adaptation_digest(
         board, data_root=data_root, source_key=source_key, quality=quality, backend=backend,
@@ -802,10 +828,27 @@ def adapt_board(
         style_override_hash=override["hash"] if override else None,
     )
     render_board = board.model_copy(deep=True)
+    # Match line 86: tests and plan-only callers may supply a minimal store stub without get_chapter.
+    get_chapter = getattr(store, "get_chapter", None) if store is not None else None
+    chapter = get_chapter(board.novel_id, board.chapter) if callable(get_chapter) else None
+    source_blocks = {block.index: block.text for block in chapter.blocks if block.block_type.is_story_content} if chapter else {}
+    reviewed_rules = dict(continuity.get("render_facts", {}).get("metadata", {}))
+    subjects = {}
     for panel in render_board.panels:
-        visible = continuity["panels"][panel.panel_id]["visible_cast"]
+        state = continuity["panels"][panel.panel_id]
+        visible = state["visible_cast"]
         if visible is not None:
             panel.cast = [member for member in panel.cast if member.entity_id in visible]
+        source = source_blocks.get(min(panel.source_blocks), "") if panel.source_blocks else ""
+        subject = project_subject(panel, source, fixed_view=bool(state["locked_background"]), visibility_bound=visible is not None)
+        subjects[panel.panel_id] = subject
+        if solo := subject.get("solo"):
+            panel.cast = [member for member in panel.cast if member.entity_id == solo]
+            panel.visual = subject["subject"] + " speaking"
+            # Recompute the eligible facts before building references and wardrobe.
+            scoped = reviewed_rules.get(panel.panel_id, {})
+            reviewed_rules[panel.panel_id] = {key: row for key, row in scoped.items() if row["entity_id"] in (None, solo)}
+    subject_shots = {pid: row["shots"] for pid, row in subjects.items() if row.get("shots")}
     base = (
         paths.asset_dir(board.novel_id, "adaptations", data_root=data_root) / f"ch{board.chapter:g}"
     )
@@ -872,6 +915,7 @@ def adapt_board(
     design = build_design_plan(
         store, render_board, data_root=data_root, quality=quality, world_profile=world_profile,
         style_override=override["text"] if override else None,
+        reviewed_rules=reviewed_rules, source_blocks=source_blocks,
         include_face_anchors=backend == "zimage" and quality == "high",
     )
     _write(out / "continuity.json", continuity)
@@ -903,13 +947,14 @@ def adapt_board(
         "prior_panel_count": len(arc_memory["records"]),
         "digest": arc_memory["digest"],
     }
-    grounded_lighting = (
-        {pid: info.get("world_style", {}).get("lighting", "") for pid, info in design["panels"].items()}
-        if backend == "zimage" else None
-    )
+    # Mocked design plans in safety tests may omit world_style metadata.
+    grounded_lighting = {
+        pid: info.get("world_style", {}).get("lighting", "")
+        for pid, info in design["panels"].items()
+    }
     plan = plan_sequence(
         board, quality="fast" if quality == "preview" else quality, arc_memory=arc_memory,
-        grounded_lighting=grounded_lighting,
+        grounded_lighting=grounded_lighting, subject_shots=subject_shots,
     )
     apply_continuity(plan, continuity)
     _write(out / "storyboard.json", board.model_dump(mode="json"))
@@ -983,6 +1028,7 @@ def adapt_board(
             design = build_design_plan(
                 store, render_board, data_root=data_root, quality=quality, extra_manifests=extra_manifests,
                 world_profile=world_profile, style_override=override["text"] if override else None,
+                reviewed_rules=reviewed_rules, source_blocks=source_blocks,
                 # The rebuild after sheet generation must keep face anchors, or high quality (the only
                 # mode that makes sheets) silently loses every anchor the first plan assigned.
                 include_face_anchors=backend == "zimage" and quality == "high",
@@ -1023,17 +1069,31 @@ def adapt_board(
             observations=tuple(observations),
             arc_memory=arc_memory,
             grounded_lighting=grounded_lighting,
+            subject_shots=subject_shots,
         )
         apply_continuity(plan, continuity)
         requests = []
         all_requests = {}
         def inputs(panel, entry):
+            from echotales.pipeline.bible.world_style import (
+                NEUTRAL_STYLE_ANCHOR,
+                project_panel_light_text,
+            )
+            from echotales.pipeline.persona.prompt import fit_tiers_to_budget
+
             # IDs, source linkage and letters are recorded separately, never sent to diffusion.
             protected = {
                 k: v
                 for k, v in entry["protected"].items()
                 if k in ("visual", "place", "story_time") and v.strip()
             }
+            subject = subjects[panel.panel_id]
+            if subject.get("solo"):
+                protected["visual"] = panel.visual
+            if action := subject.get("actor_action"):
+                protected["actor_action"] = action
+                if re.search(r"\b(?:stands?|standing|upright|sitting|sits?)\b", protected.get("visual", ""), re.I):
+                    protected.pop("visual", None)
             # Extractive boards use the source line as visual; lettering is never a diffusion prompt.
             for letter in panel.letters:
                 if (
@@ -1043,12 +1103,19 @@ def adapt_board(
                     and letter.text in protected["visual"]
                 ):
                     protected["visual"] = protected["visual"].replace(letter.text, "").strip()
+            source = source_blocks.get(min(panel.source_blocks), "") if panel.source_blocks else ""
+            reviewed = reviewed_rules.get(panel.panel_id, {})
+            evidence = " ".join([source, *(row["clause"] for row in reviewed.values() if row["kind"] == "setting")])
+            if protected.get("visual"):
+                protected["visual"] = project_panel_light_text(protected["visual"], evidence, withheld=panel.withheld)
             if not protected.get("visual"):
                 protected.pop("visual", None)
+            labels = {member.entity_id: member.name or member.entity_id for member in panel.cast}
+            described = subject.get("solo") or subject.get("speaker")
+            if described:
+                labels[described] = subject["subject"]
             if panel.cast and not panel.withheld:
-                protected["cast"] = "present characters: " + ", ".join(
-                    m.name or m.entity_id for m in panel.cast
-                )
+                protected["cast"] = "present characters: " + ", ".join(labels.values())
                 if len(panel.cast) > 1:
                     protected["cast_count"] = (
                         f"at least {len(panel.cast)} distinct present characters; "
@@ -1057,6 +1124,9 @@ def adapt_board(
             protected["shot"] = f"{entry['shot'].replace('_', ' ')} shot"
             state = continuity["panels"][panel.panel_id]
             protected.update(state["protected"])
+            for key, row in continuity.get("render_facts", {}).get("metadata", {}).get(panel.panel_id, {}).items():
+                if key not in reviewed or (row["kind"] == "wardrobe" and row["entity_id"] is None):
+                    protected.pop(key, None)
             if backend == "klein" and state["locked_background"]:
                 protected["reference_roles"] = (
                     "Use the final reference for the fixed room and camera; preceding references specify character appearance, not pose"
@@ -1064,7 +1134,7 @@ def adapt_board(
             if state["visible_cast"] is not None:
                 protected["visibility"] = (
                     "Only these scene participants appear in frame: "
-                    + (", ".join(member.name or member.entity_id for member in panel.cast) or "none")
+                    + (", ".join(labels.values()) or "none")
                     + ". Other dialogue speakers remain off camera"
                 )
             narrative_cues = _narrative_render_cues(panel, entry.get("modalities", ()))
@@ -1088,8 +1158,13 @@ def adapt_board(
             if panel.withheld:
                 protected["concealment"] = "conceal the identity"
             reference_info = design["panels"][panel.panel_id]
+            wardrobe = {}
             if not panel.withheld:
-                protected.update(reference_info["design_clauses"])
+                for key, value in reference_info.get("design_clauses", {}).items():
+                    if key in labels:
+                        protected[key] = f"{labels[key]}: {value}"
+                wardrobe = _actor_wardrobe(panel, labels, reference_info, reviewed)
+                protected.update(wardrobe)
             for key, value in (
                 ("acting", entry["acting"]),
                 ("lighting", entry["lighting"]),
@@ -1135,13 +1210,9 @@ def adapt_board(
                             flags=re.IGNORECASE,
                         )
                     protected[key] = value
-            from echotales.pipeline.bible.world_style import NEUTRAL_STYLE_ANCHOR
-            from echotales.pipeline.persona.prompt import fit_tiers_to_budget
-
             world_style = reference_info.get("world_style", {})
             world_lead = world_style.get("lead", NEUTRAL_STYLE_ANCHOR)
             world_setting = world_style.get("setting", "")
-            world_wardrobe = world_style.get("wardrobe", "")
             raw_props = world_style.get("props") or []
             props_clause = (
                 ", ".join(str(prop) for prop in raw_props if prop)
@@ -1149,32 +1220,33 @@ def adapt_board(
                 else str(raw_props)
             )
             design_keys = set(reference_info.get("design_clauses") or {}) if not panel.withheld else set()
-            scene_keys = ("shot", "cast", "cast_count", "place", "visual")
+            scene_keys = ("shot", "cast", "cast_count", "actor_action", "place", "visual")
             # The V3 medium leads before framing or scene text.
             tier1 = [
                 *([world_lead] if world_lead else []),
+                *([protected["lighting"]] if backend == "zimage" and "lighting" in protected else []),
                 *(protected[k] for k in scene_keys[:-1] if k in protected),
                 *([world_setting] if world_setting else []),
             ]
             appearance = [protected[k] for k in sorted(design_keys) if k in protected]
-            wardrobe = [world_wardrobe] if world_wardrobe else []
+            scoped_wardrobe = [protected[key] for key in wardrobe if key in protected]
             props = [props_clause] if props_clause else []
             reviewed = [v for k, v in protected.items() if k.startswith("reviewed_")]
             if backend == "zimage":
                 # V2/V3 needed colour and period dress without losing the shot, cast or action.
                 # Rationale and spatial extras share the space left after the essential treatment
                 # and a capped appearance tier for all visible characters.
-                essential = ("story_time", "lighting", "visual", "concealment", "visibility", "layer",
+                essential = ("story_time", "visual", "concealment", "visibility", "layer",
                              "adaptation_treatment", "match_cut_anchor")
                 tier1.extend(protected[k] for k in essential if k in protected)
                 tier1.extend(reviewed)
-                assigned = {*scene_keys, *essential, *design_keys, "directing_rationale"}
+                assigned = {*scene_keys, *essential, *design_keys, *wardrobe, "lighting", "directing_rationale"}
                 optional = [
-                    *wardrobe, *props,
+                    *props,
                     *(v for k, v in protected.items() if k not in assigned and not k.startswith("reviewed_")),
                     protected.get("directing_rationale", ""),
                 ]
-                tiers = [tier1, appearance, optional]
+                tiers = [tier1, [*scoped_wardrobe, *appearance], optional]
             else:
                 tier1.extend([protected.get("visual", ""), "no text, no lettering"])
                 tier2_keys = ("acting", "lighting", "concealment", "visibility", "reference_roles")
@@ -1182,9 +1254,9 @@ def adapt_board(
                     "story_time", "layer", "adaptation_treatment", "directing_rationale",
                     "match_cut_anchor", "camera_axis", "camera_pitch",
                 )
-                assigned = {*scene_keys, *design_keys, *tier2_keys, *tier3_keys}
+                assigned = {*scene_keys, *design_keys, *wardrobe, *tier2_keys, *tier3_keys}
                 tier2 = [
-                    *wardrobe, *appearance, *(protected[k] for k in tier2_keys if k in protected), *props,
+                    *scoped_wardrobe, *appearance, *(protected[k] for k in tier2_keys if k in protected), *props,
                     *(v for k, v in protected.items()
                       if k not in assigned and (k == "single_frame" or k.startswith("reviewed_"))),
                 ]

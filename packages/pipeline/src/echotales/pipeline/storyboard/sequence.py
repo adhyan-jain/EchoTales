@@ -158,7 +158,10 @@ class _State:
     pages: tuple[tuple[int, ...], ...]
 
 
-def _search(board: Storyboard, contexts: list[list[dict]], width: int, feedback: dict[int, dict], creative: list[dict]) -> _State:
+def _search(
+    board: Storyboard, contexts: list[list[dict]], width: int, feedback: dict[int, dict], creative: list[dict],
+    subject_shots: dict[str, tuple[Shot, ...]],
+) -> _State:
     beam = [_State(0.0, (), ())]
     for i, panel in enumerate(board.panels):
         candidates = []
@@ -182,6 +185,10 @@ def _search(board: Storyboard, contexts: list[list[dict]], width: int, feedback:
                     choices = list(dict.fromkeys([*choices, *extra]))
             except ValueError:
                 choices = _shots(panel)
+            # The v6 close framing hid the group's prostration, while the
+            # anonymous crowd turn needs room for exactly one speaker.
+            if panel.panel_id in subject_shots:
+                choices = subject_shots[panel.panel_id]
             reason_shot = None if panel.purpose in _TEXT else _shot_from_reason(panel.shot_reason)
             for shot in choices:
                 # Hard block 3 identical non-text shots unless visual_hold or no alternative exists (Spec 12).
@@ -261,6 +268,7 @@ def _search(board: Storyboard, contexts: list[list[dict]], width: int, feedback:
 def plan_sequence(
     board: Storyboard, *, quality: str = "standard", observations: tuple[dict, ...] = (),
     arc_memory: dict | None = None, grounded_lighting: dict[str, str] | None = None,
+    subject_shots: dict[str, tuple[Shot, ...]] | None = None,
 ) -> dict:
     """Return a JSON-compatible plan without changing *board*.
 
@@ -276,7 +284,7 @@ def plan_sequence(
                 if isinstance(o, dict) and o.get("panel_id") in panel_indexes
                 and isinstance(o.get("observed"), dict) and o["observed"].get("readable") is True}
     creative = [direct_context(board, i, context) for i, context in enumerate(contexts)]
-    state = _search(board, contexts, _WIDTH[quality], feedback, creative)
+    state = _search(board, contexts, _WIDTH[quality], feedback, creative, subject_shots or {})
     segments = {s.segment_id: s for s in board.segments}
     panels = []
     for i, panel in enumerate(board.panels):

@@ -27,6 +27,7 @@ from echotales.pipeline.persistence import atomic_write
 from echotales.pipeline.resolve.appearance_extract import APPEARANCE_KEYS
 from echotales.pipeline.storyboard.schema import Layer, Storyboard
 
+ATTIRE_KEYS = ("attire", "outfit", "typical_attire")
 _RETROSPECTIVE_LAYERS = {Layer.PAST, Layer.MEMORY}
 
 
@@ -167,7 +168,7 @@ def references_for_panel(store, board, panel, *, data_root, manifest_cache=None,
     segment is conditioned only when it carries a validated `story_pos`
     (see `resolve_panel_coordinates`); otherwise its characters are left unconditioned.
     """
-    result = {"references": [], "design_clauses": {}, "rejected": [], "reference_hashes": {}, "provenance": [], "face_anchors": {}, "audit": []}
+    result = {"references": [], "design_clauses": {}, "attire": {}, "rejected": [], "reference_hashes": {}, "provenance": [], "face_anchors": {}, "audit": []}
     if store is None or panel.withheld or not panel.source_blocks:
         result["rejected"].append({"reason": "missing_scope_or_withheld"})
         return result
@@ -260,7 +261,12 @@ def references_for_panel(store, board, panel, *, data_root, manifest_cache=None,
                                         'from': member.persona_id, 'to': pid})
             attrs = selector.resolver.resolve_admissible_attributes(pid, target_kind=TargetKind.PERSONA,
                                                                       position=position, knowledge_pos=cutoff)
-            values = {a.key: a.value for a in attrs if a.key in APPEARANCE_KEYS and a.value}
+            # V6's shared crown overrode sourced outfits. Keep the same bitemporal
+            # scope as the appearance clauses, but track clothing by wearer.
+            values = {a.key: a.value for a in attrs if a.key in APPEARANCE_KEYS and a.key not in ATTIRE_KEYS and a.value}
+            attire = {a.key: a.value for a in attrs if a.key in ATTIRE_KEYS and a.value}
+            if attire:
+                result['attire'][member.entity_id] = next(attire[key] for key in ATTIRE_KEYS if key in attire)
             if values:
                 result['design_clauses'][member.entity_id] = ', '.join(f'{k.replace("_", " ")}: {v}' for k, v in sorted(values.items()))
             presentation, _, presentation_status = _presentation_facts(store, member.entity_id, pid, position, cutoff)

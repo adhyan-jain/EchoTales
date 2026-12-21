@@ -133,8 +133,11 @@ def test_v3_world_style_lead_and_negatives_modern_digital():
     seg = Segment(segment_id="s", chapter=1, block_from=0, block_to=1, layer=Layer.PRESENT, place="subway station")
     panel = Panel(panel_id="p", segment_id="s", layer=Layer.PRESENT, purpose=Purpose.BEAT, visual="Commuter checks phone", source_blocks=[0])
     style = scene_style(seg, panel, extracted_facts=modern_ws)
-    # The scene projection drops the global architecture, keeping the medium, palette and dress.
-    assert style["lead"] == lead.replace("concrete subway station, ", "")
+    # Ticket 18 spec §3: scene_style separates global dress out of the lead so attire
+    # and ambiguous accessories are scoped per eligible actor instead of leaking globally.
+    assert style["lead"] == lead.replace("concrete subway station, ", "").replace(", denim jacket and sneakers", "")
+    assert style["wardrobe_defaults"] == ["denim jacket"]
+    assert style["accessory_defaults"] == ["sneakers"]
     assert style["negative"] == neg
 
 

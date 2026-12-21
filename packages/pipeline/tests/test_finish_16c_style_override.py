@@ -38,7 +38,11 @@ def test_override_skips_induction_and_invalidates_pixels(story_store, tmp_path, 
     first = story_store.set_style_override('invented', 'Ink and jade, ancient robes', approved_by='Owner')
     result = render(tmp_path, backend='zimage', store=story_store)
     manifest = json.loads(Path(result['manifest']).read_text())
-    assert capture_requests[0]['prompt'].startswith(first['text'])
+    prompt = capture_requests[0]['prompt']
+    # Spec 18 §1/§3: grounded lantern grade suppresses global palette while dress moves to actor wardrobe.
+    assert prompt.startswith('Ink, ancient, Dim warm lantern glow')
+    assert 'Mira wears ancient robes' in prompt
+    assert 'jade' not in prompt
     assert manifest['style_source'] == 'owner_override'
     assert manifest['style_override']['version'] == first['version']
     story_store.set_style_override('invented', 'Paint and gold, silk robes', approved_by='Owner')
@@ -60,7 +64,7 @@ def test_cli_style_set_file_show_clear(tmp_path, capsys):
     assert main([*base, '--show']) == 0
     assert 'Ink' in capsys.readouterr().out
     path = tmp_path / 'lead.txt'
-    path.write_text('Watercolour and silk')
+    path.write_text('{"medium": "Watercolour", "dress": "silk robes"}')
     assert main([*base, '--file', str(path), '--approved-by', 'Owner']) == 0
     assert main([*base, '--clear']) == 0
     with Store(db) as store:

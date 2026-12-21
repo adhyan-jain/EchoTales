@@ -2786,7 +2786,11 @@ def cmd_bible(args: argparse.Namespace) -> int:
             elif args.show:
                 print(json.dumps(store.get_style_override(args.novel), ensure_ascii=False, indent=2))
             else:
+                from echotales.pipeline.bible.world_style import split_approved_style
+
                 text = Path(args.style_file).read_text(encoding="utf-8") if args.style_file else args.style_text
+                if text.lstrip().startswith("{"):
+                    split_approved_style(text, strict=True)
                 print(json.dumps(store.set_style_override(args.novel, text, approved_by=args.approved_by),
                                  ensure_ascii=False, indent=2))
         return 0

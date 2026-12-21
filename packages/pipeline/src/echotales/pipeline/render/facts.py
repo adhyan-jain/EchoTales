@@ -47,10 +47,12 @@ def plan_render_facts(board, path: Path, source_key, visible_cast=None):
             raise ValueError(f'Invalid evidence scope for render fact {rule.name}')
     segments = {s.segment_id: s for s in board.segments}
     panels = {}
+    metadata = {}
     for panel in board.panels:
         seg = segments.get(panel.segment_id)
         panel_scope = classify_setting_scope(seg.place if seg else "", panel.visual)
         clauses = {}
+        metadata[panel.panel_id] = {}
         if contract.single_frame and panel.shape.value != 'text_only' and not re.search(
             r'\b(montage|split.screen|diptych|triptych|multiple (?:panels|frames))\b', panel.visual.lower()
         ):
@@ -65,6 +67,8 @@ def plan_render_facts(board, path: Path, source_key, visible_cast=None):
             if visible is not None:
                 actors &= set(visible)
             for rule in contract.rules:
+                if panel.withheld and rule.kind in {"setting", "wardrobe"}:
+                    continue
                 if (
                     rule.kind == "setting"
                     and rule.setting_scope is not None
@@ -74,6 +78,8 @@ def plan_render_facts(board, path: Path, source_key, visible_cast=None):
                     continue
                 if (lo >= max(rule.first_block, rule.disclosed_from) and hi <= rule.last_block
                         and (rule.entity_id is None or (rule.entity_id in actors and not panel.withheld))):
-                    clauses['reviewed_'+rule.name] = rule.clause
+                    key = 'reviewed_'+rule.name
+                    clauses[key] = rule.clause
+                    metadata[panel.panel_id][key] = rule.model_dump(include={'clause', 'kind', 'setting_scope', 'entity_id'})
         panels[panel.panel_id] = clauses
-    return dict(sha256=hashlib.sha256(raw).hexdigest(), reviewer=contract.reviewer, panels=panels)
+    return dict(sha256=hashlib.sha256(raw).hexdigest(), reviewer=contract.reviewer, panels=panels, metadata=metadata)

@@ -27,7 +27,9 @@ def test_world_style_uses_palette_and_dress_without_global_architecture_or_forma
         })
         lead = style["lead"]
         assert lead.startswith(f"painterly webtoon artwork, {palette}")
-        assert lead.index(palette) < lead.index("soft shadows") < lead.index(dress)
+        assert lead.index(palette) < lead.index("soft shadows")
+        assert style["wardrobe_defaults"] == [dress]
+        assert dress not in lead
         for phrase in ("limestone viaduct", "wooden ladle", "paper lantern", "vertical split screen"):
             assert phrase not in lead
         outputs.append(lead)
@@ -72,6 +74,8 @@ def test_design_plan_discloses_induced_claims_at_their_first_evidence_block(tmp_
     assert profile.status == "accepted"
 
     def style(board):
+        # Ticket 18 grounds segment.story_time directly; isolate world_profile block disclosure here.
+        board.segments[0].story_time = ""
         return build_design_plan(
             story_store, board, data_root=tmp_path, quality="standard", world_profile=profile,
         )["panels"]["p"]["world_style"]
@@ -81,8 +85,10 @@ def test_design_plan_discloses_induced_claims_at_their_first_evidence_block(tmp_
     assert "copper green" not in before["lead"] and "wool coats" not in before["lead"]
     later_board = make_board(chapter=2)
     after = style(later_board)
-    assert after["lighting"] == "paper lantern"
-    assert "copper green" in after["lead"] and "wool coats" in after["lead"]
+    assert "paper lantern" in after["lighting"]
+    # Spec 18 moves global dress to wardrobe_defaults and lets grounded grade suppress global palette.
+    assert "copper green" not in after["lead"] and "wool coats" not in after["lead"]
+    assert after["wardrobe_defaults"] == ["wool coats"]
     later_board.panels[0].withheld = True
     hidden = style(later_board)
     assert hidden == before

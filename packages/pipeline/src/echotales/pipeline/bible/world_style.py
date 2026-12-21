@@ -8,6 +8,7 @@ drags global outdoor clauses into indoor scenes (Spec 12).
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any
 
@@ -456,6 +457,244 @@ _SCENE_TIME = re.compile(
     r"(?:early |late )?(?:morning|evening|night)|(?:am|pm) light)\b", re.IGNORECASE,
 )
 
+# Ticket 18's approved v6 lead painted the same crimson sky indoors and at night.
+# Keep colour out of technique clauses only when it describes the scene palette.
+_COLOUR = re.compile(
+    r"\b(?:amber|azure|beige|black|blue|bronze|brown|burgundy|copper|cream|crimson|cyan|"
+    r"gold(?:en)?|gr[ae]y|green|indigo|ivory|jade|lavender|magenta|maroon|ochre|olive|orange|"
+    r"pink|purple|red|scarlet|sepia|silver|teal|turquoise|vermili?on|violet|white|yellow)\b", re.I,
+)
+_GARMENT = re.compile(
+    r"\b(?:attire|clothes|clothing|dress(?:es)?|garments?|gowns?|outfits?|robes?|coats?|jackets?|"
+    r"tunics?|shirts?|blouses?|suits?|cloaks?|trousers|pants|skirts?|vests?|uniforms?|"
+    r"wraps?|mantles?|saris?|kimonos?|overalls|jerseys?|sweaters?|leggings)\b", re.I,
+)
+_ACCESSORY = re.compile(
+    r"\b(?:crowns?|tiaras?|diadems?|headpieces?|headwear|hats?|caps?|helmets?|veils?|"
+    r"hair ?pins?|hair ?ornaments?|jewel(?:le)?ry|necklaces?|earrings?|bracelets?|rings?|"
+    r"pendants?|brooch(?:es)?|sashes?|belts?|scarves|scarfs?|gloves?|boots?|shoes?|sandals?|sneakers?)\b", re.I,
+)
+_TECHNIQUE = re.compile(
+    r"\b(?:ink|line[ -]?(?:art|work|weight)|chiaroscuro|hatching|brushwork|watercolou?r|"
+    r"painterly|drawn|illustration|artwork|webtoon|shading|charcoal|paint(?:ed|ing)?)\b", re.I,
+)
+_ERA = re.compile(r"\b(?:era|period|century|age|medieval|ancient|modern|pre-industrial|historical)\b", re.I)
+_PALETTE = re.compile(r"\b(?:palette|colou?rs?|tones?|hues?|undertones?)\b", re.I)
+_SKY_SCENERY = re.compile(r"\b(?:clouds?|sky|horizon|sunlight|sunbeams?|sunset|sunrise|rainbows?)\b", re.I)
+_CLAUSES = re.compile(r"\s*[,;]\s*|(?<=[.!?])\s+")
+
+
+def _phrases(text: str) -> list[str]:
+    return [part.strip(" .") for part in _CLAUSES.split(text) if part.strip(" .")]
+
+
+def _dress_parts(text: str) -> tuple[list[str], list[str]]:
+    garments, accessories = [], []
+    for phrase in _phrases(text):
+        for item in re.split(r"\s+(?:and|with)\s+", phrase, flags=re.I):
+            if _ACCESSORY.search(item):
+                accessories.append(item)
+            elif _GARMENT.search(item):
+                garments.append(item)
+    return garments, accessories
+
+
+def split_approved_style(text: str, *, strict: bool = False) -> tuple[dict[str, str], list[str]]:
+    # A clause mixing rendering technique and worn objects cannot safely become a global lead.
+    # Old approvals still resolve even if they contain malformed structured text.
+    fields = {"medium": "", "palette": "", "dress": "", "era": ""}
+    if text.lstrip().startswith("{"):
+        try:
+            value = json.loads(text)
+            if (not isinstance(value, dict) or not value or value.keys() - fields.keys()
+                    or any(not isinstance(part, str) for part in value.values())
+                    or not any(part.strip() for part in value.values())):
+                raise ValueError("Expected style JSON with nonempty medium, palette, dress or era text")
+        except ValueError:
+            if strict:
+                raise
+            return fields, ["invalid structured style"]
+        return fields | {key: part.strip() for key, part in value.items()}, []
+
+    parts = {key: [] for key in fields}
+    diagnostics = []
+    for clause in _phrases(text):
+        if _GARMENT.search(clause) or _ACCESSORY.search(clause):
+            if _TECHNIQUE.search(clause) or _PALETTE.search(clause):
+                diagnostics.append("ambiguous legacy style clause mixes dress and technique or palette")
+                prefix = re.split(r"\s+(?:and|with)\s+", clause, maxsplit=1, flags=re.I)[0]
+                if _TECHNIQUE.search(prefix) and not (_GARMENT.search(prefix) or _ACCESSORY.search(prefix)):
+                    parts["medium"].append(prefix)
+                continue
+            if _ERA.search(clause):
+                # Preserve safe period modifiers such as “ancient” from “ancient robes”.
+                parts["era"].extend(match.group() for match in _ERA.finditer(clause) if match.group().lower() not in {"era", "age", "period"})
+            parts["dress"].append(clause)
+        elif _OUTDOOR_MARKERS.search(clause) or _SCENE_TIME.search(clause) or _LIGHT_SOURCE.search(clause):
+            if _TECHNIQUE.search(clause):
+                diagnostics.append("ambiguous legacy style clause mixes technique and scenery")
+            parts["palette"].append(clause)
+        elif _TECHNIQUE.search(clause):
+            technique, sep, tail = clause.rpartition(" and ")
+            if sep and _TECHNIQUE.search(technique) and _COLOUR.search(tail) and not _TECHNIQUE.search(tail):
+                parts["medium"].append(technique)
+                parts["palette"].append(tail)
+            else:
+                parts["medium"].append(clause)
+        elif _ERA.search(clause):
+            parts["era"].append(clause)
+        elif _COLOUR.search(clause) or _PALETTE.search(clause):
+            parts["palette"].append(clause)
+        else:
+            diagnostics.append("unclassified legacy style clause")
+            parts["medium"].append(clause)
+    return {key: ", ".join(values) for key, values in parts.items()}, list(dict.fromkeys(diagnostics))
+
+
+_QUOTED = re.compile(r'“[^”]*”|"[^"]*"|‘[^’]*’|(?<!\w)\'[^\'\n]*\'(?!\w)')
+_UNASSERTED = re.compile(
+    r"\b(?:if|unless|would|could|might|may|perhaps|maybe|imagin\w*|dream\w*|hope[ds]?|"
+    r"remember\w*|wish\w*|will|tomorrow|later|until|before|no|not|never|without|"
+    r"unlit|extinguish\w*|snuff\w*|went out)\b", re.I,
+)
+_AMBIENT = {
+    "afternoon": r"afternoon",
+    "sunset": r"sunset|sun\s+(?:sets?|setting|sank|sinks?|went down)",
+    "dusk": r"dusk|twilight",
+    "night": r"night(?:fall)?|midnight|after dark",
+    "morning": r"morning|dawn|sunrise|daybreak",
+    "daytime": r"daytime|midday|noon|daylight",
+}
+_MOON = re.compile(r"\b(?:moonlight|moonlit|moon[- ]light|light of the moon)\b", re.I)
+_RAIN = re.compile(r"\b(?:rain(?:s|ed|ing|y)?|downpour|rainfall|rain[- ]washed)\b", re.I)
+_LIGHT_SOURCE = re.compile(
+    r"\b(?:sunlight|candle(?:s|lit|light)?|lantern(?:s|lit|light)?|torches|torch(?:lit|light)?|"
+    r"(?:oil |gas )?lamps?|firelight|firelit|electric (?:bulbs?|light))\b", re.I,
+)
+_LIT = re.compile(r"\b(?:burn\w*|glow\w*|flicker\w*|shin\w*|lit|light(?:s|ed|ing)|"
+                  r"cast\w*|flame\w*|illuminat\w*|pool\w*|gleam\w*)\b", re.I)
+_PROGRESSION = ("afternoon", "sunset", "dusk", "night")
+
+
+def narrated_clauses(text: str) -> list[str]:
+    # Quoted or imagined light in narration is unsafe evidence for the current image.
+    return [part for part in _phrases(_QUOTED.sub(" ", text)) if not _UNASSERTED.search(part)]
+
+
+def _light_cues(clauses: list[str]) -> dict[str, str]:
+    cues = {}
+    for clause in clauses:
+        periods = [key for key, pattern in _AMBIENT.items() if re.search(rf"\b(?:{pattern})\b", clause, re.I)]
+        if len(periods) == 1:
+            cues["time"] = periods[0]
+        if _MOON.search(clause):
+            cues["moon"] = "moonlight"
+        if _RAIN.search(clause):
+            cues["rain"] = "rain"
+        for match in _LIGHT_SOURCE.finditer(clause):
+            source = match.group().lower()
+            if not (source.endswith(("lit", "light")) or _LIT.search(clause)):
+                continue
+            noun = re.sub(r"(?:lit|light)$", "", source)
+            if noun and not source.startswith(("sun", "electric")):
+                cues["warm"] = "torch" if noun == "torches" else noun.rstrip("s")
+                break
+    return cues
+
+
+def _grade(scope: str, time: str, moon: bool, rain: bool, warm: str) -> str:
+    # Cliff v6 held its approved look. Step the ambient grade only when the story
+    # actually advances, while keeping practical lights independent of the sky.
+    if moon or rain:
+        cool = ("Cool moonlight and deep shadows" if moon else
+                "Cool rain light and deep shadows" if time == "night" else "Cool diffuse rain light")
+        if moon and rain:
+            cool += " in the rain"
+        return f"Warm {warm} glow against {cool.lower()}" if warm else cool
+    if warm:
+        return f"Dim warm {warm} glow and deep shadows"
+    if scope == "indoor":
+        return {
+            "night": "Dim cool night shadows", "dusk": "Fading indirect dusk light",
+            "sunset": "Warm indirect sunset light", "afternoon": "Soft afternoon light indoors",
+            "morning": "Soft morning light indoors", "daytime": "Diffuse daylight indoors",
+        }.get(time, "")
+    return {
+        "afternoon": "Slanting afternoon sunlight with long shadows",
+        "sunset": "Warm sunset rim light with darkening shadows",
+        "dusk": "Deepening dusk with cool twilight shadows",
+        "night": "Cool night darkness with deep shadows",
+        "morning": "Soft morning light", "daytime": "Clear diffuse daylight",
+    }.get(time, "")
+
+
+def scene_lighting_map(board, source_blocks: dict[int, str], reviewed: dict) -> dict[str, str]:
+    # Reviewed v6 scenes omit story_time. Keep state per segment with its first
+    # disclosed block as the only local evidence, resetting at scene cuts.
+    segments = {segment.segment_id: segment for segment in board.segments}
+    grades = {}
+    last_segment = None
+    for panel in board.panels:
+        segment = segments.get(panel.segment_id)
+        if panel.segment_id != last_segment:
+            time, warm, moon, rain = "", "", False, False
+            latest = -1
+            last_segment = panel.segment_id
+        if (not segment or panel.withheld or not panel.source_blocks or panel.shape == "text_only"
+                or panel.layer != segment.layer or panel.layer in {"imagined", "dream"}):
+            grades[panel.panel_id] = ""
+            continue
+        first = min(panel.source_blocks)
+        scope = classify_setting_scope(segment.place, panel.visual)
+        source = _light_cues(narrated_clauses(source_blocks.get(first, "")))
+        settings = [
+            row["clause"]
+            for row in reviewed.get(panel.panel_id, {}).values()
+            if row["kind"] == "setting" and (row.get("setting_scope") in (None, scope) or scope == "unknown")
+        ]
+        reviewed_cues = _light_cues([part for clause in settings for part in narrated_clauses(clause)])
+        visual = _light_cues(narrated_clauses(panel.visual))
+        # A board cue may disambiguate local narration, but cannot reveal a later block's lamp.
+        grounded = {key: val for key, val in visual.items() if source.get(key) == val}
+        cues = grounded | source | reviewed_cues
+        if first >= latest:
+            candidate = cues.get("time") or ("" if time else _light_cues(narrated_clauses(segment.story_time)).get("time", ""))
+            if "moon" in cues and not candidate:
+                candidate = "night"
+            if candidate:
+                if time in _PROGRESSION:
+                    if candidate in _PROGRESSION and _PROGRESSION.index(candidate) >= _PROGRESSION.index(time):
+                        time = candidate
+                else:
+                    time = candidate
+            warm = cues.get("warm", warm)
+            moon = "moon" in cues or moon
+            rain = "rain" in cues or rain
+            latest = first
+        grades[panel.panel_id] = _grade(scope, time, moon, rain, warm)
+    return grades
+
+
+def project_panel_light_text(text: str, evidence: str, *, withheld: bool) -> str:
+    # A first-block grade alone would still let future sources through the
+    # protected visual field. Strip only clauses containing unsupported light cues.
+    trusted = " ".join(narrated_clauses(evidence))
+    cues = _light_cues(narrated_clauses(evidence))
+    kept = []
+    for clause in _phrases(text):
+        lights = [*_LIGHT_SOURCE.findall(clause), *_MOON.findall(clause)]
+        if not lights:
+            kept.append(clause)
+            continue
+        if not withheld and not _UNASSERTED.search(clause) and not _QUOTED.search(clause) and all(
+            _contains_phrase(_normalized_words(trusted), _normalized_words(light))
+            or (_MOON.fullmatch(light) and "moon" in cues)
+            or (cues.get("warm") and light.casefold().startswith(cues["warm"]))
+            for light in lights
+        ):
+            kept.append(clause)
+    return ", ".join(kept) if len(kept) != len(_phrases(text)) else text
+
 
 def _global_style_facts(facts: dict, scope: str) -> dict:
     # In the paired ablation, global light-source nouns introduced objects unrelated to the beat.
@@ -501,16 +740,57 @@ def scene_style(
     panel,
     *,
     extracted_facts: dict | None = None,
-    style_override: str | None = None,
+    style_override: str | dict | None = None,
     source_blocks: dict[int, str] | None = None,
+    grade: str = "",
 ) -> dict:
     """Assemble scene-local style metadata grounded in the panel and segment scope."""
     place = segment.place if segment else ""
     visual = panel.visual if panel else ""
     scope = classify_setting_scope(place, visual)
     facts = extracted_facts or {}
-    anchor = derive_novel_style_anchor(_global_style_facts(facts, scope), style_override=style_override)
-    if not style_override and not facts.get("style_override") and anchor.startswith(f"{V3_DETAIL_TAIL} "):
+    global_facts = _global_style_facts(facts, scope)
+    dress = [value for key in ("dress", "wardrobe", "colors_attire") for value in _claim_values(global_facts, key)]
+    for key in ("dress", "wardrobe", "colors_attire"):
+        global_facts.pop(key, None)
+
+    # References use the earliest panel block as the disclosure cutoff. A later block in a
+    # multi-block panel must not introduce a prop or identify a deliberately withheld person.
+    target_blocks = {min(panel.source_blocks)} if panel and panel.source_blocks and not panel.withheld else set()
+    local_text = [
+        _normalized_words(" ".join(narrated_clauses((source_blocks or {}).get(block, "")))) for block in target_blocks
+    ]
+    light_sources = [
+        value for value in _claim_values(facts, "light_sources")
+        if any(_contains_phrase(text, _normalized_words(value)) for text in local_text)
+    ]
+    wardrobe_clause, local_props = _scene_local_facts(facts, target_blocks)
+    override = style_override or global_facts.pop("style_override", None)
+    if override:
+        approved = split_approved_style(override)[0] if isinstance(override, str) else override
+        medium = [
+            phrase for phrase in _phrases(approved["medium"])
+            if not (_GARMENT.search(phrase) or _ACCESSORY.search(phrase) or _OUTDOOR_MARKERS.search(phrase)
+                    or _SKY_SCENERY.search(phrase) or _SCENE_TIME.search(phrase) or _LIGHT_SOURCE.search(phrase))
+        ]
+        palette = [] if grade else [
+            phrase for phrase in _phrases(approved["palette"])
+            if not (_OUTDOOR_MARKERS.search(phrase) or _SKY_SCENERY.search(phrase)
+                    or _SCENE_TIME.search(phrase) or _LIGHT_SOURCE.search(phrase))
+        ]
+        anchor = ", ".join([*(medium or [NEUTRAL_STYLE_ANCHOR]), *palette, *filter(None, [approved["era"]])])
+        dress = [approved["dress"]]
+    else:
+        if grade:
+            global_facts.pop("palette", None)
+            if isinstance(global_facts.get("visual_style"), dict):
+                vs = {k: v for k, v in global_facts["visual_style"].items() if k != "palette"}
+                if vs:
+                    global_facts["visual_style"] = vs
+                else:
+                    global_facts.pop("visual_style", None)
+        anchor = derive_novel_style_anchor(global_facts)
+    if not override and anchor.startswith(f"{V3_DETAIL_TAIL} "):
         # The paired V2 prompt restored colour. Put those cues next to the medium so the
         # neutral chiaroscuro wording does not dominate the opening style instruction.
         medium, _, detail = V3_DETAIL_TAIL.partition(", ")
@@ -524,15 +804,11 @@ def scene_style(
     if scope == "indoor" and setting_clause:
         setting_clause = filter_outdoor_descriptors(setting_clause)
 
-    # References use the earliest panel block as the disclosure cutoff. A later block in a
-    # multi-block panel must not introduce a prop or identify a deliberately withheld person.
-    target_blocks = {min(panel.source_blocks)} if panel and panel.source_blocks and not panel.withheld else set()
-    local_text = [_normalized_words((source_blocks or {}).get(block, "")) for block in target_blocks]
-    light_sources = [
-        value for value in _claim_values(facts, "light_sources")
-        if any(_contains_phrase(text, _normalized_words(value)) for text in local_text)
-    ]
-    wardrobe_clause, local_props = _scene_local_facts(facts, target_blocks)
+    garments, accessories = _dress_parts(", ".join([wardrobe_clause, *dress]))
+    lighting = ", ".join(filter(None, [
+        grade, *(source for source in light_sources
+                 if not _contains_phrase(_normalized_words(grade), _normalized_words(source))),
+    ]))
 
     return {
         "lead": anchor,
@@ -540,7 +816,9 @@ def scene_style(
         "place": place,
         "setting": setting_clause,
         "wardrobe": wardrobe_clause,
-        "lighting": ", ".join(light_sources),
+        "wardrobe_defaults": list(dict.fromkeys(garments)),
+        "accessory_defaults": list(dict.fromkeys(accessories)),
+        "lighting": lighting,
         "mood": panel.emotion if panel else "",
         "props": local_props,
         "scope": scope,
