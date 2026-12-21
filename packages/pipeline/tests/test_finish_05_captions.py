@@ -7,7 +7,7 @@ from echotales.pipeline.llm.base import LLMError
 from echotales.pipeline.llm.client import ModelClient
 from echotales.pipeline.llm.stub import StubProvider
 from echotales.pipeline.llm.tasks import TASK_PROFILES, Task
-from echotales.pipeline.storyboard.captions import CaptionAnswers, write_captions
+from echotales.pipeline.storyboard.captions import CaptionAnswers, grounding_failure, write_captions
 from echotales.pipeline.storyboard.schema import (
     CastMember,
     Letter,
@@ -60,6 +60,18 @@ def _run(items, **kw):
     return out, {(r["panel_id"], r["letter_index"]): r for r in receipts}, llm
 
 
+@pytest.mark.parametrize("source,caption", [
+    ("Mira Vale waits.", "Mira Vale's hand moves."),
+    ("Mira Vale waits.", "Mira Vale’s hand moves."),
+    ("Mira Vale waits.", "Mira Vale' waits."),
+    ("Mira Vale waits.", "Mira Vale’ waits."),
+    ("Mira Vale’s hand moves.", "Mira Vale waits."),
+])
+def test_possessive_name_matches_base_name(source, caption):
+    assert grounding_failure(caption, source, {"Mira Vale"}) == ""
+    assert grounding_failure("Mira Vex's hand moves.", source, {"Mira Vale"}).startswith("invented_name")
+
+
 def test_too_long_captions_get_one_grounded_batch_repair():
     long_caption = "The old gate of the mountain sect stood open as Lin Fan walked through the cold mist"
     invented_long = "Zhao Wei walks through the old gate of the mountain sect in the cold morning mist"
@@ -83,9 +95,13 @@ def test_too_long_captions_get_one_grounded_batch_repair():
     assert "Zhao watches the rain." not in prompt and invented_long not in prompt
     assert out.panels[0].letters[0].display_text == "Lin Fan walks through the mist."
     assert rec[("p1", 0)]["repaired"] is True
+    assert rec[("p1", 0)]["first_display_text"] == long_caption
+    assert rec[("p1", 0)]["display_text"] == "Lin Fan walks through the mist."
     assert out.panels[0].letters[2].display_text is None
     assert rec[("p1", 2)]["reason"].startswith("invented_name")
     assert rec[("p1", 2)]["repaired"] is True
+    assert rec[("p1", 2)]["first_display_text"] == long_caption
+    assert rec[("p1", 2)]["display_text"] == NAMED
     assert rec[("p2", 0)]["reason"].startswith("invented_name")
     assert not rec[("p2", 0)].get("repaired", False)
 
@@ -109,6 +125,7 @@ def test_good_caption_accepted_and_input_board_not_mutated():
     assert board.panels[0].letters[0].display_text is None
     r = next(r for r in receipts if (r["panel_id"], r["letter_index"]) == ("p1", 0))
     assert r["action"] == "caption" and r["reason"] == "" and r["words_before"] == 20 and r["words_after"] == 6
+    assert (r["source_text"], r["display_text"]) == (LONG, "Lin Fan walks through the mist.")
 
 
 @pytest.mark.parametrize("text,why", [
@@ -140,6 +157,7 @@ def test_number_word_matches_digits_in_source():
 def test_omit_accepted_on_plain_description_refused_on_name_or_number():
     out, rec, _ = _run([_item("p2", 0, "omit"), _item("p1", 2, "omit"), _item("p2", 1, "omit")])
     assert rec[("p2", 0)]["action"] == "omit" and out.panels[1].letters[0].display_omit is True
+    assert (rec[("p2", 0)]["source_text"], rec[("p2", 0)]["display_text"]) == (PLAIN, None)
     assert out.panels[1].letters[0].display_text is None
     assert rec[("p1", 2)]["action"] == "kept_exact" and rec[("p1", 2)]["reason"] == "omit_refused:name"
     assert out.panels[0].letters[2].display_omit is False
@@ -149,6 +167,7 @@ def test_omit_accepted_on_plain_description_refused_on_name_or_number():
 def test_missing_answer_and_llm_error_keep_exact_text():
     out, rec, _ = _run([])
     assert {r["reason"] for r in rec.values()} == {"no_answer"}
+    assert all(r["source_text"] == r["display_text"] for r in rec.values())
     out, rec, _ = _run([], boom=True)
     assert all(r["action"] == "kept_exact" and r["reason"].startswith("llm_error") for r in rec.values())
     assert all(x.display_text is None and not x.display_omit for p in out.panels for x in p.letters)

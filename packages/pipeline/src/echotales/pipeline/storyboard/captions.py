@@ -90,10 +90,15 @@ def _name_sequences(text: str) -> list[list[str]]:
 
 
 def _vocab(text: str, known_names: set[str]) -> set[str]:
-    words = {w.lower() for w in _WORD_RE.findall(text)}
+    words = {_name_word(w) for w in _WORD_RE.findall(text)}
     for n in known_names:
-        words.update(w.lower() for w in _WORD_RE.findall(n))
+        words.update(_name_word(w) for w in _WORD_RE.findall(n))
     return words
+
+
+def _name_word(word: str) -> str:
+    # The 2026-12-21 caption pass rejected a known name when the caption made it possessive.
+    return re.sub(r"['’](?:s)?$", "", word.lower())
 
 
 def grounding_failure(display_text: str, source_text: str, known_names: set[str]) -> str:
@@ -109,7 +114,7 @@ def grounding_failure(display_text: str, source_text: str, known_names: set[str]
 def _fact_failure(display_text: str, source_text: str, known_names: set[str]) -> str:
     vocab = _vocab(source_text, known_names)
     for seq in _name_sequences(display_text):
-        if any(w.lower() not in vocab for w in seq):
+        if any(_name_word(w) not in vocab for w in seq):
             return f"invented_name:{' '.join(seq)}"
     extra = _number_values(display_text) - _number_values(source_text)
     if extra:
@@ -221,11 +226,16 @@ def write_captions(board: Storyboard, llm, *, known_names: set[str]) -> tuple[St
                 key = (p.panel_id, i)
                 item = answers.get(key)
                 repaired = repaired_answers.get(key)
-                if repaired is not None and repaired.action == "caption":
+                if key in repair_keys and repaired is not None and repaired.action == "caption":
+                    first_display_text = item.display_text
                     item = repaired
+                else:
+                    first_display_text = None
                 receipt = _decide(by_id[p.panel_id], i, letter, item, error, known_names)
                 if key in repair_keys:
                     receipt["repaired"] = True
+                if first_display_text is not None:
+                    receipt["first_display_text"] = first_display_text
                 receipts.append(receipt)
     return new, receipts
 
@@ -249,4 +259,6 @@ def _decide(panel: Panel, i: int, letter: Letter, item: CaptionItem | None, erro
     return {
         "panel_id": panel.panel_id, "letter_index": i, "action": action, "reason": reason,
         "words_before": before, "words_after": after,
+        "source_text": letter.text,
+        "display_text": None if letter.display_omit else (letter.display_text or letter.text),
     }
