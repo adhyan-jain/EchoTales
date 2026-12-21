@@ -2643,6 +2643,7 @@ def cmd_adapt(args: argparse.Namespace) -> int:
                 base = paths.asset_dir(args.novel, 'adaptations', data_root=args.data_root) / f'ch{chapter:g}'
                 versions = _version_candidates(base)
                 profile = None
+                override = store.get_style_override(args.novel)
                 for candidate in versions:
                     try:
                         saved = Storyboard.model_validate_json((candidate / 'storyboard.json').read_text(encoding='utf-8'))
@@ -2656,12 +2657,14 @@ def cmd_adapt(args: argparse.Namespace) -> int:
                         if rejection:
                             cache_failure = rejection
                             continue
-                        profile = profile or load_or_induce_world_profile(store, args.novel)
+                        if not override:
+                            profile = profile or load_or_induce_world_profile(store, args.novel)
                         digest, _ = _adaptation_digest(
                             saved, data_root=args.data_root, source_key=source_key, quality=args.quality,
                             backend=args.backend, source_metadata=metadata,
                             rendering_dependency=_render_dependency_digest(args.backend, manifest.get('renderer_integrity')),
-                            world_profile_digest=profile.digest,
+                            world_profile_digest=profile.digest if profile else None,
+                            style_override_hash=override["hash"] if override else None,
                         )
                         if manifest.get('digest') != digest:
                             continue
@@ -2758,7 +2761,25 @@ def cmd_inspect_run(args: argparse.Namespace) -> int:
         return 2
 
 
+def cmd_bible(args: argparse.Namespace) -> int:
+    try:
+        with _open_store(args) as store:
+            if args.clear:
+                store.clear_style_override(args.novel)
+            elif args.show:
+                print(json.dumps(store.get_style_override(args.novel), ensure_ascii=False, indent=2))
+            else:
+                text = Path(args.style_file).read_text(encoding="utf-8") if args.style_file else args.style_text
+                print(json.dumps(store.set_style_override(args.novel, text, approved_by=args.approved_by),
+                                 ensure_ascii=False, indent=2))
+        return 0
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+
 _DISPATCH = {
+    "bible": cmd_bible,
     "adapt": cmd_adapt,
     "models": cmd_models,
     "inspect-run": cmd_inspect_run,

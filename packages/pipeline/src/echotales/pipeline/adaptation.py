@@ -113,7 +113,7 @@ def _narrated_positions(board):
 
 
 def _adaptation_digest(board, *, data_root, source_key, quality, backend, source_metadata,
-                       rendering_dependency, caption_receipts_digest=None, world_profile_digest=None):
+                       rendering_dependency, caption_receipts_digest=None, world_profile_digest=None, style_override_hash=None):
     """One cache identity shared by CLI recovery and actual adaptation."""
     from echotales.pipeline.render.continuity import plan_continuity
 
@@ -138,7 +138,7 @@ def _adaptation_digest(board, *, data_root, source_key, quality, backend, source
                       "quality": quality, "backend": backend, "source_metadata": source_metadata,
                       "continuity": continuity, "caption_receipts_digest": caption_receipts_digest,
                       "story_pos_digest": _digest(_narrated_positions(board)),
-                      "world_profile_digest": world_profile_digest})
+                      "world_profile_digest": world_profile_digest, "style_override_hash": style_override_hash})
     return digest, continuity
 
 
@@ -720,21 +720,26 @@ def adapt_board(
             if callable(unload):
                 unload()
         caption_receipts_digest = _digest(caption_receipts)
-    from echotales.pipeline.bible.world_profile import load_or_induce_world_profile
+    get_override = getattr(store, "get_style_override", None)
+    override = get_override(board.novel_id) if callable(get_override) else None
+    world_profile = None
+    if override is None:
+        from echotales.pipeline.bible.world_profile import load_or_induce_world_profile
 
-    # The profile and captions run before diffusion so the reader and renderer do not share the 8 GB GPU.
-    may_induce = backend != "stub" and not plan_only
-    world_profile = load_or_induce_world_profile(
-        store, board.novel_id, allow_inference=may_induce,
-        client=world_profile_client if may_induce else None, before_inference=release_render,
-    )
+        # The profile and captions run before diffusion so the models do not share the 8 GB GPU.
+        may_induce = backend != "stub" and not plan_only
+        world_profile = load_or_induce_world_profile(
+            store, board.novel_id, allow_inference=may_induce,
+            client=world_profile_client if may_induce else None, before_inference=release_render,
+        )
     rendering_dependency = _render_dependency_digest(backend, renderer_integrity)
     from echotales.pipeline.render.continuity import apply_continuity
 
     digest, continuity = _adaptation_digest(
         board, data_root=data_root, source_key=source_key, quality=quality, backend=backend,
         source_metadata=source_metadata, rendering_dependency=rendering_dependency,
-        caption_receipts_digest=caption_receipts_digest, world_profile_digest=world_profile.digest,
+        caption_receipts_digest=caption_receipts_digest, world_profile_digest=world_profile.digest if world_profile else None,
+        style_override_hash=override["hash"] if override else None,
     )
     render_board = board.model_copy(deep=True)
     for panel in render_board.panels:
@@ -784,7 +789,15 @@ def adapt_board(
     }
     if resume and manifest_path.exists():
         manifest = json.loads(manifest_path.read_text())
-    manifest["world_profile"] = world_profile.manifest()
+    manifest["style_source"] = (
+        "owner_override" if override else
+        {"accepted": "induced_profile", "partial": "partial_profile", "fallback": "neutral"}[world_profile.status]
+    )
+    if override:
+        manifest["style_override"] = {"version": override["version"], "hash": override["hash"]}
+        manifest.pop("world_profile", None)
+    else:
+        manifest["world_profile"] = world_profile.manifest()
     if renderer_integrity is not None:
         manifest["renderer_integrity"] = renderer_integrity
     if story_pos_assignments:
@@ -798,6 +811,7 @@ def adapt_board(
 
     design = build_design_plan(
         store, render_board, data_root=data_root, quality=quality, world_profile=world_profile,
+        style_override=override["text"] if override else None,
     )
     _write(out / "continuity.json", continuity)
     manifest["continuity_plan"] = "continuity.json"
@@ -918,7 +932,7 @@ def adapt_board(
                 extra_manifests.append(json.loads(manifest_file.read_text(encoding="utf-8")))
             design = build_design_plan(
                 store, render_board, data_root=data_root, quality=quality, extra_manifests=extra_manifests,
-                world_profile=world_profile,
+                world_profile=world_profile, style_override=override["text"] if override else None,
             )
             _write(out / "design.json", design)
     from echotales.pipeline.pages.adapt_export import export_adaptation
@@ -1239,7 +1253,8 @@ def adapt_board(
                     "reference_hashes": reference_hashes,
                     "context": seed_material,
                     "rendering_dependency": rendering_dependency,
-                    "world_profile_digest": world_profile.digest,
+                    "world_profile_digest": world_profile.digest if world_profile else None,
+                    "style_override_hash": override["hash"] if override else None,
                 }
             )
             if anchor["applied"]:

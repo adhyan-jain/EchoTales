@@ -43,6 +43,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
+    p_bible = sub.add_parser("bible", help="manage approved novel bible data")
+    bible_sub = p_bible.add_subparsers(dest="bible_command", required=True)
+    p_style = bible_sub.add_parser("style", help="manage the approved style lead")
+    p_style.add_argument("--novel", required=True)
+    style_action = p_style.add_mutually_exclusive_group(required=True)
+    style_action.add_argument("--set", dest="style_text")
+    style_action.add_argument("--file", dest="style_file")
+    style_action.add_argument("--show", action="store_true")
+    style_action.add_argument("--clear", action="store_true")
+    p_style.add_argument("--approved-by")
+
     p_adapt = sub.add_parser("adapt", help="adapt verified storyboards into comic and webtoon pages")
     p_adapt.add_argument("--novel", required=True)
     p_adapt.add_argument("--chapters", required=True)
@@ -1132,6 +1143,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.command == "bible" and (args.style_text is not None or args.style_file is not None) and not args.approved_by:
+        parser.error("--set and --file require --approved-by")
     _fill_path_defaults(args)
 
     from echotales.pipeline.commands import dispatch

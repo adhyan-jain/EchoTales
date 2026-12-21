@@ -18,6 +18,7 @@ false claim being exposed sets `retracted_at`. Neither removes a row, because
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 import time
@@ -549,6 +550,21 @@ CREATE TABLE IF NOT EXISTS location_plate (
     found_at REAL NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS ix_location_plate_novel ON location_plate(novel_id, location_id);
+
+-- Owner style approvals outlive replacement and clearing so their provenance remains auditable.
+CREATE TABLE IF NOT EXISTS bible_style_override (
+    novel_id TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    text TEXT NOT NULL,
+    approved_by TEXT NOT NULL,
+    method TEXT NOT NULL CHECK(method = 'HUMAN'),
+    approved_at REAL NOT NULL,
+    hash TEXT NOT NULL,
+    current INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY (novel_id, version)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS bible_style_current
+    ON bible_style_override(novel_id) WHERE current = 1;
 
 -- A locked, versioned bible: the review gate's output (decisions D6). Renders read a lock, never live edits. The
 -- per-chapter digests are what let a later lock say exactly which chapters (and so which episodes) an edit touched.
@@ -3018,7 +3034,40 @@ class Store(RepresentationMixin):
             characters=characters,
             locations=locations,
             relationships=relationships,
+            style_override=(override["text"] if (override := self.get_style_override(novel_id)) else None),
         )
+
+    def set_style_override(self, novel_id: str, text: str, *, approved_by: str) -> dict:
+        text, approved_by = text.strip(), approved_by.strip()
+        if not text or not approved_by:
+            raise ValueError("style text and approver are required")
+        # Keep prior approvals after replacement or clearing so the decision remains auditable.
+        with self.transaction():
+            self.conn.execute("UPDATE bible_style_override SET current=0 WHERE novel_id=? AND current=1", (novel_id,))
+            self.conn.execute(
+                "INSERT INTO bible_style_override(novel_id, version, text, approved_by, method, approved_at, hash) "
+                "SELECT ?, COALESCE(MAX(version), 0)+1, ?, ?, 'HUMAN', ?, ? "
+                "FROM bible_style_override WHERE novel_id=?",
+                (novel_id, text, approved_by, time.time(), hashlib.sha256(text.encode('utf-8')).hexdigest(), novel_id),
+            )
+        return self.get_style_override(novel_id)
+
+    def get_style_override(self, novel_id: str) -> dict | None:
+        row = self.conn.execute(
+            "SELECT novel_id, version, text, approved_by, method, approved_at, hash "
+            "FROM bible_style_override WHERE novel_id=? AND current=1", (novel_id,),
+        ).fetchone()
+        return dict(row) if row else None
+
+    def list_style_overrides(self, novel_id: str) -> list[dict]:
+        return [dict(row) for row in self.conn.execute(
+            "SELECT novel_id, version, text, approved_by, method, approved_at, hash, current "
+            "FROM bible_style_override WHERE novel_id=? ORDER BY version", (novel_id,),
+        )]
+
+    def clear_style_override(self, novel_id: str) -> None:
+        self.conn.execute("UPDATE bible_style_override SET current=0 WHERE novel_id=? AND current=1", (novel_id,))
+        self.conn.commit()
 
     def add_bible_lock(self, novel_id: str, lock: dict) -> dict:  # type: ignore[type-arg]
         """Persist the next locked bible version and return it. Versions count up from 1 per novel and are never reused."""

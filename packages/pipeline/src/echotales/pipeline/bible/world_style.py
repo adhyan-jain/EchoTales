@@ -357,7 +357,7 @@ def derive_novel_style_anchor(
 
     Priority (Spec 12 owner note + Finish 15 v3 fallback):
     1. Explicit per-novel `style_override` (also accepted as `facts["style_override"]`),
-       capped to 14 tokens.
+       used as the complete lead.
     2. When world-setting facts (`tech_level`, `real_world_analogue`, `visual_style`,
        or structured `architecture`/`dress`) are present, build the v3-style world lead
        from the novel's own era, tech level, architecture, palette, and medium.
@@ -371,7 +371,7 @@ def derive_novel_style_anchor(
         if isinstance(raw_override, str) and raw_override.strip():
             override = raw_override
     if isinstance(override, str) and override.strip():
-        return _trim_to_token_cap(override.strip())
+        return override.strip()
 
     if not isinstance(facts, dict) or not facts:
         return NEUTRAL_STYLE_ANCHOR
@@ -510,7 +510,7 @@ def scene_style(
     scope = classify_setting_scope(place, visual)
     facts = extracted_facts or {}
     anchor = derive_novel_style_anchor(_global_style_facts(facts, scope), style_override=style_override)
-    if anchor.startswith(f"{V3_DETAIL_TAIL} "):
+    if not style_override and not facts.get("style_override") and anchor.startswith(f"{V3_DETAIL_TAIL} "):
         # The paired V2 prompt restored colour. Put those cues next to the medium so the
         # neutral chiaroscuro wording does not dominate the opening style instruction.
         medium, _, detail = V3_DETAIL_TAIL.partition(", ")
