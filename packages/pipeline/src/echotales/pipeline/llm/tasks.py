@@ -93,6 +93,9 @@ class Task(StrEnum):
     #: One call per scene window (~12-16 blocks): the storyboard director's panel list for that window
     #: (`storyboard/director.py`). Replaces one-panel-per-block with the grammar of a real adaptation.
     STORYBOARD = "storyboard"
+    #: One call per run of up to 8 panels of one segment: a short manga caption (or an omission) for each NARRATION
+    #: letter (`storyboard/captions.py`). Same model as STORYBOARD so it adds no model swap on the 8 GB card.
+    CAPTION = "caption"
 
 
 @dataclass(frozen=True, slots=True)
@@ -251,6 +254,14 @@ TASK_PROFILES: dict[Task, TaskProfile] = {
         ollama_model=os.environ.get("ECHOTALES_STORYBOARD_MODEL", "gemma2:9b"),
         temperature=0.2,
         max_tokens=3000,
+    ),
+    # Caption pass: rewording is a constrained-creative call like the director, so the director's model, and low
+    # temperature because `captions.py` rejects any caption that adds a name or number, so variety only buys rejects.
+    # 1200 tokens covers 8 panels x ~3 narration lines of {panel_id, letter_index, action, display_text}.
+    Task.CAPTION: TaskProfile(
+        ollama_model=os.environ.get("ECHOTALES_STORYBOARD_MODEL", "gemma2:9b"),
+        temperature=0.1,
+        max_tokens=1200,
     ),
     # A narrow yes/no read over one passage the regexes already flagged --
     # "is this the moment, or a reference back to it" -- so the cheap API
