@@ -21,6 +21,13 @@ from echotales.pipeline.storyboard.sequence import plan_sequence
 from echotales.worker_budget import admit
 
 
+def _prompt_token_limit(backend: str) -> int:
+    """Usable prompt tokens per backend: headroom under 512 for klein/zimage/stub, CLIP-75 otherwise (Spec 12)."""
+    from echotales.pipeline.persona.prompt import CLIP_TOKEN_LIMIT
+
+    return 440 if backend in ("klein", "zimage", "stub") else CLIP_TOKEN_LIMIT - 2
+
+
 def _digest(value):
     return hashlib.sha256(
         json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
@@ -901,15 +908,72 @@ def adapt_board(
                             flags=re.IGNORECASE,
                         )
                     protected[key] = value
-            prompt = ". ".join(
-                [
-                    *protected.values(),
-                    reference_info.get("world_style", {}).get(
-                        "lead", "manhwa comic art, clear visual storytelling"
-                    ),
-                    "no text, no lettering",
-                ]
+            from echotales.pipeline.bible.world_style import (
+                NEUTRAL_STYLE_ANCHOR,
+                filter_outdoor_descriptors,
             )
+            from echotales.pipeline.persona.prompt import fit_tiers_to_budget
+
+            world_style = reference_info.get("world_style", {})
+            world_lead = world_style.get("lead", NEUTRAL_STYLE_ANCHOR)
+            world_setting = world_style.get("setting", "")
+            if world_style.get("scope") == "indoor" and world_setting:
+                world_setting = filter_outdoor_descriptors(world_setting)
+            world_wardrobe = world_style.get("wardrobe", "")
+            raw_props = world_style.get("props") or []
+            props_clause = (
+                ", ".join(str(prop) for prop in raw_props if prop)
+                if isinstance(raw_props, (list, tuple))
+                else str(raw_props)
+            )
+            design_keys = set(reference_info.get("design_clauses") or {}) if not panel.withheld else set()
+            tier2_keys = ("acting", "lighting", "concealment", "visibility", "reference_roles")
+            tier3_keys = (
+                "story_time",
+                "layer",
+                "adaptation_treatment",
+                "directing_rationale",
+                "match_cut_anchor",
+                "camera_axis",
+                "camera_pitch",
+            )
+            assigned_keys = {
+                "shot", "cast", "cast_count", "place", "visual",
+                *design_keys, *tier2_keys, *tier3_keys,
+            }
+            # Tiered budget fitting keeps framing, cast, style lead, setting, and wardrobe
+            # from losing their slots to long rationale or spatial metadata (Spec 12).
+            tier1 = [
+                *(protected[k] for k in ("shot", "cast", "cast_count") if k in protected),
+                world_lead,
+                *(protected[k] for k in ("place",) if k in protected),
+                *([world_setting] if world_setting else []),
+                *(protected[k] for k in ("visual",) if k in protected),
+                "no text, no lettering",
+            ]
+            tier2 = [
+                *([world_wardrobe] if world_wardrobe else []),
+                *(protected[k] for k in sorted(design_keys) if k in protected),
+                *(protected[k] for k in tier2_keys if k in protected),
+                *([props_clause] if props_clause else []),
+                *(
+                    v for k, v in protected.items()
+                    if k not in assigned_keys and (k == "single_frame" or k.startswith("reviewed_"))
+                ),
+            ]
+            tier3 = [
+                *(protected[k] for k in tier3_keys if k in protected),
+                *(
+                    v for k, v in protected.items()
+                    if k not in assigned_keys and k != "single_frame" and not k.startswith("reviewed_")
+                ),
+            ]
+            prompt = fit_tiers_to_budget(
+                [tier1, tier2, tier3],
+                limit=_prompt_token_limit(backend),
+            )
+            # Keep protected_coverage honest: never assert clauses dropped by token budgeting.
+            protected = {k: v for k, v in protected.items() if v in prompt}
             return prompt, protected, width, height, spatial, state, anchor, reference_info, klein_refs
 
         for i in range(start, min(start + 3, len(board.panels))):

@@ -22,6 +22,17 @@ from echotales.pipeline.storyboard.visual_timeline import retrieve_visual_histor
 _WIDTH = {"preview": 4, "fast": 4, "standard": 12, "high": 32}
 _TEXT = {Purpose.TIME_PLACE_CARD, Purpose.TITLE_CARD, Purpose.NAME_CARD}
 _CLOSE = {Purpose.REACTION, Purpose.EXTREME_CLOSE, Purpose.INSERT}
+_REACTION_SHOTS = (Shot.CLOSE, Shot.MEDIUM_CLOSE, Shot.EXTREME_CLOSE)
+
+
+def _is_high_intensity(p: Panel) -> bool:
+    """True when a beat's framing or lettering warrants a reaction close-up next (Spec 12)."""
+    return (
+        p.is_hero_beat
+        or p.purpose in {Purpose.HERO, Purpose.COLD_OPEN, Purpose.EXTREME_CLOSE}
+        or p.shape == Shape.BLEED
+        or any(letter.kind == LetterKind.SHOUT for letter in p.letters)
+    )
 
 _REASON_SHOT_PATTERNS: tuple[tuple[re.Pattern[str], Shot], ...] = (
     (re.compile(r"\b(?:extreme[\s-]+wide|panoramic)\b"), Shot.EXTREME_WIDE),
@@ -155,15 +166,33 @@ def _search(board: Storyboard, contexts: list[list[dict]], width: int, feedback:
         weight = 2 if shape in {Shape.BLEED, Shape.TALL, Shape.DIAGONAL} else 1
         for state in beam:
             frozen = feedback.get(i, {}).get("planned_shot")
+            after_intensity = (
+                i > 0
+                and _is_high_intensity(board.panels[i - 1])
+                and panel.purpose not in _TEXT
+                and panel.purpose != Purpose.ESTABLISHING
+            )
             try:
                 choices = [Shot(frozen)] if frozen else _shots(panel)
                 if not frozen and panel.purpose not in _TEXT:
-                    choices = list(dict.fromkeys([*choices, *(shot for label, (shot, _) in PRINCIPLES.items()
-                                                           if label in creative[i]["labels"])]))
+                    extra = [shot for label, (shot, _) in PRINCIPLES.items() if label in creative[i]["labels"]]
+                    # Ensure reaction close-ups are reachable after high-intensity beats even on neutral BEAT panels.
+                    if after_intensity:
+                        extra.extend(_REACTION_SHOTS)
+                    choices = list(dict.fromkeys([*choices, *extra]))
             except ValueError:
                 choices = _shots(panel)
             reason_shot = None if panel.purpose in _TEXT else _shot_from_reason(panel.shot_reason)
             for shot in choices:
+                # Hard block 3 identical non-text shots unless visual_hold or no alternative exists (Spec 12).
+                if (
+                    len(state.shots) >= 2
+                    and shot == state.shots[-1] == state.shots[-2]
+                    and panel.purpose not in _TEXT
+                    and not creative[i]["visual_hold"]
+                    and any(choice != shot for choice in choices)
+                ):
+                    continue
                 preference, _ = shot_preference(creative[i], shot)
                 score = state.score + (1.2 if shot == panel.shot else 0.0) + preference
                 if reason_shot is not None and shot == reason_shot:
@@ -180,6 +209,8 @@ def _search(board: Storyboard, contexts: list[list[dict]], width: int, feedback:
                     score += 1.0
                 if sum(len(letter.text) for letter in panel.letters) > 120 and shot in {Shot.WIDE, Shot.EXTREME_WIDE}:
                     score += 0.6
+                if after_intensity and shot in _REACTION_SHOTS:
+                    score += 1.6 + (0.6 if panel.purpose == Purpose.REACTION else 0.0)
                 if state.shots and panel.purpose not in _TEXT:
                     repeat = shot == state.shots[-1]
                     intentional = creative[i]["visual_hold"]
@@ -273,8 +304,18 @@ def plan_sequence(board: Storyboard, *, quality: str = "standard", observations:
         trace.extend(reasons)
         if repeat_intent:
             trace.append("Visual hold explicitly requested; repetition can carry the beat.")
+        elif i >= 2 and panel.purpose not in _TEXT and state.shots[i] == state.shots[i - 1] == state.shots[i - 2]:
+            trace.append("forced triple-shot repeat (no alternative)")
         elif i and state.shots[i] == state.shots[i - 1]:
             trace.append("Repeated framing has no explicit hold intent; review for redundancy.")
+        if (
+            i > 0
+            and _is_high_intensity(board.panels[i - 1])
+            and panel.purpose not in _TEXT
+            and panel.purpose != Purpose.ESTABLISHING
+            and state.shots[i] in _REACTION_SHOTS
+        ):
+            trace.append("reaction close-up favored after high-intensity beat")
         if previous.get("duplicates"):
             trace.append("previous rendered panel matched an earlier image; " +
                          ("repeat requested" if repeat_intent else "favor shot variation"))

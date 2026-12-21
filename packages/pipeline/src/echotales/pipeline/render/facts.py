@@ -2,7 +2,9 @@
 import hashlib
 import re
 from pathlib import Path
+from typing import Literal
 
+from echotales.pipeline.bible.world_style import classify_setting_scope
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -11,6 +13,9 @@ class Rule(BaseModel):
     name: str = Field(min_length=1)
     clause: str = Field(min_length=1)
     entity_id: str | None = None
+    # Optional setting-scope tag prevents global outdoor rules from leaking onto indoor panels (Spec 12).
+    kind: str = "fact"
+    setting_scope: Literal["indoor", "outdoor"] | None = None
     first_block: int = Field(ge=0)
     last_block: int = Field(ge=0)
     disclosed_from: int = Field(ge=0)
@@ -40,8 +45,11 @@ def plan_render_facts(board, path: Path, source_key, visible_cast=None):
         if (rule.first_block > rule.last_block or max(rule.evidence_blocks) > rule.disclosed_from
                 or not set(rule.evidence_blocks) <= blocks):
             raise ValueError(f'Invalid evidence scope for render fact {rule.name}')
+    segments = {s.segment_id: s for s in board.segments}
     panels = {}
     for panel in board.panels:
+        seg = segments.get(panel.segment_id)
+        panel_scope = classify_setting_scope(seg.place if seg else "", panel.visual)
         clauses = {}
         if contract.single_frame and panel.shape.value != 'text_only' and not re.search(
             r'\b(montage|split.screen|diptych|triptych|multiple (?:panels|frames))\b', panel.visual.lower()
@@ -57,6 +65,13 @@ def plan_render_facts(board, path: Path, source_key, visible_cast=None):
             if visible is not None:
                 actors &= set(visible)
             for rule in contract.rules:
+                if (
+                    rule.kind == "setting"
+                    and rule.setting_scope is not None
+                    and panel_scope in ("indoor", "outdoor")
+                    and rule.setting_scope != panel_scope
+                ):
+                    continue
                 if (lo >= max(rule.first_block, rule.disclosed_from) and hi <= rule.last_block
                         and (rule.entity_id is None or (rule.entity_id in actors and not panel.withheld))):
                     clauses['reviewed_'+rule.name] = rule.clause

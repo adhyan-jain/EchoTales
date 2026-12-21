@@ -877,6 +877,8 @@ class StoryBibleSnapshot(BaseModel):
     characters: dict[str, CharacterBibleEntry] = Field(default_factory=dict)
     locations: dict[str, LocationBibleEntry] = Field(default_factory=dict)
     relationships: dict[str, dict[str, str]] = Field(default_factory=dict)
+    # Owner-set rendering taste override for the novel; kept separate from extracted facts (Spec 12).
+    style_override: str | None = None
 
     def resolve_alias(self, text: str) -> str | None:
         """Resolve a name mention or alias against the snapshot's character index."""
