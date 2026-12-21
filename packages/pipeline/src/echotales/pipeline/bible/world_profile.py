@@ -26,9 +26,14 @@ _ATTEMPTS = 2
 
 _INSTRUCTIONS = {
     "world_setting": (
-        "Describe the persistent visual world. Use a broad historical or technological analogue without names, "
-        "places or buildings. Cite short verbatim nouns for physical objects and common fabrics or garments for dress. "
-        "Leave lists empty when unsupported. Do not invent absent objects, identities, or story developments."
+        "Infer the world's material culture and concrete technology artifacts from the excerpts. "
+        "real_world_analogue gives the closest historical place and era with evidence. "
+        "tech_artifacts lists 1-5 concrete technology, weapon, lighting, communication, or vehicle artifacts "
+        "explicitly present in the excerpts (e.g. sword, oil lamp, gas lamp, steam engine, revolver, "
+        "telegraph, electric light, smartphone, subway). For light_sources, everyday_objects, dress, "
+        "architecture, and transport, extract 1-5 short concrete noun phrases each explicitly present "
+        "in the excerpts, with evidence. Leave lists empty when unsupported. "
+        "Do not include character names, story developments, or invented objects."
     ),
     "visual_style": (
         "Infer a drawing treatment from the evidence. Use compact color names for palette and describe "
@@ -59,12 +64,12 @@ class WorldSetting(BaseModel):
     supernatural_or_magic: bool | None = None
     real_world_analogue: Claim
     # An absence cannot be established from a bounded sample. Keep only positively attested lists.
-    tech_artifacts: list[Claim] = Field(default_factory=list, max_length=4)
-    light_sources: list[Claim] = Field(default_factory=list, max_length=4)
-    everyday_objects: list[Claim] = Field(default_factory=list, max_length=4)
-    dress: list[Claim] = Field(default_factory=list, max_length=4)
-    architecture: list[Claim] = Field(default_factory=list, max_length=4)
-    transport: list[Claim] = Field(default_factory=list, max_length=4)
+    tech_artifacts: list[Claim] = Field(default_factory=list, max_length=5)
+    light_sources: list[Claim] = Field(default_factory=list, max_length=5)
+    everyday_objects: list[Claim] = Field(default_factory=list, max_length=5)
+    dress: list[Claim] = Field(default_factory=list, max_length=5)
+    architecture: list[Claim] = Field(default_factory=list, max_length=5)
+    transport: list[Claim] = Field(default_factory=list, max_length=5)
     model_config = ConfigDict(extra="forbid")
 
 
@@ -82,9 +87,10 @@ _PHYSICAL_LISTS = ("tech_artifacts", "light_sources", "everyday_objects", "dress
 
 
 class _Payload(BaseModel):
-    status: Literal["accepted", "fallback"]
+    status: Literal["accepted", "partial", "fallback"]
     reason: Literal["accepted", "no_story_excerpts", "not_induced", "part_rejected", "inference_unavailable"]
     attempts: dict[str, int] = Field(default_factory=dict)
+    claim_counts: dict[str, dict[str, int]] = Field(default_factory=dict)
     world_setting: WorldSetting | None = None
     visual_style: VisualStyle | None = None
     model_config = ConfigDict(extra="forbid")
@@ -110,10 +116,10 @@ class WorldProfile:
 
     @property
     def facts(self) -> dict:
-        if self.payload.world_setting is None or self.payload.visual_style is None:
+        if self.payload.visual_style is None:
             return {}
         return {
-            **self.payload.world_setting.model_dump(),
+            **(self.payload.world_setting.model_dump() if self.payload.world_setting else {}),
             "visual_style": self.payload.visual_style.model_dump(),
         }
 
@@ -128,13 +134,14 @@ class WorldProfile:
             return all(self.evidence_positions[quote] <= cutoff for quote in claim["evidence"])
 
         for field in _PHYSICAL_LISTS:
-            facts[field] = [claim for claim in facts[field] if known(claim)]
+            if field in facts:
+                facts[field] = [claim for claim in facts[field] if known(claim)]
         # Scrub duplicated scene nouns from global phrasing even when their source block is later.
         facts["scene_terms"] = [
             claim.value for field in _PHYSICAL_LISTS if field != "dress"
-            for claim in getattr(self.payload.world_setting, field)
+            for claim in getattr(self.payload.world_setting, field, [])
         ]
-        if not known(facts["real_world_analogue"]):
+        if "real_world_analogue" in facts and not known(facts["real_world_analogue"]):
             # The technology label is inferred alongside the analogue, so suppress it at the same boundary.
             for field in ("real_world_analogue", "tech_level", "supernatural_or_magic"):
                 facts.pop(field, None)
@@ -150,6 +157,7 @@ class WorldProfile:
     def manifest(self) -> dict:
         return {
             "status": self.status, "reason": self.payload.reason, "attempts": self.payload.attempts,
+            "claim_counts": self.payload.claim_counts,
             "model": profile_for(Task.WORLD_PROFILE).ollama_model, "model_digest": MODEL_DIGEST,
             "fingerprint": self.fingerprint, "digest": self.digest,
             "sampled_blocks": [
@@ -228,34 +236,57 @@ def _claims(part):
             yield from value
 
 
-def _resolve_candidate_ids(part, candidates):
-    for claim in _claims(part):
+def _valid_claim(claim, excerpts, candidates=None, *, physical=False):
+    if candidates is not None:
         resolved = []
         for value in claim.evidence:
-            match = re.fullmatch(r"Q([1-9][0-9]*)", value)
+            # qwen3:8b cites "Q17: grand ceremony" (ID plus echoed quote) on the real RI run, which
+            # an ID-only match dropped as invalid. The ID alone decides; the echoed text is ignored.
+            match = re.match(r"\s*Q([1-9][0-9]*)\b", value)
             if match is None or int(match[1]) > len(candidates):
-                raise ValueError("invalid evidence candidate")
+                return False
             resolved.append(candidates[int(match[1]) - 1])
         claim.evidence = resolved
+    if (not any(char.isalnum() for char in claim.value)
+            or claim.value.casefold().rstrip(".") in {"unknown", "n/a", "none", "null", "not stated", "unspecified"}
+            or re.search(r"[\r\n]|\.\.\.|…", claim.value)
+            or any(not any(quote in e.text for e in excerpts) for quote in claim.evidence)):
+        return False
+    return not physical or any(
+        _contains_phrase(_normalized_words(quote), _normalized_words(claim.value)) for quote in claim.evidence
+    )
 
 
 def validate_part(part: WorldSetting | VisualStyle, excerpts: Sequence[Excerpt]) -> bool:
-    """Accept only complete values with verbatim evidence from a single sampled block."""
-    for claim in _claims(part):
-        if (not any(char.isalnum() for char in claim.value)
-                or claim.value.casefold().rstrip(".") in {"unknown", "n/a", "none", "null", "not stated", "unspecified"}
-                or re.search(r"[\r\n]|\.\.\.|…", claim.value)
-                or any(not any(quote in e.text for e in excerpts) for quote in claim.evidence)):
-            return False
+    """Cached claims must retain the same grounding required during induction."""
     if isinstance(part, WorldSetting):
-        # A valid ID can still point to unrelated evidence. Physical nouns must occur in
-        # their own quote before they can be reused for the V3 dress and V2 lighting changes.
-        return all(
-            any(_contains_phrase(_normalized_words(quote), _normalized_words(claim.value))
-                for quote in claim.evidence)
-            for field in _PHYSICAL_LISTS for claim in getattr(part, field)
-        )
-    return True
+        return (any(getattr(part, field) for field in _PHYSICAL_LISTS)
+                and _valid_claim(part.real_world_analogue, excerpts)
+                and all(_valid_claim(claim, excerpts, physical=True)
+                        for field in _PHYSICAL_LISTS for claim in getattr(part, field)))
+    return all(_valid_claim(claim, excerpts) for claim in _claims(part))
+
+
+def _filter_claims(part, excerpts, candidates):
+    # A single bad candidate previously discarded all grounded nouns and the palette.
+    counts = {"kept": 0, "dropped": 0}
+    required_valid = True
+    for field, value in part:
+        if isinstance(value, Claim):
+            valid = _valid_claim(value, excerpts, candidates)
+            counts["kept" if valid else "dropped"] += 1
+            required_valid &= valid
+        elif isinstance(value, list):
+            kept = []
+            for claim in value:
+                valid = _valid_claim(claim, excerpts, candidates, physical=True)
+                counts["kept" if valid else "dropped"] += 1
+                if valid:
+                    kept.append(claim)
+            setattr(part, field, kept)
+    if isinstance(part, WorldSetting):
+        required_valid &= any(getattr(part, field) for field in _PHYSICAL_LISTS)
+    return required_valid, counts
 
 
 def induce_part(name: str, excerpts: Sequence[Excerpt], novel_id: str, complete: Callable):
@@ -263,11 +294,12 @@ def induce_part(name: str, excerpts: Sequence[Excerpt], novel_id: str, complete:
     schema = _SCHEMA[name]
     candidates = _candidates(excerpts)
     if not candidates:
-        return None, 0, "no_story_excerpts"
+        return None, 0, "no_story_excerpts", {"kept": 0, "dropped": 0}
     body = "\n".join(f"[chapter {e.chapter:g} block {e.block}] {e.text}" for e in excerpts)
     quotes = "\n".join(f"Q{i}: {quote}" for i, quote in enumerate(candidates, 1))
     prompt = f"{_INSTRUCTIONS[name]}\n{_EVIDENCE_INSTRUCTION}\nExcerpts:\n{body}\nCandidates:\n{quotes}"
     unavailable = False
+    counts = {"kept": 0, "dropped": 0}
     for attempt in range(1, _ATTEMPTS + 1):
         try:
             result = complete(
@@ -277,27 +309,30 @@ def induce_part(name: str, excerpts: Sequence[Excerpt], novel_id: str, complete:
             if result.truncated or result.context_truncated:
                 continue
             part = schema.model_validate(result.value.model_dump())
-            _resolve_candidate_ids(part, candidates)
-            if validate_part(part, excerpts):
-                return part, attempt, "accepted"
+            valid, counts = _filter_claims(part, excerpts, candidates)
+            if valid:
+                return part, attempt, "accepted", counts
         except LLMUnavailable:
             unavailable = True
         except (LLMParseError, ValueError):
             continue
         except (RuntimeError, TimeoutError):
             # A residency or admission failure must not be turned into a permanent rejection.
-            return None, attempt, "inference_unavailable"
-    return None, _ATTEMPTS, "inference_unavailable" if unavailable else "part_rejected"
+            return None, attempt, "inference_unavailable", counts
+    return None, _ATTEMPTS, "inference_unavailable" if unavailable else "part_rejected", counts
 
 
 def _induce(excerpts, novel_id, complete) -> _Payload:
-    parts, attempts = {}, {}
+    parts, attempts, counts, reasons = {}, {}, {}, {}
     for name in _SCHEMA:
-        part, attempts[name], reason = induce_part(name, excerpts, novel_id, complete)
-        if part is None:
-            return _Payload(status="fallback", reason=reason, attempts=attempts)
-        parts[name] = part
-    return _Payload(status="accepted", reason="accepted", attempts=attempts, **parts)
+        parts[name], attempts[name], reasons[name], counts[name] = induce_part(name, excerpts, novel_id, complete)
+    if parts["visual_style"] is None:
+        reason = "inference_unavailable" if "inference_unavailable" in reasons.values() else reasons["visual_style"]
+        return _Payload(status="fallback", reason=reason, attempts=attempts, claim_counts=counts)
+    if parts["world_setting"] is None:
+        return _Payload(status="partial", reason=reasons["world_setting"], attempts=attempts,
+                        claim_counts=counts, visual_style=parts["visual_style"])
+    return _Payload(status="accepted", reason="accepted", attempts=attempts, claim_counts=counts, **parts)
 
 
 def _worker(excerpts, novel_id, model_digest, connection):
@@ -330,6 +365,11 @@ def _cached_payload(store, artifact_id, fingerprint, excerpts):
     if payload.status == "accepted" and payload.reason == "accepted" and all(
         part is not None and validate_part(part, excerpts) for part in parts
     ) and set(payload.attempts) == _SCHEMA.keys() and all(payload.attempts.values()):
+        return payload
+    if (payload.status == "partial" and payload.reason == "part_rejected"
+            and payload.world_setting is None and payload.visual_style is not None
+            and validate_part(payload.visual_style, excerpts) and set(payload.attempts) == _SCHEMA.keys()
+            and all(payload.attempts.values())):
         return payload
     if payload.status == "fallback" and all(part is None for part in parts) and payload.reason in (
         "part_rejected", "no_story_excerpts",

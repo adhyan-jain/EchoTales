@@ -52,6 +52,13 @@ class FakeLLM:
                 "dress": [claim(garment, "Wool coats gather.")],
                 "light_sources": [claim("paper lantern", "A paper lantern glows.")],
             }
+            if self.failure == "abstract":
+                payload["dress"] = [claim("ceremonial garments", "Wool coats gather.")]
+                payload["light_sources"] = []
+            if self.failure == "bad_id":
+                payload["dress"].append({"value": "coats", "evidence": ["Q999"]})
+            if self.failure == "invalid_world":
+                payload["real_world_analogue"]["evidence"] = ["Q999"]
         else:
             if self.failure == "transient":
                 from echotales.pipeline.llm.base import LLMUnavailable
@@ -96,7 +103,7 @@ def test_two_parts_cache_and_invalidate_for_source_or_model(story_store, monkeyp
     assert len(fake.calls) == 6
 
 
-@pytest.mark.parametrize("failure", ["fabricated", "unsupported", "truncated", "transient"])
+@pytest.mark.parametrize("failure", ["fabricated", "truncated", "transient"])
 def test_invalid_part_discards_both_and_records_sanitized_fallback(
     story_store, tmp_path, capture_requests, failure,
 ):
@@ -198,3 +205,30 @@ def test_local_mode_routes_uncached_profile_to_the_pinned_worker(story_store, mo
     result = world_profile.load_or_induce_world_profile(story_store, "invented", allow_inference=True)
     assert result.status == "accepted"
     assert fake.calls == ["world_profile", "world_profile"]
+
+
+def test_abstract_physical_claims_are_dropped(story_store):
+    from echotales.pipeline.bible.world_profile import load_or_induce_world_profile
+
+    profile = load_or_induce_world_profile(story_store, "invented", client=FakeLLM(failure="abstract"))
+    assert profile.status == "partial"
+    assert profile.payload.world_setting is None
+    assert profile.payload.claim_counts["world_setting"] == {"kept": 1, "dropped": 1}
+
+
+def test_bad_candidate_drops_only_its_list_claim(story_store):
+    from echotales.pipeline.bible.world_profile import load_or_induce_world_profile
+
+    profile = load_or_induce_world_profile(story_store, "invented", client=FakeLLM(failure="bad_id"))
+    assert profile.status == "accepted"
+    assert [claim.value for claim in profile.payload.world_setting.dress] == ["wool coats"]
+    assert profile.payload.claim_counts["world_setting"] == {"kept": 3, "dropped": 1}
+
+
+def test_rejected_world_keeps_visual_palette_in_lead(story_store, tmp_path, capture_requests):
+    result = render(tmp_path, backend="zimage", store=story_store,
+                    world_profile_client=FakeLLM(failure="invalid_world"))
+    profile = json.loads(Path(result["manifest"]).read_text())["world_profile"]
+    assert profile["status"] == "partial"
+    assert profile["claim_counts"]["world_setting"]["dropped"] == 1
+    assert "copper green" in capture_requests[0]["prompt"]
