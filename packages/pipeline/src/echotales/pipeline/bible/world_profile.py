@@ -379,17 +379,24 @@ def _cached_payload(store, artifact_id, fingerprint, excerpts):
 
 
 def load_or_induce_world_profile(
-    store, novel_id: str, *, allow_inference: bool = False, client=None, before_inference: Callable | None = None,
+    store, novel_id: str, *, through_chapter: float | None = None, allow_inference: bool = False,
+    client=None, before_inference: Callable | None = None,
 ) -> WorldProfile:
-    """Use one artifact per novel, publishing only validated parts or deterministic rejections."""
+    """Load or infer validated world facts from the requested source horizon."""
     from echotales.pipeline.config import LLMMode, get_settings
 
     chapter_hashes = {}
     chapters = []
-    if store is not None and hasattr(store, "iter_chapters"):
-        numbers = store.chapter_numbers(novel_id)
+    if hasattr(store, "chapter_numbers") and hasattr(store, "get_chapter"):
+        # Filtering claims after a volume-wide inference still lets future
+        # chapters change sampling and what the model infers from early quotes.
+        numbers = [number for number in store.chapter_numbers(novel_id)
+                   if through_chapter is None or number <= through_chapter]
         selected = {numbers[i] for i in _even_positions(len(numbers), _MAX_CHAPTERS)}
-        for chapter in store.iter_chapters(novel_id):
+        for number in numbers:
+            chapter = store.get_chapter(novel_id, number)
+            if chapter is None:
+                continue
             chapter_hashes[chapter_ref(novel_id, chapter.number)] = chapter_hash(chapter)
             if chapter.number in selected:
                 chapters.append(chapter)
@@ -402,6 +409,8 @@ def load_or_induce_world_profile(
         "model": asdict(task), "model_digest": MODEL_DIGEST,
     })
     artifact_id = f"world_profile:{novel_id}"
+    if through_chapter is not None:
+        artifact_id += f":ch{through_chapter:g}"
     cacheable = store is not None and hasattr(store, "load_artifact")
     payload = _cached_payload(store, artifact_id, fingerprint, excerpts) if cacheable else None
     if payload is None:

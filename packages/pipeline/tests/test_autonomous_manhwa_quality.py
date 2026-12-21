@@ -297,7 +297,6 @@ def test_deterministic_critic_pass_common_sense_fixes(tmp_path: Path) -> None:
             segment_id="s1",
             characters=[LedgerCharacterCondition(character="Leader A", entity_id="e1", age_band="middle-aged", clothing="white ceremonial robes", posture="kneeling with eyes closed")],
             props=[LedgerProp(name="dormant heirloom", visible=False, symbolic_only=True, canon_uncertain=True, evidence_blocks=[5])],
-            required_environment=["ancestor memorial tablets"],
         ),
     }
     speaker_tags = {"l1": LSpeakerTag(ref="l1", speaker_label="Female Accuser", gender="female", emotion="rage", is_crowd=True)}
@@ -314,7 +313,6 @@ def test_deterministic_critic_pass_common_sense_fixes(tmp_path: Path) -> None:
     assert out[2].panel.cast[0].entity_id == "fy"
     assert "eyes" not in out[2].panel.visual.lower()
     assert not any(lt.kind is LetterKind.SFX for lt in out[3].panel.letters)
-    assert "tablets" in out[3].panel.visual.lower()
     assert "dormant heirloom" not in out[4].panel.visual.lower()
     metrics = compute_phase2_metrics(
         type("SB", (), {"panels": [w.panel for w in out]})(),
@@ -433,7 +431,7 @@ def test_cicada_ancestral_ritual_twin_and_cut_guarantees(tmp_path: Path) -> None
         ),
     }
     out = deterministic_critic_pass(wps, [seg0, seg1], inp, Report(), ledgers=test_ledgers)
-    assert "cicada" in out[0].panel.visual.lower()
+    assert "cicada" not in out[0].panel.visual.lower()
     # The source asks the ancestors for a blessing but does not establish
     # physical tablets or incense. The ledger's general environment label is
     # not enough to inject those objects into the panel.

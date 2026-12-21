@@ -928,8 +928,6 @@ def build_storyboard(
                 rows.append(f"  - {c.character}: age={c.age_band}, clothing={c.clothing}, posture={c.posture}")
             for pr in led.props[:6]:
                 rows.append(f"  - prop {pr.name}: visible={pr.visible}, canon_uncertain={pr.canon_uncertain}")
-            if led.required_environment:
-                rows.append("  - env: " + ", ".join(led.required_environment[:6]))
             return ("SCENE LEDGER (strict):\n" + "\n".join(rows)) if rows else ""
 
     if scoped_graph or production_safe:

@@ -35,22 +35,19 @@ from echotales.pipeline.storyboard.story_grounding import (
     LSceneStateLedger,
     StoryFact,
     classify_narration,
+    extract_scene_ledger,
 )
 from echotales.pipeline.storyboard.validators import Report, WPanel
 
 
-def test_ledger_does_not_move_later_prop_to_earlier_panel():
-    inp = ChapterInput('synthetic', 1, {0: 'A person finds a seed beside a pond.', 1: 'The person plants the seed in a clay pot.'}, [], [], [])
-    seg = Segment(segment_id='s', chapter=1, block_from=0, block_to=1, layer=Layer.PRESENT)
-    panels = [WPanel(Panel(panel_id=str(i), segment_id='s', layer=Layer.PRESENT, purpose=Purpose.BEAT, visual='A person with a seed', source_blocks=[i])) for i in range(2)]
-    ledger = LSceneStateLedger(props=[LedgerProp(name='clay pot', evidence_blocks=[1])])
-    apply_minor_cast_and_ledger(panels, [seg], None, inp, {'s': ledger}, {}, inject_attire=False)
-    assert 'clay pot' not in panels[0].panel.visual
-    assert 'clay pot' in panels[1].panel.visual
-    inp.blocks[1] = 'The person imagines what would happen with a clay pot.'
-    panels[1].panel.visual = 'The person imagines'
-    apply_minor_cast_and_ledger(panels, [seg], None, inp, {'s': ledger}, {}, inject_attire=False)
-    assert 'clay pot' not in panels[1].panel.visual
+def test_critic_leaves_environment_injection_to_dispatch():
+    inp = ChapterInput('synthetic', 1, {0: 'A gardener plants the seed in a clay pot.'}, [], [], [])
+    seg = Segment(segment_id='s', chapter=1, block_from=0, block_to=0, layer=Layer.PRESENT)
+    panel = WPanel(Panel(panel_id='p', segment_id='s', layer=Layer.PRESENT, purpose=Purpose.BEAT,
+                         visual='A gardener plants a seed', source_blocks=[0]))
+    ledger = LSceneStateLedger(props=[LedgerProp(name='clay pot', evidence_blocks=[0])])
+    apply_minor_cast_and_ledger([panel], [seg], None, inp, {'s': ledger}, {}, inject_attire=False)
+    assert panel.panel.visual == 'A gardener plants a seed'
 
 
 def test_setup_repair_restores_full_source_in_cited_block():
@@ -185,18 +182,16 @@ def test_narration_classifier_uses_bounded_batches_and_keeps_every_tag():
     assert all(tag.classification == 'needed_exposition' for tag in tagged.values())
 
 
-def test_ledger_environment_repair_uses_only_attested_source_words():
-    inp = ChapterInput('synthetic', 1, {0: 'A figure faces the tablets.'}, [], [], [])
+def test_ledger_environment_uses_only_attested_source_words():
+    inp = ChapterInput('synthetic', 1, {0: 'A figure faces the etched glass panes.'}, [], [], [])
     seg = Segment(segment_id='s', chapter=1, block_from=0, block_to=0, layer=Layer.PRESENT)
-    panel = WPanel(Panel(panel_id='p', segment_id='s', layer=Layer.PRESENT, purpose=Purpose.REACTION,
-                         visual='A figure prays', source_blocks=[0]))
-    ledger = LSceneStateLedger(segment_id='s', required_environment=['ancestor memorial tablets', 'incense burner'])
 
-    apply_minor_cast_and_ledger([panel], [seg], None, inp, {'s': ledger}, {}, inject_attire=False)
+    class LedgerClient:
+        def complete(self, *_args, **_kwargs):
+            return SimpleNamespace(value=LSceneStateLedger(required_environment=['painted window panes']))
 
-    visual = panel.panel.visual.lower()
-    assert 'tablets' in visual
-    assert 'ancestor' not in visual and 'memorial' not in visual and 'incense' not in visual
+    ledger = extract_scene_ledger(None, inp, seg, [], client=LedgerClient())
+    assert ledger.required_environment == ['etched glass panes']
 
 
 def test_prompt_and_critic_preserve_needed_exposition_and_next():

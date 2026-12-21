@@ -3,7 +3,7 @@
 Enforces:
 1. OTS >= 2 distinct cast rule (`enforce_ots_two_cast_rule`).
 2. Expression variety (`<= 3` consecutive identical emotion streaks unless stated stoic) + reaction beats.
-3. Scene State Ledger binding (clothing/age/posture/environment/side anchors, `visible=False` canon prop removal, minor-cast slots).
+3. Scene State Ledger binding (clothing/age/posture/side anchors, `visible=False` prop removal, minor-cast slots).
 4. Setup-fact coverage restoration (`repair_missing_setup_facts` so `missing_setup_facts == 0`).
 5. Addition audit (`audit_and_prune_additions`) catching unanchored extras & contradicted props.
 6. Unified adaptation quality metrics (`compute_phase2_metrics`).
@@ -178,49 +178,6 @@ def _strip_prop_clause(visual: str, prop_name: str) -> str:
     return " ".join(sents).strip() or "quiet moody framing"
 
 
-def _source_attested_environment(env_item: str, source: str) -> str | None:
-    """Return the longest source-exact noun phrase supported by an environment label.
-
-    Ledger descriptions can be normalized or singularized, while source blocks
-    retain their original wording. Emit only words copied from the source; a
-    partial match must never promote the ledger's unsupported modifiers.
-    """
-    source_words = list(re.finditer(r"[A-Za-z]+(?:['’-][A-Za-z]+)?", source or ""))
-    env_words = re.findall(r"[A-Za-z]+(?:['’-][A-Za-z]+)?", env_item or "")
-    if not source_words or not env_words:
-        return None
-
-    def norm(word: str) -> str:
-        word = word.casefold()
-        if len(word) > 4 and word.endswith("ies"):
-            return word[:-3] + "y"
-        if len(word) > 3 and word.endswith("es") and word[-3] in "sxzho":
-            return word[:-2]
-        if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
-            return word[:-1]
-        return word
-
-    if env_item.casefold() in (source or "").casefold():
-        return env_item
-    env_norm = [norm(word) for word in env_words]
-    src_norm = [norm(match.group()) for match in source_words]
-    # Prefer the longest contiguous source phrase that appears in the ledger
-    # label, breaking ties toward the label's head noun.
-    best: tuple[int, int, int] | None = None  # source start, source length, env start
-    for env_start in range(len(env_norm)):
-        for length in range(1, len(env_norm) - env_start + 1):
-            wanted = env_norm[env_start : env_start + length]
-            for src_start in range(len(src_norm) - length + 1):
-                if src_norm[src_start : src_start + length] == wanted:
-                    candidate = (src_start, length, env_start)
-                    if best is None or (length, env_start) > (best[1], best[2]):
-                        best = candidate
-    if best is None:
-        return None
-    start, length, _ = best
-    return source_words[start].group() if length == 1 else source[source_words[start].start() : source_words[start + length - 1].end()]
-
-
 def _bind_line_to_speaker_tag(panel: Panel, speaker_tags: dict[str, LSpeakerTag], inp: ChapterInput) -> LSpeakerTag | None:
     line_by_txt = {re.sub(r"\W+", "", ln.text.lower())[:50]: ln for ln in inp.lines}
     for lt in panel.letters:
@@ -314,9 +271,8 @@ def apply_minor_cast_and_ledger(
             elif sheet.gender == "female" and re.search(r"\b(?:man|boy)\b", w.panel.visual, re.I):
                 w.panel.visual = re.sub(r"\b(?:a\s+)?(?:man|boy)\b", "a fierce woman", w.panel.visual, flags=re.I)
 
-    # 2. Enforce Ledger character clothing/age/posture + canon-hidden props + required environment (capped per scene)
+    # Keep the explicit off-camera prop and character conditions from the scene ledger.
     contradictions_fixed = 0
-    env_injected_by_seg: dict[str, int] = {}
     for w in wps:
         p = w.panel
         if p.shape is Shape.TEXT_ONLY:
@@ -344,28 +300,6 @@ def apply_minor_cast_and_ledger(
                             p.cast[idx_m] = m.model_copy(update={"look": "; ".join(p_ for p_ in parts if p_), "look_source": m.look_source or "ledger"})
                         if cc.posture and p.purpose in (Purpose.ESTABLISHING, Purpose.DIALOGUE, Purpose.BEAT) and cc.posture.lower() not in (p.visual or "").lower():
                             p.visual = f"{p.visual.rstrip('. ')}; {cc.posture}".strip("; ")
-        # Inject visible attested ledger props & required environmental features cleanly
-        for prop in led.props:
-            evidence_blocks = set(prop.evidence_blocks) & set(p.source_blocks)
-            source = " ".join(inp.blocks.get(b, "") for b in evidence_blocks)
-            if (prop.visible and not prop.symbolic_only and evidence_blocks
-                    and prop.name.lower() in source.lower()
-                    and not re.search(r"\b(?:if|would|could|might|imagine|imagined|hypothetical)\b", source, re.I)
-                    and prop.name.lower() not in (p.visual or "").lower()):
-                p.visual = f"{p.visual.rstrip('. ')}; featuring {prop.name}".strip("; ")
-        if (p.purpose in (Purpose.ESTABLISHING, Purpose.REACTION, Purpose.DIALOGUE)
-                and led.required_environment and env_injected_by_seg.get(p.segment_id, 0) < 3):
-            sources = [inp.blocks.get(b, "") for b in p.source_blocks if inp.blocks.get(b, "").strip()]
-            additions = []
-            visual_tokens = {word.casefold().rstrip("s") for word in re.findall(r"[A-Za-z]+", p.visual or "")}
-            for item in led.required_environment:
-                phrase = next((match for source in sources if (match := _source_attested_environment(item, source))), None)
-                phrase_tokens = [word.casefold().rstrip("s") for word in re.findall(r"[A-Za-z]+", phrase or "")]
-                if phrase and not (phrase_tokens and all(word in visual_tokens for word in phrase_tokens)):
-                    additions.append(phrase)
-            if additions and (p.purpose is Purpose.ESTABLISHING or any(k in (p.visual or "").lower() for k in ("kneel", "hall", "altar", "pray"))):
-                p.visual = f"{p.visual.rstrip('. ')}; showing {', '.join(additions)}".strip("; ")
-                env_injected_by_seg[p.segment_id] = env_injected_by_seg.get(p.segment_id, 0) + len(additions)
 
     return {
         "distinct_crowd_looks": len(distinct_slots_assigned),

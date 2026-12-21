@@ -123,7 +123,7 @@ def test_invalid_part_discards_both_and_records_sanitized_fallback(
     assert bool(second.calls) is (failure == "transient")
 
 
-def test_profile_unloads_before_render_and_changes_resume_digest(
+def test_profile_unloads_before_render_and_is_scoped_to_chapter_prefix(
     story_store, tmp_path, capture_requests, monkeypatch,
 ):
     events = []
@@ -150,15 +150,12 @@ def test_profile_unloads_before_render_and_changes_resume_digest(
     next_chapter = render(tmp_path, make_board(chapter=2), **opts, plan_only=True)
     other = json.loads(Path(next_chapter["manifest"]).read_text())
     original_manifest = json.loads(Path(first["manifest"]).read_text())
-    assert other["world_profile"]["digest"] == original_manifest["world_profile"]["digest"]
+    assert other["world_profile"]["digest"] != original_manifest["world_profile"]["digest"]
     assert len(fake.calls) == 2
     add_chapter(story_store, 2, "The river freezes.")
     newer = render(tmp_path, **opts, resume=True)
-    new_manifest = json.loads(Path(newer["manifest"]).read_text())
-    assert newer["out_dir"] != first["out_dir"]
-    assert new_manifest["digest"] != original_manifest["digest"]
-    assert new_manifest["panels"]["p"]["request_digest"] != original_manifest["panels"]["p"]["request_digest"]
-    assert capture_requests[0]["prompt"] == capture_requests[-1]["prompt"]
+    assert newer["out_dir"] == first["out_dir"]
+    assert len(capture_requests) == 1
 
 
 def test_cli_plan_resume_uses_the_same_cached_profile_digest(
@@ -168,7 +165,7 @@ def test_cli_plan_resume_uses_the_same_cached_profile_digest(
     from echotales.pipeline.commands import cmd_adapt
     from echotales.pipeline.storyboard import production
 
-    load_or_induce_world_profile(story_store, "invented", client=FakeLLM())
+    load_or_induce_world_profile(story_store, "invented", through_chapter=1, client=FakeLLM())
     monkeypatch.setattr(adaptation, "automatic_cache_rejection", lambda *a: None)
     first = render(
         tmp_path, backend="zimage", store=story_store, plan_only=True, out_suffix="synthetic",

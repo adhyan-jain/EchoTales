@@ -2675,7 +2675,7 @@ def cmd_adapt(args: argparse.Namespace) -> int:
                             cache_failure = rejection
                             continue
                         if not override:
-                            profile = profile or load_or_induce_world_profile(store, args.novel)
+                            profile = profile or load_or_induce_world_profile(store, args.novel, through_chapter=chapter)
                         digest, _ = _adaptation_digest(
                             saved, data_root=args.data_root, source_key=source_key, quality=args.quality,
                             backend=args.backend, source_metadata=metadata,

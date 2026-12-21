@@ -4,7 +4,7 @@ Provides pre-planning LLM passes (with deterministic structural fallbacks for of
 1. Narration Classifier (`drawable` | `actable` | `needed_exposition` | `redundant`).
 2. Semantic Story-Fact Extractor (`extract_story_facts`) & Setup Coverage Audit (`audit_story_coverage`).
 3. Speaker, Gender, Affect & Reaction Trigger Pre-Pass (`tag_scene_speakers`).
-4. Per-Scene Prop & Condition State Ledger (`extract_scene_ledger`) with whole-novel canon check via `Store`.
+4. Per-Scene Prop & Condition State Ledger (`extract_scene_ledger`) from local source evidence.
 """
 
 from __future__ import annotations
@@ -13,10 +13,14 @@ import logging
 import re
 from typing import Any, Literal
 
-from echotales.core.enums import OBSERVER_SYSTEM
 from echotales.core.store import Store
 from echotales.pipeline.llm.tasks import Task
 from echotales.pipeline.storyboard.inputs import ChapterInput, Line, Scene
+from echotales.pipeline.storyboard.scene_objects import (
+    absent_pattern,
+    block_evidence,
+    scene_object_phrases,
+)
 from echotales.pipeline.storyboard.schema import LetterKind, Panel, Segment
 from pydantic import BaseModel, Field
 
@@ -320,7 +324,7 @@ def tag_scene_speakers(
 
 
 # ---------------------------------------------------------------------------
-# 4. Per-Scene Prop & Condition State Ledger + Canon/Observer Prop Check
+# 4. Per-Scene Prop & Condition State Ledger
 # ---------------------------------------------------------------------------
 
 
@@ -354,47 +358,9 @@ class LSceneStateLedger(BaseModel):
 
 _LEDGER_SYSTEM = """Extract a factual SCENE STATE LEDGER from these exact scene blocks (no external guesses):
 - characters: explicit age_band ("middle-aged", "teen", "elder", etc.), explicit clothing colour/style, posture ("kneeling with eyes closed", "standing at window"), and fixed wounds side anchor. Set is_expressionless_stated=true ONLY if text says expressionless/stoic.
-- props: significant objects/items/tablets/incense/weapons. Mark visible=false & canon_uncertain=true if the object is only remembered, dormant, consumed, or one-time use rather than physically floating/held now.
-- required_environment: concrete architectural/scenic features stated in the scene (e.g. "ancestor tablets", "bronze incense burner", "rain outside wooden window").
+- props: record only objects explicitly described as symbolic or not physically present in these blocks. Cite evidence_blocks and set visible=false.
 - crowd_descriptors: distinct individual character types mentioned in crowd prose.
-- match_cut_anchor: shared visual anchor if scene opens or closes on a visual echo (e.g. "village lights through rain")."""
-
-
-def _store_cancels_prop(store: Store | None, novel_id: str, prop_name: str, chapter: float) -> bool:
-    """Author/whole-novel canon check: return True if later chapters or attributes indicate prop is one-time/consumed/absent."""
-    if store is None or not prop_name.strip():
-        return False
-    low = prop_name.lower()
-    rows = store.conn.execute(
-        "SELECT id, canonical_label FROM self_entity WHERE novel_id=?", (novel_id,)
-    ).fetchall()
-    matched_ids = [str(r[0]) for r in rows if low in str(r[1]).lower() or str(r[1]).lower() in low]
-    for eid in matched_ids:
-        try:
-            st_sys = store.state_of(eid, position=9999.0, observer=OBSERVER_SYSTEM)  # type: ignore[call-arg]
-            blob = " ".join(str(getattr(a, "value", "")) + " " + str(getattr(a, "evidence", "")) for a in getattr(st_sys, "attributes", ())).lower()
-            if any(w in blob for w in ("one-time", "single use", "consumed", "did not come", "vanished", "lost", "destroyed")):
-                return True
-        except Exception:
-            pass
-    # Also scan attributes & later chapter snippets mentioning this item for uncertainty/one-time signals
-    attr_rows = store.conn.execute(
-        "SELECT value, evidence FROM attribute WHERE novel_id=? AND (LOWER(target_id) LIKE ? OR LOWER(value) LIKE ? OR LOWER(evidence) LIKE ?) LIMIT 20",
-        (novel_id, f"%{low}%", f"%{low}%", f"%{low}%"),
-    ).fetchall()
-    for val, ev in attr_rows:
-        blob = f"{val} {ev}".lower()
-        if any(w in blob for w in ("one-time", "single-use", "single use", "consumed", "dissolved", "vanished")):
-            return True
-    span_rows = store.conn.execute(
-        "SELECT text FROM span WHERE novel_id=? AND chapter > ? AND LOWER(text) LIKE ? LIMIT 12",
-        (novel_id, chapter, f"%{low}%"),
-    ).fetchall()
-    for (txt,) in span_rows:
-        tl = str(txt).lower()
-        if any(w in tl for w in ("one-time", "didn't follow", "did not come", "lost the", "consumed", "never came back", "destroyed")):
-            return True
-    return False
+- match_cut_anchor: shared visual anchor if scene opens or closes on a visual echo."""
 
 
 def extract_scene_ledger(
@@ -405,7 +371,7 @@ def extract_scene_ledger(
     *,
     client: Any | None = None,
 ) -> LSceneStateLedger:
-    """Build per-scene prop/condition/environment state ledger with author-horizon canon check."""
+    """Build the scene ledger from its own source blocks."""
     seg_id = getattr(seg, "segment_id", f"seg_{seg.block_from}_{seg.block_to}")
     ledger = LSceneStateLedger(segment_id=seg_id)
     scene_prose = " ".join(inp.blocks.get(b, "") for b in range(seg.block_from, seg.block_to + 1))
@@ -419,34 +385,16 @@ def extract_scene_ledger(
                 ledger.segment_id = seg_id
         except Exception as exc:
             log.warning("scene ledger extraction fell back cleanly: %s", exc)
-    else:
-        # Lightweight deterministic extraction from stated scene lines for offline/unit usage
-        env_hits = []
-        for kw, desc in (
-            ("tablet", "ancestor memorial tablets"),
-            ("incense", "burning bronze incense burner"),
-            ("window", "rain outside wooden window"),
-            ("rain", "night rain"),
-            ("sunset", "fiery crimson sunset"),
-        ):
-            if kw in scene_text.lower():
-                env_hits.append(desc)
-        ledger.required_environment = env_hits
-
-    # Ground environment items strictly in this scene's actual prose (prevents mis-tagged seg.place leakage)
-    prose_low = (scene_prose + " " + scene_text).lower()
-    if ledger.required_environment:
-        grounded_env = []
-        for env_item in ledger.required_environment:
-            toks = [t for t in re.findall(r"[a-z]{4,}", env_item.lower()) if t not in {"with", "from", "into", "three", "layers", "tall", "large"}]
-            if toks and any(t.rstrip("s") in prose_low for t in toks):
-                grounded_env.append(env_item)
-        ledger.required_environment = grounded_env[:4]
-
-    # Enforce whole-novel author/canon certainty on props: when uncertain, do not physically draw!
-    for pr in ledger.props:
-        if pr.canon_uncertain or _store_cancels_prop(store, inp.novel_id, pr.name, inp.chapter):
-            pr.canon_uncertain = True
-            pr.visible = False
-            pr.symbolic_only = True
+    # Model labels can introduce materials or promote addressees into objects.
+    # Only the deterministic source phrases supply drawable environment.
+    evidence = [block_evidence(inp.blocks.get(b, "")) for b in range(seg.block_from, seg.block_to + 1)]
+    blocked = absent_pattern(
+        {term for block in evidence for term in block.absent},
+        {term for block in evidence for term in block.present},
+    )
+    ledger.required_environment = scene_object_phrases([item for block in evidence for item in block.objects], blocked)
+    ledger.props = [prop for prop in ledger.props if not prop.visible or prop.symbolic_only or prop.canon_uncertain]
+    for prop in ledger.props:
+        prop.visible = False
+        prop.symbolic_only = True
     return ledger
