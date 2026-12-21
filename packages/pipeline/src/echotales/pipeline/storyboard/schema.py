@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class Layer(StrEnum):
@@ -91,6 +91,26 @@ class Letter(BaseModel):
     text: str
     speaker_id: str | None = None  # entity id; None for narration, cards and SFX
     source_span_id: str | None = None  # None only for invented SFX or cards
+    #: The words drawn on the page, when they differ from the source sentence (a short manga caption). `text` stays the
+    #: exact source evidence that source_validation / survival / the scorecard match verbatim; before this field the
+    #: exporter had to show every source sentence whole because `text` was both evidence and lettering. Exporters draw
+    #: `display_text or text`; validators keep reading `text`.
+    display_text: str | None = None
+    #: The letter stays evidence (coverage and source checks still count it) but is not drawn, because the panel art
+    #: already carries it (manga cuts narration the image shows). Narration only: dropping speech or thought would
+    #: silently delete a character's words from the page.
+    display_omit: bool = False
+
+    @model_validator(mode="after")
+    def _display_text_not_blank(self) -> Letter:
+        # An empty caption would silently draw a blank balloon while `or text` hides it; refuse it at the schema.
+        if self.display_text is not None and not self.display_text.strip():
+            raise ValueError("display_text must be non-empty when set")
+        if self.display_omit and self.kind != LetterKind.NARRATION:
+            raise ValueError("display_omit is allowed only on narration letters")
+        if self.display_omit and self.display_text is not None:
+            raise ValueError("display_omit and display_text are mutually exclusive")
+        return self
 
 
 class CastMember(BaseModel):
@@ -156,6 +176,23 @@ class Segment(BaseModel):
     referenced_cast: list[CastMember] = Field(default_factory=list)
     palette: str = ""  # the layer or mood treatment key, see compiler palettes
     cut_signal: str = ""  # how the cut into this segment is shown: card, match, establishing
+    #: Where this segment's events happen on the story-time axis, in the units `bible/references.py::references_for_panel`
+    #: uses for `position` (chapter + block / number_of_chapter_blocks). `story_time` is free text, so references were
+    #: refused ("unknown_story_time") for every non-present segment; None keeps that behaviour.
+    story_pos: float | None = None
+    #: Who set `story_pos`: "" (unset), "narrated_in_place" (told in its own story order, e.g. a past-layer opening
+    #: narrated directly) or "reviewed" (a person set it). Recorded so a guessed position is never mistaken for a reviewed one.
+    story_pos_source: str = ""
+
+    @model_validator(mode="after")
+    def _story_pos_consistent(self) -> Segment:
+        if self.story_pos is not None and self.story_pos < 0:
+            raise ValueError("story_pos must be >= 0")
+        if self.story_pos_source not in ("", "narrated_in_place", "reviewed"):
+            raise ValueError(f"unknown story_pos_source {self.story_pos_source!r}")
+        if (self.story_pos is None) != (self.story_pos_source == ""):
+            raise ValueError("story_pos and story_pos_source must be set together")
+        return self
 
 
 class Storyboard(BaseModel):
