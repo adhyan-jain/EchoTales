@@ -7,12 +7,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from pathlib import Path
 
 from echotales.core.enums import TargetKind
 from echotales.core.models import DiscoursePosition
 from echotales.core.visual_memory import (
+    DisclosurePolicy,
     VisualAssetRecord,
     VisualAssetRegistry,
     VisualMemorySelector,
@@ -20,15 +22,68 @@ from echotales.core.visual_memory import (
 )
 from echotales.pipeline import paths
 from echotales.pipeline.resolve.appearance_extract import APPEARANCE_KEYS
-from echotales.pipeline.storyboard.schema import Layer
+from echotales.pipeline.storyboard.schema import Layer, Storyboard
+
+_RETROSPECTIVE_LAYERS = {Layer.PAST, Layer.MEMORY}
+
+
+def resolve_panel_coordinates(board, segment, panel, chapter):
+    """Story position, reader cutoff and disclosure policy for one panel, or None when time is unknown.
+
+    The two axes are never conflated: the cutoff is always the panel's own discourse block in `board.chapter`
+    (what the reader has been told), while the story position is where the depicted events sit. RI ch1 applied
+    identity references to 0 of 64 panels because every non-PRESENT segment was refused here; a located PAST or
+    MEMORY segment now selects the body that held at `segment.story_pos` without widening what may be disclosed.
+    Dream, imagined and lore layers, unlocated flashbacks, and positions after the present panel stay None.
+    """
+    if segment is None:
+        return None
+    block = min(panel.source_blocks)
+    cutoff = DiscoursePosition(chapter=int(board.chapter), offset=block)
+    present_pos = board.chapter + block / len(chapter.blocks)
+    if segment.layer == Layer.PRESENT and panel.layer == Layer.PRESENT:
+        return present_pos, cutoff, DisclosurePolicy.IN_SEQUENCE
+    if segment.layer in _RETROSPECTIVE_LAYERS and panel.layer in _RETROSPECTIVE_LAYERS:
+        pos = segment.story_pos
+        if (isinstance(pos, (int, float)) and not isinstance(pos, bool) and math.isfinite(pos)
+                and 0 <= pos <= present_pos):
+            return float(pos), cutoff, DisclosurePolicy.RETROSPECTIVE
+    return None
+
+
+def assign_narrated_in_place_positions(board: Storyboard, n_blocks_by_chapter: dict[float, int]) -> Storyboard:
+    """Locate past-layer segments that the text narrates in their own story order.
+
+    A chapter that opens in the past and then moves to the present tells that past directly, so its story
+    position is where it is read. A past segment inside a present scene (a PRESENT segment before it and another
+    in the same place after it) is a recollection interrupting that scene, whose true time the text does not give,
+    so it stays unlocated. MEMORY, DREAM, IMAGINED and LORE are never guessed, and an existing position is kept.
+    """
+    present = [s for s in board.segments if s.layer == Layer.PRESENT]
+
+    def interrupts_present_scene(seg) -> bool:
+        return any(a.chapter == seg.chapter and a.block_from < seg.block_from
+                   and any(b.chapter == seg.chapter and b.block_from > seg.block_to and b.place == a.place
+                           for b in present)
+                   for a in present)
+
+    out = board.model_copy(deep=True)
+    for seg in out.segments:
+        n_blocks = n_blocks_by_chapter.get(seg.chapter)
+        if (seg.layer != Layer.PAST or seg.story_pos is not None or not n_blocks
+                or interrupts_present_scene(seg)):
+            continue
+        seg.story_pos = seg.chapter + seg.block_from / n_blocks
+        seg.story_pos_source = "narrated_in_place"
+    return out
 
 
 def references_for_panel(store, board, panel, *, data_root, manifest_cache=None) -> dict:
     """Return safe reference paths, grounded appearance clauses, and an audit trail.
 
     A panel spanning blocks is bounded by its earliest block. A non-present
-    segment has no machine-readable story coordinate in the storyboard contract,
-    so its characters are deliberately left unconditioned.
+    segment is conditioned only when it carries a validated `story_pos`
+    (see `resolve_panel_coordinates`); otherwise its characters are left unconditioned.
     """
     result = {"references": [], "design_clauses": {}, "rejected": [], "reference_hashes": {}, "provenance": []}
     if store is None or panel.withheld or not panel.source_blocks:
@@ -43,12 +98,11 @@ def references_for_panel(store, board, panel, *, data_root, manifest_cache=None)
         result["rejected"].append({"reason": "invalid_source_blocks"})
         return result
     segment = next((s for s in board.segments if s.segment_id == panel.segment_id), None)
-    if segment is None or segment.layer != Layer.PRESENT or panel.layer != Layer.PRESENT:
+    coords = resolve_panel_coordinates(board, segment, panel, chapter)
+    if coords is None:
         result["rejected"].append({"reason": "unknown_story_time"})
         return result
-    block = min(panel.source_blocks)
-    position = board.chapter + block / len(chapter.blocks)
-    cutoff = DiscoursePosition(chapter=int(board.chapter), offset=block)
+    position, cutoff, policy = coords
     root = paths.novel_root(board.novel_id, data_root=data_root).resolve()
     registry = VisualAssetRegistry()
     records = {}
@@ -96,9 +150,10 @@ def references_for_panel(store, board, panel, *, data_root, manifest_cache=None)
     for member in panel.cast:
         if member.invented:
             continue
-        # Only a unique, explicitly compatible body can contribute bodily facts.
+        # Only a unique, explicitly compatible body can contribute bodily facts. include_plausible=False matches
+        # VisualMemorySelector.select, so the body chosen for facts is the body the selector will admit.
         state = selector.resolver.state_of(member.entity_id, target_kind=TargetKind.SELF,
-                                           position=position, knowledge_pos=cutoff)
+                                           position=position, knowledge_pos=cutoff, include_plausible=False)
         personas = set(state.persona_ids)
         if member.persona_id:
             personas &= {member.persona_id}
@@ -127,13 +182,17 @@ def references_for_panel(store, board, panel, *, data_root, manifest_cache=None)
                         else:
                             member_registry.register(r)
         request = VisualRequest(self_id=member.entity_id, story_pos=position, discourse_cutoff=cutoff,
-                                target_persona_id=member.persona_id)
+                                target_persona_id=member.persona_id, policy=policy)
         selection = selector.select(request, member_registry)
         result['rejected'].extend({'self_id': member.entity_id, 'asset_id': ev.asset_id,
                                    'reason': ev.rejection_reason.value} for ev in selection.candidate_evaluations
                                   if not ev.admissible)
-        if len(personas) != 1:
-            result['rejected'].append({'self_id': member.entity_id, 'reason': 'ambiguous_embodiment'})
+        # Distinct codes: 0 bodies is a data gap to fill, >1 (clone/avatar) is an identity ambiguity to review.
+        if not personas:
+            result['rejected'].append({'self_id': member.entity_id, 'reason': 'no_persona'})
+            continue
+        if len(personas) > 1:
+            result['rejected'].append({'self_id': member.entity_id, 'reason': 'multiple_personas_unresolved'})
             continue
         asset = selection.selected_asset
         if asset is None:

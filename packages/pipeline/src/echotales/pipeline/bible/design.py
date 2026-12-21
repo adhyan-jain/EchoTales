@@ -6,11 +6,14 @@ from collections import Counter
 
 from echotales.core.design_brief import AttestedTrait, build_design_brief
 from echotales.core.enums import TargetKind
-from echotales.core.models import DiscoursePosition
 from echotales.core.visual_memory import VisualMemorySelector
 from echotales.pipeline import paths
 from echotales.pipeline.bible.concepts import choose_completion
-from echotales.pipeline.bible.references import load_manifests, references_for_panel
+from echotales.pipeline.bible.references import (
+    load_manifests,
+    references_for_panel,
+    resolve_panel_coordinates,
+)
 from echotales.pipeline.bible.world_style import scene_style
 from echotales.pipeline.storyboard.schema import Layer, Shape
 
@@ -51,15 +54,18 @@ def build_design_plan(store, board, *, data_root, quality, extra_manifests=()) -
             for r in info['rejected']
         )):
             continue
-        block = min(panel.source_blocks)
-        position = board.chapter + block / len(chapter.blocks)
-        cutoff = DiscoursePosition(chapter=int(board.chapter), offset=block)
+        # Same coordinates the references used, so concepts and reference images agree on the body.
+        coords = resolve_panel_coordinates(board, segments.get(panel.segment_id), panel, chapter)
+        if coords is None:
+            continue
+        position, cutoff, _policy = coords
         peers = []
         for member in panel.cast:
             if member.invented or member.entity_id not in prominent:
                 continue
             state = selector.resolver.state_of(member.entity_id, target_kind=TargetKind.SELF,
-                                               position=position, knowledge_pos=cutoff)
+                                               position=position, knowledge_pos=cutoff,
+                                               include_plausible=False)
             personas = set(state.persona_ids)
             if member.persona_id:
                 personas &= {member.persona_id}
