@@ -102,8 +102,6 @@ def build_design_plan(
             concepts.append({'panel_id': panel.panel_id, 'self_id': member.entity_id,
                              'persona_id': persona, 'story_pos': position, 'cutoff': cutoff.model_dump(),
                              'grounded_traits': grounded, 'fictional_completion': brief.design})
-            if brief.design:
-                text = ', '.join(f'{k}: {v}' for k, v in brief.design.items())
-                current = info['design_clauses'].get(member.entity_id, '')
-                info['design_clauses'][member.entity_id] = ', '.join(filter(None, [current, text]))
+            # Z-Image drew the fictional silhouette as a looming figure and shifted scenes grey
+            # in the 2026-12-21 render; reserve these suggestions for design sheets.
     return {'panels': panels, 'concepts': concepts}

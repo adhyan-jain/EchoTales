@@ -61,6 +61,35 @@ def test_design_respects_cutoffs_and_unknown_time(tmp_path):
     store.close()
 
 
+def test_fictional_completion_stays_out_of_scene_clause(tmp_path):
+    store = Store(str(tmp_path / 'completion.db'))
+    store.add_novel('n', 'Test', '', '')
+    store.add_chapter(Chapter(novel_id='n', number=1, title='', source_href='', blocks=[
+        Block(index=0, block_type=BlockType.PROSE, text='text')]))
+    pos = DiscoursePosition(chapter=1, offset=0)
+    interval = FuzzyInterval(from_lb=1, from_ub=1, to_lb=2, to_ub=2)
+    store.add_self(Self(id='a', novel_id='n', canonical_label='A', first_attested_pos=pos))
+    store.add_persona(Persona(id='pa', novel_id='n', body_label='A', first_attested_pos=pos))
+    store.add_self_persona_binding(SelfPersonaBinding(self_id='a', persona_id='pa', interval=interval,
+                                                      learned_at_pos=pos, observer_id=OBSERVER_READER))
+    store.add_attribute('n', Attribute(target_kind=TargetKind.PERSONA, target_id='pa', key='hair_color',
+                                       value='black', interval=interval, learned_at_pos=pos,
+                                       observer_id=OBSERVER_READER))
+    board = Storyboard(novel_id='n', chapter=1, panels=[
+        Panel(panel_id='p', segment_id='s', layer=Layer.PRESENT, purpose=Purpose.BEAT, source_blocks=[0],
+              cast=[CastMember(entity_id='a', name='A', persona_id='pa')]),
+    ], segments=[Segment(segment_id='s', chapter=1, block_from=0, block_to=0, layer=Layer.PRESENT)])
+    plan = build_design_plan(store, board, data_root=tmp_path, quality='high')
+    concept = plan['concepts'][0]
+    assert {'silhouette', 'palette'} <= concept['fictional_completion'].keys()
+    assert not {'silhouette', 'palette'} & concept['grounded_traits'].keys()
+    clause = plan['panels']['p']['design_clauses']['a']
+    # The 2026-12-21 Z-Image render drew the fictional silhouette as a giant figure and drifted grey.
+    assert 'silhouette:' not in clause and 'palette:' not in clause
+    assert 'hair color: black' in clause
+    store.close()
+
+
 def test_no_store_abstains(tmp_path):
     panel = Panel(panel_id='p', segment_id='s', layer=Layer.PRESENT, purpose=Purpose.BEAT, source_blocks=[0])
     board = Storyboard(novel_id='n', chapter=1, panels=[panel])
@@ -109,6 +138,9 @@ def test_scoped_sheet_render_cache_and_isolation(tmp_path):
     kwargs = dict(data_root=tmp_path, run_dir=run_dir, backend='stub', render=fake_render)
     generated = generate_design_sheets(store, board, plan, **kwargs)
     assert len(generated['sheets']) == 1
+    completion = plan['concepts'][0]['fictional_completion']
+    assert completion
+    assert all(f'{key}: {value}' in calls[0][0]['prompt'] for key, value in completion.items())
     assert generated['measurements'] == {'fake': True}
     sheet = generated['sheets'][0]
     data = json.loads(Path(sheet['manifest_path']).read_text())
