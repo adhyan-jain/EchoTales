@@ -57,7 +57,10 @@ def _load_verified_images(
             raise ValueError(f"manifest.json is missing output_path for panel {pid!r}")
         img_path = Path(raw_path)
         if not img_path.is_absolute():
-            img_path = run_dir / img_path
+            # Real runs (ri_reviewed_render.py, 2026-12-21) record output_path relative to the
+            # working directory, not the run dir; the hash check below still guards the bytes.
+            in_run = run_dir / img_path
+            img_path = in_run if in_run.is_file() or not img_path.is_file() else img_path
         if not img_path.is_file():
             raise FileNotFoundError(f"missing panel image for {pid!r}: {img_path}")
         expected = entry.get("sha256")
