@@ -27,7 +27,7 @@ from echotales.pipeline.storyboard.schema import (
 )
 
 
-def test_scoped_assets_and_facts(tmp_path):
+def test_scoped_assets_and_facts(tmp_path, monkeypatch, capsys):
     store = Store(str(tmp_path / 'test.db'))
     store.add_novel('n', 'Test', '', '')
     store.add_chapter(Chapter(novel_id='n', number=1, title='', source_href='', blocks=[
@@ -62,6 +62,7 @@ def test_scoped_assets_and_facts(tmp_path):
                                image_content_digest=hashlib.sha256(image.read_bytes()).hexdigest(), effective_cutoff=pos)
     record.save_manifest(directory / 'a_manifest.json')
     result = references_for_panel(store, board, panel, data_root=tmp_path)
+    assert result['face_anchors'] == {}
     assert result['references'] == [str(image)]
     assert result['design_clauses']['s'] == 'hair color: black'
     assert result['reference_hashes'][str(image)] == hashlib.sha256(image.read_bytes()).hexdigest()
@@ -84,8 +85,59 @@ def test_scoped_assets_and_facts(tmp_path):
     parent.save_manifest(directory / 'parent_manifest.json')
     replace(record, parent_asset_ids=('parent',)).save_manifest(directory / 'a_manifest.json')
     assert references_for_panel(store, board, panel, data_root=tmp_path)['references'] == []
+    # Ineligible newer sheets cannot mask an approved cast portrait for repeated panels.
+    from echotales.pipeline import paths
+    from echotales.pipeline.cli import build_parser
+    from echotales.pipeline.commands import dispatch
+
+    original_pick = tmp_path / 'research-pick.png'
+    original_pick.write_bytes(image.read_bytes())
+    fallback = replace(record, asset_id='cast', image_path=str(original_pick))
+    scoped_record = tmp_path / 'reviewed-scope.json'
+    fallback.save_manifest(scoped_record)
+    with monkeypatch.context() as patch:
+        patch.setattr(paths, 'novel_root', lambda _: directory.parent)
+        args = build_parser().parse_args([
+            'persona', 'refimg-register-cast', '--novel', 'n', '--record', str(scoped_record),
+            '--selection', 'cast_v2:pick-03', '--approval-ref', 'Owner decision 2026-12-07',
+        ])
+        assert dispatch(args) == 0
+    registered = directory.parent / 'cast_portraits' / 'cast_manifest.json'
+    assert str(registered) in capsys.readouterr().out
+    provenance = json.loads(registered.read_text())
+    assert provenance['approved'] and provenance['approval_ref'] == 'Owner decision 2026-12-07'
+    assert provenance['selection'] == 'cast_v2:pick-03'
+    registered_pick = directory.parent / provenance['image_path']
+    assert registered_pick.read_bytes() == original_pick.read_bytes()
+    for candidate in (
+        replace(record, effective_cutoff=DiscoursePosition(chapter=1, offset=8)),
+        replace(record, persona_id='future-body'),
+        replace(record, image_content_digest='f' * 64),
+        replace(record, story_interval=FuzzyInterval(from_lb=2, from_ub=2, to_lb=3, to_ub=3)),
+    ):
+        sheet = dict(candidate.to_dict(), approved=True, presentation_status='known')
+        manifest.write_text(json.dumps(sheet))
+        other = panel.model_copy(update={'panel_id': 'repeat', 'source_blocks': [3]})
+        for current in (panel, other):
+            face = references_for_panel(store, board, current, data_root=tmp_path)['face_anchors']['s', 'p']
+            assert face['asset_id'] == 'cast' and face['source_type'] == 'cast_portrait'
+            assert face['traits'] == {'hair_color': 'black'}
+    manifest.write_text(json.dumps(dict(record.to_dict(), presentation_status='known')))
+    assert references_for_panel(store, board, panel, data_root=tmp_path)['face_anchors']['s', 'p']['asset_id'] == 'cast'
+    sheet_dir = directory.parent / 'adaptations' / 'ch1' / 'v1' / 'design_sheets'
+    sheet_dir.mkdir(parents=True)
+    sheet = sheet_dir / manifest.name
+    manifest.unlink()
+    sheet.write_text(json.dumps(dict(record.to_dict(), presentation_status='known')))
+    assert references_for_panel(store, board, panel, data_root=tmp_path)['face_anchors']['s', 'p']['asset_id'] == 'cast'
+    sheet.write_text(json.dumps(dict(record.to_dict(), presentation_status='known', approved=True)))
+    assert references_for_panel(store, board, panel, data_root=tmp_path)['face_anchors']['s', 'p']['asset_id'] == 'a'
+    sheet.unlink()
+    registered_pick.write_bytes(b'tampered portrait')
+    assert not references_for_panel(store, board, panel, data_root=tmp_path)['face_anchors']
+    registered_pick.write_bytes(original_pick.read_bytes())
     # An explicitly requested different body cannot borrow the original body's image or facts.
     panel.cast[0].persona_id = 'other'
     result = references_for_panel(store, board, panel, data_root=tmp_path)
-    assert not result['references'] and not result['design_clauses']
+    assert not result['references'] and not result['design_clauses'] and not result['face_anchors']
     store.close()

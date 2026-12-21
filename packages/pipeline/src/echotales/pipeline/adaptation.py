@@ -345,53 +345,93 @@ def _version_candidates(base):
     return sorted(candidates, key=lambda p: int(p.name[1:].split("_", 1)[0]), reverse=True)
 
 
-def _anchor_decision(panel, entry, reference_info, approved_ids, *, quality, backend):
-    """Choose one scoped, explicitly approved reference for a visible face."""
+def _plan_face_anchors(panel, entry, reference_info, spatial, *, quality, backend, token_counter=None):
+    """Carry visible identities through detector assignment, even if only one has an approved reference.
+
+    V3 detailed faces in wide and medium shots. RI chapter 1 shipped zero
+    anchor applications across 64 panels, so shot labels and face words
+    cannot gate a face the detector can actually identify.
+    """
+    from echotales.pipeline.storyboard.schema import Shape
+
     reason = None
-    refs = reference_info.get("references", [])
-    provenance = reference_info.get("provenance", [])
     if backend != "zimage":
         reason = "backend_does_not_use_zimage_anchor"
     elif quality != "high":
         reason = "anchor_requires_high_quality"
     elif panel.withheld:
         reason = "identity_withheld"
-    elif len(panel.cast) != 1 or panel.cast[0].invented:
-        reason = "requires_one_known_actor"
-    elif entry.get("shot") not in ("close", "medium_close", "extreme_close"):
-        reason = "shot_not_face_suitable"
+    elif panel.shape == Shape.TEXT_ONLY:
+        reason = "text_only"
+    elif panel.invented or not panel.cast or any(member.invented for member in panel.cast):
+        reason = "requires_known_visible_cast"
+    elif len({member.entity_id for member in panel.cast}) != len(panel.cast):
+        reason = "ambiguous_visible_cast"
     elif re.search(
-        r"\b(?:back(?:s|wards)?|turned away|faceless|mask(?:ed)?|hood(?:ed)?|silhouette|obscur(?:ed|es)|hidden|conceal(?:ed)?)\b",
+        r"\b(?:back(?:s|wards)?|rear(?:[- ]facing| view)?|turned away|facing away|faceless|mask(?:ed)?|hood(?:ed)?|silhouette|obscur(?:ed|es)|hidden|conceal(?:ed)?)\b",
         " ".join((panel.visual, panel.camera_axis, panel.camera_pitch)),
         re.I,
     ):
         reason = "face_may_be_concealed"
-    elif not re.search(
-        r"\b(?:face|facial|portrait|expression|smil(?:e|es|ing)|eyes|looking (?:at|toward|towards))\b",
-        panel.visual,
-        re.I,
-    ):
-        reason = "visible_face_not_established"
-    elif (
-        len(refs) != 1
-        or len(provenance) != 1
-        or provenance[0].get("self_id") != panel.cast[0].entity_id
-    ):
-        reason = "reference_not_unique_or_scoped"
-    elif provenance[0].get("asset_id") not in approved_ids:
-        reason = "reference_not_explicitly_approved"
-    elif not reference_info.get("reference_hashes", {}).get(refs[0]):
-        reason = "reference_hash_missing"
     if reason:
         return {"applied": False, "reason": reason, "conditioning_mode": "prompt_only"}
-    return {
-        "applied": True,
-        "reason": "approved_scoped_visible_face",
-        "conditioning_mode": "zimage_single_face_anchor",
-        "reference": refs[0],
-        "sha256": reference_info["reference_hashes"][refs[0]],
-        "asset_id": provenance[0]["asset_id"],
-    }
+
+    slots = {actor["entity_id"]: actor["position"] for actor in spatial["blocking"]["actors"]
+             if actor["position_source"] == "visual"}
+    actors = []
+    for i, member in enumerate(panel.cast):
+        actor = {"index": i, "self_id": member.entity_id, "persona_id": member.persona_id,
+                 "position": slots.get(member.entity_id)}
+        eligible = [ref for ref in reference_info.get("face_anchors", [])
+                    if ref["self_id"] == member.entity_id
+                    and (member.persona_id is None or ref["persona_id"] == member.persona_id)]
+        if len(eligible) == 1:
+            ref = eligible[0]
+            actor.update({key: ref[key] for key in ("persona_id", "asset_id", "path", "sha256", "source_type")})
+            actor["prompt"] = _face_prompt(panel, member, entry, reference_info, ref["traits"], token_counter)
+        actors.append(actor)
+    planned = any(actor.get("prompt") for actor in actors)
+    return {"planned": planned, "actors": actors, "reason": "approved_scoped_faces" if planned else "no_approved_reference",
+            "conditioning_mode": "zimage_face_anchors" if planned else "prompt_only"}
+
+
+def _face_prompt(panel, member, entry, reference_info, traits, token_counter):
+    """A crop gets its own portrait description and the same scene-local medium and lighting."""
+    from echotales.pipeline.bible.world_style import NEUTRAL_STYLE_ANCHOR
+    from echotales.pipeline.persona.prompt import fit_tiers_to_budget
+
+    style = reference_info.get("world_style", {})
+    peers = {other.name for other in panel.cast if other.entity_id != member.entity_id and other.name}
+    blocked = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(name) for name in sorted(peers)) + r")(?!\w)", re.I) if peers else None
+
+    def admissible(text):
+        return (isinstance(text, str) and text.strip() and (not blocked or not blocked.search(text))
+                and text.strip().casefold() not in {"unknown", "unspecified", "unclear"})
+
+    framing = "close-up portrait, one face"
+    lead = style.get("lead") or NEUTRAL_STYLE_ANCHOR
+    if not admissible(lead):
+        lead = NEUTRAL_STYLE_ANCHOR
+    features = [f"{key.replace('_', ' ')}: {traits[key]}"
+                for key in ("age", "age_band", "presentation", "face_shape", "facial_hair",
+                            "distinguishing_features", "eye_shape", "eye_color", "skin_tone",
+                            "hair_style", "hair_color") if admissible(traits.get(key))]
+    expression = entry.get("acting") if len(panel.cast) == 1 else ""
+    if not expression and member.name:
+        # Shared acting is panel-level. Accept an expression in a two-shot only
+        # when the visual attributes it directly to this actor.
+        match = re.search(rf"\b{re.escape(member.name)}\s+(smiles|frowns|scowls|grimaces|grins|laughs|weeps|cries)\b", panel.visual, re.I)
+        expression = match.group(1) if match else ""
+    lighting = entry.get("lighting")
+    budget = _prompt_token_limit("zimage")
+    measure = token_counter or (lambda text: len(text.split()))
+    # A very long style override can consume the budget before framing.
+    if measure(", ".join((lead, framing))) > budget:
+        lead = NEUTRAL_STYLE_ANCHOR
+    return fit_tiers_to_budget(
+        [[lead, framing], features, [value for value in (expression, lighting) if admissible(value)]],
+        limit=budget, token_counter=measure,
+    )
 
 
 def _klein_scoped_references(panel, reference_info):
@@ -432,26 +472,29 @@ def _klein_scoped_references(panel, reference_info):
     }
 
 
-def _anchor_receipt_valid(receipt, anchor):
-    if not anchor["applied"]:
+def _klein_references_valid(receipt, anchor):
+    if anchor.get("conditioning_mode") != "klein_scoped_character_refs":
         return True
-    conditioning = receipt.get("conditioning", {})
-    if anchor.get("conditioning_mode") == "klein_scoped_character_refs":
-        expected = [
-            {"path": ref["path"], "sha256": ref["sha256"]}
-            for ref in anchor.get("references", [])
-            if ref.get("sha256")
-        ]
-        if not expected or len(expected) != len(anchor.get("references", [])):
-            return False
-        background = receipt.get("background_preservation", {})
-        plate = background.get("plate")
-        if plate and plate not in expected:
-            expected.append(plate)
-        return conditioning.get("references") == expected
-    return conditioning.get("anchor") == "applied" and conditioning.get("references") == [
-        {"path": anchor["reference"], "sha256": anchor["sha256"]}
-    ]
+    refs = [{"path": ref["path"], "sha256": ref["sha256"]} for ref in anchor["references"]]
+    plate = receipt.get("background_preservation", {}).get("plate")
+    if plate and plate not in refs:
+        refs.append(plate)
+    return receipt.get("conditioning", {}).get("references") == refs
+
+
+def _face_receipt_digest(receipt):
+    # Binds the indexed outcome to the stored image so edited cached boxes
+    # or skip reasons cannot be replayed as if they came from the worker.
+    conditioning = receipt.get("conditioning")
+    faces = conditioning.get("face_anchors") if isinstance(conditioning, dict) else None
+    return _digest([receipt.get("sha256"), faces]) if faces else None
+
+
+def _cached_face_receipt_valid(cached, request):
+    digest = cached.get("face_receipt_digest")
+    return not request.get("face_anchors") or (
+        digest is not None and digest == _face_receipt_digest(cached.get("receipt", {}))
+    )
 
 
 def _retry_request_matches(planned, executed, backend=None):
@@ -492,6 +535,17 @@ def _receipt_matches_request(receipt, request, backend=None):
     )
     if not matches:
         return False
+    if backend == "zimage":
+        from echotales.pipeline.render.engine import face_conditioning_valid
+
+        if not face_conditioning_valid(request, receipt.get("conditioning", {})):
+            return False
+        try:
+            if any(hashlib.sha256(Path(a["path"]).read_bytes()).hexdigest() != a["sha256"]
+                   for a in request.get("face_anchors", []) if a.get("path")):
+                return False
+        except OSError:
+            return False
     if backend == "klein":
         try:
             references = [{"path": path, "sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest()}
@@ -798,18 +852,12 @@ def adapt_board(
 
     design = build_design_plan(
         store, render_board, data_root=data_root, quality=quality, world_profile=world_profile,
+        include_face_anchors=backend == "zimage" and quality == "high",
     )
     _write(out / "continuity.json", continuity)
     manifest["continuity_plan"] = "continuity.json"
     manifest["continuity_summary"] = {
         key: continuity[key] for key in ("background_locked", "unconstrained", "semantic_verification")
-    }
-    from echotales.pipeline.bible.references import load_manifests
-
-    approved_ids = {
-        data.get("asset_id")
-        for data in load_manifests(paths.novel_root(board.novel_id, data_root=data_root))
-        if data.get("approved") is True
     }
     _write(out / "design.json", design)
     from echotales.pipeline.storyboard.visual_timeline import build_arc_visual_memory
@@ -857,14 +905,6 @@ def adapt_board(
     if plan_only:
         spatial_plans = {}
         for panel, entry in zip(render_board.panels, plan["panels"], strict=True):
-            manifest.setdefault("anchors", {})[panel.panel_id] = _anchor_decision(
-                panel,
-                entry,
-                design["panels"][panel.panel_id],
-                approved_ids,
-                quality=quality,
-                backend=backend,
-            )
             state = continuity["panels"][panel.panel_id]
             width, height = _render_dimensions(backend, entry["aspect_ratio"], state)
             spatial_plans[panel.panel_id] = plan_spatial(
@@ -878,6 +918,10 @@ def adapt_board(
                 # one paired local sentinel changed a full-body shot to a close
                 # crop, so production remains prompt-only pending broader review.
                 enable_control=False,
+            )
+            manifest.setdefault("anchors", {})[panel.panel_id] = _plan_face_anchors(
+                panel, entry, design["panels"][panel.panel_id], spatial_plans[panel.panel_id],
+                quality=quality, backend=backend,
             )
         _write(out / "spatial.json", spatial_plans)
     manifest.update(design_plan="design.json", spatial_plan="spatial.json")
@@ -1021,13 +1065,6 @@ def adapt_board(
             if panel.withheld:
                 protected["concealment"] = "conceal the identity"
             reference_info = design["panels"][panel.panel_id]
-            if backend == "klein":
-                klein_refs, anchor = _klein_scoped_references(panel, reference_info)
-            else:
-                klein_refs = []
-                anchor = _anchor_decision(
-                    panel, entry, reference_info, approved_ids, quality=quality, backend=backend
-                )
             if not panel.withheld:
                 protected.update(reference_info["design_clauses"])
             for key, value in (
@@ -1050,6 +1087,13 @@ def adapt_board(
                 backend=backend,
                 enable_control=False,
             )
+            if backend == "klein":
+                klein_refs, anchor = _klein_scoped_references(panel, reference_info)
+            else:
+                klein_refs = []
+                anchor = _plan_face_anchors(
+                    panel, entry, reference_info, spatial, quality=quality, backend=backend, token_counter=token_counter,
+                )
             protected.update(spatial["protected"])
             if panel.withheld:
                 # Withheld identities can also appear in free-form visual and camera text.
@@ -1206,11 +1250,11 @@ def adapt_board(
                 "width": width,
                 "height": height,
                 "seed": seed,
-                "references": klein_refs
-                if backend == "klein"
-                else (reference_info["references"] if anchor["applied"] else []),
-                "anchor": backend == "zimage" and anchor["applied"],
+                "references": klein_refs,
+                "anchor": False,
             }
+            if anchor.get("planned"):
+                request["face_anchors"] = anchor["actors"]
             world_negative = str(reference_info.get("world_style", {}).get("negative", "") or "").strip()
             if world_negative and backend == "zimage":
                 # Threaded for v3 parity and cache identity; note Z-Image-Turbo
@@ -1222,7 +1266,7 @@ def adapt_board(
                     plate_path = state["locked_background"]["plate"]["path"]
                     if plate_path not in request["references"]:
                         request["references"].append(plate_path)
-                if backend == "zimage" and not anchor["applied"]:
+                if backend == "zimage" and not anchor.get("planned"):
                     import base64
 
                     request["location_plate_b64"] = base64.b64encode(
@@ -1233,6 +1277,12 @@ def adapt_board(
                 path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
                 for path in request["references"]
             }
+            for face in request.get("face_anchors", []):
+                if face.get("path"):
+                    actual = hashlib.sha256(Path(face["path"]).read_bytes()).hexdigest()
+                    if actual != face["sha256"]:
+                        raise ValueError("approved reference hash changed before rendering")
+                    reference_hashes[face["path"]] = actual
             key = _digest(
                 {
                     "request": {k: v for k, v in request.items() if k != "output_path"},
@@ -1240,15 +1290,13 @@ def adapt_board(
                     "context": seed_material,
                     "rendering_dependency": rendering_dependency,
                     "world_profile_digest": world_profile.digest,
+                    **({"face_anchor_plan": anchor} if backend == "zimage" and quality == "high" else {}),
                 }
             )
-            if anchor["applied"]:
-                if backend == "zimage" and reference_hashes.get(anchor["reference"]) != anchor["sha256"]:
-                    raise ValueError("approved reference hash changed before rendering")
-                if backend == "klein":
-                    for ref in anchor.get("references", []):
-                        if ref.get("sha256") and reference_hashes.get(ref["path"]) != ref["sha256"]:
-                            raise ValueError("approved reference hash changed before rendering")
+            if backend == "klein":
+                for ref in anchor.get("references", []):
+                    if ref.get("sha256") and reference_hashes.get(ref["path"]) != ref["sha256"]:
+                        raise ValueError("approved reference hash changed before rendering")
             old = manifest["panels"].get(panel.panel_id, {})
             manifest.setdefault("references", {})[panel.panel_id] = reference_info
             executed = old.get("executed_request")
@@ -1261,7 +1309,9 @@ def adapt_board(
                 and executed is not None
                 and _retry_request_matches(request, executed, backend)
                 and _receipt_matches_request(old.get("receipt", {}), executed, backend)
-                and _anchor_receipt_valid(old.get("receipt", {}), anchor)
+                and _klein_references_valid(old.get("receipt", {}), anchor)
+                and _cached_face_receipt_valid(old, request)
+                and old.get("receipt", {}).get("sha256") == old.get("sha256")
                 and path.is_file()
                 and hashlib.sha256(path.read_bytes()).hexdigest() == old.get("sha256")
             )
@@ -1275,7 +1325,9 @@ def adapt_board(
                         and cached_path.is_file()
                         and hashlib.sha256(cached_path.read_bytes()).hexdigest()
                         == cached.get("sha256")
-                        and _anchor_receipt_valid(receipt, anchor)
+                        and _klein_references_valid(receipt, anchor)
+                        and _cached_face_receipt_valid(cached, request)
+                        and receipt.get("sha256") == cached.get("sha256")
                         and _receipt_matches_request(receipt, dict(request, output_path=str(cached_path)), backend)
                         and receipt.get("prompt") == prompt
                         and receipt.get("seed") == seed
@@ -1305,15 +1357,6 @@ def adapt_board(
                 dispatch_seed = executed["seed"]
             images[panel.panel_id] = path
             blocks = panel.source_blocks
-            if (
-                resume
-                and old.get("request_digest") == key
-                and _anchor_receipt_valid(old.get("receipt", {}), anchor)
-                and old.get("sha256")
-                == (hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None)
-            ):
-                dispatch_seed = old.get("receipt", {}).get("seed", dispatch_seed)
-                dispatch_prompt = old.get("receipt", {}).get("prompt", dispatch_prompt)
             dispatch_request = dict(request, prompt=dispatch_prompt, seed=dispatch_seed)
             dispatch_digest = _execution_digest(key, dispatch_request, reference_hashes)
             projections.append(
@@ -1364,13 +1407,12 @@ def adapt_board(
             if (
                 receipt["sha256"] != actual
                 or not _receipt_matches_request(receipt, request, backend)
+                or not _klein_references_valid(receipt, manifest["anchors"][request["panel_id"]])
                 or receipt.get("prompt") != request["prompt"]
                 or receipt.get("seed") != request["seed"]
                 or receipt.get("protected_coverage") != {key: True for key in request["protected"]}
             ):
                 raise RuntimeError("renderer receipt mismatch")
-            if not _anchor_receipt_valid(receipt, manifest["anchors"][request["panel_id"]]):
-                raise RuntimeError("renderer did not apply the approved anchor reference")
             history += (
                 json.dumps({"request": request, "receipt": receipt}, ensure_ascii=False) + "\n"
             )
@@ -1382,6 +1424,7 @@ def adapt_board(
                 "sha256": actual,
                 "receipt": receipt,
                 "executed_request": request,
+                **({"face_receipt_digest": _face_receipt_digest(receipt)} if request.get("face_anchors") else {}),
             }
         for panel in board.panels[start : start + 3]:
             if panel.shape.value == "text_only":
@@ -1412,6 +1455,7 @@ def adapt_board(
                     if (
                         receipt["panel_id"] != panel.panel_id
                         or not _receipt_matches_request(receipt, retry, backend)
+                        or not _klein_references_valid(receipt, manifest["anchors"][panel.panel_id])
                         or receipt["sha256"] != actual
                         or receipt.get("prompt") != retry["prompt"]
                         or receipt.get("seed") != retry["seed"]
@@ -1419,10 +1463,6 @@ def adapt_board(
                         != {key: True for key in retry["protected"]}
                     ):
                         raise RuntimeError("renderer retry receipt mismatch")
-                    if not _anchor_receipt_valid(receipt, manifest["anchors"][panel.panel_id]):
-                        raise RuntimeError(
-                            "renderer retry did not apply the approved anchor reference"
-                        )
                     history += (
                         json.dumps(
                             {"request": retry, "receipt": receipt, "decision": decision},
@@ -1434,12 +1474,15 @@ def adapt_board(
                     manifest["panels"][panel.panel_id].update(
                         sha256=actual, receipt=receipt, executed_request=retry, refinement=decision
                     )
+                    if retry.get("face_anchors"):
+                        manifest["panels"][panel.panel_id]["face_receipt_digest"] = _face_receipt_digest(receipt)
                     corrections_used += 1
                     projection = next(p for p in projections if p["panel_id"] == panel.panel_id)
                     projection.update(seed=retry["seed"], prompt=retry["prompt"])
                     retry_digest = _execution_digest(
                         projection["cache_key"], retry,
-                        {ref: hashlib.sha256(Path(ref).read_bytes()).hexdigest() for ref in retry["references"]},
+                        {ref: hashlib.sha256(Path(ref).read_bytes()).hexdigest() for ref in
+                         [*retry["references"], *(a["path"] for a in retry.get("face_anchors", []) if a.get("path"))]},
                     )
                     projection["execution_digest"] = retry_digest
                     manifest["panels"][panel.panel_id]["executed_request_digest"] = retry_digest

@@ -11,16 +11,19 @@ import math
 import re
 from pathlib import Path
 
-from echotales.core.enums import TargetKind
+from echotales.core.enums import TargetKind, TruthStatus
+from echotales.core.interval import Certainty
 from echotales.core.models import DiscoursePosition
 from echotales.core.visual_memory import (
     DisclosurePolicy,
+    VisualAssetKind,
     VisualAssetRecord,
     VisualAssetRegistry,
     VisualMemorySelector,
     VisualRequest,
 )
 from echotales.pipeline import paths
+from echotales.pipeline.persistence import atomic_write
 from echotales.pipeline.resolve.appearance_extract import APPEARANCE_KEYS
 from echotales.pipeline.storyboard.schema import Layer, Storyboard
 
@@ -78,14 +81,76 @@ def assign_narrated_in_place_positions(board: Storyboard, n_blocks_by_chapter: d
     return out
 
 
-def references_for_panel(store, board, panel, *, data_root, manifest_cache=None) -> dict:
+_FACE_TRAITS = frozenset({
+    'age', 'age_band', 'hair_color', 'hair_style', 'eye_color', 'eye_shape', 'skin_tone',
+    'face_shape', 'facial_hair', 'distinguishing_features',
+})
+_CAST_RECIPE = 'scripts/ceiling/run_cast.py:254–266,358–359'
+
+
+def _reference_path(root, path):
+    path = (root / path).resolve()
+    if not path.is_relative_to(root) or not path.is_file():
+        raise ValueError('missing_or_unverified_image')
+    return path
+
+
+def _verified_reference(root, asset, approved):
+    path = _reference_path(root, asset.image_path)
+    recorded = asset.image_content_digest
+    if not recorded:
+        raise ValueError('missing_or_unverified_image')
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    legacy = approved and re.fullmatch(r'[0-9a-f]{16}', recorded) and digest.startswith(recorded)
+    if digest != recorded and not legacy:
+        raise ValueError('image_hash_mismatch')
+    return str(path), digest
+
+
+def register_cast_portrait(record: VisualAssetRecord, *, novel_root: Path, selection: str, approval_ref: str) -> Path:
+    """Publish a reviewed pick with explicit embodiment and disclosure provenance.
+
+    Cast v2 ranked candidates by identity and shared style. Its picks.json only
+    saved paths, so cannot establish when a body or any of its traits is safe.
+    """
+    if (record.asset_kind != VisualAssetKind.CHARACTER_PORTRAIT or not record.source_facts
+            or not record.self_id or not record.persona_id or not selection.strip() or not approval_ref.strip()
+            or not re.fullmatch(r'[\w.-]+', record.asset_id)):
+        raise ValueError('cast portrait requires identity, source facts, selection and owner approval')
+    root = novel_root.resolve()
+    original = (root / record.image_path).resolve()
+    if not original.is_file():
+        raise ValueError('missing_or_unverified_image')
+    content = original.read_bytes()
+    digest = hashlib.sha256(content).hexdigest()
+    if not content or record.image_content_digest != digest:
+        raise ValueError('cast portrait image_hash_mismatch')
+    directory = (root / 'cast_portraits').resolve()
+    if not directory.is_relative_to(root):
+        raise ValueError('cast portrait registry escapes the novel root')
+    # Research picks live outside the novel registry. Publish the checked bytes
+    # by hash before the manifest, so an interrupted copy cannot become eligible.
+    suffix = original.suffix.lower()
+    if suffix not in {'.png', '.jpg', '.jpeg', '.webp'}:
+        suffix = '.portrait'
+    image = directory / f'{digest}{suffix}'
+    atomic_write(image, content)
+    manifest = directory / f'{record.asset_id}_manifest.json'
+    payload = dict(record.to_dict(), image_path=str(image.relative_to(root)),
+                   manifest_path=str(manifest), source_type='cast_portrait', approved=True,
+                   approval_ref=approval_ref.strip(), selection=selection.strip(), selection_recipe=_CAST_RECIPE)
+    atomic_write(manifest, json.dumps(payload, indent=2, ensure_ascii=False))
+    return manifest
+
+
+def references_for_panel(store, board, panel, *, data_root, manifest_cache=None, include_face_anchors=True) -> dict:
     """Return safe reference paths, grounded appearance clauses, and an audit trail.
 
     A panel spanning blocks is bounded by its earliest block. A non-present
     segment is conditioned only when it carries a validated `story_pos`
     (see `resolve_panel_coordinates`); otherwise its characters are left unconditioned.
     """
-    result = {"references": [], "design_clauses": {}, "rejected": [], "reference_hashes": {}, "provenance": []}
+    result = {"references": [], "design_clauses": {}, "rejected": [], "reference_hashes": {}, "provenance": [], "face_anchors": {}}
     if store is None or panel.withheld or not panel.source_blocks:
         result["rejected"].append({"reason": "missing_scope_or_withheld"})
         return result
@@ -109,11 +174,20 @@ def references_for_panel(store, board, panel, *, data_root, manifest_cache=None)
     design_metadata = {}
     approved_legacy = set()
     provisional_assets = set()
-    manifests = manifest_cache if manifest_cache is not None else load_manifests(root)
+    cast_portraits = set()
+    manifests = manifest_cache if manifest_cache is not None else load_manifests(root, include_approved_sheets=include_face_anchors)
     for data in manifests:
         try:
             record = VisualAssetRecord.from_dict(data)
-            if data.get('approved') is True:
+            if data.get('source_type') == 'cast_portrait':
+                cast_portraits.add(record.asset_id)
+                if (include_face_anchors and record.source_facts and data.get('approved') is True
+                        and data.get('selection_recipe') == _CAST_RECIPE
+                        and all(isinstance(data.get(k), str) and data[k].strip()
+                                for k in ('approval_ref', 'selection'))
+                        and re.fullmatch(r'[0-9a-f]{64}', record.image_content_digest)):
+                    approved_legacy.add(record.asset_id)
+            elif data.get('approved') is True:
                 approved_legacy.add(record.asset_id)
             if record.asset_id in records:
                 records[record.asset_id] = None
@@ -131,19 +205,27 @@ def references_for_panel(store, board, panel, *, data_root, manifest_cache=None)
             continue
     # Validate the entire parent chain, including effective cutoff: the core
     # selector validates fact lineage but does not check every parent cutoff.
-    def safe_lineage(record, seen):
+    def safe_lineage(record, seen, *, for_face=False):
         if record.asset_id in seen or record.effective_cutoff > cutoff:
+            return False
+        if for_face and record.story_interval.contains(position) is not Certainty.CERTAIN:
             return False
         return all((parent := records.get(pid)) is not None
                    and parent.self_id == record.self_id and parent.persona_id == record.persona_id
-                   and safe_lineage(parent, seen | {record.asset_id}) for pid in record.parent_asset_ids)
+                   and safe_lineage(parent, seen | {record.asset_id}, for_face=for_face) for pid in record.parent_asset_ids)
 
     eligible_records = [
         record for record in records.values()
         if record is not None and safe_lineage(record, set()) and record.transitive_facts(records)
     ]
     for record in eligible_records:
-        registry.register(record)
+        if record.asset_id not in cast_portraits:
+            registry.register(record)
+    face_registry = VisualAssetRegistry()
+    if include_face_anchors:
+        for record in eligible_records:
+            if safe_lineage(record, set(), for_face=True):
+                face_registry.register(record)
     from echotales.pipeline.bible.design_sheets import _presentation_facts
 
     selector = VisualMemorySelector(store, novel_id=board.novel_id)
@@ -165,14 +247,15 @@ def references_for_panel(store, board, panel, *, data_root, manifest_cache=None)
             values = {a.key: a.value for a in attrs if a.key in APPEARANCE_KEYS and a.value}
             if values:
                 result['design_clauses'][member.entity_id] = ', '.join(f'{k.replace("_", " ")}: {v}' for k, v in sorted(values.items()))
-            if _presentation_facts(store, member.entity_id, pid, position, cutoff)[2] == 'known':
+            presentation, _, presentation_status = _presentation_facts(store, member.entity_id, pid, position, cutoff)
+            if presentation_status == 'known':
                 excluded = {
                     r.asset_id for r in eligible_records
                     if r.asset_id in provisional_assets and r.self_id == member.entity_id and r.persona_id == pid
                 }
                 if excluded:
                     member_registry = VisualAssetRegistry()
-                    for r in eligible_records:
+                    for r in registry.as_mapping().values():
                         if r.asset_id in excluded:
                             result['rejected'].append({
                                 'self_id': member.entity_id,
@@ -194,23 +277,52 @@ def references_for_panel(store, board, panel, *, data_root, manifest_cache=None)
         if len(personas) > 1:
             result['rejected'].append({'self_id': member.entity_id, 'reason': 'multiple_personas_unresolved'})
             continue
+        if include_face_anchors:
+            # Klein's chosen sheet can be unapproved. Rank only approved, scoped,
+            # hash-verified face candidates so that winner cannot shadow a cast pick.
+            face_candidates = sorted(
+                (r for r in face_registry.find_for_self(member.entity_id, request.requested_asset_kind)
+                 if r.asset_id in approved_legacy
+                 and not (presentation_status == 'known' and r.asset_id in provisional_assets)),
+                key=lambda r: (r.asset_id in cast_portraits, -r.effective_cutoff.as_sortable(), r.asset_id),
+            )
+            for candidate in face_candidates:
+                evaluation = selector.evaluate_candidate(candidate, request, face_registry, personas)
+                if not evaluation.admissible:
+                    result['rejected'].append({'self_id': member.entity_id, 'asset_id': candidate.asset_id,
+                                               'reason': evaluation.rejection_reason.value})
+                    continue
+                facts = candidate.transitive_facts(face_registry.as_mapping())
+                if not facts or any(f.truth_status is not TruthStatus.TRUE
+                                    or f.valid_interval.contains(position) is not Certainty.CERTAIN for f in facts):
+                    result['rejected'].append({'self_id': member.entity_id, 'asset_id': candidate.asset_id,
+                                               'reason': 'face_traits_outside_story_scope'})
+                    continue
+                try:
+                    face_path, face_hash = _verified_reference(root, candidate, approved=True)
+                except (OSError, ValueError) as exc:
+                    result['rejected'].append({'self_id': member.entity_id, 'asset_id': candidate.asset_id,
+                                               'reason': str(exc) if isinstance(exc, ValueError) else 'missing_or_unverified_image'})
+                    continue
+                traits = {a.key: a.value for a in attrs if a.key in _FACE_TRAITS and a.value.strip()
+                          and a.value.strip().casefold() not in {'unknown', 'unspecified', 'unclear'}}
+                if presentation:
+                    traits['presentation'] = presentation
+                result['face_anchors'][member.entity_id, pid] = {
+                    'self_id': member.entity_id, 'persona_id': pid, 'asset_id': candidate.asset_id,
+                    'path': face_path, 'sha256': face_hash, 'traits': traits,
+                    'source_type': 'cast_portrait' if candidate.asset_id in cast_portraits else 'design_sheet',
+                }
+                break
         asset = selection.selected_asset
         if asset is None:
             result['rejected'].append({'self_id': member.entity_id, 'reason': selection.reason.value})
             continue
-        path = Path(asset.image_path)
-        if not path.is_absolute():
-            path = root / path
-        path = path.resolve()
-        if not path.is_relative_to(root) or not path.is_file() or not asset.image_content_digest:
-            result['rejected'].append({'self_id': member.entity_id, 'asset_id': asset.asset_id, 'reason': 'missing_or_unverified_image'})
-            continue
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        recorded = asset.image_content_digest
-        legacy_verified = (asset.asset_id in approved_legacy and re.fullmatch(r'[0-9a-f]{16}', recorded)
-                           and digest.startswith(recorded))
-        if digest != recorded and not legacy_verified:
-            result['rejected'].append({'self_id': member.entity_id, 'asset_id': asset.asset_id, 'reason': 'image_hash_mismatch'})
+        try:
+            path, digest = _verified_reference(root, asset, asset.asset_id in approved_legacy)
+        except (OSError, ValueError) as exc:
+            result['rejected'].append({'self_id': member.entity_id, 'asset_id': asset.asset_id,
+                                       'reason': str(exc) if isinstance(exc, ValueError) else 'missing_or_unverified_image'})
             continue
         result['references'].append(str(path))
         result['reference_hashes'][str(path)] = digest
@@ -222,16 +334,17 @@ def references_for_panel(store, board, panel, *, data_root, manifest_cache=None)
     return result
 
 
-def load_manifests(root: Path) -> list[dict]:
+def load_manifests(root: Path, *, include_approved_sheets=False) -> list[dict]:
     """Read a novel's manifests once for a batch of panels."""
     result = []
     for manifest in sorted(root.rglob('*_manifest.json')) if root.is_dir() else ():
-        # Run-local generated sheets are selected only when explicitly supplied.
-        if 'design_sheets' in manifest.relative_to(root).parts:
+        run_local = 'design_sheets' in manifest.relative_to(root).parts
+        if run_local and not include_approved_sheets:
             continue
         try:
             data = json.loads(manifest.read_text(encoding='utf-8'))
-            if isinstance(data, dict):
+            # Generated sheets stay run-local until the owner approves the exact manifest.
+            if isinstance(data, dict) and (not run_local or data.get('approved') is True):
                 result.append(data)
         except (OSError, ValueError):
             continue

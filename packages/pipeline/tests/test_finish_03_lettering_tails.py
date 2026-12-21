@@ -4,7 +4,6 @@ import sys
 from types import SimpleNamespace
 
 import numpy as np
-import pytest
 from echotales.pipeline.pages import grammar_lettering as gl
 from echotales.pipeline.pages.storyboard_style import LayerStyle, StyleTable
 from echotales.pipeline.render import anchor
@@ -46,8 +45,9 @@ def test_finish_03_cached_detector_and_fallback(monkeypatch, caplog):
         assert anchor.safe_detect_faces(picture) is None
         assert anchor.detect_panel_boxes(picture) == {"faces": None, "persons": None}
         assert len([r for r in caplog.records if r.name == anchor.__name__]) == 1
-        with pytest.raises(OSError, match="detector unavailable"):
-            anchor.single_subject(picture, picture)
+        assert anchor.map_faces_to_cast(
+            [{"self_id": "a", "index": 0}], None, None
+        ) == {}
     finally:
         if loader:
             loader.cache_clear()

@@ -106,44 +106,63 @@ def test_component_placement_errors_identify_model(module_name, monkeypatch):
     assert seen == [model]
 
 
-def test_anchor_requires_explicit_single_reference(tmp_path):
-    row = request(tmp_path / 'out.png')
-    row.update(width=512, height=512, anchor=True)
-    with pytest.raises(ValueError, match='exactly one'):
-        render_batch([row], backend='zimage')
-    row['references'] = ['a', 'b']
-    with pytest.raises(ValueError, match='exactly one'):
-        render_batch([row], backend='zimage')
-    row['references'] = ['a']
-    row['anchor'] = False
-    with pytest.raises(ValueError, match='anchor=true'):
-        render_batch([row], backend='zimage')
-
-
-def test_anchor_receipt_requires_consumption_and_hashes_reference(tmp_path, monkeypatch):
+@pytest.mark.parametrize("problem", ["changed_hash", "missing", "swapped", "fake_applied", "applied_with_wrong_seed", "valid"])
+def test_indexed_anchor_receipts_require_consumption(tmp_path, monkeypatch, problem):
     import base64
 
-    from echotales.pipeline.render import anchor
+    from echotales.pipeline import workers_zimage
     from echotales.pipeline.workers_contract import ImageWorkerResponse
 
     reference = tmp_path / 'ref.png'
-    reference.write_bytes(b'synthetic reference')
+    reference.write_bytes(b'synthetic first reference')
+    second = tmp_path / 'second.png'
+    second.write_bytes(b'synthetic second reference')
     row = request(tmp_path / 'out.png')
-    row.update(width=512, height=512, anchor=True, references=[str(reference)])
+    row.update(width=512, height=512, face_anchors=[
+        {"index": i, "self_id": name, "persona_id": "body-" + name, "position": side,
+         "asset_id": "ref-" + name, "path": str(path), "source_type": "cast_portrait",
+         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "prompt": "Close-up " + name}
+        for i, (name, side, path) in enumerate([("a", "left", reference), ("b", "right", second)])
+    ])
+
     class Worker:
-        source = ''
         def generate_many(self, requests):
+            assert requests[0].reference_images_b64 == []
+            assert base64.b64decode(requests[0].face_anchors[1]["image_b64"]) == second.read_bytes()
+            rows = [{
+                "index": actor["index"], "self_id": actor["self_id"], "persona_id": actor["persona_id"],
+                "asset_id": actor["asset_id"], "sha256": actor["sha256"],
+                "prompt_digest": hashlib.sha256(actor["prompt"].encode()).hexdigest(),
+                "status": "applied", "reason": "refined", "seed": 504 + actor["index"],
+                "box": [32 + 200 * actor["index"], 32, 64 + 200 * actor["index"], 64],
+            } for actor in requests[0].face_anchors]
+            if problem == "swapped":
+                rows[0]["sha256"], rows[1]["sha256"] = rows[1]["sha256"], rows[0]["sha256"]
+            if problem == "fake_applied":
+                rows[0]["box"] = None
+            if problem == "applied_with_wrong_seed":
+                rows[0]["seed"] -= 1
             return [ImageWorkerResponse(base64.b64encode(b'result').decode(), 4,
-                                        conditioned=bool(self.source), conditioning_source=self.source)]
-        def close(self):
-            pass
-    monkeypatch.setattr(anchor, 'anchored_worker_class', lambda: Worker)
-    with pytest.raises(RuntimeError, match='not consumed'):
-        render_batch([row], backend='zimage')
-    Worker.source = 'anchor_face'
-    receipt = render_batch([row], backend='zimage')[0]
-    assert receipt['conditioning']['anchor'] == 'applied'
-    assert receipt['conditioning']['references'][0]['sha256'] == hashlib.sha256(reference.read_bytes()).hexdigest()
+                                        conditioned=True, conditioning_source='anchor_face',
+                                        face_anchors=[] if problem == "missing" else rows)]
+
+    monkeypatch.setattr(workers_zimage, 'LocalZImageWorker', Worker)
+    if problem == "changed_hash":
+        reference.write_bytes(b'changed')
+        with pytest.raises(ValueError, match='hash changed'):
+            render_batch([row], backend='zimage')
+    elif problem != "valid":
+        with pytest.raises(RuntimeError, match='face anchor'):
+            render_batch([row], backend='zimage')
+    else:
+        receipt = render_batch([row], backend='zimage')[0]
+        assert receipt['conditioning']['anchor'] == 'applied'
+        assert [ref['sha256'] for ref in receipt['conditioning']['references']] == [
+            actor['sha256'] for actor in row['face_anchors']
+        ]
+        assert [face['self_id'] for face in receipt['conditioning']['face_anchors']] == ['a', 'b']
+        return
+    assert not (tmp_path / 'out.png').exists()
 
 
 def test_zimage_spatial_control_request_reaches_and_is_consumed_by_worker(tmp_path, monkeypatch):
@@ -189,16 +208,12 @@ def test_detail_face_refines_and_preserves_outside():
     assert result.getpixel((128, 128)) != image.getpixel((128, 128))
 
 
-def test_anchor_abstains_on_ambiguous_or_unmapped_subject(monkeypatch):
+def test_anchor_abstains_on_ambiguous_or_unmapped_solo_subject():
     from echotales.pipeline.render import anchor
-    reference, image = object(), object()
+
+    cast = [{"self_id": "a", "index": 0}]
     face = (10, 10, 30, 30)
-    monkeypatch.setattr(anchor, 'detect_faces', lambda _: [face])
-    monkeypatch.setattr(anchor, 'detect_persons', lambda _: [(0, 0, 50, 50)])
-    assert anchor.single_subject(reference, image) == (face, face)
-    monkeypatch.setattr(anchor, 'detect_persons', lambda _: [(0, 0, 50, 50), (60, 0, 90, 50)])
-    with pytest.raises(ValueError, match='not consumed'):
-        anchor.single_subject(reference, image)
-    monkeypatch.setattr(anchor, 'detect_persons', lambda _: [(60, 0, 90, 50)])
-    with pytest.raises(ValueError, match='does not map'):
-        anchor.single_subject(reference, image)
+    person = (0, 0, 50, 50)
+    assert anchor.map_faces_to_cast(cast, [face], [person]) == {0: face}
+    assert anchor.map_faces_to_cast(cast, [face], [person, (60, 0, 90, 50)]) == {}
+    assert anchor.map_faces_to_cast(cast, [face], [(60, 0, 90, 50)]) == {}

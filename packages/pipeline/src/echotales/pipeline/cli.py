@@ -939,6 +939,14 @@ def build_parser() -> argparse.ArgumentParser:
     pe_register.add_argument("--actor", default="user")
     pe_register.add_argument("--note", default="")
 
+    pe_cast = pe_sub.add_parser(
+        "refimg-register-cast", help="publish an owner-approved, disclosure-scoped cast portrait for face anchoring",
+    )
+    pe_cast.add_argument("--novel", required=True)
+    pe_cast.add_argument("--record", required=True, help="VisualAssetRecord JSON with exact identity, scope, facts and image SHA-256")
+    pe_cast.add_argument("--selection", required=True, help="record of the reviewed cast pick")
+    pe_cast.add_argument("--approval-ref", required=True, help="owner decision approving these portrait pixels")
+
     pe_sheets = pe_sub.add_parser(
         "refimg-sheets",
         help="list reference sheets for a character or the entire novel with approval status",

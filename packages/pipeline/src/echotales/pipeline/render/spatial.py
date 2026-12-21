@@ -20,6 +20,15 @@ from echotales.pipeline.storyboard.blocking_3d import (
 )
 
 
+def order_explicit_slots(actors):
+    """Reject missing or contested positions before assigning detector boxes."""
+    ranks = {'left': 0, 'center': 1, 'right': 2}
+    order = [ranks.get(position) for _, position in actors]
+    if None in order or len(set(order)) != len(order):
+        return []
+    return [actor for _, (actor, _) in sorted(zip(order, actors, strict=True))]
+
+
 def plan_spatial(board: Any, panel: Any, entry: dict, *, width: int, height: int,
                  backend: str, enable_control: bool = False) -> dict:
     """Plan actors without changing source facts; optionally build a depth map.

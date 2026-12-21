@@ -2080,6 +2080,23 @@ def cmd_persona(args: argparse.Namespace) -> int:
     from echotales.pipeline.render.panels import get_engine
 
     sub = getattr(args, "persona_command", "")
+    if sub == "refimg-register-cast":
+        from echotales.core.visual_memory import VisualAssetRecord
+        from echotales.pipeline.bible.references import register_cast_portrait
+        from echotales.pipeline.paths import novel_root
+
+        try:
+            if not re.fullmatch(r"[A-Za-z0-9_.-]+", args.novel) or args.novel in (".", ".."):
+                raise ValueError("unsafe novel ID")
+            record = VisualAssetRecord.load_manifest(args.record)
+            manifest = register_cast_portrait(
+                record, novel_root=novel_root(args.novel), selection=args.selection, approval_ref=args.approval_ref,
+            )
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        print(manifest)
+        return 0
     if sub == "wiki-canon":
         return _cmd_wiki_canon(args)
     if sub == "gender":

@@ -1,10 +1,12 @@
-"""Offline single-subject anchored face detail for the Z-Image renderer."""
+"""Offline identity-scoped face detailing for the Z-Image renderer."""
 from __future__ import annotations
 
 import base64
+import hashlib
 import io
 import logging
 from functools import lru_cache
+from itertools import pairwise
 
 log = logging.getLogger(__name__)
 _warned_no_detector = False
@@ -63,7 +65,7 @@ def _safe(detector, image):
     except (ImportError, OSError, RuntimeError) as exc:
         if not _warned_no_detector:
             _warned_no_detector = True
-            log.warning('anchor detectors unavailable (%s); speaker tails are suppressed rather than guessed', exc)
+            log.warning('anchor detectors unavailable (%s); skipping face refinement and suppressing speaker tails', exc)
         return None
 
 
@@ -76,31 +78,60 @@ def safe_detect_persons(image):
 
 
 def detect_panel_boxes(image):
-    """Faces and persons for lettering; `single_subject` keeps the strict detectors because it must fail loudly."""
     return {'faces': safe_detect_faces(image), 'persons': safe_detect_persons(image)}
 
 
-def single_subject(reference, image):
-    """Resolve a face only when both the reference and subject are unambiguous."""
-    ref_faces, faces, persons = detect_faces(reference), detect_faces(image), detect_persons(image)
-    if len(ref_faces) != 1 or len(faces) != 1 or len(persons) != 1:
-        raise ValueError(f'anchor reference was not consumed: expected one face in each image and one generated person, found {len(ref_faces)} reference faces, {len(faces)} generated faces and {len(persons)} generated persons')
-    face, person = faces[0], persons[0]
-    center = ((face[0] + face[2]) / 2, (face[1] + face[3]) / 2)
-    if not (person[0] <= center[0] <= person[2] and person[1] <= center[1] <= person[3]):
-        raise ValueError('anchor reference was not consumed: face does not map to the detected person')
-    return ref_faces[0], face
+def _horizontal_order(boxes):
+    # Equal centres and horizontally overlapping faces cannot establish screen order.
+    ordered = sorted(boxes, key=lambda b: b[0] + b[2])
+    return ordered if all(a[2] <= b[0] for a, b in pairwise(ordered)) else []
 
 
-def detail_face(image, reference, face, ref_face, refine):
-    """Blend a detected reference face into a crop, refine, then feather it back."""
-    import numpy as np
-    from PIL import Image, ImageDraw, ImageFilter
+def map_faces_to_cast(actors, faces, persons):
+    """Map the full cast or abstain, since detector rank once attached tails to bystanders."""
+    from .spatial import order_explicit_slots
 
+    if not actors or faces is None or persons is None or len(actors) != len(faces) or len(faces) != len(persons):
+        return {}
+    owners = {}
+    for face in faces:
+        cx, cy = (face[0] + face[2]) / 2, (face[1] + face[3]) / 2
+        containing = [p for p in persons if p[0] <= cx <= p[2] and p[1] <= cy <= p[3]]
+        if len(containing) != 1:
+            return {}
+        person = containing[0]
+        if any((face[0] < person[0], face[1] < person[1], face[2] > person[2], face[3] > person[3])):
+            return {}
+        owners[face] = person
+    if len(set(owners.values())) != len(actors):
+        return {}
+    if len(actors) == 1:
+        return {actors[0]['index']: faces[0]}
+    indices = order_explicit_slots([(a['index'], a.get('position')) for a in actors])
+    ordered = _horizontal_order(faces)
+    person_centres = [owners[f][0] + owners[f][2] for f in ordered]
+    if not indices or not ordered or any(a >= b for a, b in pairwise(person_centres)):
+        return {}
+    return dict(zip(indices, ordered, strict=True))
+
+
+def _crop_box(face, width, height):
     x0, y0, x1, y1 = face
     cx, cy = (x0+x1)/2, (y0+y1)/2
     half = max(32, x1-x0, y1-y0)*0.95
-    box = (max(0, round(cx-half)), max(0, round(cy-half)), min(image.width, round(cx+half)), min(image.height, round(cy+half)))
+    return (max(0, round(cx-half)), max(0, round(cy-half)), min(width, round(cx+half)), min(height, round(cy+half)))
+
+
+def _overlaps(a, b):
+    return max(a[0], b[0]) < min(a[2], b[2]) and max(a[1], b[1]) < min(a[3], b[3])
+
+
+def detail_face(image, reference, face, ref_face, refine):
+    """Restore the v3 crop and feathering used by the sentinels in run_v3_sentinels.py."""
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFilter
+
+    box = _crop_box(face, *image.size)
     cw, ch = box[2]-box[0], box[3]-box[1]
     if min(cw, ch) < 32:
         raise ValueError('anchor face crop is too small')
@@ -117,7 +148,7 @@ def detail_face(image, reference, face, ref_face, refine):
     sm, ss = src.mean((0, 1)), np.maximum(src.std((0, 1)), 1e-3)
     matched = np.clip((src-sm)*np.clip(dst.std((0, 1))/ss, .55, 1.8)+dst.mean((0, 1)), 0, 255).astype(np.uint8)
     mask = Image.new('L', (tw, th))
-    ImageDraw.Draw(mask).ellipse((int(tw*.14), int(th*.12), int(tw*.86), int(th*.88)), fill=int(255*.44))
+    ImageDraw.Draw(mask).ellipse((int(tw*.14), int(th*.12), int(tw*.86), int(th*.88)), fill=int(255*.52))
     mask = mask.filter(ImageFilter.GaussianBlur(max(6, int(min(tw, th)*.12))))
     crop.paste(Image.fromarray(matched), (tx0, ty0), mask)
     refined = refine(crop).resize((cw, ch), Image.Resampling.LANCZOS)
@@ -130,50 +161,127 @@ def detail_face(image, reference, face, ref_face, refine):
     return result
 
 
-def anchored_worker_class():
-    """Create a worker that keeps the normal staged encoder and GPU-resident pipeline."""
-    import os
+_RECEIPT_FIELDS = ('index', 'self_id', 'persona_id', 'asset_id', 'sha256')
+_UNMAPPED = frozenset({'detectors_unavailable', 'uncertain_face_mapping'})
+_FACE_SKIPS = frozenset({'overlapping_regions', 'unusable_crop', 'reference_face_unavailable'})
 
-    from echotales.pipeline.workers_zimage import (
-        GUIDANCE,
-        LocalZImageWorker,
-        _verify_component,
-        lora_args,
-    )
 
-    class AnchoredWorker(LocalZImageWorker):
-        def _encode(self, requests, sections=None):
-            embeds, plans = super()._encode(requests, sections)
-            self._anchor_embeds = embeds
-            return embeds, plans
+def face_receipt_identity(actor):
+    prompt = actor.get('prompt')
+    return {**{key: actor.get(key) for key in _RECEIPT_FIELDS},
+            'prompt_digest': hashlib.sha256(prompt.encode()).hexdigest() if prompt else None}
 
-        def generate_many(self, requests, sections=None, **kwargs):
-            import torch
-            from diffusers import ZImageImg2ImgPipeline
-            from PIL import Image
 
-            responses = super().generate_many(requests, sections, **kwargs)
-            pipe = self._pipe
-            for idx, (request, response) in enumerate(zip(requests, responses, strict=True)):
-                if not request.reference_images_b64:
-                    continue
-                reference = Image.open(io.BytesIO(base64.b64decode(request.reference_images_b64[0], validate=True))).convert('RGB')
-                image = Image.open(io.BytesIO(response.image_bytes)).convert('RGB')
-                ref_face, face = single_subject(reference, image)
-                group = tuple((str(a), str(p), float(w)) for a, p, w in request.lora_adapters)
-                self._apply_adapter_group(pipe, lora_args(os.environ), group)
-                _verify_component(pipe.transformer, 'transformer')
-                _verify_component(pipe.vae, 'VAE')
-                i2i = ZImageImg2ImgPipeline(scheduler=pipe.scheduler, vae=pipe.vae, text_encoder=None, tokenizer=None, transformer=pipe.transformer)
-                def refine(crop, *, pipeline=i2i, embedding=self._anchor_embeds[idx], seed=request.seed):
-                    return pipeline(prompt_embeds=[embedding.cuda()], image=crop, strength=.42,
-                               height=crop.height, width=crop.width, num_inference_steps=12,
-                               guidance_scale=GUIDANCE, generator=torch.Generator('cuda').manual_seed(seed)).images[0]
-                result = detail_face(image, reference, face, ref_face, refine)
-                buf = io.BytesIO()
-                result.save(buf, format='PNG')
-                response.image_b64 = base64.b64encode(buf.getvalue()).decode('ascii')
-                response.conditioned = True
-                response.conditioning_source = '+'.join(filter(None, (response.conditioning_source, 'anchor_face')))
-            return responses
-    return AnchoredWorker
+def _face_seed(seed, index):
+    # V3 offset the scene seed by 500; cast indices give each face its own stream.
+    return (seed + 500 + index) % 2**32
+
+
+def refine_panel_faces(image, actors, refine, *, seed):
+    """Abstain before refinement if a bystander or neighbouring crop could receive a cast identity."""
+    from PIL import Image
+
+    boxes = detect_panel_boxes(image)
+    mapped = map_faces_to_cast(actors, boxes['faces'], boxes['persons'])
+    regions = {index: _crop_box(face, *image.size) for index, face in mapped.items()}
+    receipts = []
+    for actor in actors:
+        index = actor['index']
+        face = mapped.get(index)
+        region = regions.get(index)
+        receipt = dict(face_receipt_identity(actor), box=list(face) if face else None, status='skipped', seed=None)
+        if face is None:
+            reason = ('detectors_unavailable' if None in boxes.values() else 'uncertain_face_mapping')
+        elif not actor.get('image_b64'):
+            reason = 'no_approved_reference'
+        elif (min(face[2] - face[0], face[3] - face[1]) < 17
+              or min(region[2] - region[0], region[3] - region[1]) < 32):
+            reason = 'unusable_crop'
+        elif any(_overlaps(region, other) for key, other in regions.items() if key != index):
+            reason = 'overlapping_regions'
+        else:
+            content = base64.b64decode(actor['image_b64'], validate=True)
+            if hashlib.sha256(content).hexdigest() != actor['sha256']:
+                raise ValueError('approved reference hash changed before refinement')
+            try:
+                with Image.open(io.BytesIO(content)) as raw:
+                    reference = raw.convert('RGB')
+            except OSError:
+                reference = None
+            ref_faces = safe_detect_faces(reference) if reference is not None else None
+            if not ref_faces or len(ref_faces) != 1:
+                reason = 'reference_face_unavailable'
+            else:
+                face_seed = _face_seed(seed, index)
+                image = detail_face(image, reference, face, ref_faces[0],
+                                    lambda crop, actor=actor, face_seed=face_seed: refine(crop, actor, face_seed))
+                reason = 'refined'
+                receipt.update(status='applied', seed=face_seed)
+        receipts.append(dict(receipt, reason=reason))
+    return image, receipts
+
+
+def face_receipts_valid(actors, receipts, width, height, seed):
+    """Reject old aggregate flags and unverifiable success claims before publication or reuse."""
+    from .spatial import order_explicit_slots
+
+    if not isinstance(receipts, list) or len(actors) != len(receipts):
+        return False
+    regions = {}
+    applied = set()
+    for actor, receipt in zip(actors, receipts, strict=True):
+        expected = face_receipt_identity(actor)
+        if (not isinstance(receipt, dict) or receipt.keys() != expected.keys() | {'box', 'status', 'reason', 'seed'}
+                or any(receipt[k] != v for k, v in expected.items())):
+            return False
+        box, status, reason = receipt.get('box'), receipt.get('status'), receipt.get('reason')
+        has_reference = bool(actor.get('prompt'))
+        if status == 'skipped' and receipt['seed'] is not None:
+            return False
+        if box is None:
+            if status != 'skipped' or reason not in _UNMAPPED:
+                return False
+            continue
+        if (not isinstance(box, list) or len(box) != 4 or any(type(v) is not int for v in box)
+                or not (0 <= box[0] < box[2] <= width and 0 <= box[1] < box[3] <= height)):
+            return False
+        regions[actor['index']] = _crop_box(box, width, height)
+        if status == 'applied' and has_reference and reason == 'refined':
+            x0, y0, x1, y1 = regions[actor['index']]
+            if (min(box[2] - box[0], box[3] - box[1]) < 17 or min(x1 - x0, y1 - y0) < 32
+                    or type(receipt['seed']) is not int or receipt['seed'] != _face_seed(seed, actor['index'])):
+                return False
+            applied.add(actor['index'])
+        elif status != 'skipped' or (reason not in _FACE_SKIPS if has_reference else reason != 'no_approved_reference'):
+            return False
+    # Mapping is all-or-nothing, even when some actors have no reference.
+    if regions and len(regions) != len(actors):
+        return False
+    if len(regions) > 1:
+        order = order_explicit_slots([(a['index'], a.get('position')) for a in actors])
+        mapped = dict(zip((a['index'] for a in actors), (r['box'] for r in receipts), strict=True))
+        if not order or [mapped[i] for i in order] != _horizontal_order(list(mapped.values())):
+            return False
+    return all(not _overlaps(regions[i], box) for i in applied for j, box in regions.items() if i != j)
+
+
+def refine_zimage_faces(pipe, image, actors, embeddings, seed):
+    """Use the same resident transformer and VAE as the scene with per-face embeddings."""
+    import torch
+    from diffusers import ZImageImg2ImgPipeline
+    from echotales.pipeline.workers_zimage import GUIDANCE, _verify_component
+
+    i2i = None
+
+    def refine(crop, actor, face_seed):
+        nonlocal i2i
+        if i2i is None:
+            _verify_component(pipe.transformer, 'transformer')
+            _verify_component(pipe.vae, 'VAE')
+            i2i = ZImageImg2ImgPipeline(scheduler=pipe.scheduler, vae=pipe.vae, text_encoder=None,
+                                       tokenizer=None, transformer=pipe.transformer)
+        return i2i(prompt_embeds=[embeddings[actor['index']].cuda()], image=crop, strength=.45,
+                   height=crop.height, width=crop.width, num_inference_steps=12,
+                   guidance_scale=GUIDANCE, generator=torch.Generator('cuda').manual_seed(face_seed)).images[0]
+
+    return refine_panel_faces(image, actors, refine, seed=seed)

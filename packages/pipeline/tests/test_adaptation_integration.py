@@ -431,39 +431,63 @@ def test_source_verification_rejects_uncovered_narration(tmp_path):
     store.close()
 
 
-def test_anchor_requires_approved_scoped_visible_face(tmp_path):
-    import hashlib
+@pytest.mark.parametrize(("quality", "case", "reason"), [
+    ("high", "withheld", "identity_withheld"),
+    ("high", "concealed", "face_may_be_concealed"),
+    ("high", "rear", "face_may_be_concealed"),
+    ("high", "text", "text_only"),
+    ("high", "invented", "requires_known_visible_cast"),
+    ("high", "unapproved", "no_approved_reference"),
+    ("standard", "eligible", "anchor_requires_high_quality"),
+    ("preview", "eligible", "anchor_requires_high_quality"),
+])
+def test_zimage_plan_cannot_expose_ineligible_face(tmp_path, monkeypatch, quality, case, reason):
+    from echotales.pipeline.bible import design
+    from echotales.pipeline.storyboard.schema import Shape
 
-    from echotales.pipeline.adaptation import _anchor_decision
+    sample = board()
+    panel = sample.panels[0]
+    panel.withheld = case == "withheld"
+    panel.cast[0].invented = case == "invented"
+    panel.shape = Shape.TEXT_ONLY if case == "text" else Shape.STANDARD
+    panel.visual = {"concealed": "Alice has an obscured face", "rear": "Alice facing away"}.get(case, "Alice waits")
+    ref = {"self_id": "alice", "persona_id": "body", "path": "approved.png", "sha256": "a" * 64,
+           "asset_id": "approved", "source_type": "cast_portrait", "traits": {}}
+    monkeypatch.setattr(design, "build_design_plan", lambda *a, **k: {
+        "panels": {"p": {"face_anchors": [] if case == "unapproved" else [ref]}},
+    })
+    run = adapt_board(sample, data_root=tmp_path, quality=quality, backend="zimage", plan_only=True)
+    anchor = json.loads(Path(run["manifest"]).read_text())["anchors"]["p"]
+    assert not anchor.get("planned")
+    assert anchor["reason"] == reason
+    assert "approved.png" not in json.dumps(anchor)
 
-    panel = board().panels[0]
+
+def test_zimage_plan_uses_explicit_positions_and_actor_specific_expressions(tmp_path, monkeypatch):
+    from echotales.pipeline.bible import design
+    from echotales.pipeline.storyboard.schema import CastMember
+
+    sample = board()
+    panel = sample.panels[0]
     panel.withheld = False
-    panel.visual = "Alice faces the viewer, her expression calm"
-    panel.camera_axis = ""
-    path = tmp_path / "reference.png"
-    path.write_bytes(b"synthetic reference")
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    info = {
-        "references": [str(path)],
-        "reference_hashes": {str(path): digest},
-        "provenance": [{"self_id": "alice", "asset_id": "asset"}],
-    }
-    entry = {"shot": "close"}
-    decision = _anchor_decision(panel, entry, info, {"asset"}, quality="high", backend="zimage")
-    assert decision["applied"] and decision["sha256"] == digest
-    assert not _anchor_decision(panel, entry, info, set(), quality="high", backend="zimage")[
-        "applied"
-    ]
-    assert not _anchor_decision(
-        panel, {"shot": "wide"}, info, {"asset"}, quality="high", backend="zimage"
-    )["applied"]
-    assert not _anchor_decision(
-        panel, entry, info, {"asset"}, quality="standard", backend="zimage"
-    )["applied"]
-    panel.visual = "Alice looks away, face obscured"
-    assert not _anchor_decision(panel, entry, info, {"asset"}, quality="high", backend="zimage")[
-        "applied"
-    ]
+    panel.visual = "Alice smiles. Alice on the right. Bob frowns. Bob on the left."
+    panel.emotion = "Alice and Bob trade insults"
+    panel.cast.append(CastMember(entity_id="bob", name="Bob", persona_id="bob-body"))
+    refs = [{"self_id": name, "persona_id": name + "-body", "path": name + ".png", "sha256": name[0] * 64,
+             "asset_id": name, "source_type": "cast_portrait", "traits": {"hair_color": hair}}
+            for name, hair in [("alice", "black"), ("bob", "silver")]]
+    monkeypatch.setattr(design, "build_design_plan", lambda *a, **k: {
+        "panels": {"p": {"face_anchors": refs, "world_style": {"lighting": "warm candlelight"}}},
+    })
+    run = adapt_board(sample, data_root=tmp_path, quality="high", backend="zimage", plan_only=True)
+    plan = json.loads(Path(run["manifest"]).read_text())["anchors"]["p"]
+    assert plan["planned"]
+    alice, bob = plan["actors"]
+    assert (alice["position"], bob["position"]) == ("right", "left")
+    assert all(term in alice["prompt"] for term in ("black", "smiles", "warm candlelight"))
+    assert all(term in bob["prompt"] for term in ("silver", "frowns", "warm candlelight"))
+    assert all(term not in alice["prompt"] for term in ("Bob", "silver", "frowns", "insults"))
+    assert all(term not in bob["prompt"] for term in ("Alice", "black hair", "smiles", "insults"))
 
 
 def test_resume_selects_numerically_latest_version(tmp_path):
@@ -477,22 +501,24 @@ def test_resume_selects_numerically_latest_version(tmp_path):
     assert Path(resumed["out_dir"]).name == "v10"
 
 
-def test_zimage_anchor_reaches_renderer_and_receipt(tmp_path, monkeypatch):
+@pytest.mark.parametrize("shot", ["wide", "medium"])
+def test_zimage_anchor_reaches_renderer_and_receipt(tmp_path, monkeypatch, shot):
     import hashlib
 
     from echotales.pipeline import adaptation, review_gate
-    from echotales.pipeline.bible import design, references
+    from echotales.pipeline.bible import design
     from echotales.pipeline.render.engine import render_batch
     from echotales.pipeline.runtime import admission, model_lock
 
     sample = board()
     panel = sample.panels[0]
     panel.withheld = False
-    panel.visual = "Alice has a calm expression"
+    panel.visual = "Alice walks beside a pond"
+    panel.emotion = "calm"
     panel.camera_axis = ""
     from echotales.pipeline.storyboard.schema import Shot
 
-    panel.shot = Shot.CLOSE
+    panel.shot = Shot(shot)
     path = tmp_path / "reference.png"
     path.write_bytes(b"synthetic reference")
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -500,15 +526,17 @@ def test_zimage_anchor_reaches_renderer_and_receipt(tmp_path, monkeypatch):
         "references": [str(path)],
         "reference_hashes": {str(path): digest},
         "provenance": [{"self_id": "alice", "asset_id": "asset"}],
+        "face_anchors": [{
+            "self_id": "alice", "persona_id": "alice-body", "asset_id": "asset",
+            "path": str(path), "sha256": digest, "source_type": "cast_portrait",
+            "traits": {"hair_color": "black", "age_band": "adult"},
+        }],
         "design_clauses": {},
         "rejected": [],
-        "world_style": {},
+        "world_style": {"lead": "synthetic ink style", "lighting": "warm lantern light"},
     }
     monkeypatch.setattr(
         design, "build_design_plan", lambda *a, **k: {"panels": {"p": info}, "concepts": []}
-    )
-    monkeypatch.setattr(
-        references, "load_manifests", lambda *a: [{"asset_id": "asset", "approved": True}]
     )
     monkeypatch.setattr(adaptation, "verify_source", lambda *a: "source")
     monkeypatch.setattr(review_gate, "staleness_reason", lambda *a: None)
@@ -522,14 +550,21 @@ def test_zimage_anchor_reaches_renderer_and_receipt(tmp_path, monkeypatch):
 
     def render(requests, backend):
         requests_seen.extend(requests)
-        fake = [dict(row, references=[], anchor=False) for row in requests]
+        fake = [{k: v for k, v in row.items() if k != "face_anchors"} for row in requests]
         receipts = render_batch(fake, backend="stub")
         for receipt in receipts:
             from echotales.pipeline.render.engine import renderer_spec
             receipt["renderer"] = renderer_spec(backend)
             receipt["conditioning"] = {
-                "anchor": "applied",
+                "applied": True, "source": "anchor_face", "anchor": "applied",
                 "references": [{"path": str(path), "sha256": digest}],
+                "face_anchors": [{
+                    "index": 0, "self_id": "alice", "persona_id": "alice-body",
+                    "asset_id": "asset", "sha256": digest,
+                    "prompt_digest": hashlib.sha256(requests[0]["face_anchors"][0]["prompt"].encode()).hexdigest(),
+                    "box": [32, 32, 64, 64], "reason": "refined", "status": "applied",
+                    "seed": (requests[0]["seed"] + 500) % 2**32,
+                }],
             }
         return receipts, None
 
@@ -564,10 +599,15 @@ def test_zimage_anchor_reaches_renderer_and_receipt(tmp_path, monkeypatch):
         source_metadata={"model": ""},
         corrections_path=tmp_path / "reviews.jsonl",
     )
-    assert requests_seen[0]["anchor"] is True
-    assert requests_seen[0]["references"] == [str(path)]
+    face = requests_seen[0]["face_anchors"][0]
+    assert face["path"] == str(path)
+    assert face["prompt"].startswith("synthetic ink style")
+    assert "close-up" in face["prompt"] and "black" in face["prompt"]
+    assert "calm" in face["prompt"] and "warm lantern light" in face["prompt"]
+    assert "pond" not in face["prompt"]
+    assert requests_seen[0]["references"] == []
     manifest = json.loads(Path(result["manifest"]).read_text())
-    assert manifest["anchors"]["p"]["sha256"] == digest
+    assert manifest["anchors"]["p"]["actors"][0]["sha256"] == digest
     assert manifest["embedding_status"] == "available_unverified"
     assert manifest["embedding_gpu_sessions"][0]["peak_mib"] == 123
     assert len(embedded) == 1
@@ -582,7 +622,44 @@ def test_zimage_anchor_reaches_renderer_and_receipt(tmp_path, monkeypatch):
         resume=True,
         corrections_path=tmp_path / "reviews.jsonl",
     )
-    assert len(embedded) == 1
+    assert len(embedded) == len(requests_seen) == 1
+    if shot == "wide":
+        # A syntactically valid replacement box did not come from the worker.
+        manifest_path = Path(result["manifest"])
+        damaged = json.loads(manifest_path.read_text())
+        damaged["panels"]["p"]["receipt"]["conditioning"]["face_anchors"][0]["box"] = [34, 34, 64, 64]
+        manifest_path.write_text(json.dumps(damaged))
+        adapt_board(
+            sample, data_root=tmp_path, quality="high", backend="zimage", fmt="comic",
+            store=object(), source_metadata={"model": ""}, resume=True,
+            corrections_path=tmp_path / "reviews.jsonl",
+        )
+        assert len(requests_seen) == 2
+        assert requests_seen[0]["seed"] == requests_seen[1]["seed"]
+        assert requests_seen[0]["face_anchors"] == requests_seen[1]["face_anchors"]
+
+    if shot == "medium":
+        from echotales.pipeline.render import feedback
+
+        def stale_retry_seed(requests, backend):
+            receipts, measurements = render(requests, backend)
+            if requests[0]["seed"] != requests_seen[0]["seed"]:
+                receipts[0]["conditioning"]["face_anchors"][0]["seed"] = (
+                    requests_seen[0]["seed"] + 500
+                ) % 2**32
+            return receipts, measurements
+
+        with monkeypatch.context() as patch:
+            patch.setattr(adaptation, "_render", stale_retry_seed)
+            patch.setattr(feedback, "correction_decision", lambda *a, **k: {
+                "action": "rerender", "reason": "unintentional_duplicate",
+            })
+            with pytest.raises(RuntimeError, match="renderer retry receipt mismatch"):
+                adapt_board(
+                    sample, data_root=tmp_path, quality="high", backend="zimage", fmt="comic",
+                    store=object(), source_metadata={"model": ""},
+                    corrections_path=tmp_path / "reviews.jsonl",
+                )
 
     monkeypatch.setattr(
         adaptation,
@@ -604,8 +681,6 @@ def test_zimage_anchor_reaches_renderer_and_receipt(tmp_path, monkeypatch):
 
     def fail_resource(paths):
         raise RuntimeError("insufficient CUDA memory")
-
-    import pytest
 
     monkeypatch.setattr(adaptation, "_embed", fail_resource)
     with pytest.raises(RuntimeError, match="insufficient CUDA memory"):

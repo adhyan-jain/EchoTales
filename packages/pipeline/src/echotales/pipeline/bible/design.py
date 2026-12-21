@@ -26,7 +26,7 @@ _ALIASES = {
 
 
 def build_design_plan(
-    store, board, *, data_root, quality, extra_manifests=(), world_profile=None, style_override=None,
+    store, board, *, data_root, quality, extra_manifests=(), world_profile=None, style_override=None, include_face_anchors=False,
 ) -> dict:
     """Plan per-panel designs; uncertain story time and embodiment abstain.
 
@@ -34,7 +34,7 @@ def build_design_plan(
     specific panel's story position and earliest source block disclosure cutoff.
     """
     root = paths.novel_root(board.novel_id, data_root=data_root).resolve()
-    manifests = [*load_manifests(root), *extra_manifests]
+    manifests = [*load_manifests(root, include_approved_sheets=include_face_anchors), *extra_manifests]
     segments = {s.segment_id: s for s in board.segments}
     counts = Counter(
         m.entity_id for p in board.panels
@@ -49,7 +49,14 @@ def build_design_plan(
     source_blocks = {b.index: b.text for b in chapter.blocks if b.block_type.is_story_content} if chapter else {}
     panels, concepts = {}, []
     for panel in board.panels:
-        info = references_for_panel(store, board, panel, data_root=data_root, manifest_cache=manifests)
+        info = references_for_panel(
+            store, board, panel, data_root=data_root, manifest_cache=manifests, include_face_anchors=include_face_anchors,
+        )
+        # JSON plans carry the identity pair explicitly because JSON object keys cannot be tuples.
+        if include_face_anchors:
+            info['face_anchors'] = list(info['face_anchors'].values())
+        else:
+            del info['face_anchors']
         # World induction sees multiple chapters. Use the same early disclosure boundary as appearance.
         cutoff = min(panel.source_blocks) if panel.source_blocks else None
         facts = (world_profile.facts_at(board.chapter, cutoff)

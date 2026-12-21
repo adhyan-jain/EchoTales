@@ -31,10 +31,22 @@ def test_matched_render_and_sealed_key(tmp_path):
 
     def render(requests, backend):
         request = requests[0]
-        calls.append((backend, request.copy(), Path(request['references'][0]).read_bytes()))
+        actors = request.get('face_anchors', [])
+        path = actors[0]['path'] if actors else request['references'][0]
+        calls.append((backend, request.copy(), Path(path).read_bytes()))
         Image.new('RGB', (4, 4)).save(request['output_path'])
         digest = hashlib.sha256(Path(request['output_path']).read_bytes()).hexdigest()
-        return ([{'panel_id': request['panel_id'], 'prompt': request['prompt'], 'seed': request['seed'], 'protected_coverage': {'subject': True}, 'sha256': digest, 'conditioning': {'applied': True, 'source': 'anchor_face' if backend == 'zimage' else 'references', 'anchor': 'applied' if backend == 'zimage' else 'disabled', 'references': [{'sha256': case['cases'][0]['reference']['sha256']}]}}], {'peak_vram_mib': 20})
+        conditioning = {'applied': True, 'source': 'references',
+                        'references': [{'path': path, 'sha256': case['cases'][0]['reference']['sha256']}]}
+        if actors:
+            from echotales.pipeline.render.anchor import face_receipt_identity
+
+            conditioning.update(source='anchor_face', anchor='applied', face_anchors=[
+                dict(face_receipt_identity(actors[0]), status='applied', reason='refined', box=[40, 40, 80, 80], seed=request['seed'] + 500),
+            ])
+        return ([{'panel_id': request['panel_id'], 'prompt': request['prompt'], 'seed': request['seed'],
+                  'protected_coverage': {'subject': True}, 'sha256': digest, 'conditioning': conditioning}],
+                {'peak_vram_mib': 20})
 
     out = tmp_path / 'run'
     result = b2.run(case, out, renderer=render, verifier=verifier)
@@ -42,7 +54,7 @@ def test_matched_render_and_sealed_key(tmp_path):
     for key in ('prompt', 'protected', 'seed', 'width', 'height'):
         assert calls[0][1][key] == calls[1][1][key]
     assert calls[0][2] == calls[1][2]
-    assert calls[1][1]['anchor'] is True
+    assert calls[1][1]['face_anchors'][0]['self_id'] == 'person1'
     assert set(result['flags']) == {'pilot_under_30', 'calibrated_independent_ballots_missing', 'shots_under_36', 'sequences_under_6'}
     assert (out / 'sealed/key_SEALED.json').is_file()
     assert not (out / 'blind/key_SEALED.json').exists()
@@ -77,7 +89,7 @@ def test_anchor_failure_does_not_fallback(tmp_path):
     assert result['results'][0]['status'] == 'ineligible'
     assert result['blind_pair_count'] == 0
     assert [backend for backend, _ in calls] == ['klein', 'zimage']
-    assert calls[1][1]['anchor'] is True
+    assert calls[1][1]['face_anchors'][0]['self_id'] == 'person1'
 
 
 def test_over_budget_render_is_not_eligible_for_blind_review(tmp_path):
