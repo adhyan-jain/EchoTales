@@ -39,6 +39,7 @@ from echotales.core.pipeline_run import PartialStageFailure
 from echotales.core.store import Store
 from echotales.pipeline.persona.split import (
     SplitReport,
+    _chapter_end_exclusive,
     _is_speaker,
     _speaker_keys,
     detect_body_changes,
@@ -422,7 +423,9 @@ def build_personas(
                 entity.canonical_label,
                 entity.first_attested_pos.chapter,
                 changes,
-                last_pos=seen_chapters[-1] if seen_chapters else None,
+                # Exclusive end: evidence in chapter N holds through N + 1.0, or every position inside the one chapter
+                # a character was seen in (1.5 in ch1) stayed only PLAUSIBLE.
+                last_pos=_chapter_end_exclusive(seen_chapters[-1]) if seen_chapters else None,
             )
             # Rebuilding, not appending: bindings are a plain INSERT because one
             # self legitimately has several, so a re-run would otherwise double

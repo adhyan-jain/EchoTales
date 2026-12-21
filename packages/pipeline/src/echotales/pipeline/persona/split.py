@@ -116,6 +116,11 @@ _ECHO_CHAPTERS = 5.0
 #: attested in at least this many chapters after the change.
 _MIN_CHAPTERS_AFTER = 2
 
+#: Blocks of the *same* chapter that must show the entity after the cue for the change to count as lived-in. RI ch1
+#: changes body mid-chapter and the next sighting is in that chapter: a book cut after ch1 rejected the change while
+#: the full volume accepted it, so a prefix build disagreed with the whole-volume build (Spec 07).
+_MIN_SAME_CHAPTER_BLOCKS_AFTER = 1
+
 #: Closed vocabulary. A model answer outside it becomes "other" rather than
 #: being trusted -- same hallucination discipline as `world/schema.py`.
 CHANGE_KINDS = ("rebirth", "transmigration", "possession", "body_swap", "other")
@@ -169,6 +174,9 @@ class BodyChange:
     #: Chapter whose text first satisfies the life-after rule in `find_change_candidates`, i.e. the earliest reading
     #: position at which the change is supported by what has been read. None: supported by its own chapter.
     confirmed_at: float | None = None
+    #: Block of `confirmed_at` whose PRESENT mention first satisfies the rule inside the change's own chapter. None:
+    #: confirmed at chapter granularity, as before. Lets a reader mid-chapter see the old body until that block.
+    confirmed_block: int | None = None
     #: First block at which the narrative is already in the new body (`_onset_block`); `story_pos` is cut here, while
     #: `block_index` stays the cue that states the change, for evidence. -1: not computed, the cue block is the onset.
     onset_block: int = -1
@@ -198,6 +206,9 @@ class BodyEpoch:
     #: `BodyChange.confirmed_at` of the change that starts this epoch, and of the one that ends it.
     started_confirmed_at: float | None = None
     ended_confirmed_at: float | None = None
+    #: `BodyChange.confirmed_block` of the same two changes.
+    started_confirmed_block: int | None = None
+    ended_confirmed_block: int | None = None
     #: Chapter of the change that ends this epoch: the last chapter a reader before its confirmation has seen it in.
     ended_chapter: float | None = None
 
@@ -559,7 +570,9 @@ def find_change_candidates(
         # A change with no story left after it explains nothing and mints a
         # body nobody is ever shown in.
         after = [c for c in chapters if c > chosen.chapter]
-        if len(after) < _MIN_CHAPTERS_AFTER and last_chapter - chosen.chapter < 1:
+        after_blocks = sorted(b for b in blocks if b > chosen.block_index)
+        same_chapter_life = len(after_blocks) >= _MIN_SAME_CHAPTER_BLOCKS_AFTER
+        if not same_chapter_life and len(after) < _MIN_CHAPTERS_AFTER and last_chapter - chosen.chapter < 1:
             if report is not None:
                 report.rejected_no_life_after += 1
             continue
@@ -567,7 +580,15 @@ def find_change_candidates(
         # changes body at ch30.24 and is next seen at ch39 (`echotales faithfulness`, 2026-10-18). Record where the
         # rule is first met so a prefix-causal build can stamp the change as learned there, not at the change.
         meets = [c for i, c in enumerate(after) if i + 1 >= _MIN_CHAPTERS_AFTER or c - chosen.chapter >= 1]
-        alternatives = [dataclasses.replace(a, confirmed_at=meets[0]) for a in alternatives]
+        if same_chapter_life:
+            # Stamped even when a later chapter would also qualify, so a build cut at this chapter and a whole-volume
+            # build agree on the confirmation point (Spec 07 prefix parity).
+            alternatives = [
+                dataclasses.replace(a, confirmed_at=chosen.chapter, confirmed_block=after_blocks[0])
+                for a in alternatives
+            ]
+        else:
+            alternatives = [dataclasses.replace(a, confirmed_at=meets[0], confirmed_block=None) for a in alternatives]
         chosen = alternatives[0]
 
         # **Echo folding, and the corpus made this rule much stricter than
@@ -848,6 +869,10 @@ def _adjudicate(
             passage=change.passage,
             new_body_label=_clean_label(verdict.new_body_label, ""),
             source="llm",
+            # Dropped before, so a model-confirmed change lost its confirmation point and was learned at the change.
+            confirmed_at=change.confirmed_at,
+            confirmed_block=change.confirmed_block,
+            onset_block=change.onset_block,
         )
     )
     return True
@@ -856,6 +881,24 @@ def _adjudicate(
 # ---------------------------------------------------------------------------
 # epochs
 # ---------------------------------------------------------------------------
+
+
+def _chapter_end_exclusive(chapter: float) -> float:
+    """Chapter N's evidence runs to ``N + 1.0``, the exclusive end `FuzzyInterval.contains` expects.
+
+    Stamping whole-chapter ``N`` made every position inside the chapter (1.5 in ch1) only PLAUSIBLE, so the one
+    chapter a character was actually seen in could not be CERTAIN. A fractional chapter (an interlude) is left alone."""
+    return float(math.floor(chapter) + 1) if chapter == math.floor(chapter) else float(chapter)
+
+
+def _confirm_pos(chapter: float | None, block: int | None) -> DiscoursePosition | None:
+    """Discourse position at which a change is learned. A block pins it inside an integer chapter; otherwise a
+    confirmation in chapter 12.5 is known from 13, never from 12."""
+    if chapter is None:
+        return None
+    if block is not None and int(chapter) == chapter:
+        return DiscoursePosition(chapter=int(chapter), offset=block)
+    return DiscoursePosition(chapter=math.ceil(chapter), offset=0)
 
 
 def epochs_for(
@@ -877,6 +920,7 @@ def epochs_for(
     cause = "first attested"
     evidence = ""
     started: float | None = None
+    started_block: int | None = None
     for index, change in enumerate(
         [c for c in changes if c.story_pos > first_pos], start=1
     ):
@@ -892,6 +936,8 @@ def epochs_for(
                 started_confirmed_at=started,
                 ended_confirmed_at=change.confirmed_at,
                 ended_chapter=change.chapter,
+                started_confirmed_block=started_block,
+                ended_confirmed_block=change.confirmed_block,
             )
         )
         start = change.story_pos
@@ -899,6 +945,7 @@ def epochs_for(
         evidence = change.evidence
         label = change.new_body_label or label
         started = change.confirmed_at
+        started_block = change.confirmed_block
 
     index = len(epochs) + 1
     epochs.append(
@@ -912,6 +959,7 @@ def epochs_for(
             evidence=evidence,
             last_evidence=last_pos,
             started_confirmed_at=started,
+            started_confirmed_block=started_block,
         )
     )
     return epochs
@@ -936,10 +984,6 @@ def write_epochs(
     confirmation knows it and closed at the change from the confirmation on (`core.state.current_bindings` keeps the
     later one). Off, the output is what it always was.
     """
-    def at(chapter: float) -> DiscoursePosition:
-        # Discourse chapters are integers; a confirmation in chapter 12.5 is known from 13, never from 12.
-        return DiscoursePosition(chapter=math.ceil(chapter), offset=0)
-
     for epoch in epochs:
         pos = DiscoursePosition(chapter=float(int(epoch.from_pos)), offset=0)
         store.add_persona(
@@ -953,15 +997,20 @@ def write_epochs(
         )
         learned = pos
         revisions = [(epoch.interval, pos)]
-        if prefix_causal:
-            if epoch.started_confirmed_at is not None:
-                learned = max(pos, at(epoch.started_confirmed_at))
+        start_learned = _confirm_pos(epoch.started_confirmed_at, epoch.started_confirmed_block)
+        end_learned = _confirm_pos(epoch.ended_confirmed_at, epoch.ended_confirmed_block)
+        # A same-chapter confirmation is a block-level fact, so it applies without `prefix_causal`: the old body would
+        # otherwise stay open for the rest of the chapter the change is in.
+        if prefix_causal or epoch.started_confirmed_block is not None or epoch.ended_confirmed_block is not None:
+            learned = max(pos, start_learned) if start_learned is not None else pos
             revisions = [(epoch.interval, learned)]
-            if epoch.ended_confirmed_at is not None and at(epoch.ended_confirmed_at) > learned:
-                provisional = FuzzyInterval.open_ended(
-                    epoch.from_pos, last_evidence=max(epoch.from_pos, epoch.ended_chapter or epoch.from_pos)
+            if end_learned is not None and end_learned > learned:
+                prov_end = max(
+                    epoch.from_pos,
+                    _chapter_end_exclusive(epoch.ended_chapter) if epoch.ended_chapter is not None else epoch.from_pos,
                 )
-                revisions = [(provisional, learned), (epoch.interval, at(epoch.ended_confirmed_at))]
+                provisional = FuzzyInterval.open_ended(epoch.from_pos, last_evidence=prov_end)
+                revisions = [(provisional, learned), (epoch.interval, end_learned)]
         for interval, learned_at in revisions:
             store.add_self_persona_binding(
                 SelfPersonaBinding(
