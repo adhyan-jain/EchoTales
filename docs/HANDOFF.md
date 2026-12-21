@@ -637,3 +637,42 @@ For GPU verification, register the scoped picks and replay matched ticket 16 / t
 ## 25. Ticket 18b approved Z-Image lead and wardrobe (2026-12-21)
 
 Claude’s same-panel, same-seed, same-face-anchor GPU comparison on real RI ch1 after `591a1271` (stopped run `v7_t18-scene-light`, 7 panels) showed poorer linework and face detail. The splitter read “uniform” as clothing, reduced the approved world sentence to an era keyword, and added default robes over a reviewed continuity clause. The fix preserves the approved wording, moves clearly bounded dress lists, and lets a grounded grade replace explicit palette colours. Wardrobe defaults use the visible cast and account for attire already in the render clauses. Ambiguous approved prose stays verbatim and produces a design diagnostic. The before-and-after prompt checks used synthetic scenes with stub rendering.
+
+## 26. Reader model: scene objects, absent addressees and one scene frame (2026-12-22)
+
+The owner saw v9 RI ch1 and named four defects:
+- red backgrounds from a metaphor;
+- "praying to the ancestors" drawn as praying to the elders;
+- an indoor ceremony rendered outdoors in rain;
+- a cloned crowd where the text has 4 distinct accusers.
+
+Claude checked these against the v9 dispatched prompts and the code. The plan came out of a red-vs-blue round with Astra 6.3 as blue and a second Astra session plus Opus as red. It is merged as "Reader model (2026-12-22)" in Claude's plan file: tickets R01a, R01b, R02, R03 and R05-R08, a frozen-seed G1 checkpoint, and a 40-row owner gold sheet.
+
+- **Causes found:**
+  - The approved lead ("crimson-and-ink ... Korean dark-fantasy webtoon") opened 11 v9 prompts.
+  - A hard-coded keyword table in `story_grounding.py` turned "sunset" into "fiery crimson sunset" and "copper" into "bronze".
+  - A one-word ledger match appended "showing Ancestors", which the CFG-free renderer drew as people (one man on the altar in p031).
+  - Rain was accumulated across a whole segment, and it outranked an indoor scope.
+  - Props were suppressed using later chapters (future knowledge).
+  - Every anonymous accuser shared the role `anon:besieging_crowd`.
+- **Fixes shipped, on the default path with the old logic deleted:**
+  - `9e251d96` (R01a, `storyboard/scene_objects.py`): verbatim scene objects in physical constructions, persisting across one place; prayer and absent addressees removed from all visual text, never negated; the keyword table, future suppression and single-word injection deleted.
+  - `210486e9` (R02, `SceneFrame`): one frame per panel (enclosure, opening, weather, lights, facing). Rain only outdoors or through a stated opening, "inside the <place>" for interiors, kneel and bow panels facing the stated altar.
+  - On real ch1 the dispatched prompts (captured without rendering) show:
+    - the hall panels inside the pavilion, facing the tall black case, with memorial tablets and copper incense;
+    - village night shots exterior with rain;
+    - 0 of 64 prompts containing "Ancestors", "crimson" or "Korean".
+- **Lessons from the real-board probe, not visible in synthetic tests:**
+  - The first R01a draft treated every vocative as absent and would have deleted Fang Yuan from the opening panels.
+  - The first R02 draft read "memories buried deep inside the heart" as an interior.
+  - Probe real data with `project_scene` before trusting a parser rule.
+- **Style:** a same-seed replay of 10 v9 panels showed that removing "crimson" removes the red wash with no other change. The owner rejected the ink looks and approved full-colour dramatic manhua (style v2, 2026-12-22, avoiding the word "comic", which made Z-Image draw speech balloons). The ink lead without crimson is to stay available as a preset (style presets ticket, not built).
+- **Elders:** `subjects.py` deliberately treats "elder" as rank, not age. The owner asked that the elders read as the Gu Yue clan's elders, so the reviewed RI render facts (`novels/RI/render_facts/ch1.json` in the scratch tree, rule `elders_older`) now say "older Gu Yue clan men, most grey- or white-haired ... every face different". That rule is a Claude-proposed reader prior, pending owner gold.
+- **KG gap (owner, 2026-12-22):** the `office` and `office_occupancy` tables (faction-scoped offices with holders over time) are empty for RI. "The elders" in a Gu Yue scene should resolve to the Gu Yue Clan's elder office and its holders. The planned fix is a local-LLM-proposed office/membership pass into the existing graph, evidence-checked, reviewed in the Studio `offices` layer, and read by the director. It is not a straight LLM-built KG.
+- **Open:**
+  - R01b: prompt survival.
+  - R03: 4 distinct accuser slots, varied crowd and elder designs (the repeated faces come from only Fang Yuan having a face reference).
+  - Design sheets for the clan head and elders.
+  - Style presets.
+  - KG offices.
+  - The v10 full render `r02-colour-full`, running overnight.
