@@ -42,6 +42,11 @@ def test_export_both_preserves_plan_and_letters(tmp_path: Path):
         assert [p["page"] for p in data["layout"]] == [j + 1 for j, page in enumerate(plan["pages"]) for _ in page]
         with Image.open(data["paths"][0]) as page:
             assert page.width == 800
+    assert any(Path(path).suffix == ".pdf" for path in result["formats"]["comic"]["paths"])
+    panel_c = next(item for item in result["letters"] if item["panel_id"] == "c")
+    assert panel_c["text"] == panels[2].letters[0].text
+    assert "..." not in panel_c["text"]
+    assert not any("..." in item.get("text", "") for item in result["overflow"] if item.get("panel_id") == "c")
 
 
 def test_rejects_invalid_plan_and_missing_art(tmp_path: Path):
@@ -85,7 +90,7 @@ def test_art_follows_aspect_and_comic_respects_wide_art(tmp_path: Path):
     result = export_adaptation(board, {"pages": [[0, 1]]}, images, tmp_path / "out", "both")
     scroll = result["formats"]["webtoon"]["layout"]
     portrait_height = scroll[0]["rect"][3] - scroll[0]["rect"][1]
-    assert portrait_height == 2 * (800 - 48) + 48
+    assert portrait_height == 2 * 800
     comic = result["formats"]["comic"]["layout"]
     assert comic[1]["rect"][1] >= comic[0]["rect"][3]
     with Image.open(result["formats"]["webtoon"]["paths"][0]) as page:
