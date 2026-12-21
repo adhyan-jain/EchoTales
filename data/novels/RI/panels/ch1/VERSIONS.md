@@ -464,3 +464,14 @@ Verdict (viewer view, contact sheet `data/eval/e2e_20261122/sheet_ri_ch1_v56.png
   - The 4 distinct accusers became one cloned crowd. Only Fang Yuan has a face reference; the other 47 cast panels use the model's default face, so the faces repeat.
   - Causes and the red-vs-blue plan are in HANDOFF (reader model). The fix started with R01a (9e251d96).
   - Same-seed style replay of 10 v9 panels (Claude scratch `style_arms*`, not kept): removing "crimson" from the lead removes the red wash with no other change. The owner rejected the ink looks and asked for full-colour dramatic art, with styles selectable.
+- adaptations/ch1/v10_r02-colour-full (2026-12-22, same scratch tree; PDF `RI_CH1_CONSTRAINED_r02-colour-full.pdf`, 64 panels, peak 7,454 MiB): R01a scene objects, R02 scene frame, owner-approved colour manhua lead (style v2), and the reviewed `elders_older` render fact.
+  - Verdict against v69 and v9 (Claude, directional; the owner has not reviewed it yet):
+    - The red wash is gone.
+    - The hall is finally a hall: red pillars, the tall black case with the layered tablets and a copper incense burner (p031), and the clan head kneeling and kowtowing before it (p030, p033).
+    - The elders are old, grey- and white-haired in white robes, with varied faces (p032, p034, p035), and they bow toward the case in p034.
+    - Rain shows only outdoors (p028 mountain lights) and through Fang Yuan's window (p068).
+  - Still wrong:
+    - The opening siege (p001-p003) is young, clean-faced men, not the text's old, young and injured mix with 4 distinct accusers (R03).
+    - The clan head reads young in p030, without graying temples, and the case faces sideways in p032.
+    - p038, p040 and p042 repeat one foreground elder in the same composition. The elders have no design sheets yet (ticket 09).
+  - Best RI ch1 so far on setting and ceremony; still below v69 on the opening crowd.
