@@ -11,14 +11,19 @@ def protected_coverage(prompt: str, protected: dict[str, str]) -> dict[str, bool
     return coverage
 
 
-def check_token_limit(tokenizer: object, prompt: str, *, thinking: bool, limit: int = 512) -> int:
-    """Reject truncation using the backend's actual chat template and tokenizer."""
+def chat_template_tokens(tokenizer: object, prompt: str, *, thinking: bool) -> int:
+    """Use the same chat template and special tokens as the actual encoder."""
     text = tokenizer.apply_chat_template([{'role': 'user', 'content': prompt}], tokenize=False,
                                          add_generation_prompt=True, enable_thinking=thinking)
     ids = tokenizer(text, add_special_tokens=True, truncation=False)['input_ids']
     if ids and isinstance(ids[0], list):
         ids = ids[0]
-    count = len(ids)
+    return len(ids)
+
+
+def check_token_limit(tokenizer: object, prompt: str, *, thinking: bool, limit: int = 512) -> int:
+    """Reject truncation using the backend's actual chat template and tokenizer."""
+    count = chat_template_tokens(tokenizer, prompt, thinking=thinking)
     if count > limit:
         raise ValueError(f'prompt has {count} template tokens; backend limit is {limit}')
     return count

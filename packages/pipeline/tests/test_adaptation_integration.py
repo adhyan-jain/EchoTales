@@ -483,7 +483,7 @@ def test_zimage_anchor_reaches_renderer_and_receipt(tmp_path, monkeypatch):
     from echotales.pipeline import adaptation, review_gate
     from echotales.pipeline.bible import design, references
     from echotales.pipeline.render.engine import render_batch
-    from echotales.pipeline.runtime import admission
+    from echotales.pipeline.runtime import admission, model_lock
 
     sample = board()
     panel = sample.panels[0]
@@ -513,9 +513,11 @@ def test_zimage_anchor_reaches_renderer_and_receipt(tmp_path, monkeypatch):
     monkeypatch.setattr(adaptation, "verify_source", lambda *a: "source")
     monkeypatch.setattr(review_gate, "staleness_reason", lambda *a: None)
     monkeypatch.setattr(review_gate, "unlocked_reason", lambda *a: None)
+    monkeypatch.setattr(model_lock, "require_model_lock", lambda *a: None)
     monkeypatch.setattr(
         admission, "verify_models", lambda: {"models": {"z-image-turbo": {"ok": True}}}
     )
+    monkeypatch.setattr(adaptation, "_zimage_token_counter", lambda *a: lambda text: len(text.split()))
     requests_seen = []
 
     def render(requests, backend):
@@ -637,7 +639,7 @@ def test_high_klein_scoped_sheets_flow_and_resume(tmp_path, monkeypatch):
     from echotales.pipeline import adaptation, review_gate
     from echotales.pipeline.bible.references import load_manifests
     from echotales.pipeline.render.engine import render_batch
-    from echotales.pipeline.runtime import admission
+    from echotales.pipeline.runtime import admission, model_lock
     from echotales.pipeline.storyboard.schema import CastMember
 
     store = Store(tmp_path / "sheets.db")
@@ -697,6 +699,7 @@ def test_high_klein_scoped_sheets_flow_and_resume(tmp_path, monkeypatch):
     monkeypatch.setattr(adaptation, "verify_source", lambda *a: "source")
     monkeypatch.setattr(review_gate, "staleness_reason", lambda *a: None)
     monkeypatch.setattr(review_gate, "unlocked_reason", lambda *a: None)
+    monkeypatch.setattr(model_lock, "require_model_lock", lambda *a: None)
     monkeypatch.setattr(
         admission, "verify_models", lambda: {"models": {"flux2-klein-4b-q4km": {"ok": True}}}
     )
@@ -742,6 +745,7 @@ def test_high_klein_scoped_sheets_flow_and_resume(tmp_path, monkeypatch):
         fmt="comic",
         store=store,
         source_metadata={"model": ""},
+        corrections_path=tmp_path / "reviews.jsonl",
     )
     result = adapt_board(sample, **args)
     manifest = json.loads(Path(result["manifest"]).read_text())

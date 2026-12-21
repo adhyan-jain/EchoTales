@@ -258,7 +258,10 @@ def _search(board: Storyboard, contexts: list[list[dict]], width: int, feedback:
     return beam[0]
 
 
-def plan_sequence(board: Storyboard, *, quality: str = "standard", observations: tuple[dict, ...] = (), arc_memory: dict | None = None) -> dict:
+def plan_sequence(
+    board: Storyboard, *, quality: str = "standard", observations: tuple[dict, ...] = (),
+    arc_memory: dict | None = None, grounded_lighting: dict[str, str] | None = None,
+) -> dict:
     """Return a JSON-compatible plan without changing *board*.
 
     The planner preserves panel order and source-linked lettering. Quality selects
@@ -286,7 +289,13 @@ def plan_sequence(board: Storyboard, *, quality: str = "standard", observations:
         segment = segments.get(panel.segment_id)
         hypotheses = [o["hypothesis"] for o in context if isinstance(o.get("hypothesis"), str) and o["hypothesis"]]
         acting = next((o["acting"] for o in context if isinstance(o.get("acting"), str) and o["acting"]), panel.emotion)
-        lighting = next((o["lighting"] for o in context if isinstance(o.get("lighting"), str) and o["lighting"]), segment.palette if segment else "")
+        # A segment palette cannot establish the physical light source. Z-Image's paired ablation found
+        # unrelated props when light-source nouns from elsewhere were injected into scene prompts.
+        if grounded_lighting is not None:
+            lighting = grounded_lighting.get(panel.panel_id, "")
+        else:
+            lighting = next((o["lighting"] for o in context if isinstance(o.get("lighting"), str) and o["lighting"]),
+                            segment.palette if segment else "")
         spans = [x.source_span_id for x in panel.letters if x.source_span_id]
         repeat_intent = creative[i]["visual_hold"]
         previous = feedback.get(i - 1, {})

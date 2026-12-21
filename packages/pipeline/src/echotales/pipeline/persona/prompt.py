@@ -555,8 +555,14 @@ def count_tokens(text: str) -> int:
 _TOKENIZER = None
 
 
-def fit_tiers_to_budget(tiers: list[list[str]], limit: int = _USABLE_TOKENS) -> str:
-    """Join tiered prompt parts into one CLIP-budgeted string (Section 6.1).
+def fit_tiers_to_budget(
+    tiers: list[list[str]],
+    limit: int = _USABLE_TOKENS,
+    *,
+    token_counter=None,
+    tier_caps: dict[int, int] | None = None,
+) -> str:
+    """Join tiered clauses within the backend token budget (CLIP by default).
 
     Section 6.2 grepped every place a prompt string is assembled and found
     the token-budget priority bug fixed three separate times in three
@@ -591,12 +597,15 @@ def fit_tiers_to_budget(tiers: list[list[str]], limit: int = _USABLE_TOKENS) -> 
     """
     kept: list[str] = []
     dropped: list[str] = []
-    for tier in tiers:
+    measure = token_counter or count_tokens
+    for index, tier in enumerate(tiers):
+        tier_cap = (tier_caps or {}).get(index)
+        tier_limit = limit if tier_cap is None else min(limit, measure(", ".join(kept)) + tier_cap)
         for part in tier:
             if not part:
                 continue
             candidate = ", ".join([*kept, part])
-            if count_tokens(candidate) <= limit:
+            if measure(candidate) <= tier_limit:
                 kept.append(part)
             else:
                 dropped.append(part)
@@ -604,7 +613,7 @@ def fit_tiers_to_budget(tiers: list[list[str]], limit: int = _USABLE_TOKENS) -> 
         record_interstage_loss(
             "persona.fit_tiers_to_budget",
             dropped_clauses=dropped,
-            reason=f"CLIP budget exceeded (limit={limit} tokens)",
+            reason=f"{'CLIP' if token_counter is None else 'renderer'} budget exceeded (limit={limit} tokens)",
             kind="dropped_clauses",
             context={"limit": limit, "kept_count": len(kept), "dropped_count": len(dropped)},
         )

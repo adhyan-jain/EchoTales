@@ -8,7 +8,8 @@ import signal
 import socket
 import subprocess
 import time
-from contextlib import suppress
+from contextlib import contextmanager, suppress
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from echotales.pipeline.storyboard.director import _stage_scenes, cache_key
@@ -228,211 +229,229 @@ def _save_failed_storyboard(board, report, failures, diagnostics, window_scale):
     return target
 
 
-def _worker(db, novel, chapter, connection):
+@contextmanager
+def isolated_qwen(connection, *, model_digest=DIGEST):
+    """Keep the pinned reader fully resident and give the parent its server PID for crash cleanup."""
     import httpx
+    from echotales.pipeline.llm.client import ModelClient
+    from echotales.pipeline.llm.ollama import OllamaProvider
+
+    process = None
+    trace = _InferenceTrace()
+    try:
+        with socket.socket() as sock:
+            sock.bind(('127.0.0.1', 0))
+            port = sock.getsockname()[1]
+        host = f'http://127.0.0.1:{port}'
+        env = {k: v for k, v in os.environ.items() if 'proxy' not in k.lower()}
+        env.update(OLLAMA_HOST=f'127.0.0.1:{port}', OLLAMA_NO_CLOUD='1', OLLAMA_NUM_PARALLEL="1", OLLAMA_MAX_LOADED_MODELS='1')
+        process = subprocess.Popen(['ollama', 'serve'], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        connection.send(('server_pid', process.pid))
+        with httpx.Client(trust_env=False, timeout=180) as http:
+            for _ in range(100):
+                if process.poll() is not None:
+                    raise RuntimeError('isolated Ollama exited during startup')
+                try:
+                    response = http.get(host + '/api/tags', timeout=1)
+                    response.raise_for_status()
+                    break
+                except httpx.HTTPError:
+                    time.sleep(0.1)
+            else:
+                raise RuntimeError('isolated Ollama failed to start')
+            models = response.json().get('models', [])
+            matches = [m for m in models if m.get('name') == MODEL and m.get('digest') == model_digest and m.get('details', {}).get('quantization_level') == 'Q4_K_M']
+            if len(matches) != 1:
+                raise RuntimeError('pinned qwen3:8b Q4_K_M model is unavailable')
+            response = http.post(host + '/api/generate', json={'model': MODEL, 'keep_alive': '10m', 'options': {'num_gpu': 999, 'num_ctx': 8192}})
+            response.raise_for_status()
+            response = http.get(host + '/api/ps')
+            response.raise_for_status()
+            running = response.json().get('models', [])
+            if len(running) != 1 or running[0].get('digest') != model_digest or not running[0].get('size') or running[0].get('size_vram', 0) < running[0]['size']:
+                raise RuntimeError('pinned model is not fully resident on the GPU')
+
+            class GuardedClient(httpx.Client):
+                def check_residency(self, phase):
+                    try:
+                        state = self.get(host + '/api/ps')
+                        state.raise_for_status()
+                        loaded = state.json().get('models', [])
+                        trace.residency_trace.append({'phase': phase, 'models': loaded})
+                        if len(loaded) != 1 or loaded[0].get('digest') != model_digest or not loaded[0].get('size') or loaded[0].get('size_vram', 0) < loaded[0]['size']:
+                            raise RuntimeError('model GPU residency lost')
+                    except Exception:
+                        trace.residency_failures.append(True)
+                        raise
+
+                def post(self, url, **kwargs):
+                    if not url.endswith('/api/generate') or kwargs['json'].get('keep_alive') == 0:
+                        return super().post(url, **kwargs)
+                    admit(timeout_seconds=60)
+                    self.check_residency('before')
+                    body = kwargs['json']
+                    body['options']['num_gpu'] = 999
+                    body['keep_alive'] = '10m'
+                    try:
+                        response = super().post(url, **kwargs)
+                    except Exception:
+                        trace.invalid_responses.append('inference request failed')
+                        raise
+                    finally:
+                        self.check_residency('after')
+                    if not response.is_success:
+                        trace.invalid_responses.append(f'inference HTTP {response.status_code}')
+                        return response
+                    try:
+                        result = response.json()
+                    except ValueError:
+                        trace.invalid_responses.append('invalid inference response')
+                        raise
+                    reply = str(result.get('response', '')).strip().lower()
+                    if reply.startswith(('i cannot', "i can't", 'i am unable', 'sorry, i')):
+                        trace.refusals.append(True)
+                    if result.get('done_reason') == 'length' or result.get('prompt_eval_count', 0) >= 8192:
+                        trace.truncations.append(True)
+                    return response
+
+            provider = OllamaProvider(model=MODEL, host=host)
+            provider._client.close()
+            provider._client = GuardedClient(timeout=180, trust_env=False)
+            client = ModelClient(provider_override=provider)
+            try:
+                yield client, trace
+            finally:
+                try:
+                    client.unload()
+                finally:
+                    provider.close()
+    finally:
+        if process is not None:
+            process.terminate()
+            try:
+                process.wait(timeout=OLLAMA_TERMINATE_TIMEOUT_SECONDS)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=PROCESS_TERMINATE_TIMEOUT_SECONDS)
+
+
+@dataclass
+class _InferenceTrace:
+    truncations: list = field(default_factory=list)
+    residency_failures: list = field(default_factory=list)
+    residency_trace: list = field(default_factory=list)
+    refusals: list = field(default_factory=list)
+    invalid_responses: list = field(default_factory=list)
+
+
+def _worker(db, novel, chapter, connection):
     from echotales.core.store import Store
     from echotales.pipeline.runtime.admission import gpu_session
-    process = None
+    from echotales.pipeline.storyboard.director import build_storyboard
+
     try:
-        with gpu_session() as measurements:
-            with socket.socket() as sock:
-                sock.bind(('127.0.0.1', 0))
-                port = sock.getsockname()[1]
-            host = f'http://127.0.0.1:{port}'
-            env = {k: v for k, v in os.environ.items() if 'proxy' not in k.lower()}
-            env.update(OLLAMA_HOST=f'127.0.0.1:{port}', OLLAMA_NO_CLOUD='1', OLLAMA_NUM_PARALLEL="1", OLLAMA_MAX_LOADED_MODELS='1')
-            process = subprocess.Popen(['ollama', 'serve'], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-            connection.send(('server_pid', process.pid))
-            with httpx.Client(trust_env=False, timeout=180) as http:
-                for _ in range(100):
-                    if process.poll() is not None:
-                        raise RuntimeError('isolated Ollama exited during startup')
-                    try:
-                        response = http.get(host + '/api/tags', timeout=1)
-                        response.raise_for_status()
-                        break
-                    except httpx.HTTPError:
-                        time.sleep(0.1)
-                else:
-                    raise RuntimeError('isolated Ollama failed to start')
-                models = response.json().get('models', [])
-                matches = [m for m in models if m.get('name') == MODEL and m.get('digest') == DIGEST and m.get('details', {}).get('quantization_level') == 'Q4_K_M']
-                if len(matches) != 1:
-                    raise RuntimeError('pinned qwen3:8b Q4_K_M model is unavailable')
-                response = http.post(host + '/api/generate', json={'model': MODEL, 'keep_alive': '10m', 'options': {'num_gpu': 999, 'num_ctx': 8192}})
-                response.raise_for_status()
-                response = http.get(host + '/api/ps')
-                response.raise_for_status()
-                running = response.json().get('models', [])
-                if len(running) != 1 or running[0].get('digest') != DIGEST or not running[0].get('size') or running[0].get('size_vram', 0) < running[0]['size']:
-                    raise RuntimeError('pinned model is not fully resident on the GPU')
-                from echotales.pipeline.llm.client import ModelClient
-                from echotales.pipeline.llm.ollama import OllamaProvider
-                from echotales.pipeline.storyboard.director import build_storyboard
+        with (
+            gpu_session() as measurements,
+            isolated_qwen(connection) as (client_for_worker, trace),
+            Store(db) as store,
+        ):
+            from echotales.pipeline import paths
+            from echotales.pipeline.storyboard.checkpoints import CheckpointClient
 
-                truncations = []
-                residency_failures = []
-                residency_trace = []
-                refusals = []
+            initial = load_chapter(store, novel, chapter)
+            source_identity = cache_key(initial, MODEL, _stage_scenes(store, initial, None))
+            client = CheckpointClient(
+                client_for_worker,
+                paths.SCRATCH_DIR / "director_call_cache" / source_identity,
+                source_key=source_identity, model_digest=DIGEST,
+            )
+            planning_retries = []
+            window_scales = (1.0, 0.5, 0.25) if initial.reviewed_contract else (1.0, 0.5)
+            for window_scale in window_scales:
+                board, report, inp = build_storyboard(store, client, novel, chapter, say=lambda _: None, scoped_graph=True, production_safe=True, window_scale=window_scale)
+                if trace.residency_failures:
+                    raise RuntimeError('model GPU residency lost during storyboard generation')
+                if trace.truncations:
+                    raise RuntimeError('storyboard model response or context was truncated')
+                anchor_repairs = repair_missing_panel_anchors(board, inp)
+                repairs = _repair_active_subject_coverage(board, inp)
+                survival_receipts = preserve_at_risk_narration(board, inp)
+                source_repairs = repair_source_letters(board, inp)
+                from echotales.pipeline.storyboard.story_contract import (
+                    remove_unanchored_establishing,
+                )
 
-                invalid_responses = []
+                removed_establishing = remove_unanchored_establishing(board, inp)
+                block_diagnostics = {}
+                block_repairs = repair_missing_narration_blocks(board, inp, block_diagnostics)
+                from echotales.pipeline.storyboard.story_contract import (
+                    repair_reviewed_concealment,
+                )
 
-                class GuardedClient(httpx.Client):
-                    def check_residency(self, phase):
-                        try:
-                            state = self.get(host + '/api/ps')
-                            state.raise_for_status()
-                            loaded = state.json().get('models', [])
-                            residency_trace.append({'phase': phase, 'models': loaded})
-                            if len(loaded) != 1 or loaded[0].get('digest') != DIGEST or not loaded[0].get('size') or loaded[0].get('size_vram', 0) < loaded[0]['size']:
-                                raise RuntimeError('model GPU residency lost')
-                        except Exception:
-                            residency_failures.append(True)
-                            raise
+                repair_reviewed_concealment(board, inp)
+                failures = source_link_failures(board, inp)
+                if inp.reviewed_contract:
+                    from echotales.pipeline.storyboard.story_contract import check
 
-                    def post(self, url, **kwargs):
-                        if not url.endswith('/api/generate'):
-                            return super().post(url, **kwargs)
-                        admit(timeout_seconds=60)
-                        self.check_residency('before')
-                        body = kwargs['json']
-                        body['options']['num_gpu'] = 999
-                        body['keep_alive'] = '10m'
-                        try:
-                            response = super().post(url, **kwargs)
-                        except Exception:
-                            invalid_responses.append('inference request failed')
-                            raise
-                        finally:
-                            self.check_residency('after')
-                        if not response.is_success:
-                            invalid_responses.append(f'inference HTTP {response.status_code}')
-                            return response
-                        try:
-                            result = response.json()
-                        except ValueError:
-                            invalid_responses.append('invalid inference response')
-                            raise
-                        reply = str(result.get('response', '')).strip().lower()
-                        if reply.startswith(('i cannot', "i can't", 'i am unable', 'sorry, i')):
-                            refusals.append(True)
-                        if result.get('done_reason') == 'length' or result.get('prompt_eval_count', 0) >= 8192:
-                            truncations.append(True)
-                        return response
+                    contract_path = Path(db).parent / 'story_contracts' / novel / f'ch{chapter:g}.json'
+                    import json
 
-                provider = OllamaProvider(model=MODEL, host=host)
-                provider._client.close()
-                provider._client = GuardedClient(timeout=180, trust_env=False)
-                store = Store(db)
-                try:
-                    from echotales.pipeline import paths
-                    from echotales.pipeline.storyboard.checkpoints import CheckpointClient
+                    reviewed = check(board.model_dump(mode='json'), json.loads(contract_path.read_text()))
+                    failures.extend('reviewed story: ' + json.dumps(error) for error in reviewed['errors'])
 
-                    initial = load_chapter(store, novel, chapter)
-                    source_identity = cache_key(initial, MODEL, _stage_scenes(store, initial, None))
-                    client = CheckpointClient(
-                        ModelClient(provider_override=provider),
-                        paths.SCRATCH_DIR / "director_call_cache" / source_identity,
-                        source_key=source_identity, model_digest=DIGEST,
+                if trace.refusals:
+                    failures.append('model refused a request')
+                if trace.invalid_responses or report.llm_failures:
+                    failures.append('model request or response failed')
+                if failures:
+                    import json
+
+                    detail = ('; narration repair: ' + json.dumps(block_diagnostics, separators=(',', ':'))
+                              if 'missing source block coverage' in failures else '')
+                    diagnostic = _save_failed_storyboard(board, report, failures, block_diagnostics, window_scale)
+                    recoverable = all(
+                        failure == 'missing source block coverage'
+                        or failure.startswith('reviewed story: {"kind": "missing_blocks"')
+                        for failure in failures
                     )
-                    planning_retries = []
-                    window_scales = (1.0, 0.5, 0.25) if initial.reviewed_contract else (1.0, 0.5)
-                    for window_scale in window_scales:
-                        board, report, inp = build_storyboard(store, client, novel, chapter, say=lambda _: None, scoped_graph=True, production_safe=True, window_scale=window_scale)
-                        if residency_failures:
-                            raise RuntimeError('model GPU residency lost during storyboard generation')
-                        if truncations:
-                            raise RuntimeError('storyboard model response or context was truncated')
-                        anchor_repairs = repair_missing_panel_anchors(board, inp)
-                        repairs = _repair_active_subject_coverage(board, inp)
-                        survival_receipts = preserve_at_risk_narration(board, inp)
-                        source_repairs = repair_source_letters(board, inp)
-                        from echotales.pipeline.storyboard.story_contract import (
-                            remove_unanchored_establishing,
-                        )
-
-                        removed_establishing = remove_unanchored_establishing(board, inp)
-                        block_diagnostics = {}
-                        block_repairs = repair_missing_narration_blocks(board, inp, block_diagnostics)
-                        from echotales.pipeline.storyboard.story_contract import (
-                            repair_reviewed_concealment,
-                        )
-
-                        repair_reviewed_concealment(board, inp)
-                        failures = source_link_failures(board, inp)
-                        if inp.reviewed_contract:
-                            from echotales.pipeline.storyboard.story_contract import check
-
-                            contract_path = Path(db).parent / 'story_contracts' / novel / f'ch{chapter:g}.json'
-                            import json
-
-                            reviewed = check(board.model_dump(mode='json'), json.loads(contract_path.read_text()))
-                            failures.extend('reviewed story: ' + json.dumps(error) for error in reviewed['errors'])
-
-                        if refusals:
-                            failures.append('model refused a request')
-                        if invalid_responses or report.llm_failures:
-                            failures.append('model request or response failed')
-                        if failures:
-                            import json
-
-                            detail = ('; narration repair: ' + json.dumps(block_diagnostics, separators=(',', ':'))
-                                      if 'missing source block coverage' in failures else '')
-                            diagnostic = _save_failed_storyboard(board, report, failures, block_diagnostics, window_scale)
-                            recoverable = all(
-                                failure == 'missing source block coverage'
-                                or failure.startswith('reviewed story: {"kind": "missing_blocks"')
-                                for failure in failures
-                            )
-                            if window_scale != window_scales[-1] and recoverable:
-                                planning_retries.append({'reason': 'missing source block coverage',
-                                                         'window_scale': window_scale, 'diagnostic': str(diagnostic),
-                                                         'llm_calls': report.llm_calls, 'latency_ms': report.latency_ms})
-                                continue
-                            raise ValueError('storyboard source verification failed: ' + source_failure_summary(failures) + detail
-                                             + '; diagnostic: ' + str(diagnostic))
-                        break
-                    meta = {
-                        'model': MODEL,
-                        'model_digest': DIGEST,
-                        'quantization': 'Q4_K_M',
-                        'cache_key': cache_key(inp, MODEL, _stage_scenes(store, inp, None)),
-                        'director_report': report.as_dict(),
-                        'window_scale': window_scale, 'planning_retries': planning_retries,
-                        'removed_unanchored_establishing': removed_establishing,
-                        'call_checkpoints': {'cache_hits': client.hits, 'live_calls': client.live_calls,
-                                             'root': str(client.root)},
-                    }
-                    if block_repairs:
-                        meta['source_block_repairs'] = block_repairs
-                    if anchor_repairs:
-                        meta['source_panel_anchor_repairs'] = anchor_repairs
-                    if source_repairs:
-                        meta['source_letter_repairs'] = source_repairs
-                    if survival_receipts and not failures:
-                        meta['narration_survival'] = survival_receipts
-                    if repairs and not failures:
-                        meta['active_subject_repairs'] = repairs
-                    meta['behavior_version'] = BEHAVIOR_VERSION
-                    meta['production_safe'] = True
-                    meta['residency_trace'] = residency_trace
-                    result_board, result_meta = board.model_dump(mode='json'), meta
-                finally:
-                    store.close()
-                    provider._client.close()
-                    http.post(host + '/api/generate', json={'model': MODEL, 'keep_alive': 0})
+                    if window_scale != window_scales[-1] and recoverable:
+                        planning_retries.append({'reason': 'missing source block coverage',
+                                                 'window_scale': window_scale, 'diagnostic': str(diagnostic),
+                                                 'llm_calls': report.llm_calls, 'latency_ms': report.latency_ms})
+                        continue
+                    raise ValueError('storyboard source verification failed: ' + source_failure_summary(failures) + detail
+                                     + '; diagnostic: ' + str(diagnostic))
+                break
+            meta = {
+                'model': MODEL,
+                'model_digest': DIGEST,
+                'quantization': 'Q4_K_M',
+                'cache_key': cache_key(inp, MODEL, _stage_scenes(store, inp, None)),
+                'director_report': report.as_dict(),
+                'window_scale': window_scale, 'planning_retries': planning_retries,
+                'removed_unanchored_establishing': removed_establishing,
+                'call_checkpoints': {'cache_hits': client.hits, 'live_calls': client.live_calls,
+                                     'root': str(client.root)},
+            }
+            if block_repairs:
+                meta['source_block_repairs'] = block_repairs
+            if anchor_repairs:
+                meta['source_panel_anchor_repairs'] = anchor_repairs
+            if source_repairs:
+                meta['source_letter_repairs'] = source_repairs
+            if survival_receipts and not failures:
+                meta['narration_survival'] = survival_receipts
+            if repairs and not failures:
+                meta['active_subject_repairs'] = repairs
+            meta['behavior_version'] = BEHAVIOR_VERSION
+            meta['production_safe'] = True
+            meta['residency_trace'] = trace.residency_trace
+            result_board, result_meta = board.model_dump(mode='json'), meta
         result_meta['gpu_session'] = measurements
         connection.send((result_board, result_meta, None))
     except BaseException as exc:
         connection.send((None, None, str(exc)))
     finally:
-        if process is not None:
-            process.terminate()
-            try:
-                process.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait()
         connection.close()
 
 
@@ -442,38 +461,46 @@ def generate_board(store, novel, chapter, *, deterministic=False,
         return extractive_board(store, novel, chapter)
     if not isinstance(timeout_seconds, (int, float)) or isinstance(timeout_seconds, bool) or timeout_seconds <= 0:
         raise ValueError('timeout_seconds must be positive')
+    board, meta = run_isolated_qwen_worker(
+        _worker, (str(store.path), novel, chapter), stage='storyboard', timeout_seconds=timeout_seconds,
+    )
+    return Storyboard.model_validate(board), meta
+
+
+def run_isolated_qwen_worker(target, args, *, stage, timeout_seconds):
+    """Bound the worker and its Ollama child even when GPU admission terminates the worker."""
     from echotales.pipeline.runtime.model_lock import require_model_lock
 
     require_model_lock("production_director")
-    admit()
+    admit(timeout_seconds=60)
     parent, child = multiprocessing.get_context('spawn').Pipe(duplex=False)
-    process = multiprocessing.get_context('spawn').Process(target=_worker, args=(str(store.path), novel, chapter, child))
+    process = multiprocessing.get_context('spawn').Process(target=target, args=(*args, child))
     process.start()
     child.close()
     server_pid = None
     try:
         try:
             if not parent.poll(SERVER_HANDSHAKE_TIMEOUT_SECONDS):
-                raise RuntimeError('storyboard worker did not start its isolated model server in time')
+                raise RuntimeError(f'{stage} worker did not start its isolated model server in time')
             first = parent.recv()
             if len(first) == 2 and first[0] == 'server_pid':
                 candidate_pid = first[1]
                 if not isinstance(candidate_pid, int) or isinstance(candidate_pid, bool) or candidate_pid <= 1:
-                    raise RuntimeError('storyboard worker reported an invalid model-server PID')
+                    raise RuntimeError(f'{stage} worker reported an invalid model-server PID')
                 server_pid = candidate_pid
                 if not parent.poll(timeout_seconds):
-                    raise RuntimeError(f'storyboard generation timed out after {timeout_seconds:g} seconds')
+                    raise RuntimeError(f'{stage} generation timed out after {timeout_seconds:g} seconds')
                 first = parent.recv()
             board, meta, error = first
         except EOFError:
             process.join(timeout=0.2)
-            raise RuntimeError(f'storyboard worker terminated before completing (exit={process.exitcode}); validated call checkpoints are retained for retry') from None
+            raise RuntimeError(f'{stage} worker terminated before completing (exit={process.exitcode}); validated call checkpoints are retained for retry') from None
         process.join(timeout=WORKER_CLEANUP_TIMEOUT_SECONDS)
         if process.is_alive():
-            raise RuntimeError('storyboard worker did not shut down cleanly after returning a result')
+            raise RuntimeError(f'{stage} worker did not shut down cleanly after returning a result')
         if error or process.exitcode:
-            raise RuntimeError(error or f'storyboard worker exited {process.exitcode}')
-        return Storyboard.model_validate(board), meta
+            raise RuntimeError(error or f'{stage} worker exited {process.exitcode}')
+        return board, meta
     finally:
         parent.close()
         _stop_worker(process, server_pid)

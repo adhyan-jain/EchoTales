@@ -25,7 +25,9 @@ _ALIASES = {
 }
 
 
-def build_design_plan(store, board, *, data_root, quality, extra_manifests=()) -> dict:
+def build_design_plan(
+    store, board, *, data_root, quality, extra_manifests=(), world_profile=None, style_override=None,
+) -> dict:
     """Plan per-panel designs; uncertain story time and embodiment abstain.
 
     Completions are stylistic suggestions, never facts. Their scope includes the
@@ -44,10 +46,18 @@ def build_design_plan(store, board, *, data_root, quality, extra_manifests=()) -
     prominent = {k for k in sorted(counts, key=lambda k: (-counts[k], k))[:4] if counts[k] >= minimum}
     selector = VisualMemorySelector(store, novel_id=board.novel_id) if store is not None else None
     chapter = store.get_chapter(board.novel_id, board.chapter) if store is not None else None
+    source_blocks = {b.index: b.text for b in chapter.blocks if b.block_type.is_story_content} if chapter else {}
     panels, concepts = {}, []
     for panel in board.panels:
         info = references_for_panel(store, board, panel, data_root=data_root, manifest_cache=manifests)
-        info["world_style"] = scene_style(segments.get(panel.segment_id), panel)
+        # World induction sees multiple chapters. Use the same early disclosure boundary as appearance.
+        cutoff = min(panel.source_blocks) if panel.source_blocks else None
+        facts = (world_profile.facts_at(board.chapter, cutoff)
+                 if world_profile is not None and cutoff in source_blocks and not panel.withheld else None)
+        info["world_style"] = scene_style(
+            segments.get(panel.segment_id), panel, extracted_facts=facts,
+            source_blocks=source_blocks, style_override=style_override,
+        )
         panels[panel.panel_id] = info
         if not selector or not chapter or (info['rejected'] and any(
             r['reason'] in {'missing_scope_or_withheld', 'ambiguous_chapter_cutoff', 'invalid_source_blocks', 'unknown_story_time'}

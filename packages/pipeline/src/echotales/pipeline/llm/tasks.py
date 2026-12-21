@@ -96,6 +96,7 @@ class Task(StrEnum):
     #: One call per run of up to 8 panels of one segment: a short manga caption (or an omission) for each NARRATION
     #: letter (`storyboard/captions.py`). Same model as STORYBOARD so it adds no model swap on the 8 GB card.
     CAPTION = "caption"
+    WORLD_PROFILE = "world_profile"
 
 
 @dataclass(frozen=True, slots=True)
@@ -262,6 +263,12 @@ TASK_PROFILES: dict[Task, TaskProfile] = {
         ollama_model=os.environ.get("ECHOTALES_STORYBOARD_MODEL", "gemma2:9b"),
         temperature=0.1,
         max_tokens=1200,
+    ),
+    # The two-beat colour and crowd ablation needed a source-specific palette and dress pass.
+    Task.WORLD_PROFILE: TaskProfile(
+        ollama_model="qwen3:8b",
+        temperature=0.0,
+        max_tokens=1400,
     ),
     # A narrow yes/no read over one passage the regexes already flagged --
     # "is this the moment, or a reference back to it" -- so the cheap API

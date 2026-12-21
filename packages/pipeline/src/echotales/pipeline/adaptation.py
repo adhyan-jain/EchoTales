@@ -28,6 +28,33 @@ def _prompt_token_limit(backend: str) -> int:
     return 440 if backend in ("klein", "zimage", "stub") else CLIP_TOKEN_LIMIT - 2
 
 
+def _render_dimensions(backend, aspect, state):
+    from echotales.pipeline.workers_local import fit_size
+
+    if state["locked_background"]:
+        return state["width"], state["height"]
+    # The 832x1216 Z-Image probe peaked at 5.77 GiB. Keep the new portrait below that pixel count,
+    # with exact aspect and 64-pixel alignment, so fit_size doesn't silently change the composition.
+    dimensions = {"16:9": (1024, 576), "9:16": (576, 1024),
+                  "2:3": (768, 1152) if backend == "zimage" else (512, 768)}
+    return fit_size(*dimensions[aspect])
+
+
+def _zimage_token_counter(root=None):
+    from echotales.pipeline.render.coverage import chat_template_tokens
+    from echotales.pipeline.workers_zimage import MAX_TOKENS, load_tokenizer
+
+    tokenizer = load_tokenizer(Path(root) if root else None)
+    headroom = MAX_TOKENS - _prompt_token_limit("zimage")
+
+    def count(prompt):
+        raw = len(tokenizer(prompt, add_special_tokens=False, truncation=False)["input_ids"])
+        # Keep the 440-token content budget and account for the real wrapper before dispatch.
+        return max(raw, chat_template_tokens(tokenizer, prompt, thinking=True) - headroom)
+
+    return count
+
+
 def _digest(value):
     return hashlib.sha256(
         json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
@@ -76,8 +103,17 @@ def _has_narration_captions(board) -> bool:
     )
 
 
+def _narrated_positions(board):
+    # A recovered board already contains these positions. Hash its final positions so CLI recovery
+    # and adaptation agree regardless of which call assigned them.
+    return {
+        seg.segment_id: {"story_pos": seg.story_pos, "story_pos_source": seg.story_pos_source}
+        for seg in board.segments if seg.story_pos_source == "narrated_in_place"
+    }
+
+
 def _adaptation_digest(board, *, data_root, source_key, quality, backend, source_metadata,
-                       rendering_dependency, caption_receipts_digest=None, story_pos_digest=None):
+                       rendering_dependency, caption_receipts_digest=None, world_profile_digest=None):
     """One cache identity shared by CLI recovery and actual adaptation."""
     from echotales.pipeline.render.continuity import plan_continuity
 
@@ -101,7 +137,8 @@ def _adaptation_digest(board, *, data_root, source_key, quality, backend, source
                       "board": board.model_dump(mode="json"), "source": source_key,
                       "quality": quality, "backend": backend, "source_metadata": source_metadata,
                       "continuity": continuity, "caption_receipts_digest": caption_receipts_digest,
-                      "story_pos_digest": story_pos_digest})
+                      "story_pos_digest": _digest(_narrated_positions(board)),
+                      "world_profile_digest": world_profile_digest})
     return digest, continuity
 
 
@@ -114,13 +151,17 @@ def _render_dependency_digest(backend, integrity=None):
     files = [Path(__file__), package / "storyboard/sequence.py"]
     files.extend(sorted(package.glob("workers*.py")))
     files.extend(sorted((package / "render").glob("*.py")))
+    files.extend(sorted((package / "bible").glob("*.py")))
+    files.append(package / "persona/prompt.py")
     files.extend(sorted((package / "runtime").glob("*.py")))
     payload = {
         "backend": renderer_spec(backend),
         "code": {str(path.relative_to(package)): hashlib.sha256(path.read_bytes()).hexdigest()
                  for path in files},
     }
-    if integrity is not None and backend != "stub":
+    # Plan-only saves a receipt placeholder without hashing model pins. CLI resume must use
+    # the same dependency identity when loading that placeholder from disk.
+    if integrity is not None and integrity.get("status") != "not_checked" and backend != "stub":
         root = Path(integrity["root"]) if integrity.get("root") else None
         if root is not None and (root / "manifest.json").is_file():
             manifest = json.loads((root / "manifest.json").read_text())
@@ -413,14 +454,17 @@ def _anchor_receipt_valid(receipt, anchor):
     ]
 
 
-def _retry_request_matches(planned, executed):
+def _retry_request_matches(planned, executed, backend=None):
     """Accept only the one bounded retry adaptation may apply to a planned request."""
     mutable = {"prompt", "seed"}
     if any(planned.get(key) != executed.get(key) for key in planned.keys() | executed.keys() if key not in mutable):
         return False
     prompt = executed.get("prompt")
     original_prompt = planned.get("prompt")
-    prompt_ok = prompt == original_prompt or prompt == original_prompt + ". distinct composition and camera framing from previous panels"
+    prompt_ok = prompt == original_prompt or (
+        backend != "zimage" and not planned.get("locked_background")
+        and prompt == original_prompt + ". distinct composition and camera framing from previous panels"
+    )
     seed = executed.get("seed")
     seed_ok = seed == planned.get("seed") or seed == (planned.get("seed", -2) + 1) % (2**32)
     return prompt_ok and seed_ok
@@ -598,6 +642,7 @@ def adapt_board(
     corrections_path=None,
     out_suffix=None,
     captions=False,
+    world_profile_client=None,
 ):
     if (
         quality not in ("preview", "standard", "high")
@@ -656,14 +701,8 @@ def adapt_board(
         renderer_integrity = verification["models"][model]
     from echotales.pipeline.bible.references import assign_narrated_in_place_positions
 
-    prior_positions = {seg.segment_id: (seg.story_pos, seg.story_pos_source) for seg in board.segments}
     board = assign_narrated_in_place_positions(board, _n_blocks_by_chapter(board, store))
-    story_pos_assignments = {
-        seg.segment_id: {"story_pos": seg.story_pos, "story_pos_source": seg.story_pos_source}
-        for seg in board.segments
-        if (seg.story_pos, seg.story_pos_source) != prior_positions.get(seg.segment_id)
-    }
-    story_pos_digest = _digest(story_pos_assignments)
+    story_pos_assignments = _narrated_positions(board)
     caption_receipts = None
     caption_receipts_digest = None
     if captions and not _has_narration_captions(board):
@@ -681,13 +720,21 @@ def adapt_board(
             if callable(unload):
                 unload()
         caption_receipts_digest = _digest(caption_receipts)
+    from echotales.pipeline.bible.world_profile import load_or_induce_world_profile
+
+    # The profile and captions run before diffusion so the reader and renderer do not share the 8 GB GPU.
+    may_induce = backend != "stub" and not plan_only
+    world_profile = load_or_induce_world_profile(
+        store, board.novel_id, allow_inference=may_induce,
+        client=world_profile_client if may_induce else None, before_inference=release_render,
+    )
     rendering_dependency = _render_dependency_digest(backend, renderer_integrity)
     from echotales.pipeline.render.continuity import apply_continuity
 
     digest, continuity = _adaptation_digest(
         board, data_root=data_root, source_key=source_key, quality=quality, backend=backend,
         source_metadata=source_metadata, rendering_dependency=rendering_dependency,
-        caption_receipts_digest=caption_receipts_digest, story_pos_digest=story_pos_digest,
+        caption_receipts_digest=caption_receipts_digest, world_profile_digest=world_profile.digest,
     )
     render_board = board.model_copy(deep=True)
     for panel in render_board.panels:
@@ -737,6 +784,7 @@ def adapt_board(
     }
     if resume and manifest_path.exists():
         manifest = json.loads(manifest_path.read_text())
+    manifest["world_profile"] = world_profile.manifest()
     if renderer_integrity is not None:
         manifest["renderer_integrity"] = renderer_integrity
     if story_pos_assignments:
@@ -748,7 +796,9 @@ def adapt_board(
     from echotales.pipeline.bible.design import build_design_plan
     from echotales.pipeline.render.spatial import plan_spatial
 
-    design = build_design_plan(store, render_board, data_root=data_root, quality=quality)
+    design = build_design_plan(
+        store, render_board, data_root=data_root, quality=quality, world_profile=world_profile,
+    )
     _write(out / "continuity.json", continuity)
     manifest["continuity_plan"] = "continuity.json"
     manifest["continuity_summary"] = {
@@ -785,7 +835,14 @@ def adapt_board(
         "prior_panel_count": len(arc_memory["records"]),
         "digest": arc_memory["digest"],
     }
-    plan = plan_sequence(board, quality="fast" if quality == "preview" else quality, arc_memory=arc_memory)
+    grounded_lighting = (
+        {pid: info.get("world_style", {}).get("lighting", "") for pid, info in design["panels"].items()}
+        if backend == "zimage" else None
+    )
+    plan = plan_sequence(
+        board, quality="fast" if quality == "preview" else quality, arc_memory=arc_memory,
+        grounded_lighting=grounded_lighting,
+    )
     apply_continuity(plan, continuity)
     _write(out / "storyboard.json", board.model_dump(mode="json"))
     if source_metadata is not None:
@@ -798,9 +855,6 @@ def adapt_board(
             json.loads(source_path.with_suffix(".meta.json").read_text(encoding="utf-8")),
         )
     if plan_only:
-        from echotales.pipeline.workers_local import fit_size
-
-        dimensions = {"16:9": (1024, 576), "9:16": (576, 1024), "2:3": (512, 768)}
         spatial_plans = {}
         for panel, entry in zip(render_board.panels, plan["panels"], strict=True):
             manifest.setdefault("anchors", {})[panel.panel_id] = _anchor_decision(
@@ -812,7 +866,7 @@ def adapt_board(
                 backend=backend,
             )
             state = continuity["panels"][panel.panel_id]
-            width, height = (state["width"], state["height"]) if state["locked_background"] else fit_size(*dimensions[entry["aspect_ratio"]])
+            width, height = _render_dimensions(backend, entry["aspect_ratio"], state)
             spatial_plans[panel.panel_id] = plan_spatial(
                 board,
                 panel,
@@ -863,7 +917,8 @@ def adapt_board(
                     raise ValueError("design sheet changed after rendering")
                 extra_manifests.append(json.loads(manifest_file.read_text(encoding="utf-8")))
             design = build_design_plan(
-                store, render_board, data_root=data_root, quality=quality, extra_manifests=extra_manifests
+                store, render_board, data_root=data_root, quality=quality, extra_manifests=extra_manifests,
+                world_profile=world_profile,
             )
             _write(out / "design.json", design)
     from echotales.pipeline.pages.adapt_export import export_adaptation
@@ -883,6 +938,7 @@ def adapt_board(
     embedding_missing = None
     manifest["embedding_status"] = "pending" if embedding_enabled else "disabled"
     spatial_plans = {}
+    token_counter = _zimage_token_counter(renderer_integrity.get("root")) if backend == "zimage" else None
     chapter_budget = {
         "preview": 0,
         "standard": max(1, len(board.panels) // 3),
@@ -899,6 +955,7 @@ def adapt_board(
             quality="fast" if quality == "preview" else quality,
             observations=tuple(observations),
             arc_memory=arc_memory,
+            grounded_lighting=grounded_lighting,
         )
         apply_continuity(plan, continuity)
         requests = []
@@ -944,7 +1001,20 @@ def adapt_board(
                     + ". Other dialogue speakers remain off camera"
                 )
             narrative_cues = _narrative_render_cues(panel, entry.get("modalities", ()))
-            protected["layer"] = narrative_cues[0]
+            if backend == "zimage":
+                # V1 removed collages by dropping "no montage"/"present events" instructions.
+                # Keep reviewed facts, story time and intentional montage in the prompt projection.
+                protected.pop("single_frame", None)
+                layer = {
+                    "memory": "subjective recollection",
+                    "lore": "illustrated historical context",
+                    "imagined": "imagined imagery",
+                    "dream": "dream imagery",
+                }.get(panel.layer.value)
+                if layer:
+                    protected["layer"] = layer
+            else:
+                protected["layer"] = narrative_cues[0]
             treatment_cues = narrative_cues[1:]
             if treatment_cues:
                 protected["adaptation_treatment"] = ". ".join(treatment_cues)
@@ -970,10 +1040,7 @@ def adapt_board(
             ):
                 if value and value.strip():
                     protected[key] = value
-            from echotales.pipeline.workers_local import fit_size
-
-            dimensions = {"16:9": (1024, 576), "9:16": (576, 1024), "2:3": (512, 768)}
-            width, height = (state["width"], state["height"]) if state["locked_background"] else fit_size(*dimensions[entry["aspect_ratio"]])
+            width, height = _render_dimensions(backend, entry["aspect_ratio"], state)
             spatial = plan_spatial(
                 board,
                 panel,
@@ -1001,17 +1068,12 @@ def adapt_board(
                             flags=re.IGNORECASE,
                         )
                     protected[key] = value
-            from echotales.pipeline.bible.world_style import (
-                NEUTRAL_STYLE_ANCHOR,
-                filter_outdoor_descriptors,
-            )
+            from echotales.pipeline.bible.world_style import NEUTRAL_STYLE_ANCHOR
             from echotales.pipeline.persona.prompt import fit_tiers_to_budget
 
             world_style = reference_info.get("world_style", {})
             world_lead = world_style.get("lead", NEUTRAL_STYLE_ANCHOR)
             world_setting = world_style.get("setting", "")
-            if world_style.get("scope") == "indoor" and world_setting:
-                world_setting = filter_outdoor_descriptors(world_setting)
             world_wardrobe = world_style.get("wardrobe", "")
             raw_props = world_style.get("props") or []
             props_clause = (
@@ -1020,52 +1082,54 @@ def adapt_board(
                 else str(raw_props)
             )
             design_keys = set(reference_info.get("design_clauses") or {}) if not panel.withheld else set()
-            tier2_keys = ("acting", "lighting", "concealment", "visibility", "reference_roles")
-            tier3_keys = (
-                "story_time",
-                "layer",
-                "adaptation_treatment",
-                "directing_rationale",
-                "match_cut_anchor",
-                "camera_axis",
-                "camera_pitch",
-            )
-            assigned_keys = {
-                "shot", "cast", "cast_count", "place", "visual",
-                *design_keys, *tier2_keys, *tier3_keys,
-            }
-            # STYLE_ANCHOR-first rule (v3 recipe): keep world_lead at the head of
-            # tier1 so diffusion sees the style anchor before framing or scene text.
-            # Tiered budget fitting keeps framing, cast, style lead, setting, and wardrobe
-            # from losing their slots to long rationale or spatial metadata (Spec 12).
+            scene_keys = ("shot", "cast", "cast_count", "place", "visual")
+            # The V3 medium leads before framing or scene text.
             tier1 = [
                 *([world_lead] if world_lead else []),
-                *(protected[k] for k in ("shot", "cast", "cast_count") if k in protected),
-                *(protected[k] for k in ("place",) if k in protected),
+                *(protected[k] for k in scene_keys[:-1] if k in protected),
                 *([world_setting] if world_setting else []),
-                *(protected[k] for k in ("visual",) if k in protected),
-                "no text, no lettering",
             ]
-            tier2 = [
-                *([world_wardrobe] if world_wardrobe else []),
-                *(protected[k] for k in sorted(design_keys) if k in protected),
-                *(protected[k] for k in tier2_keys if k in protected),
-                *([props_clause] if props_clause else []),
-                *(
-                    v for k, v in protected.items()
-                    if k not in assigned_keys and (k == "single_frame" or k.startswith("reviewed_"))
-                ),
-            ]
-            tier3 = [
-                *(protected[k] for k in tier3_keys if k in protected),
-                *(
-                    v for k, v in protected.items()
-                    if k not in assigned_keys and k != "single_frame" and not k.startswith("reviewed_")
-                ),
-            ]
+            appearance = [protected[k] for k in sorted(design_keys) if k in protected]
+            wardrobe = [world_wardrobe] if world_wardrobe else []
+            props = [props_clause] if props_clause else []
+            reviewed = [v for k, v in protected.items() if k.startswith("reviewed_")]
+            if backend == "zimage":
+                # V2/V3 needed colour and period dress without losing the shot, cast or action.
+                # Rationale and spatial extras share the space left after the essential treatment
+                # and a capped appearance tier for all visible characters.
+                essential = ("story_time", "lighting", "visual", "concealment", "visibility", "layer",
+                             "adaptation_treatment", "match_cut_anchor")
+                tier1.extend(protected[k] for k in essential if k in protected)
+                tier1.extend(reviewed)
+                assigned = {*scene_keys, *essential, *design_keys, "directing_rationale"}
+                optional = [
+                    *wardrobe, *props,
+                    *(v for k, v in protected.items() if k not in assigned and not k.startswith("reviewed_")),
+                    protected.get("directing_rationale", ""),
+                ]
+                tiers = [tier1, appearance, optional]
+            else:
+                tier1.extend([protected.get("visual", ""), "no text, no lettering"])
+                tier2_keys = ("acting", "lighting", "concealment", "visibility", "reference_roles")
+                tier3_keys = (
+                    "story_time", "layer", "adaptation_treatment", "directing_rationale",
+                    "match_cut_anchor", "camera_axis", "camera_pitch",
+                )
+                assigned = {*scene_keys, *design_keys, *tier2_keys, *tier3_keys}
+                tier2 = [
+                    *wardrobe, *appearance, *(protected[k] for k in tier2_keys if k in protected), *props,
+                    *(v for k, v in protected.items()
+                      if k not in assigned and (k == "single_frame" or k.startswith("reviewed_"))),
+                ]
+                tier3 = [
+                    *(protected[k] for k in tier3_keys if k in protected),
+                    *(v for k, v in protected.items()
+                      if k not in assigned and k != "single_frame" and not k.startswith("reviewed_")),
+                ]
+                tiers = [tier1, tier2, tier3]
             prompt = fit_tiers_to_budget(
-                [tier1, tier2, tier3],
-                limit=_prompt_token_limit(backend),
+                tiers, limit=_prompt_token_limit(backend), token_counter=token_counter,
+                tier_caps={1: 96} if token_counter is not None else None,
             )
             # Keep protected_coverage honest: never assert clauses dropped by token budgeting.
             protected = {k: v for k, v in protected.items() if v in prompt}
@@ -1175,6 +1239,7 @@ def adapt_board(
                     "reference_hashes": reference_hashes,
                     "context": seed_material,
                     "rendering_dependency": rendering_dependency,
+                    "world_profile_digest": world_profile.digest,
                 }
             )
             if anchor["applied"]:
@@ -1194,7 +1259,7 @@ def adapt_board(
                 resume
                 and old.get("request_digest") == key
                 and executed is not None
-                and _retry_request_matches(request, executed)
+                and _retry_request_matches(request, executed, backend)
                 and _receipt_matches_request(old.get("receipt", {}), executed, backend)
                 and _anchor_receipt_valid(old.get("receipt", {}), anchor)
                 and path.is_file()
@@ -1334,7 +1399,7 @@ def adapt_board(
                 original = all_requests.get(panel.panel_id)
                 if original is not None:
                     retry = dict(original, seed=(original["seed"] + 1) % (2**32))
-                    if (decision["reason"] == "unintentional_duplicate"
+                    if (backend != "zimage" and decision["reason"] == "unintentional_duplicate"
                             and not original.get("locked_background")):
                         retry["prompt"] += (
                             ". distinct composition and camera framing from previous panels"

@@ -98,6 +98,12 @@ def model_dir() -> Path:
     return root
 
 
+def load_tokenizer(root: Path | None = None):
+    from transformers import AutoTokenizer
+
+    return AutoTokenizer.from_pretrained(str((root or model_dir()) / "base/tokenizer"), local_files_only=True)
+
+
 def available_ram_gb() -> float:
     """MemAvailable in GB, or infinity where /proc is absent (the guard then does nothing rather than fail)."""
     try:
@@ -207,9 +213,8 @@ class LocalZImageWorker:
         """Stage 1: one embedding per prompt (second-to-last hidden state of the chat-templated prompt, as the pipeline
         does), computed with only the encoder on the card and freed before the transformer loads."""
         import torch
-        from transformers import AutoTokenizer
 
-        tok = AutoTokenizer.from_pretrained(str(self.root / "base/tokenizer"), local_files_only=True)
+        tok = load_tokenizer(self.root)
         from echotales.pipeline.render.coverage import check_token_limit
 
         for request in requests:

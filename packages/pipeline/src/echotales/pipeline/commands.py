@@ -2635,10 +2635,14 @@ def cmd_adapt(args: argparse.Namespace) -> int:
                 from echotales.pipeline.adaptation import (
                     _adaptation_digest,
                     _render_dependency_digest,
+                    _version_candidates,
                     verify_source,
                 )
+                from echotales.pipeline.bible.world_profile import load_or_induce_world_profile
+
                 base = paths.asset_dir(args.novel, 'adaptations', data_root=args.data_root) / f'ch{chapter:g}'
-                versions = sorted((p for p in base.glob('v*') if p.name[1:].isdigit()), key=lambda p: int(p.name[1:]), reverse=True)
+                versions = _version_candidates(base)
+                profile = None
                 for candidate in versions:
                     try:
                         saved = Storyboard.model_validate_json((candidate / 'storyboard.json').read_text(encoding='utf-8'))
@@ -2652,10 +2656,12 @@ def cmd_adapt(args: argparse.Namespace) -> int:
                         if rejection:
                             cache_failure = rejection
                             continue
+                        profile = profile or load_or_induce_world_profile(store, args.novel)
                         digest, _ = _adaptation_digest(
                             saved, data_root=args.data_root, source_key=source_key, quality=args.quality,
                             backend=args.backend, source_metadata=metadata,
                             rendering_dependency=_render_dependency_digest(args.backend, manifest.get('renderer_integrity')),
+                            world_profile_digest=profile.digest,
                         )
                         if manifest.get('digest') != digest:
                             continue

@@ -215,10 +215,10 @@ def _trim_phrase(text: str, max_words: int = 8, max_chars: int = 56) -> str:
     return s
 
 
-def _palette_phrase(source: Any) -> str:
+def _visual_phrase(source: Any, field: str) -> str:
     if not source:
         return ""
-    pal = _field(source, "palette")
+    pal = _field(source, field)
     if isinstance(pal, dict):
         val = pal.get("value", "")
     elif isinstance(pal, str):
@@ -286,11 +286,14 @@ def build_world_style_lead(
     raw_medium = _field(ws, "medium")
     medium = raw_medium.strip() if isinstance(raw_medium, str) else ""
     anchor = (style_anchor or "").strip() or medium or V3_DETAIL_TAIL
-    palette = _palette_phrase(visual_style) or _palette_phrase(ws)
+    palette = _visual_phrase(visual_style, "palette") or _visual_phrase(ws, "palette")
+    mood = _visual_phrase(visual_style, "lighting_mood")
     era_mat = build_era_material_phrase(ws)
     parts = [anchor]
     if palette:
         parts.append(f"{palette.rstrip('.')}.")
+    if mood:
+        parts.append(f"{mood.rstrip('.')}.")
     if era_mat:
         parts.append(f"{era_mat.rstrip('.')}.")
     return " ".join(parts)
@@ -425,7 +428,7 @@ def _scene_local_facts(
             item_blocks = set(range(item["block_from"], item["block_to"] + 1))
         else:
             continue
-        if not (item_blocks & target_blocks):
+        if not item_blocks or not item_blocks <= target_blocks:
             continue
         wardrobe = item.get("wardrobe")
         if isinstance(wardrobe, str) and wardrobe.strip() and wardrobe.strip() not in wardrobes:
@@ -440,18 +443,78 @@ def _scene_local_facts(
     return ", ".join(wardrobes), props
 
 
+def _normalized_words(text: str) -> str:
+    return " ".join(re.findall(r"[^\W_]+", text.casefold()))
+
+
+def _contains_phrase(text: str, phrase: str) -> bool:
+    return bool(phrase and f" {phrase} " in f" {text} ")
+
+
+_SCENE_TIME = re.compile(
+    r"\b(?:dawn|sunrise|daybreak|midday|noon|afternoon|sunset|dusk|nightfall|midnight|"
+    r"(?:early |late )?(?:morning|evening|night)|(?:am|pm) light)\b", re.IGNORECASE,
+)
+
+
+def _global_style_facts(facts: dict, scope: str) -> dict:
+    # In the paired ablation, global light-source nouns introduced objects unrelated to the beat.
+    # Keep scene nouns out of analogue, palette and mood even if the model repeats them there.
+    scene_terms = {
+        _normalized_words(value)
+        for key in (
+            "light_sources", "everyday_objects", "tech_artifacts", "architecture",
+            "architecture_hint", "transport", "scene_terms",
+        )
+        for value in _claim_values(facts, key)
+    }
+
+    def compact(value: str) -> str:
+        clauses = filter_outdoor_descriptors(value) if scope == "indoor" else value
+        return ", ".join(
+            clause.strip() for clause in re.split(r"[,;]", clauses) if clause.strip()
+            and not _SCENE_TIME.search(clause)
+            and not any(_contains_phrase(_normalized_words(clause), term) for term in scene_terms)
+        )
+
+    result = {key: value for key, value in facts.items() if key in (
+        "medium", "style_override", "tech_level", "real_world_analogue", "era", "palette",
+        "dress", "wardrobe", "colors_attire",
+    )}
+    for key in ("real_world_analogue", "era", "palette"):
+        values = _claim_values(facts, key, limit=1)
+        if values:
+            result[key] = compact(values[0])
+    if facts.get("visual_style"):
+        result["visual_style"] = {
+            key: compact(value) for key in ("palette", "lighting_mood")
+            for value in _claim_values(facts["visual_style"], key, limit=1)
+        }
+    for key in ("dress", "wardrobe", "colors_attire"):
+        if key in result:
+            result[key] = [part for value in _claim_values(facts, key) if (part := compact(value))]
+    return result
+
+
 def scene_style(
     segment,
     panel,
     *,
     extracted_facts: dict | None = None,
     style_override: str | None = None,
+    source_blocks: dict[int, str] | None = None,
 ) -> dict:
     """Assemble scene-local style metadata grounded in the panel and segment scope."""
     place = segment.place if segment else ""
     visual = panel.visual if panel else ""
     scope = classify_setting_scope(place, visual)
-    anchor = derive_novel_style_anchor(extracted_facts, style_override=style_override)
+    facts = extracted_facts or {}
+    anchor = derive_novel_style_anchor(_global_style_facts(facts, scope), style_override=style_override)
+    if anchor.startswith(f"{V3_DETAIL_TAIL} "):
+        # The paired V2 prompt restored colour. Put those cues next to the medium so the
+        # neutral chiaroscuro wording does not dominate the opening style instruction.
+        medium, _, detail = V3_DETAIL_TAIL.partition(", ")
+        anchor = f"{medium}, {anchor[len(V3_DETAIL_TAIL) + 1:]} {detail}"
 
     setting_clause = ""
     if isinstance(extracted_facts, dict):
@@ -461,10 +524,15 @@ def scene_style(
     if scope == "indoor" and setting_clause:
         setting_clause = filter_outdoor_descriptors(setting_clause)
 
-    target_blocks = set(panel.source_blocks) if (panel and panel.source_blocks) else (
-        set(range(segment.block_from, segment.block_to + 1)) if segment else set()
-    )
-    wardrobe_clause, local_props = _scene_local_facts(extracted_facts, target_blocks)
+    # References use the earliest panel block as the disclosure cutoff. A later block in a
+    # multi-block panel must not introduce a prop or identify a deliberately withheld person.
+    target_blocks = {min(panel.source_blocks)} if panel and panel.source_blocks and not panel.withheld else set()
+    local_text = [_normalized_words((source_blocks or {}).get(block, "")) for block in target_blocks]
+    light_sources = [
+        value for value in _claim_values(facts, "light_sources")
+        if any(_contains_phrase(text, _normalized_words(value)) for text in local_text)
+    ]
+    wardrobe_clause, local_props = _scene_local_facts(facts, target_blocks)
 
     return {
         "lead": anchor,
@@ -472,6 +540,7 @@ def scene_style(
         "place": place,
         "setting": setting_clause,
         "wardrobe": wardrobe_clause,
+        "lighting": ", ".join(light_sources),
         "mood": panel.emotion if panel else "",
         "props": local_props,
         "scope": scope,

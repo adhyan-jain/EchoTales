@@ -2295,6 +2295,15 @@ class Store(RepresentationMixin):
             (artifact_id, tier, json.dumps(list(read_set)), read_set_hash, payload),
         )
 
+    def load_artifact(self, artifact_id: str, tier: str, read_set_hash: str) -> str | None:
+        """Require both the current fingerprint and an active read set when reusing an artifact."""
+        row = self.conn.execute(
+            "SELECT payload_json FROM derived_artifact"
+            " WHERE id=? AND tier=? AND read_set_hash=? AND invalidated=0",
+            (artifact_id, tier, read_set_hash),
+        ).fetchone()
+        return row["payload_json"] if row is not None else None
+
     def invalidate_by_facts(self, changed_facts: Sequence[str]) -> int:
         """Invalidate artifacts whose read set intersects the changed facts.
 

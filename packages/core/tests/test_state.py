@@ -786,6 +786,16 @@ class TestEventLog:
 
 
 class TestInvalidation:
+    def test_artifact_lookup_matches_tier_hash_and_invalidation(self, store: Store) -> None:
+        with store.transaction():
+            store.record_artifact("a1", "TEXT", ["chapter:n:1"], "h1", '{"ok": true}')
+        assert store.load_artifact("a1", "TEXT", "h1") == '{"ok": true}'
+        assert store.load_artifact("a1", "TEXT", "other") is None
+        assert store.load_artifact("a1", "GRAPH", "h1") is None
+        with store.transaction():
+            store.invalidate_by_facts(["chapter:n:1"])
+        assert store.load_artifact("a1", "TEXT", "h1") is None
+
     def test_only_artifacts_touching_changed_facts_are_invalidated(self, store: Store) -> None:
         store.record_artifact("a1", "GRAPH", ["self:s_1", "self:s_2"], "h1", "{}")
         store.record_artifact("a2", "GRAPH", ["self:s_9"], "h2", "{}")

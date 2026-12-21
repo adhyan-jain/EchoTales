@@ -133,7 +133,8 @@ def test_v3_world_style_lead_and_negatives_modern_digital():
     seg = Segment(segment_id="s", chapter=1, block_from=0, block_to=1, layer=Layer.PRESENT, place="subway station")
     panel = Panel(panel_id="p", segment_id="s", layer=Layer.PRESENT, purpose=Purpose.BEAT, visual="Commuter checks phone", source_blocks=[0])
     style = scene_style(seg, panel, extracted_facts=modern_ws)
-    assert style["lead"] == lead
+    # The scene projection drops the global architecture, keeping the medium, palette and dress.
+    assert style["lead"] == lead.replace("concrete subway station, ", "")
     assert style["negative"] == neg
 
 
@@ -199,6 +200,7 @@ def test_adaptation_puts_world_lead_first_and_threads_negative_prompt_zimage(tmp
     monkeypatch.setattr(review_gate, "unlocked_reason", lambda *a: None)
     monkeypatch.setattr(model_lock, "require_model_lock", lambda *a: None)
     monkeypatch.setattr(admission, "verify_models", lambda: {"models": {"z-image-turbo": {"ok": True}}})
+    monkeypatch.setattr(adaptation, "_zimage_token_counter", lambda *a: lambda text: len(text.split()))
     monkeypatch.setattr(adaptation, "_run_factual_visual_audit", lambda _items: {"status": "skipped", "reason": "test"})
     monkeypatch.setattr(adaptation, "_embed", lambda _paths: ([], None, "missing"))
 
