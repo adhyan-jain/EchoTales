@@ -15,7 +15,8 @@ from __future__ import annotations
 
 import math
 import zlib
-from dataclasses import dataclass
+from collections import deque
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -111,33 +112,53 @@ class Measured:
     size: tuple[int, int]
     sub_lines: list[str] | None = None  # name card subtitle
     sfx: Image.Image | None = None
+    #: Words that did not fit. Verbatim source case when `carried` (the carry-forward path), else the legacy
+    #: upper-cased tail that was replaced by "...".
     lost: str = ""
+    #: `lost` is a carry-forward remainder to be set in a following balloon, not a clipped-away tail.
+    carried: bool = False
+    #: A balloon that continues an earlier one: it keeps the speaker's text but never grows a second tail.
+    continued: bool = False
+    #: The strip width this was measured against, so a continuation is set at the same measure.
+    panel_w: int = 0
+
+
+def letter_display_text(letter: Letter) -> str:
+    """What is drawn. `Letter.text` stays the evidence (receipts, source_span_id links); a rewrite for the page
+    lives in `display_text`, which only newer storyboards carry."""
+    return getattr(letter, "display_text", None) or letter.text
 
 
 def measure(
     idx: int, letter: Letter, style: StyleTable, layer: LayerStyle, *, panel_w: int, panel_h: int,
     scale_down: float = 1.0, max_h: int | None = None, big_sfx: bool = False, carry_overflow: bool = False,
+    page_w: int | None = None,
 ) -> Measured:
-    """Fit `letter`, keeping legacy clipping unless Q1 carry-forward is requested."""
+    """Fit `letter`; legacy clipping ends in "...", carry-forward keeps the unread words in `lost` (zero-drop)."""
     kind = letter.kind
     s = style.s
+    shown = letter_display_text(letter)
     if kind == LetterKind.SFX:
         target_w = panel_w * (0.45 if big_sfx else 0.28)
-        px = int(max(s(80), min(s(430), target_w / max(len(letter.text), 1) / 0.62)) * scale_down)
+        px = int(max(s(80), min(s(430), target_w / max(len(shown), 1) / 0.62)) * scale_down)
         px = min(px, int(panel_h * 0.5))
-        img = render_sfx(letter.text, px, layer.sfx_fill, layer.sfx_edge, seed=zlib.crc32(letter.text.encode()))
-        return Measured(idx, letter, kind, [letter.text], px, img.size, sfx=img)
+        img = render_sfx(shown, px, layer.sfx_fill, layer.sfx_edge, seed=zlib.crc32(shown.encode()))
+        return Measured(idx, letter, kind, [shown], px, img.size, sfx=img, panel_w=panel_w)
     fname, upper, share, padx, pady, inflate, fk = _SPEC[kind]
     padx, pady = s(padx), s(pady)
-    text = letter.text.upper() if upper else letter.text
+    text = shown.upper() if upper else shown
     sub = None
     if kind == LetterKind.NAME_CARD:
         name, _, rest = text.replace(" | ", "\n").partition("\n")
         text, sub = name.upper(), rest or None
     max_w = panel_w * share - 2 * padx
     max_h = max_h or int(panel_h * 0.8)
-    floor = max(s(style.min_font_px) - 0, 10) if panel_w >= s(480) else 8
     base = int(style.s(style.font_px) * fk * scale_down)
+    # The old floor dropped to 8 px for any panel under s(480), which is below legible on a phone-width page; a
+    # page-relative floor (2% of the page width) keeps lettering readable whatever shape the panel is.
+    floor = max(16, round((page_w or style.width) * 0.02))
+    if s(style.min_font_px) <= max(base, floor):
+        floor = max(floor, s(style.min_font_px))
     px = max(base, floor)
     while True:
         f = font(fname, px)
@@ -149,14 +170,25 @@ def measure(
             break
         px = max(px - 2, floor)
     lost = ""
-    if not carry_overflow and th * inflate + 2 * pady > max_h:
+    carried = False
+    if th * inflate + 2 * pady > max_h:
         keep = max(1, int((max_h - 2 * pady) / inflate // lh))
-        lost = " ".join(lines[keep:])
-        lines = lines[:keep]
-        lines[-1] = lines[-1].rstrip(" ,.;") + "..."
-        th = lh * len(lines)
-    # Q1's 21% clipped-balloon audit requires the opt-in path to grow/reflow
-    # instead of converting the tail of a beat into an ellipsis.
+        if not carry_overflow:
+            lost = " ".join(lines[keep:])
+            lines = lines[:keep]
+            lines[-1] = lines[-1].rstrip(" ,.;") + "..."
+            th = lh * len(lines)
+        elif kind != LetterKind.NAME_CARD:
+            # Q1's 21% clipped-balloon audit: the opt-in path must not turn the tail of a beat into an ellipsis, and
+            # growing without bound made balloons that no panel could hold. Cut at the line and hand the remaining
+            # words on verbatim (source case, taken from the text, not the upper-cased lines).
+            keep = max(keep, next((i for i, ln in enumerate(lines) if ln.strip()), 0) + 1)
+            consumed = sum(len(ln.split()) for ln in lines[:keep])
+            rest = shown.split()[consumed:]
+            if rest:
+                lost, carried = " ".join(rest), True
+                lines = lines[:keep]
+                th = lh * len(lines)
     tw = max(f.getlength(t) for t in lines)
     if sub_lines:
         tw = max(tw, max(font("reg", int(px * 0.78)).getlength(t) for t in sub_lines))
@@ -164,7 +196,31 @@ def measure(
     h = int(th * inflate + 2 * pady)
     if kind == LetterKind.NAME_CARD:
         w += s(24)
-    return Measured(idx, letter, kind, lines, px, (w, h), sub_lines=sub_lines, lost=lost)
+    return Measured(idx, letter, kind, lines, px, (w, h), sub_lines=sub_lines, lost=lost, carried=carried, panel_w=panel_w)
+
+
+def _continuation_letter(letter: Letter, words: str) -> Letter:
+    """A copy carrying only `words`; evidence `text` is untouched when a separate `display_text` exists."""
+    field = "display_text" if hasattr(letter, "display_text") else "text"
+    return letter.model_copy(update={field: words})
+
+
+def split_measured(
+    m: Measured, style: StyleTable, layer: LayerStyle, *, panel_w: int, panel_h: int,
+    page_w: int | None = None, max_h: int | None = None,
+) -> list[Measured]:
+    """Chunks of `m` whose words, joined, are the whole letter; only the final chunk could still carry `lost`, and
+    it never does. Each continuation keeps the speaker and `source_span_id` so evidence links survive."""
+    chunks = [replace(m, lost="", carried=False)] if m.lost else [m]
+    cur = m
+    while cur.lost:
+        nxt = measure(m.idx, _continuation_letter(m.letter, cur.lost), style, layer, panel_w=panel_w, panel_h=panel_h,
+                      max_h=max_h, carry_overflow=True, page_w=page_w)
+        words = letter_display_text(nxt.letter).split()
+        own = " ".join(words[:len(words) - len(nxt.lost.split())])
+        chunks.append(replace(nxt, letter=_continuation_letter(m.letter, own), lost="", carried=False, continued=True))
+        cur = nxt
+    return chunks
 
 
 # --------------------------------------------------------------------------- SFX
@@ -388,8 +444,9 @@ def draw_letter(
             d.rounded_rectangle(lay.bx(box, -o), max(r - o * SS, 2), fill=fill)
             tail_poly(fill, shrink=o * 1.2)
     elif kind == LetterKind.SHOUT:
-        pts = _spiky(box, zlib.crc32(m.letter.text.encode()))
-        pts_in = _spiky(box, zlib.crc32(m.letter.text.encode()), 0.965)
+        seed = zlib.crc32(letter_display_text(m.letter).encode())
+        pts = _spiky(box, seed)
+        pts_in = _spiky(box, seed, 0.965)
         d.polygon([lay.p(*p) for p in pts], fill=black)
         tail_poly(black)
         d.polygon([lay.p(*p) for p in pts_in], fill=fill)
@@ -497,7 +554,7 @@ class Overflow:
     idx: int
     kind: str
     lost_text: str
-    reason: str  # truncated | unplaced
+    reason: str  # truncated | unplaced | carry_next_panel (nothing lost, set in a later panel) | continued (info)
 
 
 def _integral(a: np.ndarray) -> np.ndarray:
@@ -539,6 +596,13 @@ class CostMap:
         r0, r1, c0, c1 = self._cells(b, clearance)
         self.occ[r0:r1, c0:c1] = 1.0
 
+    def block_segment(self, p0: tuple[float, float], p1: tuple[float, float], half_width: int) -> None:
+        """Reserve the band a tail occupies; blocking only the box left later balloons free to cover an earlier tail."""
+        n = max(math.ceil(math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / (self.cell / 2)), 1)
+        for i in range(n + 1):
+            x, y = p0[0] + (p1[0] - p0[0]) * i / n, p0[1] + (p1[1] - p0[1]) * i / n
+            self.block((x, y, x, y), half_width)
+
     def best(self, size: tuple[int, int], align: str | None, margin: int, prev_row: int) -> tuple[int, int] | None:
         c = self.cell
         cw, ch = max(math.ceil(size[0] / c), 1), max(math.ceil(size[1] / c), 1)
@@ -576,33 +640,93 @@ def _nearest_on_box(face: Box, frm: tuple[float, float]) -> tuple[float, float]:
     return (min(max(frm[0], face[0]), face[2]), min(max(frm[1], face[1]), face[3]))
 
 
+_SLOT_RANK = {"left": 0, "center": 1, "right": 2}
+
+
+def map_speakers_to_boxes(
+    cast, face_boxes: list[Box] | None, person_boxes: list[Box] | None = None, spatial_blocking: dict | None = None,
+) -> dict[str, Box]:
+    """Name each detected face, or return {} when the mapping would be a guess.
+
+    Unlabelled detector boxes used to be handed the speaker whenever a panel held exactly one face, so a tail
+    pointed at a bystander whenever the speaker was off-panel. Only two sources are trusted: explicit left/right/centre
+    blocking that covers every visible cast member with as many faces, or a single member with a single face."""
+    if face_boxes is None:
+        return {}
+    anchors = list(face_boxes)
+    if person_boxes:
+        anchors = [f for f in anchors if any(
+            p[0] <= (f[0] + f[2]) / 2 <= p[2] and p[1] <= (f[1] + f[3]) / 2 <= p[3] for p in person_boxes)]
+    ids = [c.entity_id for c in cast if not getattr(c, "withheld", False)]
+    if not ids or not anchors:
+        return {}
+    slots = {a.get("entity_id"): a.get("position") for a in (spatial_blocking or {}).get("actors", [])}
+    ranks = [_SLOT_RANK.get(slots.get(i)) for i in ids]
+    if None not in ranks and len(set(ranks)) == len(ranks) == len(anchors):
+        ordered_ids = [i for _, i in sorted(zip(ranks, ids, strict=True))]
+        ordered = sorted(anchors, key=lambda b: b[0] + b[2])
+        return dict(zip(ordered_ids, ordered, strict=True))
+    if len(ids) == 1 and len(anchors) == 1:
+        return {ids[0]: anchors[0]}
+    return {}
+
+
+def _segment_hits_box(p0: tuple[float, float], p1: tuple[float, float], box: Box, pad: float = 0) -> bool:
+    """Liang-Barsky: does the segment p0-p1 touch `box` grown by `pad`?"""
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    lo, hi = 0.0, 1.0
+    for d, q in ((-dx, p0[0] - (box[0] - pad)), (dx, (box[2] + pad) - p0[0]),
+                 (-dy, p0[1] - (box[1] - pad)), (dy, (box[3] + pad) - p0[1])):
+        if d == 0:
+            if q < 0:
+                return False
+            continue
+        t = q / d
+        if d < 0:
+            lo = max(lo, t)
+        else:
+            hi = min(hi, t)
+        if lo > hi:
+            return False
+    return True
+
+
+def _tail_segment(box: Box, tip: tuple[int, int], max_len: float) -> tuple[tuple[float, float], tuple[float, float]]:
+    """Balloon-edge start and the end of the tail as `draw_letter` paints it (clipped to `max_len`)."""
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    _, end, _, length = _tail_geometry(box, tip, half_w=0, max_len=max_len)
+    dist = math.hypot(end[0] - cx, end[1] - cy) or 1.0
+    ux, uy = (end[0] - cx) / dist, (end[1] - cy) / dist
+    return (end[0] - ux * length, end[1] - uy * length), end
+
+
 def tail_target(
     box: Box, faces: dict[str, Box], speaker_id: str | None, all_faces: list[Box], centroid: tuple[int, int] | None,
     gap: int,
 ) -> tuple[int, int] | None:
-    """Where a tail points. A known speaker face wins; with exactly one face in the panel it is the speaker; with
-    none known but a named speaker, the panel's skin/salience centroid (someone speaks, so a head is somewhere).
-    Narrator letters never get a tail."""
-    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    """Where a tail points: the named speaker's face, else nowhere. The sole-face and centroid fallbacks pointed
+    tails at bystanders (a speaker off-panel, a second person unlabelled); a letter with no tail is read as
+    off-panel speech, a wrong tail is read as a wrong speaker. `all_faces`, `centroid` and `gap` stay in the
+    signature for existing callers."""
     face = faces.get(speaker_id) if speaker_id else None
-    if face is None and len(all_faces) == 1:
-        face = all_faces[0]
-    if face is not None:
-        px, py = _nearest_on_box(face, (cx, cy))
-        fx, fy = (face[0] + face[2]) / 2, (face[1] + face[3]) / 2
-        # Stop short of the face centre: the tip touches the head's edge, it does not enter the eyes.
-        return int(px + (fx - px) * 0.12), int(py + (fy - py) * 0.12)
-    if speaker_id and centroid:
-        return centroid
-    return None
+    if face is None:
+        return None
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    px, py = _nearest_on_box(face, (cx, cy))
+    fx, fy = (face[0] + face[2]) / 2, (face[1] + face[3]) / 2
+    # Stop short of the face centre: the tip touches the head's edge, it does not enter the eyes.
+    return int(px + (fx - px) * 0.12), int(py + (fy - py) * 0.12)
 
 
 def place_panel(
     panel_id: str, rect: Box, measured: list[Measured], *, style: StyleTable, layer: LayerStyle,
     weight: np.ndarray | None, faces: dict[str, Box], obstacles: list[Box], centroid: tuple[int, int] | None,
-    redo,
+    redo=None, allow_split: bool = True, carry_next_panel: bool = True,
 ) -> tuple[list[tuple[Measured, Box, tuple[int, int] | None]], list[Overflow]]:
-    """Choose a box for each letter. `redo(m, scale_down)` re-measures a letter smaller when it finds no room."""
+    """Choose a box for each letter. `redo(m, scale_down)` re-measures a letter smaller when it finds no room.
+
+    Nothing is dropped: a carry-forward remainder becomes continuation balloons placed right after it, and a letter
+    (or continuation) with no room is reported as `carry_next_panel` for the caller to set on the next panel."""
     s = style.s
     cell = max(s(16), 6)
     all_faces = list(faces.values())
@@ -611,15 +735,24 @@ def place_panel(
     over: list[Overflow] = []
     prev_row = 0
     margin = s(40)
+    taken: list[Box] = []
+    pw, ph = rect[2] - rect[0], rect[3] - rect[1]
+
+    def default_redo(m: Measured, att: float) -> Measured:
+        return measure(m.idx, m.letter, style, layer, panel_w=m.panel_w or pw, panel_h=ph, scale_down=att,
+                       carry_overflow=m.carried or m.continued, page_w=style.width)
+
+    redo = redo or default_redo
     # Balloons first in reading order, SFX last: sound effects take whatever art the balloons left free.
-    order = [m for m in measured if m.kind != LetterKind.SFX] + [m for m in measured if m.kind == LetterKind.SFX]
-    for m in order:
-        if m.lost:
+    queue = deque([m for m in measured if m.kind != LetterKind.SFX] + [m for m in measured if m.kind == LetterKind.SFX])
+    while queue:
+        m = queue.popleft()
+        if m.lost and not m.carried:
             over.append(Overflow(panel_id, m.idx, m.kind.value, m.lost, "truncated"))
         pos = None
         cur = m
         for att in (1.0, 0.88, 0.78):
-            cur = m if att == 1.0 else redo(m, att)
+            cur = m if att == 1.0 else replace(redo(m, att), continued=m.continued)
             align = "center" if cur.kind in CENTRED else ("left" if cur.kind == LetterKind.NAME_CARD else None)
             if cur.kind == LetterKind.SFX:
                 pos = cm.best(cur.size, None, s(10), 0)
@@ -628,14 +761,39 @@ def place_panel(
             if pos:
                 break
         if pos is None:
-            over.append(Overflow(panel_id, m.idx, m.kind.value, m.letter.text, "unplaced"))
+            if not carry_next_panel:
+                over.append(Overflow(panel_id, m.idx, m.kind.value, m.letter.text, "unplaced"))
+                continue
+            # A continuation that fails takes the rest of its letter with it, so the next panel reads in order.
+            carried = [letter_display_text(m.letter)]
+            while queue and queue[0].continued and queue[0].idx == m.idx:
+                carried.append(letter_display_text(queue.popleft().letter))
+            over.append(Overflow(panel_id, m.idx, m.kind.value, " ".join(carried), "carry_next_panel"))
             continue
+        if cur.lost and cur.carried:
+            if allow_split:
+                over.append(Overflow(panel_id, cur.idx, cur.kind.value, cur.lost, "continued"))
+                first, *rest = split_measured(cur, style, layer, panel_w=cur.panel_w or pw, panel_h=ph, page_w=style.width)
+                queue.extendleft(reversed(rest))
+                cur = first
+            else:
+                over.append(Overflow(panel_id, cur.idx, cur.kind.value, cur.lost, "carry_next_panel"))
         box = (pos[0], pos[1], pos[0] + cur.size[0], pos[1] + cur.size[1])
         tip = None
-        if cur.kind in TAILED:
+        if cur.kind in TAILED and not cur.continued:
             tip = tail_target(box, faces, cur.letter.speaker_id, all_faces, centroid, s(24))
+        if tip is not None:
+            start, end = _tail_segment(box, tip, s(210))
+            # Suppress the tail rather than stab a bystander's face or an earlier balloon: a missing tail reads as
+            # off-panel speech, a tail through someone else reads as that person speaking.
+            rivals = [b for sid, b in faces.items() if sid != cur.letter.speaker_id] + taken
+            if any(_segment_hits_box(start, end, b) for b in rivals):
+                tip = None
         pad = s(46) if cur.kind in TAILED else s(22)
-        cm.block((box[0], box[1], box[2], box[3] + (s(90) if tip else 0)), pad)
+        cm.block(box, pad)
+        if tip is not None:
+            cm.block_segment(_tail_segment(box, tip, s(210))[0], tip, s(18))
+        taken.append(box)
         if cur.kind != LetterKind.SFX:
             prev_row = max(prev_row, (box[1] - rect[1]) // cell)
         out.append((cur, box, tip))

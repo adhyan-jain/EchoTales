@@ -3,17 +3,29 @@ from __future__ import annotations
 
 import base64
 import io
+import logging
+from functools import lru_cache
+
+log = logging.getLogger(__name__)
+_warned_no_detector = False
+
+
+@lru_cache(maxsize=4)
+def _load_session(repo, filename):
+    """One ONNX session per detector: rebuilding it for every panel re-read the model from disk each call."""
+    import onnxruntime as ort
+    from huggingface_hub import hf_hub_download
+
+    path = hf_hub_download(repo, filename, local_files_only=True)
+    return ort.InferenceSession(path, providers=['CPUExecutionProvider'])
 
 
 def _detect(image, repo, filename, threshold):
     """Return non-overlapping boxes using a locally cached detector."""
     import numpy as np
-    import onnxruntime as ort
-    from huggingface_hub import hf_hub_download
     from PIL import Image
 
-    path = hf_hub_download(repo, filename, local_files_only=True)
-    session = ort.InferenceSession(path, providers=['CPUExecutionProvider'])
+    session = _load_session(repo, filename)
     arr = (np.asarray(image.resize((640, 640), Image.Resampling.BILINEAR), dtype=np.float32) / 255).transpose(2, 0, 1)[None]
     out = session.run(None, {'images': arr})[0][0]
     preds = out if out.shape[0] == 5 else out.T
@@ -41,6 +53,31 @@ def detect_faces(image):
 
 def detect_persons(image):
     return _detect(image, 'deepghs/anime_person_detection', 'person_detect_v1.3_s/model.onnx', 0.35)
+
+
+def _safe(detector, image):
+    """None means the detector is unavailable; [] means it ran and found nothing, which lettering must tell apart."""
+    global _warned_no_detector
+    try:
+        return detector(image)
+    except (ImportError, OSError, RuntimeError) as exc:
+        if not _warned_no_detector:
+            _warned_no_detector = True
+            log.warning('anchor detectors unavailable (%s); speaker tails are suppressed rather than guessed', exc)
+        return None
+
+
+def safe_detect_faces(image):
+    return _safe(detect_faces, image)
+
+
+def safe_detect_persons(image):
+    return _safe(detect_persons, image)
+
+
+def detect_panel_boxes(image):
+    """Faces and persons for lettering; `single_subject` keeps the strict detectors because it must fail loudly."""
+    return {'faces': safe_detect_faces(image), 'persons': safe_detect_persons(image)}
 
 
 def single_subject(reference, image):
