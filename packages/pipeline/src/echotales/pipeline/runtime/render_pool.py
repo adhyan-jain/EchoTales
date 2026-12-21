@@ -34,9 +34,9 @@ def _serve(pipe, prompts):
         pipe.close()
 
 
-def stop_worker(worker):
+def stop_worker(worker, grace=5):
     """Bound cleanup even if a GPU child stops responding during teardown."""
-    worker.join(timeout=5)
+    worker.join(timeout=grace)
     if worker.is_alive():
         worker.terminate()
         worker.join(timeout=5)
@@ -78,14 +78,19 @@ class RenderPool:
         if self.worker is None:
             return
         worker = self.worker
+        acknowledged = False
         try:
             if not abort:
                 self.exchange(None)
+                acknowledged = True
         finally:
             self.pipe.close()
-            stop_worker(worker)
+            # The RI ch1 v8 run (2026-12-21) died at its first scene's embedding step: under host memory
+            # pressure the acknowledged worker took more than 5 s to free the image model, was terminated
+            # (exit -15) and the run raised. A worker that answered the shutdown has finished its work.
+            stop_worker(worker, grace=60 if acknowledged else 5)
             self.worker = None
-        if not abort and worker.exitcode:
+        if not abort and worker.exitcode and not (acknowledged and worker.exitcode < 0):
             raise RuntimeError(f"render worker failed (exit {worker.exitcode})")
 
 
