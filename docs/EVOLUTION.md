@@ -10089,6 +10089,10 @@ The owner clarified the end goal: ChatGPT's character design and image direction
 Commits 9e251d96 and 210486e9. The panel prompts for RI ch1 carried things the scene never said ("Ancestors", "crimson", "Korean") and put rain over an indoor prayer. Root cause was the storyboard layer inventing content: a keyword prop table plus later-chapter prop cancellation in `storyboard/story_grounding.py`, a single-word "showing ..." injection in `storyboard/qa_audits.py`, world-profile induction that read the whole volume instead of the chapters up to the current one, and `bible/world_style.py` accumulating rain across a segment and ranking it above an indoor scope. All four are removed. `storyboard/scene_objects.py` (`project_scene`, `visual_text`, `block_evidence`) now keeps only objects the scene states and drops addressees who are absent; `SceneFrame` resolves one frame per panel, so weather no longer leaks across panels and an indoor scope wins over rain. `bible/world_profile.py` takes `through_chapter`, so a later chapter cannot change an earlier panel (the same prefix rule as the faithfulness check). Measured: 0 of 64 dispatched RI ch1 prompts contain "Ancestors", "crimson" or "Korean"; full suite 4489 passed, 35 skipped, 1 xfailed. Details and the version verdicts are in HANDOFF section 26.
 
 
+### 4.212 Reversal: the V3 portrait paste is removed from the face redraw *(2026-12-22)*
+
+Commit 1922a1e7. The V3 look pasted the reference portrait over a detected face before the low-strength redraw. At equal seeds on 7 RI ch1 panels the pasted portrait hazed lines, glowed on turned heads and wiped wounds, with no closer likeness by eye (Claude's viewing only, no metric, not owner-reviewed). `render/anchor.py` `detail_face` no longer takes or pastes a portrait; the redraw is driven by the actor's words plus reviewed facts about the person, and a defaulted age of "adult" is no longer stated. Reversible from git. Details in HANDOFF section 27.
+
 ## Archived HANDOFF resume block (2026-12-07 to 2026-12-09, moved 2026-12-22)
 
 Superseded by `docs/status/WORKING_STATE.md`.

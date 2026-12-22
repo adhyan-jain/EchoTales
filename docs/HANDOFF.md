@@ -708,3 +708,39 @@ Claude checked these against the v9 dispatched prompts and the code. The plan ca
     - *Quoted words:* "a layer of crimson 'veil,'" was dialogue with a speaker and a balloon. Of the shipped databases' dialogue spans, 333 fit the pattern first measured (RI 105, LotM 68, ORV 160); in a sample of 22 RI cases, about 4 were real utterances ("He said 'good' three times"), so a verb of saying or thinking just before the quote keeps it as speech. No precision was measured against gold.
     - `PIPELINE_VERSION` was not bumped, because that would refuse every existing database for real renders. **A database built before this change keeps the old spans until it is rebuilt** (`scripts/eval/local_source_build.py`).
     - `ri_reviewed_plan.py` and `ri_reviewed_render.py` take `--novel RI|LOTM|ORV`; the work folders are `data/scratch/lotm_n5` and `data/scratch/orv_n6`.
+
+## 27. Cast, staging, object close-ups and the face redraw, RI ch1 (2026-12-22, 14 commits `3fcf3eb8`..`4f997a37`)
+
+Pictures were judged by Claude's eye only. No metric was run and the owner has not reviewed the draws after v15.
+
+- **Cast and expression:** crowds are cast as the fighters and factions the scene describes (`3fcf3eb8`); each person
+  gets their own expression, reviewed cast faces and fitting dress (`7bc2bfe5`); the feelings a scene actually uses
+  are known and close-ups are kept to things the room shows (`c1667311`).
+- **Staging:** talking-head panels get something to show and a feeling from the text before they are drawn
+  (`24f431db`, `storyboard/staging.py`).
+- **Ladders:** rank ladders are learned from the novel's own text, with the chapter that shows each claim
+  (`b4ae340c`). Not run with the model on a real novel; nothing reads them yet.
+- **Style trial:** one render can take a style without recording it as the owner's approval (`267ce4d7`).
+- **Prompt fixes:** an object close-up gets no facial expression and no cut-off last word (`4eebd70f`); "opening
+  ceremony" is not read as an opening in a wall (`a4163b20`); an object close-up with nobody in its cast puts the shot
+  and subject first and drops clothing, face, wardrobe and other-prop words (`f3dffdc7`), and drops the book's words
+  when they name a person (`4f997a37`).
+- **Face redraw:** the portrait paste is removed (`1922a1e7`, EVOLUTION 4.212).
+- **Removal and docs:** the unused stage-two prompt writer is deleted (`fec6dfa7`); working state and resume pointers
+  (`58a9e509`, `b7ac8690`).
+
+Measured:
+- Prompt capture without drawing: the five RI ch1 object close-ups (p015i, p031i, p033i, p065i, p070i) start with
+  "extreme close-up" and carry no robe, face or wardrobe words and no face anchors.
+- 11 panels drawn, all succeeded on the draws that are kept. Peak GPU memory on successful draws 7,097 to 7,326 MiB.
+- Two guard stops near 7,742 MiB (limit 7,680) while another process shared the GPU. The other process as the cause is
+  inferred, not proven. The guard was not raised; the panels were redrawn one per model load.
+
+Seen in those 11 panels (they were drawn before "adult" was removed from the trial style):
+- p038: elders are distinct, but lowered eyes read as black holes, tears as blobs and the red hair as neon.
+- p033i drew a sideways sleeping face instead of a forehead knocking; p065i put a lantern street across the forehead.
+- p071: Fang Yuan looks about twenty; the text says fifteen (ch3, ch14, ch28).
+
+Cleanup note (2026-12-22): 27 GB of unused models and temporary files were removed (amount as recorded at the time,
+not re-measured). Rerunning `scripts/diagnostic/wan_f.py` or the TTS bake-off needs the models downloaded again.
+`qwen3.5:9b` is no longer in Ollama but is still named in `knowledge/breakdown/eval.py:35`.
