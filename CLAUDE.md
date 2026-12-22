@@ -22,6 +22,7 @@ alone — read the source doc for the thing you're touching:
 - [`docs/design/community_roadmap.md`](docs/design/community_roadmap.md) — product framing and M0–M5 milestone context (visual stages governed by `docs/design/v68_plan.md`).
 - [`docs/design/plans.md`](docs/design/plans.md) — original phase-by-phase specification (architecture reference; superseded as execution plan).
 - [`docs/design/details.md`](docs/design/details.md) — per-file design rationale.
+- [`docs/status/WORKING_STATE.md`](docs/status/WORKING_STATE.md) — **read first after a context reset**: goal, latest owner feedback, next step.
 - [`docs/HANDOFF.md`](docs/HANDOFF.md) — **current open tasks and v68 Stage status only** (`Pick up here`). Resolved/superseded items move to [`docs/EVOLUTION.md`](docs/EVOLUTION.md) or [`docs/archive/`](docs/archive/).
 - [`docs/EVOLUTION.md`](docs/EVOLUTION.md) — append-only log of architecture decisions and reversals with measured reasons.
 
