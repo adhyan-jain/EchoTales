@@ -10,6 +10,7 @@ from itertools import pairwise
 
 log = logging.getLogger(__name__)
 _warned_no_detector = False
+PERFORMER_PORTRAIT = "performer_portrait"
 
 
 @lru_cache(maxsize=4)
@@ -91,7 +92,27 @@ def map_faces_to_cast(actors, faces, persons):
     """Map the full cast or abstain, since detector rank once attached tails to bystanders."""
     from .spatial import order_explicit_slots
 
-    if not actors or faces is None or persons is None or len(actors) != len(faces) or len(faces) != len(persons):
+    if not actors or faces is None or persons is None:
+        return {}
+    if len(actors) == 1 and len(faces) > 1 and actors[0].get("source_type") == PERFORMER_PORTRAIT:
+        from .subjects import is_anonymous
+
+        if not is_anonymous(actors[0]["self_id"]):
+            return {}
+        # A group counted as one actor, so the old equal-count rule abstained on its crowd.
+        # Twice the area is about 40% larger per side for similar boxes, beyond a small detector variation.
+        def area(box):
+            return (box[2] - box[0]) * (box[3] - box[1])
+
+        face, *others = sorted(faces, key=area, reverse=True)
+        if area(face) < 2 * area(others[0]):
+            return {}
+        # Clipping to the detected extent preserves every possible overlap with another face.
+        crop = _crop_box(face, max(box[2] for box in faces), max(box[3] for box in faces))
+        if any(_overlaps(crop, other) for other in others):
+            return {}
+        faces = [face]
+    elif len(actors) != len(faces) or len(faces) != len(persons):
         return {}
     owners = {}
     for face in faces:

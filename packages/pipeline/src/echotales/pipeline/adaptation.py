@@ -6,11 +6,13 @@ import hashlib
 import json
 import re
 import shutil
+from contextlib import suppress
 from itertools import pairwise
 from pathlib import Path
 
 from echotales.pipeline import paths
 from echotales.pipeline.persistence import atomic_write as _atomic_write
+from echotales.pipeline.render.anchor import PERFORMER_PORTRAIT
 from echotales.pipeline.runtime.render_pool import (
     prepare_render,
     release_render,
@@ -347,35 +349,43 @@ def _version_candidates(base):
     return sorted(candidates, key=lambda p: int(p.name[1:].split("_", 1)[0]), reverse=True)
 
 
-def _plan_face_anchors(panel, entry, reference_info, spatial, *, quality, backend, token_counter=None, absent=None):
-    """Carry visible identities through detector assignment, even if only one has an approved reference.
+_CONCEALED_FACE = re.compile(
+    r"\b(?:back(?:s|wards)?|rear(?:[- ]facing| view)?|turned away|facing away|faceless|mask(?:ed)?|"
+    r"hood(?:ed)?|silhouette|obscur(?:ed|es)|hidden|conceal(?:ed)?)\b", re.I,
+)
+_OFF_CAMERA = re.compile(r"\b(?:off[- ]?(?:camera|screen)|out(?:side)? (?:of )?(?:the )?(?:frame|shot|view))\b", re.I)
+
+
+def _face_anchor_skip_reason(panel, quality, backend):
+    from echotales.pipeline.storyboard.schema import Shape
+
+    if backend != "zimage":
+        return "backend_does_not_use_zimage_anchor"
+    if quality != "high":
+        return "anchor_requires_high_quality"
+    if panel.withheld:
+        return "identity_withheld"
+    if panel.shape == Shape.TEXT_ONLY:
+        return "text_only"
+    if panel.invented or not panel.cast or any(member.invented for member in panel.cast):
+        return "requires_known_visible_cast"
+    if len({member.entity_id for member in panel.cast}) != len(panel.cast):
+        return "ambiguous_visible_cast"
+    if _CONCEALED_FACE.search(" ".join((panel.visual, panel.camera_axis, panel.camera_pitch))):
+        return "face_may_be_concealed"
+    return None
+
+
+def _plan_face_anchors(
+    panel, entry, reference_info, spatial, *, quality, backend, token_counter=None, absent=None, performer=None,
+):
+    """Carry visible identities through detector assignment, even if only one has a reference.
 
     V3 detailed faces in wide and medium shots. RI chapter 1 shipped zero
     anchor applications across 64 panels, so shot labels and face words
     cannot gate a face the detector can actually identify.
     """
-    from echotales.pipeline.storyboard.schema import Shape
-
-    reason = None
-    if backend != "zimage":
-        reason = "backend_does_not_use_zimage_anchor"
-    elif quality != "high":
-        reason = "anchor_requires_high_quality"
-    elif panel.withheld:
-        reason = "identity_withheld"
-    elif panel.shape == Shape.TEXT_ONLY:
-        reason = "text_only"
-    elif panel.invented or not panel.cast or any(member.invented for member in panel.cast):
-        reason = "requires_known_visible_cast"
-    elif len({member.entity_id for member in panel.cast}) != len(panel.cast):
-        reason = "ambiguous_visible_cast"
-    elif re.search(
-        r"\b(?:back(?:s|wards)?|rear(?:[- ]facing| view)?|turned away|facing away|faceless|mask(?:ed)?|hood(?:ed)?|silhouette|obscur(?:ed|es)|hidden|conceal(?:ed)?)\b",
-        " ".join((panel.visual, panel.camera_axis, panel.camera_pitch)),
-        re.I,
-    ):
-        reason = "face_may_be_concealed"
-    if reason:
+    if reason := _face_anchor_skip_reason(panel, quality, backend):
         return {"applied": False, "reason": reason, "conditioning_mode": "prompt_only"}
 
     slots = {actor["entity_id"]: actor["position"] for actor in spatial["blocking"]["actors"]
@@ -390,6 +400,9 @@ def _plan_face_anchors(panel, entry, reference_info, spatial, *, quality, backen
                            and event.get("from") == member.persona_id), member.persona_id)
         actor = {"index": i, "self_id": member.entity_id, "persona_id": persona_id,
                  "position": slots.get(member.entity_id)}
+        if performer and performer["self_id"] == member.entity_id:
+            actors.append(actor | performer)
+            continue
         eligible = [ref for ref in reference_info.get("face_anchors", [])
                     if ref["self_id"] == member.entity_id
                     and (persona_id is None or ref["persona_id"] == persona_id)]
@@ -399,7 +412,11 @@ def _plan_face_anchors(panel, entry, reference_info, spatial, *, quality, backen
             actor["prompt"] = _face_prompt(panel, member, entry, reference_info, ref["traits"], token_counter, absent=absent)
         actors.append(actor)
     planned = any(actor.get("prompt") for actor in actors)
-    return {"planned": planned, "actors": actors, "reason": "approved_scoped_faces" if planned else "no_approved_reference",
+    reason = "no_approved_reference"
+    if planned:
+        reason = ("approved_scoped_faces" if any(a.get("path") and a.get("source_type") != PERFORMER_PORTRAIT
+                                                for a in actors) else PERFORMER_PORTRAIT)
+    return {"planned": planned, "actors": actors, "reason": reason,
             "conditioning_mode": "zimage_face_anchors" if planned else "prompt_only"}
 
 
@@ -1141,6 +1158,60 @@ def adapt_board(
     manifest["embedding_status"] = "pending" if embedding_enabled else "disabled"
     spatial_plans = {}
     token_counter = _zimage_token_counter(renderer_integrity.get("root")) if backend == "zimage" else None
+    performer_keys = {}
+    performer_refs = {}
+    if backend == "zimage" and quality == "high":
+        from echotales.pipeline.render.performer_portraits import (
+            generate_performer_portraits,
+            portrait_prompt,
+        )
+
+        jobs = {}
+        for original, panel in zip(board.panels, render_board.panels, strict=True):
+            slot = performer_slots.get(panel.panel_id)
+            if (slot is None or all(member.entity_id != slot.role_id for member in panel.cast)
+                    or _face_anchor_skip_reason(panel, quality, backend)):
+                continue
+            state = continuity["panels"][panel.panel_id]
+            # Subject projection can replace the original visual, and a locked view can override its camera.
+            view = " ".join((original.visual, panel.visual, panel.camera_axis, panel.camera_pitch,
+                             state.get("camera_axis", ""), state.get("camera_pitch", ""),
+                             state["protected"].get("set_camera", "")))
+            if _CONCEALED_FACE.search(view) or _OFF_CAMERA.search(view):
+                continue
+            key = (board.novel_id, board.chapter, slot.role_id, slot.span_id)
+            performer_keys[panel.panel_id] = key
+            if key not in jobs:
+                lead = design["panels"][panel.panel_id].get("world_style", {}).get("lead")
+                jobs[key] = portrait_prompt(lead, slot, token_counter=token_counter, limit=_prompt_token_limit(backend))
+
+        def render_portraits(requests, backend):
+            try:
+                return _render(requests, backend)
+            except (OSError, RuntimeError, ValueError):
+                # A failed pool exchange can leave an exited worker behind. The panels get a fresh worker.
+                with suppress(RuntimeError):
+                    release_render()
+                raise
+
+        if jobs:
+            portraits, measurements = generate_performer_portraits(
+                jobs, out=out, rendering_dependency=rendering_dependency,
+                render=render_portraits, receipt_matches=_receipt_matches_request,
+            )
+            manifest["performer_portraits"] = portraits
+            if measurements:
+                manifest.setdefault("performer_portrait_gpu_sessions", []).extend(measurements)
+            for token, row in portraits.items():
+                if row["status"] == "ready":
+                    identity = row["identity"]
+                    key = (identity["novel_id"], identity["chapter"], identity["role_id"], identity["source_span_id"])
+                    performer_refs[key] = {
+                        "self_id": identity["role_id"], "persona_id": token, "asset_id": token,
+                        "source_type": PERFORMER_PORTRAIT,
+                        **{field: row[field] for field in ("path", "sha256", "prompt")},
+                    }
+            _write(manifest_path, manifest)
     chapter_budget = {
         "preview": 0,
         "standard": max(1, len(board.panels) // 3),
@@ -1282,6 +1353,7 @@ def adapt_board(
                 klein_refs = []
                 anchor = _plan_face_anchors(
                     panel, entry, reference_info, spatial, quality=quality, backend=backend, token_counter=token_counter, absent=absent,
+                    performer=performer_refs.get(performer_keys.get(panel.panel_id)),
                 )
             protected.update(spatial["protected"])
             if panel.withheld:
@@ -1495,7 +1567,7 @@ def adapt_board(
                     plate_path = state["locked_background"]["plate"]["path"]
                     if plate_path not in request["references"]:
                         request["references"].append(plate_path)
-                if backend == "zimage" and not anchor.get("planned"):
+                if backend == "zimage" and (not anchor.get("planned") or anchor["reason"] == PERFORMER_PORTRAIT):
                     import base64
 
                     request["location_plate_b64"] = base64.b64encode(
