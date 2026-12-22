@@ -15,7 +15,7 @@ from echotales.core.enums import (
 from echotales.core.models import Block, Chapter, DiscoursePosition, Mention, Self
 from echotales.core.store import Store
 from echotales.pipeline.knowledge import build_briefs, build_glossary, glossary, load_glossary
-from echotales.pipeline.knowledge.glossary import Claim, KeepItem, KeepOut, TermOut
+from echotales.pipeline.knowledge.glossary import Claim, KeepItem, KeepOut, LadderOut, TermOut
 
 TEXTS = {
     1.0: "The elder spoke first. Ann Lee held the jade token tight.",
@@ -61,6 +61,7 @@ def test_glossary_demotes_text_claims_whose_quote_is_not_in_the_contexts(monkeyp
     claims = {c["field"]: c for c in out["terms"][0]["claims"]}
     assert claims["definition"]["source"] == "text"
     assert claims["holder_age"]["source"] == "general_knowledge" and claims["holder_age"]["quote"] == ""
+    assert claims["definition"]["chapter"] == 2.0 and claims["holder_age"]["chapter"] is None
     assert out["terms"][0]["demoted_claims"] == 1
     assert len(out["terms"][0]["contexts"]) == 3
     assert load_glossary(store, "n")["terms"][0]["term"] == "elder"
@@ -79,3 +80,43 @@ def test_brief_marks_who_matters_later() -> None:
     ann = brief["entities"][0]
     assert ann["label"] == "Ann Lee" and ann["chapters_after"] == 2 and ann["last_chapter"] == 4.0
     assert ann["matters_later"] is False  # 2 later chapters is under the threshold of 3
+
+
+def test_ladders_are_found_by_shape_not_by_a_list_of_rank_words() -> None:
+    import pytest
+
+    try:
+        import spacy
+
+        spacy.load("en_core_web_sm")
+    except (ImportError, OSError):
+        pytest.skip("spaCy en_core_web_sm model not installed")
+    store = Store(":memory:")
+    store.add_novel("n", "N", "x", "epub")
+    texts = {
+        1.0: "She was a tier two diver. He walked with two dogs and with three cats.",
+        2.0: "A tier three diver breathes for an hour. They came with four boats. It was a C class storm.",
+        3.0: "Nobody alive had seen tier 1 water. The B class storm sank six ships. With one oar they rowed.",
+        4.0: "An A class storm came. With no oar they stayed. The dogs slept with the cats. She sat with him, with them.",
+    }
+    for number, text in texts.items():
+        store.add_chapter(Chapter(novel_id="n", number=number, title="T", source_href="a",
+                                  blocks=[Block(index=0, block_type=BlockType.PROSE, text=text)]))
+    found = {r["head"]: r for r in glossary.ladders(store, "n")}
+    assert set(found) == {"tier", "class"}
+    assert [r["value"] for r in found["tier"]["rungs"]] == ["1", "2", "3"]
+    assert [r["value"] for r in found["class"]["rungs"]] == ["A", "B", "C"]
+    assert found["tier"]["rungs"][0]["first_chapter"] == 3.0
+    assert found["tier"]["rungs"][2]["quote"] == "A tier three diver breathes for an hour."
+
+
+def test_a_ladder_direction_the_text_does_not_show_is_dropped() -> None:
+    ladder = {"head": "tier", "kind": "number", "rungs": [
+        {"value": "1", "quote": "Even a tier 1 diver feared nobody alive."}, {"value": "3", "quote": "A tier three diver is a beginner."}]}
+
+    def answer(quote: str) -> SimpleNamespace:
+        return SimpleNamespace(complete=lambda *a, **k: SimpleNamespace(value=LadderOut(ranks="power", top="1", quote=quote)))
+
+    assert glossary._describe_ladder(answer("tier three diver is a beginner"), "n", ladder)["top"] == "1"
+    guessed = glossary._describe_ladder(answer("tier 1 is the strongest"), "n", ladder)
+    assert guessed["top"] == "" and guessed["ranks"] == "power"

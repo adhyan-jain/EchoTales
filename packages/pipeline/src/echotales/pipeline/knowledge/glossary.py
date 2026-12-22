@@ -28,7 +28,11 @@ from echotales.pipeline.knowledge.common import (
 from echotales.pipeline.llm.tasks import Task
 from pydantic import BaseModel, Field
 
-FIELDS = ("definition", "holder_age", "holder_appearance", "holder_dress", "relation", "other")
+FIELDS = ("definition", "holder_age", "holder_appearance", "holder_dress", "manifestation", "cost", "relation", "other")
+_NUMBERS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+# "a" is left out on purpose: "A few", "A gust" outnumber every real "A" rung in all three test novels.
+_RUNG = re.compile(rf"\b([a-z]{{3,}})[ -]({'|'.join(_NUMBERS)}|\d{{1,2}})\b", re.IGNORECASE)
+_LETTER_RUNG = re.compile(r"(?<![\w'’])([A-FS])[ -]([a-z]{3,})\b")
 _SENT = re.compile(r"(?<=[.!?”\"])\s+")
 _WORD = re.compile(r"[a-z][a-z'-]+")
 
@@ -57,6 +61,12 @@ class Related(BaseModel):
 class TermOut(BaseModel):
     claims: list[Claim] = Field(default_factory=list)
     related: list[Related] = Field(default_factory=list)
+
+
+class LadderOut(BaseModel):
+    ranks: str = "label"
+    top: str = ""
+    quote: str = ""
 
 
 def _story_texts(store: Store, novel_id: str, limit: int) -> list[tuple[float, str]]:
@@ -159,6 +169,66 @@ def contexts_for(store: Store, novel_id: str, term: str, k: int = 12) -> list[di
     return [{"chapter": n, "text": t} for n, t in hits]
 
 
+def ladders(store: Store, novel_id: str, *, max_chapters: int = 400) -> list[dict[str, Any]]:
+    """Ordered rank systems the text itself counts out ("rank three", "Sequence 9", "B grade"), with where each rung
+    first appears.
+
+    Found by shape, not by a list of rank words, because the word is the novel's own. A noun is a ladder when a real
+    share of all its uses carry a rung: "with two" and "zone 5" are numbers beside a word, "rank two" is what the word is
+    for. The text does not say which end is the top, so the rungs are ordered but no direction is claimed.
+    """
+    import spacy
+
+    nlp = spacy.load("en_core_web_sm", disable=["ner", "lemmatizer", "parser"])
+    texts = _story_texts(store, novel_id, max_chapters)
+    uses: Counter[str] = Counter()
+    seen: dict[tuple[str, str], dict[str, dict[str, Any]]] = defaultdict(dict)
+    spread: dict[tuple[str, str], set[float]] = defaultdict(set)
+    for number, text in texts:
+        uses.update(_WORD.findall(text.lower()))
+        for kind, rx in (("number", _RUNG), ("letter", _LETTER_RUNG)):
+            for m in rx.finditer(text):
+                head, value = (m[1], m[2]) if kind == "number" else (m[2], m[1])
+                key = (head.lower(), kind)
+                if key[0].endswith("s") and (key[0][:-1], kind) in seen:
+                    key = (key[0][:-1], kind)
+                value = value.lower() if kind == "number" else value
+                value = str(_NUMBERS.index(value)) if value in _NUMBERS else value
+                start = max(text.rfind(c, 0, m.start()) for c in ".!?\n") + 1
+                sentence = _SENT.split(text[start:m.end() + 200].strip())[0][:300]
+                rung = seen[key].setdefault(value, {"value": value, "count": 0, "first_chapter": number, "quote": sentence})
+                rung["count"] += 1
+                spread[key].add(number)
+    out = []
+    for (head, kind), rungs in seen.items():
+        total = sum(r["count"] for r in rungs.values())
+        if len(rungs) < 3 or len(spread[head, kind]) < 3 or total < 0.12 * uses[head] or nlp.vocab[head].is_stop:
+            continue
+        tags = [t.pos_ for d in nlp.pipe(r["quote"] for r in rungs.values()) for t in d if t.lower_ == head]
+        if sum(t in ("NOUN", "PROPN") for t in tags) * 2 <= len(tags):
+            continue
+        order = sorted(rungs.values(), key=lambda r: int(r["value"]) if kind == "number" else "SABCDEF".index(r["value"]))
+        out.append({"head": head, "kind": kind, "count": total, "chapters": len(spread[head, kind]), "rungs": order})
+    return sorted(out, key=lambda r: -r["chapters"])
+
+
+def _describe_ladder(client: Any, novel_id: str, ladder: dict[str, Any]) -> dict[str, Any]:
+    """What a counted series ranks. Shape alone also finds money ("three soli") and doors ("exit 4")."""
+    first, last = ladder["rungs"][0]["value"], ladder["rungs"][-1]["value"]
+    lines = "\n".join(f'- {r["value"]}: {r["quote"]}' for r in ladder["rungs"])
+    prompt = (
+        f'A novel counts out a series with the word "{ladder["head"]}". One example per step:\n{lines}\n\n'
+        'ranks: what the series orders, one of "power" (how strong a person, creature or ability is), "talent", "item", '
+        '"office", "place", "money", "label" (only a number, nothing is better or worse).\n'
+        f'top: which end is the strongest or best, "{first}" or "{last}", only if a sentence above shows it, else empty. '
+        "quote: the words that show it, copied exactly, else empty.\nAnswer with JSON only."
+    )
+    out = client.complete(Task.READER, prompt, LadderOut, novel_id=novel_id, max_tokens=300).value
+    # Which end is the top differs between novels (rank 9 is high in one, Sequence 9 is low in another), so a guess is dropped.
+    proven = out.top in (first, last) and any(quote_in(out.quote, r["quote"]) for r in ladder["rungs"])
+    return {**ladder, "ranks": out.ranks, "top": out.top if proven else "", "quote": out.quote if proven else ""}
+
+
 def _keep_prompt(batch: list[dict[str, Any]], ctx: dict[str, str]) -> str:
     lines = "\n".join(f'- "{r["term"]}" ({r["chapters"]} chapters). Example: {ctx.get(r["term"], "")}' for r in batch)
     return (
@@ -178,7 +248,9 @@ def _term_prompt(term: str, ctx: list[dict[str, Any]]) -> str:
         "source is \"text\" when the sentences above show it (then quote is copied EXACTLY from one sentence, at most 10 words) "
         "and \"general_knowledge\" when it is only your prior knowledge of such terms (then quote is empty). "
         "Include: definition; holder_age (typical age of people who hold or are called this, if implied); "
-        "holder_appearance and holder_dress (only if implied); relation claims naming related terms. "
+        "holder_appearance and holder_dress (only if implied); manifestation (what a reader would SEE when it is used or "
+        "present: light, shape, colour, effect on things); cost (what using or gaining it takes); relation claims naming "
+        "related terms. "
         'related lists other terms: {"term": ..., "relation": "above|below|part_of|opposes|requires|..."}.\n'
         "Do not state as text what the sentences do not show."
     )
@@ -208,16 +280,20 @@ def build_glossary(
         claims, demoted = [], 0
         for c in out.claims:
             src = "text" if c.source == "text" else "general_knowledge"
-            if src == "text" and not any(quote_in(c.quote, x["text"]) for x in ctx):
+            shown = next((x["chapter"] for x in ctx if quote_in(c.quote, x["text"])), None) if src == "text" else None
+            if src == "text" and shown is None:
                 src, demoted = "general_knowledge", demoted + 1  # a text claim whose quote is not in the sentences is a prior
             field = c.field if c.field in FIELDS else "other"
-            claims.append({"field": field, "text": c.text.strip(), "source": src, "quote": c.quote.strip() if src == "text" else ""})
+            claims.append({"field": field, "text": c.text.strip(), "source": src, "quote": c.quote.strip() if src == "text" else "",
+                           # Without the chapter a chapter-1 panel could use what chapter 150 reveals.
+                           "chapter": shown})
         terms.append({
             "term": term, "category": kept[term], "count": stats[term]["count"], "chapters": stats[term]["chapters"],
             "contexts": ctx, "claims": claims, "related": [r.model_dump() for r in out.related], "demoted_claims": demoted,
         })
         say(f"glossary: {term} ({len(claims)} claims)")
-    payload = {"novel_id": novel_id, "model": model_id_of(client), "candidates": len(cands), "terms": terms}
+    payload = {"novel_id": novel_id, "model": model_id_of(client), "candidates": len(cands), "terms": terms,
+               "ladders": [_describe_ladder(client, novel_id, r) for r in ladders(store, novel_id)]}
     put_artifact(store, artifact_id("glossary", novel_id), payload)
     return payload
 
