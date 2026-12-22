@@ -40,27 +40,37 @@ class StagedInsert(BaseModel):
 
 class StagingAnswers(BaseModel):
     panels: list[StagedPanel] = Field(default_factory=list)
+
+
+class InsertAnswers(BaseModel):
     inserts: list[StagedInsert] = Field(default_factory=list)
 
 
 _SYSTEM = (
     "You direct actors for a comic. For each panel listed under STAGE, read its passage and answer:\n"
-    "feeling: one or two plain words for what the speaker feels in THIS line (nostalgic, hopeful, envious, wary, "
-    "proud, furious...). Neighbouring lines rarely feel the same.\n"
+    "feeling: one or two plain words for what the speaker feels in THIS line, and why it differs from the line before: "
+    "nostalgic, hopeful, envious, worried, doubtful, disappointed, relieved, proud, pleading, furious... "
+    "Never answer tense, serious or thoughtful: those say nothing an actor can play.\n"
     f"visual: one sentence of at most {MAX_VISUAL_WORDS} words saying what we SEE: posture, hands, gaze, and who they "
     "turn to. Only things a camera can show. No spoken words, no thoughts, no metaphors, no camera terms. Use only the "
-    "people in the panel's cast. Do not add weapons, wounds or objects the passage does not mention.\n"
-    "Then choose at most ONE insert for the whole group: a small physical thing named in a passage (a hand, an eye, a "
-    "flame, a stain) whose close-up makes the reader lean in at a turning point. quote: the exact words of the passage "
-    f"that name it. visual: at most {MAX_INSERT_WORDS} words describing only that thing. Leave inserts empty if no "
-    "passage names one. Never choose a figure of speech. Answer with JSON only."
+    "people in the panel's cast. When a group speaks, show the ONE of them who speaks and how the others react. Do not "
+    "add weapons, wounds or objects the passage does not mention. Answer with JSON only."
+)
+#: Asked on its own: sharing one call with the acting, gemma2:9b offered 2 inserts for RI ch1's 13 runs of panels.
+_INSERT_SYSTEM = (
+    "You choose close-ups for a comic. From the passages, pick the ONE small physical thing whose close-up would make a "
+    "reader lean in: a hand, an eye, a flame, a stain, something held or worn. It must be named in a passage as really "
+    "there, not in a comparison, a memory or a figure of speech.\n"
+    "quote: the exact words of the passage that name it.\n"
+    f"visual: at most {MAX_INSERT_WORDS} words describing only that thing: name it first, then its "
+    "colour, light and movement. No names, no comparisons.\nLeave inserts empty when no passage names one. Answer with JSON only."
 )
 
 #: Things that change the story if the picture adds them. Gesture is free; these need the passage's own word.
 _PLOT_OBJECTS = re.compile(
     r"\b(blood\w*|bleed\w*|wound\w*|scar\w*|corpse\w*|dead|swords?|blades?|knife|knives|dagger\w*|spears?|guns?|"
     r"arrows?|weapons?|tears?|crying|weep\w*|crown\w*|mask\w*|scrolls?|letters?|child(?:ren)?|baby)\b", re.I)
-_CLICHE = re.compile(r"\bdramatic silhouette against\b", re.I)
+_CLICHE = re.compile(r"[^;]*\bdramatic silhouette against\b[^;]*(?:;\s*)?", re.I)
 _SIMILE = re.compile(r"\b(?:like|as if|as though)\b", re.I)
 _WORD = re.compile(r"[a-z]{4,}", re.I)
 _STOP = frozenset(["with", "from", "into", "that", "this", "these", "those", "their", "there", "over", "under", "upon", "while", "still", "only", "close", "closeup", "small", "slowly", "softly", "single", "against", "through", "very", "were", "have", "been", "being", "them", "they"])
@@ -81,6 +91,25 @@ def needs_staging(panel: Panel, place: str = "") -> bool:
         for word in _WORD.findall(place.casefold()):
             text = text.replace(word, " ")
     return not _WORD.search(text)
+
+
+def _out_of_frame(visual: str, names: set[str], instead: str) -> str:
+    """The person a line is about is often not in its picture: "points at Fang Yuan" beside a cast of accusers. Drawing
+    the name would add him to the crowd that is accusing him, and dropping the gesture left "besieging crowd speaks"."""
+    words = {word for name in names for word in name.split() if word[:1].isupper()}
+    if not words:
+        return visual
+    named = "(?:" + "|".join(sorted(map(re.escape, words), key=len, reverse=True)) + ")"
+    return re.sub(rf"\b{named}(?:\s+{named})*\b", instead, visual)
+
+
+def _nameless(visual: str, names: set[str]) -> str:
+    """"Fang Yuan's palm" is a palm. A name that owns nothing here is the subject itself, so it stays and is refused."""
+    visual = re.sub(r"(?<=\w)['’]s\b", "’s", visual)
+    owned = _out_of_frame(re.sub(r"(\w+)’s\b", r"\1 ’s", visual), names, "\0")
+    owned = owned.replace("\0 ’s", "a person’s").replace(" ’s", "’s")
+    # A count nobody wrote ("5 slender fingers") is dropped with its number; the fingers are still true.
+    return visual if "\0" in owned else re.sub(r"\b(?:five|ten|\d+)\s+(?=(?:\w+\s+)?fingers\b)", "", owned, flags=re.I)
 
 
 def _norm(text: str) -> str:
@@ -135,9 +164,17 @@ def insert_failure(insert: StagedInsert, passage: str, known_names: set[str]) ->
         return "bad_length"
     if not (set(_WORD.findall(insert.visual.casefold())) - _STOP) & (set(_WORD.findall(quote)) - _STOP):
         return "not_the_quoted_thing"
+    if re.search(r"[!?]", insert.visual):
+        return "a_spoken_line"
     if _has_name(insert.visual, known_names):
         return "names_a_person"
     return _invention(insert.visual, passage, set())
+
+
+def _insert_prompt(batch: list[Panel], passages: dict[str, str], place: str) -> str:
+    rows = [f"panel_id: {panel.panel_id}\npassage: {passages[panel.panel_id]}" for panel in batch if not panel.withheld]
+    return (f"Place: {place or '(unknown)'}\n\n" + "\n\n".join(rows)
+            + '\n\nAnswer: {"inserts":[{"panel_id":"...","quote":"...","visual":"..."}]}')
 
 
 def _prompt(batch: list[Panel], wanted: set[str], passages: dict[str, str], place: str) -> str:
@@ -147,8 +184,7 @@ def _prompt(batch: list[Panel], wanted: set[str], passages: dict[str, str], plac
         rows.append(f"panel_id: {panel.panel_id}{'  <- STAGE' if panel.panel_id in wanted else ''}\n"
                     f"cast: {cast}\npicture now: {panel.visual or '(none)'}\npassage: {passages[panel.panel_id]}")
     return (f"Place: {place or '(unknown)'}\n\n" + "\n\n".join(rows) + "\n\nAnswer: "
-            '{"panels":[{"panel_id":"...","feeling":"...","visual":"..."}],'
-            '"inserts":[{"panel_id":"...","quote":"...","visual":"..."}]}')
+            '{"panels":[{"panel_id":"...","feeling":"...","visual":"..."}]}')
 
 
 def stage_board(board: Storyboard, llm, *, source_blocks: dict[int, str], known_names: set[str]
@@ -157,6 +193,11 @@ def stage_board(board: Storyboard, llm, *, source_blocks: dict[int, str], known_
     new = board.model_copy(deep=True)
     places = {segment.segment_id: segment.place for segment in new.segments}
     passages = {p.panel_id: " ".join(source_blocks.get(block, "") for block in p.source_blocks) for p in new.panels}
+    for panel in new.panels:
+        # "stands in dramatic silhouette against X; he slowly clenched his palms": the second half is the picture.
+        acted = _CLICHE.sub("", panel.visual).strip()
+        if acted and not panel.withheld:
+            panel.visual = acted
     batches: list[list[Panel]] = []
     for panel in new.panels:
         if batches and batches[-1][0].segment_id == panel.segment_id and len(batches[-1]) < BATCH_PANELS:
@@ -168,33 +209,58 @@ def stage_board(board: Storyboard, llm, *, source_blocks: dict[int, str], known_
     for batch in batches:
         place = places.get(batch[0].segment_id, "")
         wanted = {p.panel_id for p in batch if needs_staging(p, place)}
-        try:
-            answers = llm.complete(Task.STAGING, _prompt(batch, wanted, passages, place), StagingAnswers,
-                                   system=_SYSTEM, novel_id=board.novel_id, chapter=board.chapter).value
-        except LLMError as exc:
-            receipts.append({"panel_ids": [p.panel_id for p in batch], "action": "kept",
-                             "reason": f"llm_error:{type(exc).__name__}"})
-            continue
+
+        def ask(prompt, schema, system, batch=batch):
+            try:
+                return llm.complete(Task.STAGING, prompt, schema, system=system, novel_id=board.novel_id,
+                                    chapter=board.chapter).value
+            except LLMError as exc:
+                receipts.append({"panel_ids": [p.panel_id for p in batch], "action": "kept",
+                                 "reason": f"llm_error:{type(exc).__name__}"})
+                return schema()
+
+        answers = ask(_prompt(batch, wanted, passages, place), StagingAnswers, _SYSTEM) if wanted else StagingAnswers()
+        close_ups = ask(_insert_prompt(batch, passages, place), InsertAnswers, _INSERT_SYSTEM)
         by_id = {item.panel_id: item for item in answers.panels}
         for panel in batch:
             if panel.panel_id not in wanted:
                 continue
             item = by_id.get(panel.panel_id)
-            receipt = {"panel_id": panel.panel_id, "before": panel.visual, "feeling_before": panel.emotion}
+            receipt = {"panel_id": panel.panel_id, "before": panel.visual, "feeling_before": panel.emotion,
+                       "feeling_proposed": item.feeling if item else ""}
+            present = {word for member in panel.cast for word in member.name.split()}
+            absent = {name for name in known_names if not present & set(name.split())}
+            visual = _out_of_frame(item.visual, absent, "someone out of frame").strip() if item else ""
             reason = "no_answer" if item is None else staging_failure(
-                item.visual, panel, passages[panel.panel_id], known_names, place)
+                visual, panel, passages[panel.panel_id], known_names, place)
             if not reason:
-                panel.visual = item.visual.strip()
+                panel.visual = visual
             # A usable feeling survives a rejected picture: it is what stops five lines sharing one face.
             if item is not None and family(item.feeling) is not None:
                 panel.emotion = item.feeling.strip()
             receipts.append({**receipt, "action": "kept" if reason else "staged", "reason": reason,
                              "proposed": item.visual if item else "", "visual": panel.visual, "feeling": panel.emotion})
         used = False
-        for insert in answers.inserts:
+        for insert in close_ups.inserts:
             host = next((p for p in batch if p.panel_id == insert.panel_id), None)
             reason = ("unknown_panel" if host is None else "one_per_run" if used else "withheld" if host.withheld else
-                      insert_failure(insert, passages[insert.panel_id], known_names))
+                      # Narration with no picture tells what always happens, or years of it: not something in this room.
+                      "told_not_shown" if host.shape == Shape.TEXT_ONLY else
+                      "")
+            if not reason:
+                # The book's own words are the safest picture when the model's embroider them ("almost bloody").
+                for visual in (insert.visual, insert.quote.strip(" .,")):
+                    insert = insert.model_copy(update={"visual": _nameless(visual, known_names)})
+                    failure = insert_failure(insert, passages[insert.panel_id], known_names)
+                    reason = reason or failure
+                    if not failure:
+                        reason = ""
+                        break
+                own_words = _nameless(insert.quote.strip(" .,"), known_names)
+                # "Rock, rough, deep red" has lost the feet standing on it; the book's words put them back.
+                if not reason and insert.visual != own_words and not insert_failure(
+                        insert.model_copy(update={"visual": own_words}), passages[insert.panel_id], known_names):
+                    insert = insert.model_copy(update={"visual": f"{insert.visual.strip(' .')}. {own_words}"})
             if not reason:
                 used = True
                 inserts[host.panel_id] = Panel(

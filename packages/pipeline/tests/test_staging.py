@@ -34,7 +34,8 @@ def _stage(panels=(), inserts=(), boom=False):
         seen.append(prompt)
         if boom:
             raise LLMError("down")
-        return SimpleNamespace(value=schema.model_validate({"panels": list(panels), "inserts": list(inserts)}))
+        answer = {"panels": list(panels)} if "panels" in schema.model_fields else {"inserts": list(inserts)}
+        return SimpleNamespace(value=schema.model_validate(answer))
 
     board, receipts = stage_board(_board(), SimpleNamespace(complete=complete), source_blocks=BLOCKS, known_names=NAMES)
     return board, receipts, seen
@@ -59,7 +60,6 @@ def test_a_line_gets_its_own_gesture_and_feeling():
 
 @pytest.mark.parametrize("visual,reason", [
     ("council speaks", "empty_staging"),
-    ("Ines Tomarr leans over the table, smiling.", "absent_person"),
     ("One councillor grips a sword under the table.", "invented_object"),
     ("One councillor turns to Rudolf with a frown.", "invented_name"),
     ("One councillor says “never again” and turns away.", "quotes_dialogue"),
@@ -76,9 +76,9 @@ def test_an_insert_needs_the_words_it_is_cut_from():
     board, _, _ = _stage(inserts=[good, {**good, "quote": "single lamp flame"}])
     assert [p.panel_id for p in board.panels] == ["p0", "p1", "p2", "p3i", "p3"]
     insert = board.panels[3]
+    assert insert.visual == "A lamp flame bending sideways. A single lamp flame bent in the draught"
     assert (insert.shot, insert.cast, insert.letters, insert.source_blocks) == ("insert", [], [], [3])
-    for bad in ({"quote": "a burning letter"}, {"visual": "A door standing open"}, {"visual": "Ines Tomarr by a lamp flame"},
-                {"quote": "Her eyes were like deep pools of water", "visual": "Deep pools of still water"}):
+    for bad in ({"quote": "a burning letter"}, {"quote": "Her eyes were like deep pools of water", "visual": "Deep pools of still water"}):
         assert len(_stage(inserts=[{**good, **bad}])[0].panels) == 4, bad
 
 
@@ -90,3 +90,48 @@ def test_a_scene_still_opens_on_where_it_is():
 def test_a_dead_model_changes_nothing():
     board, receipts, _ = _stage(boom=True)
     assert board == _board() and receipts[0]["reason"] == "llm_error:LLMError"
+
+
+def test_someone_who_is_only_spoken_about_stays_out_of_the_picture():
+    board, _, _ = _stage([_one("One councillor points at Ines Tomarr with a trembling hand.")])
+    assert board.panels[1].visual == "One councillor points at someone out of frame with a trembling hand."
+
+
+def test_an_embroidered_close_up_falls_back_to_the_books_words():
+    quote = "A single lamp flame bent in the draught"
+    for visual in ("A lamp flame dripping blood", "Ines Tomarr's sword by a lamp flame"):
+        board, _, _ = _stage(inserts=[{"panel_id": "p3", "quote": quote, "visual": visual}])
+        assert board.panels[3].visual == quote
+
+
+def test_a_cliche_in_front_of_a_real_action_is_cut_and_the_action_kept():
+    source = _board()
+    source.panels[1].visual = "council stands in dramatic silhouette against customs house; she slowly closes the ledger"
+    board, _ = stage_board(source, SimpleNamespace(complete=lambda t, p, schema, **kw: SimpleNamespace(value=schema())),
+                           source_blocks=BLOCKS, known_names=NAMES)
+    assert board.panels[1].visual == "she slowly closes the ledger"
+
+
+def test_a_named_hand_is_a_hand_and_a_shouted_line_is_not_a_picture():
+    blocks = {**BLOCKS, 3: "Ines Tomarr's hand closed on the rail. “Give up the Tomarr rail!!” he cried."}
+
+    def run(quote, visual):
+        answer = {"inserts": [{"panel_id": "p3", "quote": quote, "visual": visual}]}
+        llm = SimpleNamespace(complete=lambda t, p, schema, **kw: SimpleNamespace(
+            value=schema.model_validate(answer if "inserts" in schema.model_fields else {})))
+        return [p.visual for p in stage_board(_board(), llm, source_blocks=blocks, known_names=NAMES)[0].panels
+                if p.shot == "insert"]
+
+    assert run("Ines Tomarr's hand closed on the rail", "Ines Tomarr's hand, 5 thin fingers closing on a rail") == [
+        "a person’s hand, thin fingers closing on a rail. a person’s hand closed on the rail"]
+    assert run("Give up the Tomarr rail!!", "Tomarr rail") == []
+
+
+def test_narration_that_has_no_picture_gives_no_close_up():
+    source = _board()
+    source.panels[3].shape, source.panels[3].cast = "text_only", []
+    answer = {"inserts": [{"panel_id": "p3", "quote": "A single lamp flame bent", "visual": "A lamp flame"}]}
+    llm = SimpleNamespace(complete=lambda t, p, schema, **kw: SimpleNamespace(
+        value=schema.model_validate(answer if "inserts" in schema.model_fields else {})))
+    board, receipts = stage_board(source, llm, source_blocks=BLOCKS, known_names=NAMES)
+    assert len(board.panels) == 4 and receipts[-1]["reason"] == "told_not_shown"

@@ -10,36 +10,44 @@ import re
 
 # Six ways each, one per member of a group's troupe. No wording may imply age, sex or genre.
 _FAMILIES = (
-    (r"rage|anger|angry|fury|furious|hostil\w*|hatred|defian\w*|intense|intensity|outrage\w*|contempt",
+    (r"rage|anger|angry|fury|furious|hostil\w*|hatred|defian\w*|intense|intensity|outrage\w*|contempt\w*|disdain\w*|scorn\w*|disgust\w*|"
+     r"vengeful\w*|righteous\w*|indignan\w*",
      ("teeth bared, brows drawn down hard", "lip curled in a cold sneer", "jaw clenched, silent hard stare",
       "head thrown back mid-shout, eyes blazing", "eyes narrowed to slits, mouth a thin line",
       "nostrils flared, chin thrust forward")),
-    (r"tens\w+|wary|wariness|cautio\w+|suspicio\w+|unease|uneasy|anxi\w+|nervous\w*|worr\w+|anticipation|suspense",
+    (r"tens\w+|wary|wariness|cautio\w+|suspicio\w+|unease|uneasy|anxi\w+|nervous\w*|worr\w+|suspense|"
+     r"doubt\w*|concern\w*|skeptic\w*|sceptic\w*|impatien\w*",
      ("brows knitted, lips pressed together", "eyes cut sideways in a doubtful glance", "one eyebrow raised, unconvinced",
       "eyes wide, leaning in to listen", "frowning down in thought, eyes lowered", "mouth tight, swallowing hard")),
     (r"fear\w*|afraid|terror|terrified|dread|panic\w*|horror",
      ("eyes wide with fear, mouth open", "face drawn, shrinking back", "brows lifted, lips trembling",
       "staring frozen, jaw slack", "eyes squeezed half shut, flinching", "teeth gritted, sweat on the brow")),
-    (r"awe|wonder|amaze\w*|astonish\w*|shock\w*|surpris\w*|stunned",
+    (r"awe|wonder|amaze\w*|astonish\w*|shock\w*|surpris\w*|stunned|admir\w*|disbelie\w*",
      ("mouth fallen open, eyes wide", "head tilted up, eyes shining", "brows high, breath held",
       "eyes shielded with one hand, squinting up", "half turned away, looking back in disbelief", "lips parted, frozen still")),
-    (r"grief|griev\w*|sad\w*|sorrow\w*|melanchol\w*|resign\w*|despair\w*|regret\w*|lonel\w*|longing|nostalgi\w*",
+    (r"grief|griev\w*|sad\w*|sorrow\w*|melanchol\w*|resign\w*|despair\w*|regret\w*|lonel\w*|longing|nostalgi\w*|wistful\w*|"
+     r"disappoint\w*|weary|weariness",
      ("eyes lowered, faint sad smile", "gaze far away, brows softly drawn together", "eyes glistening, lips closed",
       "head bowed, eyes shut", "tired eyes, mouth slack", "looking aside, jaw loose")),
-    (r"hop\w+|joy\w*|happ\w+|delight\w*|excite\w*|eager\w*|pride|proud|relie\w+",
+    (r"hop\w+|joy\w*|happ\w+|delight\w*|excite\w*|eager\w*|pride|proud|relie\w+|"
+     r"anticipati\w*|amus\w*|grate\w*|gratitude",
      ("eyes bright, corners of the mouth lifting", "long breath out, shoulders dropping, soft smile",
       "broad open smile", "small private smile, eyes lowered", "brows raised, eager look", "satisfied nod, eyes half closed")),
     (r"ambiti\w+|scheming|greed\w*|cunning|calculat\w*|sly",
      ("faint knowing smile, half-lidded eyes", "stroking the chin, eyes glinting", "polite smile that stops short of the eyes",
       "watching a neighbour from the corner of the eye", "eyes lowered, one corner of the mouth raised",
       "blank face, sharp fixed stare")),
+    # Without a row for it, "envious" kept the board's old "tense" (RI ch1 p042, elders on a rival branch's genius).
+    (r"env(?:y|ious)\w*|jealous\w*|bitter\w*|resent\w*|grudg\w*|sour",
+     ("mouth twisted, eyes fixed sideways on a rival", "tight smile, eyes cold", "chin down, glaring up from under the brows",
+      "lips pursed, looking away", "brows pinched, corner of the mouth pulled down", "slow exhale through the nose, jaw set")),
     (r"authorit\w*|determin\w*|resol\w+|confiden\w*|dignit\w*|dignified|powerful|command\w*|stern",
      ("level commanding gaze, chin raised", "steady eyes, firm closed mouth", "brows set, eyes fixed ahead",
       "slight confident smile, direct stare", "stern look down, mouth firm", "eyes burning with purpose")),
-    (r"solemn\w*|respect\w*|devot\w*|sincer\w*|reveren\w*|pious|earnest",
+    (r"solemn\w*|respect\w*|devot\w*|sincer\w*|reveren\w*|pious|earnest\w*|plead\w*|deferen\w*|polite\w*",
      ("eyes closed, face still", "head slightly bowed, calm grave face", "eyes raised, earnest look",
       "lips moving in quiet prayer", "grave eyes, mouth closed", "brows gathered in concentration")),
-    (r"calm\w*|peace\w*|relax\w*|refresh\w*|contemplat\w*|reflect\w*|thoughtful|serene|composed",
+    (r"calm\w*|peace\w*|relax\w*|refresh\w*|contemplat\w*|reflect\w*|thoughtful|serene|composed|curio\w*",
      ("soft unhurried gaze, face at rest", "eyes half closed, slow breath, faint smile", "looking into the distance, thoughtful",
       "eyes lowered in thought", "relaxed brow, quiet smile", "head tilted, mild curious look")),
 )
