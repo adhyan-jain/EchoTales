@@ -46,6 +46,9 @@ def plan_render_facts(board, path: Path, source_key, visible_cast=None):
                 or not set(rule.evidence_blocks) <= blocks):
             raise ValueError(f'Invalid evidence scope for render fact {rule.name}')
     segments = {s.segment_id: s for s in board.segments}
+    scene_blocks: dict[str, set[int]] = {}
+    for panel in board.panels:
+        scene_blocks.setdefault(panel.segment_id, set()).update(panel.source_blocks)
     panels = {}
     metadata = {}
     for panel in board.panels:
@@ -76,7 +79,11 @@ def plan_render_facts(board, path: Path, source_key, visible_cast=None):
                     and rule.setting_scope != panel_scope
                 ):
                     continue
-                if (lo >= max(rule.first_block, rule.disclosed_from) and hi <= rule.last_block
+                # What a scene states later was already true when it opened: RI ch1 p000 dressed Fang Yuan in clean
+                # cream because block 5 names the torn green robes he wears from block 0. Look ahead only inside the
+                # scene that discloses the fact; a reveal is kept back by its first_block or a withheld panel.
+                known = lo >= rule.disclosed_from or rule.disclosed_from in scene_blocks[panel.segment_id]
+                if (known and lo >= rule.first_block and hi <= rule.last_block
                         and (rule.entity_id is None or (rule.entity_id in actors and not panel.withheld))):
                     key = 'reviewed_'+rule.name
                     clauses[key] = rule.clause

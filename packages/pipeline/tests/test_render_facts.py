@@ -6,18 +6,20 @@ from echotales.pipeline.storyboard.schema import CastMember, Layer, Panel, Purpo
 
 
 def test_clothes_follow_actor_and_disclosure_boundary(tmp_path):
-    def panel(block, actor='fang', concealed=False):
-        return Panel(panel_id=str(block)+actor, segment_id='s', layer=Layer.PRESENT, purpose=Purpose.BEAT,
+    def panel(block, actor='fang', concealed=False, scene='s'):
+        return Panel(panel_id=str(block)+actor, segment_id=scene, layer=Layer.PRESENT, purpose=Purpose.BEAT,
                      source_blocks=[block], cast=[CastMember(entity_id=actor, name=actor)], withheld=concealed)
 
-    board = Storyboard(novel_id='ri', chapter=1, panels=[panel(4),panel(5),panel(6,'chief'),panel(7,concealed=True),panel(31)])
+    board = Storyboard(novel_id='ri', chapter=1, panels=[panel(3,scene='earlier'),panel(4),panel(5),panel(6,'chief'),panel(7,concealed=True),panel(31)])
     path=tmp_path/'facts.json'
     data=dict(source_key='verified',reviewer='machine diagnostic',rules=[dict(name='robe',clause='Torn dark green robes',
         entity_id='fang',first_block=0,last_block=30,disclosed_from=5,evidence_blocks=[5])])
     path.write_text(json.dumps(data))
     result=plan_render_facts(board,path,'verified')
     assert result['panels']['5fang']=={'reviewed_robe':'Torn dark green robes'}
-    assert all(not clauses for key,clauses in result['panels'].items() if key!='5fang')
+    # Block 4 opens the scene that block 5 describes, so he already wears them; block 3 is another scene.
+    assert result['panels']['4fang']=={'reviewed_robe':'Torn dark green robes'}
+    assert all(not clauses for key,clauses in result['panels'].items() if key not in ('4fang','5fang'))
     with pytest.raises(ValueError,match='source key'):
         plan_render_facts(board,path,'changed')
     data['rules'][0]['disclosed_from']=4
