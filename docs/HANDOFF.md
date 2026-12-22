@@ -676,3 +676,9 @@ Claude checked these against the v9 dispatched prompts and the code. The plan ca
   - Style presets.
   - KG offices.
   - The v10 full render `r02-colour-full`, running overnight.
+- **Update, 2026-12-22 morning:**
+  - **R03 (`7e068e1d`):** performer slots per anonymous spoken span. The scene's crowd description ("not just the experienced elders, but also young and talented heroes ... holding onto their wounds") is dealt out per turn. Demographic defaults are deleted from `minor_cast` and `director`.
+  - **v11 `r03-crowd-slots`:** the opening siege now mixes old and young with a distinct speaker per turn. The corridor elders still repeat one face (p038, p040), which needs design sheets.
+  - **R10a (`e6754129`):** organisation-owned group clothing comes from the text. It gives RI ch1 no clause, because ch1 never ties "over 10 people ... white ceremonial garments" to the clan; that is correct abstention. It also fixes the `speakers/runner` `retracted_at` crash.
+  - Astra's R10 review (kept in `data/scratch/r10_astra_review.md`, a scratch file) found that `OfficeOccupancy` has no disclosure fields (state_of leaks) and that holding an office is not presence. R10b and R10c follow that review.
+  - **Test hygiene:** a full suite run filled the 7.7 GB /tmp tmpfs. Run it with `TMPDIR` and `--basetemp` under `data/scratch/pytest_tmp`.
