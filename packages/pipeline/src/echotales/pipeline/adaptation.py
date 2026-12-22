@@ -939,7 +939,12 @@ def adapt_board(
         )
     rendering_dependency = _render_dependency_digest(backend, renderer_integrity)
     from echotales.pipeline.render.continuity import apply_continuity
-    from echotales.pipeline.render.performer_slots import assign_performer_slots, slot_clause
+    from echotales.pipeline.render.performer_slots import (
+        assign_group_casts,
+        assign_performer_slots,
+        group_clause,
+        slot_clause,
+    )
     from echotales.pipeline.render.subjects import project_subject
 
     # Plan-only callers can supply a minimal store without a chapter reader.
@@ -968,9 +973,8 @@ def adapt_board(
     reviewed_rules = dict(continuity.get("render_facts", {}).get("metadata", {}))
     subjects = {}
     # RI ch1 v10 p001-p003 and p023: one reviewed role owned four turns and drew one cloned crowd.
-    performer_slots = assign_performer_slots(
-        render_board.panels, source_blocks, {segment.segment_id: segment for segment in render_board.segments}
-    )
+    board_segments = {segment.segment_id: segment for segment in render_board.segments}
+    performer_slots = assign_performer_slots(render_board.panels, source_blocks, board_segments)
     slotted = set()
     for panel in render_board.panels:
         state = continuity["panels"][panel.panel_id]
@@ -995,6 +999,8 @@ def adapt_board(
             panel.visual = clause if panel.visual.strip().casefold() in ("", bare) else f"{panel.visual.rstrip('. ')}. {clause}"
             slotted.add(panel.panel_id)
     group_projection = project_groups(render_board, source_blocks)
+    # After the loop: a panel narrowed to one speaker or to its visible cast must not list people it no longer shows.
+    group_casts = assign_group_casts(render_board.panels, source_blocks, board_segments, performer_slots)
     subject_shots = {pid: row["shots"] for pid, row in subjects.items() if row.get("shots")}
     base = (
         paths.asset_dir(board.novel_id, "adaptations", data_root=data_root) / f"ch{board.chapter:g}"
@@ -1466,6 +1472,12 @@ def adapt_board(
             ]
             group_keys = [f"group_wardrobe_{index}" for index in range(len(groups))]
             protected.update(zip(group_keys, groups, strict=True))
+            # A kneeling or prostrate group hides its faces, and a solo panel shows one speaker without the group.
+            if (group_cast := group_casts.get(panel.panel_id)) and not (subject.get("actor_action") or subject.get("solo")):
+                garment = next((found[1] for clause in groups if (found := re.search(r"\bwears? (.+)", clause))), "")
+                groups.append(group_clause(group_cast, garment=garment))
+                group_keys.append("group_cast")
+                protected["group_cast"] = groups[-1]
             scene_detail_keys = {*object_keys, *group_keys}
             design_keys = set(reference_info.get("design_clauses") or {}) if not panel.withheld else set()
             scene_keys = ("shot", "cast", "cast_count", "actor_action", "orientation", "place", "weather", "visual")

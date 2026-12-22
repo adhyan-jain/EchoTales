@@ -10,11 +10,11 @@ A slot's appearance comes only from words the reader has already seen: descripto
 the group, and the speaker's own first-person words or the narration around their line. Where the text says
 nothing, no age, sex or build is written; the slots are told apart by an illustrator's casting choice of face
 shape and hair arrangement (`_LOOKS`), never reported as a story fact. A chorus line (many voices, one line)
-stays the crowd.
+stays the crowd. The silent people of a group are dealt from the same troupe (`assign_group_casts`).
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from echotales.pipeline.bible.world_style import _QUOTED, _UNASSERTED
 from echotales.pipeline.render.subjects import _CHORUS, _SPEECH, is_anonymous
@@ -49,15 +49,31 @@ _CHANGE = re.compile(r"\b(?:later|afterwards|became|become|grew|grown|turned int
 _FIRST_PERSON = re.compile(r"\bI(?:'m|’m| am| was| feel| have been)\b")
 # Asking for "a different face from the other speakers" named no feature, and v13's portraits, prompted with only
 # "older, roaring" / "young, sneering", came back as one man with four beards. A picture must give a face some
-# shape, so the slots are dealt visibly unlike ones. No sex, age, skin tone, injury or era: those need the text.
+# shape, so people are dealt visibly unlike ones. No sex, age, skin tone, injury or era: those need the text.
+# The second hair is for a person the text calls older: v12's elders, asked only for "every face different", were
+# two men repeated (long white beard, black goatee), so baldness and beard shape have to be spelled out too.
 _LOOKS = (
-    "broad square face, heavy jaw, thick straight brows, hair in a rough topknot",
-    "long narrow face, hooked nose, thin lips, loose uneven hair",
-    "round full-cheeked face, small eyes, flat nose, hair under a cloth headwrap",
-    "angular face, high cheekbones, wide-set eyes, hair in one tight braid",
-    "small pointed face, large round eyes, upturned nose, short tousled hair",
-    "heavy oval face, deep-set eyes, crooked nose, hair combed back from a high forehead",
+    ("broad square face, heavy jaw, thick straight brows", "hair in a rough topknot",
+     "bald crown, bushy white brows"),
+    ("long narrow face, hooked nose, thin lips", "loose uneven hair", "thin white hair, drooping white moustache"),
+    ("round full-cheeked face, small eyes, flat nose", "hair under a cloth headwrap",
+     "head wrapped in cloth, short grey beard"),
+    ("angular face, high cheekbones, wide-set eyes", "hair in one tight braid", "iron-grey hair in a low knot, clean-shaven"),
+    ("small pointed face, arched thin brows, upturned nose", "short tousled hair", "sparse white hair, wispy chin beard"),
+    ("heavy oval face, deep-set eyes, crooked nose", "hair combed back from a high forehead",
+     "wavy grey hair tied back, full grey beard"),
 )
+# Six named people of a crowd also read as one when dressed in one colour; used only where the text dresses nobody.
+_TONES = ("dark brown", "pale blue", "ochre", "black", "moss green", "slate grey")
+_COLLECTIVE = re.compile(r"\b(?:crowd|mob|throng|group|party|band|gang|squad|crew|troop|army|audience|council|family|"
+                         r"assembly|gathering|people|men|women|children|folk|\w+folk|line|horde)$", re.I)
+# What a person still looks like once the shouting stops. RI ch1 p026 has the besiegers watching in awe, and dealing
+# them the scene's "roaring" and "sneering" would contradict the beat's own expression.
+_LASTING = {"injured", "wounded", "bleeding", "bloodied", "bandaged", "scarred", "limping", "frail", "gaunt", "stout",
+            "burly", "haggard", "bearded"}
+_LOWERED = re.compile(r"\b(?:kneel\w*|knelt|kowtow\w*|prostrat\w*|bow(?:ed|ing|s)?|heads? knock\w*|"
+                      r"heads knocked)\b", re.I)
+_PLACES = ("at left", "at right", "behind at left", "behind at right")
 
 
 @dataclass(frozen=True)
@@ -68,8 +84,21 @@ class PerformerSlot:
     ordinal: int
     cue: str  # "" when the disclosed text gives nothing
     age: str = ""
-    crowd: str = ""  # what the scene's text says the group is made of, drawn behind the speaker
     look: str = ""  # casting choice, not evidence: keeps this face unlike the other slots' faces
+
+
+@dataclass(frozen=True)
+class GroupCast:
+    """The people one panel draws from a group, in depth order; the first stands in front unless a speaker does."""
+
+    role_name: str
+    members: tuple[PerformerSlot, ...]
+    around: str = ""  # the speaker or named character who already holds the front, if any
+
+
+def _look(ordinal: int, age: str) -> str:
+    face, hair, older_hair = _LOOKS[ordinal % len(_LOOKS)]
+    return f"{face}, {older_hair if age == 'older' else hair}"
 
 
 def _block_of(span_id: str, panel) -> int | None:
@@ -150,6 +179,29 @@ def _scope(block: int | None, segment) -> range:
     return range(0, block + 1)
 
 
+def _group_roles(panels) -> dict[str, dict[str, str]]:
+    # Other groups count only where they share the scene: RI ch1's clan elders (a later scene) must not knock out
+    # the siege's own "experienced elders, but also young heroes".
+    roles: dict[str, dict[str, str]] = {}
+    for panel in panels:
+        for member in panel.cast:
+            if is_anonymous(member.entity_id):
+                roles.setdefault(panel.segment_id, {})[member.entity_id] = _head(member.name)
+    return roles
+
+
+def _group_traits(role_id, role_name, block, panel, source_blocks, segments, roles) -> tuple[list[str], list[str]]:
+    others = {noun for other, noun in roles.get(panel.segment_id, {}).items()
+              if other != role_id and noun and noun != _head(role_name)}
+    group = _group_sentences(role_name, source_blocks, _scope(block, (segments or {}).get(panel.segment_id)), others)
+    return tuple(list(dict.fromkeys(word for clause in group for word in _found(pattern, clause)))
+                 for pattern in (_AGE, _CONDITION))
+
+
+def _dealt(words: list[str], ordinal: int) -> str:
+    return words[ordinal % len(words)] if words else ""
+
+
 def assign_performer_slots(panels, source_blocks: dict[int, str], segments=None) -> dict[str, PerformerSlot]:
     """Map panel id to the slot of the first anonymous-role spoken span it shows.
 
@@ -159,13 +211,7 @@ def assign_performer_slots(panels, source_blocks: dict[int, str], segments=None)
     slot_of: dict[str, PerformerSlot] = {}
     per_role: dict[str, int] = {}
     result: dict[str, PerformerSlot] = {}
-    # Other groups count only where they share the scene: RI ch1's clan elders (a later scene) must not knock out
-    # the siege's own "experienced elders, but also young heroes".
-    roles: dict[str, dict[str, str]] = {}
-    for p in panels:
-        for m in p.cast:
-            if is_anonymous(m.entity_id):
-                roles.setdefault(p.segment_id, {})[m.entity_id] = _head(m.name)
+    roles = _group_roles(panels)
     for panel in panels:
         if panel.withheld or panel.shape == "text_only":
             continue
@@ -182,31 +228,94 @@ def assign_performer_slots(panels, source_blocks: dict[int, str], segments=None)
                 ordinal = per_role.get(speaker, 0)
                 per_role[speaker] = ordinal + 1
                 own = _own_cues(letter.text, text)
-                group = _group_sentences(cast[speaker], source_blocks,
-                                         _scope(block, (segments or {}).get(panel.segment_id)),
-                                         {n for rid, n in roles.get(panel.segment_id, {}).items()
-                                          if rid != speaker and n and n != _head(cast[speaker])})
-                ages = [w for clause in group for w in _found(_AGE, clause)]
-                ages = list(dict.fromkeys(ages))
-                conditions = list(dict.fromkeys(w for clause in group for w in _found(_CONDITION, clause)))
+                ages, conditions = _group_traits(speaker, cast[speaker], block, panel, source_blocks, segments, roles)
                 # Own words first; otherwise deal the group's ages and conditions out in turn so slots differ.
                 own_age = [w for w in own if w in ("young", "older", "middle-aged")]
                 own_rest = [w for w in own if w not in own_age]
-                age = own_age[0] if own_age else (ages[ordinal % len(ages)] if ages else "")
-                cue = ", ".join(own_rest[:2]) if own_rest else (
-                    conditions[ordinal % len(conditions)] if conditions else "")
-                # One word ("older", from the role noun "elders") says nothing the cast line does not; a mix needs two.
-                crowd = ", ".join(ages + conditions) if len(ages + conditions) > 1 else ""
-                slot_of[span] = PerformerSlot(span, speaker, cast[speaker], ordinal, cue, age, crowd,
-                                                _LOOKS[ordinal % len(_LOOKS)])
+                age = own_age[0] if own_age else _dealt(ages, ordinal)
+                cue = ", ".join(own_rest[:2]) if own_rest else _dealt(conditions, ordinal)
+                slot_of[span] = PerformerSlot(span, speaker, cast[speaker], ordinal, cue, age, _look(ordinal, age))
             result.setdefault(panel.panel_id, slot_of[span])
             break
     return result
 
 
+def assign_group_casts(panels, source_blocks: dict[int, str], segments, slots) -> dict[str, GroupCast]:
+    """Name the individual people drawn for a visible group, so a silent crowd is not one face repeated.
+
+    A group keeps one small troupe per scene. The person who spoke as slot N is member N of it, so an accuser from
+    one panel stands behind the next one, and members nobody has heard yet take the ages and conditions the text
+    gives the group.
+    """
+    roles = _group_roles(panels)
+    named = {m.name for panel in panels for m in panel.cast if not is_anonymous(m.entity_id)}
+    spoken: dict[tuple[str, str], dict[int, PerformerSlot]] = {}
+    for panel in panels:
+        if slot := slots.get(panel.panel_id):
+            spoken.setdefault((panel.segment_id, slot.role_id), {}).setdefault(slot.ordinal % len(_LOOKS), slot)
+    turn: dict[tuple[str, str], int] = {}
+    result: dict[str, GroupCast] = {}
+    for panel in panels:
+        # Faces are specks in an extreme wide shot, and an insert shows a thing, not people.
+        if panel.withheld or panel.shape == "text_only" or panel.shot in ("extreme_wide", "insert"):
+            continue
+        slot = slots.get(panel.panel_id)
+        groups = [m for m in panel.cast if is_anonymous(m.entity_id)
+                  and (_COLLECTIVE.search(m.name.strip()) or re.search(r"[^s]s$", m.name.strip(), re.I))]
+        if slot:
+            groups = [m for m in groups if m.entity_id == slot.role_id]
+        if not groups:
+            continue
+        # A silent group with lowered heads shows no faces. Describing them anyway turned RI ch1 p032's clan head and
+        # elders round to face the reader, with their backs to the tablets they pray to.
+        prose = " ".join([panel.visual, *(source_blocks.get(b, "") for b in panel.source_blocks)])
+        if slot is None and _LOWERED.search(prose):
+            continue
+        present = [m.name for m in panel.cast if not is_anonymous(m.entity_id)]
+        # The board's cast can miss the person a beat is about: p026 lists only the crowd around Fang Yuan. Describing
+        # five onlookers, and then only three around him, both pushed him out of the picture, so describe none.
+        if slot is None and not present and any(re.search(rf"\b{re.escape(n)}\b", panel.visual) for n in named):
+            continue
+        member = groups[0]
+        key = (panel.segment_id, member.entity_id)
+        block = min(panel.source_blocks) if panel.source_blocks else None
+        ages, conditions = _group_traits(member.entity_id, member.name, block, panel, source_blocks, segments, roles)
+        if slot is None:
+            conditions = [word for word in conditions if word in _LASTING]
+        troupe = []
+        for ordinal in range(len(_LOOKS)):
+            age = _dealt(ages, ordinal)
+            person = spoken.get(key, {}).get(ordinal) or PerformerSlot(
+                "", member.entity_id, member.name, ordinal, _dealt(conditions, ordinal), age, _look(ordinal, age))
+            if slot is None:
+                person = replace(person, cue=", ".join(w for w in person.cue.split(", ") if w in _LASTING))
+            troupe.append(person)
+        # Named characters share the frame's few legible places, so they leave room for fewer of the group.
+        count = 3 if present or len(panel.cast) > 1 else 5
+        if slot:
+            first, count = slot.ordinal + 1, count - 1
+        else:
+            first = turn.get(key, 0)
+            turn[key] = first + 1
+        result[panel.panel_id] = GroupCast(
+            member.name, tuple(troupe[(first + step) % len(troupe)] for step in range(count)),
+            "the speaker" if slot else present[0] if present else "")
+    return result
+
+
 def slot_clause(slot: PerformerSlot) -> str:
     speaker = f"{slot.age} speaker" if slot.age else "speaker"
-    clause = f"one distinct {speaker} in front of the {slot.role_name}, " + ", ".join(filter(None, (slot.cue, slot.look)))
-    if slot.crowd:
-        clause += f"; behind, the {slot.role_name} is a mix of {slot.crowd}"
-    return clause
+    return f"one distinct {speaker} in front of the {slot.role_name}, " + ", ".join(filter(None, (slot.cue, slot.look)))
+
+
+def group_clause(cast: GroupCast, *, garment: str) -> str:
+    """One described person per place. `garment` is the clothing the text gives the whole group, if it gives any."""
+    places = _PLACES if cast.around else ("in front", *_PLACES)
+    people = []
+    for place, person in zip(places, cast.members, strict=False):
+        who = "an older person" if person.age == "older" else f"a {person.age} person" if person.age else "a person"
+        tone = "" if garment else f"in {_TONES[person.ordinal % len(_TONES)]}"
+        people.append(f"{place} {who}, " + ", ".join(filter(None, (person.look, person.cue, tone))))
+    return (f"clearly different people of the {cast.role_name} {f'around {cast.around}' if cast.around else 'in view'}: "
+            + "; ".join(people) + (f"; every one of them in {garment}" if garment else "")
+            + f"; more of the {cast.role_name} beyond them")
