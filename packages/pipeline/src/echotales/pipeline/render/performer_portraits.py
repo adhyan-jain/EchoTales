@@ -14,6 +14,9 @@ from PIL import Image
 from . import anchor
 
 _SIZE = (512, 512)
+# "older" alone left v13's portrait with a smooth face and black hair; the age has to be drawn, not named.
+_AGE_LOOK = {"older": "elderly, deeply wrinkled face, grey hair", "young": "young, smooth youthful face",
+             "middle-aged": "middle-aged, lined face"}
 _NEGATION = re.compile(r"\b(?:no|not|never|without|avoid|exclude)\b|n['’]t\b", re.I)
 log = logging.getLogger(__name__)
 
@@ -23,14 +26,15 @@ def _digest(value):
 
 
 def portrait_prompt(lead, slot, *, token_counter, limit):
-    # Z-Image is CFG-free. Keep positive style clauses and only the slot's attested cues.
+    # Z-Image is CFG-free. Keep positive style clauses and only the slot's attested cues and its casting look.
     lead = lead or NEUTRAL_STYLE_ANCHOR
     if _NEGATION.search(lead):
         lead = ", ".join(
             clause.strip() for clause in re.split(r"[,;.!?]", lead)
             if clause.strip() and not _NEGATION.search(clause)
         ) or NEUTRAL_STYLE_ANCHOR
-    subject = ", ".join(filter(None, ("close-up portrait, one centered face", slot.age, slot.cue)))
+    subject = ", ".join(filter(None, ("close-up portrait, one centered face", _AGE_LOOK.get(slot.age, slot.age),
+                                       slot.look, slot.cue)))
     prompt = f"{lead.rstrip(' .')}, {subject}"
     return prompt if token_counter(prompt) <= limit else f"{NEUTRAL_STYLE_ANCHOR.rstrip('.')}, {subject}"
 

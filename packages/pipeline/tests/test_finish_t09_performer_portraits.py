@@ -108,7 +108,8 @@ def test_four_identical_cues_dispatch_four_distinct_portrait_anchors(
     assert len(portraits) == 4
     assert capture_requests[:4] == portraits
     assert len({p["seed"] for p in portraits}) == 4
-    assert len({p["prompt"] for p in portraits}) == 1
+    # Identical text cues still need unlike faces: v13's four portraits shared one face when only the seed differed.
+    assert len({p["prompt"] for p in portraits}) == 4
     assert {"young", "wounded"} <= set(re.findall(r"\w+", portraits[0]["prompt"]))
     assert all(p["width"] == p["height"] == 512 and not p.get("negative_prompt") for p in portraits)
     assert all(p["prompt"].startswith("Crisp graphite linework") for p in portraits)

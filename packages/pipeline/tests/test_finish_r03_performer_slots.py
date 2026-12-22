@@ -55,7 +55,8 @@ def test_no_demographic_default_without_text():
     for slot in slots.values():
         clause = slot_clause(slot).casefold()
         assert not any(word in clause.split() for word in GENDER_AGE), clause
-        assert "different face" in clause
+    assert len({slot.look for slot in slots.values()}) == 4
+    assert all(slot.look in slot_clause(slot) for slot in slots.values())
 
 
 def test_text_cues_are_distributed_across_slots():

@@ -8,8 +8,9 @@ and four turns ask for four.
 
 A slot's appearance comes only from words the reader has already seen: descriptors in narration that names
 the group, and the speaker's own first-person words or the narration around their line. Where the text says
-nothing, no age, sex or build is written; the slots are told apart by asking for a different face. A chorus
-line (many voices, one line) stays the crowd.
+nothing, no age, sex or build is written; the slots are told apart by an illustrator's casting choice of face
+shape and hair arrangement (`_LOOKS`), never reported as a story fact. A chorus line (many voices, one line)
+stays the crowd.
 """
 
 import re
@@ -46,7 +47,17 @@ _PEOPLE = re.compile(
 _CHANGE = re.compile(r"\b(?:later|afterwards|became|become|grew|grown|turned into|by then)\b", re.I)
 # Only what the speaker says of themself: "my older brother" describes the brother, not the speaker.
 _FIRST_PERSON = re.compile(r"\bI(?:'m|’m| am| was| feel| have been)\b")
-_NO_TEXT_CUE = "a different face from the other speakers"
+# Asking for "a different face from the other speakers" named no feature, and v13's portraits, prompted with only
+# "older, roaring" / "young, sneering", came back as one man with four beards. A picture must give a face some
+# shape, so the slots are dealt visibly unlike ones. No sex, age, skin tone, injury or era: those need the text.
+_LOOKS = (
+    "broad square face, heavy jaw, thick straight brows, hair in a rough topknot",
+    "long narrow face, hooked nose, thin lips, loose uneven hair",
+    "round full-cheeked face, small eyes, flat nose, hair under a cloth headwrap",
+    "angular face, high cheekbones, wide-set eyes, hair in one tight braid",
+    "small pointed face, large round eyes, upturned nose, short tousled hair",
+    "heavy oval face, deep-set eyes, crooked nose, hair combed back from a high forehead",
+)
 
 
 @dataclass(frozen=True)
@@ -58,6 +69,7 @@ class PerformerSlot:
     cue: str  # "" when the disclosed text gives nothing
     age: str = ""
     crowd: str = ""  # what the scene's text says the group is made of, drawn behind the speaker
+    look: str = ""  # casting choice, not evidence: keeps this face unlike the other slots' faces
 
 
 def _block_of(span_id: str, panel) -> int | None:
@@ -185,7 +197,8 @@ def assign_performer_slots(panels, source_blocks: dict[int, str], segments=None)
                     conditions[ordinal % len(conditions)] if conditions else "")
                 # One word ("older", from the role noun "elders") says nothing the cast line does not; a mix needs two.
                 crowd = ", ".join(ages + conditions) if len(ages + conditions) > 1 else ""
-                slot_of[span] = PerformerSlot(span, speaker, cast[speaker], ordinal, cue, age, crowd)
+                slot_of[span] = PerformerSlot(span, speaker, cast[speaker], ordinal, cue, age, crowd,
+                                                _LOOKS[ordinal % len(_LOOKS)])
             result.setdefault(panel.panel_id, slot_of[span])
             break
     return result
@@ -193,7 +206,7 @@ def assign_performer_slots(panels, source_blocks: dict[int, str], segments=None)
 
 def slot_clause(slot: PerformerSlot) -> str:
     speaker = f"{slot.age} speaker" if slot.age else "speaker"
-    clause = f"one distinct {speaker} in front of the {slot.role_name}, {slot.cue or _NO_TEXT_CUE}"
+    clause = f"one distinct {speaker} in front of the {slot.role_name}, " + ", ".join(filter(None, (slot.cue, slot.look)))
     if slot.crowd:
         clause += f"; behind, the {slot.role_name} is a mix of {slot.crowd}"
     return clause
