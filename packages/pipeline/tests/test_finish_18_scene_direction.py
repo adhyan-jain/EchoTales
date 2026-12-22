@@ -87,12 +87,13 @@ def test_approved_lead_and_wardrobe_at_dispatch(tmp_path, story_store, capture_r
     design = json.loads(Path(result["manifest"]).with_name("design.json").read_text())
     assert not design["diagnostics"]
     lead = f"{TECHNIQUE} {WORLD}"
-    assert ungraded.startswith(f"{lead}, ")
+    low_key = lead.replace("teal-and-ink", "ink") + ", Low-key natural light with deep shadows, "
+    assert ungraded.startswith(low_key)
     assert "Kit wears the same torn deep green robes throughout this cliff scene." in ungraded
     assert "linen robes" not in ungraded
     assert candlelit.startswith(lead.replace("teal-and-ink", "ink") + ", Dim warm candle glow and deep shadows, ")
     assert "Kit wears layered wide-sleeved coastal silk and linen robes" in candlelit
-    assert crowd.startswith(f"{lead}, ")
+    assert crowd.startswith(low_key)
     assert f"crowd wears {DRESS}" in crowd
     assert "Kit wears layered wide-sleeved coastal silk and linen robes" in visual_attire
     assert "Ren wears" not in visual_attire and "Ren, who is dressed in stitched leather armor" in visual_attire
@@ -124,7 +125,7 @@ def test_lighting_dispatch_progression_locality_and_resume(tmp_path, story_store
     assert [row["panel_id"] for row in plan["panels"]] == [p.panel_id for p in panels]
     grades = [row["lighting"] for row in plan["panels"]]
     assert "afternoon" in grades[0] and "sunset" in grades[1] and "dusk" in grades[3]
-    assert grades[1] == grades[2] and grades[4] == grades[5] and grades[8] == ""
+    assert grades[1] == grades[2] and grades[4] == grades[5] and grades[8] == "Low-key natural light with deep shadows"
     assert "candle" in grades[4] and "warm" in grades[4].lower()
     # The rain here is "outside the corridor" and audible; it encoded the R02 bug when this asserted rain light
     # in a covered corridor. An interior keeps its own lamp light and never takes weather without an opening.
@@ -176,7 +177,7 @@ def test_first_block_withheld_quoted_and_hypothetical_lights(tmp_path, story_sto
     reviewed_facts(tmp_path, [rule("hidden", "A candle burns at dusk", 2, kind="setting", setting_scope="indoor")])
     result = render(tmp_path, board(segments, panels), backend="zimage", store=story_store)
     plan = json.loads(Path(result["manifest"]).with_name("sequence.json").read_text())
-    assert [row["lighting"] for row in plan["panels"]] == ["", "", ""]
+    assert [row["lighting"] for row in plan["panels"]] == ["Low-key indoor light with deep shadows", "", "Low-key indoor light with deep shadows"]
     for request in capture_requests:
         assert not any(source in request["prompt"].lower() for source in ("moonlight", "lantern", "torch", "candle", "dusk"))
 

@@ -703,12 +703,20 @@ def _grade(scope: str, time: str, moon: bool, rain: bool, warm: str, lights: tup
     }.get(time, "")
 
 
+# Claims no time, lamp or weather, so it can stand in any scene the text leaves unlit.
+_FALLBACK_LIGHT = {"indoor": "Low-key indoor light with deep shadows"}
+_FALLBACK_ELSEWHERE = "Low-key natural light with deep shadows"
+FALLBACK_LIGHTS = (*_FALLBACK_LIGHT.values(), _FALLBACK_ELSEWHERE)
+
+
 def scene_lighting_map(board, source_blocks: dict[int, str], reviewed: dict, frames: dict) -> dict[str, str]:
     # Reviewed v6 scenes omit story_time. Keep state per segment with its first
     # disclosed block as the only local evidence, resetting at scene cuts. Weather, enclosure and lamps
     # come from the panel's resolved scene frame, never from a per-segment rain accumulator.
     segments = {segment.segment_id: segment for segment in board.segments}
     grades = {}
+    unlit = []  # drawn panels of the segment layer that nothing lit yet
+    stated = []  # (panel_id, segment_id, place start, time)
     last_segment = None
     for panel in board.panels:
         segment = segments.get(panel.segment_id)
@@ -719,9 +727,11 @@ def scene_lighting_map(board, source_blocks: dict[int, str], reviewed: dict, fra
             last_segment = panel.segment_id
         if frame.since != since:
             warm, moon, lit, since = "", False, (), frame.since  # a place change leaves the old place's lamps behind
-        if (not segment or panel.withheld or not panel.source_blocks or panel.shape == "text_only"
-                or panel.layer != segment.layer or panel.layer in {"imagined", "dream"}):
+        if panel.withheld or panel.shape == "text_only" or panel.layer in {"imagined", "dream"}:
             grades[panel.panel_id] = ""
+            continue
+        if not segment or not panel.source_blocks or panel.layer != segment.layer:
+            grades[panel.panel_id] = _FALLBACK_LIGHT.get(frame.scope, _FALLBACK_ELSEWHERE)
             continue
         first = min(panel.source_blocks)
         scope = frame.scope
@@ -752,6 +762,22 @@ def scene_lighting_map(board, source_blocks: dict[int, str], reviewed: dict, fra
             lit = (*lit, *(light for light in frame.lights if light not in lit))
             latest = first
         grades[panel.panel_id] = _grade(scope, time, moon, frame.ambient_rain, warm, lit)
+        stated.append((panel.panel_id, panel.segment_id, frame.since, time))
+        if not grades[panel.panel_id]:
+            unlit.append(len(stated) - 1)
+    # Ungraded panels were drawn with the raw approved lead, so the light the segment states later applies from its
+    # start: lamps and weather within one place, the time of day across places. Never from another segment.
+    for index in unlit:
+        panel_id, segment_id, since, _ = stated[index]
+        frame = frames[panel_id]
+        borrowed = ""
+        for other, other_segment, other_since, other_time in stated[index + 1:]:
+            if other_segment != segment_id or not grades[other]:
+                continue
+            borrowed = grades[other] if other_since == since else _grade(frame.scope, other_time, False, False, "")
+            if borrowed:
+                break
+        grades[panel_id] = borrowed or _FALLBACK_LIGHT.get(frame.scope, _FALLBACK_ELSEWHERE)
     return grades
 
 
@@ -862,7 +888,7 @@ def scene_style(
             anchor = ", ".join(filter(None, [medium or NEUTRAL_STYLE_ANCHOR, palette, approved["era"]]))
         dress = [approved["dress"]]
     else:
-        if grade:
+        if grade and grade not in FALLBACK_LIGHTS:
             global_facts.pop("palette", None)
             if isinstance(global_facts.get("visual_style"), dict):
                 vs = {k: v for k, v in global_facts["visual_style"].items() if k != "palette"}

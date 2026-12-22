@@ -81,7 +81,7 @@ def test_design_plan_discloses_induced_claims_at_their_first_evidence_block(tmp_
         )["panels"]["p"]["world_style"]
 
     before = style(make_board())
-    assert before["lighting"] == ""
+    assert before["lighting"] == "Low-key indoor light with deep shadows"
     assert "copper green" not in before["lead"] and "wool coats" not in before["lead"]
     later_board = make_board(chapter=2)
     after = style(later_board)
@@ -91,7 +91,7 @@ def test_design_plan_discloses_induced_claims_at_their_first_evidence_block(tmp_
     assert after["wardrobe_defaults"] == ["wool coats"]
     later_board.panels[0].withheld = True
     hidden = style(later_board)
-    assert hidden == before
+    assert hidden == {**before, "lighting": ""}  # a withheld panel is never lit
     overridden = build_design_plan(
         story_store, make_board(chapter=2), data_root=tmp_path, quality="standard",
         world_profile=profile, style_override="charcoal ink",
