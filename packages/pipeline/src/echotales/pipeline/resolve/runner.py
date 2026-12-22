@@ -591,9 +591,12 @@ class GlobalResolver:
 
         office_holder_ids: set[str] = set()
         if head.alias_type is AliasType.TRANSFERABLE_TITLE:
+            knowledge_pos = DiscoursePosition(chapter=int(head.chapter), offset=head.block_index)
             for off in self.store.list_offices(self.novel_id):
                 if off.name_norm in head.text.casefold() or head.text.casefold() in off.name_norm:
-                    for occ in self.store.get_office_holders(self.novel_id, off.id, position=head.chapter):
+                    for occ in self.store.get_office_holders(
+                        self.novel_id, off.id, position=head.chapter, knowledge_pos=knowledge_pos
+                    ):
                         office_holder_ids.add(occ.holder_self_id)
 
         # Hard cannot-link exclusion:

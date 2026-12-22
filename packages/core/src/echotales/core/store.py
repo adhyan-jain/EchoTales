@@ -649,6 +649,8 @@ CREATE TABLE IF NOT EXISTS office_occupancy (
     timeline_id TEXT NOT NULL DEFAULT 'MAIN_TIMELINE',
     valid_from REAL NOT NULL DEFAULT 0.0,
     valid_until REAL,
+    learned_chapter INTEGER,
+    learned_offset INTEGER,
     evidence TEXT NOT NULL DEFAULT '',
     confidence REAL NOT NULL DEFAULT 0.9
 );
@@ -868,6 +870,11 @@ class Store(RepresentationMixin):
                 "UPDATE pipeline_run SET is_build=1 WHERE run_id IN"
                 " (SELECT run_id FROM stage_run WHERE stage_name='7 personas' AND status='SUCCEEDED')"
             )
+
+        existing = {row["name"] for row in self.conn.execute("PRAGMA table_info(office_occupancy)")}
+        for column in ("learned_chapter", "learned_offset"):
+            if column not in existing:
+                self.conn.execute(f"ALTER TABLE office_occupancy ADD COLUMN {column} INTEGER")
 
     def close(self) -> None:
         self.conn.close()
@@ -3343,8 +3350,9 @@ class Store(RepresentationMixin):
     def add_office_occupancy(self, occ: OfficeOccupancy) -> None:
         self.conn.execute(
             "INSERT OR REPLACE INTO office_occupancy"
-            "(id, novel_id, office_id, office_name, holder_self_id, timeline_id, valid_from, valid_until, evidence, confidence)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?)",
+            "(id, novel_id, office_id, office_name, holder_self_id, timeline_id, valid_from, valid_until,"
+            " learned_chapter, learned_offset, evidence, confidence)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 occ.id,
                 occ.novel_id,
@@ -3354,6 +3362,7 @@ class Store(RepresentationMixin):
                 occ.timeline_id,
                 occ.valid_from,
                 occ.valid_until,
+                *_opt_pos_cols(occ.learned_at_pos),
                 occ.evidence,
                 occ.confidence,
             ),
@@ -3369,6 +3378,7 @@ class Store(RepresentationMixin):
 
     @staticmethod
     def _occ_from_row(r: sqlite3.Row) -> OfficeOccupancy:
+        keys = r.keys()
         return OfficeOccupancy(
             id=r["id"],
             novel_id=r["novel_id"],
@@ -3378,9 +3388,34 @@ class Store(RepresentationMixin):
             timeline_id=r["timeline_id"],
             valid_from=float(r["valid_from"]),
             valid_until=float(r["valid_until"]) if r["valid_until"] is not None else None,
+            learned_at_pos=_opt_pos_from_row(r, "learned") if "learned_chapter" in keys else None,
             evidence=r["evidence"],
             confidence=float(r["confidence"]),
         )
+
+    @staticmethod
+    def _filter_office_occupancies(
+        occs: list[OfficeOccupancy],
+        position: float | None,
+        knowledge_pos: DiscoursePosition | None,
+    ) -> list[OfficeOccupancy]:
+        if position is not None:
+            occs = [
+                o for o in occs
+                if o.valid_from <= position and (o.valid_until is None or position < o.valid_until)
+            ]
+        if knowledge_pos is None:
+            return occs
+        # R10c-1: backdating story validity to chapter 1 leaked holders first named later.
+        # Legacy rows only recorded valid_from, so use it at chapter precision.
+        return [
+            o for o in occs
+            if (
+                o.learned_at_pos <= knowledge_pos
+                if o.learned_at_pos is not None
+                else o.valid_from < knowledge_pos.chapter + 1
+            )
+        ]
 
     def get_office_holders(
         self,
@@ -3389,7 +3424,9 @@ class Store(RepresentationMixin):
         *,
         timeline_id: str = "MAIN_TIMELINE",
         position: float | None = None,
+        knowledge_pos: DiscoursePosition | None = None,
     ) -> list[OfficeOccupancy]:
+        """Find holders with optional story-time and reader disclosure cutoffs."""
         if not self._has_table("office_occupancy"):
             return []
         rows = self.conn.execute(
@@ -3397,14 +3434,9 @@ class Store(RepresentationMixin):
             " ORDER BY valid_from ASC",
             (novel_id, office_id, timeline_id),
         ).fetchall()
-        occs = [self._occ_from_row(r) for r in rows]
-        if position is None:
-            return occs
-        return [
-            o
-            for o in occs
-            if o.valid_from <= position and (o.valid_until is None or position < o.valid_until)
-        ]
+        return self._filter_office_occupancies(
+            [self._occ_from_row(r) for r in rows], position, knowledge_pos
+        )
 
     def get_office_occupancies_for_holder(
         self,
@@ -3412,7 +3444,9 @@ class Store(RepresentationMixin):
         *,
         timeline_id: str = "MAIN_TIMELINE",
         position: float | None = None,
+        knowledge_pos: DiscoursePosition | None = None,
     ) -> list[OfficeOccupancy]:
+        """Find a holder's tenures with optional story-time and reader disclosure cutoffs."""
         if not self._has_table("office_occupancy"):
             return []
         rows = self.conn.execute(
@@ -3420,14 +3454,11 @@ class Store(RepresentationMixin):
             " ORDER BY valid_from ASC",
             (holder_self_id, timeline_id),
         ).fetchall()
-        occs = [self._occ_from_row(r) for r in rows]
-        if position is None or position == float("inf"):
-            return occs
-        return [
-            o
-            for o in occs
-            if o.valid_from <= position and (o.valid_until is None or position < o.valid_until)
-        ]
+        return self._filter_office_occupancies(
+            [self._occ_from_row(r) for r in rows],
+            position if position != float("inf") else None,
+            knowledge_pos,
+        )
 
     def add_cannot_link(self, constraint: CannotLinkConstraint) -> None:
         a, b = sorted((constraint.self_a, constraint.self_b))

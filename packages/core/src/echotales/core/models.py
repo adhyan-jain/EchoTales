@@ -412,6 +412,7 @@ class OfficeOccupancy(BaseModel):
     timeline_id: str = MAIN_TIMELINE
     valid_from: float = 0.0
     valid_until: float | None = None
+    learned_at_pos: DiscoursePosition | None = None
     evidence: str = ""
     confidence: float = 0.9
 

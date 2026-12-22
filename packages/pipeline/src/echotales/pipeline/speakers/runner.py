@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass, field
 
 from echotales.core.enums import AliasType, AttributionMethod, EntityStatus, SpanType
-from echotales.core.models import Chapter, Mention, Span
+from echotales.core.models import Chapter, DiscoursePosition, Mention, Span
 from echotales.core.store import Store
 from echotales.pipeline.ingest.normalize import comparison_key, non_name_reason
 from echotales.pipeline.mentions.ner import HeuristicDetector
@@ -643,8 +643,14 @@ def attribute_novel(
                 sp_low = speaker.casefold()
                 for off in active_offices:
                     if off.name_norm in sp_low or sp_low in off.name_norm:
-                        holders = store.get_office_holders(novel_id, off.id, position=chapter.number)
-                        # The store already applies the valid_from / valid_until interval.
+                        holders = store.get_office_holders(
+                            novel_id,
+                            off.id,
+                            position=chapter.number,
+                            knowledge_pos=DiscoursePosition(
+                                chapter=int(chapter.number), offset=span.block_index
+                            ),
+                        )
                         uniq_holders = {h.holder_self_id for h in holders}
                         if len(uniq_holders) == 1:
                             resolved_holder = next(iter(uniq_holders))

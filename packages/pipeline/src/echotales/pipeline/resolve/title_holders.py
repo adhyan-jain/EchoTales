@@ -126,6 +126,7 @@ class Tenure:
     end: float
     declarations: int
     last_declared: float
+    first_declaration: Declaration
 
 
 @dataclass(slots=True)
@@ -290,7 +291,7 @@ def tenures(
                 runs[-1].declarations += 1
                 runs[-1].last_declared = d.chapter
             else:
-                runs.append(Tenure(d.self_id, d.chapter, d.chapter, 1, d.chapter))
+                runs.append(Tenure(d.self_id, d.chapter, d.chapter, 1, d.chapter, d))
         for i, run in enumerate(runs):
             if i == 0 and not causal:
                 # Retroactive: held from the start of the volume. In `causal`
@@ -523,7 +524,6 @@ def link_title_holders(
     # interval (when the title is held) starts earlier.
     existing = {(b.target_id, comparison_key(b.alias)) for b in store.all_aliases(novel_id)
                 if b.alias_type is AliasType.TRANSFERABLE_TITLE}
-    ordered = sorted(decls, key=lambda x: (x.chapter, x.block_index))
     for org, runs in held.items():
         office_name = f"{org.title()} clan head" if org else "clan head"
         office_id = f"{novel_id}:office:{org or 'main'}"
@@ -538,7 +538,7 @@ def link_title_holders(
             )
         )
         for run_index, run in enumerate(runs):
-            first = next(d for d in ordered if d.self_id == run.self_id)
+            first = run.first_declaration
             next_start = runs[run_index + 1].start if run_index + 1 < len(runs) else None
             occ_id = f"{office_id}:occ:{run_index}:{run.self_id}"
             occ_until = (
@@ -555,6 +555,8 @@ def link_title_holders(
                     holder_self_id=run.self_id,
                     valid_from=run.start,
                     valid_until=occ_until,
+                    # R10c-1: the backdated tenure used to reveal the holder before this declaration.
+                    learned_at_pos=DiscoursePosition(chapter=int(first.chapter), offset=first.block_index),
                     evidence=first.evidence[:200],
                     confidence=0.85,
                 )

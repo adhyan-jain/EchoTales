@@ -374,6 +374,7 @@ class StateResolver:
                 target_id,
                 timeline_id=timeline_id,
                 position=position if position != float("inf") else None,
+                knowledge_pos=knowledge_pos,
             ):
                 office_occupancy.append(occ)
                 label = occ.office_name or occ.office_id
