@@ -90,6 +90,7 @@ def test_frame_grammar(monkeypatch):
     assert block_evidence("Iona stepped into Marrow Hill.").enclosure == ""
     assert block_evidence("The sound of rain on the roof drummed softly.").weather == ""
     assert block_evidence("Rain blew through the open window.").opening == "open window"
+    assert block_evidence("Iona watched the opening ceremony.").opening == ""
     assert block_evidence("The rain stopped.").weather_ended
     story = ["Rain fell over the town.", "Iona stepped into the stone chapel.", "Iona stepped outside."]
     frames = {}

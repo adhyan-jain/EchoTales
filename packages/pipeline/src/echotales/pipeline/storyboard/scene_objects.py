@@ -368,7 +368,9 @@ def _frame_facts(sentence, result):
         # "outside the corridor" places the rain relative to a room; only the bare adverb says where we are.
         elif low in {"outside", "outdoors"} and token.pos_ == "ADV":
             exterior = True
-        if token.pos_ == "NOUN" and _OPENING.fullmatch(token.text) and token.i in chunks:
+        # "the opening ceremony" is not a gap in a wall: RI ch1 was drawn with "rain outside the opening ceremony".
+        if (token.pos_ == "NOUN" and _OPENING.fullmatch(token.text) and token.i in chunks
+                and not (low == "opening" and token.dep_ in {"compound", "amod"})):
             opening = opening or _bare_chunk(chunks[token.i])
         if (token.pos_ == "NOUN" and _LIGHT_NOUN.fullmatch(token.text) and token.i in chunks and asserted
                 and token.dep_ not in {"compound"}):
