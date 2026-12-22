@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import base64
 import hashlib
-import io
 import logging
 from functools import lru_cache
 from itertools import pairwise
@@ -147,9 +146,13 @@ def _overlaps(a, b):
     return max(a[0], b[0]) < min(a[2], b[2]) and max(a[1], b[1]) < min(a[3], b[3])
 
 
-def detail_face(image, reference, face, ref_face, refine):
-    """Restore the v3 crop and feathering used by the sentinels in run_v3_sentinels.py."""
-    import numpy as np
+def detail_face(image, face, refine):
+    """Redraw one face large, in the actor's own words, and feather it back.
+
+    V3 first pasted the portrait over the crop at half strength. On 7 RI ch1 panels at equal seeds (2026-12-22) that
+    hazed the lines, glowed on turned heads and wiped wounds off the face, and the likeness was no closer than without
+    it. So the portrait's words carry the likeness here; its pixels do not.
+    """
     from PIL import Image, ImageDraw, ImageFilter
 
     box = _crop_box(face, *image.size)
@@ -159,19 +162,6 @@ def detail_face(image, reference, face, ref_face, refine):
     scale = 896 / max(cw, ch)
     size = (max(256, round(cw*scale)//16*16), max(256, round(ch*scale)//16*16))
     crop = image.crop(box).resize(size, Image.Resampling.LANCZOS)
-    ax0, ay0, ax1, ay1 = ref_face
-    px, py = max(8, int((ax1-ax0)*0.28)), max(8, int((ay1-ay0)*0.28))
-    ref = reference.crop((max(0, ax0-px), max(0, ay0-py), min(reference.width, ax1+px), min(reference.height, ay1+py)))
-    tx0, ty0, tx1, ty1 = int(size[0]*.2), int(size[1]*.2), int(size[0]*.8), int(size[1]*.8)
-    tw, th = tx1-tx0, ty1-ty0
-    src = np.asarray(ref.resize((tw, th), Image.Resampling.LANCZOS), dtype=np.float32)
-    dst = np.asarray(crop.crop((tx0, ty0, tx1, ty1)), dtype=np.float32)
-    sm, ss = src.mean((0, 1)), np.maximum(src.std((0, 1)), 1e-3)
-    matched = np.clip((src-sm)*np.clip(dst.std((0, 1))/ss, .55, 1.8)+dst.mean((0, 1)), 0, 255).astype(np.uint8)
-    mask = Image.new('L', (tw, th))
-    ImageDraw.Draw(mask).ellipse((int(tw*.14), int(th*.12), int(tw*.86), int(th*.88)), fill=int(255*.52))
-    mask = mask.filter(ImageFilter.GaussianBlur(max(6, int(min(tw, th)*.12))))
-    crop.paste(Image.fromarray(matched), (tx0, ty0), mask)
     refined = refine(crop).resize((cw, ch), Image.Resampling.LANCZOS)
     mask = Image.new('L', (cw, ch))
     mx, my = max(4, int(cw*.08)), max(4, int(ch*.08))
@@ -184,7 +174,7 @@ def detail_face(image, reference, face, ref_face, refine):
 
 _RECEIPT_FIELDS = ('index', 'self_id', 'persona_id', 'asset_id', 'sha256')
 _UNMAPPED = frozenset({'detectors_unavailable', 'uncertain_face_mapping'})
-_FACE_SKIPS = frozenset({'overlapping_regions', 'unusable_crop', 'reference_face_unavailable'})
+_FACE_SKIPS = frozenset({'overlapping_regions', 'unusable_crop'})
 
 
 def face_receipt_identity(actor):
@@ -200,8 +190,6 @@ def _face_seed(seed, index):
 
 def refine_panel_faces(image, actors, refine, *, seed):
     """Abstain before refinement if a bystander or neighbouring crop could receive a cast identity."""
-    from PIL import Image
-
     boxes = detect_panel_boxes(image)
     mapped = map_faces_to_cast(actors, boxes['faces'], boxes['persons'])
     regions = {index: _crop_box(face, *image.size) for index, face in mapped.items()}
@@ -224,20 +212,11 @@ def refine_panel_faces(image, actors, refine, *, seed):
             content = base64.b64decode(actor['image_b64'], validate=True)
             if hashlib.sha256(content).hexdigest() != actor['sha256']:
                 raise ValueError('approved reference hash changed before refinement')
-            try:
-                with Image.open(io.BytesIO(content)) as raw:
-                    reference = raw.convert('RGB')
-            except OSError:
-                reference = None
-            ref_faces = safe_detect_faces(reference) if reference is not None else None
-            if not ref_faces or len(ref_faces) != 1:
-                reason = 'reference_face_unavailable'
-            else:
-                face_seed = _face_seed(seed, index)
-                image = detail_face(image, reference, face, ref_faces[0],
-                                    lambda crop, actor=actor, face_seed=face_seed: refine(crop, actor, face_seed))
-                reason = 'refined'
-                receipt.update(status='applied', seed=face_seed)
+            face_seed = _face_seed(seed, index)
+            image = detail_face(image, face,
+                                lambda crop, actor=actor, face_seed=face_seed: refine(crop, actor, face_seed))
+            reason = 'refined'
+            receipt.update(status='applied', seed=face_seed)
         receipts.append(dict(receipt, reason=reason))
     return image, receipts
 

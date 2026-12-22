@@ -428,6 +428,7 @@ def _face_anchor_skip_reason(panel, quality, backend):
 
 def _plan_face_anchors(
     panel, entry, reference_info, spatial, *, quality, backend, token_counter=None, absent=None, performers=None,
+    facts=None,
 ):
     """Carry visible identities through detector assignment, even if only one has a reference.
 
@@ -459,7 +460,8 @@ def _plan_face_anchors(
         if len(eligible) == 1:
             ref = eligible[0]
             actor.update({key: ref[key] for key in ("persona_id", "asset_id", "path", "sha256", "source_type")})
-            actor["prompt"] = _face_prompt(panel, member, entry, reference_info, ref["traits"], token_counter, absent=absent)
+            actor["prompt"] = _face_prompt(panel, member, entry, reference_info, ref["traits"], token_counter, absent=absent,
+                                           facts=(facts or {}).get(member.entity_id, ()))
         actors.append(actor)
     planned = any(actor.get("prompt") for actor in actors)
     reason = "no_approved_reference"
@@ -476,7 +478,7 @@ def _expressive(performer, expression):
     return performer | {"prompt": f"{performer['prompt']}, {expression}"} if expression else performer
 
 
-def _face_prompt(panel, member, entry, reference_info, traits, token_counter, *, absent=None):
+def _face_prompt(panel, member, entry, reference_info, traits, token_counter, *, absent=None, facts=()):
     """A crop gets its own portrait description and the same scene-local medium and lighting."""
     from echotales.pipeline.bible.world_style import NEUTRAL_STYLE_ANCHOR
     from echotales.pipeline.persona.prompt import fit_tiers_to_budget
@@ -497,7 +499,10 @@ def _face_prompt(panel, member, entry, reference_info, traits, token_counter, *,
     features = [f"{key.replace('_', ' ')}: {traits[key]}"
                 for key in ("age", "age_band", "presentation", "face_shape", "facial_hair",
                             "distinguishing_features", "eye_shape", "eye_color", "skin_tone",
-                            "hair_style", "hair_color") if admissible(traits.get(key))]
+                            "hair_style", "hair_color") if admissible(traits.get(key))
+                # "adult" is what a body gets when nobody stated an age; it aged RI's reborn fifteen-year-old.
+                and traits[key].strip().casefold() != "adult"]
+    features = [*(fact for fact in facts if admissible(fact)), *features]
     expression = entry.get("acting") if len(panel.cast) == 1 else ""
     if not expression and member.name:
         # Shared acting is panel-level. Accept an expression in a two-shot only
@@ -1504,6 +1509,9 @@ def adapt_board(
                 anchor = _plan_face_anchors(
                     panel, entry | ({"acting": expression} if expression else {}), reference_info, spatial, quality=quality,
                     backend=backend, token_counter=token_counter, absent=absent, performers=performers,
+                    facts={member.entity_id: [row["clause"] for row in reviewed.values()
+                                              if row["entity_id"] == member.entity_id and row["kind"] == "fact"]
+                           for member in panel.cast},
                 )
             protected.update(spatial["protected"])
             if panel.withheld:

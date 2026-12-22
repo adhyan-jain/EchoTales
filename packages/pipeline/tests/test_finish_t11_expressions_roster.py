@@ -153,3 +153,14 @@ def test_a_reviewed_age_reads_as_plain_english():
     clause = group_clause(GroupCast("elders", tuple(people)), garment="")
     assert "in front an elderly woman," in clause and "at left an elderly person," in clause
     assert "at right an older person," in clause and "behind at left a person," in clause
+
+
+def test_a_reviewed_age_outranks_a_defaulted_adult_in_the_face_redraw():
+    from echotales.pipeline.adaptation import _face_prompt
+
+    who = CastMember(entity_id="iona", name="Iona")
+    board = silent("a", 0, "calm", cast=[who])
+    info = {"world_style": {"lead": "Painted comic art"}}
+    traits = {"age_band": "adult", "eye_color": "grey"}
+    prompt = _face_prompt(board, who, {}, info, traits, None, facts=["Iona is a girl of twelve."])
+    assert "Iona is a girl of twelve" in prompt and "eye color: grey" in prompt and "adult" not in prompt

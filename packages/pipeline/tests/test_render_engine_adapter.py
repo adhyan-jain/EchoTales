@@ -197,12 +197,13 @@ def test_detail_face_refines_and_preserves_outside():
     from echotales.pipeline.render.anchor import detail_face
     from PIL import Image
     image = Image.new('RGB', (256, 256), 'blue')
-    reference = Image.new('RGB', (256, 256), 'red')
     calls = []
     def refine(crop):
+        # Nothing but the panel's own pixels may reach the redraw: a pasted portrait hazed every face.
+        assert crop.getcolors() == [(crop.width * crop.height, (0, 0, 255))]
         calls.append(crop.size)
         return Image.new('RGB', crop.size, 'green')
-    result = detail_face(image, reference, (100, 100, 156, 156), (100, 100, 156, 156), refine)
+    result = detail_face(image, (100, 100, 156, 156), refine)
     assert calls and all(x % 16 == 0 for x in calls[0])
     assert result.getpixel((0, 0)) == image.getpixel((0, 0))
     assert result.getpixel((128, 128)) != image.getpixel((128, 128))

@@ -195,7 +195,6 @@ def test_only_a_clear_foreground_face_gets_a_crowd_portrait(monkeypatch, case):
     if case == "named":
         actor.update(self_id="alice", source_type="cast_portrait")
     monkeypatch.setattr(anchor, "detect_panel_boxes", lambda _: {"faces": faces, "persons": people})
-    monkeypatch.setattr(anchor, "safe_detect_faces", lambda _: [LEFT])
     calls = []
     _, (receipt,) = anchor.refine_panel_faces(
         Image.new("RGB", (240, 200)), [actor],

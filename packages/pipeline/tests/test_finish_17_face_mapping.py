@@ -46,7 +46,6 @@ def test_detail_assigns_all_visible_faces_before_using_references(monkeypatch, c
         return {"faces": faces, "persons": people}
 
     monkeypatch.setattr(anchor, "detect_panel_boxes", detect)
-    monkeypatch.setattr(anchor, "safe_detect_faces", lambda _: [(18, 18, 46, 46)])
     calls = []
 
     def refine(crop, actor, seed):
@@ -96,7 +95,6 @@ def test_zimage_refinement_uses_each_actors_embedding_and_seed(monkeypatch):
     monkeypatch.setitem(sys.modules, "diffusers", SimpleNamespace(ZImageImg2ImgPipeline=Img2Img))
     monkeypatch.setattr(workers_zimage, "_verify_component", lambda obj, name: placements.append((obj, name)))
     monkeypatch.setattr(anchor, "detect_panel_boxes", lambda _: {"faces": [LEFT, RIGHT], "persons": PEOPLE})
-    monkeypatch.setattr(anchor, "safe_detect_faces", lambda _: [(18, 18, 46, 46)])
     _, receipts = anchor.refine_zimage_faces(
         pipe, image, actors, {0: SimpleNamespace(cuda=lambda: "b"), 1: SimpleNamespace(cuda=lambda: "a")}, 42,
     )
