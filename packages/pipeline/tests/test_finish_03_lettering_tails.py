@@ -162,3 +162,9 @@ def test_finish_03_display_text_drawn_preserves_evidence_text(monkeypatch):
                                  faces={}, obstacles=[(0, 0, 388, 260)], centroid=None)
     assert [(item.reason, item.lost_text) for item in overflow] == [("carry_next_panel", "Visible words")]
     assert gl.letter_display_text(letter.model_copy(update={"display_text": ""})) == "Evidence line"
+
+
+def test_a_footnote_number_is_evidence_but_is_not_drawn() -> None:
+    letter = Letter(kind=LetterKind.SPEECH, text="An old driver [1].", source_span_id="s1", speaker_id="a")
+    assert gl.letter_display_text(letter) == "An old driver."
+    assert letter.text == "An old driver [1]."

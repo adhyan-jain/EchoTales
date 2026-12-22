@@ -95,6 +95,21 @@ def test_d1_footnote_asides_become_translator_note_blocks_after_the_story(tmp_pa
     assert [b.index for b in ch.blocks] == list(range(len(ch.blocks)))
 
 
+def test_d1_a_list_item_a_numbered_link_points_at_is_a_translator_note(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    # LotM ch1's proverb note was the chapter's last story paragraph and put its subject in the cast.
+    body = (
+        "<p>He loved dragons <a href='#n1'>[1]</a>.</p><ol><li>Bread</li><li id='x'>Milk</li></ol>"
+        "<ol><li id='n1'>A proverb about a lord.</li></ol>"
+    )
+    chapters = _chapters(tmp_path, {"c1.xhtml": body}, [("Chapter 1", "c1.xhtml")])
+    assert [(b.text, b.block_type is BlockType.TRANSLATOR_NOTE) for b in chapters[0].blocks] == [
+        ("He loved dragons [1].", False),
+        ("Bread", False),
+        ("Milk", False),
+        ("A proverb about a lord.", True),
+    ]
+
+
 def test_d1_other_asides_are_still_skipped(tmp_path) -> None:  # type: ignore[no-untyped-def]
     body = "<p>Story.</p><aside class='ad'>Buy my book.</aside>"
     (ch,) = _chapters(tmp_path, {"a.html": body}, [("Chapter 1: A", "a.html")])

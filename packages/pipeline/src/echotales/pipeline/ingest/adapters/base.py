@@ -160,9 +160,33 @@ def _merge_ranges(ranges: list[tuple[int, int]]) -> list[tuple[int, int]]:
 _NOTE_TYPES = frozenset({"footnote", "endnote", "rearnote", "doc-footnote", "doc-endnote"})
 
 
+#: The link a numbered footnote marker makes: `<a href="#id_C0001">[1]</a>`.
+_MARKER_TEXT = re.compile(r"\s*\[\d{1,3}\]\s*")
+
+
+def _is_footnote_item(element: etree._Element) -> bool:
+    """A list item that a "[1]" link in the same document points at.
+
+    The LotM volume keeps its 30 translator notes in plain `<ol><li id>` lists with no epub:type, so ch1's note on a
+    proverb was stored as the last paragraph of the story and its subject, "Lord Ye", joined the cast. The link is
+    the evidence: an ordinary list in the story has none.
+    """
+    anchor = element.get("id")
+    return bool(anchor) and any(
+        _MARKER_TEXT.fullmatch("".join(link.itertext()))
+        for link in element.getroottree().iterfind(".//{*}a")
+        if link.get("href") == f"#{anchor}"
+    )
+
+
 def is_note_element(element: etree._Element) -> bool:
-    """A footnote `<aside>`: ORV's translator notes live in these, 572 words over 22 chapters that were dropped."""
-    if not isinstance(element.tag, str) or etree.QName(element).localname.lower() != "aside":
+    """A footnote: an ORV `<aside>` (572 words over 22 chapters were dropped) or a linked LotM list item."""
+    if not isinstance(element.tag, str):
+        return False
+    name = etree.QName(element).localname.lower()
+    if name == "li":
+        return _is_footnote_item(element)
+    if name != "aside":
         return False
     kinds = f"{element.get('epub:type') or ''} {element.get('role') or ''}".lower().split()
     return any(k in _NOTE_TYPES for k in kinds)

@@ -14,6 +14,7 @@ antialiasing and a webtoon is read at phone size where stair-steps are the first
 from __future__ import annotations
 
 import math
+import re
 import zlib
 from collections import deque
 from collections.abc import Collection, Sequence
@@ -124,10 +125,15 @@ class Measured:
     panel_w: int = 0
 
 
+_FOOTNOTE_MARK = re.compile(r"\s*\[\d{1,3}\]")
+
+
 def letter_display_text(letter: Letter) -> str:
     """What is drawn. `Letter.text` stays the evidence (receipts, source_span_id links); a rewrite for the page
-    lives in `display_text`, which only newer storyboards carry."""
-    return getattr(letter, "display_text", None) or letter.text
+    lives in `display_text`, which only newer storyboards carry. A translator's footnote number ("driver [1]", LotM)
+    points at a note the page does not print, so it is not drawn either."""
+    shown = getattr(letter, "display_text", None) or letter.text
+    return _FOOTNOTE_MARK.sub("", shown).strip() or shown
 
 
 def measure(

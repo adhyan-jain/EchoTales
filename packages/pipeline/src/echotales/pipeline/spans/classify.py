@@ -132,6 +132,37 @@ class RawSpan:
     is_emphasised: bool = False
 
 
+#: A verb of saying or thinking within the last three words before a quote: the quoted word really is uttered
+#: ("He said 'good' three times", RI ch131), however short and lower-case it is.
+_UTTERANCE_BEFORE = re.compile(
+    r"\b(?:sa(?:id|ys?|ying)|repl(?:ied|y|ying)|answer(?:ed|ing)?|ask(?:ed|ing)?|shout(?:ed|ing)?|"
+    r"yell(?:ed|ing)?|cr(?:ied|ying)|whisper(?:ed|ing)?|mutter(?:ed|ing)?|murmur(?:ed|ing)?|mumbl(?:ed|ing)|"
+    r"continu(?:ed|ing)|add(?:ed|ing)?|exclaim(?:ed|ing)?|repeat(?:ed|ing)?|utter(?:ed|ing)?|"
+    r"thought|thinking|mused|wondered)(?:\W+\w+){0,2}\W*$",
+    re.IGNORECASE,
+)
+
+
+def _is_quoted_phrase(text: str, start: int, end: int) -> bool:
+    """Whether a quote marks a word or phrase inside the narrator's sentence instead of someone speaking.
+
+    LotM ch1 has "covered in a layer of crimson 'veil,' a result of the light": typed DIALOGUE, it got a speaker and
+    a balloon. 333 spans in three volumes have this shape (RI 105, LotM 68, ORV 160). The sentence runs straight into
+    the quote, the quote opens in lower case, and it closes no sentence of its own.
+    """
+    before = text[:start].rstrip()
+    inner = text[start:end].strip(_OPEN_QUOTES + _CLOSE_QUOTES + " ").rstrip(",")
+    if re.fullmatch(r"[\w’'-]+\.", inner):  # the sentence's own full stop, tucked inside: "like a 'veil.'"
+        inner = inner[:-1]
+    return (
+        bool(before)
+        and (before[-1].isalnum() or before[-1] in "’'")
+        and inner[:1].islower()
+        and not re.search(r"[.!?…]", inner)
+        and not _UTTERANCE_BEFORE.search(before[-60:])
+    )
+
+
 def _quote_runs(text: str) -> list[tuple[int, int]]:
     """Character ranges covered by quoted runs, including the quote marks."""
     runs: list[tuple[int, int]] = []
@@ -181,7 +212,7 @@ def split_block(text: str, italic_ranges: list[tuple[int, int]] | None = None) -
         for start, end in (italic_ranges or [])
         if len(text[max(0, start) : min(len(text), end)].strip()) >= _MIN_EMPHASIS_SPLIT_LEN
     ]
-    quotes = _quote_runs(text)
+    quotes = [q for q in _quote_runs(text) if not _is_quoted_phrase(text, *q)]
 
     # An italic word inside a speech is the speaker's stress ("I <i>have</i> had my share of beauty", P&P ch1), not a
     # switch to inner monologue; splitting there cut Mrs. Bennet's quote in three and left its tail an unattributed

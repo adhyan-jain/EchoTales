@@ -315,3 +315,28 @@ class TestFootnotes:
 
     def test_a_marker_inside_prose_is_not_a_footnote(self) -> None:
         assert SpanType.NON_DIEGETIC not in types("Mother Shen (1) stood beside his aunt and uncle.")
+
+
+def test_a_quoted_word_inside_a_sentence_is_not_speech() -> None:
+    # LotM ch1 typed this shape DIALOGUE and gave the word a speaker and a balloon.
+    for text in (
+        "The desk was covered in a layer of crimson ‘veil,’ a result of the light.",
+        "She pointed to the “tortoise” and left.",
+        "It was hard to keep the landlord’s ‘good will’ for long.",
+        "The moonlight hung there like a ‘veil.’",
+    ):
+        assert SpanType.DIALOGUE not in types(text), text
+        assert len(types(text)) == 1, text
+
+
+def test_short_or_interrupted_speech_stays_speech() -> None:
+    for text in (
+        "He said ‘good’ three times.",
+        "She ended up saying ‘yes’ and leaving.",
+        "“I think,” said Mara, “that you should go.”",
+        "“If we go,” Mara replied quietly “we may never return.”",
+        "He turned. “no way”",
+        "She only answered ‘no.’",
+        "She looked at the door and called out “Wait”",
+    ):
+        assert SpanType.DIALOGUE in types(text), text
