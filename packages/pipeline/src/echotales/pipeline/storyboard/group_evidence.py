@@ -33,7 +33,9 @@ _ORGANISATIONS = {
     "regiment", "school", "sect", "sisterhood", "society", "temple", "tribe", "union",
 }
 _GARMENT = re.compile(
-    r"(?:armbands?|armor|armour|belts?|boots?|caps?|cloaks?|clothes|clothing|coats?|cords?|crowns?|cuffs?|"
+    # "garments" is how RI ch1 dresses its clan elders ("loose white ceremonial garments").
+    r"(?:apparel|armbands?|armor|armour|attire|belts?|boots?|caps?|cloaks?|clothes|clothing|coats?|cords?|crowns?|cuffs?|"
+    r"garbs?|garments?|livery|raiment|"
     r"dress(?:es)?|gloves?|gowns?|hats?|headbands?|helmets?|hoods?|jackets?|masks?|"
     r"robes?|sandals?|sash(?:es)?|scar(?:f|ves)|shawls?|shirts?|shoes?|skirts?|trousers|"
     r"tunics?|uniforms?|veils?|vestments?|vests?)"
@@ -66,6 +68,8 @@ class GroupEvidence:
     group: SourceSpan
     owner: SourceSpan | None
     clothing: tuple[SourceSpan, ...] = ()
+    # The named organisation a bare kind ("the clan") refers to, when the scene has named exactly one of that kind.
+    named_owner: str = ""
 
 
 @lru_cache(maxsize=256)
@@ -146,6 +150,26 @@ def _wearer(garment: Token) -> Token | None:
     return None
 
 
+def _predicate_group(verb: Token) -> Token | None:
+    # "They wore white garments, and were all the clan's elders": the copula conjunct says who "they" are.
+    attrs = [
+        attr for conj in verb.children if conj.dep_ == "conj" and conj.lemma_ == "be"
+        for attr in conj.children if attr.dep_ == "attr" and _is_group(attr)
+    ]
+    return attrs[0] if len(attrs) == 1 else None
+
+
+def _named_kinds(sentence: Span) -> list[tuple[str, str]]:
+    # "the head of the Gu Yue clan": a kind word carrying a proper-name compound names one organisation.
+    # A list, not a dict: one sentence can name two clans, and both must make the bare kind ambiguous.
+    return [
+        (token.lower_, _phrase(token, {"compound", "flat"}).text) for token in sentence
+        if token.lower_ in _ORGANISATIONS and any(
+            child.dep_ in {"compound", "flat"} and child.pos_ == "PROPN" for child in token.children
+        )
+    ]
+
+
 def _antecedents(block: int, tokens: Iterable[Token]) -> list[tuple[int, int]]:
     # No coreference pass. A competing plural or coordinated nominal blocks “they”.
     return [
@@ -161,6 +185,8 @@ def extract_group_evidence(source_blocks: dict[int, str]) -> tuple[GroupEvidence
     """Read disclosed scene blocks, retaining offsets into the original text."""
     evidence: dict[tuple[int, int], GroupEvidence] = {}
     previous: list[tuple[int, int]] = []
+    # kind -> named organisations of that kind seen so far in the scene's narration (never in quoted speech).
+    named: dict[str, set[str]] = {}
     last_block = None
     for block, text in sorted(source_blocks.items()):
         doc = _parse(text)
@@ -175,12 +201,18 @@ def extract_group_evidence(source_blocks: dict[int, str]) -> tuple[GroupEvidence
             if any(start < sentence.end_char and end > sentence.start_char for start, end in quotes):
                 previous = []
                 continue
+            for kind, name in _named_kinds(sentence):
+                named.setdefault(kind, set()).add(name)
             for group in filter(_is_group, sentence):
                 # A partitive ("one of the elders") cannot speak for the whole group.
                 owner = None if group.dep_ == "pobj" and group.head.lower_ == "of" else _owner(_owner_heads(group))
+                # A bare kind ("the clan's elders") refers to the one named organisation of that kind the scene
+                # has given; with two (a visiting clan), it stays the bare kind.
+                kind_names = named.get(owner.text.casefold(), set()) if owner is not None else set()
                 evidence[block, group.i] = GroupEvidence(
                     _span(block, doc[group.i:group.i + 1]),
                     _span(block, owner) if owner is not None else None,
+                    named_owner=next(iter(kind_names)) if len(kind_names) == 1 else "",
                 )
             if _UNASSERTED.search(sentence.text):
                 previous = []
@@ -189,7 +221,9 @@ def extract_group_evidence(source_blocks: dict[int, str]) -> tuple[GroupEvidence
                 if not _GARMENT.fullmatch(token.lower_) or (wearer := _wearer(token)) is None:
                     continue
                 wearer_key = (block, wearer.i)
-                if wearer.lower_ == "they":
+                if wearer.lower_ == "they" and (predicate := _predicate_group(wearer.head)) is not None:
+                    wearer_key = (block, predicate.i)
+                elif wearer.lower_ == "they":
                     candidates = _antecedents(block, doc[sentence.start:wearer.i]) or previous
                     if len(candidates) != 1:
                         continue
@@ -218,7 +252,7 @@ def _clauses(name: str, evidence: tuple[GroupEvidence, ...]) -> tuple[str, ...]:
     if len({row.owner.text.casefold() for row in matching if row.owner}) != 1:
         return ()
     return tuple(dict.fromkeys(
-        f"the {row.owner.text} {head.lower_} wear {garment.text}"
+        f"the {row.named_owner or row.owner.text} {head.lower_} wear {garment.text}"
         for row in matching if row.owner is not None for garment in row.clothing
     ))
 

@@ -132,3 +132,27 @@ def test_epithet_speaker_uses_occupancy_at_chapter_position(story_store):
     assert line.speaker_self_id == "current"
     assert line.attribution_method is AttributionMethod.EPITHET_SLOT
     assert report.office_attributed == 1
+
+
+def test_they_wore_and_were_the_clans_elders_binds_to_the_named_clan():
+    # RI ch1 shape: the clan is named first, then "they wore ..., and were all the clan's elders".
+    from echotales.pipeline.storyboard.group_evidence import _clauses, extract_group_evidence
+
+    blocks = {
+        0: "The head of the Reed clan knelt at the altar.",
+        1: "Behind him were over ten people kneeling. They wore saffron ceremonial garments, and were all the "
+           "clan's elders, important members, and those with authority.",
+    }
+    assert _clauses("clan elders", extract_group_evidence(blocks)) == (
+        "the Reed clan elders wear saffron ceremonial garments",
+    )
+
+
+def test_two_named_clans_leave_the_bare_kind_unresolved():
+    from echotales.pipeline.storyboard.group_evidence import _clauses, extract_group_evidence
+
+    blocks = {
+        0: "The head of the Ashford clan met the head of the Brennan clan.",
+        1: "Behind them were many people. They wore grey cloaks, and were all the clan's elders.",
+    }
+    assert _clauses("clan elders", extract_group_evidence(blocks)) == ("the clan elders wear grey cloaks",)

@@ -1327,7 +1327,10 @@ def adapt_board(
             props_clause = frame_text(props_clause, frame)
             wardrobe = {} if panel.withheld else _actor_wardrobe(
                 panel, labels, reference_info, reviewed,
-                [*protected.values(), world_lead, world_setting, props_clause], unnamed_subject,
+                # A group the text dresses ("the Gu Yue clan elders wear loose white ceremonial garments") must not
+                # also get the style's default robes and crowns: RI ch1 elders got both once the reviewed rule went.
+                [*protected.values(), world_lead, world_setting, props_clause, *group_projection.get(panel.panel_id, ())],
+                unnamed_subject,
             )
             protected.update(wardrobe)
             if absent or old_heads:
