@@ -57,7 +57,8 @@ def test_explicit_collective_wardrobe(tmp_path, story_store, capture_requests, s
     add_chapter(story_store, 1, source)
     request, = _dispatch(tmp_path, story_store, capture_requests, _board((0, 0, "elders")))
     assert REED in request["prompt"]
-    assert "bearded" not in request["prompt"]
+    assert REED in request["protected"].values()  # clothing only: "bearded" belongs to the faces, not the wardrobe
+    assert "clean-shaven" not in request["prompt"] or "bearded" not in source
 
 
 def test_qualified_cast_disambiguates_two_groups_in_one_scene(tmp_path, story_store, capture_requests):

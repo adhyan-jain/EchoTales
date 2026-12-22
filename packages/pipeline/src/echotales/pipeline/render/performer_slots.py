@@ -96,8 +96,10 @@ class GroupCast:
     around: str = ""  # the speaker or named character who already holds the front, if any
 
 
-def _look(ordinal: int, age: str) -> str:
+def _look(ordinal: int, age: str, cue: str) -> str:
     face, hair, older_hair = _LOOKS[ordinal % len(_LOOKS)]
+    if "bearded" in cue:  # the text's beard wins over a casting choice: "clean-shaven, bearded" asked for both
+        older_hair = older_hair.replace("clean-shaven", "short beard")
     return f"{face}, {older_hair if age == 'older' else hair}"
 
 
@@ -234,7 +236,7 @@ def assign_performer_slots(panels, source_blocks: dict[int, str], segments=None)
                 own_rest = [w for w in own if w not in own_age]
                 age = own_age[0] if own_age else _dealt(ages, ordinal)
                 cue = ", ".join(own_rest[:2]) if own_rest else _dealt(conditions, ordinal)
-                slot_of[span] = PerformerSlot(span, speaker, cast[speaker], ordinal, cue, age, _look(ordinal, age))
+                slot_of[span] = PerformerSlot(span, speaker, cast[speaker], ordinal, cue, age, _look(ordinal, age, cue))
             result.setdefault(panel.panel_id, slot_of[span])
             break
     return result
@@ -284,9 +286,9 @@ def assign_group_casts(panels, source_blocks: dict[int, str], segments, slots) -
             conditions = [word for word in conditions if word in _LASTING]
         troupe = []
         for ordinal in range(len(_LOOKS)):
-            age = _dealt(ages, ordinal)
+            age, cue = _dealt(ages, ordinal), _dealt(conditions, ordinal)
             person = spoken.get(key, {}).get(ordinal) or PerformerSlot(
-                "", member.entity_id, member.name, ordinal, _dealt(conditions, ordinal), age, _look(ordinal, age))
+                "", member.entity_id, member.name, ordinal, cue, age, _look(ordinal, age, cue))
             if slot is None:
                 person = replace(person, cue=", ".join(w for w in person.cue.split(", ") if w in _LASTING))
             troupe.append(person)
