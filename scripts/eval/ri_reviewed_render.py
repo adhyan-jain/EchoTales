@@ -31,6 +31,8 @@ def build_parser() -> argparse.ArgumentParser:
         # Opt-in left every render of 2026-12-22 with whole source sentences as narration, so nobody saw the pass.
         help="Keep the source narration instead of running the local grounded caption pass before rendering.",
     )
+    parser.add_argument("--style-file", type=Path, default=None,
+                        help="Style lead for this run only; the owner-approved lead in the store is left as it is.")
     return parser
 
 
@@ -57,6 +59,7 @@ def main(argv: list[str] | None = None):
             out_suffix=out_suffix,
             captions=args.captions,
             staging=True,
+            run_style=args.style_file.read_text(encoding="utf-8").strip() if args.style_file else None,
         )
     images = [Path(p) for p in result['exports']['formats']['comic']['paths'] if p.endswith('.png')]
     pdf_name = f"{args.novel}_CH1_CONSTRAINED" + (f"_{out_suffix}" if out_suffix else "")

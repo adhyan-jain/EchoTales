@@ -141,6 +141,8 @@ def test_captions_runs_before_render_unloads_writes_receipts_and_keeps_evidence(
 
         def complete(self, task, prompt, schema, **kw):
             events.append(f"llm:{task.value}")
+            if task is Task.STAGING and "inserts" not in schema.model_fields:
+                return LLMResult(value=schema(), model="stub", tier="stub")
             if task is Task.STAGING:
                 quoted = prompt.split("passage: ")[1].split("\n")[0]
                 word = max(quoted.split(), key=len).strip(".")

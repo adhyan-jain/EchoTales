@@ -869,6 +869,7 @@ def adapt_board(
     out_suffix=None,
     captions=False,
     staging=False,
+    run_style=None,
     world_profile_client=None,
 ):
     if (
@@ -968,6 +969,9 @@ def adapt_board(
             caption_receipts_digest = _digest(caption_receipts)
     get_override = getattr(store, "get_style_override", None)
     override = get_override(board.novel_id) if callable(get_override) else None
+    if run_style:
+        # The store holds only styles the owner approved, so a style someone else picks stays with the run it was picked for.
+        override = {"text": run_style, "version": None, "hash": hashlib.sha256(run_style.encode("utf-8")).hexdigest()}
     world_profile = None
     if override is None:
         from echotales.pipeline.bible.world_profile import load_or_induce_world_profile
@@ -1091,7 +1095,7 @@ def adapt_board(
     if resume and manifest_path.exists():
         manifest = json.loads(manifest_path.read_text())
     manifest["style_source"] = (
-        "owner_override" if override else
+        "run_choice" if run_style else "owner_override" if override else
         {"accepted": "induced_profile", "partial": "partial_profile", "fallback": "neutral"}[world_profile.status]
     )
     if override:

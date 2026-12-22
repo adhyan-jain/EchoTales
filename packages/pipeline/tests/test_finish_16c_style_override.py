@@ -95,3 +95,13 @@ def test_manifest_reports_profile_fallback(story_store, tmp_path, capture_reques
     result = render(tmp_path, backend='zimage', store=story_store, world_profile_client=FakeLLM(failure=failure))
     manifest = json.loads(Path(result['manifest']).read_text())
     assert manifest['style_source'] == source
+
+
+def test_a_style_picked_for_one_run_leaves_the_approved_one_alone(story_store, tmp_path, capture_requests):
+    approved = story_store.set_style_override('invented', 'Ink and jade, ancient robes', approved_by='Owner')
+    result = render(tmp_path, backend='zimage', store=story_store, run_style='Paint and gold, silk robes')
+    manifest = json.loads(Path(result['manifest']).read_text())
+    assert capture_requests[0]['prompt'].startswith('Paint')
+    assert manifest['style_source'] == 'run_choice'
+    assert manifest['style_override']['hash'] != approved['hash']
+    assert story_store.get_style_override('invented') == approved
