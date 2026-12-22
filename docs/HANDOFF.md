@@ -682,3 +682,7 @@ Claude checked these against the v9 dispatched prompts and the code. The plan ca
   - **R10a (`e6754129`):** organisation-owned group clothing comes from the text. It gives RI ch1 no clause, because ch1 never ties "over 10 people ... white ceremonial garments" to the clan; that is correct abstention. It also fixes the `speakers/runner` `retracted_at` crash.
   - Astra's R10 review (kept in `data/scratch/r10_astra_review.md`, a scratch file) found that `OfficeOccupancy` has no disclosure fields (state_of leaks) and that holding an office is not presence. R10b and R10c follow that review.
   - **Test hygiene:** a full suite run filled the 7.7 GB /tmp tmpfs. Run it with `TMPDIR` and `--basetemp` under `data/scratch/pytest_tmp`.
+  - **R10c-1 (`f38c09e1`):** `OfficeOccupancy.learned_at_pos` with a migration. `state_of` and the holder queries filter by knowledge position, and `title_holders` stamps the first declaration. This closes the office spoiler leak Astra found. Full suite 4520 passed.
+  - **Next for R10:**
+    - R10b: office and tenure proposals for ordinary elders go to Studio candidate files, then are promoted after review.
+    - R10c-2: a disclosure-filtered reverse lookup (faction, office, holders) read by the director, with named holders' appearance only when they are independently present.
