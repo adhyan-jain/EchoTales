@@ -686,3 +686,10 @@ Claude checked these against the v9 dispatched prompts and the code. The plan ca
   - **Next for R10:**
     - R10b: office and tenure proposals for ordinary elders go to Studio candidate files, then are promoted after review.
     - R10c-2: a disclosure-filtered reverse lookup (faction, office, holders) read by the director, with named holders' appearance only when they are independently present.
+  - **R10b + text wardrobe (`ae8e9d8b`):**
+    - All 20 RI ch1 elder panels now carry "the Gu Yue clan elders wear loose white ceremonial garments", derived from block 39 through the copula link and bare-kind resolution. The hand-written `elders_white` rule is removed from the scratch render facts (backup `ch1.pre-text-wardrobe-2026-12-22.json`). The style's default robes are no longer added on top.
+    - Office proposals for RI ch1-20 are imported into the Studio as candidate set `office_proposals_ch1-20`: the clan's elders (Gu Yue clan, resolved id) and one ch20 "academy elder". `office_promotion.py` writes owner-approved records into the office tables.
+    - Still open:
+      - R10c-2: the director reads promoted offices, and named holders' appearance is used only when they are independently present. It produces no visible change until the owner approves offices.
+      - Elder design sheets (ticket 09).
+      - `elders_older`, a reader prior pending owner gold.
