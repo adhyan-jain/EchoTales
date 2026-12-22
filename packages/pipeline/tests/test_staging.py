@@ -135,3 +135,12 @@ def test_narration_that_has_no_picture_gives_no_close_up():
         value=schema.model_validate(answer if "inserts" in schema.model_fields else {})))
     board, receipts = stage_board(source, llm, source_blocks=BLOCKS, known_names=NAMES)
     assert len(board.panels) == 4 and receipts[-1]["reason"] == "told_not_shown"
+
+
+def test_a_close_up_of_a_thing_leaves_out_the_book_words_that_name_somebody():
+    blocks = {**BLOCKS, 3: "The grey rock beneath his feet was stained a deep red."}
+    answer = {"inserts": [{"panel_id": "p3", "quote": blocks[3].rstrip("."), "visual": "Rock, stained deep red"}]}
+    llm = SimpleNamespace(complete=lambda t, p, schema, **kw: SimpleNamespace(
+        value=schema.model_validate(answer if "inserts" in schema.model_fields else {})))
+    board, _ = stage_board(_board(), llm, source_blocks=blocks, known_names=NAMES)
+    assert [p.visual for p in board.panels if p.shot == "insert"] == ["Rock, stained deep red"]

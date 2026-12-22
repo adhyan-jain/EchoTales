@@ -72,6 +72,9 @@ _PLOT_OBJECTS = re.compile(
     r"arrows?|weapons?|tears?|crying|weep\w*|crown\w*|mask\w*|scrolls?|letters?|child(?:ren)?|baby)\b", re.I)
 _CLICHE = re.compile(r"[^;]*\bdramatic silhouette against\b[^;]*(?:;\s*)?", re.I)
 _SIMILE = re.compile(r"\b(?:like|as if|as though)\b", re.I)
+#: Words that make the image model draw somebody. RI ch1's stained rock came back as a man with red legs.
+_SOMEBODY = re.compile(r"\b(?:person(?!['’]s)|people|m[ae]n|wom[ae]n|boys?|girls?|figures?|he|she|his|her|him|they|their|feet|foot|"
+                       r"legs?|someone|somebody)\b", re.I)
 _WORD = re.compile(r"[a-z]{4,}", re.I)
 _STOP = frozenset(["with", "from", "into", "that", "this", "these", "those", "their", "there", "over", "under", "upon", "while", "still", "only", "close", "closeup", "small", "slowly", "softly", "single", "against", "through", "very", "were", "have", "been", "being", "them", "they"])
 
@@ -259,8 +262,8 @@ def stage_board(board: Storyboard, llm, *, source_blocks: dict[int, str], known_
                         reason = ""
                         break
                 own_words = _nameless(insert.quote.strip(" .,"), known_names)
-                # "Rock, rough, deep red" has lost the feet standing on it; the book's words put them back.
-                if not reason and insert.visual != own_words and not insert_failure(
+                # The model's words can lose what the book said of the thing; the book's own put it back.
+                if not reason and insert.visual != own_words and not _SOMEBODY.search(own_words) and not insert_failure(
                         insert.model_copy(update={"visual": own_words}), passages[insert.panel_id], known_names):
                     insert = insert.model_copy(update={"visual": f"{insert.visual.strip(' .')}. {own_words}"})
             if not reason:
