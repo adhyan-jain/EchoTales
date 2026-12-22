@@ -85,3 +85,33 @@ These hold for both adapters. Each work chooses its own **look** for each item, 
 | Speaker attribution on hand-checked lines | n/a (human) | about 95% on silver | reader eval |
 
 Faithfulness rule: invented panels may add texture (faces, inserts, reactions, the look of a memory) but never plot facts. Every invented panel is flagged with a reason.
+
+## 5. Reader and author model (2026-12-22)
+
+Owner ask: study real manhwa, take the reader's and the author's view together, and use the psychology of attention.
+Evidence is marked **[study]** (published research, read as search summaries, not full papers), **[seen]** (observed in the
+RI manhua ch1 slices) or **[ours]** (counted on our own RI ch1 board and prompts). Anything else is a design choice.
+
+### What holds a reader
+
+| Principle | Evidence | Rule for the director |
+|---|---|---|
+| Suspense delays an outcome, curiosity shows a result before its cause, surprise is an unexpected event | [study] Brewer and Lichtenstein 1981. A later study found the three overlap in practice | Tag a hook beat with which one it is; do not claim they are separable |
+| A hook must be paid | [study] same 1981 work: a suspense story without its resolution was liked less (3.85 against 4.85) | Every opened question gets a later beat that answers it, or is the chapter's one closing question |
+| Curiosity needs a gap the reader knows about | [study] Loewenstein 1994, Golman and Loewenstein | Show the clue clearly, withhold only its meaning. A hidden clue makes no question |
+| A picture sequence has a peak, and readers miss it when it is gone | [study] Cohn and Kutas 2015 | The peak is never a caption and gets the largest picture; setup and aftermath are cut first |
+| Eyes go to faces and text | [study] comics eye tracking | One focal face for each emotional beat, its expression specific to the line |
+| Ruthless leads are liked through identification and excused motives; the evidence on moral judgement is divided | [study] antihero work 2015-2018 | Show his composure and reasoning, keep him consistent, never soften him |
+| Visible growth inside an understood system | genre guides only, no controlled study found | Show what a power does and costs the first time it matters |
+
+### What the reference does that we do not
+
+1. [seen] **Powers are the picture.** One accuser burns with fire, another with lightning, each alone in a tight crop.
+   Ours stand in a row and shout. This needs the power system from the graph.
+2. [seen] **Detail is a budget.** Architecture, altar and village shots are dense; dialogue frames have a soft lattice
+   or a flat wash behind one or two people. Asking every frame for detail spreads the model thin.
+3. [seen] **One dominant colour and one accent in each scene:** crimson with lightning blue, warm wood and white, night blue.
+4. [seen] **Small things carry peaks:** a blood drop, an eye behind hair, a palm in the rain, a closing fist.
+5. [ours] Our board has 73 panels, **no insert and no hook beat**, and 8 dialogue panels whose picture is only
+   "X speaks" or the name of the place. Shot size is not the fault: the sequencer dispatches 20 close, 17 medium close,
+   17 wide or wider and 10 medium.

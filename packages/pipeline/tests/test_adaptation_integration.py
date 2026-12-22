@@ -603,7 +603,8 @@ def test_zimage_anchor_reaches_renderer_and_receipt(tmp_path, monkeypatch, shot)
     assert face["path"] == str(path)
     assert face["prompt"].startswith("synthetic ink style")
     assert "close-up" in face["prompt"] and "black" in face["prompt"]
-    assert "calm" in face["prompt"] and "warm lantern light" in face["prompt"]
+    # The feeling word is spelled out as a visible face: a bare "calm" gave every person one look.
+    assert "soft unhurried gaze" in face["prompt"] and "warm lantern light" in face["prompt"]
     assert "pond" not in face["prompt"]
     assert requests_seen[0]["references"] == []
     manifest = json.loads(Path(result["manifest"]).read_text())

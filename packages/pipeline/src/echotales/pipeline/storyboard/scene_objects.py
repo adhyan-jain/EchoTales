@@ -93,6 +93,7 @@ class BlockEvidence:
     absent: set[str] = field(default_factory=set)
     present: set[str] = field(default_factory=set)
     destination: str | None = None
+    stands_in: str = ""  # "In the hallway, ..." names where we are without anyone moving there
     # Frame facts. A place change in the block clears the ones stated before it.
     enclosure: str = ""  # "interior" | "exterior" | "" when the block does not say
     opening: str = ""  # a stated window/door phrase, e.g. "open window"
@@ -180,6 +181,12 @@ def _destination(root, parent, verb):
 
 
 _FRONTED = {"in", "at", "within", "amid", "across"}
+
+
+def _stands_in(sentence) -> str:
+    """The built or open place an opening phrase puts us in: "In the hallway, sighs were heard"."""
+    match = re.match(r"\s*(?:in|inside|at)\s+(the\s+(?:[\w'-]+\s+){0,2}?[\w'-]+)\s*,", sentence.text, re.I)
+    return match.group(1) if match and classify_setting_scope(match.group(1)) != "unknown" else ""
 
 
 def _fronted_locative(token, root, verb, sentence):
@@ -426,6 +433,8 @@ def block_evidence(text: str) -> BlockEvidence:
     agents = {t.lower_ for t in doc if t.dep_ in _SUBJECT and t.pos_ == "NOUN" and (
         _SPEECH.fullmatch(t.head.text) or _MENTION.fullmatch(t.head.text) or _MOVEMENT.fullmatch(t.head.text))}
     for sentence in doc.sents:
+        if not result.stands_in:
+            result.stands_in = _stands_in(sentence)
         if _IRREAL.search(sentence.text):
             # Only a stated hypothetical makes a name unreal; "would"/"could" are ordinary narration,
             # and a capitalised sentence opener ("Pity", "Parents") is often a common noun.
@@ -715,12 +724,17 @@ def project_scene(board, source_blocks: dict[int, str]):
         prefix = []
         enclosure, opening, weather, place, since = "", "", "", segment.place, segment.block_from
         lights, stated, exposed = (), [], False
+        recovered = False
         for block in range(segment.block_from, min(first, segment.block_to) + 1):
             if block in withheld and block != first:
                 continue
             text = source_blocks.get(block, "")
             evidence = block_evidence(text)
-            if evidence.destination is not None:
+            # Leaving a room while the scene already stands in another one brings the person here. RI ch1's clan
+            # head "was the last to walk out of the temple" and joined the elders in the hallway.
+            joins = recovered and evidence.destination == ""
+            if evidence.destination is not None and not joins:
+                recovered = False
                 destination = evidence.destination
                 old_heads.update(item.head for item in objects)
                 objects.clear()
@@ -730,6 +744,10 @@ def project_scene(board, source_blocks: dict[int, str]):
                 enclosure = opening = weather = ""
                 exposed, stated = False, []
                 place, since = evidence.destination, block
+            if not place and evidence.stands_in and block not in withheld:
+                # After "walked out of the temple" RI ch1's elders had no place at all for 24 panels, although the
+                # next sentence opens "In the hallway,".
+                place, since, recovered = evidence.stands_in, block, True
             if block in withheld:
                 # A withheld beat discloses nothing about its setting beyond the planned place.
                 prefix.append(text)
@@ -763,8 +781,10 @@ def project_scene(board, source_blocks: dict[int, str]):
             if block in withheld:
                 continue
             evidence = block_evidence(source_blocks.get(block, ""))
-            if evidence.destination is not None:
+            if evidence.destination is not None and not (recovered and evidence.destination == ""):
                 break
+            if not place and evidence.stands_in:
+                place, since, recovered = evidence.stands_in, block, True
             ahead_absent.update(evidence.absent)
             # Walls are part of the room's set too: the prayer shots came before "the hall was filled
             # with light thuds" and went out with no interior wording, which Z-Image draws as a courtyard.

@@ -152,6 +152,13 @@ def _group_office_labels(board, store, chapter, visible_cast):
     return labels
 
 
+def _cast_roster(board, data_root, source_key):
+    from echotales.pipeline.render.cast_roster import load_cast_roster
+
+    return load_cast_roster(paths.novel_root(board.novel_id, data_root=data_root)
+                            / "render_facts" / f"ch{board.chapter:g}.cast.json", source_key)
+
+
 def _adaptation_digest(board, *, data_root, source_key, quality, backend, source_metadata,
                        rendering_dependency, caption_receipts_digest=None, world_profile_digest=None,
                        style_override_hash=None, store=None, chapter=None):
@@ -176,13 +183,15 @@ def _adaptation_digest(board, *, data_root, source_key, quality, backend, source
     # never mixes captioned and uncaptioned runs; include narrated-in-place digest so
     # chapter block-count changes invalidate stale reference caches.
     office_labels = _group_office_labels(board, store, chapter, visible_cast)
+    _, roster_hash = _cast_roster(board, data_root, source_key)
     digest = _digest({"rendering_dependency": rendering_dependency, "schema": 1,
                       "board": board.model_dump(mode="json"), "source": source_key,
                       "quality": quality, "backend": backend, "source_metadata": source_metadata,
                       "continuity": continuity, "caption_receipts_digest": caption_receipts_digest,
                       "story_pos_digest": _digest(_narrated_positions(board)),
                       "world_profile_digest": world_profile_digest, "style_override_hash": style_override_hash,
-                      "group_office_labels": office_labels})
+                      "group_office_labels": office_labels,
+                      **({"cast_roster": roster_hash} if roster_hash else {})})
     return digest, continuity, office_labels
 
 
@@ -418,7 +427,7 @@ def _face_anchor_skip_reason(panel, quality, backend):
 
 
 def _plan_face_anchors(
-    panel, entry, reference_info, spatial, *, quality, backend, token_counter=None, absent=None, performer=None,
+    panel, entry, reference_info, spatial, *, quality, backend, token_counter=None, absent=None, performers=None,
 ):
     """Carry visible identities through detector assignment, even if only one has a reference.
 
@@ -441,7 +450,7 @@ def _plan_face_anchors(
                            and event.get("from") == member.persona_id), member.persona_id)
         actor = {"index": i, "self_id": member.entity_id, "persona_id": persona_id,
                  "position": slots.get(member.entity_id)}
-        if performer and performer["self_id"] == member.entity_id:
+        if performer := (performers or {}).get(member.entity_id):
             actors.append(actor | performer)
             continue
         eligible = [ref for ref in reference_info.get("face_anchors", [])
@@ -459,6 +468,12 @@ def _plan_face_anchors(
                                                 for a in actors) else PERFORMER_PORTRAIT)
     return {"planned": planned, "actors": actors, "reason": reason,
             "conditioning_mode": "zimage_face_anchors" if planned else "prompt_only"}
+
+
+def _expressive(performer, expression):
+    """The portrait keeps identity neutral; the panel's crop is redrawn with this beat's own expression, or every
+    refined face would return to the portrait's blank look."""
+    return performer | {"prompt": f"{performer['prompt']}, {expression}"} if expression else performer
 
 
 def _face_prompt(panel, member, entry, reference_info, traits, token_counter, *, absent=None):
@@ -553,7 +568,7 @@ def _attired_labels(clauses, labels):
     return attired
 
 
-def _actor_wardrobe(panel, labels, reference_info, reviewed, prompt_clauses, unnamed_subject):
+def _actor_wardrobe(panel, labels, reference_info, reviewed, prompt_clauses, unnamed_subject, armed=None, described=()):
     from echotales.pipeline.render.subjects import is_anonymous
 
     # The matched 2026-12-21 render sent a continuity robe and a second default
@@ -570,7 +585,11 @@ def _actor_wardrobe(panel, labels, reference_info, reviewed, prompt_clauses, unn
     clauses = {}
     for member in panel.cast:
         actor = member.entity_id
-        if actor in approved:
+        # Someone whose clothes the cast already describes must not get the period default on top of them.
+        if actor in approved or actor in described:
+            continue
+        if actor in (armed or {}):
+            clauses[f"wardrobe_{actor}"] = f"{labels[actor]} {armed[actor]}"
             continue
         if actor in attested:
             clauses[f"attire_{actor}"] = f"{labels[actor]}: attire: {attested[actor]}"
@@ -580,7 +599,9 @@ def _actor_wardrobe(panel, labels, reference_info, reviewed, prompt_clauses, unn
                 items = [*defaults, *accessories]
             if items:
                 clauses[f"wardrobe_{actor}"] = f"{labels[actor]} wears {', '.join(items)}"
-    if unnamed and unnamed not in cast_names | dressed and (defaults or accessories):
+    # "The crowd" of a group the cast already dresses is that group: RI ch1 p001-p003 put silk robes and jade crowns
+    # over the besiegers' armour this way.
+    if unnamed and not armed and not described and unnamed not in cast_names | dressed and (defaults or accessories):
         clauses["wardrobe_background"] = f"{unnamed} {verb} {', '.join([*defaults, *accessories])}"
     return clauses
 
@@ -939,17 +960,22 @@ def adapt_board(
         )
     rendering_dependency = _render_dependency_digest(backend, renderer_integrity)
     from echotales.pipeline.render.continuity import apply_continuity
+    from echotales.pipeline.render.expressions import plan_faces, speaking_face
     from echotales.pipeline.render.performer_slots import (
+        armed_groups,
         assign_group_casts,
         assign_performer_slots,
         group_clause,
+        group_shot,
         slot_clause,
     )
-    from echotales.pipeline.render.subjects import project_subject
+    from echotales.pipeline.render.subjects import is_anonymous, project_subject
+    from echotales.pipeline.storyboard.schema import Purpose
 
     # Plan-only callers can supply a minimal store without a chapter reader.
     get_chapter = getattr(store, "get_chapter", None)
     chapter = get_chapter(board.novel_id, board.chapter) if callable(get_chapter) else None
+    roster, _ = _cast_roster(board, data_root, source_key)
     digest, continuity, office_labels = _adaptation_digest(
         board, data_root=data_root, source_key=source_key, quality=quality, backend=backend,
         source_metadata=source_metadata, rendering_dependency=rendering_dependency,
@@ -974,7 +1000,10 @@ def adapt_board(
     subjects = {}
     # RI ch1 v10 p001-p003 and p023: one reviewed role owned four turns and drew one cloned crowd.
     board_segments = {segment.segment_id: segment for segment in render_board.segments}
-    performer_slots = assign_performer_slots(render_board.panels, source_blocks, board_segments)
+    performer_slots = assign_performer_slots(render_board.panels, source_blocks, board_segments, roster)
+    lead_faces = plan_faces(render_board.panels)
+    armed = armed_groups(render_board.panels, source_blocks, board_segments)
+    turns = {panel.panel_id: index for index, panel in enumerate(render_board.panels)}
     slotted = set()
     for panel in render_board.panels:
         state = continuity["panels"][panel.panel_id]
@@ -994,13 +1023,13 @@ def adapt_board(
             reviewed_rules[panel.panel_id] = {key: row for key, row in scoped.items() if row["entity_id"] in (None, solo)}
         elif (slot := performer_slots.get(panel.panel_id)) and any(m.entity_id == slot.role_id for m in panel.cast):
             # speaker_id and lettering stay the role; only the drawn speaker is separated from the crowd.
-            clause = slot_clause(slot)
+            clause = slot_clause(slot, panel.emotion, turns[panel.panel_id])
             bare = f"{slot.role_name} speaks".casefold()
             panel.visual = clause if panel.visual.strip().casefold() in ("", bare) else f"{panel.visual.rstrip('. ')}. {clause}"
             slotted.add(panel.panel_id)
     group_projection = project_groups(render_board, source_blocks)
     # After the loop: a panel narrowed to one speaker or to its visible cast must not list people it no longer shows.
-    group_casts = assign_group_casts(render_board.panels, source_blocks, board_segments, performer_slots)
+    group_casts = assign_group_casts(render_board.panels, source_blocks, board_segments, performer_slots, roster)
     subject_shots = {pid: row["shots"] for pid, row in subjects.items() if row.get("shots")}
     base = (
         paths.asset_dir(board.novel_id, "adaptations", data_root=data_root) / f"ch{board.chapter:g}"
@@ -1207,11 +1236,21 @@ def adapt_board(
     token_counter = _zimage_token_counter(renderer_integrity.get("root")) if backend == "zimage" else None
     performer_keys = {}
     performer_refs = {}
+    held_roles = {}
     if backend == "zimage" and quality == "high":
         from echotales.pipeline.render.performer_portraits import (
             generate_performer_portraits,
             portrait_prompt,
         )
+
+        def cast_reference(role_id, person, panel):
+            from echotales.pipeline.render.performer_slots import PerformerSlot
+
+            lead = design["panels"][panel.panel_id].get("world_style", {}).get("lead")
+            slot = PerformerSlot("", role_id, "", 0, "", person.age, person.look)
+            return {"self_id": role_id, "persona_id": person.id, "asset_id": person.id,
+                    "source_type": PERFORMER_PORTRAIT, "path": person.portrait, "sha256": person.sha256,
+                    "prompt": portrait_prompt(lead, slot, token_counter=token_counter, limit=_prompt_token_limit(backend))}
 
         jobs = {}
         for original, panel in zip(board.panels, render_board.panels, strict=True):
@@ -1228,7 +1267,10 @@ def adapt_board(
                 continue
             key = (board.novel_id, board.chapter, slot.role_id, slot.span_id)
             performer_keys[panel.panel_id] = key
-            if key not in jobs:
+            if slot.person:
+                person = next(p for p in roster[slot.role_id].members if p.id == slot.person)
+                performer_refs[key] = cast_reference(slot.role_id, person, panel)
+            elif key not in jobs:
                 lead = design["panels"][panel.panel_id].get("world_style", {}).get("lead")
                 jobs[key] = portrait_prompt(lead, slot, token_counter=token_counter, limit=_prompt_token_limit(backend))
 
@@ -1259,6 +1301,12 @@ def adapt_board(
                         **{field: row[field] for field in ("path", "sha256", "prompt")},
                     }
             _write(manifest_path, manifest)
+        # An office held by one person ("the clan head") is that person in every panel, speaking or not.
+        for role_id, role in roster.items():
+            if len(role.members) == 1:
+                for panel in render_board.panels:
+                    if any(member.entity_id == role_id for member in panel.cast):
+                        held_roles.setdefault(panel.panel_id, {})[role_id] = cast_reference(role_id, role.members[0], panel)
     chapter_budget = {
         "preview": 0,
         "standard": max(1, len(board.panels) // 3),
@@ -1329,7 +1377,8 @@ def adapt_board(
                 labels[described] = subject["subject"]
             if panel.cast and not panel.withheld:
                 protected["cast"] = "present characters: " + ", ".join(labels.values())
-                if len(panel.cast) > 1:
+                # Z-Image draws words, not instructions, and a group counts as one listed member here.
+                if len(panel.cast) > 1 and backend != "zimage":
                     protected["cast_count"] = (
                         f"at least {len(panel.cast)} distinct present characters; "
                         "preserve every listed character in the composition"
@@ -1368,7 +1417,10 @@ def adapt_board(
                     protected["layer"] = layer
             else:
                 protected["layer"] = narrative_cues[0]
-            treatment_cues = narrative_cues[1:]
+            # "Use a clear symbolic visualization of only the stated mechanism" is addressed to a reader. A model
+            # without guidance spends its tokens on it, so only a planned symbol or montage keeps its wording.
+            treatment_cues = [] if backend == "zimage" and panel.purpose not in (
+                Purpose.SYMBOLIC, Purpose.MONTAGE) else narrative_cues[1:]
             if treatment_cues:
                 protected["adaptation_treatment"] = ". ".join(treatment_cues)
             if panel.withheld:
@@ -1381,13 +1433,27 @@ def adapt_board(
             for key, value in (
                 ("acting", entry["acting"]),
                 ("lighting", entry["lighting"]),
-                ("directing_rationale", entry.get("shot_reason", panel.shot_reason)),
+                ("directing_rationale", "" if backend == "zimage" else entry.get("shot_reason", panel.shot_reason)),
                 ("match_cut_anchor", panel.match_cut_anchor),
                 ("camera_axis", state.get("camera_axis", panel.camera_axis)),
                 ("camera_pitch", state.get("camera_pitch", panel.camera_pitch)),
             ):
                 if value and value.strip():
                     protected[key] = value
+            drawn_group = None if subject.get("actor_action") or subject.get("solo") else group_casts.get(panel.panel_id)
+            # One feeling word gave every face in the frame the same scowl. Each person's own expression replaces it.
+            expression = lead_faces.get(panel.panel_id, "")
+            leads = [m for m in panel.cast if not is_anonymous(m.entity_id)]
+            if expression and entry["acting"] == panel.emotion:
+                protected.pop("acting", None)
+                if len(leads) == 1:
+                    protected["acting"] = f"{labels[leads[0].entity_id]}: {expression}"
+                elif leads or not (drawn_group or panel.panel_id in slotted):
+                    protected["acting"] = panel.emotion if leads else expression
+            else:
+                expression = ""
+            if drawn_group and (shot := group_shot(drawn_group, entry["shot"])):
+                protected["shot"] = shot
             width, height = _render_dimensions(backend, entry["aspect_ratio"], state)
             spatial = plan_spatial(
                 board,
@@ -1402,9 +1468,16 @@ def adapt_board(
                 klein_refs, anchor = _klein_scoped_references(panel, reference_info)
             else:
                 klein_refs = []
+                performers = dict(held_roles.get(panel.panel_id, {}))
+                if speaker := performer_refs.get(performer_keys.get(panel.panel_id)):
+                    slot = performer_slots[panel.panel_id]
+                    performers[speaker["self_id"]] = _expressive(
+                        speaker, speaking_face(panel.emotion, slot.line, turns[panel.panel_id] + slot.ordinal % 6))
+                if len(leads) == 1 and leads[0].entity_id in performers:
+                    performers[leads[0].entity_id] = _expressive(performers[leads[0].entity_id], expression)
                 anchor = _plan_face_anchors(
-                    panel, entry, reference_info, spatial, quality=quality, backend=backend, token_counter=token_counter, absent=absent,
-                    performer=performer_refs.get(performer_keys.get(panel.panel_id)),
+                    panel, entry | ({"acting": expression} if expression else {}), reference_info, spatial, quality=quality,
+                    backend=backend, token_counter=token_counter, absent=absent, performers=performers,
                 )
             protected.update(spatial["protected"])
             if panel.withheld:
@@ -1453,9 +1526,18 @@ def adapt_board(
                 # A group the text dresses ("the Gu Yue clan elders wear loose white ceremonial garments") must not
                 # also get the style's default robes and crowns: RI ch1 elders got both once the reviewed rule went.
                 [*protected.values(), world_lead, world_setting, props_clause, *group_projection.get(panel.panel_id, ())],
-                unnamed_subject,
+                unnamed_subject, armed=armed.get(panel.panel_id),
+                described={member.entity_id for member in panel.cast
+                           if (member.entity_id in roster and roster[member.entity_id].garment)
+                           or ((drawn_group or panel.panel_id in slotted) and member.entity_id in armed.get(panel.panel_id, {}))},
             )
             protected.update(wardrobe)
+            for member in panel.cast:
+                role = roster.get(member.entity_id)
+                if role and len(role.members) == 1 and not panel.withheld:
+                    person = role.members[0]
+                    protected[f"reviewed_cast_{member.entity_id}"] = f"{labels[member.entity_id]}: " + ", ".join(
+                        filter(None, (person.age, person.look, f"in {role.garment}" if role.garment else "")))
             if absent or old_heads:
                 protected = {key: clean for key, value in protected.items()
                              if (clean := visual_text(value, absent, old_heads))}
@@ -1473,9 +1555,9 @@ def adapt_board(
             group_keys = [f"group_wardrobe_{index}" for index in range(len(groups))]
             protected.update(zip(group_keys, groups, strict=True))
             # A kneeling or prostrate group hides its faces, and a solo panel shows one speaker without the group.
-            if (group_cast := group_casts.get(panel.panel_id)) and not (subject.get("actor_action") or subject.get("solo")):
+            if drawn_group:
                 garment = next((found[1] for clause in groups if (found := re.search(r"\bwears? (.+)", clause))), "")
-                groups.append(group_clause(group_cast, garment=garment))
+                groups.append(group_clause(drawn_group, garment=garment))
                 group_keys.append("group_cast")
                 protected["group_cast"] = groups[-1]
             scene_detail_keys = {*object_keys, *group_keys}
