@@ -11,8 +11,8 @@ from test_finish_16_prompt import capture_requests as capture_requests
 
 @pytest.mark.parametrize(("shape", "aspect", "expected"), [
     (Shape.STANDARD, "2:3", (768, 1152)),
-    (Shape.WIDE, "16:9", (1024, 576)),
-    (Shape.TALL, "9:16", (576, 1024)),
+    (Shape.WIDE, "16:9", (1280, 704)),
+    (Shape.TALL, "9:16", (704, 1280)),
 ])
 def test_zimage_resolution_reaches_dispatch_and_survives_fit_size(
     tmp_path, capture_requests, shape, aspect, expected,
@@ -32,6 +32,12 @@ def test_locked_plate_dimensions_win(backend):
     assert adaptation._render_dimensions(
         backend, "2:3", {"width": 640, "height": 832, "locked_background": {"plate": {}}},
     ) == (640, 832)
+
+
+@pytest.mark.parametrize("backend", ["klein", "stub"])
+@pytest.mark.parametrize(("aspect", "expected"), [("16:9", (1024, 576)), ("9:16", (576, 1024)), ("2:3", (512, 768))])
+def test_other_backends_keep_existing_dimensions(backend, aspect, expected):
+    assert adaptation._render_dimensions(backend, aspect, {"locked_background": None}) == expected
 
 
 def test_oversized_appearance_and_rationale_leave_essentials_and_template_room(

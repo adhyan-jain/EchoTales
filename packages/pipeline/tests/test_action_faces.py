@@ -23,18 +23,26 @@ def test_a_face_cue_the_action_hides_or_contradicts_is_left_out(action, cue, kep
     assert face_seen(cue, action) == (cue if kept else "")
 
 
-def test_one_cast_member_alone_is_stated_as_one_figure(tmp_path, story_store, capture_requests):
-    add_chapter(story_store, 3, "Kit waits.", "Kit waits before the others.", "Kit and Ren wait.",
-                "Kit presses his forehead to the floor.")
-    ren = CastMember(entity_id="ren", name="Ren")
-    storyboard = board([scene("hall", "hall", 0, 3)], [
-        panel("alone", "hall", [0], purpose="beat"),
-        panel("others", "hall", [1], "Kit waits before the others.", purpose="beat"),
-        panel("pair", "hall", [2], "Kit and Ren wait.", [CastMember(entity_id="kit", name="Kit"), ren], purpose="beat"),
-        panel("floor", "hall", [3], "Kit presses his forehead to the floor.", purpose="beat", emotion="earnest"),
+def test_action_that_hides_face_drops_expression_cue(tmp_path, story_store, capture_requests):
+    add_chapter(story_store, 3, "Kit presses his forehead to the floor.")
+    storyboard = board([scene("hall", "hall", 0, 0)], [
+        panel("floor", "hall", [0], "Kit presses his forehead to the floor.", purpose="beat", emotion="earnest"),
     ])
     render(tmp_path, storyboard, backend="zimage", store=story_store)
-    alone, others, pair, floor = [request["prompt"] for request in capture_requests]
-    assert "one single figure" in alone and "one single figure" in floor
-    assert "one single figure" not in others and "one single figure" not in pair
+    floor, = [request["prompt"] for request in capture_requests]
     assert "earnest" not in floor and "eyes raised" not in floor
+
+
+def test_one_person_is_named_once_and_two_are_still_listed(tmp_path, story_store, capture_requests):
+    add_chapter(story_store, 3, "Kit waits.", "He waits.", "Kit and Ren wait.")
+    storyboard = board([scene("hall", "hall", 0, 2)], [
+        panel("named", "hall", [0], purpose="beat", emotion="earnest"),
+        panel("unnamed", "hall", [1], "He waits.", purpose="beat"),
+        panel("pair", "hall", [2], "Kit and Ren wait.",
+              [CastMember(entity_id="kit", name="Kit"), CastMember(entity_id="ren", name="Ren")], purpose="beat"),
+    ])
+    render(tmp_path, storyboard, backend="zimage", store=story_store)
+    named, unnamed, pair = [request["prompt"] for request in capture_requests]
+    assert named.count("Kit") == 1 and "present characters" not in named
+    assert unnamed.count("Kit") == 1 and "present characters: Kit" in unnamed
+    assert "present characters: Kit, Ren" in pair

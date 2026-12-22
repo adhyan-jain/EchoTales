@@ -672,41 +672,75 @@ def _light_cues(clauses: list[str]) -> dict[str, str]:
     return cues
 
 
-def _grade(scope: str, time: str, moon: bool, rain: bool, warm: str, lights: tuple[str, ...] = ()) -> str:
+def _source_noun(warm: str, lights: tuple[str, ...]) -> str:
+    # "many lights" names no source; "candle" or "lanterns" does.
+    if warm:
+        return warm
+    for light in lights:
+        noun = light.split()[-1].lower()
+        if not noun.endswith(("light", "lights", "glow")):
+            return "torch" if noun == "torches" else noun.rstrip("s")
+    return ""
+
+
+# Every grade names its colour: grades naming none ("Cool diffuse rain light") drew lit halls and rain grey.
+def _grade(scope: str, time: str, moon: bool, rain: bool, warm: str, lights: tuple[str, ...] = (), *,
+           opening: str = "", rain_outside: bool = False) -> str:
     # Cliff v6 held its approved look. Step the ambient grade only when the story
     # actually advances, while keeping practical lights independent of the sky.
     # A rainy opening once graded a lit indoor prayer "Cool rain light": rain never outranks an interior.
     rain = rain and scope != "indoor"
-    if moon or rain:
-        cool = ("Cool moonlight and deep shadows" if moon else
-                "Cool rain light and deep shadows" if time == "night" else "Cool diffuse rain light")
+    noun = _source_noun(warm, lights)
+    point = f"{noun} light" if noun else "light"
+    if moon or (rain and time != "night"):
+        cool = "Cool silver-blue moonlight and deep shadows" if moon else "Cool slate-blue diffuse rain light"
         if moon and rain:
             cool += " in the rain"
         return f"Warm {warm} glow against {cool.lower()}" if warm else cool
-    if warm:
-        return f"Dim warm {warm} glow and deep shadows"
-    if scope == "indoor" and lights:
-        # Stated lights that no lit-verb cue graded ("bright lights filled the chapel"): use the source words.
-        return f"Warm practical interior light from {', '.join(lights)}"
+    if rain:
+        return (f"Small warm points of {point} in a slate-blue rain night" if warm or lights
+                else "Slate-blue rain night, deep black shadows")
+    if warm or (scope == "indoor" and lights):
+        source = f"{noun} " if noun else ""
+        overhead = " overhead" if scope == "indoor" else ""
+        lit = f"Warm amber-gold {source}light on faces and cloth, deep umber-black shadows{overhead}"
+        if scope == "indoor" and opening and (time == "night" or rain_outside):
+            outside = " ".join(filter(None, ["rain" if rain_outside else "", "night" if time == "night" else ""]))
+            lit += f", cool slate-blue {outside} outside the {opening}"
+        return lit
     if scope == "indoor":
         return {
-            "night": "Dim cool night shadows", "dusk": "Fading indirect dusk light",
-            "sunset": "Warm indirect sunset light", "afternoon": "Soft afternoon light indoors",
-            "morning": "Soft morning light indoors", "daytime": "Diffuse daylight indoors",
+            "night": "Dim slate-blue night light, deep black shadows",
+            "dusk": "Deep blood-red dusk light indoors, long black shadows",
+            "sunset": "Warm orange-red sunset light indoors, long black shadows",
+            "afternoon": "Soft golden afternoon light indoors",
+            "morning": "Soft pale gold morning light indoors", "daytime": "Warm diffuse daylight indoors",
         }.get(time, "")
+    if time == "night" and lights:
+        return f"Small warm points of {point} in a slate-blue night"
     return {
-        "afternoon": "Slanting afternoon sunlight with long shadows",
-        "sunset": "Warm sunset rim light with darkening shadows",
-        "dusk": "Deepening dusk with cool twilight shadows",
-        "night": "Cool night darkness with deep shadows",
-        "morning": "Soft morning light", "daytime": "Clear diffuse daylight",
+        "afternoon": "Slanting golden afternoon sunlight with long shadows",
+        "sunset": "Burning orange-red sunset sky, warm rim light, long black shadows",
+        "dusk": "Deep blood-red dusk sky, crimson rim light, long black shadows",
+        "night": "Slate-blue night, deep black shadows",
+        "morning": "Soft pale gold morning light", "daytime": "Clear warm daylight, natural colour",
     }.get(time, "")
 
 
+def grade_colour(grade: str) -> str:
+    """The scene's own colour, for a lead written as "<colour>-and-ink"; "" when the grade states none."""
+    lowered = grade.lower()
+    for colour, words in (("amber", ("amber", "gold")), ("crimson", ("-red",)), ("slate-blue", ("-blue",))):
+        if any(word in lowered for word in words):
+            return colour
+    return ""
+
+
 # Claims no time, lamp or weather, so it can stand in any scene the text leaves unlit.
-_FALLBACK_LIGHT = {"indoor": "Low-key indoor light with deep shadows"}
-_FALLBACK_ELSEWHERE = "Low-key natural light with deep shadows"
+_FALLBACK_LIGHT = {"indoor": "Muted warm amber ambient light, deep umber shadows"}
+_FALLBACK_ELSEWHERE = "Natural colour in soft directional light, deep shadows"
 FALLBACK_LIGHTS = (*_FALLBACK_LIGHT.values(), _FALLBACK_ELSEWHERE)
+_SIMULTANEOUS = re.compile(r"\b(?:at (?:the|that) (?:very )?same (?:moment|time|instant)|meanwhile)\b", re.I)
 
 
 def scene_lighting_map(board, source_blocks: dict[int, str], reviewed: dict, frames: dict) -> dict[str, str]:
@@ -718,11 +752,15 @@ def scene_lighting_map(board, source_blocks: dict[int, str], reviewed: dict, fra
     unlit = []  # drawn panels of the segment layer that nothing lit yet
     stated = []  # (panel_id, segment_id, place start, time)
     last_segment = None
+    time = ""
     for panel in board.panels:
         segment = segments.get(panel.segment_id)
         frame = frames[panel.panel_id]
         if panel.segment_id != last_segment:
-            time, warm, moon, lit = "", "", False, ()
+            # Night was lost where the text says a new scene happens at the very same moment.
+            opening = narrated_clauses(source_blocks.get(min(panel.source_blocks), "")) if panel.source_blocks else []
+            time = time if _SIMULTANEOUS.search(" ".join(opening)) else ""
+            warm, moon, lit = "", False, ()
             latest, since = -1, frame.since
             last_segment = panel.segment_id
         if frame.since != since:
@@ -748,6 +786,9 @@ def scene_lighting_map(board, source_blocks: dict[int, str], reviewed: dict, fra
         cues = grounded | source | reviewed_cues
         if first >= latest:
             candidate = cues.get("time") or ("" if time else _light_cues(narrated_clauses(segment.story_time)).get("time", ""))
+            # A chapter's "late in the night" opened no panel, so reading first blocks alone lost the night.
+            for later in sorted(panel.source_blocks)[1:]:
+                candidate = _light_cues(narrated_clauses(source_blocks.get(later, ""))).get("time", candidate)
             if "moon" in cues and not candidate:
                 candidate = "night"
             if candidate:
@@ -761,7 +802,8 @@ def scene_lighting_map(board, source_blocks: dict[int, str], reviewed: dict, fra
             # Lamps stated in this panel's own block join those of earlier panels in the same place.
             lit = (*lit, *(light for light in frame.lights if light not in lit))
             latest = first
-        grades[panel.panel_id] = _grade(scope, time, moon, frame.ambient_rain, warm, lit)
+        grades[panel.panel_id] = _grade(scope, time, moon, frame.ambient_rain, warm, lit, opening=frame.opening,
+                                        rain_outside=bool(_RAIN.search(frame.weather)))
         stated.append((panel.panel_id, panel.segment_id, frame.since, time))
         if not grades[panel.panel_id]:
             unlit.append(len(stated) - 1)
@@ -880,6 +922,10 @@ def scene_style(
         approved = split_approved_style(override)[0] if isinstance(override, str) else override
         if "lead" in approved:
             anchor = approved["graded_lead" if grade else "lead"] or NEUTRAL_STYLE_ANCHOR
+            # Cut to a bare "ink", the lead was read as an ink painting and the panels came out grey.
+            colour = grade_colour(grade)
+            if colour and _PALETTE_INK.search(approved["lead"]):
+                anchor = re.sub(r"\b(?=ink\b)", f"{colour}-and-", anchor, count=1, flags=re.I)
         else:
             medium, palette = approved["medium"], approved["palette"]
             if grade:

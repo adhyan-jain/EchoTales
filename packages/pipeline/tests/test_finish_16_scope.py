@@ -81,7 +81,7 @@ def test_design_plan_discloses_induced_claims_at_their_first_evidence_block(tmp_
         )["panels"]["p"]["world_style"]
 
     before = style(make_board())
-    assert before["lighting"] == "Low-key indoor light with deep shadows"
+    assert before["lighting"] == "Muted warm amber ambient light, deep umber shadows"
     assert "copper green" not in before["lead"] and "wool coats" not in before["lead"]
     later_board = make_board(chapter=2)
     after = style(later_board)

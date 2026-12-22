@@ -87,12 +87,12 @@ def test_approved_lead_and_wardrobe_at_dispatch(tmp_path, story_store, capture_r
     design = json.loads(Path(result["manifest"]).with_name("design.json").read_text())
     assert not design["diagnostics"]
     lead = f"{TECHNIQUE} {WORLD}"
-    low_key = lead.replace("teal-and-ink", "ink") + ", Low-key natural light with deep shadows, "
+    low_key = lead.replace("teal-and-ink", "ink") + ", Natural colour in soft directional light, deep shadows, "
     assert ungraded.startswith(low_key)
-    assert "Kit wears the same torn deep green robes throughout this cliff scene." in ungraded
+    assert "wears the same torn deep green robes throughout this cliff scene." in ungraded and ungraded.count("Kit") == 1
     assert "linen robes" not in ungraded
-    assert candlelit.startswith(lead.replace("teal-and-ink", "ink") + ", Dim warm candle glow and deep shadows, ")
-    assert "Kit wears layered wide-sleeved coastal silk and linen robes" in candlelit
+    assert candlelit.startswith(lead.replace("teal-and-ink", "amber-and-ink") + ", Warm amber-gold candle light on faces and cloth, deep umber-black shadows overhead, ")
+    assert "wears layered wide-sleeved coastal silk and linen robes" in candlelit and candlelit.count("Kit") == 1
     assert crowd.startswith(low_key)
     assert f"crowd wears {DRESS}" in crowd
     assert "Kit wears layered wide-sleeved coastal silk and linen robes" in visual_attire
@@ -125,11 +125,11 @@ def test_lighting_dispatch_progression_locality_and_resume(tmp_path, story_store
     assert [row["panel_id"] for row in plan["panels"]] == [p.panel_id for p in panels]
     grades = [row["lighting"] for row in plan["panels"]]
     assert "afternoon" in grades[0] and "sunset" in grades[1] and "dusk" in grades[3]
-    assert grades[1] == grades[2] and grades[4] == grades[5] and grades[8] == "Low-key natural light with deep shadows"
+    assert grades[1] == grades[2] and grades[4] == grades[5] and grades[8] == "Natural colour in soft directional light, deep shadows"
     assert "candle" in grades[4] and "warm" in grades[4].lower()
     # The rain here is "outside the corridor" and audible; it encoded the R02 bug when this asserted rain light
     # in a covered corridor. An interior keeps its own lamp light and never takes weather without an opening.
-    assert grades[6] == "Dim warm lantern glow and deep shadows" and "rain" not in grades[6]
+    assert grades[6] == "Warm amber-gold lantern light on faces and cloth, deep umber-black shadows overhead" and "rain" not in grades[6]
     assert "moonlight" in grades[7] and "cool" in grades[7].lower()
     assert len(set(grades)) == 7
 
@@ -177,7 +177,7 @@ def test_first_block_withheld_quoted_and_hypothetical_lights(tmp_path, story_sto
     reviewed_facts(tmp_path, [rule("hidden", "A candle burns at dusk", 2, kind="setting", setting_scope="indoor")])
     result = render(tmp_path, board(segments, panels), backend="zimage", store=story_store)
     plan = json.loads(Path(result["manifest"]).with_name("sequence.json").read_text())
-    assert [row["lighting"] for row in plan["panels"]] == ["Low-key indoor light with deep shadows", "", "Low-key indoor light with deep shadows"]
+    assert [row["lighting"] for row in plan["panels"]] == ["Muted warm amber ambient light, deep umber shadows", "", "Muted warm amber ambient light, deep umber shadows"]
     for request in capture_requests:
         assert not any(source in request["prompt"].lower() for source in ("moonlight", "lantern", "torch", "candle", "dusk"))
 
@@ -204,7 +204,8 @@ def test_wardrobe_is_actor_scoped_and_face_uses_only_style(tmp_path, story_store
     earlier, mixed, reviewed, solo = [req["prompt"] for req in capture_requests]
     assert "torn green robe" not in earlier
     assert "Kit: attire: torn green robe" in mixed
-    assert "Speaker wears wool coats" in mixed and "Speaker wears wool coats" in solo
+    assert "Speaker wears wool coats" in mixed
+    assert "present characters: Speaker" in solo and "wears wool coats" in solo and solo.count("Speaker") == 1
     assert "Kit wears patched canvas" in reviewed
     assert "Kit wears wool coats" not in reviewed + mixed
     assert "jade hair crowns" not in earlier + mixed + reviewed
@@ -275,7 +276,7 @@ def test_ambiguous_legacy_wardrobe_is_diagnosed(tmp_path, story_store, approved)
                              style_override=approved, source_blocks={0: "The hall is candlelit."})
     assert plan["diagnostics"]
     style = plan["panels"]["p"]["world_style"]
-    assert style["lighting"] == "Dim warm candle glow and deep shadows"
+    assert style["lighting"] == "Warm amber-gold candle light on faces and cloth, deep umber-black shadows overhead"
     assert style["lead"] == approved
     assert not style["wardrobe_defaults"]
 
@@ -307,7 +308,7 @@ def test_wardrobe_checks_continuity_and_unscoped_reviewed_clauses(
     render(tmp_path, storyboard, backend="zimage", store=story_store)
     continuity_prompt, reviewed_prompt, group_prompt = [request["prompt"] for request in capture_requests]
     assert "Maintain Kit's blue clothes from the previous shot." in continuity_prompt
-    assert "Kit remains in the patched jacket." in reviewed_prompt
+    assert "remains in the patched jacket." in reviewed_prompt and reviewed_prompt.count("Kit") == 1
     assert "The crowd wears canvas uniforms." in group_prompt
     assert "wool coats" not in continuity_prompt + reviewed_prompt + group_prompt
 
@@ -339,7 +340,7 @@ def test_corridor_age_solo_accessory_guard_and_invalid_json_cli(tmp_path, story_
     storyboard = board([scene("hall", "hall", 0), scene("corridor", "covered corridor", 1, 3)], panels)
     render(tmp_path, storyboard, backend="zimage", store=story_store)
     kit_solo, corridor_older, grey_elder, bare_elder = capture_requests
-    assert "Kit wears wool coats" in kit_solo["prompt"]
+    assert "wears wool coats" in kit_solo["prompt"] and kit_solo["prompt"].count("Kit") == 1
     assert "jade hair crowns" not in kit_solo["prompt"]
     assert "older man" in corridor_older["prompt"]
     assert "grey-haired elder" in grey_elder["prompt"]

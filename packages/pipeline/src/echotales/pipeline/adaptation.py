@@ -36,10 +36,11 @@ def _render_dimensions(backend, aspect, state):
 
     if state["locked_background"]:
         return state["width"], state["height"]
-    # The 832x1216 Z-Image probe peaked at 5.77 GiB. Keep the new portrait below that pixel count,
-    # with exact aspect and 64-pixel alignment, so fit_size doesn't silently change the composition.
-    dimensions = {"16:9": (1024, 576), "9:16": (576, 1024),
-                  "2:3": (768, 1152) if backend == "zimage" else (512, 768)}
+    # 1280x704 and 704x1280 on Z-Image peaked at 7,175 MiB of 8,188 and hold more detail.
+    if backend == "zimage":
+        dimensions = {"16:9": (1280, 704), "9:16": (704, 1280), "2:3": (768, 1152)}
+    else:
+        dimensions = {"16:9": (1024, 576), "9:16": (576, 1024), "2:3": (512, 768)}
     return fit_size(*dimensions[aspect])
 
 
@@ -495,9 +496,14 @@ def _object_shot(visual):
     return f"extreme close-up of {subject} alone, filling the whole frame, the background a soft blur"
 
 
-_COMPANY = re.compile(
-    r"\b(?:others?|another|people|persons?|crowds?|elders|men|women|children|figures|group|they|them|everyone|"
-    r"someone|somebody|both|two|three|four|several|many|behind (?:him|her))\b|\d", re.I)
+def _name_once(protected: dict, label: str, keys: set[str]) -> None:
+    """One person is named once: RI ch1 p033 named one man four ways and Z-Image drew him twice."""
+    name = re.escape(label)
+    if re.search(rf"(?<!\w){name}(?!\w)", protected.get("actor_action") or protected.get("visual", ""), re.I):
+        protected.pop("cast", None)
+        protected.pop("visibility", None)
+    for key in keys & protected.keys():
+        protected[key] = re.sub(rf"^(?:the )?{name}(?::\s*|\s+)", "", protected[key], flags=re.I)
 
 
 def _face_prompt(panel, member, entry, reference_info, traits, token_counter, *, absent=None, facts=()):
@@ -1622,11 +1628,10 @@ def adapt_board(
                 group_keys.append("group_cast")
                 protected["group_cast"] = groups[-1]
             scene_detail_keys = {*object_keys, *group_keys}
-            # RI ch1 p033 named one man four ways and Z-Image drew him twice. Say the count unless the text has company.
-            if (backend == "zimage" and len(panel.cast) == 1 and not panel.withheld and not groups
-                    and panel.purpose != Purpose.INSERT and not is_anonymous(panel.cast[0].entity_id)
-                    and not _COMPANY.search(protected.get("visual", ""))):
-                protected["cast_count"] = "one single figure"
+            if backend == "zimage" and len(panel.cast) == 1 and not panel.withheld and not groups:
+                _name_once(protected, labels[panel.cast[0].entity_id],
+                           {"acting", "visibility", panel.cast[0].entity_id, *wardrobe,
+                            *(k for k in protected if k.startswith("reviewed_"))})
             design_keys = set(reference_info.get("design_clauses") or {}) if not panel.withheld else set()
             scene_keys = ("shot", "cast", "cast_count", "actor_action", "orientation", "place", "weather", "visual")
             object_alone = backend == "zimage" and panel.purpose == Purpose.INSERT and not panel.cast

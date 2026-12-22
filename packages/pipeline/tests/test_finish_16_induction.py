@@ -141,9 +141,9 @@ def test_profile_unloads_before_render_and_is_scoped_to_chapter_prefix(
     first = render(tmp_path, **opts)
     # Ticket 18 spec §2-3: block 0's lantern triggers a grounded grade, which suppresses
     # the global induced palette ("copper green") while keeping era and dress defaults.
-    assert "Dim warm lantern glow" in capture_requests[0]["prompt"]
+    assert "Warm amber-gold lantern light on faces and cloth, deep umber-black shadows overhead" in capture_requests[0]["prompt"]
     assert "early maritime era" in capture_requests[0]["prompt"]
-    assert "Mira wears wool coats" in capture_requests[0]["prompt"]
+    assert "wears wool coats" in capture_requests[0]["prompt"] and capture_requests[0]["prompt"].count("Mira") == 1
     assert "copper green" not in capture_requests[0]["prompt"]
     restored = render(tmp_path, **opts, resume=True)
     assert first["out_dir"] == restored["out_dir"] and len(capture_requests) == 1

@@ -40,8 +40,8 @@ def test_override_skips_induction_and_invalidates_pixels(story_store, tmp_path, 
     manifest = json.loads(Path(result['manifest']).read_text())
     prompt = capture_requests[0]['prompt']
     # The 2026-12-21 matched GPU run exposed the detached era keyword left by dress parsing.
-    assert prompt.startswith('Ink, Dim warm lantern glow')
-    assert 'Mira wears ancient robes' in prompt
+    assert prompt.startswith('Ink, Warm amber-gold lantern light on faces and cloth, deep umber-black shadows overhead')
+    assert 'wears ancient robes' in prompt and prompt.count('Mira') == 1
     assert 'jade' not in prompt
     assert manifest['style_source'] == 'owner_override'
     assert manifest['style_override']['version'] == first['version']

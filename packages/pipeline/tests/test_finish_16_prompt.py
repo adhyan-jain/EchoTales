@@ -92,7 +92,10 @@ def test_request_keeps_reviewed_fact_and_concrete_time(tmp_path, capture_request
     result = render(tmp_path, backend=backend)
     request, = capture_requests
     prompt = request["prompt"]
-    assert "Mira wears indigo cuffs" in prompt
+    if backend == "zimage":
+        assert "wears indigo cuffs" in prompt and prompt.count("Mira") == 1
+    else:
+        assert "Mira wears indigo cuffs" in prompt
     assert "late afternoon" in prompt
     assert ("One continuous camera shot" in prompt) is (backend != "zimage")
     assert ("no text, no lettering" in prompt) is (backend != "zimage")

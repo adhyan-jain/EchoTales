@@ -55,20 +55,19 @@ def test_one_segment_moves_from_storm_to_chapel_to_room(tmp_path, story_store, c
         ("bow", 5, "Iona bows her head.", None),
         ("room", 6, "Iona watches the room.", None),
     ])
-    assert "cool rain light" in found["town"].casefold()
+    assert "slate-blue rain night" in found["town"].casefold()
     for name in ("enter", "kneel", "group"):
         assert not RAIN.search(found[name]), (name, found[name])
         assert "inside the stone chapel" in found[name]
     for name in ("kneel", "group"):
-        assert "warm practical interior light from" in found[name].casefold()
-        assert "bright lights" in found[name].casefold() and "copper lamps" in found[name]
+        assert "warm amber-gold lamp light on faces and cloth, deep umber-black shadows overhead" in found[name].casefold()
     assert "kneeling toward the tall black cabinet" in found["kneel"]
     assert "all facing the tall black cabinet" in found["group"]
     # The place change to the hallway ends the chapel's frame, orientation included.
     assert not RAIN.search(found["hall"]) and "cabinet" not in found["bow"] and "facing" not in found["bow"]
     assert "inside the covered hallway" in found["bow"]
     assert "rain outside the open window" in found["room"]
-    assert "cool rain light" not in found["room"].casefold()
+    assert "slate-blue rain night" not in found["room"].casefold()
 
 
 def test_audible_rain_is_not_visible_rain(tmp_path, story_store, capture_requests):
@@ -125,7 +124,7 @@ def test_fronted_locative_is_a_place_change_and_text_beats_planned_place(tmp_pat
         ("chapel", 1, "The service begins.", None),
         ("kneel", 3, "Iona kneels in prayer.", None),
     ], place="chapel")
-    assert "cool rain light" in found["hill"].casefold() and "inside" not in found["hill"]
+    assert "slate-blue rain night" in found["hill"].casefold() and "inside" not in found["hill"]
     for name in ("chapel", "kneel"):
         assert "inside the great chapel" in found[name] and not RAIN.search(found[name]), found[name]
     assert "kneeling toward the tall black cabinet" in found["kneel"]
