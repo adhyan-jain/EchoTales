@@ -478,6 +478,23 @@ def _expressive(performer, expression):
     return performer | {"prompt": f"{performer['prompt']}, {expression}"} if expression else performer
 
 
+_BODY_PART = re.compile(r"\b(eyes?|hands?|palms?|fists?|fingers?|lips?|mouth|forehead|brows?|feet|foot|wrists?)\b", re.I)
+_DRESSED_PERSON = re.compile(r"\b(?:robes?|cloth\w*|fabric|folds|embroider\w*|sash\w*|crowns?|hair|faces?|facial|skin|"
+                             r"proportions|figures?|anatomy|costumes?|garments?|dress\w*|suits?|coats?|uniforms?|wear\w*)\b", re.I)
+
+
+def _object_lead(lead):
+    """A style lead describes people and their clothes; led by it, 5 of 5 RI ch1 object close-ups drew a whole person."""
+    kept = [clause.strip() for clause in re.split(r"[,;:.]", lead) if clause.strip() and not _DRESSED_PERSON.search(clause)]
+    return ", ".join(kept)
+
+
+def _object_shot(visual):
+    part = _BODY_PART.search(re.split(r"[,.;]", visual, maxsplit=1)[0])
+    subject = f"a person's {part[1].casefold()}" if part else "one object"
+    return f"extreme close-up of {subject} alone, filling the whole frame, the background a soft blur"
+
+
 def _face_prompt(panel, member, entry, reference_info, traits, token_counter, *, absent=None, facts=()):
     """A crop gets its own portrait description and the same scene-local medium and lighting."""
     from echotales.pipeline.bible.world_style import NEUTRAL_STYLE_ANCHOR
@@ -1597,6 +1614,14 @@ def adapt_board(
             scene_detail_keys = {*object_keys, *group_keys}
             design_keys = set(reference_info.get("design_clauses") or {}) if not panel.withheld else set()
             scene_keys = ("shot", "cast", "cast_count", "actor_action", "orientation", "place", "weather", "visual")
+            object_alone = backend == "zimage" and panel.purpose == Purpose.INSERT and not panel.cast
+            if object_alone:
+                # The room's other props and the crowd's clothes each pulled the camera back from the one thing.
+                for key in (*wardrobe, *object_keys, *group_keys):
+                    protected.pop(key, None)
+                objects, groups, world_setting, props_clause = [], [], "", ""
+                world_lead = _object_lead(world_lead)
+                protected["shot"] = _object_shot(protected.get("visual", ""))
             # The V3 medium leads before framing or scene text.
             tier1 = [
                 *([world_lead] if world_lead else []),
@@ -1604,6 +1629,9 @@ def adapt_board(
                 *(protected[k] for k in scene_keys[:-1] if k in protected),
                 *([world_setting] if world_setting else []),
             ]
+            if object_alone:
+                tier1 = [protected[k] for k in ("shot", "visual") if k in protected] + [world_lead] + [
+                    protected[k] for k in ("lighting", "place", "weather") if k in protected]
             appearance = [protected[k] for k in sorted(design_keys) if k in protected]
             scoped_wardrobe = [protected[key] for key in wardrobe if key in protected]
             props = [props_clause] if props_clause else []
@@ -1612,7 +1640,7 @@ def adapt_board(
                 # V2/V3 needed colour and period dress without losing the shot, cast or action.
                 # Rationale and spatial extras share the space left after the essential treatment
                 # and a capped appearance tier for all visible characters.
-                essential = ("story_time", "visual", "concealment", "visibility", "layer",
+                essential = ("story_time", *(() if object_alone else ("visual",)), "concealment", "visibility", "layer",
                              "adaptation_treatment", "match_cut_anchor")
                 tier1.extend(protected[k] for k in essential if k in protected)
                 tier1.extend([*groups, *objects])

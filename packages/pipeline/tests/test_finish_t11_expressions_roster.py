@@ -155,6 +155,16 @@ def test_a_reviewed_age_reads_as_plain_english():
     assert "at right an older person," in clause and "behind at left a person," in clause
 
 
+def test_a_close_up_of_a_thing_is_led_by_the_thing_and_not_by_clothes():
+    from echotales.pipeline.adaptation import _object_lead, _object_shot
+
+    lead = "Painted comic art, layered fabric folds, realistic facial proportions, rim light. Harbour kingdom: long wool coats"
+    assert _object_lead(lead) == "Painted comic art, rim light, Harbour kingdom"
+    assert "one object alone" in _object_shot("Brass lamp, dented. The hand let it fall")
+    assert "a person's eyes alone" in _object_shot("Eyes, grey, bright")
+    assert "a person's hand alone" in _object_shot("a person’s hand, thin fingers closing on a rail")
+
+
 def test_a_reviewed_age_outranks_a_defaulted_adult_in_the_face_redraw():
     from echotales.pipeline.adaptation import _face_prompt
 
