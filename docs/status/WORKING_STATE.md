@@ -1,7 +1,7 @@
 # Working state (read this first after a context reset)
 
 One screen, rewritten in place. History goes to `docs/HANDOFF.md`; this file only holds what the next step needs.
-Last updated: 2026-12-22.
+Last updated: 2026-12-23.
 
 ## Goal
 RI ch1, then LotM ch1, then ORV ch1 as colour manhwa the owner would show people. Local models only, 8 GB, no offload.
@@ -27,7 +27,7 @@ staging, close-ups, redraw) stay. The approved-style table is unchanged; runs pa
 - Which elders stand in the ch1 hall is an inference: the text only says "over 10 elders".
 - The reviewed youth clause says fifteen (ch3, ch14 and ch28 state the age).
 - The portrait paste in the face redraw was removed: faces are redrawn from the actor's words.
-- Model routing: Opus plans, decides and judges pictures; Sonnet 5.6 does code, tests, runs and docs.
+- Model routing (owner, 2026-12-23): agy writes the code, in its own worktree without `data/`; Opus judges pictures.
 
 ## Built (merged from `reader-r01`; details in `docs/HANDOFF.md` section 27)
 - Cast roster and locked faces, a different expression per person, crowd gear from the scene.
@@ -36,7 +36,13 @@ staging, close-ups, redraw) stay. The approved-style table is unchanged; runs pa
 - Glossary rank ladders (`knowledge/glossary.py`): found by shape, no model. Not yet run with the model on a real
   novel, and nothing reads the ladders yet.
 
+## Latest run
+RI ch1 `v16_v3-colour` is complete (28 pages) and was sent to the owner on 2026-12-23; no verdict yet. Honest notes are in
+`data/novels/RI/panels/ch1/VERSIONS.md`. Fixed backgrounds, body-part close-ups, repeated shots and rank ladders in staging
+are briefed for agy and not started: the owner paused that work.
+
 ## Open work, in order
+0. From v16: long balloons cover speakers or hang outside panels; p067 has no scene light; the kowtow is a bow.
 1. Elder shots p038 and p042: staged in depth instead of a frontal line-up, white robes taking the scene's light,
    natural dark-red hair instead of neon, no blob tears.
 2. Body-part close-ups should not carry the place clause: p033i (forehead) drew a sleeping face, and p065i (eyes) drew
