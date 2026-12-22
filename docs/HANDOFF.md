@@ -693,3 +693,5 @@ Claude checked these against the v9 dispatched prompts and the code. The plan ca
       - R10c-2: the director reads promoted offices, and named holders' appearance is used only when they are independently present. It produces no visible change until the owner approves offices.
       - Elder design sheets (ticket 09).
       - `elders_older`, a reader prior pending owner gold.
+  - **Performer portraits (`977a2ac1`):** each anonymous spoken span gets a disposable seeded portrait, used as a face anchor, plus a dominant-foreground crowd mapping rule (design: Astra, `data/scratch/t09_astra_plan.md`). Unit-tested only; GPU acceptance means the owner judges, blind, face pairs on p038-p042 and p046.
+  - **v12 `r10b-text-wardrobe`:** the render was stopped by Claude Code's memory guard at 19 of 64 panels, because a full test suite ran on the CPU at the same time. Never run the suite during a render.
