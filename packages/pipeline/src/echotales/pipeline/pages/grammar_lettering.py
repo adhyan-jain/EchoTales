@@ -16,8 +16,9 @@ from __future__ import annotations
 import math
 import zlib
 from collections import deque
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass, replace
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -211,16 +212,81 @@ def split_measured(
 ) -> list[Measured]:
     """Chunks of `m` whose words, joined, are the whole letter; only the final chunk could still carry `lost`, and
     it never does. Each continuation keeps the speaker and `source_span_id` so evidence links survive."""
-    chunks = [replace(m, lost="", carried=False)] if m.lost else [m]
-    cur = m
-    while cur.lost:
-        nxt = measure(m.idx, _continuation_letter(m.letter, cur.lost), style, layer, panel_w=panel_w, panel_h=panel_h,
-                      max_h=max_h, carry_overflow=True, page_w=page_w)
-        words = letter_display_text(nxt.letter).split()
-        own = " ".join(words[:len(words) - len(nxt.lost.split())])
-        chunks.append(replace(nxt, letter=_continuation_letter(m.letter, own), lost="", carried=False, continued=True))
-        cur = nxt
-    return chunks
+    chunks = []
+    while m.lost:
+        words = letter_display_text(m.letter).split()
+        own = " ".join(words[:-len(m.lost.split())])
+        chunks.append(replace(m, letter=_continuation_letter(m.letter, own), lost="", carried=False))
+        m = measure(m.idx, _continuation_letter(m.letter, m.lost), style, layer, panel_w=panel_w, panel_h=panel_h,
+                    max_h=max_h, carry_overflow=True, page_w=page_w)
+        m.continued = True
+    return [*chunks, m]
+
+
+def split_oversized_balloon(
+    m: Measured, style: StyleTable, layer: LayerStyle, *, art_w: int, art_h: int,
+) -> list[Measured]:
+    """Find two or three readable balloons before a tall one can cover the artwork."""
+    max_h = int(art_h * 0.45)
+    max_area = art_w * art_h * 0.30
+
+    def fits(chunk: Measured) -> bool:
+        width, height = chunk.size
+        return not chunk.lost and height <= max_h and width * height <= max_area
+
+    if m.kind not in {LetterKind.SPEECH, LetterKind.THOUGHT} or fits(m):
+        return [m]
+    words = letter_display_text(m.letter).split()
+    end = len(words)
+    if end < 2:
+        return [m]
+
+    @cache
+    def chunk(start: int, stop: int) -> Measured:
+        part = _continuation_letter(m.letter, " ".join(words[start:stop]))
+        sized = measure(m.idx, part, style, layer, panel_w=m.panel_w, panel_h=art_h,
+                        max_h=max_h, carry_overflow=True, page_w=style.width)
+        return replace(sized, continued=m.continued or start != 0)
+
+    # A prefix that already overflows the height budget can only get more text at later cuts.
+    @cache
+    def last_cut(start: int) -> int:
+        lo, hi = start, end + 1
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            if chunk(start, mid).lost:
+                hi = mid
+            else:
+                lo = mid
+        return lo
+
+    ends = [word.rstrip("\"'”’»)]}") for word in words[:-1]]
+    sentences = [i for i, word in enumerate(ends, 1) if word.endswith((".", "!", "?", "…", "。", "！", "？"))]
+    clauses = [i for i, word in enumerate(ends, 1) if word.endswith((",", ";", ":", "—"))]
+
+    def partition(start: int, count: int, boundaries: Sequence[int]) -> list[Measured]:
+        if count == 1:
+            last = chunk(start, end)
+            return [last] if fits(last) else []
+        target = start + (end - start) / count
+        stop = last_cut(start)
+        cuts = (cut for cut in boundaries if start < cut <= stop)
+        for cut in sorted(cuts, key=lambda cut: abs(cut - target)):
+            first = chunk(start, cut)
+            if not fits(first):
+                continue
+            rest = partition(cut, count - 1, boundaries)
+            if rest:
+                return [first, *rest]
+        return []
+
+    for boundaries in (sentences, sorted(sentences + clauses), range(1, end)):
+        if boundaries:
+            for count in (2, 3):
+                if parts := partition(0, count, boundaries):
+                    return parts
+    # Dense text still uses the normal overflow path when three balloons cannot hold it at the font floor.
+    return [m]
 
 
 # --------------------------------------------------------------------------- SFX
@@ -572,6 +638,7 @@ class CostMap:
 
     def __init__(self, rect: Box, cell: int, weight: np.ndarray | None, faces: list[Box], obstacles: list[Box]):
         self.rect, self.cell = rect, cell
+        self.faces = faces
         self.cols = max((rect[2] - rect[0]) // cell, 1)
         self.rows = max((rect[3] - rect[1]) // cell, 1)
         cost = np.zeros((self.rows, self.cols), dtype=np.float32)
@@ -603,7 +670,10 @@ class CostMap:
             x, y = p0[0] + (p1[0] - p0[0]) * i / n, p0[1] + (p1[1] - p0[1]) * i / n
             self.block((x, y, x, y), half_width)
 
-    def best(self, size: tuple[int, int], align: str | None, margin: int, prev_row: int) -> tuple[int, int] | None:
+    def best(
+        self, size: tuple[int, int], align: str | None, margin: int, prev_row: int,
+        after: tuple[int, int] | None = None, top_caption: bool = False,
+    ) -> tuple[int, int] | None:
         c = self.cell
         cw, ch = max(math.ceil(size[0] / c), 1), max(math.ceil(size[1] / c), 1)
         m = max(margin // c, 1)
@@ -617,6 +687,14 @@ class CostMap:
         cc = np.arange(cols)[None, :]
         total += 0.9 * rr / max(rows, 1)
         total += np.where(rr < prev_row - 1, 3.0, 0.0)
+        if top_caption:
+            # Prefer the top band while letting faces and occupied space move a caption down.
+            total += np.where(rr + ch > self.rows / 3, 2.0, 0.0)
+        if after is not None:
+            x, y = after
+            total[(rr * c + self.rect[1] < y) | (
+                (rr * c + self.rect[1] == y) & (cc * c + self.rect[0] <= x)
+            )] = np.inf
         total[busy > 0] = np.inf
         total[:m] = np.inf
         total[max(rows - m, 0):] = np.inf
@@ -626,6 +704,17 @@ class CostMap:
             total = np.where(np.abs(cc - (cols - 1) / 2) <= 1, total, np.inf)
         elif align == "left":
             total = np.where(cc <= m + 1, total, np.inf)
+        if self.faces:
+            x = self.rect[0] + cc * c
+            y = self.rect[1] + rr * c
+            if align == "center":
+                x = self.rect[0] + (self.rect[2] - self.rect[0] - size[0]) // 2
+            hits_face = np.zeros(total.shape, dtype=bool)
+            for x0, y0, x1, y1 in self.faces:
+                hits_face |= (x < x1) & (x + size[0] > x0) & (y < y1) & (y + size[1] > y0)
+            # Salience breaks ties among clear locations. Keep the soft cost for art with no clear slot.
+            if np.any(~hits_face & np.isfinite(total)):
+                total[hits_face] = np.inf
         flat = int(np.argmin(total))
         r, col = divmod(flat, cols)
         if not np.isfinite(total[r, col]):
@@ -720,6 +809,7 @@ def place_panel(
     panel_id: str, rect: Box, measured: list[Measured], *, style: StyleTable, layer: LayerStyle,
     weight: np.ndarray | None, faces: dict[str, Box], obstacles: list[Box], centroid: tuple[int, int] | None,
     redo=None, allow_split: bool = True, carry_next_panel: bool = True,
+    avoid_faces: Sequence[Box] = (), top_captions: Collection[int] = (),
 ) -> tuple[list[tuple[Measured, Box, tuple[int, int] | None]], list[Overflow]]:
     """Choose a box for each letter. `redo(m, scale_down)` re-measures a letter smaller when it finds no room.
 
@@ -727,11 +817,13 @@ def place_panel(
     (or continuation) with no room is reported as `carry_next_panel` for the caller to set on the next panel."""
     s = style.s
     cell = max(s(16), 6)
-    all_faces = list(faces.values())
+    all_faces = list(dict.fromkeys([*faces.values(), *avoid_faces]))
     cm = CostMap(rect, cell, weight, all_faces, obstacles)
     out: list[tuple[Measured, Box, tuple[int, int] | None]] = []
     over: list[Overflow] = []
     prev_row = 0
+    last_caption = None
+    caption_carried = False
     margin = s(40)
     taken: list[Box] = []
     pw, ph = rect[2] - rect[0], rect[3] - rect[1]
@@ -749,19 +841,28 @@ def place_panel(
             over.append(Overflow(panel_id, m.idx, m.kind.value, m.lost, "truncated"))
         pos = None
         cur = m
-        for att in (1.0, 0.88, 0.78):
+        top_caption = m.idx in top_captions
+        # Once a caption has to carry, later captions follow it to keep their reading order.
+        attempts = () if top_caption and caption_carried else (1.0, 0.88, 0.78)
+        for att in attempts:
             cur = m if att == 1.0 else replace(redo(m, att), continued=m.continued)
             align = "center" if cur.kind in CENTRED else ("left" if cur.kind == LetterKind.NAME_CARD else None)
             if cur.kind == LetterKind.SFX:
                 pos = cm.best(cur.size, None, s(10), 0)
             else:
-                pos = cm.best(cur.size, align, margin, prev_row)
+                if top_caption:
+                    pos = cm.best(cur.size, align, margin, 0, last_caption, True)
+                elif cur.continued and out and out[-1][0].idx == cur.idx:
+                    pos = cm.best(cur.size, align, margin, prev_row, out[-1][1][:2])
+                else:
+                    pos = cm.best(cur.size, align, margin, prev_row)
             if pos:
                 break
         if pos is None:
             if not carry_next_panel:
                 over.append(Overflow(panel_id, m.idx, m.kind.value, m.letter.text, "unplaced"))
                 continue
+            caption_carried |= top_caption
             # A continuation that fails takes the rest of its letter with it, so the next panel reads in order.
             carried = [letter_display_text(m.letter)]
             while queue and queue[0].continued and queue[0].idx == m.idx:
@@ -784,7 +885,8 @@ def place_panel(
             start, end = _tail_segment(box, tip, s(210))
             # Suppress the tail rather than stab a bystander's face or an earlier balloon: a missing tail reads as
             # off-panel speech, a tail through someone else reads as that person speaking.
-            rivals = [b for sid, b in faces.items() if sid != cur.letter.speaker_id] + taken
+            own_face = faces.get(cur.letter.speaker_id) if cur.letter.speaker_id else None
+            rivals = [b for b in all_faces if b != own_face] + taken
             if any(_segment_hits_box(start, end, b) for b in rivals):
                 tip = None
         pad = s(46) if cur.kind in TAILED else s(22)
@@ -794,5 +896,7 @@ def place_panel(
         taken.append(box)
         if cur.kind != LetterKind.SFX:
             prev_row = max(prev_row, (box[1] - rect[1]) // cell)
+        if top_caption:
+            last_caption = pos
         out.append((cur, box, tip))
     return out, over

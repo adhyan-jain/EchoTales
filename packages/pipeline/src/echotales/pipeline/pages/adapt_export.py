@@ -1,7 +1,11 @@
 """Export a sequence plan as comic pages (PNG/CBZ/PDF) and/or a vertical webtoon."""
 from __future__ import annotations
 
+import json
+from bisect import bisect_right
+from collections import defaultdict
 from pathlib import Path
+from unicodedata import category
 
 import numpy as np
 from echotales.pipeline.pages import grammar_lettering as gl
@@ -15,23 +19,82 @@ from echotales.pipeline.pages.placement import estimate_subject
 from echotales.pipeline.pages.storyboard_render import grade_imagined
 from echotales.pipeline.pages.storyboard_style import StyleTable
 from echotales.pipeline.render import anchor
-from echotales.pipeline.storyboard.schema import Layer, LetterKind, Purpose, Shape, Storyboard
+from echotales.pipeline.storyboard.schema import (
+    Layer,
+    Letter,
+    LetterKind,
+    Panel,
+    Purpose,
+    Shape,
+    Storyboard,
+)
 from PIL import Image, ImageDraw, ImageOps
 
 _WIDTH = 800
 _GUTTER = 24
 _BAND_PAD = 32
 _BAND_GAP = 8
+_CAPTION_KINDS = {LetterKind.NARRATION, LetterKind.TIME_PLACE, LetterKind.NAME_CARD, LetterKind.POEM}
 
 
-def _is_card_letter(letter, modalities: tuple[str, ...]) -> bool:
-    if getattr(letter, "display_omit", False):
+def _display_omitted(letter: Letter) -> bool:
+    return letter.kind == LetterKind.NARRATION and (
+        letter.display_omit or all(c.isspace() or category(c).startswith("P") for c in gl.letter_display_text(letter))
+    )
+
+
+def _letter_receipt(panel_id: str, index: int, letter: Letter) -> dict:
+    receipt = {
+        "panel_id": panel_id,
+        "index": index,
+        "kind": letter.kind.value,
+        "text": letter.text,
+        "source_span_id": letter.source_span_id,
+        "display_text": gl.letter_display_text(letter),
+    }
+    if _display_omitted(letter):
+        receipt.update(display_omit=True, omitted=True)
+    return receipt
+
+
+def _is_card_letter(letter: Letter, modalities: tuple[str, ...]) -> bool:
+    if _display_omitted(letter):
         return False
     display = gl.letter_display_text(letter)
     return letter.kind == LetterKind.SCREEN or (
         bool(set(modalities) & {"diagram", "abstract_mechanics"})
         and extract_structured_graphic(display, modalities=modalities) is not None
     )
+
+
+def _page_pass(
+    panels: list[Panel], modalities: dict[str, tuple[str, ...]],
+) -> tuple[dict[int, int], set[int]]:
+    hosts: dict[tuple[str, Layer], list[int]] = defaultdict(list)
+    for i, panel in enumerate(panels):
+        if panel.shape != Shape.TEXT_ONLY:
+            hosts[panel.segment_id, panel.layer].append(i)
+
+    folded = {}
+    dropped = set()
+    for i, panel in enumerate(panels):
+        if panel.shape != Shape.TEXT_ONLY:
+            continue
+        visible = [letter for letter in panel.letters if not _display_omitted(letter)]
+        if not visible:
+            dropped.add(i)
+            continue
+        if any(
+            letter.kind not in _CAPTION_KINDS or _is_card_letter(letter, modalities.get(panel.panel_id, ()))
+            for letter in visible
+        ):
+            continue
+        # A layer change carries its own visual treatment, even within the same segment.
+        candidates = hosts.get((panel.segment_id, panel.layer))
+        if candidates:
+            following = bisect_right(candidates, i)
+            folded[i] = candidates[following] if following < len(candidates) else candidates[-1]
+    return folded, dropped
 
 
 def _render_chunks_band(
@@ -89,11 +152,12 @@ def _render_chunks_band(
 
 
 def _render_panel(
-    panel,
+    panel: Panel,
     image: Path | None,
     panel_w: int,
     *,
     page_w: int,
+    letter_panels: list[Panel],
     modalities: tuple[str, ...] = (),
     spatial_blocking: dict | None = None,
 ) -> tuple[Image.Image, list[dict], list[dict], list[dict]]:
@@ -107,47 +171,46 @@ def _render_panel(
     layer = style.layer(panel.layer.value)
     imagined = panel.layer == Layer.IMAGINED
     neutral_bg = (35, 38, 46) if imagined else (245, 245, 245)
-    receipts: dict[int, dict] = {}
+    receipts: list[dict] = []
     overflow: list[dict] = []
     cards: list[dict] = []
-    in_art: list[tuple[int, object]] = []
+    in_art: list[tuple[int, Letter]] = []
+    top_captions: set[int] = set()
 
-    for idx, letter in enumerate(panel.letters):
-        display = gl.letter_display_text(letter)
-        if getattr(letter, "display_omit", False):
-            receipts[idx] = {
-                "panel_id": panel.panel_id,
-                "index": idx,
-                "kind": letter.kind.value,
-                "text": letter.text,
-                "display_text": display,
-                "omitted": True,
-            }
-            continue
-        if _is_card_letter(letter, modalities):
-            structured = (
-                bool(set(modalities) & {"diagram", "abstract_mechanics"})
-                and extract_structured_graphic(display, modalities=modalities) is not None
-            )
-            card_img = render_infographic_card(display, panel_w, modalities=modalities)
-            cards.append({"kind": letter.kind.value, "index": idx, "image": card_img})
-            receipts[idx] = {
-                "panel_id": panel.panel_id,
-                "index": idx,
-                "kind": letter.kind.value,
-                "text": letter.text,
-                "display_text": display,
-                "font_px": 21 if structured else 23,
-            }
-        else:
-            in_art.append((idx, letter))
+    for source in letter_panels:
+        for index, letter in enumerate(source.letters):
+            idx = len(receipts)
+            receipt = _letter_receipt(source.panel_id, index, letter)
+            receipts.append(receipt)
+            folded = source is not panel
+            if folded:
+                receipt["host_panel_id"] = panel.panel_id
+            if receipt.get("display_omit"):
+                continue
+            if folded:
+                # A folded beat reads as a caption even if its source letter named a speaker.
+                top_captions.add(idx)
+                caption = letter.model_copy(update={"kind": LetterKind.NARRATION, "speaker_id": None})
+                in_art.append((idx, caption))
+            elif _is_card_letter(letter, modalities):
+                display = receipt["display_text"]
+                structured = (
+                    bool(set(modalities) & {"diagram", "abstract_mechanics"})
+                    and extract_structured_graphic(display, modalities=modalities) is not None
+                )
+                card_img = render_infographic_card(display, panel_w, modalities=modalities)
+                cards.append({"kind": letter.kind.value, "index": index, "image": card_img})
+                receipt["font_px"] = 21 if structured else 23
+            else:
+                in_art.append((idx, letter))
 
     if panel.shape == Shape.TEXT_ONLY:
+        # The measured export had 9/73 grey narration cards. Keep that band for narration only
+        # when its segment has no drawn host in the same layer. Mixed panels retain their lettering.
         if in_art:
             chunks: list[gl.Measured] = []
             text_h = max(panel_w * 2, 1200)
             for idx, letter in in_art:
-                display = gl.letter_display_text(letter)
                 m = gl.measure(
                     idx,
                     letter,
@@ -164,14 +227,9 @@ def _render_panel(
                     else gl.split_measured(m, style, layer, panel_w=panel_w, panel_h=text_h, page_w=page_w)
                 )
                 chunks.extend(split)
-                receipts[idx] = {
-                    "panel_id": panel.panel_id,
-                    "index": idx,
-                    "kind": letter.kind.value,
-                    "text": letter.text,
-                    "display_text": display,
-                    "font_px": split[0].font_px,
-                }
+                receipts[idx]["font_px"] = split[0].font_px
+                if letter.kind in {LetterKind.SPEECH, LetterKind.THOUGHT}:
+                    receipts[idx]["fragments"] = [gl.letter_display_text(chunk.letter) for chunk in split]
             frame = _render_chunks_band(
                 chunks,
                 panel_w,
@@ -183,12 +241,9 @@ def _render_panel(
                 overflow=overflow,
                 panel_id=panel.panel_id,
             )
-        elif cards:
-            frame = cards.pop(0)["image"]
         else:
-            frame = Image.new("RGB", (panel_w, 50), neutral_bg)
-        ordered = [receipts[i] for i in range(len(panel.letters))]
-        return frame, cards, ordered, overflow
+            frame = cards.pop(0)["image"]
+        return frame, cards, receipts, overflow
 
     if image is None or not Path(image).is_file():
         raise FileNotFoundError(f"Missing artwork for panel {panel.panel_id!r}: {image}")
@@ -213,11 +268,12 @@ def _render_panel(
     if in_art:
         on_dark = bool(np.asarray(frame.convert("L")).mean() < 110)
         smap = estimate_subject(frame)
-        boxes = anchor.detect_panel_boxes(frame)
+        boxes = anchor.detect_panel_boxes(frame) or {}
+        detected_faces = boxes.get("faces") or []
         speaker_boxes = gl.map_speakers_to_boxes(
             panel.cast,
-            boxes["faces"],
-            boxes["persons"],
+            detected_faces,
+            boxes.get("persons"),
             spatial_blocking=spatial_blocking,
         )
         measured = [
@@ -233,6 +289,11 @@ def _render_panel(
             )
             for idx, letter in in_art
         ]
+        measured = [
+            chunk
+            for m in measured
+            for chunk in gl.split_oversized_balloon(m, style, layer, art_w=art.width, art_h=art.height)
+        ]
         placed, over = gl.place_panel(
             panel.panel_id,
             (0, 0, panel_w, art_h),
@@ -241,14 +302,18 @@ def _render_panel(
             layer=layer,
             weight=smap.weight,
             faces=speaker_boxes,
+            avoid_faces=detected_faces,
+            top_captions=top_captions,
             obstacles=[],
             centroid=None,
             allow_split=True,
             carry_next_panel=True,
         )
         font_px_by_idx: dict[int, int] = {}
+        fragments: dict[int, list[str]] = defaultdict(list)
         for cur, box, tip in placed:
             font_px_by_idx.setdefault(cur.idx, cur.font_px)
+            fragments[cur.idx].append(gl.letter_display_text(cur.letter))
             if cur.kind == LetterKind.SFX:
                 gl.draw_sfx(frame, cur, (box[0], box[1]))
             else:
@@ -268,8 +333,8 @@ def _render_panel(
             if item.reason == "continued":
                 continue
             overflow.append({
-                "panel_id": panel.panel_id,
-                "letter_index": item.idx,
+                "panel_id": receipts[item.idx]["panel_id"],
+                "letter_index": receipts[item.idx]["index"],
                 "reason": item.reason,
                 "text": item.lost_text,
             })
@@ -293,16 +358,11 @@ def _render_panel(
                 )
                 font_px_by_idx.setdefault(item.idx, split[0].font_px)
                 carry_chunks.extend(split)
+                fragments[item.idx].extend(gl.letter_display_text(chunk.letter) for chunk in split)
         for idx, letter in in_art:
-            display = gl.letter_display_text(letter)
-            receipts[idx] = {
-                "panel_id": panel.panel_id,
-                "index": idx,
-                "kind": letter.kind.value,
-                "text": letter.text,
-                "display_text": display,
-                "font_px": font_px_by_idx.get(idx, style.s(style.min_font_px)),
-            }
+            receipts[idx]["font_px"] = font_px_by_idx.get(idx, style.s(style.min_font_px))
+            if letter.kind in {LetterKind.SPEECH, LetterKind.THOUGHT}:
+                receipts[idx]["fragments"] = fragments[idx]
 
     if carry_chunks:
         band = _render_chunks_band(
@@ -321,8 +381,7 @@ def _render_panel(
         extended.paste(band, (0, frame.height))
         frame = extended
 
-    ordered = [receipts[i] for i in range(len(panel.letters))]
-    return frame, cards, ordered, overflow
+    return frame, cards, receipts, overflow
 
 
 def export_adaptation(board: Storyboard, plan: dict, images: dict[str, Path], out_dir: Path, fmt: str) -> dict:
@@ -350,35 +409,62 @@ def export_adaptation(board: Storyboard, plan: dict, images: dict[str, Path], ou
         for row in plan.get("panels", [])
         if isinstance(row, dict) and isinstance(row.get("spatial_blocking"), dict)
     }
+    folded, dropped = _page_pass(board.panels, panel_modalities)
+    kept = [i for i in indices if i not in folded and i not in dropped]
+    new_indices = {original: i for i, original in enumerate(kept)}
+    panels = [board.panels[i] for i in kept]
+    pages = [
+        rewritten
+        for page in pages
+        if (rewritten := [new_indices[i] for i in page if i in new_indices])
+    ]
+    # Keep original storyboard IDs for the evidence audit and use dense indices for the export plan.
+    page_plan = {
+        "pages": pages,
+        "panel_ids": [panel.panel_id for panel in panels],
+        "folded_into": {board.panels[i].panel_id: board.panels[host].panel_id for i, host in folded.items()},
+        "dropped_panels": [board.panels[i].panel_id for i in sorted(dropped)],
+    }
+    folded_sources: dict[str, list[int]] = defaultdict(list)
+    for i, host in folded.items():
+        folded_sources[board.panels[host].panel_id].append(i)
+    panel_positions = {panel.panel_id: i for i, panel in enumerate(board.panels)}
+    dropped_receipts = [
+        _letter_receipt(board.panels[i].panel_id, index, letter)
+        for i in sorted(dropped)
+        for index, letter in enumerate(board.panels[i].letters)
+    ]
     panel_cache: dict[tuple[str, int], tuple[Image.Image, list[dict], list[dict], list[dict]]] = {}
 
-    def get_rendered(panel, width: int) -> tuple[Image.Image, list[dict], list[dict], list[dict]]:
+    def get_rendered(panel: Panel, width: int) -> tuple[Image.Image, list[dict], list[dict], list[dict]]:
         # Reuse already-lettered panels across comic and webtoon whenever widths match (e.g. full-width rows).
         key = (panel.panel_id, width)
         if key not in panel_cache:
+            sources = sorted([panel_positions[panel.panel_id], *folded_sources.get(panel.panel_id, ())])
             panel_cache[key] = _render_panel(
                 panel,
                 images.get(panel.panel_id),
                 width,
                 page_w=_WIDTH,
+                letter_panels=[board.panels[i] for i in sources],
                 modalities=panel_modalities.get(panel.panel_id, ()),
                 spatial_blocking=panel_blocking.get(panel.panel_id),
             )
         return panel_cache[key]
 
-    out = {"formats": {}, "overflow": [], "letters": []}
+    out = {"formats": {}, "overflow": [], "letters": [], "plan": page_plan}
     for kind in (["comic", "webtoon"] if fmt == "both" else [fmt]):
         rendered = []
         target = Path(out_dir) / kind
         target.mkdir(parents=True, exist_ok=True)
         layout = []
         format_overflow = []
-        format_letters = []
+        format_letters = list(dropped_receipts)
         for number, page in enumerate(pages, 1):
             if kind == "comic":
                 row_items: list[RowItem] = []
                 for i in page:
-                    panel = board.panels[i]
+                    panel = panels[i]
                     modalities = panel_modalities.get(panel.panel_id, ())
                     ratio = None
                     path = images.get(panel.panel_id)
@@ -402,7 +488,7 @@ def export_adaptation(board: Storyboard, plan: dict, images: dict[str, Path], ou
                 tile_width = (_WIDTH - _GUTTER * (len(row) - 1)) // len(row)
                 items = []
                 for i in row:
-                    panel = board.panels[i]
+                    panel = panels[i]
                     frame, cards, letters, warnings = get_rendered(panel, tile_width)
                     items.append((i, frame, cards))
                     format_letters.extend(letters)
@@ -413,8 +499,8 @@ def export_adaptation(board: Storyboard, plan: dict, images: dict[str, Path], ou
                 if kind == "comic" or j == 0:
                     gaps.append(_GUTTER)
                 else:
-                    current = board.panels[row[0]]
-                    previous = board.panels[rows[j - 1][0]]
+                    current = panels[row[0]]
+                    previous = panels[rows[j - 1][0]]
                     gaps.append(
                         130
                         if current.segment_id != previous.segment_id
@@ -435,11 +521,14 @@ def export_adaptation(board: Storyboard, plan: dict, images: dict[str, Path], ou
                 row_height = max(_slot_height(frame, cards) for _, frame, cards in row)
                 for i, frame, cards in row:
                     canvas.paste(frame, (x, y))
+                    panel_id = panels[i].panel_id
                     entry: dict = {
-                        "panel_id": board.panels[i].panel_id,
+                        "panel_id": panel_id,
                         "page": number,
                         "rect": [x, y, x + frame.width, y + frame.height],
                     }
+                    if sources := folded_sources.get(panel_id):
+                        entry["folded_from"] = [board.panels[i].panel_id for i in sources]
                     if cards:
                         card_rects = []
                         cy = y + frame.height
@@ -462,16 +551,20 @@ def export_adaptation(board: Storyboard, plan: dict, images: dict[str, Path], ou
             rendered.append(path)
             del canvas, row_tiles
         export_fmts = ["cbz", "pdf"] if kind == "comic" else ["cbz"]
-        paths = rendered + export_pages(
-            rendered,
-            target,
-            kind,
-            export_fmts,
-            title=kind,
-            series=board.novel_id,
-            number=str(board.chapter),
-            manga=False,
+        paths = rendered + (
+            export_pages(
+                rendered,
+                target,
+                kind,
+                export_fmts,
+                title=kind,
+                series=board.novel_id,
+                number=str(board.chapter),
+                manga=False,
+            )
+            if rendered else []
         )
+        format_letters.sort(key=lambda item: (panel_positions[item["panel_id"]], item["index"]))
         out["formats"][kind] = {
             "paths": [str(p) for p in paths],
             "layout": layout,
@@ -481,4 +574,8 @@ def export_adaptation(board: Storyboard, plan: dict, images: dict[str, Path], ou
         if not out["letters"]:
             out["letters"] = format_letters
         out["overflow"].extend({**warning, "format": kind} for warning in format_overflow)
+    (Path(out_dir) / "export_layout.json").write_text(json.dumps({
+        "plan": page_plan,
+        "formats": {kind: data["layout"] for kind, data in out["formats"].items()},
+    }, indent=2), encoding="utf-8")
     return out

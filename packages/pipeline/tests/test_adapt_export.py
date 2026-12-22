@@ -16,6 +16,11 @@ from echotales.pipeline.storyboard.sequence import plan_sequence
 from PIL import Image
 
 
+def solid_art(path: Path, size: tuple[int, int] = (90, 150)) -> Path:
+    Image.new("RGB", size, (180, 40, 80)).save(path)
+    return path
+
+
 def test_export_both_preserves_plan_and_letters(tmp_path: Path):
     panels = [
         Panel(panel_id="a", segment_id="s", layer=Layer.PRESENT, purpose=Purpose.HERO,
@@ -26,20 +31,20 @@ def test_export_both_preserves_plan_and_letters(tmp_path: Path):
               shape=Shape.TEXT_ONLY, letters=[Letter(kind=LetterKind.NARRATION, text="A long story " * 100)]),
     ]
     board = Storyboard(novel_id="test", chapter=1, panels=panels)
-    images = {}
-    for panel in panels[:2]:
-        path = tmp_path / f"{panel.panel_id}.png"
-        Image.new("RGB", (90, 150), (180, 40, 80)).save(path)
-        images[panel.panel_id] = path
+    images = {panel.panel_id: solid_art(tmp_path / f"{panel.panel_id}.png") for panel in panels[:2]}
     plan = plan_sequence(board)
     result = export_adaptation(board, plan, images, tmp_path / "out", "both")
     json.dumps(result)
     assert [item["text"] for item in result["letters"]] == [p.letters[0].text for p in panels]
     for fmt in ("comic", "webtoon"):
         data = result["formats"][fmt]
-        assert [p["panel_id"] for p in data["layout"]] == ["a", "b", "c"]
+        # The former grey narration band is folded into the preceding present-layer art.
+        assert [p["panel_id"] for p in data["layout"]] == ["a", "b"]
+        assert data["layout"][0]["folded_from"] == ["c"]
         assert all(Path(path).is_file() for path in data["paths"])
-        assert [p["page"] for p in data["layout"]] == [j + 1 for j, page in enumerate(plan["pages"]) for _ in page]
+        assert [p["page"] for p in data["layout"]] == [
+            j + 1 for j, page in enumerate(result["plan"]["pages"]) for _ in page
+        ]
         with Image.open(data["paths"][0]) as page:
             assert page.width == 800
     assert any(Path(path).suffix == ".pdf" for path in result["formats"]["comic"]["paths"])
