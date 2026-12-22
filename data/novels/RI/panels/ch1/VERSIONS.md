@@ -480,3 +480,7 @@ Verdict (viewer view, contact sheet `data/eval/e2e_20261122/sheet_ri_ch1_v56.png
     - The opening siege (p001-p003, p023, p024) is no longer one cloned crowd of young, clean-faced men. It mixes old and young, bearded and shouting faces, with a different speaker in front of each turn: a roaring bearded older man in p001, a grey-haired man in p024.
     - Wounds and fear barely show.
   - Elders only partly better: p042 and p057 vary, but p038 and p040 still repeat one foreground elder. A "different face" request alone does not separate them; that needs design sheets (ticket 09).
+- adaptations/ch1/v12_r10b-text-wardrobe (2026-12-22, same scratch tree; 64 panels drawn on resume, manifest still `rendering`, so no PDF): v11 plus the elders' white ceremonial robes taken from the text (R10a).
+  - Verdict (Claude, directional; the owner has not reviewed it): the robes are right, but nearly every elder is one of two men, a long white beard or a black goatee, and the siege's front row is mostly one handsome young man. Asking for "every face different" names no face, so it changes nothing.
+- adaptations/ch1/v13_t09-portraits (2026-12-22): stopped by Claude during the portrait step, no panels. The per-speaker portraits were one man with four beards, because the text gave them only "older" or "young". Fixed in df9bf28a.
+- adaptations/ch1/v14_t09-looks (2026-12-22): stopped by Claude in planning, no panels or portraits. It would have repeated v12's silent crowds; the owner had just asked for every background character to be distinct.
