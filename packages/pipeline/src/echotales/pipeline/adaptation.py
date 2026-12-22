@@ -495,6 +495,11 @@ def _object_shot(visual):
     return f"extreme close-up of {subject} alone, filling the whole frame, the background a soft blur"
 
 
+_COMPANY = re.compile(
+    r"\b(?:others?|another|people|persons?|crowds?|elders|men|women|children|figures|group|they|them|everyone|"
+    r"someone|somebody|both|two|three|four|several|many|behind (?:him|her))\b|\d", re.I)
+
+
 def _face_prompt(panel, member, entry, reference_info, traits, token_counter, *, absent=None, facts=()):
     """A crop gets its own portrait description and the same scene-local medium and lighting."""
     from echotales.pipeline.bible.world_style import NEUTRAL_STYLE_ANCHOR
@@ -1006,7 +1011,7 @@ def adapt_board(
         )
     rendering_dependency = _render_dependency_digest(backend, renderer_integrity)
     from echotales.pipeline.render.continuity import apply_continuity
-    from echotales.pipeline.render.expressions import plan_faces, speaking_face
+    from echotales.pipeline.render.expressions import face_seen, plan_faces, speaking_face
     from echotales.pipeline.render.performer_slots import (
         armed_groups,
         assign_group_casts,
@@ -1497,6 +1502,11 @@ def adapt_board(
                     protected["acting"] = panel.emotion if leads else expression
             else:
                 expression = ""
+            action = protected.get("visual", "")
+            if protected.get("acting") and not face_seen(protected["acting"], action):
+                protected.pop("acting")
+                expression = ""
+                entry = entry | {"acting": ""}
             if not panel.cast:
                 # RI ch1 p031i and p070i asked for a "calm grave face" on incense and on an open hand.
                 protected.pop("acting", None)
@@ -1612,6 +1622,11 @@ def adapt_board(
                 group_keys.append("group_cast")
                 protected["group_cast"] = groups[-1]
             scene_detail_keys = {*object_keys, *group_keys}
+            # RI ch1 p033 named one man four ways and Z-Image drew him twice. Say the count unless the text has company.
+            if (backend == "zimage" and len(panel.cast) == 1 and not panel.withheld and not groups
+                    and panel.purpose != Purpose.INSERT and not is_anonymous(panel.cast[0].entity_id)
+                    and not _COMPANY.search(protected.get("visual", ""))):
+                protected["cast_count"] = "one single figure"
             design_keys = set(reference_info.get("design_clauses") or {}) if not panel.withheld else set()
             scene_keys = ("shot", "cast", "cast_count", "actor_action", "orientation", "place", "weather", "visual")
             object_alone = backend == "zimage" and panel.purpose == Purpose.INSERT and not panel.cast

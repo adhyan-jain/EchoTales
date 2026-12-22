@@ -77,6 +77,22 @@ def speaking_face(feeling: str, line: str, turn: int) -> str:
     return ", ".join(filter(None, (mouth, face(feeling, turn))))
 
 
+_FACE_HIDDEN = re.compile(r"\bforehead\b[^.;]{0,40}\b(?:floor|ground)\b|\bprostrat\w*|\bface[- ]down\b", re.I)
+_EYES_SHUT = re.compile(r"\beyes?\b(?:\s+\w+){0,2}?\s+(?:shut|closed)\b|"
+                        r"\b(?:shut|shuts|close|closes|closed)\s+(?:his|her|their|my|your)\s+eyes\b", re.I)
+_USES_EYES = re.compile(r"\b(?:eyes?|gaze|glance|look|looking|stare|staring|squint\w*)\b", re.I)
+_EYES_CLOSED_CUE = re.compile(r"\beyes\b[^,]*\b(?:shut|closed)\b", re.I)
+
+
+def face_seen(cue: str, action: str) -> str:
+    """The cue, or "" when the action hides the face or shuts the eyes the cue needs open."""
+    if _FACE_HIDDEN.search(action):
+        return ""
+    if _EYES_SHUT.search(action) and _USES_EYES.search(cue) and not _EYES_CLOSED_CUE.search(cue):
+        return ""
+    return cue
+
+
 def plan_faces(panels) -> dict[str, str]:
     """One lead's expression per panel. A feeling that returns later in the chapter is shown another way."""
     turns: dict[tuple[tuple[str, ...], int], int] = {}
