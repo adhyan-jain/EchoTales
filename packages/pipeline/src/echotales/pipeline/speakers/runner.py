@@ -644,7 +644,8 @@ def attribute_novel(
                 for off in active_offices:
                     if off.name_norm in sp_low or sp_low in off.name_norm:
                         holders = store.get_office_holders(novel_id, off.id, position=chapter.number)
-                        uniq_holders = {h.holder_self_id for h in holders if h.retracted_at is None}
+                        # The store already applies the valid_from / valid_until interval.
+                        uniq_holders = {h.holder_self_id for h in holders}
                         if len(uniq_holders) == 1:
                             resolved_holder = next(iter(uniq_holders))
                         break

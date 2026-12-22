@@ -150,6 +150,7 @@ def _render_dependency_digest(backend, integrity=None):
 
     package = Path(__file__).parent
     files = [Path(__file__), package / "storyboard/sequence.py", package / "storyboard/scene_objects.py"]
+    files.append(package / "storyboard/group_evidence.py")
     files.extend(sorted(package.glob("workers*.py")))
     files.extend(sorted((package / "render").glob("*.py")))
     files.extend(sorted((package / "bible").glob("*.py")))
@@ -894,6 +895,7 @@ def adapt_board(
     get_chapter = getattr(store, "get_chapter", None) if store is not None else None
     chapter = get_chapter(board.novel_id, board.chapter) if callable(get_chapter) else None
     source_blocks = {block.index: block.text for block in chapter.blocks if block.block_type.is_story_content} if chapter else {}
+    from echotales.pipeline.storyboard.group_evidence import project_groups
     from echotales.pipeline.storyboard.scene_objects import (
         frame_text,
         orientation_clause,
@@ -934,6 +936,7 @@ def adapt_board(
             bare = f"{slot.role_name} speaks".casefold()
             panel.visual = clause if panel.visual.strip().casefold() in ("", bare) else f"{panel.visual.rstrip('. ')}. {clause}"
             slotted.add(panel.panel_id)
+    group_projection = project_groups(render_board, source_blocks)
     subject_shots = {pid: row["shots"] for pid, row in subjects.items() if row.get("shots")}
     base = (
         paths.asset_dir(board.novel_id, "adaptations", data_root=data_root) / f"ch{board.chapter:g}"
@@ -1337,6 +1340,13 @@ def adapt_board(
             # replaced during subject and lighting projection.
             object_keys = [f"scene_object_{index}" for index in range(len(objects))]
             protected.update(zip(object_keys, objects, strict=True))
+            groups = [
+                clause for clause in group_projection.get(panel.panel_id, ())
+                if not absent or not absent.search(clause)
+            ]
+            group_keys = [f"group_wardrobe_{index}" for index in range(len(groups))]
+            protected.update(zip(group_keys, groups, strict=True))
+            scene_detail_keys = {*object_keys, *group_keys}
             design_keys = set(reference_info.get("design_clauses") or {}) if not panel.withheld else set()
             scene_keys = ("shot", "cast", "cast_count", "actor_action", "orientation", "place", "weather", "visual")
             # The V3 medium leads before framing or scene text.
@@ -1357,9 +1367,10 @@ def adapt_board(
                 essential = ("story_time", "visual", "concealment", "visibility", "layer",
                              "adaptation_treatment", "match_cut_anchor")
                 tier1.extend(protected[k] for k in essential if k in protected)
-                tier1.extend(objects)
+                tier1.extend([*groups, *objects])
                 tier1.extend(reviewed)
-                assigned = {*scene_keys, *essential, *design_keys, *wardrobe, *object_keys, "lighting", "directing_rationale"}
+                assigned = {*scene_keys, *essential, *design_keys, *wardrobe, *scene_detail_keys,
+                            "lighting", "directing_rationale"}
                 optional = [
                     *props,
                     *(v for k, v in protected.items() if k not in assigned and not k.startswith("reviewed_")),
@@ -1367,13 +1378,13 @@ def adapt_board(
                 ]
                 tiers = [tier1, [*scoped_wardrobe, *appearance], optional]
             else:
-                tier1.extend([protected.get("visual", ""), *objects, "no text, no lettering"])
+                tier1.extend([protected.get("visual", ""), *groups, *objects, "no text, no lettering"])
                 tier2_keys = ("acting", "lighting", "concealment", "visibility", "reference_roles")
                 tier3_keys = (
                     "story_time", "layer", "adaptation_treatment", "directing_rationale",
                     "match_cut_anchor", "camera_axis", "camera_pitch",
                 )
-                assigned = {*scene_keys, *design_keys, *wardrobe, *object_keys, *tier2_keys, *tier3_keys}
+                assigned = {*scene_keys, *design_keys, *wardrobe, *scene_detail_keys, *tier2_keys, *tier3_keys}
                 tier2 = [
                     *scoped_wardrobe, *appearance, *(protected[k] for k in tier2_keys if k in protected), *props,
                     *(v for k, v in protected.items()
