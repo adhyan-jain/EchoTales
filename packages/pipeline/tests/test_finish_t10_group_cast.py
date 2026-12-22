@@ -9,6 +9,7 @@ from echotales.pipeline.render.performer_slots import (
     assign_group_casts,
     assign_performer_slots,
     group_clause,
+    slot_clause,
 )
 from echotales.pipeline.storyboard.schema import CastMember, Panel, Segment
 from test_finish_16_induction import story_store as story_store
@@ -82,6 +83,31 @@ def test_clothing_colours_only_when_the_text_dresses_nobody():
     assert "in dark brown" in group_clause(found, garment="")
     dressed = group_clause(found, garment="grey wool coats")
     assert "in dark brown" not in dressed and "every one of them in grey wool coats" in dressed
+
+
+def test_a_crowd_the_text_calls_warriors_of_several_factions_is_geared_and_split():
+    # RI ch1 shape: the crowd's own name says nothing, the scene's narration says who is in it.
+    blocks = {0: "“Open the gate!”", 1: "Warriors of all the factions stood there, some old, some young and wounded."}
+    speaking = panel("a", 0, blocks[0])
+    slots = assign_performer_slots([speaking], blocks, SEGMENTS)
+    members = assign_group_casts([speaking], blocks, SEGMENTS, slots)["a"]
+    everyone = [slots["a"], *members.members]
+    assert all(person.gear and person.faction for person in everyone)
+    clause = group_clause(members, garment="silk robes")
+    assert "every one of them in silk robes" not in clause
+    assert len(set(re.findall(r"(\w+(?: \w+)?) faction colours", clause))) == 4
+    assert "faction colours" in slot_clause(slots["a"])
+
+
+def test_onlookers_of_a_battle_are_not_armed():
+    blocks = {0: "The villagers watched the warriors of both clans."}
+    clause = group_clause(casts([silent("a", 0, "villagers")], blocks)["a"], garment="")
+    assert "armour" not in clause and "faction" not in clause
+
+
+def test_no_member_is_a_caricature():
+    clause = " ".join(p.look for p in casts([silent("a", 0, "elders")], {0: "The old elders waited."})["a"].members)
+    assert not re.search(r"hooked|flat nose|crooked|bald|cloth|sparse|wispy", clause)
 
 
 def test_dispatched_prompt_keeps_every_member(tmp_path, story_store, capture_requests):

@@ -36,6 +36,24 @@ have verified the new path, not a real render.
 
 ## Pick up here
 
+### Owner verdict on v15 and the cast-first fix (2026-12-22)
+
+- Verdict on 13 partial v15 panels: no consistency, poor detail, a cartoonish crowd, and a clan head and elders who
+  look like beggars and do not match their later descriptions. Distinct faces alone were not enough. v15 itself stopped
+  at 13 images when another program took the GPU.
+- Cause in `render/performer_slots.py`: the casting table asked for hooked and flat noses, bald crowns and cloth
+  headwraps, and nothing carried faction, veteran status or gear.
+- Fixed: plain dignified faces; fighting gear only where the scene's narration names fighters and the group's own name
+  does not say otherwise; separate faction colours only where it names several factions. Gear and colours are casting
+  choices, not story facts.
+- Drawn from the pipeline's own prompts, without face anchors (p001-p003, p036, p042, p045; peak 7,291 MiB): the siege
+  reads as armed factions and two veterans stay recognisable over three panels. The elders no longer look poor.
+- Still open: elders' robes are plain and some lose the white dress; the world clause still puts "silk and linen robes,
+  jade hair crowns" on every crowd; the named elders and their later descriptions do not reach ch1 (office tables are
+  empty); the clan head and elders have no fixed reference faces. No full chapter render until the owner accepts the cast.
+- `270c3bb6`: a reviewed clothing fact now holds from its first block when the scene itself discloses it later. Another
+  scene stays blocked, and so do withheld panels.
+
 ### Pick up here - 2026-12-21 (finish line; supersedes the focus lines above)
 - **Regression:** the 2026-12-18 RI ch1 chapter (klein, preview, stub style line, 0/64 face references) is far worse than the 2026-12-02 v3 sentinels (`v69_v3-world-anchor`). The 12-12 frontier comparison never included v69, so the drop went unmeasured. New rule: a run becomes current only after it beats v69 on the same beats side by side. Full account and ticket table: `docs/CLAUDE_CODEX_HANDOFF.md` "Status 2026-12-21".
 - **Committed 2026-12-21:** tickets 02, 03, 04, 05, 07, 08, 10/11, 12, 15 (v3 lead restored, Z-Image high default). Silver for RI/LotM/ORV is in the Studio; the owner annotates before any metric runs.

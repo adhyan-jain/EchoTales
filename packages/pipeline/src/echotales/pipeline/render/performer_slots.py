@@ -52,19 +52,30 @@ _FIRST_PERSON = re.compile(r"\bI(?:'m|’m| am| was| feel| have been)\b")
 # shape, so people are dealt visibly unlike ones. No sex, age, skin tone, injury or era: those need the text.
 # The second hair is for a person the text calls older: v12's elders, asked only for "every face different", were
 # two men repeated (long white beard, black goatee), so baldness and beard shape have to be spelled out too.
+# They must also stay ordinary, dignified faces: v15 asked for hooked and flat noses, bald crowns and cloth headwraps,
+# and the owner read the result as a cartoon crowd and the clan's ruling elders as beggars (2026-12-22).
 _LOOKS = (
-    ("broad square face, heavy jaw, thick straight brows", "hair in a rough topknot",
-     "bald crown, bushy white brows"),
-    ("long narrow face, hooked nose, thin lips", "loose uneven hair", "thin white hair, drooping white moustache"),
-    ("round full-cheeked face, small eyes, flat nose", "hair under a cloth headwrap",
-     "head wrapped in cloth, short grey beard"),
-    ("angular face, high cheekbones, wide-set eyes", "hair in one tight braid", "iron-grey hair in a low knot, clean-shaven"),
-    ("small pointed face, arched thin brows, upturned nose", "short tousled hair", "sparse white hair, wispy chin beard"),
-    ("heavy oval face, deep-set eyes, crooked nose", "hair combed back from a high forehead",
-     "wavy grey hair tied back, full grey beard"),
+    ("broad square face, strong jaw, thick straight brows", "hair in a neat topknot",
+     "iron-grey hair in a neat topknot, full grey beard"),
+    ("long lean face, straight nose, narrow eyes", "long loose dark hair", "long white hair, drooping white moustache"),
+    ("round full face, heavy-lidded eyes", "hair tied at the nape", "grey hair combed back, short grey beard"),
+    ("angular face, high cheekbones, keen eyes", "hair in one tight braid", "silver hair in a low knot, clean-shaven"),
+    ("fine-boned face, arched brows, sharp chin", "short tousled hair", "white hair tied back, pointed white beard"),
+    ("heavy oval face, deep-set eyes, stern mouth", "hair combed back from a high forehead",
+     "thick greying hair, broad grey beard"),
 )
 # Six named people of a crowd also read as one when dressed in one colour; used only where the text dresses nobody.
-_TONES = ("dark brown", "pale blue", "ochre", "black", "moss green", "slate grey")
+_TONES = ("dark brown", "deep blue", "dark red", "black", "forest green", "slate grey")
+# RI ch1's besiegers are "warriors" from "all of the major factions", yet every one of them was sent as the same silk
+# robe and jade crown, so the siege read as townsfolk yelling. Gear is a casting choice, made only where the scene's own
+# words say its people fight; the wording names no period, because the world clause in the same prompt does.
+_MARTIAL = re.compile(r"\b(?:warriors?|warlords?|soldiers?|fighters?|heroes|veterans?|army|armies|troops|knights|"
+                      r"swordsmen|besiegers)\b", re.I)
+_FACTIONS = re.compile(r"\b(?:factions|sects|clans|houses|tribes|guilds|orders|kingdoms|armies|gangs)\b", re.I)
+# A crowd's name does not say who is in it, so the scene may; villagers who watch warriors stay villagers.
+_UNSPECIFIED = re.compile(r"\b(?:crowd|mob|throng|group|party|band|horde|gathering|line|enemies|attackers)$", re.I)
+_GEAR = {"older": "scarred veteran in ornate battle-worn armour", "young": "in fitted light armour, weapon in hand",
+         "": "in battle-worn armour, weapon in hand"}
 _COLLECTIVE = re.compile(r"\b(?:crowd|mob|throng|group|party|band|gang|squad|crew|troop|army|audience|council|family|"
                          r"assembly|gathering|people|men|women|children|folk|\w+folk|line|horde)$", re.I)
 # What a person still looks like once the shouting stops. RI ch1 p026 has the besiegers watching in awe, and dealing
@@ -85,6 +96,8 @@ class PerformerSlot:
     cue: str  # "" when the disclosed text gives nothing
     age: str = ""
     look: str = ""  # casting choice, not evidence: keeps this face unlike the other slots' faces
+    gear: str = ""  # casting choice, only for a group the text says fights
+    faction: bool = False  # the text says the group is several factions, so each person wears their own colours
 
 
 @dataclass(frozen=True)
@@ -200,6 +213,22 @@ def _group_traits(role_id, role_name, block, panel, source_blocks, segments, rol
                  for pattern in (_AGE, _CONDITION))
 
 
+def _kit(role_id, role_name, block, panel, source_blocks, segments, roles, age, cue) -> tuple[str, bool]:
+    """Fighting gear and separate faction colours, each only where the scene's narration supports it."""
+    own = bool(_MARTIAL.search(role_name))
+    if not own and not _UNSPECIFIED.search(role_name.strip()):
+        return "", False
+    others = {noun for other, noun in roles.get(panel.segment_id, {}).items()
+              if other != role_id and noun and noun != _head(role_name)}
+    text = " . ".join(_group_sentences(role_name, source_blocks, _scope(block, (segments or {}).get(panel.segment_id)), others))
+    if not own and not _MARTIAL.search(text):
+        return "", False
+    gear = _GEAR.get(age, _GEAR[""])
+    if any(word in cue for word in ("wounded", "injured", "bleeding", "bloodied")):
+        gear += ", one sleeve torn and bloodstained"
+    return gear, bool(_FACTIONS.search(text))
+
+
 def _dealt(words: list[str], ordinal: int) -> str:
     return words[ordinal % len(words)] if words else ""
 
@@ -236,7 +265,8 @@ def assign_performer_slots(panels, source_blocks: dict[int, str], segments=None)
                 own_rest = [w for w in own if w not in own_age]
                 age = own_age[0] if own_age else _dealt(ages, ordinal)
                 cue = ", ".join(own_rest[:2]) if own_rest else _dealt(conditions, ordinal)
-                slot_of[span] = PerformerSlot(span, speaker, cast[speaker], ordinal, cue, age, _look(ordinal, age, cue))
+                kit = _kit(speaker, cast[speaker], block, panel, source_blocks, segments, roles, age, cue)
+                slot_of[span] = PerformerSlot(span, speaker, cast[speaker], ordinal, cue, age, _look(ordinal, age, cue), *kit)
             result.setdefault(panel.panel_id, slot_of[span])
             break
     return result
@@ -288,7 +318,8 @@ def assign_group_casts(panels, source_blocks: dict[int, str], segments, slots) -
         for ordinal in range(len(_LOOKS)):
             age, cue = _dealt(ages, ordinal), _dealt(conditions, ordinal)
             person = spoken.get(key, {}).get(ordinal) or PerformerSlot(
-                "", member.entity_id, member.name, ordinal, cue, age, _look(ordinal, age, cue))
+                "", member.entity_id, member.name, ordinal, cue, age, _look(ordinal, age, cue),
+                *_kit(member.entity_id, member.name, block, panel, source_blocks, segments, roles, age, cue))
             if slot is None:
                 person = replace(person, cue=", ".join(w for w in person.cue.split(", ") if w in _LASTING))
             troupe.append(person)
@@ -305,9 +336,14 @@ def assign_group_casts(panels, source_blocks: dict[int, str], segments, slots) -
     return result
 
 
+def _colours(person: PerformerSlot) -> str:
+    return f"{_TONES[person.ordinal % len(_TONES)]} faction colours" if person.faction else ""
+
+
 def slot_clause(slot: PerformerSlot) -> str:
     speaker = f"{slot.age} speaker" if slot.age else "speaker"
-    return f"one distinct {speaker} in front of the {slot.role_name}, " + ", ".join(filter(None, (slot.cue, slot.look)))
+    return f"one distinct {speaker} in front of the {slot.role_name}, " + ", ".join(
+        filter(None, (slot.cue, slot.look, slot.gear, _colours(slot))))
 
 
 def group_clause(cast: GroupCast, *, garment: str) -> str:
@@ -316,8 +352,10 @@ def group_clause(cast: GroupCast, *, garment: str) -> str:
     people = []
     for place, person in zip(places, cast.members, strict=False):
         who = "an older person" if person.age == "older" else f"a {person.age} person" if person.age else "a person"
-        tone = "" if garment else f"in {_TONES[person.ordinal % len(_TONES)]}"
-        people.append(f"{place} {who}, " + ", ".join(filter(None, (person.look, person.cue, tone))))
+        tone = _colours(person) or ("" if garment or person.gear else f"in {_TONES[person.ordinal % len(_TONES)]}")
+        people.append(f"{place} {who}, " + ", ".join(filter(None, (person.look, person.cue, person.gear, tone))))
     return (f"clearly different people of the {cast.role_name} {f'around {cast.around}' if cast.around else 'in view'}: "
-            + "; ".join(people) + (f"; every one of them in {garment}" if garment else "")
+            + "; ".join(people)
+            # One shared outfit would undo each fighter's own gear, so it is not repeated over it.
+            + (f"; every one of them in {garment}" if garment and not any(p.gear for p in cast.members) else "")
             + f"; more of the {cast.role_name} beyond them")
