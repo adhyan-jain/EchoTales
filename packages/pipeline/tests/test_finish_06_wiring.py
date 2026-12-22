@@ -488,8 +488,8 @@ def test_scorecard_compares_evidence_text_and_reports_display_text_separately(tm
 def test_ri_reviewed_render_captions_flag_passed_through(tmp_path, monkeypatch):
     mod = _load_ri_reviewed_render(monkeypatch)
     parser = mod.build_parser()
-    assert parser.parse_args([]).captions is False
-    assert parser.parse_args(["--captions"]).captions is True
+    assert parser.parse_args([]).captions is True
+    assert parser.parse_args(["--no-captions"]).captions is False
 
     root = tmp_path / "ri_root"
     root.mkdir()
@@ -522,9 +522,9 @@ def test_ri_reviewed_render_captions_flag_passed_through(tmp_path, monkeypatch):
     monkeypatch.setattr(mod, "adapt_board", fake_adapt)
     monkeypatch.setattr(mod, "export_pages", lambda *a, **kw: [])
 
-    mod.main(["--captions", "--backend", "stub" if False else "zimage"])
-    assert captured["captions"] is True
     mod.main([])
+    assert captured["captions"] is True
+    mod.main(["--no-captions"])
     assert captured["captions"] is False
 
 

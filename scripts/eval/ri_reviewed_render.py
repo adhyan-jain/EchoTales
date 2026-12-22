@@ -24,9 +24,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional suffix appended to the adaptation run version name (vN_<suffix>).",
     )
     parser.add_argument(
-        "--captions",
-        action="store_true",
-        help="Run the local grounded caption pass on narration letters before rendering.",
+        "--no-captions",
+        dest="captions",
+        action="store_false",
+        # Opt-in left every render of 2026-12-22 with whole source sentences as narration, so nobody saw the pass.
+        help="Keep the source narration instead of running the local grounded caption pass before rendering.",
     )
     return parser
 
