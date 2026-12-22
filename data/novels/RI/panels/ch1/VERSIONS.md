@@ -475,3 +475,8 @@ Verdict (viewer view, contact sheet `data/eval/e2e_20261122/sheet_ri_ch1_v56.png
     - The clan head reads young in p030, without graying temples, and the case faces sideways in p032.
     - p038, p040 and p042 repeat one foreground elder in the same composition. The elders have no design sheets yet (ticket 09).
   - Best RI ch1 so far on setting and ceremony; still below v69 on the opening crowd.
+- adaptations/ch1/v11_r03-crowd-slots (2026-12-22, same scratch tree; PDF `RI_CH1_CONSTRAINED_r03-crowd-slots.pdf`, 64 panels, peak 7,291 MiB): v10 plus R03 performer slots (7e068e1d).
+  - Verdict against v10 (Claude, directional; the owner has not reviewed it):
+    - The opening siege (p001-p003, p023, p024) is no longer one cloned crowd of young, clean-faced men. It mixes old and young, bearded and shouting faces, with a different speaker in front of each turn: a roaring bearded older man in p001, a grey-haired man in p024.
+    - Wounds and fear barely show.
+  - Elders only partly better: p042 and p057 vary, but p038 and p040 still repeat one foreground elder. A "different face" request alone does not separate them; that needs design sheets (ticket 09).
