@@ -14,15 +14,17 @@ RI ch1, then LotM ch1, then ORV ch1 as colour manhwa the owner would show people
    and elders must match their later descriptions; they looked like beggars.
 3. Owner is busy for about two weeks: Claude decides and logs it as Claude's decision. Batch what needs human eyes.
 
+## RI look (owner, 2026-12-22)
+The owner chose v3 over trial style B: "decent but the style for reverend insanity is better in v3 world + anchor. it is good progress nonetheless". Style B (`style_fine.txt`) is retired. The content gains (distinct faces,
+staging, close-ups, redraw) stay. The approved-style table is unchanged; runs pass the v3 text with `--style-file`.
+
 ## Decisions made by Claude (not owner-approved, reversible)
+- Every drawn panel gets a light: stated later in the same segment and place, else a plain low key.
+- Clan head: the beard, the silver crown and the exact age "fifty" are design choices taken from the v3 look; hair,
+  sideburns, middle age and white robes are from the text. Portrait candidates await Claude's pick.
 - Locked faces, `data/scratch/cast_first/out/`: clan head `cast2_clan_head_5202.png`, Chi Lian `cast2_chi_lian_5202.png`,
   Yao Ji `cast2_yao_ji_5202.png`, academy elder `cast_academy_elder.png`.
 - Which elders stand in the ch1 hall is an inference: the text only says "over 10 elders".
-- Style B ("fine detailed lineart, painterly shading, embroidery, restrained colours") is passed per run with
-  `--style-file <root>/novels/RI/render_facts/style_fine.txt`. It beat the approved style A on 6 panels at equal seeds,
-  by Claude's eye only. The owner-approved style in the store is unchanged.
-- The word "adult" was removed from that trial style, because it aged the fifteen-year-old lead. The 6-panel comparison
-  and the 2026-12-22 sheets were drawn with the word still in.
 - The reviewed youth clause says fifteen (ch3, ch14 and ch28 state the age).
 - The portrait paste in the face redraw was removed: faces are redrawn from the actor's words.
 - Model routing: Opus plans, decides and judges pictures; Sonnet 5.6 does code, tests, runs and docs.

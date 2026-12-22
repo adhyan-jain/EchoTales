@@ -741,6 +741,11 @@ Seen in those 11 panels (they were drawn before "adult" was removed from the tri
 - p033i drew a sideways sleeping face instead of a forehead knocking; p065i put a lantern street across the forehead.
 - p071: Fang Yuan looks about twenty; the text says fifteen (ch3, ch14, ch28).
 
+**Later the same day: the owner chose v3 over trial style B** ("decent but the style for reverend insanity is better in v3 world + anchor. it is good progress nonetheless"). Style B is retired. On `reader-r01`, not yet
+merged: every drawn panel is lit (`bible/world_style.py::scene_lighting_map`), a face cue the action hides is left out
+(`render/expressions.py::face_seen`), and a lone cast member is stated as one figure. A/B sheets are in
+`data/scratch/cast_first/v3ab/`, awaiting judgement. Not measured by any metric.
+
 Cleanup note (2026-12-22): 27 GB of unused models and temporary files were removed (amount as recorded at the time,
 not re-measured). Rerunning `scripts/diagnostic/wan_f.py` or the TTS bake-off needs the models downloaded again.
 `qwen3.5:9b` is no longer in Ollama but is still named in `knowledge/breakdown/eval.py:35`.

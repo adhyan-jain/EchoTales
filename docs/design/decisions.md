@@ -729,3 +729,10 @@ Whenever a decision is made or reversed, or a phase step lands, add or update an
 - **Decided**: the target is ChatGPT's character design and image direction, not its text fidelity (fidelity is kept as a separate guardrail, Q4). The plan is `docs/research/NEXT_GOALS_2026-12-13.md` (merged from `gpt-6.3-astra` medium and Opus plans): M0 separate design and direction scorecards with blind swapped pairs, then B1 design bible, B2 renderer decision (klein vs Z-Image under matched references), B3 page-first director, B4 acting and mood layer, B5 learned genre presets. Q0 and Q8 parked, Q5 dropped, Q1b aggregate-only. ChatGPT outputs stay evaluation-only until their terms are cleared.
 - **Why**: owner finds ChatGPT's panels and character design excellent even when it invents plot; the blind 3.87 vs 2.47 gap mixes fidelity with design; klein's probe result was not a two-shot win over reference-free Z-Image (7/8).
 - **Effect**: planning only; no code default changed. D85's fine-tune bet and D86's order are superseded where they conflict.
+
+### D88. RI's look is v3 world + anchor, not trial style B (2026-12-22, owner)
+- **Decided**: the v3 world + anchor look is RI's target; trial style B (`style_fine.txt`) is retired. The content
+  gains made since v3 (distinct faces, staging, close-ups, face redraw) are kept. Restates D72.
+- **Why**: owner, verbatim: "decent but the style for reverend insanity is better in v3 world + anchor. it is good progress nonetheless".
+- **Effect**: the v3 text is passed per run with `--style-file`; the human-approved style table is not written. v3 put a
+  light sentence in every prompt, so every drawn panel now gets one. The A/B result is not judged yet.
