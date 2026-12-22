@@ -1,4 +1,4 @@
-"""Render the full RI chapter only from an accepted constrained local director board."""
+"""Render a full chapter 1 (RI by default, --novel for others) only from an accepted constrained local director board."""
 import argparse
 import json
 from pathlib import Path
@@ -9,13 +9,14 @@ from echotales.pipeline.pages.export import export_pages
 from echotales.pipeline.storyboard.schema import Storyboard
 from echotales.pipeline.storyboard.story_contract import enforce_story_contract
 from echotales.worker_budget import admit
-from ri_reviewed_plan import ROOT
+from ri_reviewed_plan import NOVELS, ROOT, chapter_paths
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Render the full RI chapter from an accepted constrained local director board."
+        description="Render a full chapter 1 from an accepted constrained local director board."
     )
+    parser.add_argument("--novel", choices=NOVELS, default="RI")
     parser.add_argument("--backend", choices=("zimage", "klein"), default="zimage")
     parser.add_argument("--quality", choices=("preview", "high"), default="high")
     parser.add_argument(
@@ -36,15 +37,16 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None):
     args = build_parser().parse_args(argv)
     out_suffix = args.out_suffix.strip() or None
+    root, _, db = chapter_paths(args.novel, ROOT)
     admit()
-    board = Storyboard.model_validate_json((ROOT/'storyboard.json').read_text())
-    meta = json.loads((ROOT/'storyboard.meta.json').read_text())
-    enforce_story_contract(board, ROOT)
-    with Store(ROOT/'reverend-insanity-ch1.db') as store:
-        verify_source(board, store, ROOT, meta)
+    board = Storyboard.model_validate_json((root/'storyboard.json').read_text())
+    meta = json.loads((root/'storyboard.meta.json').read_text())
+    enforce_story_contract(board, root)
+    with Store(db) as store:
+        verify_source(board, store, root, meta)
         result = adapt_board(
             board,
-            data_root=ROOT,
+            data_root=root,
             store=store,
             source_metadata=meta,
             backend=args.backend,
@@ -56,12 +58,12 @@ def main(argv: list[str] | None = None):
             captions=args.captions,
         )
     images = [Path(p) for p in result['exports']['formats']['comic']['paths'] if p.endswith('.png')]
-    pdf_name = f"RI_CH1_CONSTRAINED_{out_suffix}" if out_suffix else "RI_CH1_CONSTRAINED"
+    pdf_name = f"{args.novel}_CH1_CONSTRAINED" + (f"_{out_suffix}" if out_suffix else "")
     result_name = f"render_result_{out_suffix}.json" if out_suffix else "render_result.json"
-    export_pages(images, ROOT, pdf_name, ['pdf'], title='RI Chapter 1 - reviewed planning constraints',
+    export_pages(images, root, pdf_name, ['pdf'], title=f'{args.novel} Chapter 1 - reviewed planning constraints',
                  series=board.novel_id, number='1', manga=False)
-    (ROOT/result_name).write_text(json.dumps(result, indent=2))
-    print(ROOT/f'{pdf_name}.pdf', flush=True)
+    (root/result_name).write_text(json.dumps(result, indent=2))
+    print(root/f'{pdf_name}.pdf', flush=True)
 
 
 if __name__ == '__main__':

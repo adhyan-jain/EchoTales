@@ -526,6 +526,15 @@ def test_ri_reviewed_render_captions_flag_passed_through(tmp_path, monkeypatch):
     assert captured["captions"] is True
     mod.main(["--no-captions"])
     assert captured["captions"] is False
+    assert captured["data_root"] == root
+
+
+def test_the_chapter_runner_keeps_each_novel_in_its_own_folder(tmp_path, monkeypatch):
+    mod = _load_ri_reviewed_render(monkeypatch)
+    paths = [mod.chapter_paths(code, tmp_path) for code in mod.NOVELS]
+    assert paths[0] == (tmp_path, "reverend-insanity", tmp_path / "reverend-insanity-ch1.db")
+    assert len({root for root, _, _ in paths}) == len({novel for _, novel, _ in paths}) == len(mod.NOVELS)
+    assert all(db == root / f"{novel}-ch1.db" for root, novel, db in paths)
 
 
 def test_model_client_unload_calls_ollama_keep_alive_zero(monkeypatch):
