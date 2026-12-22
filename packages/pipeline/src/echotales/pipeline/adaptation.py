@@ -1475,6 +1475,9 @@ def adapt_board(
                     protected["acting"] = panel.emotion if leads else expression
             else:
                 expression = ""
+            if not panel.cast:
+                # RI ch1 p031i and p070i asked for a "calm grave face" on incense and on an open hand.
+                protected.pop("acting", None)
             if drawn_group and (shot := group_shot(drawn_group, entry["shot"])):
                 protected["shot"] = shot
             width, height = _render_dimensions(backend, entry["aspect_ratio"], state)

@@ -106,7 +106,7 @@ def test_an_embroidered_close_up_falls_back_to_the_books_words():
 
 def test_a_cliche_in_front_of_a_real_action_is_cut_and_the_action_kept():
     source = _board()
-    source.panels[1].visual = "council stands in dramatic silhouette against customs house; she slowly closes the ledger"
+    source.panels[1].visual = "council stands in dramatic silhouette against customs house; she slowly closes the ledger, em"
     board, _ = stage_board(source, SimpleNamespace(complete=lambda t, p, schema, **kw: SimpleNamespace(value=schema())),
                            source_blocks=BLOCKS, known_names=NAMES)
     assert board.panels[1].visual == "she slowly closes the ledger"

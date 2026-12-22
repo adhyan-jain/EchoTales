@@ -83,7 +83,7 @@ def plan_faces(panels) -> dict[str, str]:
     out = {}
     for panel in panels:
         index = family(panel.emotion)
-        if index is None:
+        if index is None or not panel.cast:
             continue
         key = (tuple(member.entity_id for member in panel.cast), index)
         out[panel.panel_id] = face(panel.emotion, turns.get(key, 0))

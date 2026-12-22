@@ -53,6 +53,7 @@ def test_one_person_changes_expression_when_the_feeling_returns():
     named = [p.model_copy(update={"cast": lead}) for p in board]
     faces = plan_faces(named)
     assert faces["a"] != faces["b"]
+    assert plan_faces([p.model_copy(update={"cast": []}) for p in board]) == {}
 
 
 def test_a_crowd_keeps_its_own_feeling_beside_a_calm_lead():

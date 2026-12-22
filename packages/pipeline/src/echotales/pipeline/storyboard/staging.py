@@ -196,6 +196,8 @@ def stage_board(board: Storyboard, llm, *, source_blocks: dict[int, str], known_
     for panel in new.panels:
         # "stands in dramatic silhouette against X; he slowly clenched his palms": the second half is the picture.
         acted = _CLICHE.sub("", panel.visual).strip()
+        # RI ch1 p071 ended "then slowly clenched them, em": the board's length cut left part of a word.
+        acted = re.sub(r",\s*[a-z]{1,2}$", "", acted)
         if acted and not panel.withheld:
             panel.visual = acted
     batches: list[list[Panel]] = []
