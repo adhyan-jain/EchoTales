@@ -56,6 +56,7 @@ def main(argv: list[str] | None = None):
             automatic=True,
             out_suffix=out_suffix,
             captions=args.captions,
+            staging=True,
         )
     images = [Path(p) for p in result['exports']['formats']['comic']['paths'] if p.endswith('.png')]
     pdf_name = f"{args.novel}_CH1_CONSTRAINED" + (f"_{out_suffix}" if out_suffix else "")

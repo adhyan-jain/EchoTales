@@ -96,6 +96,8 @@ class Task(StrEnum):
     #: One call per run of up to 8 panels of one segment: a short manga caption (or an omission) for each NARRATION
     #: letter (`storyboard/captions.py`). Same model as STORYBOARD so it adds no model swap on the 8 GB card.
     CAPTION = "caption"
+    #: One call per run of up to 6 panels: gesture and feeling for empty pictures, one insert (`storyboard/staging.py`).
+    STAGING = "staging"
     WORLD_PROFILE = "world_profile"
 
 
@@ -263,6 +265,13 @@ TASK_PROFILES: dict[Task, TaskProfile] = {
         ollama_model=os.environ.get("ECHOTALES_STORYBOARD_MODEL", "gemma2:9b"),
         temperature=0.1,
         max_tokens=1200,
+    ),
+    # Staging pass: the director's model again, so no swap. Temperature 0 because a resumed render must get the same
+    # board back: a changed board changes the run digest and redraws the whole chapter.
+    Task.STAGING: TaskProfile(
+        ollama_model=os.environ.get("ECHOTALES_STORYBOARD_MODEL", "gemma2:9b"),
+        temperature=0.0,
+        max_tokens=1500,
     ),
     # The two-beat colour and crowd ablation needed a source-specific palette and dress pass.
     Task.WORLD_PROFILE: TaskProfile(

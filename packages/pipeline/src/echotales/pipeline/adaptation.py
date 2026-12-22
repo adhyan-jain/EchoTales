@@ -868,6 +868,7 @@ def adapt_board(
     corrections_path=None,
     out_suffix=None,
     captions=False,
+    staging=False,
     world_profile_client=None,
 ):
     if (
@@ -929,23 +930,42 @@ def adapt_board(
 
     board = assign_narrated_in_place_positions(board, _n_blocks_by_chapter(board, store))
     story_pos_assignments = _narrated_positions(board)
+    get_chapter = getattr(store, "get_chapter", None)
+    # Plan-only callers can supply a minimal store without a chapter reader.
+    chapter = get_chapter(board.novel_id, board.chapter) if callable(get_chapter) else None
+    source_blocks = _chapter_source_blocks(chapter)
     caption_receipts = None
     caption_receipts_digest = None
-    if captions and not _has_narration_captions(board):
+    staging_receipts = None
+    want_captions = captions and not _has_narration_captions(board)
+    if staging or want_captions:
         from echotales.pipeline.llm.client import ModelClient
+        from echotales.pipeline.llm.tasks import Task, profile_for
         from echotales.pipeline.storyboard.captions import write_captions
+        from echotales.pipeline.storyboard.checkpoints import CheckpointClient
+        from echotales.pipeline.storyboard.staging import stage_board
 
-        # LLM caption pass runs and unloads before any image worker starts so the
+        # Both passes run and unload before any image worker starts so the
         # two models never share the 8 GB GPU (director-first / compute.py rule).
         release_render()
         llm = ModelClient(store=store)
+        # A resumed run must get the same words back: a changed board changes the digest and redraws the chapter.
+        saved = CheckpointClient(
+            llm, paths.asset_dir(board.novel_id, "adaptations", data_root=data_root) / "llm_cache",
+            source_key=source_key, model_digest=profile_for(Task.CAPTION).ollama_model,
+        )
         try:
-            board, caption_receipts = write_captions(board, llm, known_names=_known_names(board, store))
+            names = _known_names(board, store)
+            if staging:
+                board, staging_receipts = stage_board(board, saved, source_blocks=source_blocks, known_names=names)
+            if want_captions:
+                board, caption_receipts = write_captions(board, saved, known_names=names)
         finally:
             unload = getattr(llm, "unload", None)
             if callable(unload):
                 unload()
-        caption_receipts_digest = _digest(caption_receipts)
+        if caption_receipts is not None:
+            caption_receipts_digest = _digest(caption_receipts)
     get_override = getattr(store, "get_style_override", None)
     override = get_override(board.novel_id) if callable(get_override) else None
     world_profile = None
@@ -972,9 +992,6 @@ def adapt_board(
     from echotales.pipeline.render.subjects import is_anonymous, project_subject
     from echotales.pipeline.storyboard.schema import Purpose
 
-    # Plan-only callers can supply a minimal store without a chapter reader.
-    get_chapter = getattr(store, "get_chapter", None)
-    chapter = get_chapter(board.novel_id, board.chapter) if callable(get_chapter) else None
     roster, _ = _cast_roster(board, data_root, source_key)
     digest, continuity, office_labels = _adaptation_digest(
         board, data_root=data_root, source_key=source_key, quality=quality, backend=backend,
@@ -983,7 +1000,6 @@ def adapt_board(
         style_override_hash=override["hash"] if override else None, store=store, chapter=chapter,
     )
     render_board = board.model_copy(deep=True)
-    source_blocks = _chapter_source_blocks(chapter)
     from echotales.pipeline.storyboard.group_evidence import project_groups
     from echotales.pipeline.storyboard.scene_objects import (
         frame_text,
@@ -1091,6 +1107,9 @@ def adapt_board(
         _write(out / "captions.json", caption_receipts)
         manifest["captions"] = "captions.json"
         manifest["captions_digest"] = caption_receipts_digest
+    if staging_receipts is not None:
+        _write(out / "staging.json", staging_receipts)
+        manifest["staging"] = "staging.json"
     from echotales.pipeline.bible.design import build_design_plan
     from echotales.pipeline.render.spatial import plan_spatial
 

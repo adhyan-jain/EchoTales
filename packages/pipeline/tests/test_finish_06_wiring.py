@@ -136,8 +136,17 @@ def test_captions_runs_before_render_unloads_writes_receipts_and_keeps_evidence(
             self.store = store
             self.calls = 0
 
+        def model_for(self, task):
+            return "stub"
+
         def complete(self, task, prompt, schema, **kw):
             events.append(f"llm:{task.value}")
+            if task is Task.STAGING:
+                quoted = prompt.split("passage: ")[1].split("\n")[0]
+                word = max(quoted.split(), key=len).strip(".")
+                return LLMResult(value=schema.model_validate({"inserts": [
+                    {"panel_id": "p0", "quote": quoted, "visual": f"a detail of the {word.lower()}"}]}),
+                    model="stub", tier="stub")
             assert task is Task.CAPTION
             self.calls += 1
             payload = CaptionAnswers.model_validate(
@@ -196,8 +205,21 @@ def test_captions_runs_before_render_unloads_writes_receipts_and_keeps_evidence(
             fmt="comic",
             captions=True,
         )
+        first_run = list(events)
+        # 2026-12-22: an answer that changes between runs changes the digest and redraws a one-hour chapter.
+        for _ in range(2):
+            staged = adaptation.adapt_board(
+                board, data_root=tmp_path, store=store, source_metadata={"model": ""}, backend="stub",
+                quality="preview", fmt="comic", captions=True, staging=True, resume=True,
+            )
     finally:
         store.close()
+
+    assert events.count("llm:staging") == 1 and events.count("llm:caption") == 1
+    staged_ids = [p["panel_id"] for p in json.loads((Path(staged["out_dir"]) / "storyboard.json").read_text())["panels"]]
+    assert "p0i" in staged_ids
+    assert json.loads((Path(staged["out_dir"]) / "staging.json").read_text())[0]["action"] == "insert"
+    events[:] = first_run
 
     # LLM must run and unload strictly before any image render starts.
     assert events.index("llm:caption") < events.index("llm:unload") < events.index("render")
