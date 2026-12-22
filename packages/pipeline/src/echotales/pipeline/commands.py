@@ -2676,12 +2676,13 @@ def cmd_adapt(args: argparse.Namespace) -> int:
                             continue
                         if not override:
                             profile = profile or load_or_induce_world_profile(store, args.novel, through_chapter=chapter)
-                        digest, _ = _adaptation_digest(
+                        digest, _, _ = _adaptation_digest(
                             saved, data_root=args.data_root, source_key=source_key, quality=args.quality,
                             backend=args.backend, source_metadata=metadata,
                             rendering_dependency=_render_dependency_digest(args.backend, manifest.get('renderer_integrity')),
                             world_profile_digest=profile.digest if profile else None,
                             style_override_hash=override["hash"] if override else None,
+                            store=store, chapter=store.get_chapter(args.novel, chapter),
                         )
                         if manifest.get('digest') != digest:
                             continue

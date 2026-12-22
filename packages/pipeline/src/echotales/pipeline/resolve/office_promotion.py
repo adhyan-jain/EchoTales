@@ -9,20 +9,14 @@ from typing import TYPE_CHECKING, Any
 
 from echotales.core.enums import TargetKind
 from echotales.core.models import MAIN_TIMELINE, DiscoursePosition, Office, OfficeOccupancy
+from echotales.core.store import STUDIO_OFFICE_PROMOTION, is_group_office, normalize_office_type
 from echotales.pipeline.eval.annotation_records import is_human
-from echotales.pipeline.resolve.office_proposals import (
-    _OfficeEntities,
-    is_group_office,
-    normalize_office_type,
-)
+from echotales.pipeline.resolve.office_proposals import _OfficeEntities
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from echotales.core.store import Store
-
-_PROMOTED = "Studio office promotion"
-
 
 def _id(kind: str, *parts: str | float) -> str:
     key = json.dumps(parts, ensure_ascii=False).encode()
@@ -106,7 +100,7 @@ def _close_predecessor(store: Store, occ: OfficeOccupancy, predecessor: str) -> 
         if (
             earlier.holder_self_id == predecessor
             and earlier.valid_from < occ.valid_from
-            and earlier.evidence.startswith(f"{_PROMOTED}: ")
+            and earlier.evidence.startswith(f"{STUDIO_OFFICE_PROMOTION}: ")
         ):
             store.close_office_occupancy(earlier.id, occ.valid_from)
 
@@ -176,7 +170,7 @@ def promote_offices(store: Store, novel_id: str, path: Path) -> None:
                     name_norm=name,
                     single_holder=single_holder,
                     faction_id=faction,
-                    notes=_PROMOTED,
+                    notes=STUDIO_OFFICE_PROMOTION,
                 )
                 store.add_office(office)
                 offices[faction, name] = office
@@ -201,7 +195,7 @@ def promote_offices(store: Store, novel_id: str, path: Path) -> None:
                 valid_from=start,
                 valid_until=end,
                 learned_at_pos=position,
-                evidence=f"{_PROMOTED}: {quote}",
+                evidence=f"{STUDIO_OFFICE_PROMOTION}: {quote}",
                 confidence=1.0,
             )
             if (

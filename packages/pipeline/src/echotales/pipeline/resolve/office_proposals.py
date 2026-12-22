@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any
 from echotales.core.enums import EntityStatus, TargetKind
 from echotales.core.models import DiscoursePosition
 from echotales.core.state import StateResolver
-from echotales.core.store import normalize_alias
+from echotales.core.store import is_group_office, normalize_alias, normalize_office_type
 from echotales.pipeline.bible.world_style import _QUOTED
 from echotales.pipeline.eval.annotation_records import STATUS_MACHINE
 from echotales.pipeline.segment.presence import _parser
@@ -24,34 +24,12 @@ if TYPE_CHECKING:
     from echotales.core.store import Store
     from spacy.tokens import Span, Token
 
-_GROUP_ROLES = {
-    "captain",
-    "councillor",
-    "councilor",
-    "deacon",
-    "delegate",
-    "director",
-    "elder",
-    "magistrate",
-    "officer",
-    "trustee",
-}
-_PLURALS = {f"{role}s": role for role in _GROUP_ROLES}
 _UNASSERTED = re.compile(
     r"\b(?:no|not|never|neither|nor|or|without|if|unless|whether|perhaps|maybe|possibly|"
     r"den(?:y|ies|ied|ying|ial)|alleg(?:e[sd]?|ing|edly)|pretend\w*|hypothetical)\b|n['’]t\b|\?",
     re.I,
 )
 _NAME_MODIFIERS = {"compound", "flat", "amod", "nmod"}
-
-
-def normalize_office_type(title: str) -> str:
-    name = normalize_alias(title)
-    return _PLURALS.get(name, name)
-
-
-def is_group_office(title: str) -> bool:
-    return normalize_office_type(title) in _GROUP_ROLES
 
 
 class _OfficeEntities:

@@ -1,4 +1,4 @@
-"""Source-bounded wardrobe for anonymous groups with a stated organisation."""
+"""Source-bounded ownership and wardrobe for anonymous groups."""
 
 from __future__ import annotations
 
@@ -12,9 +12,9 @@ from echotales.pipeline.render.subjects import is_anonymous
 from echotales.pipeline.segment.presence import _parser
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Iterable, Iterator
 
-    from echotales.pipeline.storyboard.schema import Storyboard
+    from echotales.pipeline.storyboard.schema import CastMember, Panel, Segment, Storyboard
     from spacy.tokens import Doc, Span, Token
 
 # A clan's elders needed a hand-written reviewed rule to render their white
@@ -68,8 +68,9 @@ class GroupEvidence:
     group: SourceSpan
     owner: SourceSpan | None
     clothing: tuple[SourceSpan, ...] = ()
-    # The named organisation a bare kind ("the clan") refers to, when the scene has named exactly one of that kind.
+    # A name stated directly or the sole name given for a bare kind such as "the clan".
     named_owner: str = ""
+    asserted: bool = True
 
 
 @lru_cache(maxsize=256)
@@ -203,18 +204,25 @@ def extract_group_evidence(source_blocks: dict[int, str]) -> tuple[GroupEvidence
                 continue
             for kind, name in _named_kinds(sentence):
                 named.setdefault(kind, set()).add(name)
+            asserted = not _UNASSERTED.search(sentence.text)
             for group in filter(_is_group, sentence):
                 # A partitive ("one of the elders") cannot speak for the whole group.
                 owner = None if group.dep_ == "pobj" and group.head.lower_ == "of" else _owner(_owner_heads(group))
                 # A bare kind ("the clan's elders") refers to the one named organisation of that kind the scene
                 # has given; with two (a visiting clan), it stays the bare kind.
                 kind_names = named.get(owner.text.casefold(), set()) if owner is not None else set()
+                named_owner = ""
+                if owner is not None and any(t.pos_ == "PROPN" and t.lower_ not in _ORGANISATIONS for t in owner):
+                    named_owner = owner.text
+                elif len(kind_names) == 1:
+                    named_owner = next(iter(kind_names))
                 evidence[block, group.i] = GroupEvidence(
                     _span(block, doc[group.i:group.i + 1]),
                     _span(block, owner) if owner is not None else None,
-                    named_owner=next(iter(kind_names)) if len(kind_names) == 1 else "",
+                    named_owner=named_owner,
+                    asserted=asserted,
                 )
-            if _UNASSERTED.search(sentence.text):
+            if not asserted:
                 previous = []
                 continue
             for token in sentence:
@@ -235,7 +243,7 @@ def extract_group_evidence(source_blocks: dict[int, str]) -> tuple[GroupEvidence
     return tuple(evidence.values())
 
 
-def _clauses(name: str, evidence: tuple[GroupEvidence, ...]) -> tuple[str, ...]:
+def _matching_groups(name: str, evidence: tuple[GroupEvidence, ...]) -> tuple[GroupEvidence, ...]:
     doc = _parse(name)
     heads = [token for token in doc if _is_group(token)] if doc is not None else []
     if len(heads) != 1:
@@ -245,24 +253,28 @@ def _clauses(name: str, evidence: tuple[GroupEvidence, ...]) -> tuple[str, ...]:
     owner = _owner(owner_heads)
     if owner_heads and owner is None:
         return ()
-    matching = [
+    return tuple(
         row for row in evidence if row.owner is not None and row.group.text.casefold() == head.lower_
         and (owner is None or owner.text.casefold() == row.owner.text.casefold())
-    ]
+    )
+
+
+def _clauses(name: str, evidence: tuple[GroupEvidence, ...]) -> tuple[str, ...]:
+    matching = _matching_groups(name, evidence)
     if len({row.owner.text.casefold() for row in matching if row.owner}) != 1:
         return ()
     return tuple(dict.fromkeys(
-        f"the {row.named_owner or row.owner.text} {head.lower_} wear {garment.text}"
+        f"the {row.named_owner or row.owner.text} {row.group.text.casefold()} wear {garment.text}"
         for row in matching if row.owner is not None for garment in row.clothing
     ))
 
 
-def project_groups(board: Storyboard, source_blocks: dict[int, str]) -> dict[str, tuple[str, ...]]:
-    """Project wardrobe onto the visible anonymous cast of each disclosed scene."""
+def _panel_group_evidence(
+    board: Storyboard, source_blocks: dict[int, str],
+) -> Iterator[tuple[Panel, Segment, list[CastMember], tuple[GroupEvidence, ...]]]:
     segments = {segment.segment_id: segment for segment in board.segments}
     withheld = {block for panel in board.panels if panel.withheld for block in panel.source_blocks}
     scenes = {}
-    clauses = {}
     for panel in board.panels:
         segment = segments.get(panel.segment_id)
         first = min(panel.source_blocks, default=-1)
@@ -272,15 +284,42 @@ def project_groups(board: Storyboard, source_blocks: dict[int, str]) -> dict[str
             or first not in source_blocks or not segment.block_from <= first <= segment.block_to
         ):
             continue
-        names = [member.name for member in panel.cast if is_anonymous(member.entity_id)]
-        if not names:
+        members = [member for member in panel.cast if is_anonymous(member.entity_id)]
+        if not members:
             continue
         if segment.segment_id not in scenes:
             scenes[segment.segment_id] = extract_group_evidence({
                 block: source_blocks[block] for block in range(segment.block_from, segment.block_to + 1)
                 if block in source_blocks and block not in withheld
             })
-        clauses[panel.panel_id] = tuple(dict.fromkeys(
-            clause for name in names for clause in _clauses(name, scenes[segment.segment_id])
+        yield panel, segment, members, scenes[segment.segment_id]
+
+
+def project_groups(board: Storyboard, source_blocks: dict[int, str]) -> dict[str, tuple[str, ...]]:
+    """Project wardrobe onto the visible anonymous cast of each disclosed scene."""
+    return {
+        panel.panel_id: tuple(dict.fromkeys(
+            clause for member in members for clause in _clauses(member.name, evidence)
         ))
-    return clauses
+        for panel, _, members, evidence in _panel_group_evidence(board, source_blocks)
+    }
+
+
+def group_office_candidates(
+    board: Storyboard, source_blocks: dict[int, str],
+) -> Iterator[tuple[Panel, Segment, str, str, str]]:
+    """Yield anonymous cast labels with a single source-attested named owner."""
+    for panel, segment, members, evidence in _panel_group_evidence(board, source_blocks):
+        for member in members:
+            owners = {}
+            for row in _matching_groups(member.name, evidence):
+                if not row.asserted:
+                    continue
+                # An unresolved kind is still a competing reading of the cast label.
+                if not row.named_owner:
+                    break
+                owners[row.named_owner.casefold()] = (row.named_owner, row.group.text)
+            else:
+                if len(owners) == 1:
+                    owner, role = next(iter(owners.values()))
+                    yield panel, segment, member.entity_id, owner, role

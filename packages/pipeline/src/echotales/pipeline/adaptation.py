@@ -115,8 +115,46 @@ def _narrated_positions(board):
     }
 
 
+def _chapter_source_blocks(chapter):
+    return {block.index: block.text for block in chapter.blocks if block.block_type.is_story_content} if chapter else {}
+
+
+def _group_office_labels(board, store, chapter, visible_cast):
+    from echotales.core.enums import TargetKind
+    from echotales.core.store import normalize_office_type
+    from echotales.pipeline.bible.references import resolve_panel_coordinates
+    from echotales.pipeline.resolve.office_proposals import _OfficeEntities
+    from echotales.pipeline.storyboard.group_evidence import group_office_candidates
+
+    lookup = getattr(store, "get_promoted_office_holders", None)
+    if not callable(lookup) or chapter is None or int(board.chapter) != board.chapter:
+        return {}
+
+    labels = {}
+    entities = None
+    for panel, segment, entity_id, owner, role in group_office_candidates(board, _chapter_source_blocks(chapter)):
+        visible = visible_cast[panel.panel_id]
+        if visible is not None and entity_id not in visible:
+            continue
+        coords = resolve_panel_coordinates(board, segment, panel, chapter)
+        if coords is None:
+            continue
+        position, cutoff, _ = coords
+        if entities is None:
+            entities = _OfficeEntities(store, board.novel_id)
+        factions = entities.matches(owner, TargetKind.ORGANIZATION, position, cutoff)
+        if len(factions) == 1 and lookup(
+            board.novel_id, next(iter(factions)), normalize_office_type(role),
+            position=position, knowledge_pos=cutoff, group_only=True,
+        ):
+            # Office membership warrants the collective label. Presence and references come from the board.
+            labels.setdefault(panel.panel_id, {})[entity_id] = f"the {owner} {role}"
+    return labels
+
+
 def _adaptation_digest(board, *, data_root, source_key, quality, backend, source_metadata,
-                       rendering_dependency, caption_receipts_digest=None, world_profile_digest=None, style_override_hash=None):
+                       rendering_dependency, caption_receipts_digest=None, world_profile_digest=None,
+                       style_override_hash=None, store=None, chapter=None):
     """One cache identity shared by CLI recovery and actual adaptation."""
     from echotales.pipeline.render.continuity import plan_continuity
 
@@ -125,9 +163,10 @@ def _adaptation_digest(board, *, data_root, source_key, quality, backend, source
     )
     from echotales.pipeline.render.facts import plan_render_facts
 
+    visible_cast = {pid: row['visible_cast'] for pid, row in continuity['panels'].items()}
     facts = plan_render_facts(
         board, paths.novel_root(board.novel_id, data_root=data_root) / 'render_facts' / f'ch{board.chapter:g}.json',
-        source_key, {pid: row['visible_cast'] for pid, row in continuity['panels'].items()},
+        source_key, visible_cast,
     )
     if facts['sha256']:
         continuity['render_facts'] = facts
@@ -136,13 +175,15 @@ def _adaptation_digest(board, *, data_root, source_key, quality, backend, source
     # Include caption receipts digest even when stub mode keeps text unchanged so resume
     # never mixes captioned and uncaptioned runs; include narrated-in-place digest so
     # chapter block-count changes invalidate stale reference caches.
+    office_labels = _group_office_labels(board, store, chapter, visible_cast)
     digest = _digest({"rendering_dependency": rendering_dependency, "schema": 1,
                       "board": board.model_dump(mode="json"), "source": source_key,
                       "quality": quality, "backend": backend, "source_metadata": source_metadata,
                       "continuity": continuity, "caption_receipts_digest": caption_receipts_digest,
                       "story_pos_digest": _digest(_narrated_positions(board)),
-                      "world_profile_digest": world_profile_digest, "style_override_hash": style_override_hash})
-    return digest, continuity
+                      "world_profile_digest": world_profile_digest, "style_override_hash": style_override_hash,
+                      "group_office_labels": office_labels})
+    return digest, continuity, office_labels
 
 
 
@@ -901,17 +942,17 @@ def adapt_board(
     from echotales.pipeline.render.performer_slots import assign_performer_slots, slot_clause
     from echotales.pipeline.render.subjects import project_subject
 
-    digest, continuity = _adaptation_digest(
+    # Plan-only callers can supply a minimal store without a chapter reader.
+    get_chapter = getattr(store, "get_chapter", None)
+    chapter = get_chapter(board.novel_id, board.chapter) if callable(get_chapter) else None
+    digest, continuity, office_labels = _adaptation_digest(
         board, data_root=data_root, source_key=source_key, quality=quality, backend=backend,
         source_metadata=source_metadata, rendering_dependency=rendering_dependency,
         caption_receipts_digest=caption_receipts_digest, world_profile_digest=world_profile.digest if world_profile else None,
-        style_override_hash=override["hash"] if override else None,
+        style_override_hash=override["hash"] if override else None, store=store, chapter=chapter,
     )
     render_board = board.model_copy(deep=True)
-    # Match line 86: tests and plan-only callers may supply a minimal store stub without get_chapter.
-    get_chapter = getattr(store, "get_chapter", None) if store is not None else None
-    chapter = get_chapter(board.novel_id, board.chapter) if callable(get_chapter) else None
-    source_blocks = {block.index: block.text for block in chapter.blocks if block.block_type.is_story_content} if chapter else {}
+    source_blocks = _chapter_source_blocks(chapter)
     from echotales.pipeline.storyboard.group_evidence import project_groups
     from echotales.pipeline.storyboard.scene_objects import (
         frame_text,
@@ -1272,7 +1313,11 @@ def adapt_board(
                     protected["visual"], evidence, withheld=panel.withheld, frame=frame)
             if not protected.get("visual"):
                 protected.pop("visual", None)
-            labels = {member.entity_id: member.name or member.entity_id for member in panel.cast}
+            group_labels = office_labels.get(panel.panel_id, {})
+            labels = {
+                member.entity_id: group_labels.get(member.entity_id) or member.name or member.entity_id
+                for member in panel.cast
+            }
             described = subject.get("solo") or subject.get("speaker")
             if described:
                 labels[described] = subject["subject"]

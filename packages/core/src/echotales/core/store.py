@@ -54,6 +54,7 @@ from echotales.core.lifecycle import (
     check_transition,
 )
 from echotales.core.models import (
+    MAIN_TIMELINE,
     AliasBinding,
     Attribute,
     CannotLinkConstraint,
@@ -90,6 +91,13 @@ from echotales.core.models import (
 from echotales.core.repstore import REPRESENTATION_SCHEMA, RepresentationMixin
 
 SCHEMA_VERSION = 5
+STUDIO_OFFICE_PROMOTION = "Studio office promotion"
+
+_GROUP_OFFICE_TYPES = {
+    "captain", "councillor", "councilor", "deacon", "delegate", "director",
+    "elder", "magistrate", "officer", "trustee",
+}
+_OFFICE_PLURALS = {f"{role}s": role for role in _GROUP_OFFICE_TYPES}
 
 #: Added to `mention` after the table first shipped; `_migrate` adds whichever an older database lacks.
 _MENTION_PROVENANCE_COLUMNS: tuple[tuple[str, str], ...] = (
@@ -751,6 +759,15 @@ def normalize_alias(alias: str) -> str:
     index level, destroying evidence the scorer needs to weigh.
     """
     return " ".join(alias.split()).casefold()
+
+
+def normalize_office_type(title: str) -> str:
+    name = normalize_alias(title)
+    return _OFFICE_PLURALS.get(name, name)
+
+
+def is_group_office(title: str) -> bool:
+    return normalize_office_type(title) in _GROUP_OFFICE_TYPES
 
 
 class Store(RepresentationMixin):
@@ -3457,6 +3474,39 @@ class Store(RepresentationMixin):
         return self._filter_office_occupancies(
             [self._occ_from_row(r) for r in rows],
             position if position != float("inf") else None,
+            knowledge_pos,
+        )
+
+    def get_promoted_office_holders(
+        self,
+        novel_id: str,
+        faction_id: str,
+        office_type: str,
+        *,
+        position: float,
+        knowledge_pos: DiscoursePosition,
+        timeline_id: str = MAIN_TIMELINE,
+        group_only: bool = False,
+    ) -> list[OfficeOccupancy]:
+        """Find disclosed, Studio-promoted tenures for a faction's office type."""
+        if not self._has_table("office") or not self._has_table("office_occupancy"):
+            return []
+        rows = self.conn.execute(
+            "SELECT occ.*, office.name_norm AS office_type FROM office_occupancy AS occ"
+            " JOIN office ON office.id=occ.office_id AND office.novel_id=occ.novel_id"
+            " WHERE office.novel_id=? AND office.faction_id=? AND occ.timeline_id=?"
+            " AND (NOT ? OR office.single_holder=0)"
+            " ORDER BY occ.valid_from, occ.id",
+            (novel_id, faction_id, timeline_id, group_only),
+        )
+        # Promotion can reuse a pre-existing office, so check the tenure's provenance and normalize its title.
+        return self._filter_office_occupancies(
+            [
+                self._occ_from_row(row) for row in rows
+                if row["evidence"].startswith(f"{STUDIO_OFFICE_PROMOTION}: ")
+                and normalize_office_type(row["office_type"]) == office_type
+            ],
+            position,
             knowledge_pos,
         )
 
