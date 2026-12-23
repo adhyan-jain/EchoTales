@@ -139,7 +139,7 @@ def letter_display_text(letter: Letter) -> str:
 def measure(
     idx: int, letter: Letter, style: StyleTable, layer: LayerStyle, *, panel_w: int, panel_h: int,
     scale_down: float = 1.0, max_h: int | None = None, big_sfx: bool = False, carry_overflow: bool = False,
-    page_w: int | None = None,
+    page_w: int | None = None, width_share: float | None = None,
 ) -> Measured:
     """Fit `letter`; legacy clipping ends in "...", carry-forward keeps the unread words in `lost` (zero-drop)."""
     kind = letter.kind
@@ -152,13 +152,16 @@ def measure(
         img = render_sfx(shown, px, layer.sfx_fill, layer.sfx_edge, seed=zlib.crc32(shown.encode()))
         return Measured(idx, letter, kind, [shown], px, img.size, sfx=img, panel_w=panel_w)
     fname, upper, share, padx, pady, inflate, fk = _SPEC[kind]
+    eff_share = share if width_share is None else width_share
     padx, pady = s(padx), s(pady)
     text = shown.upper() if upper else shown
     sub = None
     if kind == LetterKind.NAME_CARD:
         name, _, rest = text.replace(" | ", "\n").partition("\n")
         text, sub = name.upper(), rest or None
-    max_w = panel_w * share - 2 * padx
+    max_outer_w = max(1, panel_w - 2 * s(18))
+    max_w = min(panel_w * eff_share - 2 * padx, (max_outer_w - 2 * padx) / inflate)
+    max_w = max(max_w, 1.0)
     max_h = max_h or int(panel_h * 0.8)
     base = int(style.s(style.font_px) * fk * scale_down)
     # The old floor dropped to 8 px for any panel under s(480), which is below legible on a phone-width page; a
@@ -203,7 +206,34 @@ def measure(
     h = int(th * inflate + 2 * pady)
     if kind == LetterKind.NAME_CARD:
         w += s(24)
-    return Measured(idx, letter, kind, lines, px, (w, h), sub_lines=sub_lines, lost=lost, carried=carried, panel_w=panel_w)
+    result = Measured(idx, letter, kind, lines, px, (w, h), sub_lines=sub_lines, lost=lost, carried=carried, panel_w=panel_w)
+    # In narrow two-column panels the default width share produces tall skinny balloons that land on faces;
+    # widen within the panel before letting height grow or splitting.
+    if (
+        width_share is None
+        and kind in TAILED
+        and panel_w < (page_w or style.width) * 0.65
+        and (h > w * 0.72 or result.lost)
+    ):
+        best = result
+        for wide in (0.58, 0.72, 0.86):
+            if wide <= eff_share:
+                continue
+            cand = measure(
+                idx, letter, style, layer, panel_w=panel_w, panel_h=panel_h,
+                scale_down=scale_down, max_h=max_h, big_sfx=big_sfx,
+                carry_overflow=carry_overflow, page_w=page_w, width_share=wide,
+            )
+            if cand.size[0] > panel_w:
+                break
+            if (bool(best.lost) and not cand.lost) or (
+                bool(best.lost) == bool(cand.lost) and cand.size[1] < best.size[1]
+            ):
+                best = cand
+            if not best.lost and best.size[1] <= best.size[0] * 0.72:
+                break
+        return best
+    return result
 
 
 def _continuation_letter(letter: Letter, words: str) -> Letter:
@@ -231,17 +261,26 @@ def split_measured(
 
 def split_oversized_balloon(
     m: Measured, style: StyleTable, layer: LayerStyle, *, art_w: int, art_h: int,
+    max_h: int | None = None,
 ) -> list[Measured]:
-    """Find two or three readable balloons before a tall one can cover the artwork."""
-    max_h = int(art_h * 0.45)
+    """Widen first, then split at sentence ends before a tall balloon can cover a face or overflow."""
+    budget_h = int(art_h * 0.45) if max_h is None else max(1, min(int(art_h * 0.45), max_h))
     max_area = art_w * art_h * 0.30
+    measure_w = min(m.panel_w or art_w, art_w)
 
     def fits(chunk: Measured) -> bool:
         width, height = chunk.size
-        return not chunk.lost and height <= max_h and width * height <= max_area
+        return not chunk.lost and width <= art_w and height <= budget_h and width * height <= max_area
 
     if m.kind not in {LetterKind.SPEECH, LetterKind.THOUGHT} or fits(m):
         return [m]
+    for wide in (0.58, 0.72, 0.86):
+        widened = measure(
+            m.idx, m.letter, style, layer, panel_w=measure_w, panel_h=art_h,
+            max_h=budget_h, carry_overflow=True, page_w=style.width, width_share=wide,
+        )
+        if fits(widened):
+            return [replace(widened, continued=m.continued)]
     words = letter_display_text(m.letter).split()
     end = len(words)
     if end < 2:
@@ -250,8 +289,10 @@ def split_oversized_balloon(
     @cache
     def chunk(start: int, stop: int) -> Measured:
         part = _continuation_letter(m.letter, " ".join(words[start:stop]))
-        sized = measure(m.idx, part, style, layer, panel_w=m.panel_w, panel_h=art_h,
-                        max_h=max_h, carry_overflow=True, page_w=style.width)
+        sized = measure(
+            m.idx, part, style, layer, panel_w=measure_w, panel_h=art_h,
+            max_h=budget_h, carry_overflow=True, page_w=style.width, width_share=0.86,
+        )
         return replace(sized, continued=m.continued or start != 0)
 
     # A prefix that already overflows the height budget can only get more text at later cuts.
@@ -288,10 +329,10 @@ def split_oversized_balloon(
 
     for boundaries in (sentences, sorted(sentences + clauses), range(1, end)):
         if boundaries:
-            for count in (2, 3):
+            for count in (2, 3, 4, 5, 6):
                 if parts := partition(0, count, boundaries):
                     return parts
-    # Dense text still uses the normal overflow path when three balloons cannot hold it at the font floor.
+    # Dense text still uses the normal overflow path when six balloons cannot hold it at the font floor.
     return [m]
 
 
@@ -710,17 +751,23 @@ class CostMap:
             total = np.where(np.abs(cc - (cols - 1) / 2) <= 1, total, np.inf)
         elif align == "left":
             total = np.where(cc <= m + 1, total, np.inf)
+        x = self.rect[0] + cc * c
+        y = self.rect[1] + rr * c
+        if align == "center":
+            x = self.rect[0] + (self.rect[2] - self.rect[0] - size[0]) // 2
+        # Grid rounding can push a box's right or bottom edge past the panel rect; reject any out-of-bounds spot.
+        out_of_bounds = (
+            (x < self.rect[0])
+            | (x + size[0] > self.rect[2])
+            | (y < self.rect[1])
+            | (y + size[1] > self.rect[3])
+        )
+        total[out_of_bounds] = np.inf
         if self.faces:
-            x = self.rect[0] + cc * c
-            y = self.rect[1] + rr * c
-            if align == "center":
-                x = self.rect[0] + (self.rect[2] - self.rect[0] - size[0]) // 2
             hits_face = np.zeros(total.shape, dtype=bool)
             for x0, y0, x1, y1 in self.faces:
                 hits_face |= (x < x1) & (x + size[0] > x0) & (y < y1) & (y + size[1] > y0)
-            # Salience breaks ties among clear locations. Keep the soft cost for art with no clear slot.
-            if np.any(~hits_face & np.isfinite(total)):
-                total[hits_face] = np.inf
+            total[hits_face] = np.inf
         flat = int(np.argmin(total))
         r, col = divmod(flat, cols)
         if not np.isfinite(total[r, col]):
@@ -865,6 +912,16 @@ def place_panel(
             if pos:
                 break
         if pos is None:
+            if allow_split and m.kind in {LetterKind.SPEECH, LetterKind.THOUGHT} and all_faces and not m.continued:
+                # Try splitting at sentence ends to fit inside the clear band above or below detected faces.
+                top_band = min(f[1] for f in all_faces) - rect[1] - margin
+                bot_band = rect[3] - max(f[3] for f in all_faces) - margin
+                band_h = max(top_band, bot_band)
+                if band_h >= s(60):
+                    parts = split_oversized_balloon(m, style, layer, art_w=pw, art_h=ph, max_h=band_h)
+                    if len(parts) > 1:
+                        queue.extendleft(reversed(parts))
+                        continue
             if not carry_next_panel:
                 over.append(Overflow(panel_id, m.idx, m.kind.value, m.letter.text, "unplaced"))
                 continue
@@ -884,6 +941,12 @@ def place_panel(
             else:
                 over.append(Overflow(panel_id, cur.idx, cur.kind.value, cur.lost, "carry_next_panel"))
         box = (pos[0], pos[1], pos[0] + cur.size[0], pos[1] + cur.size[1])
+        if box[2] > rect[2] or box[3] > rect[3] or box[0] < rect[0] or box[1] < rect[1]:
+            if carry_next_panel:
+                over.append(Overflow(panel_id, cur.idx, cur.kind.value, letter_display_text(cur.letter), "carry_next_panel"))
+            else:
+                over.append(Overflow(panel_id, cur.idx, cur.kind.value, letter_display_text(cur.letter), "unplaced"))
+            continue
         tip = None
         if cur.kind in TAILED and not cur.continued:
             tip = tail_target(box, faces, cur.letter.speaker_id, all_faces, centroid, s(24))
