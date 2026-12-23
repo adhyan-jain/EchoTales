@@ -401,12 +401,21 @@ def _expression(person: PerformerSlot, feeling: str, turn: int, *, speaking: boo
     return speaking_face(feeling, person.line, turn) if speaking else face(feeling, turn)
 
 
-def group_shot(cast: GroupCast, shot: str) -> str:
+_GROUP_FRAMINGS = (
+    "medium wide shot from a low three-quarter angle, figures seen from the knees up staggered in depth",
+    "over-the-shoulder view past the nearest figure, facing the rest of the group across the room",
+    "high three-quarter wide shot looking diagonally down over the staggered group",
+    "medium shot focused on one foreground figure, the others softened behind at an angle",
+)
+
+
+def group_shot(cast: GroupCast, shot: str, *, occurrence: int | None = None) -> str:
     """Five described people in a "close shot" is a contradiction that drew rows of cropped busts, so clothing,
-    gear and place never showed (RI ch1 p001-p003 and p036). Only a frame with a crowd in it is widened."""
+    gear and place never showed (RI ch1 p001-p003 and p036). Vary angle, depth and focus across consecutive panels."""
     if len(cast.members) < 3 or shot not in ("close", "medium_close", "extreme_close", "medium"):
         return ""
-    return "medium wide shot from a low camera, figures seen from the knees up at staggered depths"
+    index = cast.turn if occurrence is None else occurrence
+    return _GROUP_FRAMINGS[index % len(_GROUP_FRAMINGS)]
 
 
 def slot_clause(slot: PerformerSlot, feeling: str = "", turn: int = 0) -> str:

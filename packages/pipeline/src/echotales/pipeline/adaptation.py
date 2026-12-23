@@ -1237,6 +1237,13 @@ def adapt_board(
     group_projection = project_groups(render_board, source_blocks)
     # After the loop: a panel narrowed to one speaker or to its visible cast must not list people it no longer shows.
     group_casts = assign_group_casts(render_board.panels, source_blocks, board_segments, performer_slots, roster)
+    group_counts: dict[str, int] = {}
+    group_occurrences: dict[str, int] = {}
+    for panel in render_board.panels:
+        if gc := group_casts.get(panel.panel_id):
+            occ = group_counts.get(gc.role_name, 0)
+            group_occurrences[panel.panel_id] = occ
+            group_counts[gc.role_name] = occ + 1
     subject_shots = {pid: row["shots"] for pid, row in subjects.items() if row.get("shots")}
     base = (
         paths.asset_dir(board.novel_id, "adaptations", data_root=data_root) / f"ch{board.chapter:g}"
@@ -1692,7 +1699,7 @@ def adapt_board(
             if not panel.cast:
                 # RI ch1 p031i and p070i asked for a "calm grave face" on incense and on an open hand.
                 protected.pop("acting", None)
-            if drawn_group and (shot := group_shot(drawn_group, entry["shot"])):
+            if drawn_group and (shot := group_shot(drawn_group, entry["shot"], occurrence=group_occurrences.get(panel.panel_id))):
                 protected["shot"] = shot
             width, height = _render_dimensions(backend, entry["aspect_ratio"], state)
             spatial = plan_spatial(
