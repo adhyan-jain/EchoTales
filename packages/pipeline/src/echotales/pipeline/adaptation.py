@@ -512,6 +512,138 @@ def _is_body_part_closeup(purpose, shot: str, visual: str) -> bool:
     return is_close and bool(_BODY_SUBJECT.search(lead))
 
 
+PLATE_CONTROL_SCALE = 0.38
+
+
+def _place_plate_key(place: str, lighting: str) -> tuple[str, str, str] | None:
+    """Key a chapter background plate by normalized place and light so lighting shifts never share one plate."""
+    p = " ".join((place or "").split()).casefold()
+    if not p:
+        return None
+    l = " ".join((lighting or "").split()).casefold()
+    return p, l, _digest({"place": p, "lighting": l})[:16]
+
+
+def _plate_time_of_day(lighting: str) -> str:
+    low = (lighting or "").casefold()
+    if any(w in low for w in ("night", "lantern", "candle", "moon", "lamp", "torch", "dark")):
+        return "night"
+    if any(w in low for w in ("dusk", "dawn", "sunset", "sunrise", "twilight", "amber")):
+        return "dusk"
+    return "day"
+
+
+def _plate_depth_b64(plate_path: Path) -> str | None:
+    """Return a base64 grayscale depth map for an empty plate when local Depth Anything weights exist."""
+    import base64
+    import io
+
+    import numpy as np
+    from PIL import Image
+
+    from echotales.pipeline.comic.parallax import DEPTH_WEIGHTS, DepthAnythingSmall
+
+    if not DEPTH_WEIGHTS.is_dir():
+        return None
+    depth = DepthAnythingSmall().depth(Image.open(plate_path).convert("RGB"))
+    png = io.BytesIO()
+    Image.fromarray((np.clip(depth, 0.0, 1.0) * 255).astype(np.uint8), mode="L").save(png, format="PNG")
+    return base64.b64encode(png.getvalue()).decode("ascii")
+
+
+def _build_chapter_plates(
+    board, render_board, plan, scene_frames, continuity, *, out: Path, backend: str, render, receipt_matches,
+):
+    """Draw one empty background plate per (place, light) shared by two or more eligible drawn panels."""
+    from echotales.core.models import LocationBibleEntry
+    from echotales.pipeline.assets.location import build_location_prompt
+
+    groups: dict[str, dict] = {}
+    for panel, entry in zip(render_board.panels, plan["panels"], strict=True):
+        if panel.shape.value == "text_only":
+            continue
+        if getattr(panel.purpose, "value", panel.purpose) == "insert" and not panel.cast:
+            continue
+        shot_text = str(entry.get("shot") or panel.shot.value).replace("_", " ")
+        if _is_body_part_closeup(panel.purpose, shot_text, panel.visual):
+            continue
+        frame = scene_frames.get(panel.panel_id)
+        place = (
+            frame.place_clause if (frame and frame.place is not None)
+            else str(entry.get("protected", {}).get("place") or "")
+        ).strip()
+        if not place:
+            continue
+        lighting = str(entry.get("lighting") or "").strip()
+        key_parts = _place_plate_key(place, lighting)
+        if key_parts is None:
+            continue
+        _, _, key_hash = key_parts
+        group = groups.setdefault(key_hash, {
+            "key": key_hash,
+            "place": place,
+            "lighting": lighting,
+            "panels": [],
+            "size": _render_dimensions(backend, entry["aspect_ratio"], continuity["panels"][panel.panel_id]),
+        })
+        group["panels"].append(panel.panel_id)
+
+    shared = {k: g for k, g in groups.items() if len(g["panels"]) >= 2}
+    if not shared:
+        return {}, {}
+
+    plate_dir = out / "location_plates"
+    plate_dir.mkdir(parents=True, exist_ok=True)
+    requests = []
+    ordered_keys = []
+    for key_hash in sorted(shared):
+        group = shared[key_hash]
+        loc = LocationBibleEntry(
+            location_id=f"ch{board.chapter:g}:{key_hash}",
+            canonical_name=group["place"],
+            description=group["lighting"],
+        )
+        prompt = build_location_prompt(loc, time_of_day=_plate_time_of_day(group["lighting"]))
+        width, height = group["size"]
+        path = plate_dir / f"{key_hash}.png"
+        seed = int(_digest({"plate": key_hash, "prompt": prompt})[:8], 16)
+        requests.append({
+            "panel_id": f"plate:{key_hash}",
+            "prompt": prompt,
+            "protected": {"location": group["place"]},
+            "output_path": str(path),
+            "width": width,
+            "height": height,
+            "seed": seed,
+            "references": [],
+            "anchor": False,
+        })
+        ordered_keys.append(key_hash)
+
+    receipts, _ = render(requests, backend)
+    plates: dict[str, dict] = {}
+    panel_plates: dict[str, dict] = {}
+    for key_hash, req, receipt in zip(ordered_keys, requests, receipts, strict=True):
+        path = Path(req["output_path"])
+        if not path.is_file() or not receipt_matches(receipt, req, backend):
+            continue
+        sha = hashlib.sha256(path.read_bytes()).hexdigest()
+        group = shared[key_hash]
+        record = {
+            "key": key_hash,
+            "place": group["place"],
+            "lighting": group["lighting"],
+            "path": str(path),
+            "sha256": sha,
+            "panels": list(group["panels"]),
+            "depth_b64": _plate_depth_b64(path),
+        }
+        plates[key_hash] = record
+        for pid in group["panels"]:
+            panel_plates[pid] = record
+    return plates, panel_plates
+
+
 def _name_once(protected: dict, label: str, keys: set[str]) -> None:
     """One person is named once: RI ch1 p033 named one man four ways and Z-Image drew him twice."""
     name = re.escape(label)
@@ -920,6 +1052,7 @@ def adapt_board(
     staging=False,
     run_style=None,
     world_profile_client=None,
+    enable_control=False,
 ):
     if (
         quality not in ("preview", "standard", "high")
@@ -1236,7 +1369,7 @@ def adapt_board(
                 # Structural maps remain an evaluated research capability. The
                 # one paired local sentinel changed a full-body shot to a close
                 # crop, so production remains prompt-only pending broader review.
-                enable_control=False,
+                enable_control=enable_control,
             )
             manifest.setdefault("anchors", {})[panel.panel_id] = _plan_face_anchors(
                 panel, entry, design["panels"][panel.panel_id], spatial_plans[panel.panel_id],
@@ -1379,6 +1512,26 @@ def adapt_board(
                 for panel in render_board.panels:
                     if any(member.entity_id == role_id for member in panel.cast):
                         held_roles.setdefault(panel.panel_id, {})[role_id] = cast_reference(role_id, role.members[0], panel)
+    chapter_plates, panel_plates = {}, {}
+    if enable_control and backend == "zimage":
+        def render_plates(requests, plate_backend):
+            try:
+                return _render(requests, plate_backend)
+            except (OSError, RuntimeError, ValueError):
+                with suppress(RuntimeError):
+                    release_render()
+                raise
+
+        chapter_plates, panel_plates = _build_chapter_plates(
+            board, render_board, plan, scene_frames, continuity,
+            out=out, backend=backend, render=render_plates, receipt_matches=_receipt_matches_request,
+        )
+        if chapter_plates:
+            manifest["location_plates"] = {
+                k: {f: v for f, v in row.items() if f != "depth_b64"}
+                for k, row in chapter_plates.items()
+            }
+            _write(manifest_path, manifest)
     chapter_budget = {
         "preview": 0,
         "standard": max(1, len(board.panels) // 3),
@@ -1542,7 +1695,7 @@ def adapt_board(
                 width=width,
                 height=height,
                 backend=backend,
-                enable_control=False,
+                enable_control=enable_control,
             )
             if backend == "klein":
                 klein_refs, anchor = _klein_scoped_references(panel, reference_info)
@@ -1812,6 +1965,24 @@ def adapt_board(
                     request["location_plate_b64"] = base64.b64encode(
                         Path(state["locked_background"]["plate"]["path"]).read_bytes()
                     ).decode("ascii")
+            elif enable_control and backend == "zimage":
+                if spatial.get("conditioning"):
+                    request.update(spatial["conditioning"])
+                elif plate := panel_plates.get(panel.panel_id):
+                    spatial["location_plate"] = {
+                        "key": plate["key"], "path": plate["path"], "sha256": plate["sha256"],
+                    }
+                    _write(out / "spatial.json", spatial_plans)
+                    if plate.get("depth_b64"):
+                        request["control_image_b64"] = plate["depth_b64"]
+                        request["control_scale"] = PLATE_CONTROL_SCALE
+                    else:
+                        import base64
+
+                        request["location_plate_b64"] = base64.b64encode(
+                            Path(plate["path"]).read_bytes()
+                        ).decode("ascii")
+                        request["location_strength"] = 0.78
             all_requests[panel.panel_id] = request
             reference_hashes = {
                 path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
