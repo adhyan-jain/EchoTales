@@ -520,8 +520,8 @@ def _place_plate_key(place: str, lighting: str) -> tuple[str, str, str] | None:
     p = " ".join((place or "").split()).casefold()
     if not p:
         return None
-    l = " ".join((lighting or "").split()).casefold()
-    return p, l, _digest({"place": p, "lighting": l})[:16]
+    light = " ".join((lighting or "").split()).casefold()
+    return p, light, _digest({"place": p, "lighting": light})[:16]
 
 
 def _plate_time_of_day(lighting: str) -> str:
@@ -539,9 +539,8 @@ def _plate_depth_b64(plate_path: Path) -> str | None:
     import io
 
     import numpy as np
-    from PIL import Image
-
     from echotales.pipeline.comic.parallax import DEPTH_WEIGHTS, DepthAnythingSmall
+    from PIL import Image
 
     if not DEPTH_WEIGHTS.is_dir():
         return None

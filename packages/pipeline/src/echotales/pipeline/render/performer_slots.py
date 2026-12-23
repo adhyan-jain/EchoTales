@@ -85,21 +85,26 @@ _LASTING = {"injured", "wounded", "bleeding", "bloodied", "bandaged", "scarred",
             "burly", "haggard", "bearded"}
 _LISTENER_MOOD = re.compile(
     r"\b(worr(?:y|ied|ying|ies)|fear(?:ful|fully|s|ed)?|afraid|terror|terrified|dread(?:ed|ful)?|panic\w*|horror|"
-    r"anxi(?:ous|ety)|uneas(?:y|e)|nervous\w*|concern(?:ed)?|alarm(?:ed)?|grief|griev\w*|sorrow\w*|sad\w*|despair\w*|"
+    r"anxi(?:ous|ety)|uneas(?:y|e)|nervous\w*|concern(?:ed)?|alarm(?:ed)?|grief|griev\w*|sorrow\w*|sad(?:ly|ness|dened)?|despair\w*|"
     r"regret\w*|tense|tension|grim)\b",
     re.I,
 )
 _SMILE_WORDS = re.compile(r"\b(?:grin(?:s|ning|ned)?|smil(?:e|es|ing|ed)|eager|delight\w*)\b", re.I)
 
 
-def _narration_mood(panel, source_blocks: dict[int, str]) -> str:
-    """Detect a sober mood stated by the panel's narration so listeners never keep an earlier grin or smile."""
-    narration = " ".join([
-        *(letter.text for letter in getattr(panel, "letters", ()) if getattr(letter.kind, "value", letter.kind) == "narration"),
-        *(source_blocks.get(b, "") for b in getattr(panel, "source_blocks", ())),
-    ])
+_MIXED = re.compile(r"\b(?:some|others?|several|a few)\b", re.I)
+
+
+def _narration_mood(panel) -> str:
+    """One sober mood the panel's narration gives everyone, or "" when it splits the group.
+
+    Dialogue and the rest of the source block are not read: one "fear" shouted by a fighter turned a whole raging
+    siege crowd fearful. "Some roaring, some looking on in fear" is a mixed crowd and keeps its variety."""
+    narration = " ".join(letter.text for letter in panel.letters if getattr(letter.kind, "value", letter.kind) == "narration")
     match = _LISTENER_MOOD.search(narration)
-    return match.group(1).casefold() if match else ""
+    return match.group(1).casefold() if match and not _MIXED.search(narration) else ""
+
+
 _LOWERED = re.compile(r"\b(?:kneel\w*|knelt|kowtow\w*|prostrat\w*|bow(?:ed|ing|s)?|heads? knock\w*|"
                       r"heads knocked)\b", re.I)
 _PLACES = ("at left", "at right", "behind at left", "behind at right")
@@ -377,16 +382,14 @@ def assign_group_casts(panels, source_blocks: dict[int, str], segments, slots, r
         shown.add(key)
         role = (roster or {}).get(member.entity_id)
         # A panel states one feeling. Beside a named character it is theirs, so a hostile crowd keeps the feeling it
-        # last had alone instead of turning calm with the man it surrounds — unless the panel's own narration states a
-        # sober mood like worry or fear, which governs the listeners too.
-        if mood := _narration_mood(panel, source_blocks):
-            feelings[key] = mood
-        elif not present and panel.emotion:
+        # last had alone instead of turning calm with the man it surrounds. A sober mood the narration states wins, for
+        # this panel only, so one worried beat does not decide the rest of the scene.
+        if not present and panel.emotion:
             feelings[key] = panel.emotion
         result[panel.panel_id] = GroupCast(
             member.name, tuple(troupe[(first + step) % len(troupe)] for step in range(count)),
             "the speaker" if slot else present[0] if present else "", role.garment if role else "",
-            feelings.get(key, ""), index)
+            _narration_mood(panel) or feelings.get(key, ""), index)
     return result
 
 
@@ -426,9 +429,9 @@ def _expression(person: PerformerSlot, feeling: str, turn: int, *, speaking: boo
 
 _GROUP_FRAMINGS = (
     "medium wide shot from a low three-quarter angle, figures seen from the knees up staggered in depth",
-    "over-the-shoulder view past the nearest figure, facing the rest of the group across the room",
+    "over-the-shoulder view past the nearest figure, facing the rest of the group",
     "high three-quarter wide shot looking diagonally down over the staggered group",
-    "medium shot focused on one foreground figure, the others softened behind at an angle",
+    "medium wide shot from the side, one figure large in front, the others receding behind at an angle",
 )
 
 

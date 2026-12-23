@@ -62,3 +62,14 @@ def test_group_panel_with_worried_or_fearful_narration_never_grins(narration):
     clause = group_clause(gc, garment="")
     low = clause.casefold()
     assert not any(w in low for w in ("grin", "smile", "smiling", "delight", "eager")), clause
+
+
+def test_a_mixed_crowd_and_later_panels_keep_their_own_feeling():
+    board = _board("Some roared, some sneered, others looked on in fear.", prev_emotion="furious")
+    segments = {s.segment_id: s for s in board.segments}
+    assert assign_group_casts(board.panels, {}, segments, {})["p1"].feeling == "furious"
+
+    board = _board("Fear gripped everyone.", prev_emotion="furious")
+    later = board.panels[1].model_copy(update={"panel_id": "p2", "letters": []})
+    casts = assign_group_casts([*board.panels, later], {}, segments, {})
+    assert (casts["p1"].feeling, casts["p2"].feeling) == ("fear", "furious")

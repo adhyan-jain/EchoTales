@@ -767,7 +767,8 @@ class CostMap:
             hits_face = np.zeros(total.shape, dtype=bool)
             for x0, y0, x1, y1 in self.faces:
                 hits_face |= (x < x1) & (x + size[0] > x0) & (y < y1) & (y + size[1] > y0)
-            total[hits_face] = np.inf
+            # Far worse than any clear spot, but finite: an infinite cost dropped the line when every spot met a face.
+            total[hits_face] += 1e9
         flat = int(np.argmin(total))
         r, col = divmod(flat, cols)
         if not np.isfinite(total[r, col]):

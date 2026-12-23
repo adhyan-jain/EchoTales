@@ -55,7 +55,7 @@ def test_long_line_splits_at_sentences_keeps_every_word_and_clears_face():
         obstacles=[], centroid=None,
     )
     assert placed, f"expected at least one placed balloon, overflow={over}"
-    for cur, box, _tip in placed:
+    for _cur, box, _tip in placed:
         x0, y0, x1, y1 = box
         # Strictly inside the panel.
         assert x0 >= 0 and y0 >= 0 and x1 <= panel_w and y1 <= panel_h
