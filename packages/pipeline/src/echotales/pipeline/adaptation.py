@@ -707,6 +707,16 @@ def _natural_eye_gaze(text: str, source_text: str = "") -> str:
     return _EYE_FIGURATIVE.sub("a sharp, lit gaze", text)
 
 
+_KOWTOW = re.compile(r"\b(?:a\s+deep\s+)?kowtow(?:s|ed|ing)?\b", re.I)
+
+
+def _explicit_kowtow(text: str) -> str:
+    """Spell out kowtow as kneeling with the forehead pressed to the floor so diffusion never draws a standing bow."""
+    if not text or not _KOWTOW.search(text):
+        return text
+    return _KOWTOW.sub("kneeling with the forehead pressed to the floor", text)
+
+
 def _name_once(protected: dict, label: str, keys: set[str]) -> None:
     """One person is named once: RI ch1 p033 named one man four ways and Z-Image drew him twice."""
     name = re.escape(label)
@@ -1754,7 +1764,11 @@ def adapt_board(
                     protected["acting"] = panel.emotion if leads else expression
             else:
                 expression = ""
-            action = protected.get("visual", "")
+            action = _explicit_kowtow(protected.get("visual", ""))
+            if action != protected.get("visual", ""):
+                protected["visual"] = action
+            if "actor_action" in protected:
+                protected["actor_action"] = _explicit_kowtow(protected["actor_action"])
             if protected.get("acting") and not face_seen(protected["acting"], action):
                 protected.pop("acting")
                 expression = ""
@@ -1895,8 +1909,14 @@ def adapt_board(
                 # still need a neutral fallback light so the raw style lead does not wash the frame one flat colour.
                 protected["lighting"] = _FALLBACK_LIGHT.get(frame.scope, _FALLBACK_ELSEWHERE)
             source_text = " ".join(source_blocks.get(b, "") for b in panel.source_blocks)
-            protected = {k: _natural_eye_gaze(_natural_hair_colour(v, source_text), source_text) for k, v in protected.items()}
-            groups = [_natural_eye_gaze(_natural_hair_colour(g, source_text), source_text) for g in groups]
+            protected = {
+                k: _explicit_kowtow(_natural_eye_gaze(_natural_hair_colour(v, source_text), source_text))
+                for k, v in protected.items()
+            }
+            groups = [
+                _explicit_kowtow(_natural_eye_gaze(_natural_hair_colour(g, source_text), source_text))
+                for g in groups
+            ]
             # The V3 medium leads before framing or scene text.
             tier1 = [
                 *([world_lead] if world_lead else []),

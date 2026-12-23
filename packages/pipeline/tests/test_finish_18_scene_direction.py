@@ -251,7 +251,7 @@ def test_subject_projection_keeps_lettering_and_requires_attributed_evidence(tmp
     assert "elderly woman" in crowd["prompt"] and "Kit" not in crowd["prompt"]
     assert "Leave!" not in crowd["prompt"]
     assert "wool coats" in crowd["prompt"]
-    assert "kowtow" in kneel["protected"]["actor_action"] and "rows" in kneel["prompt"]
+    assert "kneeling" in kneel["protected"]["actor_action"] and "foreheads pressed to the floor" in kneel["protected"]["actor_action"] and "rows" in kneel["prompt"]
     assert any(f"{shot} shot" in kneel["prompt"] for shot in ("wide", "overhead"))
     assert "older man" in older["prompt"]
     assert "Kit" in named["prompt"] and "older man" not in named["prompt"]
