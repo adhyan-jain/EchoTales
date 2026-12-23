@@ -1140,7 +1140,12 @@ def adapt_board(
         try:
             names = _known_names(board, store)
             if staging:
-                board, staging_receipts = stage_board(board, saved, source_blocks=source_blocks, known_names=names)
+                from echotales.pipeline.knowledge.glossary import load_glossary
+
+                glossary = load_glossary(store, board.novel_id) if store is not None and hasattr(store, "conn") else None
+                board, staging_receipts = stage_board(
+                    board, saved, source_blocks=source_blocks, known_names=names, glossary=glossary,
+                )
             if want_captions:
                 board, caption_receipts = write_captions(board, saved, known_names=names)
         finally:

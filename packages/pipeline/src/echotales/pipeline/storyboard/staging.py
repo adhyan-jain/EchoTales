@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import re
 
+from echotales.pipeline.knowledge.glossary import format_rank_context
 from echotales.pipeline.llm.base import LLMError
 from echotales.pipeline.llm.tasks import Task
 from echotales.pipeline.render.expressions import family
@@ -180,17 +181,27 @@ def _insert_prompt(batch: list[Panel], passages: dict[str, str], place: str) -> 
             + '\n\nAnswer: {"inserts":[{"panel_id":"...","quote":"...","visual":"..."}]}')
 
 
-def _prompt(batch: list[Panel], wanted: set[str], passages: dict[str, str], place: str) -> str:
+def _prompt(
+    batch: list[Panel], wanted: set[str], passages: dict[str, str], place: str,
+    *, glossary: dict | None = None, chapter: float | None = None,
+) -> str:
     rows = []
     for panel in batch:
         cast = ", ".join(member.name for member in panel.cast) or "(nobody)"
+        rank_line = ""
+        if glossary and chapter is not None:
+            block = max(panel.source_blocks) if panel.source_blocks else None
+            # Scoped per panel so an earlier panel in the same batch never sees a later rung.
+            if ranks := format_rank_context(glossary, chapter=chapter, block=block):
+                rank_line = f"\nranks: {ranks}"
         rows.append(f"panel_id: {panel.panel_id}{'  <- STAGE' if panel.panel_id in wanted else ''}\n"
-                    f"cast: {cast}\npicture now: {panel.visual or '(none)'}\npassage: {passages[panel.panel_id]}")
+                    f"cast: {cast}{rank_line}\npicture now: {panel.visual or '(none)'}\npassage: {passages[panel.panel_id]}")
     return (f"Place: {place or '(unknown)'}\n\n" + "\n\n".join(rows) + "\n\nAnswer: "
             '{"panels":[{"panel_id":"...","feeling":"...","visual":"..."}]}')
 
 
-def stage_board(board: Storyboard, llm, *, source_blocks: dict[int, str], known_names: set[str]
+def stage_board(board: Storyboard, llm, *, source_blocks: dict[int, str], known_names: set[str],
+                glossary: dict | None = None,
                 ) -> tuple[Storyboard, list[dict]]:
     """A new board with acted pictures and up to one insert per run of panels, plus a receipt for every decision."""
     new = board.model_copy(deep=True)
@@ -224,7 +235,10 @@ def stage_board(board: Storyboard, llm, *, source_blocks: dict[int, str], known_
                                  "reason": f"llm_error:{type(exc).__name__}"})
                 return schema()
 
-        answers = ask(_prompt(batch, wanted, passages, place), StagingAnswers, _SYSTEM) if wanted else StagingAnswers()
+        answers = ask(
+            _prompt(batch, wanted, passages, place, glossary=glossary, chapter=board.chapter),
+            StagingAnswers, _SYSTEM,
+        ) if wanted else StagingAnswers()
         close_ups = ask(_insert_prompt(batch, passages, place), InsertAnswers, _INSERT_SYSTEM)
         by_id = {item.panel_id: item for item in answers.panels}
         for panel in batch:

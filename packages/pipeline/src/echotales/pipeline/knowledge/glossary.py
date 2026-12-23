@@ -305,3 +305,48 @@ def load_glossary(store: Store, novel_id: str) -> dict[str, Any] | None:
 def entry(store: Store, novel_id: str, term: str) -> dict[str, Any] | None:
     g = load_glossary(store, novel_id)
     return next((t for t in (g or {}).get("terms", []) if norm(t["term"]) == norm(term)), None)
+
+
+def disclosed_ladders(
+    glossary: dict[str, Any] | None, *, chapter: float, block: int | None = None,
+) -> list[dict[str, Any]]:
+    """Rank ladders filtered to rungs disclosed up to (chapter, block), omitting label-only series."""
+    if not glossary:
+        return []
+    out: list[dict[str, Any]] = []
+    for ladder in glossary.get("ladders") or ():
+        if ladder.get("ranks", "") == "label":
+            continue
+        rungs = []
+        for rung in ladder.get("rungs") or ():
+            first_ch = rung.get("first_chapter")
+            if first_ch is None or first_ch > chapter:
+                continue
+            first_blk = rung.get("first_block")
+            if first_ch == chapter and block is not None and first_blk is not None and first_blk > block:
+                continue
+            rungs.append(rung)
+        if not rungs:
+            continue
+        top = str(ladder.get("top") or "")
+        # Never expose the top rung label before that rung itself has been disclosed.
+        if top and all(str(r.get("value")) != top for r in rungs):
+            top = ""
+        out.append({**ladder, "rungs": rungs, "top": top})
+    return out
+
+
+def format_rank_context(
+    glossary: dict[str, Any] | None, *, chapter: float, block: int | None = None,
+) -> str:
+    """Compact prompt line listing only rank ladder terms disclosed by (chapter, block)."""
+    parts = []
+    for ladder in disclosed_ladders(glossary, chapter=chapter, block=block):
+        head = str(ladder.get("head") or "").strip()
+        if not head:
+            continue
+        terms = ", ".join(f"{head} {r['value']}" for r in ladder["rungs"])
+        kind = f" ({ladder['ranks']})" if ladder.get("ranks") else ""
+        top = f", top {head} {ladder['top']}" if ladder.get("top") else ""
+        parts.append(f"{head}{kind}: {terms}{top}")
+    return "; ".join(parts)
