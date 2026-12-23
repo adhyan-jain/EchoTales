@@ -644,6 +644,52 @@ def _build_chapter_plates(
     return plates, panel_plates
 
 
+_NATURAL_HAIR_SHADES = {
+    "red": "dark auburn-red",
+    "crimson": "deep muted crimson",
+    "blue": "dark slate-blue",
+    "green": "dark muted olive-green",
+    "purple": "dark muted plum",
+    "violet": "dark muted violet",
+    "pink": "muted dusty rose",
+    "orange": "muted copper-ginger",
+    "yellow": "muted dark honey-blonde",
+    "cyan": "dark muted teal",
+    "teal": "dark muted teal",
+}
+_HAIR_GLOW = re.compile(r"\b(?:glow\w*|luminescen\w*|neon|radiat\w*|flam(?:e|es|ing)|blaz(?:e|es|ing))\b", re.I)
+_HAIR_MODIFIER = r"(?:dark|deep|muted|pale|soft|dull|auburn|chestnut|copper|russet|slate|olive|plum|dusty|ash|faded|bright)"
+_HAIR_COLOURS = "|".join(_NATURAL_HAIR_SHADES)
+_HAIR_NOUN = re.compile(
+    rf"(?<!-)\b(?<!\w)(?P<colour>{_HAIR_COLOURS})(?P<sep>\s+|-)?"
+    rf"(?P<noun>hair(?:ed)?|beard|moustaches?|mustaches?|braids?|locks)\b",
+    re.I,
+)
+_HAIR_FIELD = re.compile(
+    rf"\b(hair(?:[ _]colou?r)?\s*:\s*)(?P<colour>{_HAIR_COLOURS})\b",
+    re.I,
+)
+
+
+def _natural_hair_colour(text: str, source_text: str = "") -> str:
+    """Word bare vivid hair colours as natural shades so diffusion does not draw them neon unless the text glows."""
+    if not text or _HAIR_GLOW.search(text) or _HAIR_GLOW.search(source_text):
+        return text
+
+    def replace_noun(match: re.Match[str]) -> str:
+        before = text[:match.start()]
+        if re.search(rf"\b{_HAIR_MODIFIER}[\s-]+$", before, re.I):
+            return match.group(0)
+        shade = _NATURAL_HAIR_SHADES[match["colour"].casefold()]
+        sep = match["sep"] or " "
+        return f"{shade}{sep}{match['noun']}"
+
+    def replace_field(match: re.Match[str]) -> str:
+        return f"{match.group(1)}{_NATURAL_HAIR_SHADES[match['colour'].casefold()]}"
+
+    return _HAIR_FIELD.sub(replace_field, _HAIR_NOUN.sub(replace_noun, text))
+
+
 def _name_once(protected: dict, label: str, keys: set[str]) -> None:
     """One person is named once: RI ch1 p033 named one man four ways and Z-Image drew him twice."""
     name = re.escape(label)
@@ -678,7 +724,7 @@ def _face_prompt(panel, member, entry, reference_info, traits, token_counter, *,
                             "hair_style", "hair_color") if admissible(traits.get(key))
                 # "adult" is what a body gets when nobody stated an age; it aged RI's reborn fifteen-year-old.
                 and traits[key].strip().casefold() != "adult"]
-    features = [*(fact for fact in facts if admissible(fact)), *features]
+    features = [_natural_hair_colour(f) for f in (*(fact for fact in facts if admissible(fact)), *features)]
     expression = entry.get("acting") if len(panel.cast) == 1 else ""
     if not expression and member.name:
         # Shared acting is panel-level. Accept an expression in a two-shot only
@@ -1831,6 +1877,9 @@ def adapt_board(
                 # Drawn panels skipped by scene_lighting_map (withheld/imagined/dream) or stripped by visual_text
                 # still need a neutral fallback light so the raw style lead does not wash the frame one flat colour.
                 protected["lighting"] = _FALLBACK_LIGHT.get(frame.scope, _FALLBACK_ELSEWHERE)
+            source_text = " ".join(source_blocks.get(b, "") for b in panel.source_blocks)
+            protected = {k: _natural_hair_colour(v, source_text) for k, v in protected.items()}
+            groups = [_natural_hair_colour(g, source_text) for g in groups]
             # The V3 medium leads before framing or scene text.
             tier1 = [
                 *([world_lead] if world_lead else []),
