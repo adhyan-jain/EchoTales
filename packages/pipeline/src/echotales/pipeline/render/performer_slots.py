@@ -83,6 +83,23 @@ _COLLECTIVE = re.compile(r"\b(?:crowd|mob|throng|group|party|band|gang|squad|cre
 # them the scene's "roaring" and "sneering" would contradict the beat's own expression.
 _LASTING = {"injured", "wounded", "bleeding", "bloodied", "bandaged", "scarred", "limping", "frail", "gaunt", "stout",
             "burly", "haggard", "bearded"}
+_LISTENER_MOOD = re.compile(
+    r"\b(worr(?:y|ied|ying|ies)|fear(?:ful|fully|s|ed)?|afraid|terror|terrified|dread(?:ed|ful)?|panic\w*|horror|"
+    r"anxi(?:ous|ety)|uneas(?:y|e)|nervous\w*|concern(?:ed)?|alarm(?:ed)?|grief|griev\w*|sorrow\w*|sad\w*|despair\w*|"
+    r"regret\w*|tense|tension|grim)\b",
+    re.I,
+)
+_SMILE_WORDS = re.compile(r"\b(?:grin(?:s|ning|ned)?|smil(?:e|es|ing|ed)|eager|delight\w*)\b", re.I)
+
+
+def _narration_mood(panel, source_blocks: dict[int, str]) -> str:
+    """Detect a sober mood stated by the panel's narration so listeners never keep an earlier grin or smile."""
+    narration = " ".join([
+        *(letter.text for letter in getattr(panel, "letters", ()) if getattr(letter.kind, "value", letter.kind) == "narration"),
+        *(source_blocks.get(b, "") for b in getattr(panel, "source_blocks", ())),
+    ])
+    match = _LISTENER_MOOD.search(narration)
+    return match.group(1).casefold() if match else ""
 _LOWERED = re.compile(r"\b(?:kneel\w*|knelt|kowtow\w*|prostrat\w*|bow(?:ed|ing|s)?|heads? knock\w*|"
                       r"heads knocked)\b", re.I)
 _PLACES = ("at left", "at right", "behind at left", "behind at right")
@@ -360,8 +377,11 @@ def assign_group_casts(panels, source_blocks: dict[int, str], segments, slots, r
         shown.add(key)
         role = (roster or {}).get(member.entity_id)
         # A panel states one feeling. Beside a named character it is theirs, so a hostile crowd keeps the feeling it
-        # last had alone instead of turning calm with the man it surrounds.
-        if not present and panel.emotion:
+        # last had alone instead of turning calm with the man it surrounds — unless the panel's own narration states a
+        # sober mood like worry or fear, which governs the listeners too.
+        if mood := _narration_mood(panel, source_blocks):
+            feelings[key] = mood
+        elif not present and panel.emotion:
             feelings[key] = panel.emotion
         result[panel.panel_id] = GroupCast(
             member.name, tuple(troupe[(first + step) % len(troupe)] for step in range(count)),
@@ -398,7 +418,10 @@ def _expression(person: PerformerSlot, feeling: str, turn: int, *, speaking: boo
     if any(word not in _LASTING for word in person.cue.split(", ") if word):
         return ""
     turn += person.ordinal % len(_LOOKS)  # one shift for the whole panel keeps its people different from each other
-    return speaking_face(feeling, person.line, turn) if speaking else face(feeling, turn)
+    cue = speaking_face(feeling, person.line, turn) if speaking else face(feeling, turn)
+    if _LISTENER_MOOD.search(feeling or "") and _SMILE_WORDS.search(cue):
+        return ""
+    return cue
 
 
 _GROUP_FRAMINGS = (
