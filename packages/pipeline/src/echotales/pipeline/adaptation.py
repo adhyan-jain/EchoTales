@@ -1561,6 +1561,8 @@ def adapt_board(
         all_requests = {}
         def inputs(panel, entry):
             from echotales.pipeline.bible.world_style import (
+                _FALLBACK_ELSEWHERE,
+                _FALLBACK_LIGHT,
                 NEUTRAL_STYLE_ANCHOR,
                 project_panel_light_text,
             )
@@ -1818,6 +1820,10 @@ def adapt_board(
                 protected["shot"] = _object_shot(protected.get("visual", ""))
             if _is_body_part_closeup(panel.purpose, protected.get("shot", ""), protected.get("visual", "")):
                 protected.pop("place", None)
+            if not protected.get("lighting"):
+                # Drawn panels skipped by scene_lighting_map (withheld/imagined/dream) or stripped by visual_text
+                # still need a neutral fallback light so the raw style lead does not wash the frame one flat colour.
+                protected["lighting"] = _FALLBACK_LIGHT.get(frame.scope, _FALLBACK_ELSEWHERE)
             # The V3 medium leads before framing or scene text.
             tier1 = [
                 *([world_lead] if world_lead else []),
