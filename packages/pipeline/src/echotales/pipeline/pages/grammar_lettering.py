@@ -762,7 +762,8 @@ class CostMap:
             | (y < self.rect[1])
             | (y + size[1] > self.rect[3])
         )
-        total[out_of_bounds] = np.inf
+        # A centred box has one x for every column, so the mask is a single column until broadcast.
+        total[np.broadcast_to(out_of_bounds, total.shape)] = np.inf
         if self.faces:
             hits_face = np.zeros(total.shape, dtype=bool)
             for x0, y0, x1, y1 in self.faces:
@@ -912,17 +913,21 @@ def place_panel(
                     pos = cm.best(cur.size, align, margin, prev_row)
             if pos:
                 break
+        on_face = pos is not None and any(
+            pos[0] < f[2] and pos[0] + cur.size[0] > f[0] and pos[1] < f[3] and pos[1] + cur.size[1] > f[1]
+            for f in cm.faces)
+        if (pos is None or on_face) and allow_split and m.kind in {LetterKind.SPEECH, LetterKind.THOUGHT} \
+                and all_faces and not m.continued:
+            # Try splitting at sentence ends to fit inside the clear band above or below detected faces.
+            top_band = min(f[1] for f in all_faces) - rect[1] - margin
+            bot_band = rect[3] - max(f[3] for f in all_faces) - margin
+            band_h = max(top_band, bot_band)
+            if band_h >= s(60):
+                parts = split_oversized_balloon(m, style, layer, art_w=pw, art_h=ph, max_h=band_h)
+                if len(parts) > 1:
+                    queue.extendleft(reversed(parts))
+                    continue
         if pos is None:
-            if allow_split and m.kind in {LetterKind.SPEECH, LetterKind.THOUGHT} and all_faces and not m.continued:
-                # Try splitting at sentence ends to fit inside the clear band above or below detected faces.
-                top_band = min(f[1] for f in all_faces) - rect[1] - margin
-                bot_band = rect[3] - max(f[3] for f in all_faces) - margin
-                band_h = max(top_band, bot_band)
-                if band_h >= s(60):
-                    parts = split_oversized_balloon(m, style, layer, art_w=pw, art_h=ph, max_h=band_h)
-                    if len(parts) > 1:
-                        queue.extendleft(reversed(parts))
-                        continue
             if not carry_next_panel:
                 over.append(Overflow(panel_id, m.idx, m.kind.value, m.letter.text, "unplaced"))
                 continue

@@ -78,3 +78,16 @@ def test_costmap_never_returns_box_hanging_outside_panel():
             x, y = pos
             assert rect[0] <= x and x + size[0] <= rect[2]
             assert rect[1] <= y and y + size[1] <= rect[3]
+
+
+def test_a_centred_box_is_placed_beside_a_face_and_never_dropped():
+    import numpy as np
+    from echotales.pipeline.pages.grammar_lettering import CostMap
+
+    cm = CostMap.__new__(CostMap)
+    cm.rect, cm.cell, cm.rows, cm.cols = (0, 0, 400, 400), 8, 50, 50
+    cm.cost, cm.occ, cm.faces = np.zeros((50, 50)), np.zeros((50, 50)), [(150, 0, 250, 200)]
+    x, y = cm.best((120, 60), "center", 8, 0)
+    assert x == 140 and y >= 200
+    cm.faces = [(0, 0, 400, 400)]
+    assert cm.best((120, 60), "center", 8, 0) is not None
