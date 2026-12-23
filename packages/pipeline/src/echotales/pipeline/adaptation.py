@@ -690,6 +690,23 @@ def _natural_hair_colour(text: str, source_text: str = "") -> str:
     return _HAIR_FIELD.sub(replace_field, _HAIR_NOUN.sub(replace_noun, text))
 
 
+_EYE_GLOW_REAL = re.compile(
+    r"\b(?:glow\w*|luminescen\w*|radiat\w*|emits?\s+light|lit\s+from\s+within|pale\s+fire)\b",
+    re.I,
+)
+_EYE_FIGURATIVE = re.compile(
+    r"\b(?:(?:gleam|shin|glint)(?:ing)\s+(?:(?:\w+\s+){0,1})?eyes?|eyes?\s+(?:(?:gleam|shin|glint)(?:s|ed|ing)?|shine[sd]?))\b",
+    re.I,
+)
+
+
+def _natural_eye_gaze(text: str, source_text: str = "") -> str:
+    """Turn figurative gleaming/shining eyes into a sharp, lit gaze unless the text states a real glow."""
+    if not text or _EYE_GLOW_REAL.search(text) or _EYE_GLOW_REAL.search(source_text):
+        return text
+    return _EYE_FIGURATIVE.sub("a sharp, lit gaze", text)
+
+
 def _name_once(protected: dict, label: str, keys: set[str]) -> None:
     """One person is named once: RI ch1 p033 named one man four ways and Z-Image drew him twice."""
     name = re.escape(label)
@@ -1878,8 +1895,8 @@ def adapt_board(
                 # still need a neutral fallback light so the raw style lead does not wash the frame one flat colour.
                 protected["lighting"] = _FALLBACK_LIGHT.get(frame.scope, _FALLBACK_ELSEWHERE)
             source_text = " ".join(source_blocks.get(b, "") for b in panel.source_blocks)
-            protected = {k: _natural_hair_colour(v, source_text) for k, v in protected.items()}
-            groups = [_natural_hair_colour(g, source_text) for g in groups]
+            protected = {k: _natural_eye_gaze(_natural_hair_colour(v, source_text), source_text) for k, v in protected.items()}
+            groups = [_natural_eye_gaze(_natural_hair_colour(g, source_text), source_text) for g in groups]
             # The V3 medium leads before framing or scene text.
             tier1 = [
                 *([world_lead] if world_lead else []),

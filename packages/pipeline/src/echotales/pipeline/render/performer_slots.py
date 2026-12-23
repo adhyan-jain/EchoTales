@@ -30,8 +30,8 @@ _CONDITION = re.compile(
     re.I,
 )
 # The spelling in the text is not the spelling a picture needs: "holding onto their wounds" draws a wounded
-# person, "looking on fearfully" a fearful one, "eyes that were gleaming" gleaming eyes.
-_NORMAL = {"wound": "wounded", "wounds": "wounded", "fearfully": "fearful", "gleaming": "gleaming eyes",
+# person, "looking on fearfully" a fearful one, "eyes that were gleaming" a sharp, lit gaze (not glowing eyes).
+_NORMAL = {"wound": "wounded", "wounds": "wounded", "fearfully": "fearful", "gleaming": "sharp, lit gaze",
            "young": "young", "youthful": "young", "middle-aged": "middle-aged", "middle aged": "middle-aged"}
 # A plural group of people, or the distributive "some were ...", marks a sentence that describes the people
 # present. RI ch1 described its besieging crowd ("not just the experienced elders, but also young and talented
