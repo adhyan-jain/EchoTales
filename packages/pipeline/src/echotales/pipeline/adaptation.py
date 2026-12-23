@@ -480,6 +480,13 @@ def _expressive(performer, expression):
 
 
 _BODY_PART = re.compile(r"\b(eyes?|hands?|palms?|fists?|fingers?|lips?|mouth|forehead|brows?|feet|foot|wrists?)\b", re.I)
+_CLOSEUP = re.compile(r"\b(?:extreme[- ]close|close(?:[- ]up)?|insert)\b", re.I)
+_BODY_SUBJECT = re.compile(
+    r"^\s*(?:(?:extreme[- ]|tight )?close[- ]up(?: of)?\s+)?"
+    r"(?:(?:the|a|an|his|her|their|its|one|\w+(?:'s|’s))\s+)*"
+    r"(eyes?|hands?|palms?|fists?|fingers?|lips?|mouth|forehead|brows?|feet|foot|wrists?)\b",
+    re.I,
+)
 _DRESSED_PERSON = re.compile(r"\b(?:robes?|cloth\w*|fabric|folds|embroider\w*|sash\w*|crowns?|hair|faces?|facial|skin|"
                              r"proportions|figures?|anatomy|costumes?|garments?|dress\w*|suits?|coats?|uniforms?|wear\w*)\b", re.I)
 
@@ -494,6 +501,15 @@ def _object_shot(visual):
     part = _BODY_PART.search(re.split(r"[,.;]", visual, maxsplit=1)[0])
     subject = f"a person's {part[1].casefold()}" if part else "one object"
     return f"extreme close-up of {subject} alone, filling the whole frame, the background a soft blur"
+
+
+def _is_body_part_closeup(purpose, shot: str, visual: str) -> bool:
+    """Body-part close-ups carry no place clause or the renderer paints the street across the face or skin."""
+    if _BODY_SUBJECT.search(shot):
+        return True
+    lead = re.split(r"[,.;]", visual, maxsplit=1)[0]
+    is_close = getattr(purpose, "value", purpose) == "insert" or bool(_CLOSEUP.search(shot))
+    return is_close and bool(_BODY_SUBJECT.search(lead))
 
 
 def _name_once(protected: dict, label: str, keys: set[str]) -> None:
@@ -1642,6 +1658,8 @@ def adapt_board(
                 objects, groups, world_setting, props_clause = [], [], "", ""
                 world_lead = _object_lead(world_lead)
                 protected["shot"] = _object_shot(protected.get("visual", ""))
+            if _is_body_part_closeup(panel.purpose, protected.get("shot", ""), protected.get("visual", "")):
+                protected.pop("place", None)
             # The V3 medium leads before framing or scene text.
             tier1 = [
                 *([world_lead] if world_lead else []),
