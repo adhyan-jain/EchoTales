@@ -38,3 +38,18 @@ def test_one_cast_member_alone_is_stated_as_one_figure(tmp_path, story_store, ca
     assert "one single figure" in alone and "one single figure" in floor
     assert "one single figure" not in others and "one single figure" not in pair
     assert "earnest" not in floor and "eyes raised" not in floor
+
+
+def test_one_person_is_named_once_and_two_are_still_listed(tmp_path, story_store, capture_requests):
+    add_chapter(story_store, 3, "Kit waits.", "He waits.", "Kit and Ren wait.")
+    storyboard = board([scene("hall", "hall", 0, 2)], [
+        panel("named", "hall", [0], purpose="beat", emotion="earnest"),
+        panel("unnamed", "hall", [1], "He waits.", purpose="beat"),
+        panel("pair", "hall", [2], "Kit and Ren wait.",
+              [CastMember(entity_id="kit", name="Kit"), CastMember(entity_id="ren", name="Ren")], purpose="beat"),
+    ])
+    render(tmp_path, storyboard, backend="zimage", store=story_store)
+    named, unnamed, pair = [request["prompt"] for request in capture_requests]
+    assert named.count("Kit") == 1 and "present characters" not in named
+    assert unnamed.count("Kit") == 1 and "present characters: Kit" in unnamed
+    assert "present characters: Kit, Ren" in pair

@@ -500,6 +500,16 @@ _COMPANY = re.compile(
     r"someone|somebody|both|two|three|four|several|many|behind (?:him|her))\b|\d", re.I)
 
 
+def _name_once(protected: dict, label: str, keys: set[str]) -> None:
+    """One person is named once: RI ch1 p033 named one man four ways and Z-Image drew him twice."""
+    name = re.escape(label)
+    if re.search(rf"(?<!\w){name}(?!\w)", protected.get("actor_action") or protected.get("visual", ""), re.I):
+        protected.pop("cast", None)
+        protected.pop("visibility", None)
+    for key in keys & protected.keys():
+        protected[key] = re.sub(rf"^(?:the )?{name}(?::\s*|\s+)", "", protected[key], flags=re.I)
+
+
 def _face_prompt(panel, member, entry, reference_info, traits, token_counter, *, absent=None, facts=()):
     """A crop gets its own portrait description and the same scene-local medium and lighting."""
     from echotales.pipeline.bible.world_style import NEUTRAL_STYLE_ANCHOR
@@ -1627,6 +1637,10 @@ def adapt_board(
                     and panel.purpose != Purpose.INSERT and not is_anonymous(panel.cast[0].entity_id)
                     and not _COMPANY.search(protected.get("visual", ""))):
                 protected["cast_count"] = "one single figure"
+            if backend == "zimage" and len(panel.cast) == 1 and not panel.withheld and not groups:
+                _name_once(protected, labels[panel.cast[0].entity_id],
+                           {"acting", "visibility", panel.cast[0].entity_id, *wardrobe,
+                            *(k for k in protected if k.startswith("reviewed_"))})
             design_keys = set(reference_info.get("design_clauses") or {}) if not panel.withheld else set()
             scene_keys = ("shot", "cast", "cast_count", "actor_action", "orientation", "place", "weather", "visual")
             object_alone = backend == "zimage" and panel.purpose == Purpose.INSERT and not panel.cast
