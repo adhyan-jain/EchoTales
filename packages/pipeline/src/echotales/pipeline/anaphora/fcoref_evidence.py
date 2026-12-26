@@ -28,9 +28,9 @@ from echotales.pipeline.mentions.lexicon import Lexicon
 
 log = logging.getLogger(__name__)
 
-_THIRD_SINGULAR_PRONOUNS = frozenset(
-    {"he", "him", "his", "himself", "she", "her", "hers", "herself"}
-)
+_MALE_3SG_PRONOUNS = frozenset({"he", "him", "his", "himself"})
+_FEMALE_3SG_PRONOUNS = frozenset({"she", "her", "hers", "herself"})
+_THIRD_SINGULAR_PRONOUNS = _MALE_3SG_PRONOUNS | _FEMALE_3SG_PRONOUNS
 _FIRST_SINGULAR_PRONOUNS = frozenset({"i", "me", "my", "mine", "myself"})
 _SECOND_PERSON_PRONOUNS = frozenset({"you", "your", "yours", "yourself"})
 _REJECTED_PRONOUNS = frozenset(
@@ -54,13 +54,27 @@ _PLURAL_DETERMINER = re.compile(
     r"^(?:these|those|both|two|three|four|five|six|several|many|some|all|most|few)\b",
     re.I,
 )
+_POSSESSIVE_LED_NP = re.compile(
+    r"^(?:my|your|our|his|her|their|its|the\s+(?:two|three|four|five|pair|couple))\b",
+    re.I,
+)
+_POSSESSIVE_CLITIC_TAIL = re.compile(r"^(?:['\u2019]s|['\u2019])(?=\W|$)")
+_MALE_HONORIFIC_RE = re.compile(
+    r"^(?:mr|sir|lord|master|father|brother|uncle|king|prince)\.?\b",
+    re.I,
+)
+_FEMALE_HONORIFIC_RE = re.compile(
+    r"^(?:mrs|miss|ms|lady|madam|madame|mother|sister|aunt|queen|princess)\.?\b",
+    re.I,
+)
 _PLURAL_HEAD_NOUN = re.compile(
     r"(?:men|women|people|sisters|brothers|girls|boys|children|parents|friends|"
     r"gentlemen|ladies|servants|officers|soldiers|guests|others)$",
     re.I,
 )
 _PERSON_ENTITY_LABELS = frozenset({"", "character", "person"})
-_DEFAULT_MODES = frozenset({"3sg_pron", "1sg_pron", "nom"})
+_DEFAULT_MODES = frozenset({"3sg_pron", "nom"})
+_DEFAULT_MAX_ANCHOR_DISTANCE = 1500
 _MAX_CHUNK_CHARS = 12_000
 FCOREF_MODEL_ID = "biu-nlp/f-coref"
 
@@ -156,7 +170,7 @@ def classify_coref_span(
         return None
     if any(ch in s for ch in '",;!?()[]'):
         return None
-    if _PLURAL_DETERMINER.match(s) or _PLURAL_HEAD_NOUN.search(words[-1].strip(".,'s")):
+    if _PLURAL_DETERMINER.match(s) or _POSSESSIVE_LED_NP.match(s) or _PLURAL_HEAD_NOUN.search(words[-1].strip(".,'s")):
         return None
     alias_type, _conf = classify_alias_type(s, lexicon=lexicon)
     if alias_type.enters_graph:
@@ -236,6 +250,38 @@ def _is_person_anchor(mention: Mention) -> bool:
     return label in _PERSON_ENTITY_LABELS
 
 
+def _span_matches_anchor(ch_text: str, a: int, b: int, mlo: int, mhi: int) -> bool:
+    """Return True when `[a, b)` denotes `[mlo, mhi)` as its head rather than modifying a post-head noun."""
+    if max(a, mlo) >= min(b, mhi):
+        return False
+    if b > mhi:
+        tail = ch_text[mhi:b].strip()
+        # Reject possessive-modifier NPs ("Elizabeth's brother") and conjoined/post-modified spans
+        # while allowing bare possessive clitics ("Mr. Bennet 's") or trailing punctuation.
+        tail_wo_clitic = _POSSESSIVE_CLITIC_TAIL.sub("", tail).strip()
+        if any(ch.isalnum() for ch in tail_wo_clitic):
+            return False
+    return True
+
+
+def _pronoun_gender(surface: str) -> str | None:
+    low = surface.strip().casefold()
+    if low in _MALE_3SG_PRONOUNS:
+        return "M"
+    if low in _FEMALE_3SG_PRONOUNS:
+        return "F"
+    return None
+
+
+def _honorific_gender(text: str) -> str | None:
+    s = text.strip()
+    if _FEMALE_HONORIFIC_RE.match(s):
+        return "F"
+    if _MALE_HONORIFIC_RE.match(s):
+        return "M"
+    return None
+
+
 def apply_coref_evidence(
     store: Store,
     novel_id: str,
@@ -245,6 +291,7 @@ def apply_coref_evidence(
     lexicon: Lexicon | None = None,
     allow_modes: frozenset[str] = _DEFAULT_MODES,
     conflict_policy: str = "decline",
+    max_anchor_distance: int | None = _DEFAULT_MAX_ANCHOR_DISTANCE,
     device: str | None = None,
     commit_every: int = 25,
 ) -> FCorefReport:
@@ -332,8 +379,10 @@ def apply_coref_evidence(
             report.clusters_seen += 1
             anchors: list[tuple[int, int, Mention]] = []
             for a, b in cl:
+                if b <= a or a < 0 or b > len(ch_text):
+                    continue
                 for mlo, mhi, m in abs_mentions:
-                    if max(a, mlo) < min(b, mhi) and _is_person_anchor(m):
+                    if _is_person_anchor(m) and _span_matches_anchor(ch_text, a, b, mlo, mhi):
                         anchors.append((a, b, m))
                         break
             if not anchors:
@@ -342,6 +391,22 @@ def apply_coref_evidence(
 
             anchor_targets = {m.target_id for _, _, m in anchors if m.target_id}
             if conflict_policy == "decline" and len(anchor_targets) > 1:
+                report.declined_conflicts += 1
+                continue
+
+            pron_genders = {
+                g
+                for a, b in cl
+                if 0 <= a < b <= len(ch_text) and (g := _pronoun_gender(ch_text[a:b])) is not None
+            }
+            if len(pron_genders) > 1:
+                report.declined_conflicts += 1
+                continue
+
+            anchor_genders = {
+                g for _a, _b, m in anchors if (g := _honorific_gender(m.text)) is not None
+            }
+            if len(anchor_genders) == 1 and pron_genders and pron_genders != anchor_genders:
                 report.declined_conflicts += 1
                 continue
 
@@ -363,6 +428,17 @@ def apply_coref_evidence(
                     report.skipped_layer_boundary += 1
                     continue
 
+                if max_anchor_distance is not None:
+                    near_anchors = [
+                        anc
+                        for anc in same_tl_anchors
+                        if min(abs(a - anc[0]), abs(a - anc[1])) <= max_anchor_distance
+                    ]
+                    if not near_anchors:
+                        continue
+                else:
+                    near_anchors = same_tl_anchors
+
                 surf = ch_text[a:b]
                 kind_res = classify_coref_span(surf, lexicon=lex)
                 if kind_res is None:
@@ -374,18 +450,18 @@ def apply_coref_evidence(
                 if alias_type.enters_graph:
                     alias_type = AliasType.GENERIC_DESCRIPTOR
 
-                tl_targets = {anc[2].target_id for anc in same_tl_anchors}
+                tl_targets = {anc[2].target_id for anc in near_anchors}
                 if conflict_policy == "decline" and len(tl_targets) > 1:
                     continue
 
                 if len(tl_targets) == 1:
-                    chosen = same_tl_anchors[0][2]
+                    chosen = near_anchors[0][2]
                 else:
-                    preceding = [anc for anc in same_tl_anchors if anc[0] <= a]
+                    preceding = [anc for anc in near_anchors if anc[0] <= a]
                     chosen = (
                         max(preceding, key=lambda x: x[0])[2]
                         if preceding
-                        else min(same_tl_anchors, key=lambda x: abs(x[0] - a))[2]
+                        else min(near_anchors, key=lambda x: abs(x[0] - a))[2]
                     )
 
                 seq += 1
