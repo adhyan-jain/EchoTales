@@ -20,10 +20,12 @@ import contextlib
 import os
 import re
 import time
+from dataclasses import replace
 
 import httpx
 from echotales.core.loss_audit import record_interstage_loss
 from echotales.pipeline.llm.base import (
+    LLMError,
     LLMProvider,
     LLMRequest,
     LLMResult,
@@ -99,6 +101,7 @@ class OllamaProvider(LLMProvider):
                 "temperature": request.temperature,
                 "num_ctx": self.num_ctx,
                 "num_predict": request.max_tokens,
+                **request.extra.get("options", {}),
             },
         }
         if self._model.startswith("qwen3"):
@@ -177,3 +180,32 @@ class OllamaProvider(LLMProvider):
 
     def close(self) -> None:
         self._client.close()
+
+
+class PatientOllama(OllamaProvider):
+    """For runs nobody watches: a failed or cut-off answer is asked again, differently and with more room.
+
+    At temperature 0 or a fixed seed the same request fails the same way on every rerun, so one bad answer would stop a
+    chapter for good. All layers go to the card (`num_gpu`): when it is too full the call fails and is tried again,
+    where ollama's default would put the rest in system RAM without saying so.
+    """
+
+    tries = 3
+    wait = 20.0
+
+    def complete(self, request: LLMRequest, schema: type[SchemaT]) -> LLMResult[SchemaT]:
+        options = {"num_gpu": 999, **request.extra.get("options", {})}
+        for k in range(self.tries):
+            if k:
+                options = {**options, "seed": int(options.get("seed", 0)) + 100 * k,
+                           "temperature": max(float(options.get("temperature", request.temperature)), 0.3)}
+            asked = replace(request, max_tokens=request.max_tokens * (k + 1), extra={**request.extra, "options": options})
+            try:
+                return super().complete(asked, schema)
+            except LLMError as exc:
+                if k == self.tries - 1:
+                    raise
+                print(f"{request.stage}: asked again after {type(exc).__name__}: {str(exc)[:200]}", flush=True)
+                if isinstance(exc, LLMUnavailable):
+                    time.sleep(self.wait)
+        raise AssertionError("unreachable")

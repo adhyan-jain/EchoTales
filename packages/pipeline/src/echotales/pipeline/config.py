@@ -9,10 +9,11 @@ between them -- the router picks providers, and every stage sees the same
 from __future__ import annotations
 
 import json
+import os
 from enum import StrEnum
 from pathlib import Path
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 #: Repo-root `config.json` -- plain JSON on purpose, for values a human
@@ -117,6 +118,12 @@ class ModelBackend(StrEnum):
     OLLAMA = "ollama"
 
 
+def _ollama_host() -> str:
+    """OLLAMA_HOST as a URL (ollama also accepts a bare host:port), else the default port."""
+    host = os.environ.get("OLLAMA_HOST") or "http://localhost:11434"
+    return host if "://" in host else f"http://{host}"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="ECHOTALES_",
@@ -134,7 +141,8 @@ class Settings(BaseSettings):
     # bare tag because that is what is installed locally; the `-instruct`
     # suffix is a separate tag that must be pulled explicitly.
     llm_local_model: str = "qwen2.5:7b"
-    llm_local_host: str = "http://localhost:11434"
+    # A private server is named by OLLAMA_HOST; a fixed port here sent the caption pass past it to the shared one.
+    llm_local_host: str = Field(default_factory=_ollama_host)
     llm_local_timeout: float = 180.0
     llm_local_num_ctx: int = 8192
 

@@ -34,6 +34,7 @@ _WIDTH = 800
 _GUTTER = 24
 _BAND_PAD = 32
 _BAND_GAP = 8
+_WORDY = 26  # words that covered the person in a half-width picture (chapter 1, 2026-12-24)
 _CAPTION_KINDS = {LetterKind.NARRATION, LetterKind.TIME_PLACE, LetterKind.NAME_CARD, LetterKind.POEM}
 
 
@@ -471,6 +472,9 @@ def export_adaptation(board: Storyboard, plan: dict, images: dict[str, Path], ou
                     if panel.shape != Shape.TEXT_ONLY and path is not None and Path(path).is_file():
                         with Image.open(path) as source:
                             ratio = source.width / source.height
+                    wordy = sum(len(gl.letter_display_text(letter).split()) for source in (panel, *(
+                        board.panels[j] for j in folded_sources.get(panel.panel_id, ())))
+                        for letter in source.letters if not _display_omitted(letter)) > _WORDY
                     has_card = any(_is_card_letter(letter, modalities) for letter in panel.letters)
                     wide = (
                         (ratio is not None and ratio >= 1.5)
@@ -478,11 +482,22 @@ def export_adaptation(board: Storyboard, plan: dict, images: dict[str, Path], ou
                         or panel.purpose in {Purpose.HERO, Purpose.ESTABLISHING}
                         or panel.shape in {Shape.WIDE, Shape.BLEED, Shape.TEXT_ONLY}
                         or has_card
+                        or wordy
                     )
                     row_items.append(RowItem(i, wide, ratio))
                 rows = layout_page_rows(row_items, _WIDTH, gutter=_GUTTER)
             else:
                 rows = [[i] for i in page]
+            def _slot_height(frame: Image.Image, cards: list[dict]) -> int:
+                return frame.height + sum(_GUTTER + card["image"].height for card in cards)
+
+            # Captions that will not fit over a half-width face go under it, which left a blank hole beside them.
+            for row in [r for r in rows if len(r) > 1]:
+                half = (_WIDTH - _GUTTER * (len(row) - 1)) // len(row)
+                heights = [_slot_height(*get_rendered(panels[i], half)[:2]) for i in row]
+                if min(heights) < 0.85 * max(heights):
+                    at = rows.index(row)
+                    rows[at:at + 1] = [[i] for i in row]
             row_tiles = []
             for row in rows:
                 tile_width = (_WIDTH - _GUTTER * (len(row) - 1)) // len(row)
@@ -508,9 +523,6 @@ def export_adaptation(board: Storyboard, plan: dict, images: dict[str, Path], ou
                         if current.is_hero_beat or current.purpose == Purpose.HERO
                         else 48
                     )
-
-            def _slot_height(frame: Image.Image, cards: list[dict]) -> int:
-                return frame.height + sum(_GUTTER + card["image"].height for card in cards)
 
             height = sum(max(_slot_height(frame, cards) for _, frame, cards in row) for row in row_tiles) + sum(gaps) + _GUTTER
             canvas = Image.new("RGB", (_WIDTH, height), "white")

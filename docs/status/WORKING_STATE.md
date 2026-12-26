@@ -1,12 +1,25 @@
 # Working state (read this first after a context reset)
 
 One screen, rewritten in place. History goes to `docs/HANDOFF.md`; this file only holds what the next step needs.
-Last updated: 2026-12-23.
+Last updated: 2026-12-25.
 
-## Goal
-RI ch1, then LotM ch1, then ORV ch1 as colour manhwa the owner would show people. Local models only, 8 GB, no offload.
+## Goal (owner, 2026-12-24)
+All of Reverend Insanity volume 1 (chapters 1-199) as coloured manga at human level: one PDF and one webtoon per chapter,
+no hand-written input for any chapter, local models only, 8 GB, no offload. Days of running are fine.
+
+1. **World knowledge** of all 199 chapters, checked against the hand facts of chapter 1 and 100 random quotes.
+2. **Learning rounds:** two pages from each of chapters 1, 3, 13, 28, 47, 84, 129 and 149. List the faults by cause, fix
+   the prompts or the pipeline, never a single panel, and repeat. Chapters 34, 110, 141 and 185 are held out: never tuned on.
+3. **Lock the recipe** when the held-out pages pass the checklist. The owner approves the main faces once.
+4. **Run the volume** in story order, resumable, about 40-45 pictures per chapter. Every chapter is viewed.
+
+Page checklist: right person, look and era; right place and time of day; right speaker on every balloon; the action and
+the feeling of the text are visible; a reader can follow without the novel. A wrong person, place or speaker fails the
+page. At most 1 panel in 20 may show a visible drawing fault.
 
 ## Owner's current feedback (newest first)
+0. 2026-12-24: the two elders looked like they were hugging and bowing to each other; many pictures make no sense as a
+   story; the surrounded lead was drawn alone every time. Judge pictures in story order against the real manhua, not one by one.
 1. 2026-12-22 late: images are better and "them being different looking is pretty good", but **everyone has the same
    emotion**, **quality and detailing are below what was shown before**, and we must **extract world-level knowledge
    and understand the power system**.
@@ -19,6 +32,29 @@ The owner chose v3 over trial style B: "decent but the style for reverend insani
 staging, close-ups, redraw) stay. The approved-style table is unchanged; runs pass the v3 text with `--style-file`.
 
 ## Decisions made by Claude (not owner-approved, reversible)
+- 2026-12-25, after a code review, tested without pictures: a failed model answer is asked three times and then the passage
+  itself is drawn, so one bad answer cannot stop a chapter; a chapter with an unread part is not saved as read; words of a
+  folded beat are still lettered; a remembered age no longer makes a grown person young; after 64 undescribed people, faces
+  repeat (told apart by hair, age and dress). The image model loads with about 3 GB less RAM (checked on the GPU).
+- 2026-12-25: places that are no place ("sky and earth") are refused and asked again; a crowded indoor scene alternates the
+  camera side. Not yet seen on a reread or a redraw of chapter 1.
+- 2026-12-25: read from the prompts, not yet seen on pictures (run `v8-whole-chapter`). A scene with no stated hour takes it
+  from its own words or the scene before it; clothes last from scene to scene; a view of kneeling rows names what stands in
+  front of them; remembered moments wear their own world's dress; six more ways of speaking replace "mouth open"; the lead's
+  pale skin is a casting choice; nobody is drawn behind a person who is alone.
+- 2026-12-24: lettering reads strictly downwards or sideways, and a balloon that would cover a large face goes under the
+  picture. A face shorter than 12% of the picture counts as part of a crowd and may be covered. A picture with more than
+  26 words gets a full row and, when they are spoken, is drawn wide. Checked on all five pages of `v7-clean-directions`.
+- 2026-12-24: when the narration of a scene says a person is wounded, every picture of them in that scene shows blood.
+- 2026-12-24: looks from behind and close shots of the eyes are written by code; the 8B director's own sentences for them
+  drew the same person twice and a hand instead of the eyes. Check on pictures: run `v8-whole-chapter`.
+- 2026-12-24: lookalike limit for the comic route's portraits raised from 0.79 to 0.955, and a twice-refused face is kept.
+  On 25 portraits two pictures of one person score 0.95-0.98 and different people 0.72-0.97, so no limit separates them
+  cleanly; 0.79 left 10 of 12 people with no steady face. The face pass is now also told each picture's expression.
+  Not yet seen on real pictures: run `v6-faces-and-places` (chapter 1, opening scene) is the check.
+- 2026-12-24: no second model pass over the world facts. Tried on 4 chapters: it removed 14 of the 112 facts the plain
+  rules keep, some of them good, and would cost about 330 calls for 66 chapters. Facts that only repeat their subject
+  are now dropped by code.
 - Every drawn panel gets a light: stated later in the same segment and place, else a plain low key.
 - Clan head: the beard, the silver crown and the exact age "fifty" are design choices taken from the v3 look; hair,
   sideburns, middle age and white robes are from the text. Portrait candidates await Claude's pick.
@@ -37,6 +73,8 @@ staging, close-ups, redraw) stay. The approved-style table is unchanged; runs pa
   novel, and nothing reads the ladders yet.
 
 ## Latest run
+Chapter 1 on the new comic route, all four scenes: `v8-whole-chapter` in `data/scratch/sprint/RI/novels/RI/adaptations/ch1/`,
+started 2026-12-24, log `data/scratch/sprint/comic_ch1_v8.txt`. Before it, on the old route:
 RI ch1 `v16_v3-colour` is complete (28 pages) and was sent to the owner on 2026-12-23; no verdict yet. Honest notes are in
 `data/novels/RI/panels/ch1/VERSIONS.md`. Fixed backgrounds, body-part close-ups, repeated shots and rank ladders in staging
 are briefed for agy and not started: the owner paused that work.

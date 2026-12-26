@@ -144,12 +144,19 @@ def register_cast_portrait(record: VisualAssetRecord, *, novel_root: Path, selec
     return manifest
 
 
+#: Past the last block of any chapter, and still before the next one.
+_CHAPTER_END = 99_999
+
+
 def resolve_member_personas(resolver, member, position, cutoff):
     """Preserve valid pins while recovering bodies changed by a persona rebuild.
 
     RI ch1's old board pinned the previous body after its interval ended; the
-    replacement must still be certain and disclosed at this panel's cutoff.
+    replacement must still be certain, and disclosed by the end of this panel's chapter: a page is drawn by someone
+    who has read the chapter. With the panel's own block as the cutoff, the boy at the window was drawn as the old
+    man he had been, because the text says he was reborn only a few lines further down.
     """
+    cutoff = DiscoursePosition(chapter=cutoff.chapter, offset=_CHAPTER_END)
     state = resolver.state_of(member.entity_id, target_kind=TargetKind.SELF,
                               position=position, knowledge_pos=cutoff, include_plausible=False)
     personas = set(state.persona_ids)
@@ -263,7 +270,7 @@ def references_for_panel(store, board, panel, *, data_root, manifest_cache=None,
                                                                       position=position, knowledge_pos=cutoff)
             # V6's shared crown overrode sourced outfits. Keep the same bitemporal
             # scope as the appearance clauses, but track clothing by wearer.
-            values = {a.key: a.value for a in attrs if a.key in APPEARANCE_KEYS and a.key not in ATTIRE_KEYS and a.value}
+            values = {a.key: a.value for a in attrs if a.key in (*APPEARANCE_KEYS, "age") and a.key not in ATTIRE_KEYS and a.value}
             attire = {a.key: a.value for a in attrs if a.key in ATTIRE_KEYS and a.value}
             if attire:
                 result['attire'][member.entity_id] = next(attire[key] for key in ATTIRE_KEYS if key in attire)

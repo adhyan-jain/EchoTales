@@ -127,6 +127,31 @@ def hf_name(gguf_name: str) -> str | None:
     return f"layers.{i}.{_GGUF_TO_HF[key]}.{suffix}"
 
 
+def dequantized(data, kind, dequantize, device: str = "cuda", rows: int = 4096):
+    """A quantised table as bf16 on `device`, a few rows at a time. Whole, the 151,936-row word table stood in RAM as
+    1.5 GB of float32 beside its bf16 copy, and other programs' memory use then stopped the draw (2026-12-25)."""
+    import torch
+
+    parts = [torch.from_numpy(dequantize(data[i:i + rows], kind)).to(torch.bfloat16).to(device)
+             for i in range(0, len(data), rows)]
+    return torch.cat(parts)
+
+
+def gguf_tensors(path: Path, device: str = "cuda") -> dict[str, object]:
+    """The file's tensors by name, each sent to `device` straight from the mapped file. Given the path, diffusers first
+    copies the whole 3.9 GB file into RAM."""
+    import gguf
+    import torch
+    from diffusers.quantizers.gguf.utils import GGUFParameter
+
+    plain = (gguf.GGMLQuantizationType.F32, gguf.GGMLQuantizationType.F16)
+    out: dict[str, object] = {}
+    for t in gguf.GGUFReader(str(path)).tensors:
+        weights = torch.from_numpy(t.data).to(device)
+        out[t.name] = weights if t.tensor_type in plain else GGUFParameter(weights, quant_type=t.tensor_type)
+    return out
+
+
 def _verify_component(model: object, name: str) -> None:
     try:
         verify_placement(model)
@@ -187,11 +212,14 @@ class LocalZImageWorker:
             name = hf_name(t.name)
             if name is None:
                 continue
+            mod_path, pname = name.rsplit(".", 1)
+            mod = get(mod_path)
+            if not isinstance(mod, torch.nn.Linear) and t.tensor_type not in plain:
+                setattr(mod, pname, torch.nn.Parameter(dequantized(t.data, t.tensor_type, dequantize), requires_grad=False))
+                continue
             arr = t.data if t.tensor_type in plain else dequantize(t.data, t.tensor_type)
             w = torch.from_numpy(np.ascontiguousarray(arr).astype(np.float32, copy=False))
             w = w.reshape(tuple(reversed(t.shape))).to(torch.bfloat16)
-            mod_path, pname = name.rsplit(".", 1)
-            mod = get(mod_path)
             if isinstance(mod, torch.nn.Linear):
                 lin = Linear4bit(mod.in_features, mod.out_features, bias=False, compute_dtype=torch.bfloat16,
                                  quant_type="nf4", device="meta")
@@ -270,7 +298,7 @@ class LocalZImageWorker:
             started = time.time()
             base = str(self.root / "base")
             transformer = ZImageTransformer2DModel.from_single_file(
-                str(self.root / TRANSFORMER_FILE), config=base, subfolder="transformer",
+                gguf_tensors(self.root / TRANSFORMER_FILE), config=base, subfolder="transformer",
                 quantization_config=GGUFQuantizationConfig(compute_dtype=torch.bfloat16), torch_dtype=torch.bfloat16, local_files_only=True, device="cuda",
             ).to("cuda")
             vae = AutoencoderKL.from_pretrained(base, subfolder="vae", torch_dtype=torch.bfloat16, local_files_only=True).to("cuda")

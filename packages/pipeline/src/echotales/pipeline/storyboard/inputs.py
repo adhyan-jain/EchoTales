@@ -277,11 +277,38 @@ def _clone(scene: Scene, b0: int, b1: int, *, from_graph: bool) -> Scene:
     return Scene(b0, b1, layer=scene.layer, story_time=scene.story_time, place=scene.place, from_graph=from_graph)
 
 
-def load_chapter(store: Store, novel_id: str, chapter: float) -> ChapterInput:
+#: A block that opens with a translator's, editor's or author's label, or the credit line. One was read as story and staged.
+_NOTE = re.compile(r"""^[\s\[({【*]*(?:(?:translator|editor|author)(?:(?:['’]s|s['’])?\s+notes?\b\s*(?:[:\-–\])】.]|$)|\s*:)
+    |(?:t\s*/?\s*l|t\s*/?\s*n|e\s*/?\s*d)(?:['’]s)?\s+notes?\b
+    |(?:t\s*/\s*[ln]|e\s*/\s*[nd])\b|t[ln]\s*:)""", re.I | re.X)
+
+
+def _join_asides(spans: list[Any], text: str) -> list[Any]:
+    """Put a few words marked as speech or thought inside a narrated sentence back into that sentence.
+
+    A title and a quoted single word in the middle of a sentence were given a speaker and drawn as balloons. Such a piece
+    has no closing punctuation of its own and follows a word; speech is introduced by punctuation.
+    """
+    out: list[Any] = []
+    rest = list(spans)
+    while rest:
+        sp = rest.pop(0)
+        words = sp.text.strip().rstrip("\"'”’")
+        if (str(sp.span_type) in _SPEECH_KINDS | _THOUGHT_KINDS and out and rest and out[-1].text.rstrip()[-1:].isalnum()
+                and all(str(s.span_type) not in _SPEECH_KINDS | _THOUGHT_KINDS for s in (out[-1], rest[0]))
+                and words[-1:].isalnum() and len(words.split()) <= 4):
+            before, after = out.pop(), rest.pop(0)
+            sp = before.model_copy(update={"end": after.end, "text": text[before.start:after.end]})
+        out.append(sp)
+    return out
+
+
+def load_chapter(store: Store, novel_id: str, chapter: float, *, contract: bool = True) -> ChapterInput:
+    """The planner's view of a chapter. `contract=False` is for the reader that writes the contract: it must not read its own last answer."""
     ch = store.get_chapter(novel_id, chapter)
     if ch is None:
         raise ValueError(f"{novel_id} has no chapter {chapter:g}")
-    blocks = {b.index: b.text for b in ch.blocks if b.block_type.is_story_content}
+    blocks = {b.index: b.text for b in ch.blocks if b.block_type.is_story_content and not _NOTE.match(b.text)}
     if not blocks:
         raise ValueError(f"{novel_id} chapter {chapter:g} has no story blocks")
 
@@ -310,7 +337,7 @@ def load_chapter(store: Store, novel_id: str, chapter: float) -> ChapterInput:
             lines.append(Line(f"s{k}", b, "narration", blocks[b].strip(), span_id=f"{novel_id}:{chapter:g}:b{b}"))
             k += 1
             continue
-        for sp in sps:
+        for sp in _join_asides(sps, blocks[b]):
             stype = str(sp.span_type)
             kind = "speech" if stype in _SPEECH_KINDS else "thought" if stype in _THOUGHT_KINDS else "narration"
             sid, sname = speaker_of(sp.speaker_self_id) if kind != "narration" else (None, "")
@@ -325,9 +352,10 @@ def load_chapter(store: Store, novel_id: str, chapter: float) -> ChapterInput:
 
     inp = ChapterInput(novel_id, chapter, blocks, lines, roster, scenes)
     refresh_presence(store, inp)
-    from echotales.pipeline.storyboard.story_contract import apply_input_contract
+    if contract:
+        from echotales.pipeline.storyboard.story_contract import apply_input_contract
 
-    apply_input_contract(inp, store.path)
+        apply_input_contract(inp, store.path)
     return inp
 
 

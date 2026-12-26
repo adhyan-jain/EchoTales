@@ -1,6 +1,7 @@
 """Synthetic checks for speaker tails, lettering legibility, and overflow."""
 
 import sys
+from itertools import pairwise
 from types import SimpleNamespace
 
 import numpy as np
@@ -168,3 +169,38 @@ def test_a_footnote_number_is_evidence_but_is_not_drawn() -> None:
     letter = Letter(kind=LetterKind.SPEECH, text="An old driver [1].", source_span_id="s1", speaker_id="a")
     assert gl.letter_display_text(letter) == "An old driver."
     assert letter.text == "An old driver [1]."
+
+
+def _speeches(*texts):
+    style, layer = StyleTable(width=800), LayerStyle()
+    return style, layer, [gl.measure(i, Letter(kind=LetterKind.SPEECH, text=t, source_span_id=f"s{i}", speaker_id="a"),
+                                     style, layer, panel_w=388, panel_h=600) for i, t in enumerate(texts)]
+
+
+def test_a_later_balloon_is_never_above_or_left_of_the_one_before_even_to_spare_a_face():
+    style, layer, measured = _speeches("Come down from there at once.", "We have waited long enough.", "Answer me now.")
+    placed, over = gl.place_panel("p", (0, 0, 388, 600), measured, style=style, layer=layer, weight=None,
+                                  faces={"a": (90, 250, 300, 560)}, obstacles=[], centroid=None)
+    for (_, one, _), (_, two, _) in pairwise(placed):
+        assert two[1] >= one[3] or (two[1] >= one[1] and two[0] >= one[2])
+    # What found no room is the tail of the reading order, not a hole in it.
+    gone = [o.idx for o in over if o.reason == "carry_next_panel"]
+    assert [m.idx for m, _, _ in placed] + gone == [0, 1, 2]
+
+
+def test_words_go_below_the_picture_before_they_cover_a_large_face_but_may_cover_a_tiny_one():
+    style, layer, measured = _speeches("Come down from there at once.")
+    big, over = gl.place_panel("p", (0, 0, 388, 600), measured, style=style, layer=layer, weight=None,
+                               faces={"a": (10, 10, 380, 590)}, obstacles=[], centroid=None)
+    assert not big and [o.reason for o in over] == ["carry_next_panel"]
+    crowd = [(x, y, x + 30, y + 40) for x in range(0, 388, 40) for y in range(0, 600, 50)]
+    small, over = gl.place_panel("p", (0, 0, 388, 600), measured, style=style, layer=layer, weight=None,
+                                 faces={}, avoid_faces=crowd, obstacles=[], centroid=None)
+    assert len(small) == 1 and not over
+
+
+def test_the_one_person_drawn_large_speaks_though_onlookers_have_faces_too():
+    large, tiny = (100, 100, 300, 350), (10, 10, 30, 40)
+    cast = [CastMember(entity_id="a", name="A", persona_id="", look_id="", invented=False, look="x", look_source="")]
+    assert gl.map_speakers_to_boxes(cast, [tiny, large]) == {"a": large}
+    assert gl.map_speakers_to_boxes(cast, [large, (320, 100, 380, 340)]) == {}

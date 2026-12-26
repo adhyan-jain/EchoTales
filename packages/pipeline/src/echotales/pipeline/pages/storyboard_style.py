@@ -25,7 +25,7 @@ class LayerStyle:
     sfx_fill: RGB = (220, 40, 70)
     sfx_edge: RGB = (255, 255, 255)
     caption_fill: RGB = (242, 239, 233)
-    caption_ink: RGB = (60, 56, 50)
+    caption_ink: RGB = (26, 24, 22)
     caption_edge: RGB = (155, 148, 138)
     #: Inset frame colour for this layer's insets (imagined gets a cool glow on top of it).
     frame: RGB = (255, 255, 255)

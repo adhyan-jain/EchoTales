@@ -240,6 +240,7 @@ def test_long_balloon_splits_at_boundaries_in_a_400px_tile(
 ):
     # Two columns plus the regular gutter give an exact 400 px art tile.
     monkeypatch.setattr(adapt_export, "_WIDTH", 824)
+    monkeypatch.setattr(adapt_export, "_WORDY", 99)  # by itself this much talk now takes a whole row
     monkeypatch.setattr(
         anchor,
         "detect_panel_boxes",
@@ -260,16 +261,17 @@ def test_long_balloon_splits_at_boundaries_in_a_400px_tile(
         _panel("spare", _letter("Wait.", LetterKind.SPEECH)),
     ]
     # Thought balloons have more padding around the words and need taller art for three chunks.
-    art_h = 900 if kind == LetterKind.THOUGHT else 620
+    art_h = 900 if kind == LetterKind.THOUGHT else 590
     result, comic = _export(tmp_path, panels, size=(400, art_h))
     assert comic["layout"][0]["rect"][2] == 400
-    assert result["letters"][0]["fragments"] == fragments
+    # Widened balloons may hold two sentences each; a cut anywhere but a sentence end is the fault.
+    pieces = result["letters"][0]["fragments"]
+    assert 2 <= len(pieces) <= 3 and all(any(piece.endswith(end) for end in fragments) for piece in pieces)
     assert " ".join(result["letters"][0]["fragments"]) == " ".join(display.split())
     balloons = [x for x in drawn_letters if x[0].letter.source_span_id == "span-Source wording."]
-    assert 2 <= len(balloons) <= 3
     assert comic["overflow"] == []
-    assert [gl.letter_display_text(m.letter) for m, _, _, _ in balloons] == fragments
-    assert [m.continued for m, _, _, _ in balloons] == [False, True, True]
+    assert [gl.letter_display_text(m.letter) for m, _, _, _ in balloons] == pieces
+    assert [m.continued for m, _, _, _ in balloons] == [False] + [True] * (len(pieces) - 1)
     assert balloons[0][2] is not None and all(tip is None for _, _, tip, _ in balloons[1:])
     for m, (x0, y0, x1, y1), _, _ in balloons:
         assert m.font_px >= 16

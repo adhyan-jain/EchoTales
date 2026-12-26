@@ -8,6 +8,7 @@ family only, so the request every other model receives stays byte-for-byte what 
 from __future__ import annotations
 
 import httpx
+import pytest
 from echotales.pipeline.llm.base import LLMRequest
 from echotales.pipeline.llm.ollama import OllamaProvider
 from pydantic import BaseModel
@@ -75,3 +76,29 @@ def test_split_think_separates_trace_and_answer_and_an_unfinished_trace_has_no_a
     assert split_think("<think>a</think>b") == ("<think>a</think>", "b")
     assert split_think("no trace") == ("", "no trace")
     assert split_think("<think>cut off while thinking {")[1] == ""
+
+
+def test_the_patient_client_asks_again_differently_and_never_spills_to_ram(monkeypatch):
+    from echotales.pipeline.llm.base import LLMError, LLMRequest
+    from echotales.pipeline.llm.ollama import OllamaProvider, PatientOllama
+
+    asked = []
+
+    def complete(self, request, schema):
+        asked.append(request)
+        if len(asked) < 3:
+            raise LLMError("cut off")
+        return "answer"
+
+    monkeypatch.setattr(OllamaProvider, "complete", complete)
+    request = LLMRequest(stage="s", prompt="p", max_tokens=500, extra={"options": {"seed": 7}})
+    assert PatientOllama("m").complete(request, dict) == "answer"
+    assert [r.max_tokens for r in asked] == [500, 1000, 1500]
+    assert len({r.extra["options"]["seed"] for r in asked}) == 3
+    assert {r.extra["options"]["num_gpu"] for r in asked} == {999}
+    assert request.extra == {"options": {"seed": 7}}
+
+    asked.clear()
+    monkeypatch.setattr(OllamaProvider, "complete", lambda *a: (_ for _ in ()).throw(LLMError("always")))
+    with pytest.raises(LLMError):
+        PatientOllama("m").complete(request, dict)

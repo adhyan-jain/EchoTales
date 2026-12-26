@@ -413,6 +413,7 @@ def render_storyboard_strip(
         res, over = gl.place_panel(
             p.panel_id, rect, remaining_ms, style=style, layer=layer, weight=weights.get(p.panel_id),
             faces=face_px.get(p.panel_id, {}), obstacles=obstacles, centroid=centroids.get(p.panel_id), redo=redo,
+            carry_next_panel=False,  # the strip has no band to carry words to
         )
         res = [*gutter_placed, *res]
         overflow.extend(over)

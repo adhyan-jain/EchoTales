@@ -1,8 +1,8 @@
 """Fill in the gender of characters whose pronoun count could not call it, and let a reviewer set it.
 
 Why this stage exists (casting audit 2026-11-19): voice casting offers every adult voice of both genders when a
-character's gender is `unknown`. On a copy of the RI database 65 of 98 persons were unknown, 20 of 44 speaking
-characters among them (Fang Yuan, 902 lines, was cast a female voice); on LotM Dunn Smith got one too. Two causes:
+character's gender is `unknown`. On a copy of one novel's database 65 of 98 persons were unknown, 20 of 44 speaking
+characters among them (the male lead, 902 lines, was cast a female voice); a second novel had one too. Two causes:
 
 1. `extract_traits` let the model's "unknown" overwrite a pronoun-derived gender (fixed there).
 2. Where the pronoun rule really has too little (`traits.gender_from_pronouns` needs six pronouns and a 70% share
@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from weakref import WeakKeyDictionary
 
 from echotales.core.enums import OBSERVER_READER, AssertedBy, SpanType, TargetKind, TruthStatus
 from echotales.core.interval import FuzzyInterval
@@ -34,8 +35,8 @@ HUMAN_PREFIX = "human:"
 
 #: Titles that state a gender when written directly before a name. Deliberately small and case-sensitive: translated
 #: xianxia uses "Master"/"Elder"/"Senior" for both genders, so those are not here, and a lower-case "miss" is a verb.
-#: "Lord" and "Sir" are left out on a measurement: on RI "Lord Yao Ji" is an old woman ("saw Lord Yao Ji casting her
-#: bid") with 14 title-cued mentions, and Lord Qing Shu a man; translated xianxia uses the word for both.
+#: "Lord" and "Sir" are left out on a measurement: translated xianxia uses them for both (one title carried by an old
+#: woman had 14 title-cued mentions).
 _TITLE_GENDER = {
     "Mr": "male", "Mister": "male",
     "Mrs": "female", "Ms": "female", "Miss": "female", "Madam": "female", "Madame": "female", "Lady": "female",
@@ -83,7 +84,7 @@ SYSTEM = (
 
 class GenderResponse(BaseModel):
     #: `quote` comes first on purpose: ollama decodes the fields in order, and asked for the gender first gemma2:9b
-    #: answered "unknown" with an empty quote for Fang Yuan and Gu Yue Bo, whose passages say "his hair", "his eyes".
+    #: answered "unknown" with an empty quote for two men whose passages say in so many words that they are.
     #: Having to find the words first makes the verdict follow from them.
     quote: str = Field(default="", description="the exact words from a passage where a pronoun or word shows it, verbatim")
     gender: str = Field(default="unknown", description="male | female | unknown")
@@ -444,6 +445,25 @@ def xianxia_name_gender_prior(label: str) -> str | None:
     return None
 
 
+#: Store -> (state of its database, own-pronoun votes of every character), see `_own_votes`.
+_VOTES: WeakKeyDictionary[Store, tuple[tuple, dict[str, list[str]]]] = WeakKeyDictionary()
+
+
+def _own_votes(store: Store, novel_id: str, target_ids: set[str]) -> dict[str, list[str]]:
+    """Own-pronoun votes, read from the book once for everybody and kept until the database changes.
+
+    Loading one chapter asks for one person at a time, and each question read the whole book again: 52 passes,
+    33 of the 40 seconds a chapter took to load.
+    """
+    # total_changes counts this connection's writes, data_version those of any other.
+    state = (novel_id, store.conn.total_changes, store.conn.execute("PRAGMA data_version").fetchone()[0])
+    kept = _VOTES.get(store)
+    if kept is None or kept[0] != state or not target_ids <= kept[1].keys():
+        everybody = {e.id for e in store.all_selves(novel_id)} | target_ids
+        kept = _VOTES[store] = (state, _gather(store, novel_id, everybody)[4])
+    return {t: kept[1][t] for t in target_ids}
+
+
 def gender_lean_basis(store: Store, novel_id: str, target_ids: set[str]) -> dict[str, tuple[str, str]]:
     """`gender_lean` with the reason: `(side, "pronoun")`, `(side, "name prior")`, or `(side, "xianxia prior")`.
 
@@ -459,7 +479,7 @@ def gender_lean_basis(store: Store, novel_id: str, target_ids: set[str]) -> dict
     # evidence (own pronouns here; titles and reader facts upstream, which set `target_ids` to the still-unknown)
     # always outranks it, and the table is not to be extended with suffix/prefix/culture lists: the general fix for
     # an unknown name is text evidence, not more syllables (pinned by test_name_prior_and_anon_voices.py).
-    votes = _gather(store, novel_id, set(target_ids))[4]
+    votes = _own_votes(store, novel_id, set(target_ids))
     out = {t: (side, "pronoun") for t, v in votes.items() if (side := lean_from_votes(v))}
     labels = {e.id: e.canonical_label for e in store.all_selves(novel_id) if e.id in target_ids}
     for t, label in labels.items():

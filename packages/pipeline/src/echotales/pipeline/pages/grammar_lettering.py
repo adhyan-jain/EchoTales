@@ -34,6 +34,7 @@ _DISPLAY = FONT_DIR / "Lato-Black.ttf"
 _FALLBACK = FONT_DIR / "LiberationSans-Bold.ttf"
 INK = (18, 18, 22)
 SS = 3
+_FACE_SHARE = 0.12  # a face shorter than this part of the picture is one of a crowd, and may be covered
 
 #: Kinds that grow a tail toward a speaker.
 TAILED = {LetterKind.SPEECH, LetterKind.SHOUT, LetterKind.WHISPER, LetterKind.DREAD, LetterKind.THOUGHT}
@@ -601,7 +602,7 @@ def draw_letter(
         d.ellipse(lay.bx(box, -s(9)), outline=(255, 240, 190, 200), width=s(3) * SS)
     elif kind == LetterKind.NARRATION:
         d.rectangle(lay.bx(box), fill=(*layer.caption_edge, 190))
-        d.rectangle(lay.bx(box, -s(1)), fill=(*layer.caption_fill, 224))
+        d.rectangle(lay.bx(box, -s(1)), fill=(*layer.caption_fill, 246))
     elif kind == LetterKind.TIME_PLACE:
         card, ink = ((255, 255, 255, 255), black) if on_dark else ((22, 22, 26, 255), (255, 255, 255, 255))
         d.rectangle(lay.bx(box), fill=ink)
@@ -719,7 +720,7 @@ class CostMap:
 
     def best(
         self, size: tuple[int, int], align: str | None, margin: int, prev_row: int,
-        after: tuple[int, int] | None = None, top_caption: bool = False,
+        after: Box | None = None, top_caption: bool = False, following: int = 0,
     ) -> tuple[int, int] | None:
         c = self.cell
         cw, ch = max(math.ceil(size[0] / c), 1), max(math.ceil(size[1] / c), 1)
@@ -732,16 +733,17 @@ class CostMap:
         rows, cols = total.shape
         rr = np.arange(rows)[:, None]
         cc = np.arange(cols)[None, :]
-        total += 0.9 * rr / max(rows, 1)
+        # Each letter still to come needs room below this one, so the earlier ones sit higher.
+        total += (0.9 + 2.0 * following) * rr / max(rows, 1)
         total += np.where(rr < prev_row - 1, 3.0, 0.0)
         if top_caption:
             # Prefer the top band while letting faces and occupied space move a caption down.
             total += np.where(rr + ch > self.rows / 3, 2.0, 0.0)
         if after is not None:
-            x, y = after
-            total[(rr * c + self.rect[1] < y) | (
-                (rr * c + self.rect[1] == y) & (cc * c + self.rect[0] <= x)
-            )] = np.inf
+            # Read next means below the last box, or beside it and no higher. This was only a preference, and a speech's
+            # middle line was set above its opening to keep clear of a face (chapter 1, 2026-12-24).
+            top, left = rr * c + self.rect[1], cc * c + self.rect[0]
+            total[~((top >= after[3]) | ((top >= after[1]) & (left >= after[2])))] = np.inf
         total[busy > 0] = np.inf
         total[:m] = np.inf
         total[max(rows - m, 0):] = np.inf
@@ -765,11 +767,16 @@ class CostMap:
         # A centred box has one x for every column, so the mask is a single column until broadcast.
         total[np.broadcast_to(out_of_bounds, total.shape)] = np.inf
         if self.faces:
-            hits_face = np.zeros(total.shape, dtype=bool)
+            covered, crowd = np.zeros(total.shape, dtype=bool), np.zeros(total.shape, dtype=bool)
             for x0, y0, x1, y1 in self.faces:
-                hits_face |= (x < x1) & (x + size[0] > x0) & (y < y1) & (y + size[1] > y0)
+                hit = (x < x1) & (x + size[0] > x0) & (y < y1) & (y + size[1] > y0)
+                if y1 - y0 >= _FACE_SHARE * (self.rect[3] - self.rect[1]):
+                    covered |= hit
+                else:
+                    crowd |= hit
             # Far worse than any clear spot, but finite: an infinite cost dropped the line when every spot met a face.
-            total[hits_face] += 1e9
+            total[covered] += 1e9
+            total[crowd] += 5.0
         flat = int(np.argmin(total))
         r, col = divmod(flat, cols)
         if not np.isfinite(total[r, col]):
@@ -808,8 +815,11 @@ def map_speakers_to_boxes(
     if ordered_ids and len(ordered_ids) == len(anchors):
         ordered = sorted(anchors, key=lambda b: b[0] + b[2])
         return dict(zip(ordered_ids, ordered, strict=True))
-    if len(ids) == 1 and len(anchors) == 1:
-        return {ids[0]: anchors[0]}
+    if len(ids) == 1:
+        # One person drawn large with onlookers far behind: the face four times any other is theirs.
+        big, *rest = sorted(anchors, key=lambda b: (b[0] - b[2]) * (b[3] - b[1]))
+        if all((big[2] - big[0]) * (big[3] - big[1]) >= 4 * (b[2] - b[0]) * (b[3] - b[1]) for b in rest):
+            return {ids[0]: big}
     return {}
 
 
@@ -877,8 +887,8 @@ def place_panel(
     out: list[tuple[Measured, Box, tuple[int, int] | None]] = []
     over: list[Overflow] = []
     prev_row = 0
-    last_caption = None
-    caption_carried = False
+    last_box: Box | None = None
+    letter_carried = False
     margin = s(40)
     taken: list[Box] = []
     pw, ph = rect[2] - rect[0], rect[3] - rect[1]
@@ -897,25 +907,21 @@ def place_panel(
         pos = None
         cur = m
         top_caption = m.idx in top_captions
-        # Once a caption has to carry, later captions follow it to keep their reading order.
-        attempts = () if top_caption and caption_carried else (1.0, 0.88, 0.78)
+        # Once a letter has to carry, every later one follows it to keep the reading order.
+        attempts = () if letter_carried and m.kind != LetterKind.SFX else (1.0, 0.88, 0.78)
         for att in attempts:
             cur = m if att == 1.0 else replace(redo(m, att), continued=m.continued)
             align = "center" if cur.kind in CENTRED else ("left" if cur.kind == LetterKind.NAME_CARD else None)
             if cur.kind == LetterKind.SFX:
                 pos = cm.best(cur.size, None, s(10), 0)
             else:
-                if top_caption:
-                    pos = cm.best(cur.size, align, margin, 0, last_caption, True)
-                elif cur.continued and out and out[-1][0].idx == cur.idx:
-                    pos = cm.best(cur.size, align, margin, prev_row, out[-1][1][:2])
-                else:
-                    pos = cm.best(cur.size, align, margin, prev_row)
+                pos = cm.best(cur.size, align, margin, 0 if top_caption else prev_row, last_box, top_caption,
+                              sum(q.kind != LetterKind.SFX for q in queue))
             if pos:
                 break
         on_face = pos is not None and any(
             pos[0] < f[2] and pos[0] + cur.size[0] > f[0] and pos[1] < f[3] and pos[1] + cur.size[1] > f[1]
-            for f in cm.faces)
+            for f in cm.faces if f[3] - f[1] >= _FACE_SHARE * ph)
         if (pos is None or on_face) and allow_split and m.kind in {LetterKind.SPEECH, LetterKind.THOUGHT} \
                 and all_faces and not m.continued:
             # Try splitting at sentence ends to fit inside the clear band above or below detected faces.
@@ -927,11 +933,13 @@ def place_panel(
                 if len(parts) > 1:
                     queue.extendleft(reversed(parts))
                     continue
+        if on_face and carry_next_panel and m.kind != LetterKind.SFX:
+            pos = None  # words under the picture are read; a covered face is lost
         if pos is None:
             if not carry_next_panel:
                 over.append(Overflow(panel_id, m.idx, m.kind.value, m.letter.text, "unplaced"))
                 continue
-            caption_carried |= top_caption
+            letter_carried |= m.kind != LetterKind.SFX
             # A continuation that fails takes the rest of its letter with it, so the next panel reads in order.
             carried = [letter_display_text(m.letter)]
             while queue and queue[0].continued and queue[0].idx == m.idx:
@@ -971,7 +979,6 @@ def place_panel(
         taken.append(box)
         if cur.kind != LetterKind.SFX:
             prev_row = max(prev_row, (box[1] - rect[1]) // cell)
-        if top_caption:
-            last_caption = pos
+            last_box = box
         out.append((cur, box, tip))
     return out, over

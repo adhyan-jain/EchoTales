@@ -161,3 +161,17 @@ def test_unknown_model_key_raises():
         compiled_route.worker_for("nope")
 
 
+
+
+def test_a_quantised_table_read_in_parts_equals_the_whole():
+    """The word table is dequantised a few rows at a time so it never stands whole in RAM; the values must not change."""
+    gguf = pytest.importorskip("gguf")
+    torch = pytest.importorskip("torch")
+    import numpy as np
+    from echotales.pipeline.workers_zimage import dequantized
+    from gguf.quants import dequantize, quantize
+
+    kind = gguf.GGMLQuantizationType.Q8_0
+    data = quantize(np.random.default_rng(0).normal(size=(10, 64)).astype(np.float32), kind)
+    whole = torch.from_numpy(dequantize(data, kind)).to(torch.bfloat16)
+    assert torch.equal(dequantized(data, kind, dequantize, device="cpu", rows=3), whole)

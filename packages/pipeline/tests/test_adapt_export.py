@@ -109,3 +109,12 @@ def test_extreme_art_ratio_is_reported(tmp_path: Path):
     Image.new("RGB", (20, 200), "red").save(path)
     result = export_adaptation(board, {"pages": [[0]]}, {"a": path}, tmp_path / "out", "webtoon")
     assert any("art height capped" in item["reason"] for item in result["overflow"])
+
+
+def test_neighbours_of_very_different_height_get_a_row_each(tmp_path: Path):
+    panels = [Panel(panel_id=str(i), segment_id="s", layer=Layer.PRESENT, purpose=Purpose.BEAT) for i in range(2)]
+    images = {str(i): solid_art(tmp_path / f"{i}.png", size) for i, size in enumerate([(90, 180), (90, 100)])}
+    result = export_adaptation(Storyboard(novel_id="test", chapter=1, panels=panels), {"pages": [[0, 1]]}, images,
+                               tmp_path / "out", "comic")
+    first, second = (item["rect"] for item in result["formats"]["comic"]["layout"])
+    assert second[0] == 0 and second[1] >= first[3]  # beside each other they left a hole under the short one

@@ -20,6 +20,7 @@ from echotales.core.visual_memory import (
     VisualMemorySelector,
 )
 from echotales.pipeline.bible.design import _ALIASES
+from echotales.pipeline.bible.references import resolve_member_personas
 from echotales.pipeline.persistence import atomic_write
 from echotales.pipeline.render.engine import renderer_spec
 from echotales.pipeline.resolve.appearance_extract import APPEARANCE_KEYS
@@ -118,11 +119,12 @@ def generate_design_sheets(store, board, design_plan, *, data_root, run_dir, bac
         position = board.chapter + min(panel.source_blocks) / len(chapter.blocks)
         if concept.get('cutoff') != cutoff.model_dump() or concept.get('story_pos') != position:
             continue
-        state = selector.resolver.state_of(sid, target_kind=TargetKind.SELF, position=position, knowledge_pos=cutoff)
-        if set(state.persona_ids) != {pid}:
+        # The same body choice as the panels, or a body explained a few lines below its first scene gets no sheet.
+        member = next(m for m in panel.cast if m.entity_id == sid)
+        if resolve_member_personas(selector.resolver, member, position, cutoff) != {pid}:
             continue
         bindings = [b for b in current_bindings(store.get_self_persona_bindings(self_id=sid))
-                    if b.persona_id == pid and b.learned_at_pos <= cutoff and b.interval.contains(position) is Certainty.CERTAIN]
+                    if b.persona_id == pid and b.learned_at_pos.chapter <= cutoff.chapter and b.interval.contains(position) is Certainty.CERTAIN]
         if len(bindings) != 1:
             continue
         attrs = selector.resolver.resolve_admissible_attributes(pid, target_kind=TargetKind.PERSONA,

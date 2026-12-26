@@ -17,12 +17,25 @@ _SIZE = (512, 512)
 # "older" alone left v13's portrait with a smooth face and black hair; the age has to be drawn, not named.
 _AGE_LOOK = {"older": "elderly, deeply wrinkled face, grey hair", "young": "young, smooth youthful face",
              "middle-aged": "middle-aged, lined face"}
+# A cast member's age carries "man" or "woman" and missed the table above, which left faces too young. No hair colour
+# here: these are described people, and an old one may have red hair.
+_AGE_WITH_NOUN = re.compile(r"(older|old|elderly|middle-aged|young)(,?)\s+(.+)", re.I)
+_AGE_DRAWN = {"old": ("elderly", "deeply wrinkled face"), "older": ("elderly", "deeply wrinkled face"),
+              "elderly": ("elderly", "deeply wrinkled face"), "middle-aged": ("middle-aged", "lined face"),
+              "young": ("young", "smooth youthful face")}
 _NEGATION = re.compile(r"\b(?:no|not|never|without|avoid|exclude)\b|n['’]t\b", re.I)
 log = logging.getLogger(__name__)
 
 
 def _digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def _drawn_age(age):
+    if compound := _AGE_WITH_NOUN.fullmatch(age):
+        word, face = _AGE_DRAWN[compound[1].lower()]
+        return f"{word}{compound[2]} {compound[3]}, {face}"
+    return _AGE_LOOK.get(age, age)
 
 
 def portrait_prompt(lead, slot, *, token_counter, limit):
@@ -33,7 +46,7 @@ def portrait_prompt(lead, slot, *, token_counter, limit):
             clause.strip() for clause in re.split(r"[,;.!?]", lead)
             if clause.strip() and not _NEGATION.search(clause)
         ) or NEUTRAL_STYLE_ANCHOR
-    subject = ", ".join(filter(None, ("close-up portrait, one centered face", _AGE_LOOK.get(slot.age, slot.age),
+    subject = ", ".join(filter(None, ("close-up portrait, one centered face", _drawn_age(slot.age),
                                        slot.look, slot.cue)))
     prompt = f"{lead.rstrip(' .')}, {subject}"
     return prompt if token_counter(prompt) <= limit else f"{NEUTRAL_STYLE_ANCHOR.rstrip('.')}, {subject}"
@@ -100,7 +113,7 @@ def _candidates(batch, dependency, render, receipt_matches, measurements):
     return results
 
 
-def _screen(pixels, accepted):
+def _screen(pixels, accepted, alike=None):
     from echotales.pipeline.pages import face_eval
     from numpy import isfinite
 
@@ -128,13 +141,19 @@ def _screen(pixels, accepted):
         return None, "ccip_unavailable"
     if not isfinite(embedding).all() or not isfinite(scores).all():
         return None, "ccip_invalid_score"
-    if any(score >= 1 - face_eval._CCIP_DEFAULT_DIST_THRESHOLD for score in scores):
-        return None, "portrait_lookalike"
+    if any(score >= (alike or 1 - face_eval._CCIP_DEFAULT_DIST_THRESHOLD) for score in scores):
+        return embedding, "portrait_lookalike"
     return embedding, None
 
 
-def generate_performer_portraits(jobs, *, out, rendering_dependency, render, receipt_matches):
-    """Screen in identity order so panel order cannot decide which lookalike survives."""
+def generate_performer_portraits(jobs, *, out, rendering_dependency, render, receipt_matches, known=(), alike=None):
+    """Screen in identity order so panel order cannot decide which lookalike survives.
+
+    `known` are portraits approved earlier: a new face must not look like one of them either.
+    `alike` sets another lookalike score and keeps the second try when both are refused for it. The default refused 10
+    of 12 people of one opening scene, an old woman as a middle-aged man among them (0.94; two pictures of one person
+    score 0.95 to 0.98 in this style, 2026-12-24), and who has no portrait gets a new face in every picture.
+    """
     directory = out / "performer_portraits"
     batch = []
     for (novel, chapter, role, span), prompt in sorted(jobs.items()):
@@ -144,6 +163,15 @@ def generate_performer_portraits(jobs, *, out, rendering_dependency, render, rec
         # Give each source turn its own portrait stream, independent of panel composition and history.
         batch.append((identity, _request(directory, f"performer:{digest}", prompt, int(digest[:8], 16))))
     accepted, results, measurements = [], {}, []
+    for path in known:
+        try:
+            embedding, reason = _screen(Path(path).read_bytes(), [])
+        except OSError:
+            embedding, reason = None, "unreadable"
+        if reason is None:
+            accepted.append(embedding)
+        else:
+            log.warning("approved portrait left out of lookalike screening: %s (%s)", path, reason)
     for start in range(0, len(batch), 3):
         chunk = batch[start:start + 3]
         candidates = _candidates(chunk, rendering_dependency, render, receipt_matches, measurements)
@@ -154,9 +182,9 @@ def generate_performer_portraits(jobs, *, out, rendering_dependency, render, rec
             for attempt in range(2):
                 if candidate:
                     sha256, pixels = candidate
-                    embedding, reason = _screen(pixels, accepted)
+                    embedding, reason = _screen(pixels, accepted, alike)
                 attempts.append({"seed": request["seed"], "reason": reason})
-                if reason is None:
+                if reason is None or (alike and attempt and reason == "portrait_lookalike"):
                     accepted.append(embedding)
                     results[token] = dict(identity=identity, attempts=attempts, status="ready", sha256=sha256,
                                           path=request["output_path"], prompt=request["prompt"])
