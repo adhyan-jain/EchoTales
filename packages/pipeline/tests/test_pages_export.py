@@ -9,7 +9,7 @@ from pathlib import Path
 from echotales.pipeline.pages.composer import ComposerPanel, PanelRole, compose_pages
 from echotales.pipeline.pages.export import export_pages, split_strip
 from echotales.pipeline.pages.render import render_page
-from PIL import Image
+from PIL import Image, PdfParser
 
 
 def _pages(n: int) -> list[Image.Image]:
@@ -23,13 +23,12 @@ def test_png_pages_are_numbered(tmp_path: Path) -> None:
 
 
 def test_pdf_has_one_page_per_image(tmp_path: Path) -> None:
-    import re
-
     out = export_pages(_pages(3), tmp_path, "ch1", ["pdf"], title="T", series="S", number="1", manga=False)
     pdf = next(p for p in out if p.suffix == ".pdf")
-    data = pdf.read_bytes()
-    assert data.startswith(b"%PDF") and b"/Count 3" in data
-    assert len(re.findall(rb"/Type\s*/Page\b(?!s)", data)) == 3
+    assert pdf.read_bytes().startswith(b"%PDF")
+    # Pillow's incremental writes leave obsolete page objects in the file.
+    with PdfParser.PdfParser(filename=str(pdf)) as parsed:
+        assert len(parsed.pages) == 3
 
 
 def test_cbz_holds_numbered_pages_and_comicinfo(tmp_path: Path) -> None:

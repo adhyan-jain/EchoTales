@@ -149,6 +149,7 @@ def test_compose_segments_and_mux_take_their_codec_from_hwaccel(monkeypatch: pyt
     assert "h264_nvenc" in seen[-1] and "libx264" not in seen[-1]
 
 
+@pytest.mark.usefixtures("test_model_inventory")
 class TestWhisper:
     def _run(self, monkeypatch: pytest.MonkeyPatch, **kw) -> dict:  # type: ignore[no-untyped-def]
         captured: dict = {}

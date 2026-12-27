@@ -60,6 +60,7 @@ def test_renderer_specs_capture_pinned_model_identity_and_context_limits():
     assert klein['inference'] == {'steps': 4, 'guidance_scale': 1.0, 'max_template_tokens': 512}
 
 
+@pytest.mark.usefixtures("test_model_inventory")
 def test_missing_protected_and_unsupported_reference_fail_before_dispatch(tmp_path):
     row = request(tmp_path / 'image.png')
     row['protected'] = {'object': 'blue kite'}
@@ -107,6 +108,7 @@ def test_component_placement_errors_identify_model(module_name, monkeypatch):
 
 
 @pytest.mark.parametrize("problem", ["changed_hash", "missing", "swapped", "fake_applied", "applied_with_wrong_seed", "valid"])
+@pytest.mark.usefixtures("test_model_inventory")
 def test_indexed_anchor_receipts_require_consumption(tmp_path, monkeypatch, problem):
     import base64
 
@@ -165,6 +167,7 @@ def test_indexed_anchor_receipts_require_consumption(tmp_path, monkeypatch, prob
     assert not (tmp_path / 'out.png').exists()
 
 
+@pytest.mark.usefixtures("test_model_inventory")
 def test_zimage_spatial_control_request_reaches_and_is_consumed_by_worker(tmp_path, monkeypatch):
     import base64
 

@@ -35,6 +35,8 @@ dev = [
     "pyyaml>=6.0",
 ]
 
+ci = ["onnxruntime", "spacy"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"

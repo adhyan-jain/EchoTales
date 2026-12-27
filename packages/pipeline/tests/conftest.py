@@ -11,7 +11,40 @@ Autouse and session-scoped: the point is that no test has to remember.
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
+
+
+@pytest.fixture
+def test_model_inventory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Use real admission checks with temporary files for mocked model loaders."""
+    from echotales.pipeline.runtime import model_lock
+
+    lock = model_lock.build_model_lock()
+    whisper = tmp_path / "whisper"
+    whisper.mkdir()
+    files = {}
+    for name in model_lock.REQUIRED_FILES["asr_guard"]:
+        artifact = whisper / name
+        artifact.write_text(name, encoding="utf-8")
+        files[name] = model_lock._file_hash(artifact)
+    lock["artifacts"]["asr_guard"] = {
+        "repo": "openai/whisper-base.en", "root": str(whisper), "files": files,
+    }
+
+    klein = tmp_path / "klein"
+    klein.mkdir()
+    manifest = klein / "manifest.json"
+    manifest.write_text("{}", encoding="utf-8")
+    lock["disk_verification"] = {"models": {"flux2-klein-4b-q4km": {"root": str(klein)}}}
+    lock["klein_manifest_sha256"] = model_lock._file_hash(manifest)
+    lock["lock_digest"] = model_lock._canonical_digest(lock)
+    path = tmp_path / "models.lock.json"
+    path.write_text(json.dumps(lock), encoding="utf-8")
+    monkeypatch.setenv("ECHOTALES_MODEL_LOCK", str(path))
+    monkeypatch.setenv("ECHOTALES_KLEIN_DIR", str(klein))
 
 
 @pytest.fixture(autouse=True, scope="session")
