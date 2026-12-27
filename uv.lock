@@ -821,6 +821,10 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
+ci = [
+    { name = "onnxruntime" },
+    { name = "spacy" },
+]
 dev = [
     { name = "hypothesis" },
     { name = "mypy" },
@@ -837,6 +841,10 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
+ci = [
+    { name = "onnxruntime" },
+    { name = "spacy" },
+]
 dev = [
     { name = "hypothesis", specifier = ">=6.100" },
     { name = "mypy", specifier = ">=1.11" },

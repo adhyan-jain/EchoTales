@@ -186,6 +186,7 @@ def test_compute_resource_refusal_blocks_offload_engines_before_gpu_probe(
     assert "enable_model_cpu_offload" in str(refusal)
 
 
+@pytest.mark.usefixtures("test_model_inventory")
 def test_no_offload_and_cpu_native_paths_remain_allowed(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("ECHOTALES_RUNTIME_PROFILE", raising=False)
     assert render_panels.get_engine("stub") is not None

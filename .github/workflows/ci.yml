@@ -15,7 +15,10 @@ jobs:
       - name: Install ffmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Install
-        run: uv sync --all-packages --group dev
+        run: |
+          uv sync --locked --all-packages --group dev --group ci
+          uv pip install --no-deps \
+            'https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl'
       # "generation pipelines do not need to understand the novel" is a structural claim (README, CLAUDE.md):
       # packages/core must never import the pipeline.
       - name: core does not import pipeline
@@ -27,7 +30,10 @@ jobs:
       - name: Tests
         env:
           ECHOTALES_LLM_MODE: stub
-        run: uv run python -m pytest packages/core/tests packages/pipeline/tests -o addopts="" -q
+        run: |
+          # Keep the CPU test dependencies installed above, which uv sync would remove.
+          uv run --no-sync python -m pytest packages/core/tests packages/pipeline/tests \
+            packages/research/tests/test_import_direction.py -o addopts="" -q
 
   webview:
     runs-on: ubuntu-latest

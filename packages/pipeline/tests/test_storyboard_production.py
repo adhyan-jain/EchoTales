@@ -4,6 +4,7 @@ import pytest
 from echotales.pipeline.storyboard import production
 
 
+@pytest.mark.usefixtures("test_model_inventory")
 def test_generation_timeout_terminates_worker_and_isolated_server(monkeypatch):
     class Receiver:
         def __init__(self):
