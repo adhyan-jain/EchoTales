@@ -1386,6 +1386,7 @@ def compose(picture: dict, *args, **kwargs) -> dict:
         dropped = []
         made = None
         needed = steps[0]
+        shorter = picture
         for step, i, portion in sorted(candidates, key=lambda candidate: candidate[0]):
             parts = clauses[i]
             removed = " ".join(filter(None, parts[portion]))
@@ -1397,8 +1398,9 @@ def compose(picture: dict, *args, **kwargs) -> dict:
             text = " ".join(part for sentence_parts in clauses for part in sentence_parts if part).removesuffix(";")
             if text[-1] not in ".!?":
                 text += "."
+            shorter = {**picture, "picture": text}
             try:
-                made = _composed({**picture, "picture": text}, *args, **kwargs)
+                made = _composed(shorter, *args, **kwargs)
             except _PromptTooLong:
                 continue
             break
@@ -1408,11 +1410,14 @@ def compose(picture: dict, *args, **kwargs) -> dict:
                                    context={"blocks": picture["blocks"]})
         if made is not None:
             return made
+        if kwargs.get("world") and picture["view"] not in ("told", "thought"):
+            return _composed(shorter, *args, **kwargs, allow_period_loss=True)
         raise
 
 
 def _composed(picture: dict, scene: dict, blocks: dict[int, str], *, people: dict, groups: dict, facts: list[dict],
-            style: str, world: str, count: Callable[[str], int], limit: int, lead: str = "") -> dict:
+              style: str, world: str, count: Callable[[str], int], limit: int, lead: str = "", dress: str = "",
+              buildings: str = "", allow_period_loss: bool = False) -> dict:
     """The one paragraph the image model reads. Group dress and place detail give way first; people, action and
     light never."""
     passage = " ".join(blocks[i] for i in picture["blocks"])
@@ -1428,22 +1433,44 @@ def _composed(picture: dict, scene: dict, blocks: dict[int, str], *, people: dic
     style = style if built else unbuilt(style)
     if scene["indoors"]:  # a roof seen from outside puts the viewer in the yard
         style = re.sub(r" with (?:\w+ )?roofs?\b", "", style)
-    if view == "eyes":  # an embroidered collar was drawn below them
-        style, world = undressed(style), ""
-    if view == "eyes":  # "open land under a wide sky" beside the crop asked for the whole head and the land round it
-        room = ""
+    if view == "eyes":  # Clothes and landscape cues widened the crop beyond the eyes.
+        style, room, dress, buildings = undressed(unbuilt(style)), "", "", ""
     camera = picture.get("camera", "")
+    dress = f"Typical dress: {dress.rstrip('.')}." if dress else ""
+    buildings = f"Local architecture: {buildings.rstrip('.')}." if built and buildings else ""
+
+    def fit(line, action, clothing, place, detail, named):
+        # The period carries more context than dress or scenery, even in an empty frame.
+        optional = [("dress", clothing), ("place detail", detail), ("place", place), ("camera", camera)]
+        if allow_period_loss:
+            optional.append(("period", world))
+        dropped, labels = [], []
+        for label, clause in [("", ""), *optional]:
+            if clause:
+                dropped.append(clause)
+                labels.append(label)
+            period = "" if "period" in labels else world
+            prompt = " ".join(p.strip() for p in (
+                style, period, line, "" if "camera" in labels else camera, action,
+                "" if "dress" in labels else clothing, "" if "place" in labels else place,
+                "" if "place detail" in labels else detail, light,
+            ) if p.strip())
+            if count(prompt) <= limit:
+                if dropped:
+                    record_interstage_loss("comic.compose", kind="dropped_clauses", dropped_clauses=dropped,
+                                           reason=f"picture prompt token budget required dropping {', '.join(labels)}",
+                                           context={"blocks": picture["blocks"]})
+                return {"prompt": prompt, "named": named}
+        raise _PromptTooLong(f"picture at block {picture['blocks'][0]} does not fit {limit} tokens")
+
     if view == "rows":  # rows with nothing named in front of them bowed to one another
         room = " ".join([room, *(f["clause"] for f in facts if f["first_block"] <= picture["blocks"][0] <= f["last_block"])])
     if picture.get("written"):  # the shot plan's own words: nothing to repair
-        for moved, with_world, with_room in ((camera, True, True), (camera, False, True), (camera, False, False),
-                                             ("", False, False)):
-            prompt = " ".join(filter(None, (style, world if with_world else "", _VIEW_LINE[view], moved, text,
-                                            room if with_room else "", light)))
-            if count(prompt) <= limit:
-                faceless = view in ("ring", "charge", "impact", "quiet", "feet", "behind")
-                return {"prompt": prompt, "named": [] if faceless else [n for n in picture["who"] if n in people][:2]}
-        raise _PromptTooLong(f"picture at block {picture['blocks'][0]} does not fit {limit} tokens")
+        if view != "eyes" and not (picture["who"] or _onlooking(text, groups) or _SOMEBODY.search(text)):
+            style, dress = undressed(style), ""
+        faceless = view in ("ring", "charge", "impact", "quiet", "feet", "behind")
+        named = [] if faceless else [n for n in picture["who"] if n in people][:2]
+        return fit(_VIEW_LINE[view], text, dress, room, buildings, named)
     absent = [n for n in people if lead and n == lead and n not in picture["who"]]
     if absent:  # the plan left the lead out of this picture
         kept = [s for s in _sentences(text) if not any(_named_in(f, s) for f in (lead, lead.split()[-1]))]
@@ -1490,10 +1517,10 @@ def _composed(picture: dict, scene: dict, blocks: dict[int, str], *, people: dic
             kept.append(sentence)
         text = " ".join(kept)
     who = [] if view == "away" else picture["who"]
-    text, shown = _put_looks(text, who, people, bare=view == "detail")
+    text, shown = _put_looks(text, who, people, bare=view in ("detail", "eyes"))
     line, rules = _VIEW_LINE[view], []
-    if not (picture["who"] or there or _SOMEBODY.search(text)):
-        style, world, line = undressed(style), "", "Wide view of the place itself."
+    if view != "eyes" and not (who or there or crowd or _SOMEBODY.search(text)):
+        style, dress, line = undressed(style), "", "Wide view of the place itself."
         rules.append("The place is empty and still, only buildings, land and weather.")
     if view == "detail":
         rules += [f"Sleeves of {people[n]['clothes']}." for n in picture["who"] if people.get(n, {}).get("clothes")][:1]
@@ -1508,18 +1535,12 @@ def _composed(picture: dict, scene: dict, blocks: dict[int, str], *, people: dic
     if there:
         focus = next((n for n in picture["who"] if n in people), "what is happening")
         onlookers = f"The onlookers are turned toward {focus}, seen at angles from the side and behind, none looking at the viewer."
-    dress = " ".join(f"The {g} wear {groups[g]['garment']}." for g in there if groups[g]["garment"])
-    shown_there = "" if view in ("face", "detail") else " ".join(
+    group_dress = " ".join(f"The {g} wear {groups[g]['garment']}." for g in there if groups[g]["garment"])
+    shown_there = "" if view in ("face", "detail", "eyes") else " ".join(
         f["clause"] for f in facts if f["first_block"] <= picture["blocks"][0] <= f["last_block"])
-    for moved, with_dress, with_place, with_world in ((camera, True, True, True), (camera, False, True, True),
-                                                      (camera, False, False, True), (camera, False, False, False),
-                                                      ("", False, False, False)):
-        parts = [style, world if with_world else "", line, moved, text, crowd, *rules, onlookers,
-                 dress if with_dress else "", f"{room} {shown_there}".strip() if with_place else room, light]
-        prompt = " ".join(p.strip() for p in parts if p.strip())
-        if count(prompt) <= limit:
-            return {"prompt": prompt, "named": shown}
-    raise _PromptTooLong(f"picture at block {picture['blocks'][0]} does not fit {limit} tokens")
+    action = " ".join(p.strip() for p in (text, crowd, *rules, onlookers) if p.strip())
+    detail = " ".join(filter(None, (buildings, shown_there)))
+    return fit(line, action, f"{group_dress} {dress}".strip(), room, detail, shown)
 
 
 def draw(requests: list[dict], folder: Path, render: Callable[[list[dict]], object], *, chunk: int = 8) -> dict[str, Path]:

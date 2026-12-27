@@ -22,6 +22,7 @@ SOURCES = [str(REPO / p) for p in ("packages/core/src", "packages/pipeline/src",
 sys.path[:0] = SOURCES
 
 from echotales.pipeline.runtime.admission import MAX_BASELINE_MIB
+from echotales.pipeline.storyboard.style_sheet import sheet_path
 from ri_reviewed_plan import NOVELS, chapter_paths
 
 #: The planner and the image model refuse to start in a cgroup that may swap. The limit is there for the file cache: with
@@ -84,21 +85,24 @@ def private_ollama(log: Path):
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--novel", choices=NOVELS, default="RI")
+    parser.add_argument("--novel", default="RI", help="novel id or an existing short alias")
     parser.add_argument("--chapter", type=int, required=True)
     parser.add_argument("--root", type=Path, required=True)
-    parser.add_argument("--style-file", type=Path, required=True)
+    parser.add_argument("--style-file", type=Path)
     parser.add_argument("--out-suffix", required=True)
     parser.add_argument("--stop-after", choices=("read", "setup"))
     parser.add_argument("--only-scene", type=int, help="draw one scene first; the full run reuses its pictures")
     args = parser.parse_args(argv)
-    root, novel_id, db = chapter_paths(args.novel, root=args.root)
+    root, novel_id, db = (chapter_paths(args.novel, root=args.root) if args.novel in NOVELS else
+                          (args.root, args.novel, args.root / f"{args.novel}.db"))
     chapter = ["--chapter", str(args.chapter)]
-    style = ["--style-file", str(args.style_file)]
+    style = ["--style-file", str(args.style_file)] if args.style_file else []
     contract = db.parent / "story_contracts" / novel_id / f"ch{args.chapter}.json"
+    current = whole_json(contract)
     steps = [
-        ("read", lambda: whole_json(contract), False, "chapter_read_run.py",
-         ["--db", str(db), "--novel", novel_id, "--model", "qwen3:8b", "--chapters", str(args.chapter)]),
+        ("read", lambda: current and sheet_path(root, novel_id).is_file(), False, "chapter_read_run.py",
+         ["--db", str(db), "--root", str(root), "--novel", novel_id, "--model", "qwen3:8b",
+          "--chapters", str(args.chapter), *(["--sheet-only"] if current else [])]),
         ("setup", lambda: False, True, "chapter_setup_run.py",
          ["--root", str(root), "--db", str(db), "--novel", novel_id, *chapter, *style]),
         # It skips what an earlier run of the same suffix finished, so it is never skipped as a whole.

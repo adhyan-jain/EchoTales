@@ -11,7 +11,13 @@ from dataclasses import asdict, dataclass
 from typing import Annotated, Literal
 
 from echotales.pipeline.bible.world_style import _contains_phrase, _normalized_words
-from echotales.pipeline.llm.base import LLMParseError, LLMUnavailable, schema_instructions
+from echotales.pipeline.llm.base import (
+    LLMParseError,
+    LLMProvider,
+    LLMRequest,
+    LLMUnavailable,
+    schema_instructions,
+)
 from echotales.pipeline.llm.tasks import Task, profile_for
 from echotales.pipeline.long_series import chapter_hash, chapter_ref
 from echotales.pipeline.storyboard.production import DIGEST as MODEL_DIGEST
@@ -427,8 +433,17 @@ def load_or_induce_world_profile(
             if before_inference is not None:
                 before_inference()
             if client is not None:
+                complete = client.complete
+                if isinstance(client, LLMProvider):
+                    # The chapter reader owns a provider, while adaptation passes a task-level client.
+                    def complete(stage, prompt, schema, *, novel_id):
+                        return client.complete(LLMRequest(
+                            stage=stage.value, prompt=prompt, temperature=task.temperature,
+                            max_tokens=task.max_tokens,
+                        ), schema)
+
                 try:
-                    payload = _induce(excerpts, novel_id, client.complete)
+                    payload = _induce(excerpts, novel_id, complete)
                 finally:
                     client.unload()
             else:

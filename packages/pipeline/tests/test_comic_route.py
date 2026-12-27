@@ -371,6 +371,11 @@ def test_the_run_letters_every_line_once_and_resumes(tmp_path, monkeypatch):
     facts = run.paths.novel_root("n", data_root=tmp_path) / "render_facts"
     facts.mkdir(parents=True)
     (facts / "ch1.json").write_text(json.dumps({"source_key": "s", "rules": []}))
+    (facts.parent / "style_sheet.json").write_text(json.dumps({
+        "look": {"medium": "Gouache", "line": "", "shading": "", "palette": ""},
+        "period": "Bronze Age Aegean", "dress": "linen tunics", "buildings": "stone cottages",
+        "objects": "", "made_from": "test",
+    }))
     (tmp_path / "style.txt").write_text("Ink style.")
     argv = ["--root", str(tmp_path), "--db", str(tmp_path / "n.db"), "--novel", "n", "--chapter", "1",
             "--style-file", str(tmp_path / "style.txt"), "--out-suffix", "t"]
@@ -703,14 +708,16 @@ def test_time_going_by_is_a_quiet_picture_of_the_place():
     assert stub.asked == []
 
 
-def test_a_told_picture_drops_the_dark_light_and_the_period_of_the_present():
+@pytest.mark.parametrize("passage", ["She remembered an old woman.", "She once lived on Earth."])
+def test_a_told_picture_drops_the_dark_light_and_the_period_of_the_present(passage):
     scene = {"time_of_day": "night", "indoors": True, "set": "a stone hall"}
     picture = {"blocks": [0], "view": "told", "who": [], "picture": "An old woman sells eels outside a station."}
-    prompt = comic.compose(picture, scene, {0: "text"}, people={}, groups={}, facts=[],
+    prompt = comic.compose(picture, scene, {0: passage}, people={}, groups={}, facts=[],
                            style="Colour comic art, fine lines, deep shadow. A dark old world.", world="Ancient setting.",
                            count=lambda s: len(s.split()), limit=200)["prompt"]
     assert prompt.startswith("Colour comic art, fine lines. A remembered moment") and "soft gold swirls" in prompt
     assert not any(word in prompt for word in ("deep shadow", "dark old world", "Ancient", "stone hall", "light,"))
+    assert ("Present-day Earth" in prompt) == ("Earth" in passage)
     assert comic.time_passes("She waited for six hours. It was as if the hill burned.") == "for six hours"
 
 
@@ -973,3 +980,205 @@ def test_face_matching_uses_only_explicit_screen_positions(description, position
     left, right = (5, 5, 15, 15), (30, 5, 40, 15)
     assert map_faces_to_cast(anchors, [right, left], [(0, 0, 20, 30), (25, 0, 45, 30)]) == (
         {0: right, 1: left} if positions[0] else {})
+
+
+def test_read_makes_distinct_whole_novel_sheets_and_keeps_edits(tmp_path, monkeypatch):
+    from echotales.core.models import Chapter
+    from echotales.core.store import Store
+    from echotales.pipeline.bible.world_profile import WorldSetting
+    from echotales.pipeline.storyboard import style_sheet
+
+    script = REPO / "scripts" / "chapter_read_run.py"
+    spec = importlib.util.spec_from_file_location("read_for_sheet", script)
+    read = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(read)
+    monkeypatch.setattr(read, "read_chapter_scenes", lambda *a, **kw: pytest.fail("contract was current"))
+    novels = {
+        "old": ("Bronze Age Aegean", "linen tunics", "stone cottages", "clay jars", "ochre"),
+        "future": ("2040s coastal Norway", "heated parkas", "modular towers", "sensor tags", "cyan"),
+    }
+    db = tmp_path / "novels.db"
+    with Store(db) as store:
+        for novel, (_, dress, buildings, objects, _) in novels.items():
+            store.add_novel(novel, novel, "synthetic", "generic")
+            for number, words in [(1, "Someone waited."), (2, f"{dress}. {buildings}. {objects}.")]:
+                store.add_chapter(Chapter.model_validate({
+                    "novel_id": novel, "number": number, "title": "", "source_href": "",
+                    "blocks": [{"index": 0, "text": words, "block_type": "PROSE"}],
+                }))
+        store.set_style_override("old", '{"medium": "Gouache", "palette": "ochre"}', approved_by="test")
+
+    class FakeOllama(read.PatientOllama):
+        def __init__(self, model, *, num_ctx, timeout):
+            assert num_ctx == 4096
+
+        def complete(self, request, schema):
+            assert request.stage == "world_profile"
+            events.append(request.stage)
+            assert "[chapter 1 block 0]" in request.prompt and "[chapter 2 block 0]" in request.prompt
+            period, dress, buildings, objects, palette = novels[novel]
+            candidates = {quote: key for key, quote in re.findall(r"^(Q\d+): (.+)$", request.prompt, re.M)}
+
+            def claim(value, evidence=f"{dress}."):
+                return {"value": value, "evidence": [candidates[evidence]]}
+
+            if schema is WorldSetting:
+                values = {"real_world_analogue": claim(period), "dress": [claim(dress)],
+                          "architecture": [claim(buildings, f"{buildings}.")],
+                          "everyday_objects": [claim(objects, f"{objects}.")]}
+            else:
+                values = {field: claim(palette if field == "palette" else "fine ink") for field in schema.model_fields}
+            return LLMResult(value=schema.model_validate(values), model="fake", tier="fake")
+
+        def unload(self):
+            events.append("unload")
+
+    monkeypatch.setattr(read, "PatientOllama", FakeOllama)
+    prompts = {}
+    for novel, (period, dress, buildings, objects, palette) in novels.items():
+        events = []
+        monkeypatch.setattr("sys.argv", [str(script), "--db", str(db), "--novel", novel, "--chapters", "1", "--sheet-only"])
+        read.main()
+        assert events[:3] == ["world_profile", "world_profile", "unload"]
+        path = style_sheet.sheet_path(tmp_path, novel)
+        sheet = style_sheet.load(path)
+        assert (sheet["period"], sheet["dress"], sheet["buildings"], sheet["objects"]) == (period, dress, buildings, objects)
+        assert sheet["look"]["palette"] == palette
+        picture = {"blocks": [1], "picture": "Tansy waits.", "who": ["Tansy"], "view": "waist"}
+        prompt = comic.compose(picture, contract()["scenes"][0], BLOCKS, people=TANSY, groups={}, facts=[],
+                               style=style_sheet.look_text(sheet), world=style_sheet.world_line(sheet),
+                               dress=sheet["dress"], buildings=sheet["buildings"], count=len, limit=1000)["prompt"]
+        assert all(phrase in prompt for phrase in (period, dress, buildings, palette))
+        prompts[novel] = prompt
+        original = path.read_text()
+        path.unlink()
+        events.clear()
+        read.main()
+        assert "world_profile" not in events and path.read_text() == original
+        edited = original.replace(period, period + " (edited)")
+        path.write_text(edited)
+        read.main()
+        assert "world_profile" not in events and path.read_text() == edited
+
+    assert prompts["old"].startswith("Gouache, ochre.") and prompts["old"] != prompts["future"]
+
+
+def test_no_sheet_or_world_stops_before_drawing(tmp_path):
+    from echotales.core.store import Store
+    from echotales.pipeline.storyboard import style_sheet
+
+    path = style_sheet.sheet_path(tmp_path, "invented")
+    with Store(tmp_path / "empty.db") as store, pytest.raises(SystemExit, match=re.escape(str(path))):
+        style_sheet.ensure(path, store, "invented", None)
+    with pytest.raises(SystemExit, match=re.escape(str(path))):
+        _run_script().main(["--root", str(tmp_path), "--db", str(tmp_path / "missing.db"), "--novel", "invented",
+                            "--chapter", "1", "--out-suffix", "test"])
+    assert not (tmp_path / "missing.db").exists()
+
+
+def test_handwritten_style_sheet(tmp_path):
+    from echotales.pipeline.storyboard import style_sheet
+
+    path = tmp_path / "style_sheet.json"
+    original = '{"look": "Use painted ink.", "period": "Bronze Age Aegean"}'
+    path.write_text(original)
+    sheet = style_sheet.load(path)
+    assert style_sheet.look_text(sheet) == "Use painted ink."
+    assert sheet["dress"] == sheet["buildings"] == sheet["objects"] == ""
+    assert path.read_text() == original
+
+    path.write_text(json.dumps(dict(json.loads(original), dress=1)))
+    with pytest.raises(SystemExit, match=rf"Invalid style sheet {re.escape(str(path))}: dress"):
+        style_sheet.load(path)
+
+
+@pytest.mark.parametrize("script", ["comic_pictures_run", "chapter_setup_run"])
+def test_empty_sheet_look_requires_a_style_file(tmp_path, monkeypatch, script):
+    from echotales.pipeline.storyboard import style_sheet
+
+    spec = importlib.util.spec_from_file_location(script, REPO / "scripts" / f"{script}.py")
+    run = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(run)
+    path = style_sheet.sheet_path(tmp_path, "n")
+    path.parent.mkdir(parents=True)
+    path.write_text('{"period": "Bronze Age Aegean"}')
+    override = tmp_path / "look.txt"
+    override.write_text("Painted ink.")
+
+    class ReachedStore(Exception):
+        pass
+
+    def stop_at_store(db):
+        raise ReachedStore
+
+    monkeypatch.setattr(run, "Store", stop_at_store)
+    argv = ["--root", str(tmp_path), "--db", str(tmp_path / "n.db"), "--novel", "n", "--chapter", "1"]
+    if script == "comic_pictures_run":
+        argv += ["--out-suffix", "test"]
+    monkeypatch.setattr("sys.argv", [script, *argv])
+    with pytest.raises(SystemExit, match=rf"Invalid style sheet {re.escape(str(path))}: .*--style-file"):
+        run.main()
+    monkeypatch.setattr("sys.argv", [script, *argv, "--style-file", str(override)])
+    with pytest.raises(ReachedStore):
+        run.main()
+
+
+@pytest.mark.parametrize("written", [False, True])
+def test_period_outlasts_dress_place_and_camera(written):
+    from echotales.core.loss_audit import loss_collector
+
+    picture = {"blocks": [1], "picture": "Tansy waits.", "who": ["Tansy"], "view": "waist",
+               "written": written, "camera": "Seen from the left."}
+    scene = contract()["scenes"][0]
+    world = "Bronze Age Aegean setting."
+
+    def prompt(limit, **changes):
+        return comic.compose(picture | changes, scene, BLOCKS, people={}, groups={}, facts=[], style="Ink.",
+                             world=world, dress="linen tunics", buildings="stone cottages",
+                             count=lambda text: len(text.split()), limit=limit)["prompt"]
+
+    full = prompt(1000)
+    assert all(clause in full for clause in (world, "linen tunics", "stone cottages", picture["camera"]))
+    clothing = "Typical dress: linen tunics."
+    with loss_collector() as events:
+        small = prompt(len(full.split()) - len(clothing.split()) - 1)
+    assert world in small and picture["camera"] in small
+    assert "linen tunics" not in small and "stone cottages" not in small
+    assert events[0].dropped_clauses[0] == clothing
+    assert "stone cottages" in events[0].dropped_clauses[1]
+    room, _ = comic._place(scene, BLOCKS)
+    with loss_collector() as events:
+        smallest = prompt(len(small.split()) - len(room.split()) - len(picture["camera"].split()) - 1)
+    assert world not in smallest and events[-1].dropped_clauses[-2:] == (picture["camera"], world)
+
+
+@pytest.mark.parametrize("written", [False, True])
+def test_empty_place_and_eyes_keep_the_period_without_dress(written):
+    scene = contract()["scenes"][0]
+    for view, who, text in [("quiet", [], "Mist rises."), ("eyes", ["Tansy"], "Two eyes fill the frame.")]:
+        picture = {"blocks": [1], "picture": text, "who": who, "view": view, "written": written}
+        prompt = comic.compose(picture, scene, BLOCKS, people=TANSY, groups={}, facts=[], style="Ink.",
+                               world="Bronze Age Aegean setting.", dress="linen tunics", buildings="stone cottages",
+                               count=len, limit=1000)["prompt"]
+        assert "Bronze Age Aegean setting." in prompt and "linen tunics" not in prompt and "grey coat" not in prompt
+        if view == "eyes":
+            assert "stone cottages" not in prompt and "Mill loft" not in prompt
+
+
+@pytest.mark.parametrize("written", [False, True])
+def test_explicit_style_file_preserves_the_prompt_with_a_world_line(tmp_path, written):
+    style_file = tmp_path / "look.txt"
+    style_file.write_text("Ink style,  fine hatching. Tiled roofs.\n")
+    story = contract()
+    story["scenes"][0].update(set="the village", indoors=False, time_of_day="")
+    picture = {"scene": 0, "blocks": [1], "picture": "A keeper waits.", "who": ["A keeper"],
+               "view": "waist", "written": written}
+    inp = ChapterInput("invented", 1.0, BLOCKS, [], [], [])
+    made, = _run_script().requests_for([picture], inp, story, [({}, {})], [], style=style_file.read_text().strip(),
+                                       world="Bronze Age Aegean setting.", faces={}, count=len, limit=1000)
+    assert made["prompt"] == (
+        "Ink style,  fine hatching. Tiled roofs. Bronze Age Aegean setting. "
+        "Medium shot from the waist up, three-quarter angle, one or two people fill the frame. "
+        "A keeper waits. The village, outdoors. Cold slate-blue daylight and black shadow, "
+        "one warm red accent, hard rim light."
+    )

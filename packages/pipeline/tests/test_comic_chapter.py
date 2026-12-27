@@ -6,6 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from echotales.pipeline.storyboard.style_sheet import sheet_path
 
 REPO = Path(__file__).resolve().parents[3]
 
@@ -20,7 +21,7 @@ def comic(monkeypatch):
     return module
 
 
-def _run(comic, monkeypatch, tmp_path, *extra, fail=""):
+def _run(comic, monkeypatch, tmp_path, *extra, fail="", style=True):
     """Run main with every child process recorded instead of started."""
     calls = []
 
@@ -34,7 +35,8 @@ def _run(comic, monkeypatch, tmp_path, *extra, fail=""):
 
     monkeypatch.setattr(comic, "private_ollama", server)
     monkeypatch.setattr(comic.subprocess, "run", child)
-    code = comic.main(["--chapter", "2", "--root", str(tmp_path), "--style-file", "style.txt",
+    code = comic.main(["--novel", "invented", "--chapter", "2", "--root", str(tmp_path),
+                       *(["--style-file", "style.txt"] if style else []),
                        "--out-suffix", "t", *extra])
     return code, calls
 
@@ -57,15 +59,29 @@ def test_a_failing_step_stops_the_run_with_its_exit_code(comic, monkeypatch, tmp
 
 
 def test_an_existing_contract_is_not_read_again(comic, monkeypatch, tmp_path):
-    contract = tmp_path / "story_contracts" / "reverend-insanity" / "ch2.json"
+    contract = tmp_path / "story_contracts" / "invented" / "ch2.json"
     contract.parent.mkdir(parents=True)
     contract.write_text("{}")
+    sheet = sheet_path(tmp_path, "invented")
+    sheet.parent.mkdir(parents=True)
+    sheet.write_text('{"period": "Bronze Age river delta"}')
     _, calls = _run(comic, monkeypatch, tmp_path, "--stop-after", "setup")
     assert _scripts(calls) == ["chapter_setup_run.py"]
 
 
+def test_a_current_contract_only_needs_the_missing_sheet(comic, monkeypatch, tmp_path):
+    contract = tmp_path / "story_contracts" / "invented" / "ch2.json"
+    contract.parent.mkdir(parents=True)
+    contract.write_text("{}")
+    code, calls = _run(comic, monkeypatch, tmp_path, style=False)
+    assert code == 0
+    assert _scripts(calls) == ["chapter_read_run.py", "chapter_setup_run.py", "comic_pictures_run.py"]
+    assert "--sheet-only" in calls[0]
+    assert all("--style-file" not in call for call in calls)
+
+
 def test_a_half_written_contract_is_read_again(comic, monkeypatch, tmp_path):
-    contract = tmp_path / "story_contracts" / "reverend-insanity" / "ch2.json"
+    contract = tmp_path / "story_contracts" / "invented" / "ch2.json"
     contract.parent.mkdir(parents=True)
     contract.write_text('{"scenes": [')
     _, calls = _run(comic, monkeypatch, tmp_path, "--stop-after", "read")
@@ -74,6 +90,8 @@ def test_a_half_written_contract_is_read_again(comic, monkeypatch, tmp_path):
 
 def test_the_server_is_stopped_after_a_failure(comic, monkeypatch, tmp_path):
     signals = []
+    sock = SimpleNamespace(bind=lambda address: None, getsockname=lambda: ("127.0.0.1", 4243))
+    monkeypatch.setattr(comic.socket, "socket", lambda: contextlib.nullcontext(sock))
     server = SimpleNamespace(pid=4242, poll=lambda: None, wait=lambda timeout=None: 0)
     monkeypatch.setattr(comic.subprocess, "Popen", lambda *a, **k: server)
     reply = contextlib.nullcontext()

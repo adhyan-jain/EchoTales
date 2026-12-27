@@ -17,7 +17,6 @@ from pathlib import Path
 
 from echotales.core.store import Store
 from echotales.pipeline import adaptation, paths
-from echotales.pipeline.bible.world_profile import load_or_induce_world_profile
 from echotales.pipeline.knowledge.world_cards import load_cards
 from echotales.pipeline.llm.base import LLMRequest
 from echotales.pipeline.llm.client import ModelClient
@@ -29,7 +28,7 @@ from echotales.pipeline.render.cast_roster import load_cast_roster
 from echotales.pipeline.render.performer_portraits import portrait_prompt
 from echotales.pipeline.render.performer_slots import PerformerSlot
 from echotales.pipeline.runtime import render_pool
-from echotales.pipeline.storyboard import chapter_setup, comic
+from echotales.pipeline.storyboard import chapter_setup, comic, style_sheet
 from echotales.pipeline.storyboard.captions import write_captions
 from echotales.pipeline.storyboard.inputs import load_chapter
 from echotales.pipeline.storyboard.schema import (
@@ -162,7 +161,8 @@ def _screen_position(name: str, description: str) -> str | None:
 
 
 def requests_for(pictures: list[dict], inp, contract: dict, looks, facts: list[dict], *, style: str, world: str,
-                 faces: dict, count, limit: int, lead: str = "") -> list[dict]:
+                 faces: dict, count, limit: int, lead: str = "", dress: str = "", buildings: str = "",
+                 portrait_style: str | None = None) -> list[dict]:
     wide = comic.big_moments(pictures, inp.blocks)
     requests = []
     for n, picture in enumerate(pictures):
@@ -170,7 +170,8 @@ def requests_for(pictures: list[dict], inp, contract: dict, looks, facts: list[d
         if lead in people and comic.hurt(lead, contract["scenes"][picture["scene"]], inp.blocks, contract.get("speakers", {})):
             people = {**people, lead: {**people[lead], "clothes": f"{people[lead].get('clothes') or 'torn clothes'}, {comic.BLOODIED}"}}
         made = comic.compose(picture, contract["scenes"][picture["scene"]], inp.blocks, people=people, groups=groups,
-                             facts=facts, style=style, world=world, count=count, limit=limit, lead=lead)
+                             facts=facts, style=style, world=world, count=count, limit=limit, lead=lead,
+                             dress=dress, buildings=buildings)
         # A long speech needs a whole row; drawn nearly square, three of them made one page five screens tall.
         spoken = sum(len(inp.blocks[i].split()) for i in picture["blocks"] if str(i) in contract.get("speakers", {}))
         width, height = _WIDE if n in wide or picture["view"] == "eyes" or spoken > _LONG_SPEECH else _TALL
@@ -187,7 +188,8 @@ def requests_for(pictures: list[dict], inp, contract: dict, looks, facts: list[d
                 anchors.append({"index": len(anchors), "self_id": name, "persona_id": person["id"],
                                 "asset_id": person["id"], "source_type": adaptation.PERFORMER_PORTRAIT, **face,
                                 "position": _screen_position(name, picture["picture"]),
-                                "prompt": portrait_prompt(comic.unbuilt(style), slot, token_counter=count, limit=limit)})
+                                "prompt": portrait_prompt(portrait_style if portrait_style is not None else comic.unbuilt(style),
+                                                          slot, token_counter=count, limit=limit)})
         if anchors:
             request["face_anchors"] = anchors
         requests.append(request)
@@ -206,7 +208,7 @@ def draw_faces(pictures, looks, *, novel: str, novel_dir: Path, style: str, coun
     if not members:
         return {}
     drawn = chapter_setup.draw_casts(
-        {"named": {"garment": "", "members": list(members.values())}}, novel_id=novel, style=comic.unbuilt(style),
+        {"named": {"garment": "", "members": list(members.values())}}, novel_id=novel, style=style,
         folder=novel_dir / "cast", render=render_pool.render, receipt_matches=adaptation._receipt_matches_request,
         token_counter=count, limit=limit)
     return {m["id"]: {"path": m["portrait"], "sha256": m["sha256"]}
@@ -298,12 +300,16 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--db", type=Path, required=True)
     parser.add_argument("--novel", required=True)
     parser.add_argument("--chapter", type=int, required=True)
-    parser.add_argument("--style-file", type=Path, required=True)
+    parser.add_argument("--style-file", type=Path)
     parser.add_argument("--out-suffix", required=True)
     parser.add_argument("--model", default="qwen3:8b")
     parser.add_argument("--only-scene", type=int, help="draw only this scene, into the folder the full run reuses")
     parser.add_argument("--shots-only", action="store_true", help="print who each picture shows, ask no model, stop")
     args = parser.parse_args(argv)
+    sheet = style_sheet.load(style_sheet.sheet_path(args.root, args.novel), require_look=args.style_file is None)
+    style = args.style_file.read_text().strip() if args.style_file else style_sheet.look_text(sheet)
+    world = style_sheet.world_line(sheet)
+    portrait_style = comic.unbuilt(style) if args.style_file else f"{style} {world}"
     store = Store(args.db)
     inp = load_chapter(store, args.novel, float(args.chapter))
     contract = json.loads(
@@ -312,11 +318,6 @@ def main(argv: list[str] | None = None) -> None:
     novel_dir = paths.novel_root(args.novel, data_root=args.root)
     setting = json.loads((novel_dir / "render_facts" / f"ch{args.chapter}.json").read_text())
     cast, _ = load_cast_roster(novel_dir / "render_facts" / f"ch{args.chapter}.cast.json", setting["source_key"])
-    style = args.style_file.read_text().strip()
-    profile = load_or_induce_world_profile(store, args.novel, through_chapter=float(args.chapter))
-    analogue = profile.facts_at(float(args.chapter), inp.block_ids[-1]).get("real_world_analogue")
-    if not analogue:
-        print("no world profile: only the style file says which culture and era this is", flush=True)
     out = run_folder(args.root, args.novel, args.chapter, args.out_suffix)
     print(f"pictures: {out}", flush=True)
 
@@ -349,11 +350,12 @@ def main(argv: list[str] | None = None) -> None:
 
         return when_gpu_free(once)
 
-    faces = draw_stage(lambda: draw_faces(pictures, looks, novel=args.novel, novel_dir=novel_dir, style=style,
+    faces = draw_stage(lambda: draw_faces(pictures, looks, novel=args.novel, novel_dir=novel_dir, style=portrait_style,
                                           count=count, limit=limit))
     requests = requests_for(pictures, inp, contract, looks, setting["rules"], style=style,
-                            world=f"{analogue['value']} setting." if analogue else "", faces=faces,
-                            count=count, limit=limit, lead=lead)
+                            world=world, faces=faces, count=count, limit=limit, lead=lead, portrait_style=portrait_style,
+                            dress="" if args.style_file else sheet["dress"],
+                            buildings="" if args.style_file else sheet["buildings"])
     _save(out / "prompts.json", requests)
     images = comic.draw(requests, out / "images",
                         lambda part: draw_stage(lambda: render_pool.render(part, "zimage")))
