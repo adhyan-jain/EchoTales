@@ -436,3 +436,30 @@ def test_someone_the_camera_reaches_later_is_not_offered_for_earlier_lines(world
                     speakers=[{"Q0": "Mara"}])
     with pytest.raises(ValueError):
         cr.read_scene(reader, inp, [0, 1], cr.People(None, inp), shot("elders", "hall"), ["elders", "Mara"])
+
+
+@pytest.mark.parametrize("second", ["“Go ahead.”", "“Turn back.”"])
+def test_each_quote_in_one_block_keeps_its_speaker_after_reloading_the_contract(world, tmp_path, monkeypatch, second):
+    from echotales.pipeline.storyboard.story_contract import apply_input_contract
+
+    from scripts.comic_pictures_run import board_for
+
+    first = "“Turn back.”"
+    world.blocks = {0: f"{first} Mara said. {second} Odo Salt replied.", 1: "“Wait.” Mara said."}
+    world.lines = [Line("s0", 0, "speech", first, span_id="quote:0"),
+                   Line("s1", 0, "speech", second, span_id="quote:1"),
+                   Line("s2", 1, "speech", "“Wait.”", span_id="quote:2")]
+    monkeypatch.setattr(cr, "track", lambda *a: {i: shot("Mara", "quay") for i in world.blocks})
+    reader = Client(scenes=[scene("quay", ["Mara", "Odo Salt"])],
+                    speakers=[{"Q0": "Mara", "Q1": "Odo Salt", "Q2": "Mara"}])
+    contract = cr.read_chapter_scenes(reader, None, "n", 1.0)
+    cr.write_contract(contract, tmp_path)
+
+    apply_input_contract(world, tmp_path / "n.db")
+
+    picture = {"scene": 0, "blocks": [0, 1], "who": ["Mara", "Odo Salt"], "picture": "Mara and Odo Salt talk."}
+    people = {"Mara": {"look": "a round face"}, "Odo Salt": {"look": "a long face"}}
+    board = board_for([picture], world, contract, [(people, {})])
+
+    assert [(letter.text, letter.speaker_id, letter.source_span_id) for letter in board.panels[0].letters] == [
+        (first, "e:mara", "quote:0"), (second, "e:odo", "quote:1"), ("“Wait.”", "e:mara", "quote:2")]

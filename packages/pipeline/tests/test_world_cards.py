@@ -103,9 +103,8 @@ def test_a_title_means_the_holder_this_chapter_names(tmp_path):
 
 def test_cards_merge_repeats_keep_conflicts_and_survive_the_store(tmp_path):
     store = store_with(tmp_path, [(1, "the warden", "ossa"), (1, "Ossa", "ossa")])
-    rows = [{"chapter": 1, "stats": {}, "facts": [fact().model_dump(), fact(subject="the warden").model_dump()]},
-            {"chapter": 5, "stats": {}, "facts": [fact(value="grey").model_dump(),
-                                                  fact(subject="Salt Hall", kind="place", aspect="layout").model_dump()]}]
+    rows = [fact_row(store, 1, fact(), fact(subject="the warden")),
+            fact_row(store, 5, fact(value="grey"), fact(subject="Salt Hall", kind="place", aspect="layout"))]
     path = tmp_path / "facts.jsonl"
     path.write_text("\n".join(map(json.dumps, rows)))
     wc.save_cards(store, "n", wc.build_cards(store, "n", path))
@@ -151,12 +150,12 @@ def test_a_look_told_later_holds_from_the_start_of_that_body_only(tmp_path):
 
 def test_a_described_title_goes_to_its_one_holder(tmp_path):
     store = store_with(tmp_path, [(5, "Ossa", "ossa"), (5, "Brel", "brel")])
-    rows = [{"chapter": 1, "stats": {}, "facts": [fact(subject=s).model_dump() for s in (
-                "head of the Salt clan", "clan elder", "elder of the Salt clan")]},
-            {"chapter": 5, "stats": {}, "facts": [
-                fact(subject=who, aspect="office", value=office, quote=f"the {office}").model_dump() for who, office in (
+    rows = [fact_row(store, 1, *(fact(subject=s) for s in (
+                "head of the Salt clan", "clan elder", "elder of the Salt clan"))),
+            fact_row(store, 5, *(
+                fact(subject=who, aspect="office", value=office, quote=f"the {office}") for who, office in (
                     ("Ossa", "clan leader of the Salt Clan"), ("Ossa", "clan elder"), ("Ossa", "elder of the Salt clan"),
-                    ("Brel", "elder of the Salt clan"))]}]
+                    ("Brel", "elder of the Salt clan"))))]
     path = tmp_path / "facts.jsonl"
     path.write_text("\n".join(map(json.dumps, rows)))
     cards = wc.build_cards(store, "n", path)
@@ -218,14 +217,23 @@ def test_an_office_needs_a_quote_that_states_it(value, quote, stated):
     assert wc.states_office(value, quote) is stated
 
 
-def told(store, number, *texts):
-    store.add_chapter(Chapter(novel_id="n", number=number, title="", source_href="",
+def told(store, number, *texts, novel_id="n"):
+    store.add_chapter(Chapter(novel_id=novel_id, number=number, title="", source_href="",
                               blocks=[Block(index=i, block_type=BlockType.PROSE, text=x) for i, x in enumerate(texts)]))
+
+
+def fact_row(store, number, *facts, novel_id="n"):
+    chapter = store.get_chapter(novel_id, number)
+    if chapter is None:
+        told(store, number, "The morning passed.", novel_id=novel_id)
+        chapter = store.get_chapter(novel_id, number)
+    return {"chapter": number, "source": wc.chapter_source({b.index: b.text for b in chapter.blocks}),
+            "stats": {}, "facts": [f.model_dump() for f in facts]}
 
 
 def build(tmp_path, store, *facts):
     path = tmp_path / "facts.jsonl"
-    path.write_text(json.dumps({"chapter": 1, "stats": {}, "facts": [f.model_dump() for f in facts]}))
+    path.write_text(json.dumps(fact_row(store, 1, *facts)))
     cards = wc.build_cards(store, "n", path)
     wc.save_cards(store, "n", cards)
     return cards
@@ -340,7 +348,7 @@ def test_a_role_many_people_have_stays_in_its_chapter_and_off_the_named_holder(t
     store = store_with(tmp_path, [(1, "Ossa", "ossa"), (1, "Rune Master", "ossa")])
     told(store, 1, "Rune Masters came. Other Rune Masters left. A young man sat by a young man.")
     told(store, 2, "Rune Masters came. The young man rose.")
-    rows = [{"chapter": n, "stats": {}, "facts": [f.model_dump() for f in facts]} for n, facts in (
+    rows = [fact_row(store, n, *facts) for n, facts in (
         (1, [says("Ossa", "office", "Rune Master", "Ossa the Rune Master"), fact(subject="young man")]),
         (2, [fact(subject="Rune Master"), fact(subject="young man", value="grey")]))]
     path = tmp_path / "facts.jsonl"
@@ -395,8 +403,102 @@ def test_opposite_relations_to_one_person_keep_the_better_attested_side(tmp_path
     store = store_with(tmp_path, [(1, "Ossa", "ossa")])
     report = Counter()
     path = tmp_path / "facts.jsonl"
-    path.write_text(json.dumps({"chapter": 1, "stats": {},
-                                "facts": [kin(*f).model_dump() for f in facts]}))
+    path.write_text(json.dumps(fact_row(store, 1, *(kin(*f) for f in facts))))
     cards = wc.build_cards(store, "n", path, report=report)
     assert [f["value"] for f in cards.get("ossa", {"facts": []})["facts"]] == left
     assert report["contradicted"] == len({v for v, _ in facts}) - len(left)
+
+
+def test_other_novel_and_legacy_rows_do_not_count_or_build(tmp_path, capsys):
+    store = store_with(tmp_path, [])
+    told(store, 1, "Neri wore a blue coat.")
+    told(store, 1, BLOCKS[3], novel_id="other")
+    foreign = fact_row(store, 1, fact(), novel_id="other")
+    legacy = fact_row(store, 1, fact())
+    del legacy["source"]
+    path = tmp_path / "facts.jsonl"
+    path.write_text("\n".join(map(json.dumps, (foreign, legacy))))
+    assert wc.chapters_read(path, {1: {0: "Neri wore a blue coat."}}) == set()
+    assert wc.build_cards(store, "n", path) == {}
+    assert capsys.readouterr().out.splitlines() == ["Ignored 2 world card fact rows"]
+
+
+def test_runner_preserves_stored_cards_when_no_row_matches(tmp_path, monkeypatch):
+    import sys
+
+    from scripts import world_cards_run as run
+
+    store = store_with(tmp_path, [])
+    told(store, 1, BLOCKS[3])
+    path = tmp_path / "facts.jsonl"
+    path.write_text(json.dumps(fact_row(store, 1, fact())))
+    told(store, 1, "Neri wore a blue coat.")
+    wc.save_cards(store, "n", {"kept": {"id": "kept"}})
+
+    class Client:
+        def complete(self, request, schema):
+            raise wc.LLMError("cut off")
+
+        def unload(self):
+            pass
+
+    monkeypatch.setattr(run, "PatientOllama", lambda *a, **k: Client())
+    monkeypatch.setattr(run, "yielding", lambda chapters, client: chapters)
+    monkeypatch.setattr(sys, "argv", ["world_cards_run", "--db", str(store.path), "--out", str(path)])
+    with pytest.raises(SystemExit, match="not read"):
+        run.main()
+    assert wc.load_cards(store, "n") == [{"id": "kept"}]
+
+
+def test_world_card_run_publishes_facts_to_the_store_on_each_run(tmp_path, monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    from scripts import world_cards_run as run
+
+    store = store_with(tmp_path, [(1, "Ossa", "ossa")])
+    store.add_chapter(Chapter(novel_id="n", number=1, title="", source_href="",
+                              blocks=[Block(index=i, block_type=BlockType.PROSE, text=text)
+                                      for i, text in BLOCKS.items()]))
+    store.conn.commit()
+    calls = []
+
+    class Client:
+        def complete(self, request, schema):
+            calls.append(request)
+            hair = fact(quote="her hair had gone grey", value="grey") if "gone grey" in request.prompt else fact()
+            return SimpleNamespace(value=schema(facts=[hair]))
+
+        def unload(self):
+            pass
+
+    monkeypatch.setattr(run, "PatientOllama", lambda *a, **k: Client())
+    monkeypatch.setattr(run, "yielding", lambda chapters, client: chapters)
+    path = tmp_path / "facts.jsonl"
+    monkeypatch.setattr(sys, "argv", ["world_cards_run", "--db", str(store.path), "--out", str(path)])
+    for _ in range(2):
+        run.main()
+        card, = wc.load_cards(store, "n")
+        hair, = [row for row in card["facts"] if row["aspect"] == "hair"]
+        assert (card["id"], hair["value"], hair["evidence"]) == (
+            "ossa", "white", [{"chapter": 1, "block": 3, "quote": "her hair had gone white"}])
+    assert len(calls) == 1
+
+    before = path.read_text().rstrip("\n")
+    path.write_text(before)
+    told(store, 1, BLOCKS[3].replace("white", "grey"), "   ", BLOCKS[4])
+    store.conn.commit()
+    run.main()
+    assert len(calls) == 2
+    assert "[1]" not in calls[-1].prompt
+    old, new = path.read_text().splitlines()
+    assert old == before
+    assert json.loads(old)["source"] != json.loads(new)["source"]
+    card, = wc.load_cards(store, "n")
+    assert [f["value"] for f in card["facts"] if f["aspect"] == "hair"] == ["grey"]
+
+    with path.open("a") as handle:
+        handle.write(json.dumps(fact_row(store, 1)) + "\n")
+    run.main()
+    assert len(calls) == 2
+    assert wc.load_cards(store, "n") == []

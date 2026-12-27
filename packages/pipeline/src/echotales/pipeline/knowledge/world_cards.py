@@ -17,6 +17,7 @@ import time
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator
 from difflib import get_close_matches
+from hashlib import sha256
 from pathlib import Path
 from typing import Literal
 
@@ -24,7 +25,7 @@ from echotales.core.enums import OBSERVER_READER, TargetKind
 from echotales.core.interval import FuzzyInterval
 from echotales.core.models import Attribute, DiscoursePosition
 from echotales.core.store import Store
-from echotales.pipeline.knowledge.common import artifacts_like, put_artifact
+from echotales.pipeline.knowledge.common import KB_TIER
 from echotales.pipeline.llm.base import LLMError, LLMProvider, LLMRequest
 from echotales.pipeline.persona.split import bodies_of
 from echotales.pipeline.persona.traits import _FEMALE_PRONOUNS, _MALE_PRONOUNS, _PRONOUN_MIN
@@ -168,27 +169,57 @@ def read_chapter(client: LLMProvider, chapter: float, blocks: dict[int, str]) ->
     return list(kept.values()), stats
 
 
-def chapters_read(out: Path) -> set[float]:
-    return {json.loads(line)["chapter"] for line in out.read_text().splitlines()} if out.exists() else set()
+def chapter_source(blocks: dict[int, str]) -> str:
+    """Hash the indexed, non-blank text in reading order."""
+    ordered = sorted((i, text) for i, text in blocks.items() if text.strip())
+    return sha256(json.dumps(ordered).encode()).hexdigest()
 
 
-def read_novel(client: LLMProvider, chapters: Iterable[tuple[float, dict[int, str]]], out: Path) -> None:
-    """Append one JSON line per chapter to `out`; a rerun skips chapters already there. A chapter with a failed window
-    is not written: saved, it would count as read and its people would lack those facts for the rest of the novel."""
-    done = chapters_read(out)
+def _matching_rows(rows: Iterable[dict], chapters: dict[float, dict[int, str]]) -> Iterator[dict]:
+    sources = {chapter: chapter_source(blocks) for chapter, blocks in chapters.items()}
+    for row in rows:
+        if row["chapter"] in sources and row.get("source") == sources[row["chapter"]]:
+            yield row
+
+
+def chapters_read(out: Path, chapters: dict[float, dict[int, str]]) -> set[float]:
+    if not out.exists():
+        return set()
+    rows = map(json.loads, out.read_text(encoding="utf-8").splitlines())
+    return {row["chapter"] for row in _matching_rows(rows, chapters)}
+
+
+def read_novel(
+    client: LLMProvider, chapters: Iterable[tuple[float, dict[int, str]]], out: Path, *,
+    current: dict[float, dict[int, str]] | None = None,
+) -> None:
+    """Append facts for unread chapter text, leaving failed chapters available for retry.
+
+    Pass `current` to check saved sources before consuming a lazily scheduled chapter iterator.
+    """
+    if current is None:
+        current = dict(chapters)
+        chapters = current.items()
+    done = chapters_read(out, current)
     out.parent.mkdir(parents=True, exist_ok=True)
     for chapter, blocks in chapters:
         if chapter in done:
             continue
+        blocks = {i: text for i, text in blocks.items() if text.strip()}
+        source = chapter_source(blocks)
         started = time.monotonic()
         facts, stats = read_chapter(client, chapter, blocks)
         if stats["failed_windows"]:
             print(f"chapter {chapter:g}: {stats['failed_windows']} windows failed, not saved", flush=True)
             continue
         stats["seconds"] = round(time.monotonic() - started)
-        with out.open("a") as handle:
-            handle.write(json.dumps({"chapter": chapter, "stats": stats, "facts": [f.model_dump() for f in facts]},
-                                    ensure_ascii=False) + "\n")
+        row = {"chapter": chapter, "source": source, "stats": stats, "facts": [f.model_dump() for f in facts]}
+        with out.open("a+b") as handle:
+            if handle.tell():
+                handle.seek(-1, 2)  # Preserve the last row even if it has no trailing newline.
+                if handle.read(1) != b"\n":
+                    handle.write(b"\n")
+            handle.write((json.dumps(row, ensure_ascii=False) + "\n").encode())
 
 
 _TITLES = (r"head|leader|chief|elder|master|lord|lady|king|queen|emperor|empress|prince|princess|patriarch|matriarch|"
@@ -427,14 +458,24 @@ def _drop_contradictions(cards: dict[str, dict], names: Names) -> int:
 def build_cards(store: Store, novel_id: str, facts_file: Path, report: Counter | None = None) -> dict[str, dict]:
     """Merge chapter facts into one card per subject. Differing values stay side by side, each with its evidence.
 
-    `report` receives the count of contradicted facts.
+    `report` receives the counts of matching chapters and contradicted facts.
     """
     names = Names(store, novel_id)
     cards: dict[str, dict] = {}
-    rows = [json.loads(line) for line in facts_file.read_text().splitlines()]
+    saved = [json.loads(line) for line in facts_file.read_text(encoding="utf-8").splitlines()]
     report = Counter() if report is None else report
-    chapters = {row["chapter"]: store.get_chapter(novel_id, row["chapter"]) for row in rows}
-    text = "\n".join(b.text for chapter in chapters.values() if chapter for b in chapter.blocks)
+    chapters = {}
+    for number in {row["chapter"] for row in saved}:
+        chapter = store.get_chapter(novel_id, number)
+        if chapter is not None:
+            chapters[number] = {b.index: b.text for b in chapter.blocks}
+    matching = list(_matching_rows(saved, chapters))
+    latest = {row["chapter"]: row for row in matching}
+    report["matched_chapters"] = len(latest)
+    if ignored := len(saved) - len(matching):
+        print(f"Ignored {ignored} world card fact rows")
+    rows = latest.values()
+    text = "\n".join(text for number in latest for text in chapters[number].values())
     common: dict[str, bool] = {}
     # What the novel's things are called, to tell an item's level from its owner's.
     things = {_name(f["subject"]).split()[-1] for row in rows for f in row["facts"]
@@ -442,8 +483,7 @@ def build_cards(store: Store, novel_id: str, facts_file: Path, report: Counter |
     things = {w for w in things if not re.fullmatch(rf"(?:{_TITLES})s?", w)}
     seen_in: dict[str, set[float]] = defaultdict(set)
     for row in rows:
-        chapter = chapters[row["chapter"]]
-        notes = note_blocks({b.index: b.text for b in chapter.blocks}) if chapter else set()
+        notes = note_blocks(chapters[row["chapter"]])
         for fact in row["facts"]:
             subject = _name(fact["subject"])
             if subject not in common:
@@ -623,13 +663,17 @@ def _title_genders(store: Store, novel_id: str, cards: dict[str, dict], chapters
 
 def save_cards(store: Store, novel_id: str, cards: dict[str, dict]) -> None:
     # A rebuild merges and drops cards; an old one left behind would still be cast.
-    store.conn.execute("DELETE FROM derived_artifact WHERE id LIKE ?", (f"world_card:{novel_id}:%",))
-    for key, card in cards.items():
-        put_artifact(store, f"world_card:{novel_id}:{key}", card)
+    prefix = f"world_card:{novel_id}:"
+    with store.transaction() as db:
+        db.execute("DELETE FROM derived_artifact WHERE instr(id, ?) = 1", (prefix,))
+        for key, card in cards.items():
+            store.record_artifact(prefix + key, KB_TIER, [], "", json.dumps(card, ensure_ascii=False))
 
 
 def load_cards(store: Store, novel_id: str) -> list[dict]:
-    return artifacts_like(store, f"world_card:{novel_id}:")
+    rows = store.conn.execute(
+        "SELECT payload_json FROM derived_artifact WHERE instr(id, ?) = 1", (f"world_card:{novel_id}:",))
+    return [json.loads(row["payload_json"]) for row in rows]
 
 
 #: Card aspect -> the appearance attribute the renderer reads (`bible/references.py`).
