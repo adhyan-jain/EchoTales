@@ -114,9 +114,6 @@ _MENTION_PROVENANCE_COLUMNS: tuple[tuple[str, str], ...] = (
 # stored as REAL and Python's float('inf') round-trips correctly through the
 # driver. Explicit here because it is easy to "fix" this into a bug.
 _SCHEMA = """
-PRAGMA journal_mode = WAL;
-PRAGMA foreign_keys = ON;
-
 CREATE TABLE IF NOT EXISTS schema_meta (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -779,8 +776,12 @@ class Store(RepresentationMixin):
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(self.path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
-        self.conn.executescript(_SCHEMA)
-        self.conn.executescript(REPRESENTATION_SCHEMA)
+        # Both PRAGMAs are no-ops or errors inside a transaction, so they run before it.
+        self.conn.execute("PRAGMA journal_mode = WAL")
+        self.conn.execute("PRAGMA foreign_keys = ON")
+        # One transaction for the whole setup. Without it every CREATE and ALTER commits, and syncs to disk, on its own,
+        # and a failure part way leaves a half-built database behind.
+        self.conn.executescript("BEGIN IMMEDIATE;" + _SCHEMA + REPRESENTATION_SCHEMA)
         self._migrate()
         self.conn.execute(
             "INSERT OR REPLACE INTO schema_meta(key, value) VALUES ('version', ?)",
