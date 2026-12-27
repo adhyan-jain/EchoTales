@@ -19,7 +19,10 @@ def _load_session(repo, filename):
     from huggingface_hub import hf_hub_download
 
     path = hf_hub_download(repo, filename, local_files_only=True)
-    return ort.InferenceSession(path, providers=['CPUExecutionProvider'])
+    options = ort.SessionOptions()
+    # Idle threads from one cached detector can compete with the other detector or lettering.
+    options.add_session_config_entry("session.intra_op.allow_spinning", "0")
+    return ort.InferenceSession(path, sess_options=options, providers=['CPUExecutionProvider'])
 
 
 def _detect(image, repo, filename, threshold):
