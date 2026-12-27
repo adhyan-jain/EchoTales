@@ -1,7 +1,7 @@
-# EchoTales product requirements and community roadmap
+# EchoTales community roadmap (history)
 
-This is the product-framing/requirements document used as the PRD. It is self-contained: read this, then
-`docs/HANDOFF.md`, then the latest sections of `docs/EVOLUTION.md`.
+Replaced as the PRD by [`PRD.md`](PRD.md) on 2026-12-27 (D95). Kept for the M0-M5 milestones and their history; statuses
+below are as of the dates they carry.
 
 ## Current product framing (2026-12-13)
 

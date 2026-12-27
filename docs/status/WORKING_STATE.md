@@ -1,7 +1,57 @@
 # Working state (read this first after a context reset)
 
 One screen, rewritten in place. History goes to `docs/HANDOFF.md`; this file only holds what the next step needs.
-Last updated: 2026-12-25.
+Last updated: 2026-12-28.
+
+## Current work: hand-over to Codex (2026-12-27)
+Owner: "we have a thorough plan left to be implemented, use codex to work on it, claude usage is about to end". The owner's plan is D94 in
+`docs/design/decisions.md` (evidence: `docs/EVOLUTION.md` 4.213 to 4.223); status table: `docs/design/PRD.md`. Everything below this section is older.
+
+**Rules for Codex:** never open anything under `data/` and never send novel text or pictures to an outside service (the owner has not
+approved that). Start GPU jobs only through the scripts below, one at a time. Never stop a program you did not start. Commit only finished
+achievements, with the owner as the only author. Update EVOLUTION, decisions, PRD and architecture in the same step as the work. Chapters 34, 110,
+141 and 185 of the first novel stay unread until step 9.
+
+**One pull request for the owner's ultra review** (owner, 27 December: "make a PR when you are done with a bulk of changes so i can get it reviewed
+all at once"). Open it from `sprint-ri` into `master` once the full test run passes on it. The card is not available, so the pull request says
+plainly that the Test 2 memory fix and the style sheet are not yet tried on the card (Claude's decision, 28 December). Do not merge it. Give the owner the number; they start `/code-review ultra <number>` themselves.
+
+**Owner, 28 December: "use codex to continue implementation, dont use gpu, other things are working on it".** Start no drawing and no local
+model until they say the card is free. Work that needs neither goes on. To resume drawing: `scripts/story_test/sketch_night.sh` (20 sketches with one
+try left each, then the director's), then `night.sh`.
+
+**Do the first unfinished step, then tick it here.**
+- [x] 1. Reviewed and merged `ci-green` into GitHub `master` at `7e92c83e`. [Python CI passed](https://github.com/adhyan-jain/EchoTales/actions/runs/52078695675) with 4,624 passed, 60 skipped and 1 xfailed. The local source checkout still serves the active sketch render.
+- [x] 2. Test 1 sketches for `text` and `best` are drawn and judged by Claude: 62 of 93 kept, 31 to redraw (`redraws.json`, `judgements.md`).
+- [ ] 3. Reviewed. Test 2 started at 15:13 on 27 December and STOPPED at 15:18 in its own memory check, no shot drawn. The fix is merged into `sprint-ri`
+      (EVOLUTION 4.226), not yet tried on the card. Restart `night.sh` when the card is free. Was: review the tools in `../EchoTales-sprint/scripts/` (`draw_test/night.sh`, `story_test/pick.py`), then start `night.sh` as a user service. It
+      draws Test 2 by itself, about 3 hours.
+- [x] 4. Merged into `sprint-ri` with `origin/master` (`75304347`). Was: review branch `lost-info` (checkout `../EchoTales-lost-info`): five information-loss fixes, useful whatever the tests say.
+- [ ] 5. User service `echotales-redraws` (`scripts/story_test/sketch_night.sh`) is stopped. 73 of 93 sketches are picked, 20 have one try left (`redraws.json`); then the director's sketches. Then pick the tries:
+      `pick.py sketches`, then `pick.py finals`. Claude does this by looking. Then draw the director's sketches:
+      `sketch.py ri1.director ri47.director orv3.director lotm3.director lotm5.director`, and pick those too.
+- [x] 5b. One editable style sheet per novel, with the test tools, is merged into `sprint-ri` (EVOLUTION 4.228). Two older regressions found by the
+      full test run are fixed (4.229). First use of the sheet with the real text model still waits for the card.
+- [ ] 6. `layout.py`, then the owner's blind comparison: `viewer.py` on 127.0.0.1:8777, about 20 minutes. Then `viewer.py --tally`.
+- [ ] 7. Apply the rule. Test 1 passes with best over text in 5 or 6 of 6 scenes; 4 means six more scenes; 3 or fewer is a fail. Test 2 passes with
+      22 of 24 usable shots for its best way, and the owner would keep reading. Never fill in the owner's picks for them.
+- [ ] 8. Only if both pass, build in this order, one reviewed branch each:
+      (a) story director for both formats: a local 8B model answers small choose-one questions; choosing moments, order and view are separate, checked
+      steps; it knows the whole volume, and a separate check stops spoilers and inventions;
+      (b) page rules per format: manga gets one big panel a page and reveals after a page turn; vertical gets empty space for time and a closing hook;
+      (c) the look: a picture sheet per person, a fixed background per returning place, one style sheet per series; the prompt names period and dress;
+      (d) one full chapter in both formats with nobody helping.
+- [ ] 9. The held-out chapters, then the volume.
+
+**Early checks while the sketches run:** Steps 3 and 4 have preliminary review evidence. `night.sh` passed syntax and dry-run checks,
+and all 25 synthetic story and drawing tests passed. The finals tally checks 22 usable shots out of 24 and the owner must separately record
+whether they would keep reading. The Test 2 runner stopped in its memory check.
+The focused tests on `lost-info` passed. Fixed in `6d1aa946`: bind the world-card checkpoint to its source. A temporary test
+database with a chapter-1 checkpoint of unknown origin skipped extraction and reported 1 of 1 chapters. The resume file identifies rows by
+chapter number alone, so reusing `--out` can now publish the wrong facts into a different novel's store.
+
+Only Test 1 passes: change the drawing tool or the look first. Only Test 2 passes: build no director, use the winning picture set-up. Both fail: stop and ask.
+Already known: the small model repeats one view when it plans picture by picture (4.222), and sketches come out in modern dress when the prompt names no period.
 
 ## Goal (owner, 2026-12-24)
 All of Reverend Insanity volume 1 (chapters 1-199) as coloured manga at human level: one PDF and one webtoon per chapter,

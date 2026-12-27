@@ -3,9 +3,8 @@
 High-level design. For per-file detail see [`docs/design/details.md`](details.md); for the
 original design decisions see [`docs/design/plans.md`](plans.md).
 
-**Status:** build-order steps 1–7 (the publishable core). Voice and visual
-pipelines are deliberately not started — they get built against a validated
-resolver, not a moving one.
+**Status (2026-12-27):** the graph core, voice and visual pipelines all exist. The comic route in use and the planned
+story director are in section 8f. What the product must do is in [`PRD.md`](PRD.md).
 
 ---
 
@@ -733,6 +732,37 @@ not in these blocks — which was every relevance defect found by eye.
 changes when a new panel starts, so this number *is* how long a viewer looks
 at one image while the narration moves on.
 
+## 8f. The comic route, today and planned (2026-12-27)
+
+**Today**, on branch `sprint-ri` (not merged to master):
+
+```
+chapter text -> story contract (scenes, speakers, who is present; qwen3:8b)
+             -> beats -> view per beat (code) -> one description per picture (qwen3:8b)
+             -> Z-Image Turbo Q4 -> lettering (code) -> pages, strip, PDF
+```
+
+`storyboard/comic.py` cuts the text in order (`beats`) and code assigns the view (`_views`). **No step decides how to tell
+the story**: what to skip, hold back, repeat or enlarge (EVOLUTION 4.216). One GPU job runs at a time: the language model is
+unloaded before the picture model loads.
+
+**Look and period** (D97): the read step makes one `style_sheet.json` in the novel's folder from the whole-novel world
+profile: look, period, dress, buildings, objects. A person may edit it; it is never overwritten. `comic.compose` drops the period last. No sheet
+and no profile: the run stops.
+
+**Under test** (D94), as throwaway tools in `scripts/story_test/` and `scripts/draw_test/` on `sprint-ri`, not part of the product:
+- a story director between the contract and the descriptions, asking the 8B model small choose-one questions: moments,
+  the question left open, what to hold back, telling order, then pattern, size and pause per picture;
+- one plan format for both layouts: pictures, letters and shapes shared; pauses for the strip, rows and cells for the page;
+- three ways to draw a finished shot: words only; character pictures (klein 4B); Z-Image with a layout guide, then klein with
+  character pictures and the fixed background (the Z-Image worker cannot take a guide and a background together).
+
+**Planned if the tests pass**, not built: the director as a stage of its own with whole-volume knowledge, a separate check for
+spoilers and invented events, separate rules for page and strip, and per series a picture sheet for each person, a fixed
+background for each place and an editable style sheet.
+
+---
+
 ## 9. Package boundaries
 
 ```
@@ -746,6 +776,11 @@ tools/               annotation CLI, replay debugger
 `core` importing `pipeline` is a CI failure, not a style preference:
 "generation pipelines do not need to understand the novel" is a claim the paper
 makes, and the dependency graph is what keeps it honest.
+
+The GitHub Python job runs the core and pipeline suites and checks package import direction.
+The runner installs the locked CPU dependencies for parsing and matting, plus a pinned English
+parser wheel. Tests with mocked production loaders exercise model admission using temporary
+inventories.
 
 Storage is plain SQLite. The workload is temporal range filters over
 well-indexed tables — graph traversal is not the bottleneck.
