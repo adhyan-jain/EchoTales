@@ -163,6 +163,9 @@ def grounding_failure(display_text: str, source_text: str, known_names: set[str]
         return f"too_long:{n_words}_words"
     if failure := _fact_failure(display_text, source_text, known_names):
         return failure
+    # Captions reuse the narrator's words, while staging can describe grounded gestures in its own words.
+    if len(added := _added_words(display_text, source_text, known_names)) > 1:  # one is a paraphrase
+        return f"added_words:{' '.join(added)}"
     if n_words >= 7 and _SMALL.search(source_text) and not _SMALL.search(display_text):
         return "note_form"  # "Group of guards suddenly alerted, all took big step back" is a telegram, not a narrator
     if _dropped_article(display_text, source_text):
@@ -187,8 +190,6 @@ def _fact_failure(display_text: str, source_text: str, known_names: set[str]) ->
     extra = _number_values(display_text) - _number_values(source_text)
     if extra:
         return f"invented_number:{sorted(extra)[0]:g}"
-    if len(added := _added_words(display_text, source_text, known_names)) > 1:  # one is a paraphrase
-        return f"added_words:{' '.join(added)}"
     return ""
 
 

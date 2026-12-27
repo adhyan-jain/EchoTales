@@ -54,12 +54,13 @@ def _subject_from_panel_text(panel: Panel) -> list[tuple[Shot, str]]:
     return list(dict.fromkeys(options))
 
 
-def _quiet_run_key(panel: Panel, segment, shot: str) -> tuple[tuple[str, ...], str, str] | None:
+def _quiet_run_key(panel: Panel, segment, shot: str) -> tuple[str, tuple[str, ...], str, str] | None:
     if panel.shape == Shape.TEXT_ONLY or panel.purpose in _TEXT:
         return None
     cast_key = tuple(sorted(m.entity_id for m in panel.cast))
     place_key = (segment.place if segment else "").strip().casefold()
-    return cast_key, place_key, shot
+    # A new segment can return to the same place with the same cast.
+    return panel.segment_id, cast_key, place_key, shot
 
 
 def _vary_quiet_runs(board: Storyboard, segments: dict, panels: list[dict], feedback: dict[int, dict]) -> None:
@@ -90,7 +91,9 @@ def _vary_quiet_runs(board: Storyboard, segments: dict, panels: list[dict], feed
         used_subjects: set[str] = set()
         fallback_idx = 0
         for idx in range(start + 1, end):
-            if idx in feedback and feedback[idx].get("planned_shot"):
+            # A visual hold depends on the preceding shot as well as the held shot.
+            if (feedback.get(idx, {}).get("planned_shot") or panels[idx]["repeat_intent"]
+                    or (idx + 1 < len(panels) and panels[idx + 1]["repeat_intent"])):
                 prev_shot = panels[idx]["shot"]
                 continue
             options = _subject_from_panel_text(board.panels[idx])
