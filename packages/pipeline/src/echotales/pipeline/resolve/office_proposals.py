@@ -22,7 +22,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence
 
     from echotales.core.store import Store
-    from spacy.tokens import Span, Token
+    from echotales.pipeline.segment.presence import Span, Token
 
 _UNASSERTED = re.compile(
     r"\b(?:no|not|never|neither|nor|or|without|if|unless|whether|perhaps|maybe|possibly|"

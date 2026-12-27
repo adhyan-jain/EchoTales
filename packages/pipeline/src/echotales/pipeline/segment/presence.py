@@ -19,13 +19,17 @@ import json
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from echotales.core.enums import SpanType
 from echotales.core.models import Mention
 from echotales.core.store import Store
 from echotales.pipeline.llm import LLMRequest
 from pydantic import BaseModel, Field
+
+if TYPE_CHECKING:
+    from spacy.tokens import Span as Span
+    from spacy.tokens import Token as Token
 
 #: Entity kinds that can stand in a room. Items, places and organisations are
 #: never "present" in the sense a panel needs (an organisation's members are).

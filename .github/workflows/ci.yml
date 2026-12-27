@@ -32,7 +32,8 @@ jobs:
           ECHOTALES_LLM_MODE: stub
         run: |
           # Keep the CPU test dependencies installed above, which uv sync would remove.
-          uv run --no-sync python -m pytest packages/core/tests packages/pipeline/tests -o addopts="" -q
+          uv run --no-sync python -m pytest packages/core/tests packages/pipeline/tests \
+            packages/research/tests/test_import_direction.py -o addopts="" -q
 
   webview:
     runs-on: ubuntu-latest
