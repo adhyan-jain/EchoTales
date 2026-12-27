@@ -4,8 +4,11 @@ import json
 import sqlite3
 import subprocess
 import time
+from collections import Counter
+from contextlib import closing
 from pathlib import Path
 
+from echotales.core.store import Store
 from echotales.pipeline.knowledge import world_cards
 from echotales.pipeline.knowledge.common import parse_range
 from echotales.pipeline.llm.ollama import PatientOllama
@@ -52,18 +55,33 @@ def main() -> None:
     parser.add_argument("--model", default="qwen3:8b")
     parser.add_argument("--chapters")
     args = parser.parse_args()
-    db = sqlite3.connect(f"file:{args.db}?mode=ro", uri=True)
-    rows = {n: json.loads(b) for n, b in db.execute("select number, blocks_json from chapter")}
-    chapters = [(n, {b["index"]: b["text"] for b in rows[n] if b["text"].strip()})
-                for n in parse_range(args.chapters, list(rows))]
-    client = PatientOllama(args.model, num_ctx=8192, timeout=300)
+    with closing(sqlite3.connect(f"file:{args.db}?mode=ro", uri=True)) as db:
+        novels = db.execute("select distinct novel_id from chapter").fetchall()
+        if len(novels) != 1:
+            parser.error("--db must contain chapters for exactly one novel")
+        novel_id = novels[0][0]
+        rows = db.execute("select number, blocks_json from chapter where novel_id=?", (novel_id,))
+        chapters = {n: {b["index"]: b["text"] for b in json.loads(blocks) if b["text"].strip()}
+                    for n, blocks in rows}
+    selected = parse_range(args.chapters, list(chapters))
     started = time.monotonic()
-    try:
-        world_cards.read_novel(client, yielding(chapters, client), args.out)
-    finally:
-        client.unload()
-    left = {n for n, _ in chapters} - world_cards.chapters_read(args.out)
-    print(f"{len(chapters) - len(left)} of {len(chapters)} chapters, {time.monotonic() - started:.0f} s")
+    done = world_cards.chapters_read(args.out, chapters)
+    pending = [(n, chapters[n]) for n in selected if n not in done]
+    if pending:
+        client = PatientOllama(args.model, num_ctx=8192, timeout=300)
+        try:
+            world_cards.read_novel(client, yielding(pending, client), args.out, current=chapters)
+        finally:
+            client.unload()
+        done = world_cards.chapters_read(args.out, chapters)
+    if args.out.exists():
+        with Store(args.db) as store:
+            report = Counter()
+            cards = world_cards.build_cards(store, novel_id, args.out, report=report)
+            if report["matched_chapters"]:
+                world_cards.save_cards(store, novel_id, cards)
+    left = set(selected) - done
+    print(f"{len(selected) - len(left)} of {len(selected)} chapters, {time.monotonic() - started:.0f} s")
     if left:
         raise SystemExit(f"not read, a rerun tries them again: {sorted(left)}")
 

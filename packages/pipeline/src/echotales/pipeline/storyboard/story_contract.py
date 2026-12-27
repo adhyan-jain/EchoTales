@@ -87,10 +87,11 @@ def apply_input_contract(inp, db_path):
             raise ValueError('Anonymous role shadows a source character')
         roles[role] = f'{inp.novel_id}:anon:reviewed:{role.replace(" ", "_")}'
         inp.roster.append(RosterEntry(roles[role], role))
+    speakers, quotes = contract.get('speakers', {}), contract.get('quote_speakers', {})
     for line in inp.lines:
         if line.kind not in ('speech', 'thought'):
             continue
-        assignment = contract.get('speakers', {}).get(str(line.block))
+        assignment = quotes.get(line.span_id or line.id, speakers.get(str(line.block)))
         if assignment:
             if assignment not in roles:
                 raise ValueError(f'Unknown reviewed speaker {assignment}')

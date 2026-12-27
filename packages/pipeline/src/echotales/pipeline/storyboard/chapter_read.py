@@ -367,10 +367,24 @@ def _speech_tag(after: str, present: list[str], known: set[str], people: People)
     return None
 
 
-def _tagged(blocks: dict[int, str], lines: dict) -> str:
-    out = dict(blocks)
+def _quote_offsets(blocks: dict[int, str], lines: dict) -> dict[str, int]:
+    ends: dict[int, int] = {}
+    offsets = {}
     for tag, line in lines.items():
-        out[line.block] = out[line.block].replace(line.text, f"<{tag}> {line.text}", 1)
+        at = blocks[line.block].find(line.text, ends.get(line.block, 0))
+        if at >= 0:
+            offsets[tag] = at
+            ends[line.block] = at + len(line.text)
+    return offsets
+
+
+def _tagged(blocks: dict[int, str], lines: dict, offsets: dict[str, int]) -> str:
+    out = dict(blocks)
+    for tag, at in reversed(offsets.items()):
+        if tag not in lines:
+            continue
+        block = lines[tag].block
+        out[block] = f"{out[block][:at]}<{tag}> {out[block][at:]}"
     return _text(out)
 
 
@@ -389,8 +403,8 @@ def _there_after_all(client: LLMProvider, blocks: dict[int, str], names: list[st
     return {n: a.block for n, a in zip(names, answers, strict=True) if a.physically_there and a.block in blocks}
 
 
-def _second_opinion(client: LLMProvider, blocks: dict[int, str], lines: dict, choices: dict[str, type[Enum]],
-                    first: dict[str, str], place: str, people_there: str) -> dict[str, str]:
+def _second_opinion(client: LLMProvider, blocks: dict[int, str], lines: dict, offsets: dict[str, int],
+                    choices: dict[str, type[Enum]], first: dict[str, str], place: str, people_there: str) -> dict[str, str]:
     """Each line asked again with only the text near it; where the two answers differ, once more with thinking.
 
     The thinking call only chooses between the two. A third name from it, seen for an elder's reply, is ignored and the
@@ -404,7 +418,7 @@ def _second_opinion(client: LLMProvider, blocks: dict[int, str], lines: dict, ch
     def prompt(tags: list[str]) -> str:
         start, end = order.index(lines[tags[0]].block), order.index(lines[tags[-1]].block)
         near = {b: blocks[b] for b in order[max(0, start - 4):end + 4]}
-        return NEAR.format(place=place, people=people_there, text=_tagged(near, {t: lines[t] for t in tags}))
+        return NEAR.format(place=place, people=people_there, text=_tagged(near, {t: lines[t] for t in tags}, offsets))
 
     def heard(tag: str) -> type[BaseModel]:
         # The listener is written first, so it is settled before a speaker is picked.
@@ -433,7 +447,7 @@ def _second_opinion(client: LLMProvider, blocks: dict[int, str], lines: dict, ch
     return out
 
 
-def _voice(client: LLMProvider, blocks: dict[int, str], lines: dict) -> str:
+def _voice(client: LLMProvider, blocks: dict[int, str], lines: dict, offsets: dict[str, int]) -> str:
     """Who says lines that belong to none of the people listed, in words that stand in the narration at the block named.
 
     Asked for directly: a free "others" field named a relative of a servant for the gossip of strangers passing by, and the
@@ -443,7 +457,7 @@ def _voice(client: LLMProvider, blocks: dict[int, str], lines: dict) -> str:
     start, end = (order.index(ln.block) for ln in (min(lines.values(), key=lambda x: x.block),
                                                    max(lines.values(), key=lambda x: x.block)))
     near = {b: blocks[b] for b in order[max(0, start - 4):end + 5]}
-    prompt = VOICE.format(text=_tagged(near, lines))
+    prompt = VOICE.format(text=_tagged(near, lines, offsets))
     for think in (False, True):
         with contextlib.suppress(LLMError):
             reply = _ask(client, prompt, Voice, 4000 if think else 150, **({"think": True} if think else {}))
@@ -490,6 +504,7 @@ def read_scene(client: LLMProvider, inp: ChapterInput, span: list[int], people: 
     absent = [n for n in talked if n not in present]
     lines = {f"Q{i}": ln for i, ln in enumerate(ln for ln in inp.lines if ln.kind != "narration" and ln.block in blocks)}
     speakers: dict[int, str] = {}
+    quote_speakers: dict[str, str] = {}
     if lines:
         def who_could_say(line: str, block: int) -> type[Enum]:
             # A line that greets somebody by name was given to the person greeted, twice in three chapters.
@@ -499,15 +514,16 @@ def read_scene(client: LLMProvider, inp: ChapterInput, span: list[int], people: 
             return Enum("Who", {f"p{i}": p for i, p in enumerate([*could, _ELSE])})
 
         # A line went to its listeners although the narration right after it said who spoke.
-        said = {tag: who for tag, ln in lines.items() if ln.text.rstrip().endswith(("”", '"'))
-                and (who := _speech_tag(blocks[ln.block].partition(ln.text)[2], present, known, people))}
+        offsets = _quote_offsets(blocks, lines)
+        said = {tag: who for tag, ln in lines.items() if tag in offsets and ln.text.rstrip().endswith(("”", '"'))
+                and (who := _speech_tag(blocks[ln.block][offsets[tag] + len(ln.text):], present, known, people))}
         choices = {tag: Enum("Who", {"p0": said[tag]}) if tag in said else who_could_say(ln.text, ln.block)
                    for tag, ln in lines.items()}
         there = "; ".join([*present, _ELSE])
-        prompt = SPEAK.format(place=place or "not said", people=there, text=_tagged(blocks, lines))
+        prompt = SPEAK.format(place=place or "not said", people=there, text=_tagged(blocks, lines, offsets))
         reply = _ask(client, prompt, create_model("Speakers", **{tag: (who, ...) for tag, who in choices.items()}), 1200)
         answers = {tag: getattr(reply, tag).value for tag in lines}
-        answers |= _second_opinion(client, blocks, lines, {t: c for t, c in choices.items() if t not in said},
+        answers |= _second_opinion(client, blocks, lines, offsets, {t: c for t, c in choices.items() if t not in said},
                                    answers, place or "not said", there)
         # A voice nobody listed, or a group only called a crowd, is asked for by name; neighbouring lines together.
         batches: list[list[str]] = []
@@ -518,7 +534,7 @@ def read_scene(client: LLMProvider, inp: ChapterInput, span: list[int], people: 
                 else:
                     batches.append([tag])
         for batch in batches:
-            if wording := _voice(client, blocks, {t: lines[t] for t in batch}):
+            if wording := _voice(client, blocks, {t: lines[t] for t in batch}, offsets):
                 who = people.person(wording) or people.role(wording)
                 answers |= dict.fromkeys(batch, who)
                 if who not in known:
@@ -526,12 +542,17 @@ def read_scene(client: LLMProvider, inp: ChapterInput, span: list[int], people: 
         # Otherwise it belongs to the scene's unnamed people, never to a named person who might not be there.
         groups = {people.role(p.who) for p in scene.present if p.kind == "group of people" and not people.person(p.who)}
         crowd = next((p for p in present if p in groups), None) or next((p for p in present if p not in known), "unseen voice")
-        # One speaker is kept per block, so a line the text itself tags goes first.
+        # The shot planner still uses the block's main voice to choose beats.
+        by_block: dict[int, dict[str, str]] = {}
         for tag, line in sorted(lines.items(), key=lambda item: item[0] not in said):
-            who = answers[tag]
-            speakers.setdefault(line.block, crowd if who == _ELSE else who)
-        # A second voice in one block has no speaker entry but is still there.
-        present = _unique([*present, *speakers.values(), *(who for who in answers.values() if who != _ELSE)])
+            who = crowd if answers[tag] == _ELSE else answers[tag]
+            by_block.setdefault(line.block, {})[line.span_id or line.id] = who
+        for block, quotes in by_block.items():
+            speakers[block] = next(iter(quotes.values()))
+            if len(set(quotes.values())) > 1:
+                quote_speakers.update(quotes)
+        present = _unique([*present, *speakers.values(), *(who for who in answers.values() if who != _ELSE),
+                           *quote_speakers.values()])
     things = [t for t in scene.things
               if t.kind in _VISIBLE and t.block in blocks and _plain(t.words) in _plain(blocks[t.block])
               and len(t.words.split()) <= 8]  # whole sentences came back as furniture
@@ -539,6 +560,7 @@ def read_scene(client: LLMProvider, inp: ChapterInput, span: list[int], people: 
         "start": span[0], "end": span[-1], "set": place, "indoors": scene.indoors, "time_of_day": scene.time_of_day,
         "layer": "past" if scene.memory else "present", "present_names": present, "absent_names": absent,
         "things": [t.model_dump(exclude={"kind"}) for t in things], "speakers": speakers,
+        **({"quote_speakers": quote_speakers} if quote_speakers else {}),
     }
 
 
@@ -584,7 +606,7 @@ def read_chapter_scenes(client: LLMProvider, store: Store, novel_id: str, chapte
     shots = track(client, inp.blocks, last)
     spoken = {ln.block for ln in inp.lines if ln.kind != "narration"}
     people = People(store, inp)
-    scenes, speakers = [], {}
+    scenes, speakers, quote_speakers = [], {}, {}
     for span, move in zip(*scene_spans(client, inp.blocks, shots, spoken), strict=True):
         before = scenes[-1]["set"] if move == "walked to another spot" else ""
         # One scene without a place must not stop the next from keeping the name before it.
@@ -592,6 +614,7 @@ def read_chapter_scenes(client: LLMProvider, store: Store, novel_id: str, chapte
         scene = read_scene(client, inp, span, people, shots[span[0]], [shots[b].watching for b in span], before,
                            known_place)
         speakers |= {str(b): who for b, who in scene.pop("speakers").items()}
+        quote_speakers.update(scene.pop("quote_speakers", {}))
         scene["set"] = _carried(scene, scenes, move)
         if scenes and _same_room(scenes[-1], scene):
             scene = _joined(scenes.pop(), scene)
@@ -605,6 +628,7 @@ def read_chapter_scenes(client: LLMProvider, store: Store, novel_id: str, chapte
         "story_start": order[0], "story_end": order[-1], "story_blocks": order,
         "anonymous_roles": sorted({n for s in scenes for n in s["present_names"]} - known),
         "scenes": scenes, "speakers": speakers, "withheld": [], "ends": last.model_dump(),
+        **({"quote_speakers": quote_speakers} if quote_speakers else {}),
     }
 
 

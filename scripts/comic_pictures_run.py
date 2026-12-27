@@ -1,7 +1,7 @@
 """Draw and letter one chapter from its scene read and setup: beats, direction, drawing, captions, pages.
 
 Everything lands in adaptations/chN/<version>/ and a stopped run goes on there: directions.json, prompts.json,
-images/, storyboard.json, comic/.
+images/, storyboard.json, comic/, webtoon/.
 """
 
 from __future__ import annotations
@@ -151,6 +151,16 @@ def _panel_id(chapter: float, picture: dict) -> str:
     return f"ch{chapter:g}-b{picture['blocks'][0]:04d}{part}"
 
 
+def _screen_position(name: str, description: str) -> str | None:
+    # A direction of movement or a position relative to another actor cannot identify a detector box.
+    actor = rf"\b{re.escape(name)}\b(?!['’]s\b)"
+    side = r"(?:on|at) (?:the )?(left|right)(?:(?: side)? of the (?:frame|picture))?"
+    patterns = (rf"{actor}(?: (?:is|stands?|sits?))?,? {side}(?=[,.;!?]|$)",
+                rf"(?:^|(?<=[.!?;])\s+){side},\s+{actor}")
+    slots = {match[1].lower() for pattern in patterns for match in re.finditer(pattern, description, re.I)}
+    return next(iter(slots)) if len(slots) == 1 else None
+
+
 def requests_for(pictures: list[dict], inp, contract: dict, looks, facts: list[dict], *, style: str, world: str,
                  faces: dict, count, limit: int, lead: str = "") -> list[dict]:
     wide = comic.big_moments(pictures, inp.blocks)
@@ -174,8 +184,9 @@ def requests_for(pictures: list[dict], inp, contract: dict, looks, facts: list[d
             if face := faces.get(person["id"]):
                 shown = comic.feeling(picture["picture"], name, person["look"], alone=len(made["named"]) == 1)
                 slot = PerformerSlot("", "cast", "", 0, shown, person["age"], person["look"])
-                anchors.append({"index": len(anchors), "self_id": name, "persona_id": person["id"], "position": None,
+                anchors.append({"index": len(anchors), "self_id": name, "persona_id": person["id"],
                                 "asset_id": person["id"], "source_type": adaptation.PERFORMER_PORTRAIT, **face,
+                                "position": _screen_position(name, picture["picture"]),
                                 "prompt": portrait_prompt(comic.unbuilt(style), slot, token_counter=count, limit=limit)})
         if anchors:
             request["face_anchors"] = anchors
@@ -209,6 +220,10 @@ def board_for(pictures: list[dict], inp, contract: dict, looks) -> Storyboard:
     ids = {r.name: r.entity_id for r in inp.roster}
     big, panels = comic.big_moments(pictures, inp.blocks), []
     for n, picture in enumerate(pictures):
+        people, groups = looks[picture["scene"]]
+        cast = [CastMember(entity_id=ids.get(name, name), name=name, persona_id="", look_id="", invented=False,
+                           look=people[name]["look"], look_source="")
+                for name in picture["who"] if name in people]
         letters, said = [], set()
         for line in inp.lines:
             if line.block not in picture["blocks"] or line.block in said:
@@ -221,17 +236,13 @@ def board_for(pictures: list[dict], inp, contract: dict, looks) -> Storyboard:
             if words:
                 letter = letter.model_copy(update={"text": words, "kind": LetterKind.NARRATION})
                 said.add(line.block)
+            # A group speaks through the particular member shown in the picture.
+            if len(cast) == 1 and letter.kind in {LetterKind.SPEECH, LetterKind.THOUGHT}:
+                said_by = contract.get("quote_speakers", {}).get(
+                    line.span_id or line.id, contract.get("speakers", {}).get(str(line.block)))
+                if cast[0].name in groups.get(said_by, {}).get("members", []):
+                    letter.speaker_id = cast[0].entity_id
             letters.append(letter)
-        people = looks[picture["scene"]][0]
-        cast = [CastMember(entity_id=ids.get(name, name), name=name, persona_id="", look_id="", invented=False,
-                           look=people[name]["look"], look_source="")
-                for name in picture["who"] if name in people]
-        # The story names the group that shouts; the picture shows one of them, and the tail has to find that one.
-        for letter in letters:
-            said_by = next((contract["speakers"].get(str(i)) for i in picture["blocks"] if str(i) in contract["speakers"]), "")
-            if (len(cast) == 1 and letter.kind in {LetterKind.SPEECH, LetterKind.THOUGHT}
-                    and cast[0].name in looks[picture["scene"]][1].get(said_by, {}).get("members", [])):
-                letter.speaker_id = cast[0].entity_id
         scene = contract["scenes"][picture["scene"]]
         first = picture["blocks"][0]
         purpose = (Purpose.ESTABLISHING if first == scene["start"] else Purpose.HERO if n in big
@@ -348,8 +359,9 @@ def main(argv: list[str] | None = None) -> None:
                         lambda part: draw_stage(lambda: render_pool.render(part, "zimage")))
 
     plan = {"pages": comic.pages([p.get("text") or " ".join(inp.blocks[i] for i in p["blocks"]) for p in pictures])}
-    export_adaptation(board, plan, images, out, fmt="comic")
-    print(f"{len(pictures)} pictures on {len(plan['pages'])} pages in {out / 'comic'}", flush=True)
+    export_adaptation(board, plan, images, out, fmt="both")
+    print(f"{len(pictures)} pictures on {len(plan['pages'])} pages in {out / 'comic'} and strips in {out / 'webtoon'}",
+          flush=True)
     if not (out / "storyboard.key").is_file():
         raise SystemExit("some captions were not written, so the novel's full lines stand there; run again")
 

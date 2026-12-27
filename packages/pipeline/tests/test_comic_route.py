@@ -382,6 +382,7 @@ def test_the_run_letters_every_line_once_and_resumes(tmp_path, monkeypatch):
     assert [x["text"] for p in board["panels"] for x in p["letters"]] == list(BLOCKS.values())
     assert len(sessions) == 1 and len(sessions[0]) == len(board["panels"])
     assert list((out / "comic").glob("*.png"))
+    assert list((out / "webtoon").glob("*.png"))
     assert anchored and all(a["image_b64"] and a["prompt"].startswith("Ink style") for a in anchored)
     assert all("alone" in look for look in portraits)
 
@@ -904,3 +905,71 @@ def test_rain_stays_outside_unless_the_text_wets_somebody():
     assert "dripping" not in _made(text, ["Tansy"], TANSY, indoors=True)
     assert "dripping" in _made(text, ["Tansy"], TANSY, indoors=True, passage="She came in soaked.")
     assert "dripping" in _made(text, ["Tansy"], TANSY)
+
+
+@pytest.mark.parametrize(("keep", "dropped", "step"), [
+    ("near nameless named", "far", "static scenery clauses"),
+    ("named", "far near nameless", "sentences without named people"),
+    ("", "far near nameless named", "other sentences outside the instant"),
+    (None, "far near nameless named", "other sentences outside the instant"),
+])
+def test_overlong_picture_drops_detail_in_order(keep, dropped, step):
+    from echotales.core.loss_audit import loss_collector
+
+    opening = "Tansy grips the frayed handle with both hands."
+    details = {
+        "near": "The floor is dusty.",
+        "nameless": "A loose rope swings; a bell rings.",
+        "named": "Tansy braces against the railing.",
+        "far": "The walls are bare.",
+    }
+    action = "Corvin catches the handle before it slips away."
+    picture = {"blocks": [1], "who": ["Tansy", "Corvin"], "view": "waist", "written": True,
+               "instant": "Corvin catches the handle"}
+    scene = contract()["scenes"][0] | {"set": ""}
+
+    def compose(text, limit):
+        return comic.compose(dict(picture, picture=text), scene, BLOCKS, people={}, groups={}, facts=[],
+                             style="Ink style.", world="", count=lambda t: len(t.split()), limit=limit)
+
+    expected = compose(" ".join([opening, *(details[key] for key in (keep or "").split()), action]), 400)["prompt"]
+    full = " ".join([opening, *details.values(), action])
+    limit = len(expected.split())
+    with loss_collector() as events:
+        if keep is None:
+            with pytest.raises(ValueError, match="picture at block 1 does not fit"):
+                compose(full, limit - 1)
+        else:
+            assert compose(full, limit)["prompt"] == expected
+
+    event, = events
+    assert event.stage == "comic.compose"
+    assert event.dropped_clauses == tuple(details[key] for key in dropped.split())
+    assert event.reason.endswith(step)
+
+
+@pytest.mark.parametrize(("description", "positions"), [
+    ("Tansy stands on the right. Corvin sits on the left.", ["right", "left"]),
+    ("On the right, Tansy waits. On the left, Corvin sits.", ["right", "left"]),
+    ("Tansy left quickly. Corvin sits on the left.", [None, "left"]),
+    ("On the right, Tansy's bag rests on a chair. Corvin sits on the left.", [None, "left"]),
+    ("Tansy stands on the right of Corvin. Corvin sits on the left.", [None, "left"]),
+    ("Tansy stands on the right. Tansy stands on the left. Corvin sits on the left.", [None, "left"]),
+])
+def test_face_matching_uses_only_explicit_screen_positions(description, positions):
+    from echotales.pipeline.render.anchor import map_faces_to_cast
+
+    run = _run_script()
+    inp = ChapterInput("n", 1.0, BLOCKS, [], [], [])
+    people = {name: {"id": name, "look": "a round face", "age": "adult"}
+              for name in ("Tansy", "Corvin")}
+    picture = {"scene": 0, "blocks": [1], "view": "waist", "who": list(people),
+               "picture": description, "written": True}
+    faces = {name: {"path": f"{name}.png"} for name in people}
+    request, = run.requests_for([picture], inp, contract(), [(people, {})], [], style="Ink.", world="",
+                                faces=faces, count=lambda t: len(t.split()), limit=200)
+    anchors = request["face_anchors"]
+    assert [a["position"] for a in anchors] == positions
+    left, right = (5, 5, 15, 15), (30, 5, 40, 15)
+    assert map_faces_to_cast(anchors, [right, left], [(0, 0, 20, 30), (25, 0, 45, 30)]) == (
+        {0: right, 1: left} if positions[0] else {})

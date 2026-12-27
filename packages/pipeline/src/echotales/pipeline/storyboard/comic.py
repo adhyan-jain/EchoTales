@@ -18,6 +18,7 @@ from collections.abc import Callable
 from enum import Enum
 from pathlib import Path
 
+from echotales.core.loss_audit import record_interstage_loss
 from echotales.pipeline.llm.base import LLMError
 from echotales.pipeline.render.performer_slots import _COLLECTIVE, _LOOKS
 from echotales.pipeline.storyboard.chapter_setup import _FACE, _look
@@ -1350,17 +1351,64 @@ def _medium(style: str) -> str:
     return ", ".join(part for part in first.split(", ") if not _DARK.search(part)) + "."
 
 
+_SCENERY_DETAIL = re.compile(
+    r"(?:in the background, )?(?:the )?(?:walls?|floors?|ceilings?|roofs?|beams?|stones?|ground|sky|horizon)"
+    r" (?:is|are) (?:bare|plain|dusty|rough|smooth|uneven|flat|dull|faded|weathered|mottled)[.;]?",
+    re.I,
+)
+
+
+class _PromptTooLong(ValueError):
+    pass
+
+
 def compose(picture: dict, *args, **kwargs) -> dict:
-    """`_composed`, with the end of a too long description given up: one long passage would stop a whole volume."""
-    while True:
-        try:
-            return _composed(picture, *args, **kwargs)
-        except ValueError:
-            words = picture["picture"].split()
-            if len(words) < 12:
-                raise
-            print(f"picture at block {picture['blocks'][0]}: description cut to fit", flush=True)
-            picture = {**picture, "picture": " ".join(words[: len(words) * 4 // 5]).rstrip(",;:") + "."}
+    try:
+        return _composed(picture, *args, **kwargs)
+    except _PromptTooLong:
+        sentences = _sentences(picture["picture"].strip())
+        clauses = [re.split(r"(?<=;)\s+", sentence) for sentence in sentences]
+        instant = _plain(picture.get("instant", ""))
+        candidates: list[tuple[int, int, slice]] = []
+        for i in range(len(sentences) - 1, 0, -1):
+            sentence = sentences[i]
+            plain = _plain(sentence)
+            if not plain or (instant and (_named_in(instant, plain) or _named_in(plain, instant))):
+                continue
+            named = any(_named_in(name.casefold(), sentence.casefold()) for name in picture["who"])
+            candidates.append((2 if named else 1, i, slice(None)))
+            for j in reversed(range(len(clauses[i]))):
+                clause = clauses[i][j]
+                if _SCENERY_DETAIL.fullmatch(clause) and not any(_named_in(name.casefold(), clause.casefold()) for name in picture["who"]):
+                    candidates.append((0, i, slice(j, j + 1)))
+
+        steps = ("static scenery clauses", "sentences without named people", "other sentences outside the instant")
+        dropped = []
+        made = None
+        needed = steps[0]
+        for step, i, portion in sorted(candidates, key=lambda candidate: candidate[0]):
+            parts = clauses[i]
+            removed = " ".join(filter(None, parts[portion]))
+            if not removed:
+                continue
+            needed = steps[step]
+            dropped.append(removed)
+            parts[portion] = [""] * len(parts[portion])
+            text = " ".join(part for sentence_parts in clauses for part in sentence_parts if part).removesuffix(";")
+            if text[-1] not in ".!?":
+                text += "."
+            try:
+                made = _composed({**picture, "picture": text}, *args, **kwargs)
+            except _PromptTooLong:
+                continue
+            break
+        if dropped:
+            record_interstage_loss("comic.compose", kind="dropped_clauses", dropped_clauses=dropped,
+                                   reason=f"picture prompt token budget required dropping {needed}",
+                                   context={"blocks": picture["blocks"]})
+        if made is not None:
+            return made
+        raise
 
 
 def _composed(picture: dict, scene: dict, blocks: dict[int, str], *, people: dict, groups: dict, facts: list[dict],
@@ -1374,7 +1422,7 @@ def _composed(picture: dict, scene: dict, blocks: dict[int, str], *, people: dic
         prompt = " ".join(filter(None, (look, _VIEW_LINE[view], text, _period(style, passage) if view == "told" else "", faded)))
         if count(prompt) <= limit:
             return {"prompt": prompt, "named": []}
-        raise ValueError(f"picture at block {picture['blocks'][0]} does not fit {limit} tokens")
+        raise _PromptTooLong(f"picture at block {picture['blocks'][0]} does not fit {limit} tokens")
     light = next(row for row in _LIGHT if re.search(row[0], scene["time_of_day"], re.I))[2 if scene["indoors"] else 1]
     room, built = _place(scene, blocks)
     style = style if built else unbuilt(style)
@@ -1395,7 +1443,7 @@ def _composed(picture: dict, scene: dict, blocks: dict[int, str], *, people: dic
             if count(prompt) <= limit:
                 faceless = view in ("ring", "charge", "impact", "quiet", "feet", "behind")
                 return {"prompt": prompt, "named": [] if faceless else [n for n in picture["who"] if n in people][:2]}
-        raise ValueError(f"picture at block {picture['blocks'][0]} does not fit {limit} tokens")
+        raise _PromptTooLong(f"picture at block {picture['blocks'][0]} does not fit {limit} tokens")
     absent = [n for n in people if lead and n == lead and n not in picture["who"]]
     if absent:  # the plan left the lead out of this picture
         kept = [s for s in _sentences(text) if not any(_named_in(f, s) for f in (lead, lead.split()[-1]))]
@@ -1471,7 +1519,7 @@ def _composed(picture: dict, scene: dict, blocks: dict[int, str], *, people: dic
         prompt = " ".join(p.strip() for p in parts if p.strip())
         if count(prompt) <= limit:
             return {"prompt": prompt, "named": shown}
-    raise ValueError(f"picture at block {picture['blocks'][0]} does not fit {limit} tokens")
+    raise _PromptTooLong(f"picture at block {picture['blocks'][0]} does not fit {limit} tokens")
 
 
 def draw(requests: list[dict], folder: Path, render: Callable[[list[dict]], object], *, chunk: int = 8) -> dict[str, Path]:
