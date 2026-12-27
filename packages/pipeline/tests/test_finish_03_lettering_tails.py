@@ -14,8 +14,9 @@ from PIL import Image, ImageDraw
 def test_finish_03_cached_detector_and_fallback(monkeypatch, caplog):
     loads = []
     downloads = []
+    session_config = {}
 
-    def inference_session(path, *, providers):
+    def inference_session(path, *, sess_options, providers):
         loads.append((path, providers))
         return SimpleNamespace(run=lambda *_: [np.zeros((1, 5, 1))])
 
@@ -23,7 +24,10 @@ def test_finish_03_cached_detector_and_fallback(monkeypatch, caplog):
         downloads.append((repo, filename, local_files_only))
         return filename
 
-    ort = SimpleNamespace(InferenceSession=None)
+    ort = SimpleNamespace(
+        InferenceSession=None,
+        SessionOptions=lambda: SimpleNamespace(add_session_config_entry=session_config.__setitem__),
+    )
     monkeypatch.setitem(sys.modules, "onnxruntime", ort)
     monkeypatch.setitem(sys.modules, "huggingface_hub", SimpleNamespace(hf_hub_download=download))
     monkeypatch.setattr(ort, "InferenceSession", inference_session)
@@ -35,6 +39,7 @@ def test_finish_03_cached_detector_and_fallback(monkeypatch, caplog):
     try:
         assert anchor.detect_faces(picture) == anchor.detect_faces(picture) == []
         assert loads == [("face_detect_v1.4_s/model.onnx", ["CPUExecutionProvider"])]
+        assert session_config == {"session.intra_op.allow_spinning": "0"}
         assert downloads == [("deepghs/anime_face_detection", "face_detect_v1.4_s/model.onnx", True)]
         loader.cache_clear()
 
