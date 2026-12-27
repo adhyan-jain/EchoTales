@@ -76,7 +76,8 @@ def _collective_pose(panel, source: str) -> str:
         group = match["group"].lower()
         in_rows = " in rows" if re.search(r"\bin (?:\w+ )?rows\b", text, re.I) else ""
         if match["kowtow"]:
-            return f"the {group} kowtow{in_rows}, foreheads to the ground"
+            # Diffusion draws bare "kowtow" as a standing bow; spell out knees and foreheads on the floor.
+            return f"the {group} kneeling{in_rows} with both knees and foreheads pressed to the floor"
         if match["prostrate"]:
             return f"the {group} lie prostrate{in_rows}, bodies low to the ground"
         return f"the {group} kneel{in_rows}, knees clearly on the ground"

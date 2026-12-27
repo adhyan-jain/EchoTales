@@ -12,8 +12,9 @@ import pytest
 from echotales.pipeline import adaptation, workers_zimage
 from echotales.pipeline.bible import design, design_sheets
 from echotales.pipeline.pages import face_eval
-from echotales.pipeline.render import anchor, continuity
+from echotales.pipeline.render import anchor, continuity, performer_portraits
 from echotales.pipeline.render.engine import render_batch, renderer_spec
+from echotales.pipeline.render.performer_slots import PerformerSlot
 from echotales.pipeline.storyboard.schema import Segment, Shape, Storyboard
 from echotales.pipeline.workers_contract import ImageWorkerResponse
 from PIL import Image
@@ -309,3 +310,46 @@ def test_portrait_generation_is_high_zimage_execution_only(
     assert not list(tmp_path.rglob("performer_portraits"))
     if plan_only:
         assert not panels
+
+
+@pytest.mark.parametrize("age,drawn", [
+    ("middle-aged man", "middle-aged man, lined face"),
+    ("old woman", "elderly woman, deeply wrinkled face"),
+    ("elderly woman", "elderly woman, deeply wrinkled face"),
+    ("older man", "elderly man, deeply wrinkled face"),
+    ("young man", "young man, smooth youthful face"),
+    ("about fifty", "about fifty"),
+    ("old, aged woman", "elderly, aged woman, deeply wrinkled face"),
+    ("older", "elderly, deeply wrinkled face, grey hair"),
+    ("young", "young, smooth youthful face"),
+    ("middle-aged", "middle-aged, lined face"),
+])
+def test_an_age_with_a_sex_noun_is_still_drawn_as_that_age(age, drawn):
+    slot = PerformerSlot("", "cast", "", 0, "", age, "red hair")
+    prompt = performer_portraits.portrait_prompt("Ink", slot, token_counter=len, limit=10_000)
+    assert prompt == f"Ink, close-up portrait, one centered face, {drawn}, red hair"
+
+
+def test_a_new_face_may_not_look_like_an_approved_one(tmp_path, synthetic, caplog):
+    def draw(out, **kwargs):
+        rows, _ = performer_portraits.generate_performer_portraits(
+            {("invented", 0, "cast", "odo"): "a face"}, out=out, rendering_dependency="d",
+            render=adaptation._render, receipt_matches=adaptation._receipt_matches_request, **kwargs)
+        (row,) = rows.values()
+        return row
+
+    approved = draw(tmp_path / "earlier")
+    row = draw(tmp_path / "later", known=[tmp_path / "gone.png", approved["path"]])
+    assert [a["reason"] for a in row["attempts"]] == ["portrait_lookalike", None]
+    assert row["sha256"] != approved["sha256"]
+    assert "gone.png" in caplog.text
+
+
+def test_with_a_limit_a_twice_refused_lookalike_still_gets_its_own_face(tmp_path, synthetic, monkeypatch):
+    monkeypatch.setattr(performer_portraits, "_screen", lambda pixels, accepted, alike=None: ("e", "portrait_lookalike"))
+    for alike, status in ((None, "unresolved"), (.95, "ready")):
+        rows, _ = performer_portraits.generate_performer_portraits(
+            {("invented", 0, "cast", "odo"): "a face"}, out=tmp_path / str(alike), rendering_dependency="d", alike=alike,
+            render=adaptation._render, receipt_matches=adaptation._receipt_matches_request)
+        (row,) = rows.values()
+        assert row["status"] == status and len(row["attempts"]) == 2

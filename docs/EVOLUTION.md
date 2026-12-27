@@ -10093,6 +10093,179 @@ Commits 9e251d96 and 210486e9. The panel prompts for RI ch1 carried things the s
 
 Commit 1922a1e7. The V3 look pasted the reference portrait over a detected face before the low-strength redraw. At equal seeds on 7 RI ch1 panels the pasted portrait hazed lines, glowed on turned heads and wiped wounds, with no closer likeness by eye (Claude's viewing only, no metric, not owner-reviewed). `render/anchor.py` `detail_face` no longer takes or pastes a portrait; the redraw is driven by the actor's words plus reviewed facts about the person, and a defaulted age of "adult" is no longer stated. Reversible from git. Details in HANDOFF section 27.
 
+
+### 4.213 What reader studies say about comics that hold people *(2026-12-26 to 2026-12-27)*
+
+Research only (D92); no code changed. Most papers were found and opened through PubMed. "Read" means the paper's text was read, "abstract" means only its abstract. The studies used films, photos, strips and published comics, never our pages, so the second list is a reading of them and is untested here.
+
+**What the studies found**
+- **Framing:** in mainstream manga, single-person panels far outnumber every other kind, with about half as many whole-scene panels; body-part and empty-place panels are more common than in American comics (Cohn et al. 2012, read, 30 books, [doi](https://doi.org/10.3389/fpsyg.2012.00349)).
+- **Cropping:** a panel cropped to the part people look at is easier to understand and reads like the full one; cropped to the wrong part it is worse (Foulsham and Cohn 2021, abstract, [doi](https://doi.org/10.3758/s13421-020-01101-w)). If every panel is cropped, readers must keep rebuilding the scene, so some wide panels have to stay (Cohn and Foulsham 2020, abstract, [doi](https://doi.org/10.1016/j.bandc.2020.105634)).
+- **Gaps:** when the linking action picture was left out, readers stayed longer on the next picture (2,788 against 2,369 ms) and looked around it more (10.8 against 9.1 fixations) (Hutson et al. 2018, read, [doi](https://doi.org/10.1111/cogs.12699)).
+- **Sequence:** readers split a strip where the story roles split (set-up, rise, peak, aftermath) 51.5% of the time against 12.4% elsewhere. Roles predicted the split far better than a change of person or place, and a change of cause did not. A small program that saw only the role labels put its first split there 43 to 57% of the time (Upadhyayula and Cohn 2025, read, 120 six-panel strips, 54 readers, [doi](https://doi.org/10.1111/cogs.70050)).
+- **Events:** the first glance gives the place, who is there, the rough action and the tone. A new event starts when time, place, cause, people or goals change, and those moments are remembered better (Loschky et al. 2020, read, review, [doi](https://doi.org/10.1111/tops.12455)).
+- **Pace:** 210 popular films open with long, wide shots, shorten through the set-up, get darkest before the climax, have their shortest shots and most motion at the climax, then slow down (Cutting 2016, read, no viewer data, [doi](https://doi.org/10.1186/s41235-016-0029-0)).
+- **Suspense** pulls attention to the centre of the picture and makes the moment better remembered (Bezdek et al. 2015 and 2017, abstracts, [doi](https://doi.org/10.1016/j.neuroscience.2015.06.055), [doi](https://doi.org/10.1016/j.biopsycho.2017.07.020)).
+- **Faces:** small faces take longer to read, worse with clutter (Cutting and Armstrong 2016, abstract, [doi](https://doi.org/10.3758/s13414-015-1003-5)). A close-up makes viewers think about a person's mind when the face is sad, not when it is neutral (Rooney and Balint 2018, abstract, 136 people, [doi](https://doi.org/10.3389/fpsyg.2017.02349)). Partly hidden faces are rated more attractive, most for strangers (Gao et al. 2025, abstract, photos, [doi](https://doi.org/10.1186/s41235-025-00691-w)). A plain face borrows feeling from the picture before it, but weakly (Barratt et al. 2016 and Szaszko et al. 2026, abstracts, [doi](https://doi.org/10.1177/0301006616638595), [doi](https://doi.org/10.1177/20416695251410119)).
+- **Taste:** people agree about faces and landscapes, much less about artworks (Vessel et al. 2018, abstract, [doi](https://doi.org/10.1016/j.cognition.2018.06.009)).
+- **Judging pictures:** five of eight experts agreed on the best picture in 95.0% of tasks when they compared pictures directly, and in 52.9% when each gave scores. Picking the better of a set, experts got 87.7% right on anime and manga and 82.0% on comics; Claude Opus 4.6 got 61.5% and 50.0% (guessing gives 50.0% and 47.5%), and the best AI 79.5% and 63.3% (a different one each time). The manga and comic sets are small, 13 and 10. Extra training on 2,000 expert picks moved a 35B model only from 47.5% to 51.3% over all kinds of pictures, where experts get 77.7% (Feng et al. 2026, workshop paper, read, [pdf](https://genaicreativity.org/icml2026/files/36/36_paper.pdf)).
+
+**What this suggests for EchoTales (hypotheses)**
+- A panel plan can be checked by code for story roles, cheaply and without an LLM.
+- Most panels should show one person, a part, an object or a place. That is also the kind of picture a small image model draws best.
+- Emotion panels need one large face that really shows the emotion, on plain ground. A blank close-up does little.
+- No AI judge, ours included, is good enough to decide which art is better. Machines should check facts; people should compare two at a time.
+- A single "beauty score" is the wrong target, because taste in art is partly personal.
+
+### 4.214 Eleven published openings read: the pull is in the decisions, not the drawing *(2026-12-26)*
+
+Research only (D92). First chapters or prologues read from official free sources. Vertical: The Boxer, Bastard, Omniscient Reader, Sweet Home, the official Reverend Insanity manhua, and Legend of the Northern Blade (owner's PDF). Page manga: Chainsaw Man, Death Note, The Promised Neverland (54 of 57 pages), One-Punch Man, Jujutsu Kaisen. These are one reader's observations, not measurements.
+
+**What they share**
+- **Withholding:** big events are often skipped or shown only by their aftermath, an object, or from far away. Bastard never shows the killing, Sweet Home never shows the crash, Jujutsu Kaisen never shows the grandfather's death.
+- **Parts before wholes:** new people and monsters arrive as a silhouette, then feet, a hand or one eye, and the full figure comes last, in manga right after a page turn.
+- **Plant, then pay:** an early dull fact or small wish returns at the end with weight. Chainsaw Man plants bread with jam. The Promised Neverland plants about 35 sunny pages and pays them back in about 12.
+- **Same picture, new meaning:** Bastard's painting, the dining table in The Promised Neverland. A line can do the same job ("help people" in Jujutsu Kaisen).
+- **Told out of order:** Death Note jumps "five days later" after one black panel, lets the reader wonder, then fills the gap in a 14-page flashback.
+- **Abstract things become something simple:** big type (Omniscient Reader's "1"), white words on black, a clock, a shadow, a diagram, a metaphor picture.
+- **Few hard pictures:** mostly one person, a part or an object, with about one real background a page. Crowds are far away, repeated, or cut into single faces.
+- **An unanswered question ends the opening:** a new threat, a new person without a face, a date.
+
+**Where the formats differ**
+- **Page manga:** page turns for reveals, big against small panels on one page, a double page for the peak, black gutters for the past or for heavy scenes (four of five), leads told apart as a black mass and a white mass, about 4 to 8 panels a page.
+- **Vertical manhwa:** empty distance as time, one picture or one line per screen, one sentence stretched over many screens, colour given to one person or one feeling, falling sound words, reused strips with changed faces.
+
+**Hypothesis:** both formats can share one layer that decides what to show, hide, plant and repeat. Only the layout layer differs. Knowing the whole volume, which the graph is meant to give, matters most for planting early and paying later.
+
+### 4.215 Why earlier ideas vanished: most were switched off, not disproved *(2026-12-27)*
+
+Read-only audit of our own records for tool facts (D90); nothing was re-run.
+- **Layout control (ControlNet):** kept off after one synthetic pair, judged by one viewer who was not blind, came out cropped closer than asked. The wider paired test was never done. It did fit the laptop: Z-Image with ControlNet peaked at 7,327 of 8,188 MiB (HANDOFF, "Spatial-control dispatch probe", 2026-12-14; `docs/results/COMIC_QUALITY_CEILING.md`).
+- **Drawing several candidates and picking one:** `render_candidates` defaults to 0 and was never the normal path (`docs/results/COMPONENT_LEDGER.md`).
+- **Choosing shots the model can draw:** written up as R3a with a pass rule, but no result was ever recorded (`data/eval/rnd2/RND2_PROGRESS.md`).
+- **The "two people 0 of 8" limit is not general:** it came from one harness that forced identity references. Without references Z-Image drew 7 of 8 two-person pictures (`data/eval/rnd2/q2b_klein_probe.json`). Drawing two people is possible; keeping them the same two people is the hard part.
+- **FLUX.2 klein with matched references** kept the same two people in 8 of 8 pictures, with 6 of 8 correct stagings by one lenient judge who was not blind, at a 6,293 MiB peak (`q2c_klein_matched_refs.json`). The planned 30-pair comparison was never run.
+- **Rewarding the wrong thing:** in trial T1 the machine flags improved (extra faces 22 of 40 to 4 of 40) while the blind preference got worse (3 wins against 8).
+- **Four separate picture routes** exist (`render/`, `storyboard/` with `pages/`, `scripts/ceiling`, and the `sprint-ri` route), so a gain in one rarely reached the others.
+- **The logs stopped:** the decisions of 2026-12-23 and 12-24 were never written down here (see D89, D93).
+
+
+### 4.216 How the current route decides what to draw: a fixed camera loop over the novel's paragraphs *(2026-12-27)*
+
+Read in full on `sprint-ri` (`7e04d0a6`): `storyboard/comic.py` and `scripts/comic_pictures_run.py`.
+
+- **Nothing decides what to show.** `beats()` puts every story paragraph in exactly one picture, in text order. Nothing is skipped, delayed, repeated or planted on purpose.
+- **The camera is a fixed loop of ten views** (`_RHYTHM`: wide, side, face, behind, away, waist, detail, below, above, face), started again at every scene. `shots()` changes some views by pattern rules: action, prayer, memory, turns in a crowd, the lead shown too often.
+- **The model sees one passage at a time.** It copies at most 25 words and is told to draw "those words and nothing else". It does not get the neighbouring pictures, how much the moment matters, what the reader knows by now, or what comes later.
+- **Size comes from position, punctuation and action.** A picture gets the full row if it opens a scene, has the most exclamation marks of its scene, or shows an action (`big_moments()`). There are two picture shapes (1280x704, 960x1088). A page is 3 to 5 pictures and turns early after a question or a shout.
+- **What this means (our reading, not measured):** the route can only illustrate the text evenly. The choices the eleven published openings in 4.214 live on (hide, delay, plant, repeat, enlarge, skip) have no place in it where they could be made. Finishing a chapter with it tests the drawing, not the storytelling.
+
+### 4.217 A story-level director existed; it left in two steps, for side reasons *(2026-12-27)*
+
+- **2026-11-27 to 11-29:** `storyboard/director.py` planned with cards from the whole novel, a look ahead, and checks for an opening hook, a hidden identity, planted hints and insets. Commit `3b696c51` reports 24 of 24 plan checks on RI ch1. That is the chapter it was built on; no number on an unseen chapter was found.
+- **2026-12-14:** the "source-safe" prompt (`sb-7`) removed the future cards and the look ahead so that the director could not invent. That also removed the only knowledge that lets a director plant something early.
+- **2026-12-22:** the accepted RI ch1 board had 73 panels, no insert and no hook beat (`docs/results/MANHWA_DIRECTING_PATTERNS.md`, section 5).
+- **2026-12-24:** the new route dropped the planner because its boards "lettered a chapter well and drew it badly". The stated cause was the drawing prompt, put together from dozens of fields. That is a fault of the prompt builder, not of planning.
+- **Weak points it really had:** one 8B model filled dozens of fields in one answer; the opening hook was a fixed rule, so every chapter opened the same way; its first run found 8 scenes where the owner marked 3.
+- **Lesson (our reading):** the no-invention rule was put on what the director may *know*. It belongs on what the page may *say*. A director should know the whole volume, and a separate check should stop early leaks and inventions.
+
+### 4.218 Claims of the 2026-12-26 implementation plan checked against the code *(2026-12-27)*
+
+- **Confirmed, all five:**
+  - One speaker is kept per text block (`storyboard/chapter_read.py`, `speakers.setdefault`).
+  - World cards never reach the database: `save_cards()` and `build_cards()` in `knowledge/world_cards.py` have no caller.
+  - The picture description is cut by a fifth, again and again, until it fits (`comic.compose`).
+  - Two-person face matching cannot work in this route: every face is sent with `position: None`, and `order_explicit_slots` refuses a missing position.
+  - Only the page format is exported (`fmt="comic"`).
+- **Not in that plan:**
+  - The fixed camera loop (4.216) and the removed director (4.217). It freezes "alternate planners", so the loop would stay.
+  - Every picture is sent with an empty reference list, so nothing but words keeps a person the same.
+  - The depth-controlled background plates of 2026-12-23 (`d09267e5`) are only called by the older route (`adaptation.py`), and no verdict on them was found. The current route draws each place again from words.
+
+
+### 4.219 How studios decide a page before drawing it, and what small models and 8 GB can do *(2026-12-27)*
+
+Research only (D92); no code changed. Opened in full text, result parts read: Dow, Cao, Xie and Riedl, Tian, Wilmot and Keller. Read through a web-page reader: Virzi, ComicsPAP, ShotBench, MangaFlow. With 4.213 that makes 26 studies, 11 of them opened in full text.
+
+- **Rough stage (interviews read):** manga editors and artists send a rough page plan ("name") back and forth before final drawing ([interview](https://mangacraft.substack.com/p/manga-editor-interview-with-yohei)). A webtoon storyboard artist says it is judged on "how interesting it is and how well it draws the reader in", puts the dialogue in first, and does about 70 panels in about two days; other people do line art and colour ([interview](https://www.pixivision.net/en/a/8810)). The same artist: page-turn tricks do not carry over to vertical comics, and too little space between panels is a common beginner mistake there.
+- **Several rough versions beat polishing one:** 33 people designed web adverts. Those who made several at once got more clicks (445.0 against 397.9 per million views), better ratings and more varied ideas (Dow et al. 2010, [pdf](https://hci.stanford.edu/publications/2010/parallel-prototyping/ParallelPrototyping2010-submitted.pdf)).
+- **What a rough version can tell:** in two usability tests, rough and finished versions showed nearly the same problems (32 and 34 of 38; 20 and 19 of 21) (Virzi et al. 1996, [page](https://chi1996.acm.org/proceedings/papers/Virzi/RAVtext.html)). Advertising tests suggest rough versions predict attention better than emotion (search summaries only, small or vendor studies). An emotional scene must not be rejected on a rough version alone.
+- **Order changes liking (second-hand numbers):** the same events were liked 2.15 of 7 in plain order, 4.85 in suspense order, 4.30 in surprise order (Brewer and Lichtenstein 1981, taken from [these notes](https://sites.ualberta.ca/~dmiall/694Empirical/Brewer_Lichtenstein_1981.htm); the original could not be opened).
+- **Planning the tension helps AI stories:** 90 readers compared 30 pairs of AI stories. Those planned with a theory of suspense were more suspenseful (84.9% against 11.8%) and more enjoyable (67.9% against 19.4%) than simply asking the model (Xie and Riedl 2024, [paper](https://aclanthology.org/2024.eacl-long.147)). AI stories are too positive, turn too early and lack tension; marking the turning points in the outline first made them the favourite of three 43.8% of the time against 13.5% for a plain outline (Tian et al. 2024, [paper](https://aclanthology.org/2024.emnlp-main.978)). How much the next sentences can still change the story predicts human suspense ratings as well as another person does (rank correlation .71 for both) (Wilmot and Keller 2020, [paper](https://aclanthology.org/2020.acl-main.161)). These studies change the plot itself or use short texts. We may only change the telling, so this still has to be tested for comics.
+- **Small trained models can win narrow jobs:** learned from 80 annotated manga pages, a model placed figures and balloons so that readers preferred it to a rule-based method, 60% to 20% for readability and 58% to 30% for looks (Cao, Lau and Chan 2014, 10 people, 110 comparisons, [pdf](https://www.cs.cityu.edu.hk/~rynson/papers/sigg14.pdf)). Picking the missing comic panel: guessing 24.3%, the best big model (72B) 41.3%, a 7B model 34.9% before and 62.3% after training on the task (ComicsPAP 2025, [page](https://huggingface.co/papers/2503.08561)). Naming shot size, angle and light in film frames: GPT-4o 59.3%, a 3B model 46.1% before and 65.1% after training (ShotBench 2025, [page](https://huggingface.co/papers/2506.21356)); a later paper disputes how far that win holds (search summary only). General taste is different, see 4.213.
+- **Closest existing system found:** MangaFlow (2026) plans, lays out, draws from character references and letters whole manga, with FLUX.2 klein 9B on a workstation card and paid models for planning. Three raters found it more readable in 24 of 25 story pairs. In the part we could read, its planner does not decide what to hide, delay or enlarge ([page](https://huggingface.co/papers/2605.28173), partly read through a summary).
+- **An older test of ours already pointed at the decisions, then was forgotten (4.163 to 4.165, 2026-11-16):** from hand-written briefs, Z-Image drew 24 scenes of 12 kinds in four genres, mostly as told. It still put people in empty places, let a cold face smile, drew one room as outdoors and got a monster's body wrong. On the automatic path, 10 of 18 pictures were the same waist-up portrait, and the note blamed the director and the step that turns its answer into a brief, not the picture tool. One person judged small sheets of single pictures. Never tested: a professional's plan, a whole scene in sequence, and whether anyone wants to read on.
+- **2.5D and positioning, by name:** layered (2.5D) movement exists only for video (`comic/parallax.py`, `parallax_warp`). For still pictures there are the depth-controlled background plates (branch `sprint-ri`, 4.218) and a rough 3D placing tool that writes depth and pose maps on the CPU (`storyboard/blocking_3d.py`, used only by `render/spatial.py`). Neither got a proper side-by-side test on still pictures (4.215).
+- **Training on this laptop already worked once, then was forgotten:** two face add-ons (LoRA) for Z-Image Turbo were trained here on 2026-12-01: 250 steps, rank 16, 512-pixel pictures, 2.8 and 3.4 seconds a step (about 12 and 14 minutes), at most 4,929 MB of graphics memory (`data/eval/phase3_4_lora_training.json`, `assets/lora_train.py`, commits `c4f0f22c`, `7ddc5a83`). The saved files do hold learned weights (checked). No judged picture made with them was found; `docs/design/master_plan.md` lists them as "built but never live". Their sets had 9 and 7 pictures, and one mixed short and long hair. A 24-picture style set was prepared and never trained; its source is not recorded. Rendering keeps add-ons off by default (`render_use_untrusted_loras`). The note in 4.163 that training needs 12 to 17 GB and a rented card is wrong for this recipe.
+- **8 GB facts from outside:** training an add-on for FLUX.2 klein 4B needs at least 12 GB of graphics memory and 32 GB of RAM ([docs](https://docs.bfl.ai/flux_2/flux2_klein_training)). klein's page does not mention sketch, pose or depth input, so a sketch as a layout guide is untested. Qwen3.5 9B (Apache-2.0) ran fully on an RTX 4060 8 GB at 7.1 GB with 8,192 tokens of context, about 33 tokens a second (one person's [test](https://dev.to/plasmon_imp/i-pitted-3-qwen35-models-against-each-other-on-an-rtx-4060-8gb-what-spec-sheets-dont-tell-you-ko0)); it is above our 8B rule. No black-and-white manga model proven on 8 GB was found.
+- **Biggest picture model that can fit (our own arithmetic):** Z-Image Turbo has 6.15 billion parameters, its 4-bit file is 3.85 GB, and a picture peaks at 5.78 GiB. If a bigger model needed no more working room than that, about 9 billion parameters would be the most that fits under our 7,680 MiB ceiling without spilling into RAM; 12 billion would need about 10 GB and 20 billion about 15 GB. This is the optimistic case.
+
+
+### 4.220 Both tests of D94 are designed and frozen before any picture exists (2026-12-27)
+- **Test 1**: six scenes from three novels, three as pages and three as vertical strips, eight pictures each, in three versions.
+  The text-order version uses the current `beats` and `_views` code. Its drawing sentences and those of the best plan are both
+  written by Claude under the same word limits, so the pair differs in decisions and not in prompt writing.
+- **Known weakness**: Claude writes four of the six best plans and also designed the test. The owner's blind picks are the guard.
+  The other two copy the choices of an official comic.
+- **Test 2**: 24 shots noted from the official openings of two of the novels. Notes only, no picture copied.
+- **Seen in the official Reverend Insanity opening**: the lead's name is shouted before he is shown; accusers appear as parts (a
+  mouth, a fist) before the lead is seen clearly; six hours pass in one caption and one view from straight above; the memories
+  change to pale gold and white. The text gives all four accusations first and only then describes him.
+- **State**: tools for Test 1 are being built by a Sonnet agent. Nothing has been drawn; another job of the owner holds the card.
+
+### 4.221 Test 1 is ready to draw, except for the local director's plans (2026-12-27)
+- **Tools reviewed**: `scripts/story_test/` on `sprint-ri` (uncommitted). One fault found in review: the director's choice of
+  picture size did nothing in vertical scenes, so part of its decision would have been lost. Sent back to be fixed before its run.
+- **Text-order plans written** for all six scenes. Blocks, views and page groups come unchanged from the shipped code; row shapes
+  inside a page are Claude's, important pictures wide as in the shipped route. All six compose with placeholder pictures.
+- **What the shipped cut looks like on paper**: the views follow a fixed rhythm by position, not by content. In LotM chapter 5
+  one picture must hold a whole scene of the mirror and the next a whole scene at sea. In ORV chapter 1 one picture covers 14
+  paragraphs of chat. The merge to eight pictures causes part of this; the unmerged route has 10 to 33 pictures.
+- **Not known yet**: whether any reader prefers the better plan. Nothing has been drawn.
+
+### 4.222 The local director repeats one answer; the drawing test needed a design change (2026-12-27)
+- **Measured**: first run of `qwen3:8b` as director, all six scenes. It mostly repeats one way of showing:
+  ORV chapter 1 is eight cards of words on black with nothing drawn, RI chapter 47 uses the same view eight times, LotM chapter 3
+  uses a hand or object six times, LotM chapter 5 the eyes eight times, ORV chapter 3 a face five times then a mouth three times. RI chapter 1 varies most (three views).
+- **Cause, partly**: the question tells the model which pattern the picture before used, which invites a copy. That
+  is a fault of our tool, passed in review. A side check
+  without that line, same seeds, gave more different views per scene (RI 1: 3 to 5, RI 47: 1 to 5, ORV 1: 1 to 2, ORV 3: 2 to 4,
+  LotM 5: 1 to 3) but not in LotM 3 (2 to 1). Sizes and pauses stayed much the same. The frozen rule keeps the first run, so the
+  plans are not replaced. This does not touch the main comparison, text order against the hand-written best plan.
+- **It does not choose what to tell either**: it mostly takes the first moments in text order. Endings are lost in LotM chapter 5
+  (reaches paragraph 72 of 101) and ORV chapter 1 (35 of 54). For LotM part of this is our code: the model listed 19 moments,
+  over the limit of 14, and the code cut the list instead of asking for a shorter one that covers the whole passage. Asked to show one moment later, it put that moment first in RI 1, RI 47 and
+  LotM 5. The side check above does not address this. For the build: choosing moments, order and view need separate, checked steps.
+- **Test 2 changed before any picture**: the Z-Image worker takes a layout guide or a fixed background, not both
+  (`workers_zimage.py:394-430`), so 11 of 24 shots could not be drawn the third way. The background now goes to the klein pass as
+  a further reference. Three shots get no guide because the guide only knows an eye-level camera or the face overfills the frame.
+- **First sketches**: 24 of 93 drawn (RI 1 text and best, RI 47 text), about 38 s each with loading. Claude checked each against
+  its own plan: 13 kept, 11 to redraw. Commonest fault: modern soldiers, clothes or roads in an old-world scene, because the
+  sketch prompt never names the period. The prompt stays as it is, since it is the same for every version; the shipped prompt
+  must name period and dress. The run stopped when another program took the graphics card; it resumes when the card is free.
+- **Speed lead from another session, not tested**: the old v16 pages drew 61.8 megapixels and showed 37.0, so drawing each panel
+  near its size on the page could cut picture time by a third or so (a prediction from saved timings). A blind quality test is
+  planned there. Commit 5deb7f25 made panels larger for detail, judged by eye only. Sizes in the running tests do not change.
+- **Reference pictures drawn**: 28 of people (Z-Image, 31.6 s each, peak 6,943 MiB) and 12 of places (klein, 8.9 s, peak 7,475
+  MiB). Claude picked one per person and place. The klein places have heavier black outlines than the Z-Image
+  people, so the two may not sit together; all four train pictures carry some stray lettering, the picked one the least.
+- **Not known**: whether klein keeps the layout and takes the background from references; memory with four references.
+
+### 4.223 Three speed changes merged; none changes what the pipeline produces (2026-12-27)
+
+- **PR 1, store setup:** opening a database runs its whole setup in one transaction, so it waits for the disk once and a failed setup leaves no half-built file. Its author measured 1259 ms before and 83 ms on a prototype.
+- **PR 2, tests only:** a root `conftest.py` turns off SQLite's disk wait for test databases. App code is unchanged.
+- **PR 3, detectors:** idle face and person detector threads no longer spin. Its author measured median user CPU 92.97 s to 22.72 s over 10 tests. That is a CPU saving, not a proven wall-time gain.
+- **Checked before merging PR 3 (on top of PRs 1 and 2):** core 236 passed; pipeline 4,423 passed, 34 skipped, 1 xfailed; research 87 passed, 1 failed. The detectors returned the same boxes with and without PR 3 on 24 real pictures (121 boxes).
+- **Still failing, not from these changes:** the GitHub `python` check fails the same 49 listed tests on master and on PR 3. `test_resolve_does_not_import_raw_ner_predictors` also fails on `985dacbb`, because `resolve/office_proposals.py` imports `spacy.tokens`.
+
+### 4.224 GitHub Python CI restored (2026-12-27)
+
+- The clean runner was missing helpers for English dependency parsing and foreground matting. CI now installs spaCy and ONNX Runtime from the workspace lock and installs the pinned English parser wheel for the tests.
+- Tests with mocked model loaders use temporary inventories that pass the production admission checks. The PDF test checks the header and counts live pages through the PDF page tree, including Pillow's export when Ghostscript is absent.
+- The Python job runs the existing core and pipeline suites and the package import-direction checks. Resolver annotations use the token types exposed by the segmentation module.
+- GitHub `master` fast-forwarded to `7e92c83e` after the [branch check](https://github.com/adhyan-jain/EchoTales/actions/runs/52077802792) passed. The [post-merge check](https://github.com/adhyan-jain/EchoTales/actions/runs/52078695675) reported 4,624 passed, 60 skipped and 1 xfailed. The local source checkout was left in place while the sketch service was active.
+
 ## Archived HANDOFF resume block (2026-12-07 to 2026-12-09, moved 2026-12-22)
 
 Superseded by `docs/status/WORKING_STATE.md`.
@@ -10113,3 +10286,39 @@ Superseded by `docs/status/WORKING_STATE.md`.
 - **First 3 actions after a context compact:** 1. read `docs/design/master_plan.md`, 2. read this block, 3. `git log --oneline -15`.
 
 **Archived history:** [`docs/archive/HANDOFF_HISTORY.md`](archive/HANDOFF_HISTORY.md) | **Plan of record:** [`docs/design/master_plan.md`](design/master_plan.md) (supersedes `v68_plan.md` and `studio_pipeline_plan.md`)
+
+### 4.225 Story test sketches judged: one third miss their own plan (2026-12-27)
+
+- Claude looked at every `text` and `best` sketch and kept the first try that shows the planned people, action and view. The rule is the same for both versions. 62 of 93 pictures have a usable try after one or two tries: `text` 29 of 48, `best` 33 of 45 (three of its pictures are word cards).
+- The other 31 get up to four tries. If none is acceptable, the closest is used and listed.
+- **Repeated failures of the drawing tool:** modern dress, soldiers, roads or laptops in old-world scenes when the prompt names no period; extra people; camera angles from below, above or behind ignored.
+- These counts say nothing yet about which story version is better. Only the owner's blind comparison does.
+
+### 4.226 The depth guide and the final decode do not fit the card together (2026-12-27)
+
+- Test 2 stopped in its first memory probe (tall picture, depth guide). All nine drawing steps ran, 4.2 s each. The decode at the end then asked for 416 MiB more than the 7.21 GiB allowed, because the guide model was still on the card.
+- **Second fault:** the worker answered a failed guide by drawing the whole picture again without it, with only a log line. The render engine then refuses such a picture (`render/engine.py`), so none could be mislabelled, but the redraw is wasted and the real error is hidden.
+- **Fix**, branch `guide-memory` at `56d0fed7`: draw all guided pictures first, free the guide model, then decode; a guide that fails stops the picture. 452 related tests pass. Not yet run on the card.
+
+### 4.227 Five information losses closed in the comic route (2026-12-27)
+
+- Branch `lost-info` at `6d1aa946`: a speaker per quote, world cards saved to the novel's store, left and right face positions passed to the renderer, pages and strips both exported, and too-long picture descriptions shortened by whole sentences with the loss recorded.
+- **World card facts are tied to their text.** Rows were matched by chapter number alone, so reusing a results file could put one novel's facts into another's store. Each row now carries a hash of the chapter text. Older files have no hash and are ignored, so those chapters are read again.
+- 206 related tests pass. No real chapter has been run through it yet; older chapter contracts need a fresh read.
+
+### 4.228 The comic route never works out a novel's period by itself (2026-12-28)
+
+- `comic_pictures_run.py` reads a stored world profile, but no step of the route creates one. A new novel therefore gets a period only if a person types it into the required `--style-file`. That breaks the aim of running with nobody helping.
+- It matters: sketches whose prompt named no period kept coming out with modern soldiers, shorts, paved roads and rails, in all four tries of some pictures.
+- `compose` also drops the world line when a prompt is too long, and leaves it out of empty places.
+- **Fixed**: the read step makes `style_sheet.json` once in the novel's folder (`storyboard/style_sheet.py`) and never overwrites it. The period is the last clause dropped, and the drop is recorded. `--style-file` stays as an override.
+- **Checked:** 347 focused tests pass, with fake models and two invented novels. Not yet run with the real text model, and nothing drawn with it.
+- **Sketches:** 73 of 93 are now picked (text 35 of 48, best 38 of 45). Three of the text version's are the closest of four failed tries. 20 have one try left.
+
+### 4.229 The first full test run on `sprint-ri` found two regressions already on the branch (2026-12-28)
+
+- 5,010 tests passed and 6 failed; all 6 pass on `master`. Focused runs had missed them, because no one had run those two test files since the changes.
+- **Shot repeats:** since `c03f43d0`, varying shots in quiet runs also changed panels told to hold the previous shot, and joined runs across scene segments.
+- **Lost gestures:** `7e04d0a6` added a rule against new words, meant for captions, inside a check that staging shares. Staging's own wording of gestures was thrown away. This is in the older storyboard route, not the comic route.
+- **Fixed** in code; no test was changed. One more test, `scripts/ceiling/test_ceiling_units.py::test_zero_storyboard_imports_in_scripts_ceiling`, is outside this run and was already broken on `master`.
+- **Habit:** run the full suite before a branch is offered for merging, not only the tests near the change.

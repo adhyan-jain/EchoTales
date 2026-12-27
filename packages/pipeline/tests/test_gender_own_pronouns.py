@@ -155,3 +155,17 @@ def test_a_character_with_no_lean_is_listed_as_cast_from_the_age_pool(tmp_path) 
     _, report = cast_voices("t", profiles, bank, store=store, lean={})
     assert report.unknown_gender == ["Kay"]
     assert "age-appropriate pool" in report.summary()
+
+
+def test_votes_are_read_once_and_again_after_a_write(tmp_path, monkeypatch):
+    from echotales.pipeline.persona import gender
+
+    store = _book(tmp_path, ["Rowan dropped her hat.", "Rowan found her coat."], "Rowan")
+    passes = []
+    gather = gender._gather
+    monkeypatch.setattr(gender, "_gather", lambda *a: passes.append(1) or gather(*a))
+    assert gender.gender_lean_basis(store, "t", {"t:self1"}) == gender.gender_lean_basis(store, "t", {"t:self1"})
+    assert len(passes) == 1
+    store.conn.execute("DELETE FROM mention")
+    assert gender._own_votes(store, "t", {"t:self1"}) == {"t:self1": []}
+    assert len(passes) == 2

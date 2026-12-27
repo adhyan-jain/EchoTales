@@ -491,3 +491,6 @@ Verdict (viewer view, contact sheet `data/eval/e2e_20261122/sheet_ri_ch1_v56.png
   - Verdict (Claude, from page overviews; the owner has not reviewed it): the look is back. Red sunset cliff, warm lamplit hall, cool rain night, and the prayer faces stone tablets with incense indoors.
   - Still weak: elders stand in frontal rows in nearly every hall panel; one elder has neon red hair; one grins under a caption about worry; Fang Yuan alone on the cliff repeats for pages; long lines make tall balloons that cover speakers, and two hang outside their panels.
   - Wrong pictures: p033i is a cropped forehead before an altar with a cross; p065i has glowing gold eyes drawn twice; the kowtow (p033) is a standing bow; p067 is flat red, the one panel with no scene light.
+
+- `v1-route-styleC` (2026-12-24, new comic route, style C): stopped after 8 pictures. Poor: lead looks different in each, stated green robe lost, every picture the same front-facing crowd.
+- `v2-route-fixed` (2026-12-24, 45 pictures, 10 pages): style and the adult lead now consistent. Fails: young body drawn as an adult, lead in most pictures facing front, modern towers in the night village, jade crown on a fighting man, whole sentences in large boxes over the art.

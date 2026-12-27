@@ -30,8 +30,8 @@ _CONDITION = re.compile(
     re.I,
 )
 # The spelling in the text is not the spelling a picture needs: "holding onto their wounds" draws a wounded
-# person, "looking on fearfully" a fearful one, "eyes that were gleaming" gleaming eyes.
-_NORMAL = {"wound": "wounded", "wounds": "wounded", "fearfully": "fearful", "gleaming": "gleaming eyes",
+# person, "looking on fearfully" a fearful one, "eyes that were gleaming" a sharp, lit gaze (not glowing eyes).
+_NORMAL = {"wound": "wounded", "wounds": "wounded", "fearfully": "fearful", "gleaming": "sharp, lit gaze",
            "young": "young", "youthful": "young", "middle-aged": "middle-aged", "middle aged": "middle-aged"}
 # A plural group of people, or the distributive "some were ...", marks a sentence that describes the people
 # present. RI ch1 described its besieging crowd ("not just the experienced elders, but also young and talented
@@ -83,6 +83,28 @@ _COLLECTIVE = re.compile(r"\b(?:crowd|mob|throng|group|party|band|gang|squad|cre
 # them the scene's "roaring" and "sneering" would contradict the beat's own expression.
 _LASTING = {"injured", "wounded", "bleeding", "bloodied", "bandaged", "scarred", "limping", "frail", "gaunt", "stout",
             "burly", "haggard", "bearded"}
+_LISTENER_MOOD = re.compile(
+    r"\b(worr(?:y|ied|ying|ies)|fear(?:ful|fully|s|ed)?|afraid|terror|terrified|dread(?:ed|ful)?|panic\w*|horror|"
+    r"anxi(?:ous|ety)|uneas(?:y|e)|nervous\w*|concern(?:ed)?|alarm(?:ed)?|grief|griev\w*|sorrow\w*|sad(?:ly|ness|dened)?|despair\w*|"
+    r"regret\w*|tense|tension|grim)\b",
+    re.I,
+)
+_SMILE_WORDS = re.compile(r"\b(?:grin(?:s|ning|ned)?|smil(?:e|es|ing|ed)|eager|delight\w*)\b", re.I)
+
+
+_MIXED = re.compile(r"\b(?:some|others?|several|a few)\b", re.I)
+
+
+def _narration_mood(panel) -> str:
+    """One sober mood the panel's narration gives everyone, or "" when it splits the group.
+
+    Dialogue and the rest of the source block are not read: one "fear" shouted by a fighter turned a whole raging
+    siege crowd fearful. "Some roaring, some looking on in fear" is a mixed crowd and keeps its variety."""
+    narration = " ".join(letter.text for letter in panel.letters if getattr(letter.kind, "value", letter.kind) == "narration")
+    match = _LISTENER_MOOD.search(narration)
+    return match.group(1).casefold() if match and not _MIXED.search(narration) else ""
+
+
 _LOWERED = re.compile(r"\b(?:kneel\w*|knelt|kowtow\w*|prostrat\w*|bow(?:ed|ing|s)?|heads? knock\w*|"
                       r"heads knocked)\b", re.I)
 _PLACES = ("at left", "at right", "behind at left", "behind at right")
@@ -360,13 +382,14 @@ def assign_group_casts(panels, source_blocks: dict[int, str], segments, slots, r
         shown.add(key)
         role = (roster or {}).get(member.entity_id)
         # A panel states one feeling. Beside a named character it is theirs, so a hostile crowd keeps the feeling it
-        # last had alone instead of turning calm with the man it surrounds.
+        # last had alone instead of turning calm with the man it surrounds. A sober mood the narration states wins, for
+        # this panel only, so one worried beat does not decide the rest of the scene.
         if not present and panel.emotion:
             feelings[key] = panel.emotion
         result[panel.panel_id] = GroupCast(
             member.name, tuple(troupe[(first + step) % len(troupe)] for step in range(count)),
             "the speaker" if slot else present[0] if present else "", role.garment if role else "",
-            feelings.get(key, ""), index)
+            _narration_mood(panel) or feelings.get(key, ""), index)
     return result
 
 
@@ -398,15 +421,27 @@ def _expression(person: PerformerSlot, feeling: str, turn: int, *, speaking: boo
     if any(word not in _LASTING for word in person.cue.split(", ") if word):
         return ""
     turn += person.ordinal % len(_LOOKS)  # one shift for the whole panel keeps its people different from each other
-    return speaking_face(feeling, person.line, turn) if speaking else face(feeling, turn)
+    cue = speaking_face(feeling, person.line, turn) if speaking else face(feeling, turn)
+    if _LISTENER_MOOD.search(feeling or "") and _SMILE_WORDS.search(cue):
+        return ""
+    return cue
 
 
-def group_shot(cast: GroupCast, shot: str) -> str:
+_GROUP_FRAMINGS = (
+    "medium wide shot from a low three-quarter angle, figures seen from the knees up staggered in depth",
+    "over-the-shoulder view past the nearest figure, facing the rest of the group",
+    "high three-quarter wide shot looking diagonally down over the staggered group",
+    "medium wide shot from the side, one figure large in front, the others receding behind at an angle",
+)
+
+
+def group_shot(cast: GroupCast, shot: str, *, occurrence: int | None = None) -> str:
     """Five described people in a "close shot" is a contradiction that drew rows of cropped busts, so clothing,
-    gear and place never showed (RI ch1 p001-p003 and p036). Only a frame with a crowd in it is widened."""
+    gear and place never showed (RI ch1 p001-p003 and p036). Vary angle, depth and focus across consecutive panels."""
     if len(cast.members) < 3 or shot not in ("close", "medium_close", "extreme_close", "medium"):
         return ""
-    return "medium wide shot from a low camera, figures seen from the knees up at staggered depths"
+    index = cast.turn if occurrence is None else occurrence
+    return _GROUP_FRAMINGS[index % len(_GROUP_FRAMINGS)]
 
 
 def slot_clause(slot: PerformerSlot, feeling: str = "", turn: int = 0) -> str:

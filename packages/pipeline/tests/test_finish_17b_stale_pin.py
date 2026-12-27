@@ -28,13 +28,13 @@ from echotales.pipeline.storyboard.schema import (
 )
 
 
-def _world(tmp_path, *, disclosure=83, ambiguous=False):
+def _world(tmp_path, *, disclosure=(1, 83), ambiguous=False):
     store = Store(str(tmp_path / 'store.db'))
     store.add_novel('n', 'Synthetic', '', '')
     store.add_chapter(Chapter(novel_id='n', number=1, title='', source_href='', blocks=[
         Block(index=i, block_type=BlockType.PROSE, text='x') for i in range(100)]))
     p0 = DiscoursePosition(chapter=1, offset=0)
-    learned = DiscoursePosition(chapter=1, offset=disclosure)
+    learned = DiscoursePosition(chapter=disclosure[0], offset=disclosure[1])
     old = FuzzyInterval(from_lb=1, from_ub=1, to_lb=1.8587, to_ub=1.8587)
     new = FuzzyInterval(from_lb=1.8587, from_ub=1.8587, to_lb=2, to_ub=2)
     store.add_self(Self(id='s', novel_id='n', canonical_label='S', first_attested_pos=p0))
@@ -84,7 +84,8 @@ def test_stale_pin_repins_references_design_and_face(tmp_path):
 
 
 def test_stale_pin_before_disclosure_does_not_leak(tmp_path):
-    store, board, panel, manifest, _ = _world(tmp_path, disclosure=91)
+    # A body the same chapter explains a few lines later is drawn at once; one a later chapter reveals is not.
+    store, board, panel, manifest, _ = _world(tmp_path, disclosure=(2, 0))
     result = references_for_panel(store, board, panel, data_root=tmp_path, manifest_cache=[manifest])
     assert not result['references'] and not result['face_anchors'] and not result['design_clauses']
     assert any(r['reason'] == 'no_persona' for r in result['rejected'])

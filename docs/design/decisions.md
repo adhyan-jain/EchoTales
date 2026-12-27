@@ -736,3 +736,87 @@ Whenever a decision is made or reversed, or a phase step lands, add or update an
 - **Why**: owner, verbatim: "decent but the style for reverend insanity is better in v3 world + anchor. it is good progress nonetheless".
 - **Effect**: the v3 text is passed per run with `--style-file`; the human-approved style table is not written. v3 put a
   light sentence in every prompt, so every drawn panel now gets one. The A/B result is not judged yet.
+
+### D89. Final stretch: Reverend Insanity volume 1 as coloured manga, judged on chapters nobody hand-fed (2026-12-23 to 2026-12-24, owner; backfilled 2026-12-27)
+- **Decided**: one novel (Reverend Insanity) and one product (web novel to manga/manhwa/comic), in colour, in "Look 1"
+  (`adaptations/ch1/v11`, clean and bright), which replaces D88. The owner named missing world knowledge as the biggest gap. The goal is all 199 chapters of volume 1. Quality is judged on chapters that got no
+  hand-written input. Chapters 34, 110, 141 and 185 are held out and never tuned on. Commits are for achievements only.
+- **Why**: owner, verbatim: "it might take days but do it. learn from different chapters where we are lacking, we need to do
+  it on the human level"; and on RI ch1 v16: "its pretty good but how much of it was assisted prompting".
+- **Effect**: work moved to branch `sprint-ri` (`7e04d0a6`), not merged. D90 corrects how to read the v16 remark and D91
+  widens the format. These decisions had been kept only in session notes, not in this log.
+
+### D90. Our own past pictures are not a baseline; the bar is published manga and manhwa (2026-12-26, owner)
+- **Decided**: no earlier picture or page, in any version series (`adaptations/ch1/v16` included), is a quality baseline, a
+  starting point or proof that a method works. Owner praise is always relative to what came before. The old record is used only for tool facts and for finding
+  ideas that were dropped.
+- **Why**: owner, verbatim: "when i called smth pretty good, it was only comparitive ... the v16 was barely okayish for dev
+  level" and "dont consider our long line of outputs at all, they are not even close to the real thing i am imagining".
+- **Effect**: a plan that starts from "v16 was judged good" starts from a wrong premise, the 2026-12-26 Astra plan
+  included. Planning only; no code change.
+
+### D91. The product makes both page manga and vertical manhwa (2026-12-26, owner)
+- **Decided**: both formats are end products and get equal weight in planning: manga read page by page, and manhwa read by
+  scrolling. Widens D89.
+- **Why**: owner, verbatim: "i want you to analyze both manhwa and mangas, because i intend to make both of those things in
+  the end".
+- **Effect**: planning only. The current picture script writes only the page format (`scripts/comic_pictures_run.py:351`
+  on `sprint-ri` calls `export_adaptation(..., fmt="comic")`). Open: whether manga pages are black and white or coloured
+  (D89 said coloured), and whether they read right to left.
+
+### D92. Re-plan from reader studies and published comics before building more (2026-12-26, owner)
+- **Decided**: this stretch is research and planning only. Ideas must come from studies and famous comics that were actually
+  read. Nothing is implemented until the owner approves the revised plan.
+- **Why**: owner, verbatim: "i need you to go through actual scientific studies and then come up with things...read through
+  actual manhwas and mangas that are famous for their good way of hooking people in like a artistic marvel".
+- **Effect**: findings are in EVOLUTION 4.213 onward. **Status**: the revised plan was approved on 2026-12-27 (D94).
+
+### D93. The decisions and evolution logs are written while the work happens (2026-12-27, owner)
+- **Decided**: a finding goes into EVOLUTION and a decision into this file when it happens, not at the end of a stretch.
+- **Why**: owner, verbatim: "keep udating the decisions and evolution docs side by side as you are searching things and all".
+  Neither file had an entry dated after 2026-12-22, although the scope changed on 12-23 and 12-24 (D89).
+- **Effect**: D89 backfilled; EVOLUTION 4.213 onward written during the research, not after it.
+
+### D94. Test the decisions and the drawing separately before any new full chapter (2026-12-27, proposed by Claude, approved by the owner)
+- **Decided**: approved, owner 2026-12-27: "execute plan". Claude (Opus) plans and reviews, Sonnet writes all code (owner,
+  same day). Two tests first. Test 1 keeps the drawing the same (rough grey sketches) and changes
+  the decisions: text order, a quick local director, and the best plan (the professional's own choices where an official
+  comic of the scene exists, otherwise written by Claude as a stand-in). Test 2 keeps the professional's decisions and lets
+  our tool do the finished drawing three ways: words only; words and character pictures; layout guide, fixed background
+  and character pictures together. The scenes come from three novels. After that: one story director shared by both
+  formats, with separate page rules for manga and for vertical manhwa.
+- **Why**: published openings pull through decisions (EVOLUTION 4.214); the current route has no step that decides (4.216);
+  the earlier director left for side reasons (4.217); the 2026-12-26 plan would keep that gap until its fourth step (4.218);
+  studios approve a rough plan before drawing, and our own 2026-11-16 test already blamed the step before the picture tool
+  (4.219); the owner asked for ideas that hold in general, so one novel is not enough for a test.
+- **Effect**: it changes the order in D89: reading the whole world waits until the
+  director shows which facts it uses. Colour stays the first choice for both formats.
+- **Status**: running. Six scenes, limits and pass marks were written down before any picture existed
+  (`data/scratch/story_test/SPEC.md`, local only because it sits beside novel text). The text-order and best plans are written;
+  the local director's first run is kept although it repeats one view per scene, and
+  Test 2's third way was changed before any picture was drawn, and Claude picked its character and place pictures
+  (Claude's decisions, EVOLUTION 4.222).
+
+### D95. Four documents are kept current while working, and the PRD gets its own file (2026-12-27, owner; file choice by Claude)
+- **Decided**: EVOLUTION, decisions, PRD and architecture are updated in the same step as the work. The PRD is now
+  `docs/design/PRD.md`, one page; `community_roadmap.md` keeps the older milestones as history.
+- **Why**: owner, verbatim: "maintain the evolution, decisions, PRD and architecture files constantly." The roadmap that served
+  as PRD opened with a November handoff, and the architecture file still said the visual pipeline was not started.
+- **Effect**: each implementation brief names which of the four it changes. Planned things are marked as planned.
+- **Status**: in force.
+
+### D96. Codex carries the D94 plan forward; Claude only plans and reviews (2026-12-27, owner)
+- **Decided**: owner, verbatim: "we have a thorough plan left to be implemented, use codex to work on it, claude usage is about to end".
+  Codex writes the code. The ordered steps and gates are in `docs/status/WORKING_STATE.md`, so any session can take the next one.
+- **Why**: Claude usage is nearly used up, and the remaining steps were only written down in a Claude session.
+- **Effect**: work that is useful whatever the two tests say starts now (unattended Test 2 run, picking page, five information-loss
+  fixes, GitHub check). The director, page rules and look still wait for the owner's blind picks (Claude's decision, keeps D94's gate).
+- **Status**: Step 1 merged into GitHub `master` after the Python check passed (EVOLUTION 4.224). The other jobs still await review. D96 supersedes D94's earlier assignment of implementation to Sonnet.
+
+### D97. Each novel gets one editable style sheet, made by the program (2026-12-28, Claude's decision)
+- **Decided**: look, period, dress and buildings live in one file per novel. The program makes it once from the whole novel; a person may edit it, and
+  then it is never overwritten. With no profile and no file the run stops instead of drawing without a period. `--style-file` stays as an override.
+- **Why**: no step worked out the period, so a new novel depended on a hand-written style file (EVOLUTION 4.228).
+- **Rejected**: waiting for the two tests, as for the rest of the look. The missing period is a fault in today's route, whatever the tests say.
+- **Effect**: a new novel can start with no hand input. The story director and the page rules still wait for the owner's blind picks.
+- **Status**: built by Codex and reviewed, merged into `sprint-ri`. Not yet run with the real text model or drawn with.

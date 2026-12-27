@@ -23,6 +23,95 @@ _WIDTH = {"preview": 4, "fast": 4, "standard": 12, "high": 32}
 _TEXT = {Purpose.TIME_PLACE_CARD, Purpose.TITLE_CARD, Purpose.NAME_CARD}
 _CLOSE = {Purpose.REACTION, Purpose.EXTREME_CLOSE, Purpose.INSERT}
 _REACTION_SHOTS = (Shot.CLOSE, Shot.MEDIUM_CLOSE, Shot.EXTREME_CLOSE)
+_HAND_CUE = re.compile(r"\b(?:hands?|fingers?|palms?|fists?|wrists?|grasps?|grips?|holds?|clench(?:es|ed)?)\b", re.I)
+_GAZE_CUE = re.compile(
+    r"\b(?:looks?|stares?|gazes?|watches?|peers?|glances?)\s+(?:at|toward|towards|into|down at|up at)\s+"
+    r"(?:the\s+|a\s+|an\s+)?([A-Za-z][A-Za-z0-9' -]{0,36}?)(?=[,.;:!?]|$|\s+(?:and|while|with|as|in|on|from)\b)",
+    re.I,
+)
+_BACK_CUE = re.compile(r"\b(?:turns?\s+away|back\s+to|walks?\s+away|steps?\s+away|from\s+behind)\b", re.I)
+_QUIET_FALLBACKS = (
+    (Shot.WIDE, "wide view"),
+    (Shot.MEDIUM_CLOSE, "medium close view"),
+    (Shot.OVERHEAD, "overhead view"),
+    (Shot.MEDIUM, "back view"),
+)
+
+
+def _subject_from_panel_text(panel: Panel) -> list[tuple[Shot, str]]:
+    """Derive quiet-run subject and framing options solely from this panel's own text."""
+    text = " ".join((panel.visual, *(letter.text for letter in panel.letters))).strip()
+    options: list[tuple[Shot, str]] = []
+    if _HAND_CUE.search(text):
+        options.append((Shot.INSERT, "hands"))
+    if gaze := _GAZE_CUE.search(text):
+        target = " ".join(gaze.group(1).split()).strip()
+        if target:
+            options.append((Shot.CLOSE, f"what the gaze holds: {target}"))
+    if _BACK_CUE.search(text):
+        options.append((Shot.MEDIUM, "back view"))
+    options.extend(_QUIET_FALLBACKS)
+    return list(dict.fromkeys(options))
+
+
+def _quiet_run_key(panel: Panel, segment, shot: str) -> tuple[str, tuple[str, ...], str, str] | None:
+    if panel.shape == Shape.TEXT_ONLY or panel.purpose in _TEXT:
+        return None
+    cast_key = tuple(sorted(m.entity_id for m in panel.cast))
+    place_key = (segment.place if segment else "").strip().casefold()
+    # A new segment can return to the same place with the same cast.
+    return panel.segment_id, cast_key, place_key, shot
+
+
+def _vary_quiet_runs(board: Storyboard, segments: dict, panels: list[dict], feedback: dict[int, dict]) -> None:
+    """Break runs of four or more consecutive drawn panels sharing cast, place and shot."""
+    def find_runs(key_fn):
+        runs, start = [], 0
+        while start < len(board.panels):
+            key = key_fn(start)
+            if key is None:
+                start += 1
+                continue
+            end = start + 1
+            while end < len(board.panels) and key_fn(end) == key:
+                end += 1
+            if end - start >= 4:
+                runs.append((start, end))
+            start = end
+        return runs
+
+    # Check both post-search shots (e.g. forced/held runs) and original storyboard shots
+    # so a quiet run of 4+ identical beats still gets varied subject focus from each panel's text.
+    runs = find_runs(lambda i: _quiet_run_key(board.panels[i], segments.get(board.panels[i].segment_id), panels[i]["shot"]))
+    if not runs:
+        runs = find_runs(lambda i: _quiet_run_key(board.panels[i], segments.get(board.panels[i].segment_id), board.panels[i].shot.value))
+
+    for start, end in runs:
+        prev_shot = panels[start]["shot"]
+        used_subjects: set[str] = set()
+        fallback_idx = 0
+        for idx in range(start + 1, end):
+            # A visual hold depends on the preceding shot as well as the held shot.
+            if (feedback.get(idx, {}).get("planned_shot") or panels[idx]["repeat_intent"]
+                    or (idx + 1 < len(panels) and panels[idx + 1]["repeat_intent"])):
+                prev_shot = panels[idx]["shot"]
+                continue
+            options = _subject_from_panel_text(board.panels[idx])
+            chosen = next(
+                ((s, subj) for s, subj in options if s.value != prev_shot and subj not in used_subjects),
+                None,
+            ) or next(((s, subj) for s, subj in options if s.value != prev_shot), None)
+            if chosen is None:
+                chosen = _QUIET_FALLBACKS[fallback_idx % len(_QUIET_FALLBACKS)]
+                fallback_idx += 1
+            new_shot, subject = chosen
+            panels[idx]["shot"] = new_shot.value
+            panels[idx]["subject_focus"] = subject
+            panels[idx]["decision_trace"].append(
+                f"quiet-run variation: shot={new_shot.value}, subject={subject}"
+            )
+            prev_shot = new_shot.value
+            used_subjects.add(subject)
 
 
 def _is_high_intensity(p: Panel) -> bool:
@@ -380,6 +469,7 @@ def plan_sequence(
                                          "shot_reason": panel.shot_reason,
                                          "relation_to_previous": "scene change" if scene_start and i else "same scene" if i else "chapter opening",
                                          "source_blocks": list(panel.source_blocks), "source_span_ids": spans}})
+    _vary_quiet_runs(board, segments, panels, feedback)
     page_plan = []
     for number, indexes in enumerate(state.pages, 1):
         page_panels = [board.panels[i] for i in indexes]

@@ -19,7 +19,8 @@ alone — read the source doc for the thing you're touching:
   learn the project; Phase A (extraction rewrite) decisions D8/D10 live there.
 - [`docs/design/architecture.md`](docs/design/architecture.md) — the bitemporal model, `state_of()`,
   and Section 11's ten non-negotiables (below).
-- [`docs/design/community_roadmap.md`](docs/design/community_roadmap.md) — product framing and M0–M5 milestone context (visual stages governed by `docs/design/v68_plan.md`).
+- [`docs/design/PRD.md`](docs/design/PRD.md) — **product requirements, judging rules and next gates**. Owner 2026-12-27: keep EVOLUTION, decisions, PRD and architecture current in the same step as the work (D95).
+- [`docs/design/community_roadmap.md`](docs/design/community_roadmap.md) — older M0–M5 milestone context (visual stages governed by `docs/design/v68_plan.md`).
 - [`docs/design/plans.md`](docs/design/plans.md) — original phase-by-phase specification (architecture reference; superseded as execution plan).
 - [`docs/design/details.md`](docs/design/details.md) — per-file design rationale.
 - [`docs/status/WORKING_STATE.md`](docs/status/WORKING_STATE.md) — **read first after a context reset**: goal, latest owner feedback, next step.
